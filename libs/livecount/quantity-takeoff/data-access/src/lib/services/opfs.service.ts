@@ -6,7 +6,6 @@
 // Import type declarations for the FileSystem Access API
 import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { ChangeSetDetails } from '../models/change-set-details';
 
 @Injectable({
   providedIn: 'root',
@@ -183,7 +182,7 @@ export class OPFSService {
    * @returns Promise<boolean> indicating whether the save operation was successful
    */
   async saveEstimateItems(estimateId: string, items: ConnectFileItem[]): Promise<boolean> {
-    return this.saveFileForEstimate(estimateId, 'items.json', items);
+    return this.saveEstimateFile(estimateId, 'items.json', items);
   }
 
   /**
@@ -193,16 +192,7 @@ export class OPFSService {
    * @returns Promise<boolean> indicating whether the save operation was successful
    */
   async saveEstimateElements(estimateId: string, elements: ConnectFileItem[]): Promise<boolean> {
-    return this.saveFileForEstimate(estimateId, 'elements.json', elements);
-  }
-
-  /**
-   * Save change set details for an estimate
-   * This stores the change set details in changeSet.json within the estimate's subfolder
-   * @returns Promise<boolean> indicating whether the save operation was successful
-   */
-  async saveChangeSetDetails(estimateId: string, changeSet: ChangeSetDetails[]): Promise<boolean> {
-    return this.saveFileForEstimate(estimateId, 'changeSet.json', changeSet);
+    return this.saveEstimateFile(estimateId, 'elements.json', elements);
   }
 
   /**
@@ -210,7 +200,7 @@ export class OPFSService {
    * Creates the estimate subfolder if it doesn't exist
    * @returns Promise<boolean> indicating whether the save operation was successful
    */
-  private async saveFileForEstimate<T>(estimateId: string, filename: string, data: T[]): Promise<boolean> {
+  private async saveEstimateFile(estimateId: string, filename: string, data: ConnectFileItem[]): Promise<boolean> {
     try {
       // Get or create the estimates directory
       const estimatesDirHandle = await this.getEstimatesDirectory();

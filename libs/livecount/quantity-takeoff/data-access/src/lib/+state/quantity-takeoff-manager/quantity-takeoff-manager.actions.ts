@@ -4,7 +4,6 @@ import {
   RestoreTakeoffQuantity
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ChangeSetDetails } from '../../models/change-set-details';
 
 export enum QuantityTakeoffManagerActionTypes {
   RowSelected = '[Quantity Takeoff Manager] Selected Row',
@@ -33,9 +32,6 @@ export enum QuantityTakeoffManagerActionTypes {
   ProcessConnectModelsDataSuccess = '[Quantity Takeoff Manager] Process Connect Models Data For An Estimate Success',
   ProcessConnectModelsDataFailure = '[Quantity Takeoff Manager] Process Connect Models Data For An Estimate Failure',
   ProcessModelUpdates = '[Quantity Takeoff Manager] Process Model Updates',
-  // GetChangeSetsForModels = '[Quantity Takeoff Manager] Get Change Sets For Models',
-  // GetChangeSetsForModelsSuccess = '[Quantity Takeoff Manager] Get Change Sets For Models Success',
-  // GetChangeSetsForModelsFailure = '[Quantity Takeoff Manager] Get Change Sets For Models Failure'
 }
 
 export const rowSelected = createAction(
@@ -149,18 +145,3 @@ export const processModelUpdates = createAction(
   QuantityTakeoffManagerActionTypes.ProcessModelUpdates,
   props<{ jobModelsList: Model3D[] }>()
 );
-
-// export const getChangeSetsForModels = createAction(
-//   QuantityTakeoffManagerActionTypes.GetChangeSetsForModels,
-//   props<{ jobModelsList: Model3D[] }>()
-// );
-
-// export const getChangeSetsForModelsSuccess = createAction(
-//   QuantityTakeoffManagerActionTypes.GetChangeSetsForModelsSuccess,
-//   props<{ changeSets: ChangeSetDetails[] }>()
-// );
-
-// export const getChangeSetsForModelsFailure = createAction(
-//   QuantityTakeoffManagerActionTypes.GetChangeSetsForModelsFailure,
-//   props<{ error: any }>()
-// );

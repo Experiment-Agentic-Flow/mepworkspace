@@ -97,10 +97,6 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.processModelUpdates({ jobModelsList }));
   }
 
-  // getChangeSetsForModels(jobModelsList: Model3D[]) {
-  //   this.store.dispatch(quantityTakeoffManagerAction.getChangeSetsForModels({ jobModelsList }));
-  // }
-
   ngOnDestroy() {
     this.destroy$.next();
   }

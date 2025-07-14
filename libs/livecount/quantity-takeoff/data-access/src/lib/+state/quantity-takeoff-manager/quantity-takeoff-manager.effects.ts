@@ -138,19 +138,4 @@ export class QuantityTakeoffManagerEffects {
       })
     )
   );
-
-  // getChangeSetsForModels$ = createEffect(() =>
-  //   this.actions$.pipe(
-  //     ofType(QuantityTakeoffManagerAction.getChangeSetsForModels),
-  //     switchMap(({ jobModelsList }) =>
-  //        this.quantityTakeoffService.getChangeSetsForModels().pipe(
-  //         map((changeSets: ChangeSetDetails[]) => {
-  //           this.quantityTakeoffOPFSService.processChangeSetDetails(changeSets);
-  //           return QuantityTakeoffManagerAction.getChangeSetsForModelsSuccess({ changeSets });
-  //         }),
-  //         catchError((error) => of(QuantityTakeoffManagerAction.getChangeSetsForModelsFailure({ error })))
-  //       )
-  //     )
-  //   )
-  // );
 }

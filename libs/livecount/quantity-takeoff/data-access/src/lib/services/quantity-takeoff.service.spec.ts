@@ -17,6 +17,7 @@ import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeo
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { updateChangeSetRequest } from '../models/change-set-details';
 
 describe('QuantityTakeoffService', () => {
   let service: QuantityTakeoffService;
@@ -85,7 +86,7 @@ describe('QuantityTakeoffService', () => {
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual(newTakeoffItem);
   });
-  
+
   it('should make a service call to delete takeoff item', () => {
     const id = '1';
     const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
@@ -135,6 +136,44 @@ describe('QuantityTakeoffService', () => {
     expect(request.request.body).toEqual(restoreRequest);
   });
 
+  it('should make a service call to insert/update takeoff item', () => {
+    const takeoffItemUpdateRequest = {
+      id: Guid.create().toString(),
+      estimateId: '1',
+      changeset: {
+        fieldName: 'count',
+        value: '3',
+      },
+    } as updateChangeSetRequest;
+
+    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+    service.updateTakeoffItem(takeoffItemUpdateRequest).subscribe();
+
+    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem/upsertQuantityTakeoffItem`);
+    expect(request.request.method).toEqual('PUT');
+    expect(request.request.body).toEqual(takeoffItemUpdateRequest);
+  });
+
+  it('should make a service call to get ChangeSets For Estimate', () => {
+    const estimateId = '1';
+
+    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+    service.getChangeSetsForEstimate(estimateId).subscribe();
+
+    const request = httpTestingController.expectOne(
+      `${quantityTakeoffURI}/QuantityTakeoffItem/changeset/1`
+    );
+    expect(request.request.method).toEqual('GET');
+  });
+
   describe('getPsetDefinitions', () => {
     it('should make a GET request with the correct query parameters', () => {
       const mockConnectIds = ['id1', 'id2', 'id3'];
@@ -177,14 +216,14 @@ describe('QuantityTakeoffService', () => {
         activeProperties: {
           pSetName: 'Product',
           propertyName: 'Product Name',
-          propertyType: 5
-        }
+          propertyType: 5,
+        },
       };
       const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let actualResponse: any[];
-      service.getActiveProperties(mockEstimateId).subscribe(response => {
+      service.getActiveProperties(mockEstimateId).subscribe((response) => {
         actualResponse = response;
       });
 
@@ -204,7 +243,7 @@ describe('QuantityTakeoffService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let actualResponse: any[];
-      service.getActiveProperties(mockEstimateId).subscribe(response => {
+      service.getActiveProperties(mockEstimateId).subscribe((response) => {
         actualResponse = response;
       });
 
