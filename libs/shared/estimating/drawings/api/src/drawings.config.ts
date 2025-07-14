@@ -26,9 +26,10 @@ export class DrawingsConfigService {
   constructor(@Optional() @Inject(DRAWINGS_CONFIG) private config?: DrawingsConfig) {}
 
   get handleScaleChange() {
-    return (newScale: Scale, drawingId: string, estimateId: string, scaleMultiplier: number) => {
-      this.config.handleScaleChange!(newScale, drawingId, estimateId, scaleMultiplier);
-    };
+    return this.config?.handleScaleChange
+      ? (newScale: Scale, drawingId: string, estimateId: string, scaleMultiplier: number) =>
+          this.config.handleScaleChange!(newScale, drawingId, estimateId, scaleMultiplier)
+      : undefined;
   }
 
   get showSpinnerDuringScaleChange(): boolean {
