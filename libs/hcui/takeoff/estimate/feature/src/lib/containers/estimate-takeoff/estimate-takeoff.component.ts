@@ -4,12 +4,13 @@ import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
-import { BehaviorSubject, Observable, Subject } from 'rxjs';
-import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
+import { BehaviorSubject, Observable } from 'rxjs';
+import { distinctUntilChanged, filter } from 'rxjs/operators';
 import { AdaptiveLayoutTakeoffContainerComponent } from '../../components/adaptive-layout-takeoff-container/adaptive-layout-takeoff-container.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/data-access';
 
 @Component({
   selector: 'mep-estimate-takeoff',
@@ -24,11 +25,20 @@ export class EstimateTakeoffComponent implements OnInit {
   disableTakeoff = false;
   activeBottomPanel: TakeoffBottomPanelType = TakeoffBottomPanelType.AuditTrail;
 
-  public readonly coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private readonly coreTakeoffFacade = inject(CoreTakeoffFacade);
   private readonly router = inject(Router);
   private readonly customItemTakeoffFacade = inject(CustomItemsTakeoffFacade);
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
+
+  readonly showHvacTakeoff = this.takeoffToolbarItemsService.showHvacTakeoff();
+  readonly showAssembliesTakeoff = this.takeoffToolbarItemsService.showAssembliesTakeoff();
+  readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
+  readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
+  readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
+  readonly isAutoFittingsEnabled = this.takeoffToolbarItemsService.isAutoFittingsEnabled();
+
   private separateWindowsModeSubject = new BehaviorSubject<boolean>(false);
   private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility

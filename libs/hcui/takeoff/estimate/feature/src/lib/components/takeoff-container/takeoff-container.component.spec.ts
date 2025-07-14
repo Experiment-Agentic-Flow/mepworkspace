@@ -1,7 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemsTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
@@ -18,8 +16,6 @@ import {
 } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
 import { HvacTakeoffComponent } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { RecommendedTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/recommended/feature';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TakeoffContainerComponent } from './takeoff-container.component';
@@ -28,27 +24,26 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TakeoffPanelSwitcherComponent } from '../../containers/takeoff-panel-switcher/takeoff-panel-switcher.component';
+import { TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/data-access';
 
 describe('TakeoffContainerComponent', () => {
-  const featureFlagsApi = MockService(FeatureFlagsApi, {
-    getFlagStatus: () => signal(false),
-  });
   let component: TakeoffContainerComponent;
   let fixture: ComponentFixture<TakeoffContainerComponent>;
   let coreTakeoffFacade: CoreTakeoffFacade;
+  let takeoffToolbarItemsServiceMock: Partial<TakeoffToolbarItemsService>;
 
-  const drawingsApiStub = MockService(DrawingsApi, {
-    selectedDrawing$: of(),
-  });
-
-  const estimatesApiStub = MockService(EstimatesApi, {
-    selectedEstimateId$: of(''),
-    selectedEstimate$: of({} as Estimate),
-  });
-  beforeEach(async () => {
+  beforeEach(() => {
     coreTakeoffFacade = MockService(CoreTakeoffFacade, { activeTakeoff$: of({} as ActiveTakeoff) });
+    takeoffToolbarItemsServiceMock = {
+      showHvacTakeoff: signal(true),
+      showAssembliesTakeoff: signal(false),
+      showEstimateAssembliesTakeoff: signal(true),
+      showRecommendedTakeoff: signal(false),
+      designationsEnabled: signal(true),
+      isAutoFittingsEnabled: signal(false),
+    };
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       declarations: [
         TakeoffContainerComponent,
         MockComponent(TakeoffToolbarComponent),
@@ -73,10 +68,11 @@ describe('TakeoffContainerComponent', () => {
         }),
       ],
       providers: [
-        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: DrawingsApi, useFactory: () => drawingsApiStub },
-        { provide: EstimatesApi, useFactory: () => estimatesApiStub },
+        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        { provide: FeatureFlagsApi, useValue: MockService(FeatureFlagsApi) },
+        { provide: DrawingsApi, useValue: MockService(DrawingsApi) },
+        { provide: EstimatesApi, useValue: MockService(EstimatesApi) },
+        { provide: TakeoffToolbarItemsService, useValue: takeoffToolbarItemsServiceMock },
       ],
     }).compileComponents();
   });
@@ -101,354 +97,114 @@ describe('TakeoffContainerComponent', () => {
       expect(component.activeToolbarItem).toEqual(ToolbarOptions.AuditTrail);
     });
 
-    describe('showHvacTakeoff$', () => {
-      it('should return true if the hvac industry enabled flag is set true and the selected estimate is of type HVAC ', (done) => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        estimatesApiStub.selectedEstimate$ = of({ industry: Industry.HVAC } as Estimate);
-
+    describe('TakeoffToolbarItemsService properties', () => {
+      it('should return showHvacTakeoff with correct value from takeoffToolbarItemsService ', () => {
         createComponent();
 
-        fixture.componentInstance.ngOnInit();
-        component.showHvacTakeoff$.subscribe((result) => {
-          expect(result).toBe(true);
-          done();
-        });
+        expect(component.showHvacTakeoff).toBe(true);
       });
 
-      it('should handle falsy values in different parts of the condition', (done) => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-        estimatesApiStub.selectedEstimate$ = of({ industry: Industry.HVAC } as Estimate);
-
+      it('should return showAssembliesTakeoff with correct value from takeoffToolbarItemsService ', () => {
         createComponent();
 
-        fixture.componentInstance.ngOnInit();
-        component.showHvacTakeoff$.subscribe((result) => {
-          expect(result).toBe(false);
-          done();
-        });
+        expect(component.showAssembliesTakeoff).toBe(false);
       });
-    });
 
-    describe('showAssembliesTakeoff$', () => {
-      it('should return true if the selected estimate is not of type HVAC ', (done) => {
-        estimatesApiStub.selectedEstimate$ = of({ industry: Industry.Electrical } as Estimate);
-
+      it('should return showEstimateAssembliesTakeoff with correct value from takeoffToolbarItemsService ', () => {
         createComponent();
 
-        fixture.componentInstance.ngOnInit();
-        component.showAssembliesTakeoff$.subscribe((result) => {
-          expect(result).toBe(true);
-          done();
-        });
-      });
-    });
-
-    describe('showEstimateAssembliesTakeoff$', () => {
-      [null, undefined].forEach((testCase) => {
-        it('should not emit when selectedEstimate is not set', (done) => {
-          estimatesApiStub.selectedEstimate$ = of(testCase);
-          createComponent();
-
-          // Since we expect no emissions, we need to use a timeout to verify
-          const emits = [];
-          const subscription = component.showEstimateAssembliesTakeoff$.subscribe(
-            (result) => emits.push(result),
-            null,
-            () => {
-              // This won't be called since the observable doesn't complete
-            }
-          );
-
-          // Use setTimeout to check after a reasonable time that no emissions occurred
-          setTimeout(() => {
-            expect(emits.length).toEqual(0);
-            subscription.unsubscribe();
-            done();
-          }, 100);
-        });
+        expect(component.showEstimateAssembliesTakeoff).toBe(true);
       });
 
-      [{}, { id: '1' }].forEach((estimate) => {
-        it('should emit true when the conditions for showing EstimateAssembliesTakeoff are met', (done) => {
-          const testSelectedEstimate = estimate as Estimate;
-          estimatesApiStub.selectedEstimate$ = of(testSelectedEstimate);
-          createComponent();
+      it('should return showRecommendedTakeoff with correct value from takeoffToolbarItemsService ', () => {
+        createComponent();
 
-          component.showEstimateAssembliesTakeoff$.subscribe((result) => {
-            expect(result).toBeTruthy();
-            done();
-          });
-        });
+        expect(component.showRecommendedTakeoff).toBe(false);
       });
-    });
+      it('should return designationsEnabled with correct value from takeoffToolbarItemsService ', () => {
+        createComponent();
 
-    describe('showRecommendedTakeoff$', () => {
-      [
-        { industry: Industry.Electrical, showRecommendedTakeoff: true, expected: true },
-        { industry: Industry.Electrical, showRecommendedTakeoff: false, expected: false },
-        { industry: Industry.Mechanical, showRecommendedTakeoff: true, expected: false },
-      ].forEach((testCase) => {
-        it(`should return ${testCase.expected} if the featureRecommendedTakeoff enabled flag is set ${testCase.showRecommendedTakeoff} and the selected estimate is of type ${testCase.industry}`, (done) => {
-          const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(testCase.showRecommendedTakeoff));
-          estimatesApiStub.selectedEstimate$ = of({ industry: testCase.industry } as Estimate);
-          createComponent();
+        expect(component.designationsEnabled).toBe(true);
+      });
+      it('should return isAutoFittingsEnabled with correct value from takeoffToolbarItemsService ', () => {
+        createComponent();
 
-          fixture.componentInstance.ngOnInit();
-          component.showRecommendedTakeoff$.subscribe((result) => {
-            expect(result).toBe(testCase.expected);
-            done();
-          });
-        });
+        expect(component.isAutoFittingsEnabled).toBe(false);
       });
     });
   });
 
-  describe('Library', () => {
-    const setupFixture = () => {
-      createComponent();
-
-      component.activePanel = TakeoffBottomPanelType.Library;
-      fixture.detectChanges();
-    };
+  describe('TakeoffPanelSwitcherComponent elements ', () => {
+    beforeEach(() => {
+      TestBed.resetTestingModule()
+        .configureTestingModule({
+          declarations: [
+            TakeoffContainerComponent,
+            TakeoffPanelSwitcherComponent, //real component in order to be able to access children
+            MockComponent(TakeoffToolbarComponent),
+            MockComponent(TakeoffAuditTrailComponent),
+            MockComponent(HvacTakeoffComponent),
+            MockComponent(LibraryTakeoffSearchComponent),
+            MockComponent(CustomItemsTakeoffSearchComponent),
+            MockComponent(EstimateAssembliesGridComponent),
+            MockComponent(EstimateAssembliesTakeoffContainerComponent),
+            MockComponent(FavoriteTakeoffSearchComponent),
+            MockComponent(AssemblyTakeoffSearchComponent),
+            MockComponent(RecommendedTakeoffSearchComponent),
+          ],
+          imports: [
+            TranslocoTestingModule.forRoot({
+              langs: { en: {} },
+              translocoConfig: {
+                availableLangs: ['en'],
+                defaultLang: 'en',
+              },
+            }),
+          ],
+          providers: [
+            { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+            { provide: FeatureFlagsApi, useValue: MockService(FeatureFlagsApi) },
+            { provide: DrawingsApi, useValue: MockService(DrawingsApi) },
+            { provide: EstimatesApi, useValue: MockService(EstimatesApi) },
+            { provide: TakeoffToolbarItemsService, useValue: takeoffToolbarItemsServiceMock },
+          ],
+        })
+        .compileComponents();
+    });
 
     [{ autoFittingsEnabled: false }, { autoFittingsEnabled: true }].forEach((testCase) => {
-      it(`should reflect feature flag value (${testCase.autoFittingsEnabled}) in isAutoFittingsEnabled$ observable`, (done) => {
-        // Mock the feature flag value
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(testCase.autoFittingsEnabled));
-
-        // Setup other conditions to make isAutoFittingsEnabled$ evaluate to true if feature flag is true
+      it(`should render Favorites with isAutoFittingsEnabled value (${testCase.autoFittingsEnabled}) in isAutoFittingsEnabled$ observable`, () => {
+        (takeoffToolbarItemsServiceMock.isAutoFittingsEnabled as any).set(testCase.autoFittingsEnabled);
         createComponent();
-        coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as ActiveTakeoff);
-        drawingsApiStub.selectedDrawing$ = of({ id: 'drawing-id' } as Drawing);
-        estimatesApiStub.selectedEstimateId$ = of('estimate-id');
-
-        setupFixture();
-
-        // Verify the isAutoFittingsEnabled$ observable value depends on the feature flag
-        // along with the other conditions (drawing id != estimate id && measureType == Length)
-        const expectedValue = testCase.autoFittingsEnabled && true; // true represents the other conditions being met
-
-        component.isAutoFittingsEnabled$.subscribe((value) => {
-          expect(value).toBe(expectedValue);
-
-          // Verify panel switcher exists
-          const panelSwitcherElement = fixture.debugElement.query(By.css('mep-takeoff-panel-switcher'));
-          expect(panelSwitcherElement).toBeTruthy();
-
-          done();
-        });
-      });
-    });
-
-    [
-      { measureType: ItemMeasureType.Count, expectedValue: false },
-      { measureType: ItemMeasureType.Length, expectedValue: true },
-    ].forEach((testCase) => {
-      it('should update isAutoFittingsEnabled$ observable based on measure type', (done) => {
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        createComponent();
-
-        coreTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as ActiveTakeoff);
-        drawingsApiStub.selectedDrawing$ = of({ id: 'drawing-id' } as Drawing);
-        estimatesApiStub.selectedEstimateId$ = of('estimate-id');
-
-        setupFixture();
-
-        component.isAutoFittingsEnabled$.subscribe((value) => {
-          expect(value).toEqual(testCase.expectedValue);
-          done();
-        });
-      });
-    });
-
-    [
-      { drawingId: 'estimate-id', expectedValue: false },
-      { drawingId: 'drawing-id', expectedValue: true },
-    ].forEach((testCase) => {
-      it('should update isAutoFittingsEnabled$ observable based on the selected drawing', (done) => {
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        createComponent();
-
-        coreTakeoffFacade.activeTakeoff$ = of({ measureType: ItemMeasureType.Length } as ActiveTakeoff);
-        drawingsApiStub.selectedDrawing$ = of({ id: testCase.drawingId } as Drawing);
-        estimatesApiStub.selectedEstimateId$ = of('estimate-id');
-
-        setupFixture();
-
-        // Test the observable directly
-        component.isAutoFittingsEnabled$.subscribe((value) => {
-          expect(value).toEqual(testCase.expectedValue);
-          done();
-        });
-      });
-    });
-  });
-
-  describe('Favorites', () => {
-    const setupFixture = () => {
-      fixture = TestBed.createComponent(TakeoffContainerComponent);
-      component = fixture.componentInstance;
-      component.activePanel = TakeoffBottomPanelType.Favorites;
-      fixture.detectChanges();
-    };
-
-    it('should set activePanel to Favorites', () => {
-      setupFixture();
-
-      expect(component.activePanel).toEqual(TakeoffBottomPanelType.Favorites);
-
-      // Check that the panel switcher element exists
-      const panelSwitcherElement = fixture.debugElement.query(By.css('mep-takeoff-panel-switcher'));
-      expect(panelSwitcherElement).toBeTruthy();
-
-      // Check that the panelType input is correctly bound
-      expect(panelSwitcherElement.componentInstance.panelType).toEqual(TakeoffBottomPanelType.Favorites);
-    });
-
-    [
-      {
-        autoFittingsEnabled: false,
-        drawingId: 'a',
-        estimateId: 'b',
-        measureType: ItemMeasureType.Length,
-        expected: false,
-      },
-      {
-        autoFittingsEnabled: true,
-        drawingId: 'a',
-        estimateId: 'b',
-        measureType: ItemMeasureType.Count,
-        expected: false,
-      },
-      {
-        autoFittingsEnabled: true,
-        drawingId: 'a',
-        estimateId: 'a',
-        measureType: ItemMeasureType.Length,
-        expected: false,
-      },
-      {
-        autoFittingsEnabled: true,
-        drawingId: 'a',
-        estimateId: 'b',
-        measureType: ItemMeasureType.Length,
-        expected: true,
-      },
-    ].forEach((testCase) => {
-      it('should update isAutoFittingsEnabled$ observable based on configuration', (done) => {
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(testCase.autoFittingsEnabled));
-        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-        coreTakeoffFacade.activeTakeoff$ = of({ measureType: testCase.measureType } as ActiveTakeoff);
-
-        const drawingsApi = TestBed.inject(DrawingsApi);
-        const estimatesApi = TestBed.inject(EstimatesApi);
-        drawingsApi.selectedDrawing$ = of({ id: testCase.drawingId } as Drawing);
-        estimatesApi.selectedEstimateId$ = of(testCase.estimateId);
-
-        setupFixture();
-
-        // Test the observable directly
-        component.isAutoFittingsEnabled$.subscribe((value) => {
-          expect(value).toEqual(testCase.expected);
-          done();
-        });
-      });
-    });
-  });
-
-  describe('Recommended Takeoff', () => {
-    const setupFixture = () => {
-      fixture = TestBed.createComponent(TakeoffContainerComponent);
-      component = fixture.componentInstance;
-      component.activePanel = TakeoffBottomPanelType.Recommended;
-      fixture.detectChanges();
-    };
-
-    it('should set activePanel to Recommended', () => {
-      setupFixture();
-
-      expect(component.activePanel).toEqual(TakeoffBottomPanelType.Recommended);
-
-      const panelSwitcherElement = fixture.debugElement.query(By.css('mep-takeoff-panel-switcher'));
-      expect(panelSwitcherElement).toBeTruthy();
-    });
-  });
-
-  describe('Assemblies', () => {
-    const setupFixture = () => {
-      fixture = TestBed.createComponent(TakeoffContainerComponent);
-      component = fixture.componentInstance;
-      component.activePanel = TakeoffBottomPanelType.Assemblies;
-      fixture.detectChanges();
-    };
-
-    it('should set activePanel to Assemblies', () => {
-      setupFixture();
-
-      expect(component.activePanel).toEqual(TakeoffBottomPanelType.Assemblies);
-
-      const panelSwitcherElement = fixture.debugElement.query(By.css('mep-takeoff-panel-switcher'));
-      expect(panelSwitcherElement).toBeTruthy();
-    });
-  });
-
-  describe('Custom Items', () => {
-    const setupFixture = () => {
-      fixture = TestBed.createComponent(TakeoffContainerComponent);
-      component = fixture.componentInstance;
-      component.activePanel = TakeoffBottomPanelType.CustomItem;
-      fixture.detectChanges();
-    };
-
-    it('should set activePanel to CustomItem', () => {
-      setupFixture();
-
-      expect(component.activePanel).toEqual(TakeoffBottomPanelType.CustomItem);
-
-      const panelSwitcherElement = fixture.debugElement.query(By.css('mep-takeoff-panel-switcher'));
-      expect(panelSwitcherElement).toBeTruthy();
-    });
-  });
-
-  describe('Estimate Assemblies', () => {
-    const setupFixture = () => {
-      fixture = TestBed.createComponent(TakeoffContainerComponent);
-      component = fixture.componentInstance;
-      component.activePanel = TakeoffBottomPanelType.EstimateAssemblies;
-      fixture.detectChanges();
-    };
-
-    it('should set activePanel to EstimateAssemblies', () => {
-      setupFixture();
-
-      expect(component.activePanel).toEqual(TakeoffBottomPanelType.EstimateAssemblies);
-
-      const panelSwitcherElement = fixture.debugElement.query(By.css('mep-takeoff-panel-switcher'));
-      expect(panelSwitcherElement).toBeTruthy();
-    });
-  });
-
-  describe('Audit Trail', () => {
-    let panelSwitcherElement;
-
-    beforeEach(() => {
-      fixture = TestBed.createComponent(TakeoffContainerComponent);
-      component = fixture.componentInstance;
-      component.activePanel = TakeoffBottomPanelType.AuditTrail;
-      fixture.detectChanges();
-      panelSwitcherElement = fixture.debugElement.query(By.css('mep-takeoff-panel-switcher'));
-    });
-
-    [true, false].forEach((testCase) => {
-      it('should pass hasGraphicalTakeoff to panel switcher', () => {
-        component.hasGraphicalTakeoff = testCase;
+        component.activePanel = TakeoffBottomPanelType.Favorites;
         fixture.detectChanges();
 
-        // Instead of checking the component instance directly, verify the binding in the template
-        expect(component.hasGraphicalTakeoff).toBe(testCase);
+        const favoritesElement = fixture.debugElement.query(By.css('mep-favorite-takeoff'));
+        expect(favoritesElement.componentInstance.isAutoFittingsEnabled).toBe(testCase.autoFittingsEnabled);
+      });
+    });
+
+    [{ autoFittingsEnabled: false }, { autoFittingsEnabled: true }].forEach((testCase) => {
+      it(`should render Library with isAutoFittingsEnabled value (${testCase.autoFittingsEnabled}) in isAutoFittingsEnabled$ observable`, () => {
+        (takeoffToolbarItemsServiceMock.isAutoFittingsEnabled as any).set(testCase.autoFittingsEnabled);
+        createComponent();
+        component.activePanel = TakeoffBottomPanelType.Library;
+        fixture.detectChanges();
+
+        const libraryElement = fixture.debugElement.query(By.css('mep-library-takeoff'));
+        expect(libraryElement.componentInstance.isAutoFittingsEnabled).toBe(testCase.autoFittingsEnabled);
+      });
+    });
+
+    [{ autoFittingsEnabled: false }, { autoFittingsEnabled: true }].forEach((testCase) => {
+      it(`should render Custom Items with isAutoFittingsEnabled value (${testCase.autoFittingsEnabled}) in isAutoFittingsEnabled$ observable`, () => {
+        (takeoffToolbarItemsServiceMock.isAutoFittingsEnabled as any).set(testCase.autoFittingsEnabled);
+        createComponent();
+        component.activePanel = TakeoffBottomPanelType.CustomItem;
+        fixture.detectChanges();
+
+        const customItemsElement = fixture.debugElement.query(By.css('mep-custom-items-takeoff-search'));
+        expect(customItemsElement.componentInstance.isAutoFittingsEnabled).toBe(testCase.autoFittingsEnabled);
       });
     });
   });

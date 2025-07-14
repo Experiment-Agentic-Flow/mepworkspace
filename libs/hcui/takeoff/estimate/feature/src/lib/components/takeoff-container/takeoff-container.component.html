@@ -1,10 +1,10 @@
 <div id="takeoff-toolbar" *transloco="let t; read: 'estimateTakeoffFeature'">
   <mep-takeoff-toolbar
-    [showHvacTakeoff]="showHvacTakeoff$ | async"
-    [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
-    [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"
-    [showRecommendedTakeoff]="showRecommendedTakeoff$ | async"
-    [showDesignationsTakeoff]="designationsEnabled()"
+    [showHvacTakeoff]="showHvacTakeoff"
+    [showAssembliesTakeoff]="showAssembliesTakeoff"
+    [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff"
+    [showRecommendedTakeoff]="showRecommendedTakeoff"
+    [showDesignationsTakeoff]="designationsEnabled"
     [isAddTakeoffDisabled]="isAddTakeoffDisabled"
     [(activeToolbarItem)]="activeToolbarItem"
     [showNextButton]="showNextButton"
@@ -19,7 +19,7 @@
 <div class="bottom-panel-container" [ngClass]="{ 'disabled-takeoff-panel': isTakeoffBottomPanelDisabled === true }">
   <mep-takeoff-panel-switcher
     [panelType]="activePanel"
-    [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"
+    [isAutoFittingsEnabled]="isAutoFittingsEnabled"
     [hasGraphicalTakeoff]="hasGraphicalTakeoff"
     (selectedItemId)="onSelectItemId($event)"
   ></mep-takeoff-panel-switcher>

@@ -6,7 +6,6 @@ import {
   Input,
   OnInit,
   Output,
-  Signal,
   ViewChild,
   DestroyRef,
   effect,
@@ -14,7 +13,6 @@ import {
 import { TakeoffBottomPanelType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { Observable } from 'rxjs';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -34,12 +32,12 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   @Input() allowCombinePrimaryDrawing = false;
   @Input() isTakeoffBottomPanelDisabled = false;
   @Input() hasGraphicalTakeoff = false;
-  @Input() showHvacTakeoff$: Observable<boolean>;
-  @Input() showAssembliesTakeoff$: Observable<boolean>;
-  @Input() showEstimateAssembliesTakeoff$: Observable<boolean>;
-  @Input() showRecommendedTakeoff$: Observable<boolean>;
-  @Input() designationsEnabled: Signal<boolean>;
-  @Input() isAutoFittingsEnabled$: Observable<boolean>;
+  @Input() showHvacTakeoff: boolean;
+  @Input() showAssembliesTakeoff: boolean;
+  @Input() showEstimateAssembliesTakeoff: boolean;
+  @Input() showRecommendedTakeoff: boolean;
+  @Input() designationsEnabled: boolean;
+  @Input() isAutoFittingsEnabled: boolean;
 
   @Input()
   set isSplitAuditTrailMode(value: boolean) {
@@ -71,7 +69,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private _isSplitAuditTrailMode = false;
 
-  // Internal state
   activeTakeoffLayoutMode: TakeoffLayoutMode = TakeoffLayoutMode.Standard;
   activeSearchToolbarItem: ToolbarOptions = ToolbarOptions.Favorites;
 

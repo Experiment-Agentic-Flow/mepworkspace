@@ -4,24 +4,15 @@ import { Router } from '@angular/router';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import {
-  BehaviorSubject,
-  Observable,
-  Subject,
-  combineLatest,
-  filter,
-  take,
-  takeUntil,
- 
-} from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, filter, take, takeUntil } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Guid } from 'guid-typescript';
-import { AdaptiveLayoutTakeoffContainerComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/data-access';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -39,6 +30,14 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
+  private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
+
+  readonly showHvacTakeoff = this.takeoffToolbarItemsService.showHvacTakeoff();
+  readonly showAssembliesTakeoff = this.takeoffToolbarItemsService.showAssembliesTakeoff();
+  readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
+  readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
+  readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
+  readonly isAutoFittingsEnabled = this.takeoffToolbarItemsService.isAutoFittingsEnabled();
 
   activeBottomPanel: TakeoffBottomPanelType;
   isPrimaryDrawingLoaded = false;

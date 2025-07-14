@@ -14,7 +14,10 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
-import { AdaptiveLayoutTakeoffContainerComponent, TakeoffContainerComponent } from '@hcworkspace/takeoff/estimate/feature';
+import {
+  AdaptiveLayoutTakeoffContainerComponent,
+  TakeoffContainerComponent,
+} from '@hcworkspace/takeoff/estimate/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { EMPTY, Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
@@ -22,14 +25,16 @@ import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
+import { TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/data-access';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
   let fixture: ComponentFixture<SplitWindowTakeoffComponent>;
+  let takeoffToolbarItemsServiceMock: Partial<TakeoffToolbarItemsService>;
 
   let coreTakeoffFacade: CoreTakeoffFacade;
   let estimateTakeoffApi: EstimateTakeoffApi;
-  let featureFlagsApi : FeatureFlagsApi
+  let featureFlagsApi: FeatureFlagsApi;
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
   let stateService: PrimaryDrawingStateService;
@@ -38,6 +43,14 @@ describe('SplitWindowTakeoffComponent', () => {
   const takeoffErrorSubject = new Subject<void>();
 
   beforeEach(async () => {
+    takeoffToolbarItemsServiceMock = {
+      showHvacTakeoff: signal(true),
+      showAssembliesTakeoff: signal(false),
+      showEstimateAssembliesTakeoff: signal(true),
+      showRecommendedTakeoff: signal(false),
+      designationsEnabled: signal(true),
+      isAutoFittingsEnabled: signal(false),
+    };
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
     spyOnAllFunctions(splitWindowDrawingFacade);
     splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ = new Subject<{
@@ -92,6 +105,7 @@ describe('SplitWindowTakeoffComponent', () => {
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: TakeoffToolbarItemsService, useValue: takeoffToolbarItemsServiceMock },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
@@ -103,6 +117,29 @@ describe('SplitWindowTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('TakeoffToolbarItemsService properties', () => {
+    it('should return showHvacTakeoff with correct value from takeoffToolbarItemsService ', () => {
+      expect(component.showHvacTakeoff).toBe(true);
+    });
+
+    it('should return showAssembliesTakeoff with correct value from takeoffToolbarItemsService ', () => {
+      expect(component.showAssembliesTakeoff).toBe(false);
+    });
+
+    it('should return showEstimateAssembliesTakeoff with correct value from takeoffToolbarItemsService ', () => {
+      expect(component.showEstimateAssembliesTakeoff).toBe(true);
+    });
+
+    it('should return showRecommendedTakeoff with correct value from takeoffToolbarItemsService ', () => {
+      expect(component.showRecommendedTakeoff).toBe(false);
+    });
+    it('should return designationsEnabled with correct value from takeoffToolbarItemsService ', () => {
+      expect(component.designationsEnabled).toBe(true);
+    });
+    it('should return isAutoFittingsEnabled with correct value from takeoffToolbarItemsService ', () => {
+      expect(component.isAutoFittingsEnabled).toBe(false);
+    });
+  });
   describe('Initial values', () => {
     it('should set hasGraphicalTakeoff on true for takeoff container', () => {
       let takeoffContainerComponent = fixture.debugElement
