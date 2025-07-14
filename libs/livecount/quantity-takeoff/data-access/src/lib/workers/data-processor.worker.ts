@@ -139,8 +139,7 @@ function applyFieldProjection(items: ConnectFileItem[], projectFields: (keyof Co
 
 /**
  * Process connect file data for multiple models
- * @param connectFilesData - Map of connect file data by connect file ID
- * @param modelsList - List of models with their processing configurations
+ * @param processConnectFileData - The request containing connect file data and model configurations
  * @returns Segregated connect file items (parent items and child items by parent ID)
  */
 function processConnectFileDataForModels(
@@ -168,6 +167,7 @@ function createModelProcessingConfigMap(modelsList: Model3D[]): ModelProcessingC
     modelProcessingConfigMap[model.id] = {
       connectFileId: model.connectFileId,
       groupingDefinition: model.groupingDefinition || [],
+      selectedItemTypes: model.selectedItemTypes || [],
     };
   });
 
@@ -176,7 +176,7 @@ function createModelProcessingConfigMap(modelsList: Model3D[]): ModelProcessingC
 
 /**
  * Process all models and collect grouped items
- * @param connectFilesData - Map of connect file data by connect file ID
+ * @param processConnectFileData - The request containing connect file data and model configurations
  * @param modelProcessingConfigMap - Map of model processing configurations
  * @returns Array of processed connect file items
  */
@@ -188,18 +188,22 @@ function processAllModels(
 
   // Process each model by ID
   Object.keys(modelProcessingConfigMap).forEach((modelId) => {
-    const { connectFileId, groupingDefinition } = modelProcessingConfigMap[modelId];
+    const { connectFileId, groupingDefinition, selectedItemTypes } = modelProcessingConfigMap[modelId];
     const items = processConnectFileData.connectFilesData[connectFileId];
-    const psetDefinitions = processConnectFileData.psetDefinitionsForConnectFileIds.find((def) => def.connectFileId === connectFileId)?.pSetDefinitions || [];
+    const psetDefinitions =
+      processConnectFileData.psetDefinitionsForConnectFileIds.find((def) => def.connectFileId === connectFileId)
+        ?.pSetDefinitions || [];
 
     if (!items?.length) return;
+
+    const filteredItems = connectFileProcessor.filterItemsByType(items, selectedItemTypes);
 
     // Determine grouping fields
     const groupByFields = groupingDefinition.length > 0 ? groupingDefinition : [DEFAULT_PRODUCT_NAME_FIELD];
 
     // Converts item propert values based on the unit of measurement
     // and aggregates items based on the grouping definition
-    const groupedItems = connectFileProcessor.convertAndAggregateItemsByGroup(items, groupByFields, modelId, processConnectFileData.isMetricJob, psetDefinitions);
+    const groupedItems = connectFileProcessor.convertAndAggregateItemsByGroup(filteredItems, groupByFields, modelId, processConnectFileData.isMetricJob, psetDefinitions);
 
     allItems = allItems.concat(groupedItems);
   });

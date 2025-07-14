@@ -7,7 +7,7 @@
 ></dx-button>
 
 <dx-popup
-  [(visible)]="isVisible"
+  [visible]="isVisible"
   [position]="{ my: 'right top', at: 'right bottom', of: '#profile-button', offset: '0 15' }"
   [hideOnOutsideClick]="true"
   [showTitle]="false"
@@ -15,6 +15,7 @@
   [width]="210"
   [height]="hasExtendedAccess ? 154 : 105"
   [shading]="false"
+  (onHidden)="onHidden()"
 >
   <div class="user-profile-content">
     <div class="user-name">{{ userName }}</div>

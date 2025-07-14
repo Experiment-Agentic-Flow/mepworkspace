@@ -147,10 +147,11 @@ export class AssemblyLibrarySearchService {
         const lengthCountAssemblyDetail = {
           assemblyId: assemblyDetail.id,
           assemblyCategory: assemblyDetail.assemblyCategory,
+          assemblyType: assemblyDetail.assemblyType,
           name: assemblyDetail.description,
-          items: assemblyItems.items,
-          totalItems: assemblyItems.totalItems,
-          totalPages: assemblyItems.totalPages,
+          items: assemblyItems?.items || [],
+          totalItems: assemblyItems?.totalItems || 0,
+          totalPages: assemblyItems?.totalPages || 0,
         } as LengthCountAssemblyDetail;
 
         if (!assemblyItems || assemblyItems.totalItems == 0) {

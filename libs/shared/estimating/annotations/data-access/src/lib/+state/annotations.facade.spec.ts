@@ -589,6 +589,7 @@ describe('AnnotationsFacade', () => {
       const result = await firstValueFrom(subject.currentAnnotationLinkedQty$);
 
       expect(result).toEqual(expect.objectContaining({ countedLength: 12.3456789, countedCount: 3 }));
+      expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledWith(group, true);
     });
   });
 

@@ -20,13 +20,13 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
-  it('should return createLineItemsAnnotations action', () => {
+  it('should return createComponentLineItemsAnnotations action', () => {
     expect(
-      TakeoffOrchestratorActions.createLineItemsAnnotations({
-        annotationGroup: {} as any,
+      TakeoffOrchestratorActions.createComponentLineItemsAnnotations({
+        annotationGroups: [{} as any],
         lineItems: [{} as any],
       }).type
-    ).toBe('[TakeoffOrchestrator] Create Line Items Annotations');
+    ).toBe('[TakeoffOrchestrator] Create Component Line Items Annotations');
   });
 
   it('should return createAssemblyLineItemAnnotation action', () => {
@@ -294,5 +294,43 @@ describe('TakeoffOrchestrator Actions', () => {
     expect(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ errorMessage: 'error' }).type).toBe(
       '[TakeoffOrchestrator] Update Takeoff By Scale Change Failed'
     );
+  });
+
+  describe('Edit Typical actions', () => {
+    it('should return editTypical action', () => {
+      expect(
+        TakeoffOrchestratorActions.editTypical({
+          editTypicalRequest: {
+            estimateId: 'estimateId',
+            editTypicalData: {
+              typicalHeaderId: 'typicalHeaderId',
+              typicalHeaderName: 'Test Typical',
+              categoryId: 'categoryId',
+              categoryName: 'categoryName',
+              items: [],
+              tags: []
+            },
+            deletedLineItemIdsWithLinkedAnnotations: ['item1', 'item2']
+          },
+        }).type
+      ).toBe('[TakeoffOrchestrator] Edit Typical');
+    });
+
+    it('should return editTypicalSuccess action', () => {
+      expect(
+        TakeoffOrchestratorActions.editTypicalSuccess({
+          success: true,
+          typicalHeaderId: 'typicalHeaderId',
+        }).type
+      ).toBe('[TakeoffOrchestrator] Edit Typical Success');
+    });
+
+    it('should return editTypicalFailed action', () => {
+      expect(
+        TakeoffOrchestratorActions.editTypicalFailed({
+          errorMessage: 'Failed to edit typical',
+        }).type
+      ).toBe('[TakeoffOrchestrator] Edit Typical Failed');
+    });
   });
 });
