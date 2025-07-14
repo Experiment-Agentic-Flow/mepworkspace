@@ -5,9 +5,7 @@ import { TakeoffOrchestratorApiService } from './takeoff-orchestrator-api.servic
 import { ISignalRHub, createSignalRHub, stopSignalRHub, findHub } from 'ngrx-signalr-core';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
-import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
-import { startDeleteTakeoff, unlinkLineItemAnnotation } from '../+state/takeoff-orchestrator.actions';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -27,6 +25,7 @@ describe('TakeoffOrchestratorApiService', () => {
   };
 
   beforeEach(() => {
+    TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
         TakeoffOrchestratorApiService,
@@ -56,16 +55,6 @@ describe('TakeoffOrchestratorApiService', () => {
     });
 
     it('should update when facade observable changes', () => {
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({
-        providers: [
-          TakeoffOrchestratorApiService,
-          provideMockStore(),
-          { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
-          { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacadeStub },
-        ],
-      });
-
       const changedValue = true;
       const mockObservable = of(changedValue);
       takeoffOrchestratorFacadeStub.isChangeScaleInProgress$ = mockObservable;

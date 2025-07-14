@@ -1,7 +1,5 @@
 import { TakeoffOrchestratorFacade } from './takeoff-orchestrator.facade';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Actions } from '@ngrx/effects';
@@ -17,12 +15,16 @@ const MockTakeoffOrchestratorEvents = {
 };
 
 describe('Service: TakeoffOrchestrator', () => {
+  let actionsSubject: any;
+
   beforeEach(() => {
+    const { ActionsSubject } = require('@ngrx/store');
+    actionsSubject = new ActionsSubject();
     TestBed.configureTestingModule({
       providers: [
         TakeoffOrchestratorFacade,
         provideMockStore(),
-        { provide: Actions, useValue: new ActionsSubject() },
+        { provide: Actions, useValue: actionsSubject },
         { provide: ScannedActionsSubject, useValue: new ScannedActionsSubject() }
       ],
     });
@@ -179,21 +181,8 @@ describe('Service: TakeoffOrchestrator', () => {
 
   describe('isChangeScaleInProgress$', () => {
     let facade: TakeoffOrchestratorFacade;
-    let actionsSubject: any;
 
     beforeEach(() => {
-      const { ActionsSubject } = require('@ngrx/store');
-      actionsSubject = new ActionsSubject();
-
-      TestBed.configureTestingModule({
-        providers: [
-          TakeoffOrchestratorFacade,
-          provideMockStore(),
-          { provide: Actions, useValue: actionsSubject },
-          { provide: ScannedActionsSubject, useValue: new ScannedActionsSubject() }
-        ],
-      });
-
       facade = TestBed.inject(TakeoffOrchestratorFacade);
     });
 

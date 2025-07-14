@@ -2239,9 +2239,7 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('DrawingsApi Integration', () => {
     beforeEach(() => {
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      createComponent();
     });
 
     it('should inject the DrawingsApi dependency', () => {
