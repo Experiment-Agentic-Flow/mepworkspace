@@ -1868,6 +1868,138 @@ describe('TakeoffOrchestratorEffects', () => {
     });
   });
 
+  describe('editTypical$', () => {
+    it('should call editTypical service method and return EMPTY on success', () => {
+      const typicalHeaderId = 'typical123';
+      const typicalData = {
+        typicalHeaderId,
+        typicalHeaderName: 'Test Typical',
+        categoryId: 'cat456',
+        categoryName: 'Electrical',
+        items: [
+          {
+            id: 'item-001',
+            estimateId: 'est-123',
+            itemDescription: 'Electrical Junction Box',
+          },
+          {
+            id: 'item-002',
+            estimateId: 'est-123',
+            itemDescription: 'EMT Conduit',
+          },
+        ] as EstimateLineItem[],
+        tags: [
+          {
+            id: 'tag-001',
+            name: 'Floor 1',
+            quantity: 1,
+            deleted: false,
+          },
+        ] as WbsTagForTypical[],
+      } as TypicalDefinition;
+
+      const deletedLineItemIdsWithLinkedAnnotations = ['item1', 'item2', 'item3'];
+
+      const editTypicalRequest: EditTypicalRequest = {
+        editTypicalData: typicalData,
+        deletedLineItemIdsWithLinkedAnnotations,
+      };
+
+      const transactionId = 'transactionId';
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const takeoffOrchastratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      jest.spyOn(takeoffOrchastratorApi, 'transactionIdSignal').mockReturnValue(transactionId);
+      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'editTypical').mockReturnValue(of(typicalHeaderId));
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.editTypical({ editTypicalRequest }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.editTypical$).toBeObservable(cold(''));
+      expect(serviceSpy).toHaveBeenCalledWith(editTypicalRequest, transactionId);
+    });
+
+    it('should dispatch TakeoffOrchestratorActions.editTypicalFailed when there is an error thrown by takeoffOrchestratorService.editTypical()', () => {
+      const typicalHeaderId = 'typical123';
+      const typicalData = {
+        typicalHeaderId,
+        typicalHeaderName: 'Test Typical',
+        categoryId: 'cat456',
+        categoryName: 'Electrical',
+        items: [
+          {
+            id: 'item-001',
+            estimateId: 'est-123',
+            itemDescription: 'Electrical Junction Box',
+          },
+          {
+            id: 'item-002',
+            estimateId: 'est-123',
+            itemDescription: 'EMT Conduit',
+          },
+        ] as EstimateLineItem[],
+        tags: [
+          {
+            id: 'tag-001',
+            name: 'Floor 1',
+            quantity: 1,
+            deleted: false,
+          },
+        ] as WbsTagForTypical[],
+      } as TypicalDefinition;
+
+      const deletedLineItemIdsWithLinkedAnnotations = ['item1', 'item2', 'item3'];
+
+      const editTypicalRequest: EditTypicalRequest = {
+        editTypicalData: typicalData,
+        deletedLineItemIdsWithLinkedAnnotations,
+      };
+
+      const errorMessage = 'Failed to edit typical';
+      const transactionId = 'transactionId';
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const takeoffOrchastratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      jest.spyOn(takeoffOrchastratorApi, 'transactionIdSignal').mockReturnValue(transactionId);
+      const serviceSpy = jest
+        .spyOn(takeoffOrchestratorService, 'editTypical')
+        .mockReturnValue(throwError(errorMessage));
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.editTypical({ editTypicalRequest }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.editTypical$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.editTypicalFailed({ errorMessage }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith(editTypicalRequest, transactionId);
+    });
+  });
+
+  describe('editTypicalSuccess$', () => {
+    it('should map TakeoffOrchestratorActions.editTypicalSuccess to TakeoffOrchestratorEvents.editTypicalSuccess', () => {
+      const typicalHeaderId = 'typical123';
+      const success = true;
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.editTypicalSuccess({ success, typicalHeaderId }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.editTypicalSuccess$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorEvents.editTypicalSuccess({ typicalHeaderId }),
+        })
+      );
+    });
+  });
+
   describe('Edit Typical Hub Events', () => {
     it('should start hub, handle "EditTypicalCompleted" event and dispatch editTypicalSuccess action', () => {
       const editTypicalInformation = {
