@@ -43,5 +43,10 @@ export function stateSanitizer(state: any): any {
       ...state.assemblies,
       folders: undefined,
     },
+    contentSearch: null,
+    takeoffOrchestrator: {
+      ...state.takeoffOrchestrator,
+      takeoffResultInformation: null
+    },
   };
 }
