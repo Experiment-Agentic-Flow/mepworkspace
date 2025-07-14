@@ -479,7 +479,7 @@ import { provideStoreDevtools } from '@ngrx/store-devtools';
   if(env.environment.type === 'dev') {
     providers.push(provideStoreDevtools({
       stateSanitizer: stateSanitizer,
-      maxAge: 50, // Retains last 30 states / actions
+      maxAge: 50, // Retains last 50 states / actions
       logOnly: true, // Restrict extension to log-only mode i.e. no state changes such as rollback, commit, or manual dispatch
       autoPause: true, // Pauses recording actions and state changes when the extension window is not open
       trace: false, //  If set to true, will include stack trace for every dispatched action, so you can see it in trace tab jumping directly to that part of code
