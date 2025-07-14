@@ -98,4 +98,15 @@ export class RequestStatusPopupGridComponent implements OnChanges {
       })),
     ];
   }
+
+  customFilterExpression = (filterValue: string) => {
+    if (!filterValue) {
+      return null;
+    }
+
+    // remove any spaces and turn to all characters to lowercase
+    const normalizedIssueTypes = filterValue.replace(/\s+/g, '').toLowerCase();
+
+    return ['issueTypes', 'contains', normalizedIssueTypes];
+  };
 }
