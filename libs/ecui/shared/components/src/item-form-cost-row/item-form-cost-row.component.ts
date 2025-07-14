@@ -19,7 +19,7 @@ import { TranslationLanguageChanged, TrackableChangeUpdate } from "@hcworkspace/
 import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from "@hcworkspace/ecui/ui-common";
 import { Item, ItemRow, ItemUpdate, RecalcedChanges } from "@hcworkspace/ecui/shared/cost-library/feature";
 import { LabEqCrewDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { ChooseCrewResult } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Component({
     selector: "item-form-cost-row",
