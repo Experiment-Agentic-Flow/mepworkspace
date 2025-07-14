@@ -1,4 +1,9 @@
-import { Component, Input} from '@angular/core';
+import { Component, Input, OnInit} from '@angular/core';
+import { DxListModule } from 'devextreme-angular';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { combineLatest, map, Observable } from 'rxjs';
+import { CommonModule } from '@angular/common';
 
 
 @Component({
@@ -6,11 +11,34 @@ import { Component, Input} from '@angular/core';
     templateUrl: './designations-auto-create.component.html',
     styleUrls: ['./designations-auto-create.component.scss'],
     imports: [
-       
+       DxListModule,
+       CommonModule
     ],
     providers: [
         
     ]
 })
-export class DesignationsAutoCreateComponent {
+export class DesignationsAutoCreateComponent implements OnInit {
+
+    drawings: Drawing[] = [];
+    drawings$: Observable<Drawing[]>;
+    constructor(private drawingsFacade: DrawingsFacade) { 
+    }
+
+    ngOnInit() {
+
+      this.drawings$ = combineLatest([
+            this.drawingsFacade.currentActiveAndInactiveDrawings$,
+            this.drawingsFacade.convertingDrawings$,
+        ]).pipe(
+            map(([all, converting]) => [
+            ...all.filter((d) => d.isDigitalDrawing || (!d.imagePath && !d.pngPath)),
+            ...(converting as Drawing[]),
+        ])
+    );
+
+        this.drawings$.subscribe((drawings) => {
+            this.drawings = drawings;
+        });
+    }
 }

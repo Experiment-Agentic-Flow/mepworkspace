@@ -26,3 +26,30 @@
 ::ng-deep .dx-popup-content {
   padding: 0;
 }
+
+:host ::ng-deep .dx-list-item-content {
+  padding: 2px 16px;
+  height:172px;
+}
+
+:host ::ng-deep .dx-list-item {
+  border: none;  
+}
+
+.img-fill {
+  width: 100%;
+  height: 100%;
+  border: 1px solid #B7B9C3;
+  border-radius: 4px;
+}
+
+.drawing-name{
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  height: 18px;
+  vertical-align: middle;
+  margin-top: 2px;
+  margin-bottom: 2px;
+  
+}
