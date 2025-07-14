@@ -22,8 +22,8 @@ import {
   takeoffManagerLoadedSuccess,
   QuantityTakeoffPartialState,
   ConnectFileItem,
-  ChangeSetDetails,
-  ChangeSetItem,
+  ChangeSet,
+  updateChangeSetRequest,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Observable, filter, firstValueFrom, forkJoin, from, map, tap, lastValueFrom } from 'rxjs';
 import { ActivePropertiesInfo } from '@hcworkspace/livecount/models/model';
@@ -196,19 +196,18 @@ export class TakeoffItemGridConfig {
       },
       onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
       update: async (key, values) => {
-        const updateRequest: ChangeSetDetails = {
+        const updateRequest: updateChangeSetRequest = {
           id: key,
           estimateId: selectedEstimateId,
           parentId: parentId ?? null,
-          changeset: [
+          changeset: 
             Object.keys(values).reduce((acc, prop) => {
               acc = {
                 fieldName: prop,
-                value: values[prop].value !== undefined ? values[prop].value : values[prop],
-              } as ChangeSetItem;
+                value: JSON.stringify(values[prop].value !== undefined ? values[prop].value : values[prop]),
+              } as ChangeSet;
               return acc;
-            }, {} as ChangeSetItem),
-          ],
+            }, {} as ChangeSet),
         };
         console.log('Updating takeoff item:', key, values, updateRequest);
         return firstValueFrom(this.quantityTakeoffService.updateTakeoffItem(updateRequest)).then(async (response) => {

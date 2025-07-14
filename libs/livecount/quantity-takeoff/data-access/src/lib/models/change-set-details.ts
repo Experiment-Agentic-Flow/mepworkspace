@@ -1,4 +1,4 @@
-export interface ChangeSetItem {
+export interface ChangeSet {
   fieldName: string;
   value: string;
 }
@@ -7,5 +7,12 @@ export interface ChangeSetDetails {
   id: string;
   estimateId: string;
   parentId?: string;
-  changeset: ChangeSetItem[];
+  changesets: ChangeSet[];
+}
+
+export interface updateChangeSetRequest {
+  id: string;
+  estimateId: string;
+  parentId?: string;
+  changeset: ChangeSet;
 }
