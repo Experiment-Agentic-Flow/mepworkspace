@@ -4,7 +4,7 @@
 
           <dx-list 
             [dataSource]="drawings" 
-            height="100%" 
+            height="calc(100% - 15px)" 
             [searchEnabled]="true"
             searchExpr="name"
           >
@@ -32,8 +32,14 @@
                     "
                     [ngClass]="[item.rotation % 180 == 0 ? 'img-fluid' : 'h-100']"
                 />
-                <div class="drawing-name">
-                    {{item.name}}
+                
+                <div class="name-and-page">
+                    <div class="drawing-name">
+                        {{item.name}}
+                    </div>
+                    <div class="page-number">
+                        {{item.pageNumber}}
+                    </div>
                 </div>
                
                 

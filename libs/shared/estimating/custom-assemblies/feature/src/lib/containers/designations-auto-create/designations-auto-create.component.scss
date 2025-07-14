@@ -28,12 +28,16 @@
 }
 
 :host ::ng-deep .dx-list-item-content {
-  padding: 2px 16px;
+  padding: 2px 12px;
   height:172px;
 }
 
 :host ::ng-deep .dx-list-item {
   border: none;  
+}
+
+:host ::ng-deep .dx-list-search {
+  margin: 16px 12px 4px 12px
 }
 
 .img-fill {
@@ -49,7 +53,19 @@
   text-overflow: ellipsis;
   height: 18px;
   vertical-align: middle;
+  width: 162px;
+  float:left;
+}
+
+.name-and-page {
   margin-top: 2px;
   margin-bottom: 2px;
-  
+  width: 178px;
+}
+
+.page-number{
+  white-space: nowrap;
+  height: 18px;
+  vertical-align: middle;
+  float: right;
 }
