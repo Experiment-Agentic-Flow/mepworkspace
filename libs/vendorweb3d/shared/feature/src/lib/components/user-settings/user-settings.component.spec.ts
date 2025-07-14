@@ -81,6 +81,12 @@ describe('UserSettingsComponent', () => {
     expect(component.isVisible).toBe(false);
   });
 
+  it('should hide popup', () => {
+    component.isVisible = true;
+    component.onHidden();
+    expect(component.isVisible).toBe(false);
+  });
+
   it('should call logout method from facade', () => {
     component.logout();
     expect(mepAuthenticateFacade.logout).toHaveBeenCalled();
