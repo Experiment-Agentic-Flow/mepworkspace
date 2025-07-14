@@ -28,7 +28,7 @@
       [showBorders]="false"
       (onContentReady)="onContentReady($event)"
     >
-      <dxo-header-filter [visible]="true"></dxo-header-filter>
+      <dxo-header-filter [visible]="true" height="auto"></dxo-header-filter>
       <dxo-search-panel [visible]="true" placeholder="Search"></dxo-search-panel>
       <dxo-scrolling [useNative]="false" [scrollByContent]="true" [scrollByThumb]="true"> </dxo-scrolling>
       <dxi-column
@@ -114,10 +114,11 @@
         dataType="string"
         cellTemplate="issueTypes"
         caption="Issue Type"
+        [calculateFilterExpression]="customFilterExpression"
         alignment="left"
         [width]="200"
       >
-        <dxo-header-filter [visible]="true" [dataSource]="getIssueTypeFilters()"></dxo-header-filter>
+        <dxo-header-filter [visible]="true" [dataSource]="getIssueTypeFilters()" ></dxo-header-filter>
         <div *dxTemplate="let mkc of 'issueTypes'">
           <div class="issue-type">
             <span class="issue-type-chips">{{ mkc.data.issueTypes[0] | fittingIssueTypes }}</span>
