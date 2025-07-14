@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
@@ -20,10 +20,12 @@ export class CableSeparateCpcComponent {
 
   separateCpc$ : Observable<SeparateCpcConductor|undefined>;
   separateCpcOpts$ : Observable<SeparateCpcConductorOptions | undefined>;
+  isInputEnabledSignal: Signal<boolean>;
 
   constructor(private cableFacade: CableFacade) {
     this.separateCpc$ = cableFacade.separateCpc$;
     this.separateCpcOpts$ = cableFacade.separateCpcOpts$;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   onUpdateIsChecked(cpc: SeparateCpcConductor, checked: boolean){

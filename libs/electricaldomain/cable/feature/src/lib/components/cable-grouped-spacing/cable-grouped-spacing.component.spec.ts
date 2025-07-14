@@ -35,6 +35,7 @@ describe('CableGroupedSpacingComponent', () => {
   let cableFacade: Partial<CableFacade> = {
     spacing$ : of(0.25),
     spacingOpts$ : of(spacingOpts),
+    inputEnabledSignal: signal(true),
     spacingWithRangeOptionsSignal : signal<NumberWithOptions>({value: 1, options: defNumberOptions}),
     updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { }
   }

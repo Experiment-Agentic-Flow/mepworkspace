@@ -6,9 +6,11 @@
             <div class="grp-arrangement-container">
                 <label class="cable-label-text arrangement-text-container">{{t('cable.grouping.supports')}}</label>
                 <div class="dropdown-container">
-                    <div class="dropdown-input-container" style="flex-direction: column; width: 268px;">
+                    <div class="dropdown-input-container" style="flex-direction: column; width: 268px;"
+                    [class.disabled]="!isInputEnabledSignal()">
                         <mat-select id="noSupports" class="dropdown-input-text dropdown-icon-16"
-                            [(ngModel)]="support.noOfSupports" (selectionChange)="onUpdateNoOfSupports($event)">
+                            [(ngModel)]="support.noOfSupports" (selectionChange)="onUpdateNoOfSupports($event)"
+                            [disabled]="!isInputEnabledSignal()">
                             <mat-option class="dropdown-input-text dropdown-option-notick"
                                 [ngStyle]="{'color': item.value === 0 ? '#B7B9C3' : '#464B52'}"
                                 *ngFor="let item of support.opts.availableOptions"
