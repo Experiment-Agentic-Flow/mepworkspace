@@ -89,7 +89,9 @@
     "label": "Takeoff Items"
   },
   "exposeTakeoffData": {
-    "tooltip": "Prepare takeoff data for WinEst"
+    "tooltip": "Prepare takeoff data for WinEst",
+    "successMessage": "Takeoff data prepared successfully.",
+    "failureMessage": "Failed to prepare takeoff data."
   },
   "varies": "Varies",
   "cancel": "Cancel"

@@ -1,4 +1,5 @@
 import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { IMPERIAL_UNITS, METRIC_UNITS } from '../constants/unit.constants';
 
 export function getCovertedPropertyValue(propertyType: PropertyType, value: number, isMetricJob: boolean): number {
   // Early return for invalid values
