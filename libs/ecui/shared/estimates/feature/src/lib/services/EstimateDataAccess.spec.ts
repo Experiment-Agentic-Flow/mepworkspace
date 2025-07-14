@@ -49,189 +49,199 @@ describe(EstimateDataAccess.name, () => {
         estimate.setMepEstimateDto(mepEst);
     });
 
-    it('should updateEstimate', () => {
-        let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+    describe('updateEstimate', () => {
+        it('should succeed - updateEstimate', () => {
+            let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
 
-        const spy = spyOn(esSvc, 'update').and.returnValue(of());
-        const spyError = spyOn(subject.ecNotifier.estimateWriteFailed$, 'next').and.callThrough();
+            const spy = spyOn(esSvc, 'update').and.returnValue(of());
+            const spyError = spyOn(subject.ecNotifier.estimateWriteFailed$, 'next').and.callThrough();
 
-        subject.updateEstimate();
-        expect(spy).toHaveBeenCalled();
-        expect(spyError).toHaveBeenCalledTimes(0);
+            subject.updateEstimate();
+            expect(spy).toHaveBeenCalled();
+            expect(spyError).toHaveBeenCalledTimes(0);
+        });
+
+        it('should notify failure on error - updateEstimate', () => {
+            let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+
+            const spy = spyOn(esSvc, 'update').and.returnValue(throwError(() => new Error('error') as any));
+            const spyNext = spyOn(subject.ecNotifier.estimateWriteFailed$, 'next').and.callThrough();
+
+            subject.updateEstimate();
+            expect(spy).toHaveBeenCalled();
+            expect(spyNext).toHaveBeenCalled();
+        });
     });
 
-    it('should updateEstimate error', () => {
-        let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+    describe('updateEstimateModified', () => {    
+        it('should succeed - updateEstimateModified', () => {
+            let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+            spyOn(esSvc, 'update').and.returnValue(of(subject.estimate.mepEstimate.mepEstimateDto));
 
-        const spy = spyOn(esSvc, 'update').and.returnValue(throwError(() => new Error('error') as any));
-        const spyNext = spyOn(subject.ecNotifier.estimateWriteFailed$, 'next').and.callThrough();
+            const spy = spyOn(subject.estimate, 'copyMepEstimateDates');
+            subject.updateEstimateModifiedDate();
+            expect(spy).toHaveBeenCalled();
+        });
 
-        subject.updateEstimate();
-        expect(spy).toHaveBeenCalled();
-        expect(spyNext).toHaveBeenCalled();
+        it('should notify failure on error - updateEstimateModified', () => {
+            let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+            spyOn(esSvc, 'update').and.returnValue(throwError(() => new Error('error') as any));
+
+            const spyNext = spyOn(subject.ecNotifier.estimateWriteFailed$, 'next').and.callThrough();
+            subject.updateEstimateModifiedDate();
+            expect(spyNext).toHaveBeenCalled();
+        });
     });
 
-    it('should updateEstimateModified', () => {
-        let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-        spyOn(esSvc, 'update').and.returnValue(of(subject.estimate.mepEstimate.mepEstimateDto));
+    describe('writeToHistory', () => {    
+        it('should save to service on addEstimateItems when writeToHistory', () => {
+            let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
 
-        const spy = spyOn(subject.estimate, 'copyMepEstimateDates');
-        subject.updateEstimateModifiedDate();
-        expect(spy).toHaveBeenCalled();
+            const estimateItem = new EstimateItem(subject.estimate, "estitem1");
+            const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
+
+            let testValue = 0;
+            const completed = (error?: HttpErrorResponse) => { testValue = 1; } ;
+
+            const spyAdd = spyOn(eiSvc, 'addEstimateItems').and.returnValue(of([]));
+
+            subject.writeToHistory([trackableChangeAdd], completed);
+            expect(spyAdd).toHaveBeenCalled();
+            expect(testValue).toBe(1);
+        });
+
+        it('should notify failure when writeToHistory fails', () => {
+            let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+
+            const estimateItem = new EstimateItem(subject.estimate, "estitem1");
+            const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
+
+            let testValue = '';
+            const completed = (error?: HttpErrorResponse) => { testValue = error.toString(); } ;
+
+            const spyAdd = spyOn(eiSvc, 'addEstimateItems').and.returnValue(throwError(() => new Error('error') as any));
+            const spyNext = spyOn(subject.ecNotifier.historyWriteFailed$, 'next').and.callThrough();
+
+            subject.writeToHistory([trackableChangeAdd], completed);
+            expect(spyAdd).toHaveBeenCalled();
+            expect(spyNext).toHaveBeenCalled();
+            expect(testValue).toBe('Error: error');
+        });
     });
 
-    it('should updateEstimateModified and handle error', () => {
-        let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-        spyOn(esSvc, 'update').and.returnValue(throwError(() => new Error('error') as any));
+    describe('applyEstimateItemChanges', () => {    
+        it('should save to service and notify success on successful applyEstimateItemChanges', () => {
+            let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
 
-        const spyNext = spyOn(subject.ecNotifier.estimateWriteFailed$, 'next').and.callThrough();
-        subject.updateEstimateModifiedDate();
-        expect(spyNext).toHaveBeenCalled();
+            const estimateItem = new EstimateItem(subject.estimate, "estitem1");
+            const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
+            const trackableChangeDelete = new TrackableChangeDeleteRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
+            const trackableChangeUpdate = new TrackableChangeUpdate(estimateItem.id, estimateItem.id, estimateItem.typeId, "id:");
+
+            let testValue = 0;
+            const doneSuccess = (error?: HttpErrorResponse) => { testValue = 1; } ;
+
+            spyOn(eiSvc, 'addEstimateItems').and.returnValue(of([]));
+            const spyAdd = spyOn(subject.ecNotifier.itemsAdded$, 'next').and.callThrough();
+            const spyDel = spyOn(subject.ecNotifier.itemsDeleted$, 'next').and.callThrough();
+            const spyUpd = spyOn(subject.ecNotifier.itemsUpdated$, 'next').and.callThrough();
+
+            subject.applyEstimateItemChanges([trackableChangeAdd], new Date(), doneSuccess);
+            expect(spyAdd).toHaveBeenCalledTimes(1);
+            expect(spyDel).toHaveBeenCalledTimes(0);
+            expect(spyUpd).toHaveBeenCalledTimes(0);
+
+
+            subject.applyEstimateItemChanges([trackableChangeDelete], new Date(), doneSuccess);
+            expect(spyAdd).toHaveBeenCalledTimes(1);
+            expect(spyDel).toHaveBeenCalledTimes(1);
+            expect(spyUpd).toHaveBeenCalledTimes(0);
+
+
+            subject.applyEstimateItemChanges([trackableChangeUpdate], new Date(), doneSuccess);
+            expect(spyAdd).toHaveBeenCalledTimes(1);
+            expect(spyDel).toHaveBeenCalledTimes(1);
+            expect(spyUpd).toHaveBeenCalledTimes(1);
+
+            subject.applyEstimateItemChanges([trackableChangeAdd, trackableChangeDelete, trackableChangeUpdate], new Date(), doneSuccess);
+            expect(spyAdd).toHaveBeenCalledTimes(2);
+            expect(spyDel).toHaveBeenCalledTimes(2);
+            expect(spyUpd).toHaveBeenCalledTimes(2);
+            expect(testValue).toBe(1);
+        });
+
+        it('should notify failure on error in applyEstimateItemChanges', () => {
+            let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+
+            const estimateItem = new EstimateItem(subject.estimate, "estitem1");
+            const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
+            const trackableChangeDelete = new TrackableChangeDeleteRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
+            const trackableChangeUpdate = new TrackableChangeUpdate(estimateItem.id, estimateItem.id, estimateItem.typeId, "id:");
+
+            let successValue = 0;
+            let failedValue = 0;
+            const doneSuccess = () => { successValue = 1; } ;
+            const doneFailed = (error?: HttpErrorResponse) => { failedValue = 2; } ;
+
+            spyOn(eiSvc, 'addEstimateItems').and.returnValue(throwError(() => new Error('error') as any));
+            const spyAdd = spyOn(subject.ecNotifier.itemsAddFailed$, 'next').and.callThrough();
+            const spyDel = spyOn(subject.ecNotifier.itemsDeleteFailed$, 'next').and.callThrough();
+            const spyUpd = spyOn(subject.ecNotifier.itemsUpdateFailed$, 'next').and.callThrough();
+
+            subject.applyEstimateItemChanges([trackableChangeAdd], new Date(), doneSuccess);
+            expect(spyAdd).toHaveBeenCalledTimes(1);
+            expect(spyDel).toHaveBeenCalledTimes(0);
+            expect(spyUpd).toHaveBeenCalledTimes(0);
+
+
+            subject.applyEstimateItemChanges([trackableChangeDelete], new Date(), doneSuccess);
+            expect(spyAdd).toHaveBeenCalledTimes(1);
+            expect(spyDel).toHaveBeenCalledTimes(1);
+            expect(spyUpd).toHaveBeenCalledTimes(0);
+
+
+            subject.applyEstimateItemChanges([trackableChangeUpdate], new Date(), doneSuccess);
+            expect(spyAdd).toHaveBeenCalledTimes(1);
+            expect(spyDel).toHaveBeenCalledTimes(1);
+            expect(spyUpd).toHaveBeenCalledTimes(1);
+
+            subject.applyEstimateItemChanges([trackableChangeAdd, trackableChangeDelete, trackableChangeUpdate], new Date(), doneSuccess, doneFailed);
+            expect(spyAdd).toHaveBeenCalledTimes(2);
+            expect(spyDel).toHaveBeenCalledTimes(2);
+            expect(spyUpd).toHaveBeenCalledTimes(2);
+
+            expect(successValue).toBe(0);
+            expect(failedValue).toBe(2);
+        });
     });
 
-    it('should writeToHistory', () => {
-        let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+    describe('updateItem on EstimateInfo', () => {       
+        it('should save to service notify success in a updateItem on EstimateInfo', () => {
+            let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+            let trackableChangeUpdate = new TrackableChangeUpdate("estinfo", "estinfo", EstimateInfo.typeId, "sections.estimate.projectCode", "", "newProjeCode");
+            let estimateInfo = estimate.estimateInfo;
 
-        const estimateItem = new EstimateItem(subject.estimate, "estitem1");
-        const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
+            const spyUpdateEst = spyOn(esSvc, 'update').and.returnValue(of(estimate.mepEstimate.mepEstimateDto));
+            const spyUpd = spyOn(subject.ecNotifier.itemsUpdated$, 'next').and.callThrough();
+            
+            subject.updateItem(TypeId.EstimateInfo, estimateInfo, "sections.estimate.projectCode", trackableChangeUpdate, ChangeMethod.RowUpdate);
+            expect(spyUpdateEst).toHaveBeenCalledTimes(1);
+            expect(spyUpd).toHaveBeenCalledTimes(1);        
 
-        let testValue = 0;
-        const completed = (error?: HttpErrorResponse) => { testValue = 1; } ;
+        });
 
-        const spyAdd = spyOn(eiSvc, 'addEstimateItems').and.returnValue(of([]));
+        it('should notify failure in a updateItem on EstimateInfo', () => {
+            let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+            let trackableChangeUpdate = new TrackableChangeUpdate("estinfo", "estinfo", EstimateInfo.typeId, "sections.estimate.projectCode", "", "newProjeCode");
+            let estimateInfo = estimate.estimateInfo;
 
-        subject.writeToHistory([trackableChangeAdd], completed);
-        expect(spyAdd).toHaveBeenCalled();
-        expect(testValue).toBe(1);
-    });
+            const spyUpdateEst = spyOn(esSvc, 'update').and.returnValue(throwError(() => new Error('error') as any));
+            const spyError = spyOn(subject.ecNotifier.itemsUpdateFailed$, 'next').and.callThrough();
 
-    it('should writeToHistory and handle error', () => {
-        let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-
-        const estimateItem = new EstimateItem(subject.estimate, "estitem1");
-        const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
-
-        let testValue = '';
-        const completed = (error?: HttpErrorResponse) => { testValue = error.toString(); } ;
-
-        const spyAdd = spyOn(eiSvc, 'addEstimateItems').and.returnValue(throwError(() => new Error('error') as any));
-        const spyNext = spyOn(subject.ecNotifier.historyWriteFailed$, 'next').and.callThrough();
-
-        subject.writeToHistory([trackableChangeAdd], completed);
-        expect(spyAdd).toHaveBeenCalled();
-        expect(spyNext).toHaveBeenCalled();
-        expect(testValue).toBe('Error: error');
-    });
-
-    it('should applyEstimateItemChanges', () => {
-        let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-
-        const estimateItem = new EstimateItem(subject.estimate, "estitem1");
-        const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
-        const trackableChangeDelete = new TrackableChangeDeleteRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
-        const trackableChangeUpdate = new TrackableChangeUpdate(estimateItem.id, estimateItem.id, estimateItem.typeId, "id:");
-
-        let testValue = 0;
-        const doneSuccess = (error?: HttpErrorResponse) => { testValue = 1; } ;
-
-        spyOn(eiSvc, 'addEstimateItems').and.returnValue(of([]));
-        const spyAdd = spyOn(subject.ecNotifier.itemsAdded$, 'next').and.callThrough();
-        const spyDel = spyOn(subject.ecNotifier.itemsDeleted$, 'next').and.callThrough();
-        const spyUpd = spyOn(subject.ecNotifier.itemsUpdated$, 'next').and.callThrough();
-
-        subject.applyEstimateItemChanges([trackableChangeAdd], new Date(), doneSuccess);
-        expect(spyAdd).toHaveBeenCalledTimes(1);
-        expect(spyDel).toHaveBeenCalledTimes(0);
-        expect(spyUpd).toHaveBeenCalledTimes(0);
-
-
-        subject.applyEstimateItemChanges([trackableChangeDelete], new Date(), doneSuccess);
-        expect(spyAdd).toHaveBeenCalledTimes(1);
-        expect(spyDel).toHaveBeenCalledTimes(1);
-        expect(spyUpd).toHaveBeenCalledTimes(0);
-
-
-        subject.applyEstimateItemChanges([trackableChangeUpdate], new Date(), doneSuccess);
-        expect(spyAdd).toHaveBeenCalledTimes(1);
-        expect(spyDel).toHaveBeenCalledTimes(1);
-        expect(spyUpd).toHaveBeenCalledTimes(1);
-
-        subject.applyEstimateItemChanges([trackableChangeAdd, trackableChangeDelete, trackableChangeUpdate], new Date(), doneSuccess);
-        expect(spyAdd).toHaveBeenCalledTimes(2);
-        expect(spyDel).toHaveBeenCalledTimes(2);
-        expect(spyUpd).toHaveBeenCalledTimes(2);
-        expect(testValue).toBe(1);
-    });
-
-    it('should applyEstimateItemChanges and handle error', () => {
-        let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-
-        const estimateItem = new EstimateItem(subject.estimate, "estitem1");
-        const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
-        const trackableChangeDelete = new TrackableChangeDeleteRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
-        const trackableChangeUpdate = new TrackableChangeUpdate(estimateItem.id, estimateItem.id, estimateItem.typeId, "id:");
-
-        let successValue = 0;
-        let failedValue = 0;
-        const doneSuccess = () => { successValue = 1; } ;
-        const doneFailed = (error?: HttpErrorResponse) => { failedValue = 2; } ;
-
-        spyOn(eiSvc, 'addEstimateItems').and.returnValue(throwError(() => new Error('error') as any));
-        const spyAdd = spyOn(subject.ecNotifier.itemsAddFailed$, 'next').and.callThrough();
-        const spyDel = spyOn(subject.ecNotifier.itemsDeleteFailed$, 'next').and.callThrough();
-        const spyUpd = spyOn(subject.ecNotifier.itemsUpdateFailed$, 'next').and.callThrough();
-
-        subject.applyEstimateItemChanges([trackableChangeAdd], new Date(), doneSuccess);
-        expect(spyAdd).toHaveBeenCalledTimes(1);
-        expect(spyDel).toHaveBeenCalledTimes(0);
-        expect(spyUpd).toHaveBeenCalledTimes(0);
-
-
-        subject.applyEstimateItemChanges([trackableChangeDelete], new Date(), doneSuccess);
-        expect(spyAdd).toHaveBeenCalledTimes(1);
-        expect(spyDel).toHaveBeenCalledTimes(1);
-        expect(spyUpd).toHaveBeenCalledTimes(0);
-
-
-        subject.applyEstimateItemChanges([trackableChangeUpdate], new Date(), doneSuccess);
-        expect(spyAdd).toHaveBeenCalledTimes(1);
-        expect(spyDel).toHaveBeenCalledTimes(1);
-        expect(spyUpd).toHaveBeenCalledTimes(1);
-
-        subject.applyEstimateItemChanges([trackableChangeAdd, trackableChangeDelete, trackableChangeUpdate], new Date(), doneSuccess, doneFailed);
-        expect(spyAdd).toHaveBeenCalledTimes(2);
-        expect(spyDel).toHaveBeenCalledTimes(2);
-        expect(spyUpd).toHaveBeenCalledTimes(2);
-
-        expect(successValue).toBe(0);
-        expect(failedValue).toBe(2);
-    });
-
-    it('should update EstimateInfo', () => {
-        let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-        let trackableChangeUpdate = new TrackableChangeUpdate("estinfo", "estinfo", EstimateInfo.typeId, "sections.estimate.projectCode", "", "newProjeCode");
-        let estimateInfo = estimate.estimateInfo;
-
-        const spyUpdateEst = spyOn(esSvc, 'update').and.returnValue(of(estimate.mepEstimate.mepEstimateDto));
-        const spyUpd = spyOn(subject.ecNotifier.itemsUpdated$, 'next').and.callThrough();
-        
-        subject.updateItem(TypeId.EstimateInfo, estimateInfo, "sections.estimate.projectCode", trackableChangeUpdate, ChangeMethod.RowUpdate);
-        expect(spyUpdateEst).toHaveBeenCalledTimes(1);
-        expect(spyUpd).toHaveBeenCalledTimes(1);        
-
-    });
-
-    it('should update EstimateInfo and handle error', () => {
-        let subject = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
-        let trackableChangeUpdate = new TrackableChangeUpdate("estinfo", "estinfo", EstimateInfo.typeId, "sections.estimate.projectCode", "", "newProjeCode");
-        let estimateInfo = estimate.estimateInfo;
-
-        const spyUpdateEst = spyOn(esSvc, 'update').and.returnValue(throwError(() => new Error('error') as any));
-        const spyError = spyOn(subject.ecNotifier.itemsUpdateFailed$, 'next').and.callThrough();
-
-        subject.updateItem(TypeId.EstimateInfo, estimateInfo, "sections.estimate.projectCode", trackableChangeUpdate, ChangeMethod.RowUpdate);
-        expect(spyUpdateEst).toHaveBeenCalledTimes(1);
-        expect(spyError).toHaveBeenCalled();
+            subject.updateItem(TypeId.EstimateInfo, estimateInfo, "sections.estimate.projectCode", trackableChangeUpdate, ChangeMethod.RowUpdate);
+            expect(spyUpdateEst).toHaveBeenCalledTimes(1);
+            expect(spyError).toHaveBeenCalled();
+        });
     });
 
     it('should update EstimateItem when there are pending updates', () => {
