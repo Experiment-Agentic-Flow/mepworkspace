@@ -1,6 +1,6 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgModule, computed, inject } from '@angular/core';
+import { EnvironmentProviders, NgModule, Provider, computed, inject } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
@@ -261,9 +261,8 @@ import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 
-@NgModule({
-  declarations: [McaaUserSettingComponent, AppComponent],
-  providers: [
+
+  const providers: (EnvironmentProviders | Provider) = [
     {
       provide: ENVIRONMENT_TYPE,
       useFactory: () => env.environment.type,
@@ -476,7 +475,9 @@ import { provideStoreDevtools } from '@ngrx/store-devtools';
         },
       };
     }),
-    provideStoreDevtools({
+  ];
+  if(env.environment.type === 'dev') {
+    providers.push(provideStoreDevtools({
       stateSanitizer: stateSanitizer,
       maxAge: 50, // Retains last 30 states / actions
       logOnly: true, // Restrict extension to log-only mode i.e. no state changes such as rollback, commit, or manual dispatch
@@ -484,8 +485,11 @@ import { provideStoreDevtools } from '@ngrx/store-devtools';
       trace: false, //  If set to true, will include stack trace for every dispatched action, so you can see it in trace tab jumping directly to that part of code
       traceLimit: 75, // maximum stack trace frames to be stored (in case trace option was provided as true)
       connectInZone: true // If set to true, the connection is established within the Angular zone
-    })
-  ],
+    }));
+  }
+  @NgModule({
+  declarations: [McaaUserSettingComponent, AppComponent],
+  providers: providers,
   imports: [
     AppEndpointModule,
     SharedEstimatingContentProviderTopazComponentFeatureModule,
