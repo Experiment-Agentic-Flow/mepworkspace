@@ -28,6 +28,7 @@ import {
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import {
+  ConnectFileItem,
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
@@ -61,6 +62,7 @@ import {
   Update3DModelRequest,
 } from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
+import { ExposeTakeoffDataRequest } from 'libs/livecount/quantity-takeoff/data-access/src/lib/models/expose-takeoff-data-request';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -774,9 +776,38 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       },
     ];
   }
-  exposeTakeoffData() {
-    
+
+  async exposeTakeoffData() {
+    this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
+
+    const exposeTakeoffDataRequest: ExposeTakeoffDataRequest = {
+      estimateId: this.selectedEstimateId,
+      activeColumns: this.activeColumnsList
+        .filter(col => 
+          // Exclude documentName and rowSelector columns
+          col.id !== 'documentName' && 
+          col.id !== this.gridConfig.rowSelector
+        )
+        .map(col => col.id),
+    };
+
+    this.quantityTakeoffManagerFacade.exposeTakeoffData(exposeTakeoffDataRequest);
+
+    const response = await firstValueFrom(this.quantityTakeoffManagerFacade.exposeTakeoffDataResponse$);
+
+    this.mepGrid.dxGrid.instance.instance().endCustomLoading();
+
+    if (response.isSuccess) {
+      this.toastService.success(
+        this.translocoService.translate('quantityTakeoffFeature.exposeTakeoffData.successMessage')
+      );
+    } else {
+      this.toastService.error(
+        this.translocoService.translate('quantityTakeoffFeature.exposeTakeoffData.failureMessage')
+      );
+    }
   }
+
   downloadTakeoffItems() {
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet();
