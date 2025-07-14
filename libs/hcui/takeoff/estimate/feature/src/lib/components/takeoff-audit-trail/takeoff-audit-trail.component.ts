@@ -165,4 +165,9 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   reloadAuditTrail() {
     this.auditTrailGrid.reloadGrid();
   }
+
+  onWbsUpdateSuccess() {
+    this.reloadAuditTrail();
+    this.takeoffFacade.resetIsUpdatedWbsSuccessfully();
+  }
 }
