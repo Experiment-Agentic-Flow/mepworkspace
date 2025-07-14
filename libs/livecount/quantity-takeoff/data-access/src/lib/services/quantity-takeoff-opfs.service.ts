@@ -462,7 +462,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     // Call both services in parallel
     return forkJoin({
       psetDefinitionsForConnectFileIds: this.quantityTakeoffService.getPsetDefinitions(connectFileIds),
-      ChangeSetDetails: this.quantityTakeoffService.getChangeSetsForModels(estimateId).pipe(
+      ChangeSetDetails: this.quantityTakeoffService.getChangeSetsForEstimate(estimateId).pipe(
         catchError((error) => {
           console.error('Error loading change sets:', error);
           return of([] as ChangeSetDetails[]); // Return empty array on error
@@ -485,20 +485,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     );
   }
 
-  /**
-   * Process change set details for updating quantities
-   * @param ChangeSetDetails Array of change set details to process
-   * @returns Observable indicating whether the operation was successful
-   */
-  processChangeSetDetails(ChangeSetDetails: ChangeSetDetails[]): Observable<boolean> {
-    if (!ChangeSetDetails?.length) {
-      console.warn('No change set details provided for processing');
-      return of(true);
-    }
-
-    const estimateId = this.estimatesApi.selectedEstimateId();
-    this.opfsService.saveChangeSetDetails(estimateId, ChangeSetDetails);
-  }
   /**
    * Load connect files required for processing
    * @param connectFileIds Array of connect file IDs to load

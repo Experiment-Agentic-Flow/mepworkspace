@@ -200,14 +200,18 @@ export class TakeoffItemGridConfig {
           id: key,
           estimateId: selectedEstimateId,
           parentId: parentId ?? null,
-          changeset: 
-            Object.keys(values).reduce((acc, prop) => {
-              acc = {
-                fieldName: prop,
-                value: JSON.stringify(values[prop].value !== undefined ? values[prop].value : values[prop]),
-              } as ChangeSet;
-              return acc;
-            }, {} as ChangeSet),
+          changeset: Object.keys(values).reduce((acc, prop) => {
+            acc = {
+              fieldName: prop,
+              value:
+                values[prop].value !== undefined
+                  ? isNaN(values[prop].value)
+                    ? values[prop].value
+                    : JSON.stringify(values[prop].value)
+                  : values[prop],
+            } as ChangeSet;
+            return acc;
+          }, {} as ChangeSet),
         };
         console.log('Updating takeoff item:', key, values, updateRequest);
         return firstValueFrom(this.quantityTakeoffService.updateTakeoffItem(updateRequest)).then(async (response) => {
