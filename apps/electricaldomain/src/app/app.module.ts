@@ -43,7 +43,7 @@ import { AppEndpointModule } from './app-endpoint.module';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
 
-import { registerLocaleData } from '@angular/common';
+import { registerLocaleData } from '@angular/common'; 
 import localeEn from '@angular/common/locales/en';
 import localeDe from '@angular/common/locales/de';
 import localeNl from '@angular/common/locales/nl';
@@ -108,10 +108,6 @@ registerLocaleData(localeNl, 'nl');
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AppModule {
-  constructor(service: TranslocoService) {
-    const language = getBrowserLanguage();
-    service.setActiveLang(language);
-  }
 }
 
 export function getBrowserLanguage(): string {
