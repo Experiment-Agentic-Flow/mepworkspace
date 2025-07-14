@@ -19,7 +19,7 @@ import { TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/data-a
   providers: [TakeoffPanelFacade],
   standalone: false,
 })
-export class EstimateTakeoffComponent implements OnInit {
+export class EstimateTakeoffComponent {
   @ViewChild(AdaptiveLayoutTakeoffContainerComponent) takeoffContainer: AdaptiveLayoutTakeoffContainerComponent;
 
   disableTakeoff = false;
@@ -46,7 +46,7 @@ export class EstimateTakeoffComponent implements OnInit {
   private readonly shouldUseSplitAuditTrailLayout: Signal<boolean> = computed(() => this.isSplitAuditTrailEnabled());
   isSplitAuditTrailMode$: Observable<boolean> = toObservable(this.shouldUseSplitAuditTrailLayout);
 
-  ngOnInit() {
+  constructor() {
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationSkipped && event.url == '/estimate-takeoff'),

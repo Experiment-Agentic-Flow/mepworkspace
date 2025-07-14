@@ -113,58 +113,38 @@ describe('EstimateTakeoffComponent', () => {
     });
   }
   it('should create', () => {
-    TestBed.runInInjectionContext(() => {
-      initComponent();
-      expect(component).toBeTruthy();
-    });
+    initComponent();
+    expect(component).toBeTruthy();
   });
 
-  //  it('should set activeBottomPanel to AuditTrail on NavigationSkipped event', () => {
-  //   initComponent();
-  //   component.activeBottomPanel = TakeoffBottomPanelType.CustomItem;
-  //   fixture.detectChanges();
-  //   routerEvents$.next(new NavigationSkipped(1, '/estimate-takeoff', 'Already on the page'));
-  //   expect(component.activeBottomPanel).toBe(0); // 0 = TakeoffBottomPanelType.AuditTrail
-  // });
+
   describe('TakeoffToolbarItemsService properties', () => {
     it('should return showHvacTakeoff with correct value from takeoffToolbarItemsService ', () => {
-      TestBed.runInInjectionContext(() => {
-        initComponent();
-        expect(component.showHvacTakeoff).toBe(true);
-      });
+      initComponent();
+      expect(component.showHvacTakeoff).toBe(true);
     });
 
     it('should return showAssembliesTakeoff with correct value from takeoffToolbarItemsService ', () => {
-      TestBed.runInInjectionContext(() => {
-        initComponent();
-        expect(component.showAssembliesTakeoff).toBe(false);
-      });
+      initComponent();
+      expect(component.showAssembliesTakeoff).toBe(false);
     });
 
     it('should return showEstimateAssembliesTakeoff with correct value from takeoffToolbarItemsService ', () => {
-      TestBed.runInInjectionContext(() => {
-        initComponent();
-        expect(component.showEstimateAssembliesTakeoff).toBe(true);
-      });
+      initComponent();
+      expect(component.showEstimateAssembliesTakeoff).toBe(true);
     });
 
     it('should return showRecommendedTakeoff with correct value from takeoffToolbarItemsService ', () => {
-      TestBed.runInInjectionContext(() => {
-        initComponent();
-        expect(component.showRecommendedTakeoff).toBe(false);
-      });
+      initComponent();
+      expect(component.showRecommendedTakeoff).toBe(false);
     });
     it('should return designationsEnabled with correct value from takeoffToolbarItemsService ', () => {
-      TestBed.runInInjectionContext(() => {
-        initComponent();
-        expect(component.designationsEnabled).toBe(true);
-      });
+      initComponent();
+      expect(component.designationsEnabled).toBe(true);
     });
     it('should return isAutoFittingsEnabled with correct value from takeoffToolbarItemsService ', () => {
-      TestBed.runInInjectionContext(() => {
-        initComponent();
-        expect(component.isAutoFittingsEnabled).toBe(false);
-      });
+      initComponent();
+      expect(component.isAutoFittingsEnabled).toBe(false);
     });
   });
   describe('Linked Takeoff', () => {
@@ -173,37 +153,31 @@ describe('EstimateTakeoffComponent', () => {
       { isLinked: true, isDisabled: true },
     ].forEach((testCase) => {
       it(`should disable Graphical Takeoff when takeoff is started and linked is ${testCase.isLinked} `, () => {
-        TestBed.runInInjectionContext(() => {
-          const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-          coreTakeoffFacade.takeoffStarted$ = of({ isLinked: testCase.isLinked } as ActiveTakeoff);
-          initComponent();
-          expect(component.disableTakeoff).toBe(testCase.isDisabled);
-        });
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.takeoffStarted$ = of({ isLinked: testCase.isLinked } as ActiveTakeoff);
+        initComponent();
+        expect(component.disableTakeoff).toBe(testCase.isDisabled);
       });
     });
   });
 
   describe('toggleSeparateWindowsMode', () => {
     it('should allow toggling of separate windows mode', (done) => {
-      TestBed.runInInjectionContext(() => {
-        jest.spyOn(featureFlagsApiMock, 'getFlagStatus').mockReturnValue(signal(true));
-        component.toggleSeparateWindowsMode(true);
-        component.isSplitAuditTrailMode$.subscribe((mode) => {
-          expect(mode).toBe(true);
-          done();
-        });
+      jest.spyOn(featureFlagsApiMock, 'getFlagStatus').mockReturnValue(signal(true));
+      component.toggleSeparateWindowsMode(true);
+      component.isSplitAuditTrailMode$.subscribe((mode) => {
+        expect(mode).toBe(true);
+        done();
       });
     });
   });
 
   describe('onReplacementSuccess', () => {
     it('should call loadCustomItems when the replacement is successful', () => {
-      TestBed.runInInjectionContext(() => {
-        const spy = jest.spyOn(customItemsTakeoffFacade, 'loadCustomItems');
-        initComponent();
-        component.onReplacementSuccess();
-        expect(spy).toHaveBeenCalledTimes(1);
-      });
+      const spy = jest.spyOn(customItemsTakeoffFacade, 'loadCustomItems');
+      initComponent();
+      component.onReplacementSuccess();
+      expect(spy).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -219,60 +193,50 @@ describe('EstimateTakeoffComponent', () => {
       TakeoffBottomPanelType.Recommended,
     ].forEach((testCase) => {
       it(`should set the ${testCase} bottom panel`, () => {
-        TestBed.runInInjectionContext(() => {
-          component.activeBottomPanel = undefined;
-          component.onTakeoffToolbarMenuClicked(testCase);
-          expect(component.activeBottomPanel).toBe(testCase);
-        });
+      component.activeBottomPanel = undefined;
+      component.onTakeoffToolbarMenuClicked(testCase);
+      expect(component.activeBottomPanel).toBe(testCase);
       });
     });
   });
 
   describe('onSelectItemIdFromAuditTrail', () => {
     it('should forward valid item ID to splitWindowDrawingFacade', () => {
-      TestBed.runInInjectionContext(() => {
-        const testId = 'test-item-123';
-        initComponent();
-        component.onSelectItemIdFromAuditTrail(testId);
-        expect(splitWindowDrawingFacadeMock.selectAnnotationByEstimateLineItemId).toHaveBeenCalledWith(testId);
-        expect(splitWindowDrawingFacadeMock.selectAnnotationByEstimateLineItemId).toHaveBeenCalledTimes(1);
-      });
+      const testId = 'test-item-123';
+      initComponent();
+      component.onSelectItemIdFromAuditTrail(testId);
+      expect(splitWindowDrawingFacadeMock.selectAnnotationByEstimateLineItemId).toHaveBeenCalledWith(testId);
+      expect(splitWindowDrawingFacadeMock.selectAnnotationByEstimateLineItemId).toHaveBeenCalledTimes(1);
     });
 
     ['', null, undefined].forEach((testCase) => {
       it(`should not call selectAnnotationByEstimateLineItemId when ID is ${JSON.stringify(testCase)}`, () => {
-        TestBed.runInInjectionContext(() => {
-          component.onSelectItemIdFromAuditTrail(testCase);
-          expect(splitWindowDrawingFacadeMock.selectAnnotationByEstimateLineItemId).not.toHaveBeenCalled();
-        });
+      component.onSelectItemIdFromAuditTrail(testCase);
+      expect(splitWindowDrawingFacadeMock.selectAnnotationByEstimateLineItemId).not.toHaveBeenCalled();
       });
     });
   });
 
   describe('routing', () => {
     it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff', () => {
-      TestBed.runInInjectionContext(() => {
-        initComponent();
-        component.activeBottomPanel = TakeoffBottomPanelType.CustomItem;
-        fixture.detectChanges();
-        const navigationSkippedEvent = new NavigationSkipped(1, '/estimate-takeoff', 'Already on the page');
-        routerEvent$.next(navigationSkippedEvent);
-        expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
-      });
+      initComponent();
+      component.activeBottomPanel = TakeoffBottomPanelType.CustomItem;
+      fixture.detectChanges();
+      const navigationSkippedEvent = new NavigationSkipped(1, '/estimate-takeoff', 'Already on the page');
+      routerEvent$.next(navigationSkippedEvent);
+      expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
     });
   });
 
   describe('Split window mode', () => {
     it('should set isSplitAuditTrailMode$ to true', (done) => {
-      TestBed.runInInjectionContext(() => {
-        jest.spyOn(featureFlagsApiMock, 'getFlagStatus').mockReturnValue(signal(true));
-        initComponent();
-        isWindowDrawingDetached$.next(true);
-        fixture.detectChanges();
-        component.isSplitAuditTrailMode$.subscribe((mode) => {
-          expect(mode).toBe(true);
-          done();
-        });
+      jest.spyOn(featureFlagsApiMock, 'getFlagStatus').mockReturnValue(signal(true));
+      initComponent();
+      isWindowDrawingDetached$.next(true);
+      fixture.detectChanges();
+      component.isSplitAuditTrailMode$.subscribe((mode) => {
+        expect(mode).toBe(true);
+        done();
       });
     });
   });
