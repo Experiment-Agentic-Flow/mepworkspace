@@ -182,7 +182,6 @@ import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { Store, StoreModule } from '@ngrx/store';
-import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import LogRocket from 'logrocket';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -260,6 +259,8 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { provideStoreDevtools } from '@ngrx/store-devtools';
+
 @NgModule({
   declarations: [McaaUserSettingComponent, AppComponent],
   providers: [
@@ -475,6 +476,15 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
         },
       };
     }),
+    provideStoreDevtools({
+      stateSanitizer: stateSanitizer,
+      maxAge: 50, // Retains last 30 states / actions
+      logOnly: true, // Restrict extension to log-only mode i.e. no state changes such as rollback, commit, or manual dispatch
+      autoPause: true, // Pauses recording actions and state changes when the extension window is not open
+      trace: false, //  If set to true, will include stack trace for every dispatched action, so you can see it in trace tab jumping directly to that part of code
+      traceLimit: 75, // maximum stack trace frames to be stored (in case trace option was provided as true)
+      connectInZone: true // If set to true, the connection is established within the Angular zone
+    })
   ],
   imports: [
     AppEndpointModule,
@@ -520,9 +530,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
-    !env.environment.production
-      ? StoreDevtoolsModule.instrument({ stateSanitizer: stateSanitizer, connectInZone: true })
-      : [],
     AppRoutingModule,
     TranslocoModule,
     TranslocoLocaleModule,
