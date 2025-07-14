@@ -27,6 +27,7 @@
 }
 
 ::ng-deep .user-profile-popup {
+  position: fixed !important;
   .dx-overlay-content {
     background-color: $primary-prog-grey8;
     border-radius: 4px !important;

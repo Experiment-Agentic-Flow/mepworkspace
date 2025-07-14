@@ -233,6 +233,7 @@
       "@hcworkspace/hcui/takeoff/orchestrator/api": ["libs/hcui/takeoff/orchestrator/api/src/index.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/tokens": ["libs/hcui/takeoff/orchestrator/tokens.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/util": ["libs/hcui/takeoff/orchestrator/util/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/orchestrator/model": ["libs/hcui/takeoff/orchestrator/model/src/index.ts"],
       "@hcworkspace/hcui/takeoff/recommended/feature": ["libs/hcui/takeoff/recommended/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/split-window/api": ["libs/hcui/takeoff/split-window/api/src/index.ts"],
       "@hcworkspace/hcui/takeoff/split-window/data-access": ["libs/hcui/takeoff/split-window/data-access/src/index.ts"],

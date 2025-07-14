@@ -431,7 +431,8 @@ describe('ManageTypicalsComponent', () => {
           typicalHeaderId: '1',
           typicalHeaderName: 'newTypicalName',
         },
-        []
+        [],
+        'id91292' // the value of estimateId is hardcoded in the test setup
       );
     });
 
@@ -459,7 +460,8 @@ describe('ManageTypicalsComponent', () => {
           typicalHeaderId: '1',
           tags: wbsTags,
         },
-        []
+        [],
+        'id91292' // the value of estimateId is hardcoded in the test setup
       );
     });
 
@@ -488,7 +490,8 @@ describe('ManageTypicalsComponent', () => {
           items: [],
           tags: wbsTags,
         },
-        []
+        [],
+        'id91292' // the value of estimateId is hardcoded in the test setup
       );
     });
 
@@ -523,7 +526,8 @@ describe('ManageTypicalsComponent', () => {
           tags: [{ id: '245', name: 'tag1', quantity: 8 }],
           items: [{ id: '1' }],
         },
-        []
+        [],
+        'id91292' // the value of estimateId is hardcoded in the test setup
       );
     });
 
@@ -556,7 +560,8 @@ describe('ManageTypicalsComponent', () => {
             { id: '2', itemDescription: 'item2', annotationGroupId: 'anno2', isAutomaticFitting: true },
           ],
         },
-        ['3']
+        ['3'],
+        'id91292' // the value of estimateId is hardcoded in the test setup
       );
     });
 
