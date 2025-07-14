@@ -158,6 +158,8 @@ describe('SearchEffects', () => {
             materials: [],
             installTypes: [],
             productTypes: [],
+            materialSchedule: [],
+            pressureClass: [],
           },
         })
       );
@@ -208,6 +210,8 @@ describe('SearchEffects', () => {
             materials: [],
             installTypes: [],
             productTypes: [],
+            materialSchedule: [],
+            pressureClass: [],
           },
         })
       );

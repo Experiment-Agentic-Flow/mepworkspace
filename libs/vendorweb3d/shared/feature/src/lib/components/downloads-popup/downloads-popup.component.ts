@@ -58,6 +58,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     },
     titleClass: '',
     contentClass: '',
+    enableBodyScroll: false,
   };
   currentPage: number = 1;
   isDownloading: boolean = false;

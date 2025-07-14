@@ -1,10 +1,17 @@
-<div class="assemblies-container grid-container">
+
+<div class="assemblies-container grid-container" *transloco="let t; read: 'assemblies'">
   <as-split direction="horizontal" class="horizontal-splitter-container" (dragEnd)="onDragEnd($event)">
     <as-split-area [size]="config.columns[0].size" [minSize]="config.columns[0].minSize">
       <as-split direction="vertical">
         <as-split-area>
-          <mep-content-list-tree class="content-list-tree" [categories]="categories" [customDataTestField]="'list-description'"
-          (dropElementToList)="onDropElementToList($event)"></mep-content-list-tree>
+          <mep-content-list-tree 
+            class="content-list-tree" 
+            [categories]="categories" 
+            [customDataTestField]="'list-description'"
+            (dropElementToList)="onDropElementToList($event)"
+            [customAddActions]="customAddActions"
+            (customAddActionClicked)="onCustomAddActionClicked($event)"
+          ></mep-content-list-tree>
         </as-split-area>
       </as-split>
     </as-split-area>
@@ -15,4 +22,37 @@
       ></mep-assemblies-grid>
     </as-split-area>
   </as-split>
+
+  <dx-popup
+    [(visible)]="showDesignationsAutoCreate"
+    [showCloseButton]="true"
+    [hideOnOutsideClick]="false"
+    [showTitle]="true"
+    [width]="'95%'"
+    [height]="'95%'"
+    [wrapperAttr]="{ id: 'designationsAutoCreatePopup'}"
+  >
+
+  <div *dxTemplate="let data of 'title'" class="header-toolbar">
+    <div>
+        <div class="title-text">
+          {{ t('designationsAutoCreate.createDesignationsFromListTitle')}}
+        </div>
+        <div class="description-text">
+          {{ t('designationsAutoCreate.createDesignationsFromListDescription')}}
+        </div>
+      </div>
+      
+      <div>
+        <button id="closeEstimatePopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
+          <i class="ticons ticons-content_close"></i>
+        </button>
+      </div>
+    </div>
+    
+    <div *dxTemplate="let data of 'content'">
+      <mep-designations-auto-create></mep-designations-auto-create>
+    </div>
+  </dx-popup>
 </div>
+

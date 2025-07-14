@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -28,6 +28,8 @@ export class CableDepthOfLayUi implements OnInit {
 
   overrideCd: number | null = null;
 
+  isInputEnabledSignal: Signal<boolean>; 
+
   private isDepthOfLayValid: boolean;
   private isOverrideCdValid: boolean;
 
@@ -37,6 +39,7 @@ export class CableDepthOfLayUi implements OnInit {
     this.calculatedCd$ = cableFacade.fetchedCalculatedCd$;
     this.isDepthOfLayValid = true;
     this.isOverrideCdValid = true;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
 
     cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCd = igp?.overrideCd ?? null);
   }
