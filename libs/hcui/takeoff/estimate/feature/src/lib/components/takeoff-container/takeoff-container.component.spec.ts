@@ -22,7 +22,7 @@ import { signal } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { TakeoffPanelSwitcherComponent } from '../takeoff-panel-switcher/takeoff-panel-switcher.component';
+import { TakeoffContainerSwitcherComponent } from '../takeoff-container-switcher/takeoff-container-switcher.component';
 
 describe('TakeoffContainerComponent', () => {
   let component: TakeoffContainerComponent;
@@ -53,7 +53,7 @@ describe('TakeoffContainerComponent', () => {
         MockComponent(FavoriteTakeoffSearchComponent),
         MockComponent(AssemblyTakeoffSearchComponent),
         MockComponent(RecommendedTakeoffSearchComponent),
-        MockComponent(TakeoffPanelSwitcherComponent),
+        MockComponent(TakeoffContainerSwitcherComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
