@@ -1,2 +1,2 @@
-export const MAX_SELECTION_LIMIT_MESSAGE = "You’ve hit the max selection limit (Max.60). Download or deselect items to select more.";
-export const MAX_SELECTION_LIMIT = 60;
+export const MAX_SELECTION_LIMIT_MESSAGE = "You’ve hit the max selection limit (Max.10000). Download or deselect items to select more.";
+export const MAX_SELECTION_LIMIT = 10000;

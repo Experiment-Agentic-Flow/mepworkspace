@@ -1,11 +1,16 @@
 <div class="actions">
   <dx-button
     class="btn"
-    text="Cancel"
+    [text]="isSingleFile ? 'Cancel' : 'Skip All'"
     class="btn outlined"
     stylingMode="outlined"
     type="default"
     (onClick)="cancelAction()"
   ></dx-button>
-  <dx-button class="btn" text="Replace" class="btn" type="default" (onClick)="replaceAction()"></dx-button>
+  <dx-button
+    class="btn"
+    [text]="isSingleFile ? 'Replace' : 'Replace All'"
+    type="default"
+    (onClick)="replaceAction()"
+  ></dx-button>
 </div>
