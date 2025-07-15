@@ -1,6 +1,6 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgModule, computed, inject } from '@angular/core';
+import { NgModule, computed, inject, signal } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
@@ -473,7 +473,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
             return undefined;
           }
         },
-        showSpinnerDuringScaleChange: true
+        showSpinnerDuringScaleChange: isScaleChangeEnabled()
       };
     }),
   ],
