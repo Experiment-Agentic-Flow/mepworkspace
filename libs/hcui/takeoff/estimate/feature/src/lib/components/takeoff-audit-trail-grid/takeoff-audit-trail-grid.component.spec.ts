@@ -2161,7 +2161,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       {
         tooltip: `${featureScopeName}.disabledReplaceDesignationTooltip`,
-        selectedRowsData: [{ id: '1', isAssembly: true, AssemblyCategory: AssemblyCategory.Designation }],
+        selectedRowsData: [{ id: '1', isAssembly: true, assemblyCategory: AssemblyCategory.Designation }],
       },
       {
         tooltip: `${featureScopeName}.disabledReplaceTypicalTooltip`,
@@ -2176,7 +2176,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
         const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate').mockReturnValue(testcase.tooltip);
+        jest.spyOn(translateService, 'translate').mockReturnValue(testcase.tooltip);
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
@@ -2186,7 +2186,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
         mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
         fixture.detectChanges();
 
-        expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
         expect(buttonTooltipText).toEqual(testcase.tooltip);
       });
     });

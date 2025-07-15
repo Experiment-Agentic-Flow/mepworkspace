@@ -1170,7 +1170,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private isReplaceButtonDisabled(rows: EstimateLineItem[]): boolean {
     return rows.length !== 1 || 
            rows[0].catalog === Catalog.Typical || 
-           rows[0].isAssembly;
+           !!rows[0].isAssembly;
   }
 
   /**
