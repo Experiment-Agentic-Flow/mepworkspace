@@ -1,52 +1,7 @@
 <div id="designationsAutoCreateContainer">
     <div id="mainContent">
         <div class="thumbnails">
-
-          <dx-list 
-            [dataSource]="drawings" 
-            height="calc(100% - 15px)" 
-            [searchEnabled]="true"
-            searchExpr="name"
-          >
-            <div *dxTemplate="let item of 'item'">
-            
-               <img
-                    *ngIf="item.imagePath || item.pngPath"
-                    class="thumbnail-path img-fill"
-                    [src]="item.thumbnailPath"
-                    [ngStyle]="
-                        item.transformMatrix
-                        ? {
-                            transform:
-                                'matrix( ' +
-                                item.transformMatrix.a +
-                                ', ' +
-                                item.transformMatrix.b +
-                                ', ' +
-                                item.transformMatrix.c +
-                                ', ' +
-                                item.transformMatrix.d +
-                                ', 0, 0 )'
-                            }
-                        : { transform: 'rotate(' + item.rotation + 'deg)' }
-                    "
-                    [ngClass]="[item.rotation % 180 == 0 ? 'img-fluid' : 'h-100']"
-                />
-                
-                <div class="name-and-page">
-                    <div class="drawing-name">
-                        {{item.name}}
-                    </div>
-                    <div class="page-number">
-                        {{item.pageNumber}}
-                    </div>
-                </div>
-               
-                
-            </div>
-        </dx-list>  
-
-
+         <mep-designations-drawing-thumbnails-list></mep-designations-drawing-thumbnails-list>
         </div>
         <div class="selected-drawing-view"></div>
     </div>

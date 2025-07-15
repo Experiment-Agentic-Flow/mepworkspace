@@ -4,6 +4,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { combineLatest, map, Observable } from 'rxjs';
 import { CommonModule } from '@angular/common';
+import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
 
 
 @Component({
@@ -12,7 +13,8 @@ import { CommonModule } from '@angular/common';
     styleUrls: ['./designations-auto-create.component.scss'],
     imports: [
        DxListModule,
-       CommonModule
+       CommonModule,
+       DesignationsDrawingThumbnailsListComponent
     ],
     providers: [
         

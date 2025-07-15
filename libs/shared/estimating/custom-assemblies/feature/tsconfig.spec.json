@@ -8,5 +8,5 @@
     "esModuleInterop": true
   },
   "files": ["src/test.ts"],
-  "include": ["**/*.spec.ts", "**/*.d.ts"]
+  "include": ["**/*.spec.ts", "**/*.d.ts", "src/lib/components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component.spect.ts"]
 }
