@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
 import { MockService } from 'ng-mocks';
 import { firstValueFrom, of, throwError } from 'rxjs';
@@ -284,6 +285,11 @@ describe('TrimbleConversionPageReviewer', () => {
 
       expect(trimbleConversionService.setPageReviewToDone).toHaveBeenCalledExactlyOnceWith('id1');
       expect(await firstValueFrom(subject.reviewingPage$)).toBe(false);
+
+      expect(TestBed.inject(Logger).error).toHaveBeenCalledWith(
+        'Failed to upload reviewed page PNG id1',
+        expect.anything()
+      );
     });
 
     it('if pdf render fails, it should still set review to done', async () => {
@@ -314,6 +320,11 @@ describe('TrimbleConversionPageReviewer', () => {
 
       expect(trimbleConversionService.setPageReviewToDone).toHaveBeenCalledExactlyOnceWith('id1');
       expect(await firstValueFrom(subject.reviewingPage$)).toBe(false);
+
+      expect(TestBed.inject(Logger).error).toHaveBeenCalledWith(
+        'Failed to render reviewed page PNG',
+        expect.anything()
+      );
     });
 
     it('if creating blob from canvas fails, it should still set review to done', async () => {
@@ -355,6 +366,11 @@ describe('TrimbleConversionPageReviewer', () => {
 
       expect(trimbleConversionService.setPageReviewToDone).toHaveBeenCalledExactlyOnceWith('id1');
       expect(await firstValueFrom(subject.reviewingPage$)).toBe(false);
+
+      expect(TestBed.inject(Logger).error).toHaveBeenCalledWith(
+        'Failed to render reviewed page PNG',
+        expect.anything()
+      );
     });
   });
 
