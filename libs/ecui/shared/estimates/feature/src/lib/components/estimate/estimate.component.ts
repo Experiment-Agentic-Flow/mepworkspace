@@ -191,10 +191,10 @@ import {
   LabEqType,
   LabEqDbDto,
   LabEqRateTableMemberDto,
+  ChooseCrewResult,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import {
   ChooseCrewComponent,
-  ChooseCrewResult,
   LabEqDataLoader,
   LabEqAllData,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
@@ -3275,7 +3275,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  closeChooseBoxDialog(confirmClicked: boolean = false) {
+  onCloseChooseBoxDialog(confirmClicked: boolean = false) {
     const modalAdapter = this.modalAdapters.firstOrDefault(ma => ma.id == "chooseBox");
 
     if (modalAdapter) {
@@ -3297,7 +3297,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  closeChooseCrewDialog(confirmClickedData?: ChooseCrewResult) {
+  onCloseChooseCrewDialog(confirmClickedData?: ChooseCrewResult) {
     const modalAdapter = this.modalAdapters.firstOrDefault(ma => ma.id == "chooseCrew");
 
     if (modalAdapter) {

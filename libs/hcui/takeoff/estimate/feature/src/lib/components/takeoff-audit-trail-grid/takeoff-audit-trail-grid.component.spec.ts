@@ -3903,7 +3903,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       {
         selection: [{ catalog: Catalog.Typical }, { catalog: Catalog.Assemblies }],
-        expectedDisabled: false,
+        expectedDisabled: true,
         state: 'selection contains a typical',
       },
     ].forEach((testcase) => {
@@ -3930,6 +3930,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
         expect(buttonIsDisabled).toBe(testcase.expectedDisabled);
       });
+
       [
         {
           selectedRowsData: [{ catalog: Catalog.Assemblies }],
