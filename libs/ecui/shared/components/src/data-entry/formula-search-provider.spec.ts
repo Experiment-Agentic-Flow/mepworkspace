@@ -3,9 +3,7 @@ import {
   SuggestionSelection, PlaceSearchType, SearchProvider, 
   CodeAndNameSearchProvider, CodeAndNameSearchType
 } from '@hcworkspace/ecui/ui-common'
-import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
 import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
-import { LabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { FormulaSearchProvider, FormulaSearchType } from "./formula-search-provider";
 
 class TestEntity {
@@ -134,35 +132,30 @@ describe("FormulaSearchProvider", () => {
     expect(subject.suggestions.length).toBe(0);
   });
 
-  // TODO: Use right data
   it("can handle entities", () => {
-    const formulas: Formula[] = [];
-    let unit = new Formula();
-    unit.id = "1";
-    unit.name = "ft";
-    formulas.push(unit);
+    const formulas: { id: string, name: string}[] = [];
+    let formula = { id: "1", name: "formula1"}
+    formulas.push(formula);
 
-    unit = new Formula();
-    unit.id = "2";
-    unit.name = "m";
-    formulas.push(unit);
+    formula = { id: "2", name: "formula2"}
+    formulas.push(formula);
 
-    expect(subject.suggest("ft")).toBe(0);
+    expect(subject.suggest("formula1")).toBe(0);
     expect(subject.suggest("")).toBe(-1);
 
     subject.setItems(formulas);
     subject.reloadSuggestions();
 
     expect(subject.hasItems).toBeTruthy();
-    expect(subject.suggest("ft")).toBe(1); // ft
-    expect(subject.suggest("mm")).toBe(0);
+    expect(subject.suggest("formula1")).toBe(1);
+    expect(subject.suggest("formulax")).toBe(0);
 
     //expect(subject.getEnteredValue("m")).toBe('m');
-    expect(subject.getEnteredValue("mm")).toBeUndefined();
+    expect(subject.getEnteredValue("formulax")).toBeUndefined();
 
     const ss = new SuggestionSelection();
-    ss.suggestion = new FormulaSearchType(formulas[0], 'ft');
-    expect(subject.getSelectedValue(ss)).toBe("ft");
+    ss.suggestion = new FormulaSearchType(formulas[0], 'formula1');
+    expect(subject.getSelectedValue(ss)).toBe("formula1");
   });
 });
 
@@ -212,17 +205,11 @@ describe("CodeAndNameSearchProvider", () => {
   });
 
   it("can handle data", () => {
-    const trades: LabEqTradeDto[] = [];
-    let trade = new LabEqTradeDto();
-    trade.id = "1";
-    trade.name = "Carpenter";
-    trade.code = "CARP";
+    const trades: { id: string, code: string, name: string}[] = [];
+    let trade = { id: "1", code: "CARP", name: "Carpenter"};
     trades.push(trade);
 
-    trade = new LabEqTradeDto();
-    trade.id = "2";
-    trade.name = "Laborer";
-    trade.code = "CLAB";
+    trade = { id: "2", code: "CLAB", name: "Laborer"};
     trades.push(trade);
 
     subject.setItems(trades);
