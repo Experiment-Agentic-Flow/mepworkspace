@@ -17,6 +17,7 @@
   <ng-container *ngIf="downloadsPopupContentType === contentType.DownloadList">
     <dx-button
       *ngIf="!downloading"
+      [disabled]="disabled"
       icon="/assets/images/icons/icon-trash.svg"
       class="btn outlined"
       stylingMode="outlined"
@@ -27,6 +28,7 @@
     <div class="download-action">
       <dx-button
         *ngIf="!downloading && hasSelectedFiles"
+        [disabled]="disabled"
         icon="/assets/images/icons/icon-download.svg"
         class="btn"
         text="Download Selected"
@@ -40,7 +42,15 @@
     </div>
     <div class="downloading-container" *ngIf="downloading">
       <dx-load-indicator id="small-indicator" height="20" width="20"></dx-load-indicator>
-      <div class="downloading">Downloading Files...</div>
+      <div class="downloading">
+        {{
+          totalFilesCount === 1
+          ? 'Downloading File...'
+          : downloadPercent > 0
+            ? 'Downloading Files... (' + downloadPercent + '%)'
+            : 'Downloading Files...'
+        }}
+      </div>
       <dx-button
         class="btn outlined"
         text="Cancel Download"

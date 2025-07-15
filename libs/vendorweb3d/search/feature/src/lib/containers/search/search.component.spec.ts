@@ -1075,7 +1075,7 @@ describe('SearchComponent', () => {
     });
 
     it('should call showWarningSelectionTost when max selection reached', () => {
-      const selectedProducts = Array.from({ length: 60 }, (_, i) => ({
+      const selectedProducts = Array.from({ length: 10000 }, (_, i) => ({
         id: i + 1,
         manufacturer: 'Material',
         description: 'ABB',

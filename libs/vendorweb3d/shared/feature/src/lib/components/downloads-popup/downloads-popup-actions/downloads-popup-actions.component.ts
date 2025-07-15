@@ -10,8 +10,11 @@ import { AltchaStatusConfig, DownloadsPopupContentType } from '@hcworkspace/vend
 export class DownloadsPopupActionsComponent {
   @Input() downloadsPopupContentType: DownloadsPopupContentType;
   @Input() downloading: boolean;
+  @Input() downloadPercent: number;
+  @Input() totalFilesCount: number;
   @Input() hasSelectedFiles: boolean;
   @Input() isAltchaStatusVisible: boolean;
+  @Input() disabled: boolean;
   @Output() clear: EventEmitter<boolean> = new EventEmitter<boolean>();
   @Output() add: EventEmitter<void> = new EventEmitter<void>();
   @Output() download: EventEmitter<void> = new EventEmitter<void>();
