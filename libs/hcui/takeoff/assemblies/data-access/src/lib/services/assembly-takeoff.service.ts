@@ -30,7 +30,7 @@ export class AssemblyTakeoffService {
     assemblyCount: number,
     assemblyItems: AssemblyItem[]
   ): Observable<AssemblyPriceLabor> {
-    if (!assemblyLength && !assemblyCount) {
+    if ((!assemblyLength && !assemblyCount) || assemblyItems.length === 0) {
       // TODO: Can remove this when the service call below handles zeros
       return of(<AssemblyPriceLabor>{ unitLabor: 0, unitPrice: 0, totalLabor: 0, totalPrice: 0 });
     }

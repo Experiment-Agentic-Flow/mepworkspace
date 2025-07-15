@@ -7,6 +7,7 @@ import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/d
 import { of } from 'rxjs';
 import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
 import { DistributionBoardDetailsComponent } from './distributionboard-details.component';
+import { signal } from '@angular/core';
 
 describe('DistributionboardDetailsComponent', () => {
   let component: DistributionBoardDetailsComponent;
@@ -24,7 +25,8 @@ describe('DistributionboardDetailsComponent', () => {
 
   let dbFacade: Partial<DistributionBoardFacade> = {
     connectionTypeOptions$: of(connectionTypeOptions),
-    updateDetailsValidationErrors: jasmine.createSpy('updateDetailsValidationErrors')
+    updateDetailsValidationErrors: jasmine.createSpy('updateDetailsValidationErrors'),
+    isInputEnabledSignal: signal(true),
   }
 
   let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade> = {
