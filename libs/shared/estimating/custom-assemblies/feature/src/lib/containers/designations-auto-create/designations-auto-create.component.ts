@@ -1,10 +1,12 @@
-import { Component, Input, OnInit} from '@angular/core';
+import { Component, Input, OnInit, Output} from '@angular/core';
 import { DxListModule } from 'devextreme-angular';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { combineLatest, map, Observable } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
+import { TranslocoDirective } from '@ngneat/transloco';
+import { EventEmitter } from 'stream';
 
 
 @Component({
@@ -14,33 +16,18 @@ import { DesignationsDrawingThumbnailsListComponent } from '../../components/des
     imports: [
        DxListModule,
        CommonModule,
-       DesignationsDrawingThumbnailsListComponent
+       DesignationsDrawingThumbnailsListComponent,
+       TranslocoDirective,
     ],
     providers: [
         
     ]
 })
-export class DesignationsAutoCreateComponent implements OnInit {
+export class DesignationsAutoCreateComponent {
+  
+  selectedDrawing: Drawing | null = null;
 
-    drawings: Drawing[] = [];
-    drawings$: Observable<Drawing[]>;
-    constructor(private drawingsFacade: DrawingsFacade) { 
-    }
-
-    ngOnInit() {
-
-      this.drawings$ = combineLatest([
-            this.drawingsFacade.currentActiveAndInactiveDrawings$,
-            this.drawingsFacade.convertingDrawings$,
-        ]).pipe(
-            map(([all, converting]) => [
-            ...all.filter((d) => d.isDigitalDrawing || (!d.imagePath && !d.pngPath)),
-            ...(converting as Drawing[]),
-        ])
-    );
-
-        this.drawings$.subscribe((drawings) => {
-            this.drawings = drawings;
-        });
-    }
+  onSelectedDrawingChanged(drawing: Drawing | null) {
+    this.selectedDrawing = drawing;
+  }
 }
