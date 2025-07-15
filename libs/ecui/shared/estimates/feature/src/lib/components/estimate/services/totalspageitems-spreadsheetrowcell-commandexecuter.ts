@@ -1,5 +1,5 @@
 
-import { ConfirmModalData, SnackbarService, ViewState } from "@hcworkspace/ecui/ui-common";
+import { ConfirmModalData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, ViewState } from "@hcworkspace/ecui/ui-common";
 import { ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
 import { FieldPath, FormatParse, RepositoryById, TrackableChangeAddRecord, UndoRedoStack  } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod, ChangeType, ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
@@ -16,7 +16,7 @@ import { ModalAdapter } from "@hcworkspace/ecui/ui-common";
 import { ToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { TotalsPageItem } from "../../../data/totalspageitem";
 import { Guid } from "guid-typescript";
-import { RowCellCommandExecuter } from "./rowcell-command-executer";
+import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { SpreadsheetRowCellCommandNames } from "@hcworkspace/ecui/shared/spreadsheet/feature";
 
 export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
@@ -208,6 +208,29 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
 
         return true;
     }
+
+    doBatchEndClipboardDelete(changeMethod: ChangeMethod ) {
+        const deleteWasCut: boolean = (changeMethod === ChangeMethod.RowCut);
+        this.viewState.viewRecManager.batchChangeEnd(ChangeType.Delete, changeMethod, (count: number) => this.batchDeleteCompleted(count, deleteWasCut));
+    }
+
+    batchDeleteCompleted(count: number, deleteWasCut: boolean) {
+        if (!deleteWasCut) {
+            console.log("DEV TODO: removeApplyToMark. 2 ways of delete: Trashcan or More.Delete, each w/ different impl., hence the former not calling removeApplyToMark")
+        }
+        if (this.snackbarService && !deleteWasCut) {
+            const message = this.translation.translate<string>("estimates.snackbar.totalsPageItemDeletedSuccess", { value: count });
+            this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Success, message, SnackbarEntryActionType.None);
+        }
+    }
+
+    batchAddCompleted(count: number) {
+        if (this.snackbarService) {
+            const message = this.translation.translate<string>("estimates.snackbar.totalsPageItemAddedSuccess", { value: count });        
+            this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Success, message, SnackbarEntryActionType.None);
+        }
+    }
+
 
     public queryDelete(state: CommandState, arg?: any): boolean {
         let canDelete = false;
