@@ -7,12 +7,12 @@ import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
-  selector: 'mep-takeoff-panel-switcher',
-  templateUrl: './takeoff-panel-switcher.component.html',
-  styleUrls: ['./takeoff-panel-switcher.component.scss'],
+  selector: 'mep-takeoff-container-switcher',
+  templateUrl: './takeoff-container-switcher.component.html',
+  styleUrls: ['./takeoff-container-switcher.component.scss'],
   standalone: false,
 })
-export class TakeoffPanelSwitcherComponent {
+export class TakeoffContainerSwitcherComponent {
   @Input() panelType: TakeoffBottomPanelType;
   @Input() hasGraphicalTakeoff: boolean;
   @Output() itemSelected = new EventEmitter<string>();

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TakeoffPanelSwitcherComponent } from './takeoff-panel-switcher.component';
+import { TakeoffContainerSwitcherComponent } from './takeoff-container-switcher.component';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { By } from '@angular/platform-browser';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -21,9 +21,9 @@ class MockDrawingsApi {
 class MockCoreTakeoffFacade {
   activeTakeoff = jest.fn();
 }
-describe('TakeoffPanelSwitcherComponent', () => {
-  let component: TakeoffPanelSwitcherComponent;
-  let fixture: ComponentFixture<TakeoffPanelSwitcherComponent>;
+describe('TakeoffContainerSwitcherComponent', () => {
+  let component: TakeoffContainerSwitcherComponent;
+  let fixture: ComponentFixture<TakeoffContainerSwitcherComponent>;
   let featureFlagsApi: MockFeatureFlagsApi;
   let estimatesApi: MockEstimatesApi;
   let drawingsApi: MockDrawingsApi;
@@ -36,7 +36,7 @@ describe('TakeoffPanelSwitcherComponent', () => {
     coreTakeoffFacade = { activeTakeoff: jest.fn() };
 
     TestBed.configureTestingModule({
-      declarations: [TakeoffPanelSwitcherComponent],
+      declarations: [TakeoffContainerSwitcherComponent],
       providers: [
         { provide: FeatureFlagsApi, useClass: MockFeatureFlagsApi },
         { provide: EstimatesApi, useClass: MockEstimatesApi },
@@ -54,7 +54,7 @@ describe('TakeoffPanelSwitcherComponent', () => {
   });
 
   function initComponent() {
-    fixture = TestBed.createComponent(TakeoffPanelSwitcherComponent);
+    fixture = TestBed.createComponent(TakeoffContainerSwitcherComponent);
     component = fixture.componentInstance;
 
     component.panelType = TakeoffBottomPanelType.Favorites;
