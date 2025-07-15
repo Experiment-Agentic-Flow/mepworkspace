@@ -1609,32 +1609,6 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroupsBeingSaved.length).toBe(1);
       expect(result.annotationGroupsBeingSaved).toEqual([groupToRemain]);
     });
-
-    it('should remove a completed group from the annotationGroupsBeingSaved array', () => {
-      const drawingId = 'test-drawing-id';
-      // This group's save operation is now complete. It should be REMOVED from the "being saved" list.
-      const groupToBeRemoved = { id: 'group-1', drawingId, annotations: [] } as AnnotationGroup;
-      // This group was also "being saved", but its success action hasn't arrived yet. It should REMAIN.
-      const groupToRemain = { id: 'group-2', drawingId, annotations: [] } as AnnotationGroup;
-      const previousState: AnnotationsState = {
-        ...initialState,
-        drawingId,
-        annotationGroupsBeingSaved: [groupToBeRemoved, groupToRemain],
-      };
-      const saveObjectsPayload: AnnotationGroupSaveObject[] = [
-        {
-          annotationGroup: groupToBeRemoved,
-          crudOperation: CrudOperation.save,
-          actionType: ActionType.split,
-        },
-      ];
-      const action = annotationsActions.saveAnnotationGroupsSuccess(saveObjectsPayload);
-
-      const result = annotationsReducer(previousState, action);
-
-      expect(result.annotationGroupsBeingSaved.length).toBe(1);
-      expect(result.annotationGroupsBeingSaved).toEqual([groupToRemain]);
-    });
   });
 
   describe('mergeSaveAnnotationGroupsSuccess', () => {
