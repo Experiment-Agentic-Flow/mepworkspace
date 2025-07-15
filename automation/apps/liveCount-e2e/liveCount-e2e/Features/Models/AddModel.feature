@@ -14,16 +14,5 @@ Scenario: Add the 3D model file from the Document Manager to the current job
 Examples:
   | regionIndustry | unitOfMeasure           |
   | LcQaVenkat     | Imperial (feet, inches) |
+  
 
-@LcProjects @ignore
-Scenario: In add model the previous selection should preserve on clicking back button
-  Given the estimator for <regionIndustry> has logged in
-  And the estimator created a job within an existing project using <unitOfMeasure>
-  When the estimator clicks the Add Model button on the Models page
-  And selects a model file, chooses the Item Types, Properties, and clicks the back button
-  And the estimator clicks the Next button
-  Then the selected properties should persist
-
-Examples:
-  | regionIndustry | unitOfMeasure           |
-  | LcQaVenkat     | Imperial (feet, inches) |
