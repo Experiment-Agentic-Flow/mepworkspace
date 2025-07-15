@@ -17,8 +17,6 @@ import { TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
 import { TextInputComponent } from '@hcworkspace/ecui/ui-common';
 import { DataEntryInfo, DataEntryLogic } from './data-entry-logic';
 import { DataEntryComponent } from './data-entry.component';
-import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { TextInputRules, TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
 
 describe(DataEntryComponent.name, () => {
@@ -70,12 +68,12 @@ describe(DataEntryComponent.name, () => {
     expect(component).toBeTruthy();
   });
   it('dataentry logic', () => {
-    const formula = new Formula();
+    const formula = {} as { id: string, name: string, unit: string};
     formula.id = '1';
     formula.name = 'test',
     formula.unit = 'acre'
 
-    const formulas: Formula[] = [];
+    const formulas: { id: string, name: string, unit: string}[] = [];
     formulas.push(formula);
     component.logic.setUpFormulas(formulas)
     component.logic.fieldLostFocus = ()=>true;
@@ -361,8 +359,8 @@ describe(DataEntryComponent.name, () => {
     autoComplete.validateTextInputOnBlur();
     autoComplete.setUpUnits(undefined);
 
-    const unit = UnitWithCode.createBasic("sqft", "sqft", "Area", "Length^2");
-    const unit1 = UnitWithCode.createBasic("metre", "metre", "Length", "Length");
+    const unit = {code: "sqft"};
+    const unit1 = {code: "metre"};
     autoComplete.setUpUnits([unit, unit1]);
 
     const selection = new UnitSearchType(unit,'value');

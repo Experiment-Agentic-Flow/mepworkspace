@@ -2,25 +2,6 @@
   <div [ngClass]="[true ? 'showComponent' : 'hideComponent', 'col', 'row-header', 'h-100']" >
     <div class="row p-2 row p-2 d-flex justify-content-end" style="border: 0.5px solid #E2E2E7;">
       <!-- Button is 2/3 of menu width -->
-        <!-- <div class="col-auto ml-4" style="width:240px;">
-          <bs-combo-box
-            [id]="list-of-tables"
-            fontSize="14px"
-            [placeholder]="tableListlogic.showPlaceHolders ? (tableListlogic.placeHolder || tableListlogic.label) : ''"
-            [disabled]="disabled"
-            [isCssNoBorder]="tableListlogic.noBorder"
-            [isSvgIcon]="false"
-            icon="arrow_drop_down"
-            iconSize="24px"
-            height="37px"
-            width="100%"
-            menuWidth="100%"
-            [itemsSource]="tableListlogic.comboBoxSource"
-            [selectedValue]="tableListlogic.comboBoxSelectedId"
-            (onItem)="tableListlogic.onComboChanged({'id': $event})"
-          >
-          </bs-combo-box>
-        </div> -->
         <div id="add-baserate-button" class="col-auto pl-3 pr-4">
           <primary-button
             text="+ {{ tl('labEqRateTable.addBaseRateColumnButton') }}"
