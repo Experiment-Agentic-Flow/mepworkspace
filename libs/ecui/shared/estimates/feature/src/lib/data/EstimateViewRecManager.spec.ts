@@ -150,7 +150,7 @@ describe('estimateViewRecManager', () => {
     // else path
     [ChangeType.Add, ChangeType.Update, ChangeType.Delete].forEach((ct) => {
       estimateViewRecManager.batchChangeBegin(ct, ChangeMethod.Unknown);
-      estimateViewRecManager.batchChangeEnd(ct, () => {});
+      estimateViewRecManager.batchChangeEnd(ct, ChangeMethod.Unknown, () => {});
     });
 
     estimateViewRecManager.estimateDataAccess = <any>{
@@ -174,7 +174,7 @@ describe('estimateViewRecManager', () => {
 
     [ChangeType.Add, ChangeType.Update, ChangeType.Delete].forEach(ct => {
       estimateViewRecManager.batchChangeBegin(ct, ChangeMethod.RowDelete);
-      estimateViewRecManager.batchChangeEnd(ct, () => {});
+      estimateViewRecManager.batchChangeEnd(ct, ChangeMethod.Unknown, () => {});
     });
   });
 
