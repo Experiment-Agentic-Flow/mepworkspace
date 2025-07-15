@@ -50,6 +50,11 @@
   
 }
 
+.img-rotated{
+  width: 170px;
+  height: 100%;
+}
+
 :host ::ng-deep .dx-list-item-selected .img-border {
   border: 1px solid #217CBB;
 }
