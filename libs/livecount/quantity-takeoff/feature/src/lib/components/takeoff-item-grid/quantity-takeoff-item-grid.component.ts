@@ -430,6 +430,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.viewInactiveColumnInfo.emit({
             inactiveColumnInfo: this.inactiveColumnsList ? this.inactiveColumnsList.map((col) => col.id) : [],
           });
+          this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
         } else if (this.loaderEnabled) {
           this.mepGrid.dxGrid.instance.instance().endCustomLoading();
           this.loaderEnabled = false;

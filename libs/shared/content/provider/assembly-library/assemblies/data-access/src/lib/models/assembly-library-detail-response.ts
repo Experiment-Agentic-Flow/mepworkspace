@@ -6,5 +6,6 @@ export interface AssemblyLibraryDetailResponse {
     listId: string;
     created: Date;
     modified: Date;
+    assemblyType?: string;
     assemblyCategory?: AssemblyCategory
 }

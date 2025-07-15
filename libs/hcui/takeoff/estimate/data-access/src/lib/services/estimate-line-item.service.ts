@@ -18,6 +18,7 @@ import { Observable } from 'rxjs';
 import { AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api'; //accessToken?
+import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 @Injectable({
   providedIn: 'root',
 })
@@ -211,6 +212,21 @@ export class EstimateLineItemService {
     };
 
     return this.httpClient.delete(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`, httpOptions);
+  }
+
+  updateEstimateLineItemsWbs(wbsUpdaterequest: WbsUpdate): Observable<boolean> {
+
+    return this.httpClient.post<boolean>(
+      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/wbsupdate`,
+      {
+        EstimateId: wbsUpdaterequest.estimateId,
+        LineIds: wbsUpdaterequest.lineIds,
+        WorkBreakdown1: wbsUpdaterequest.workBreakdown1,
+        WorkBreakdown2: wbsUpdaterequest.workBreakdown2,
+        WorkBreakdown3: wbsUpdaterequest.workBreakdown3,
+        WorkBreakdown4: wbsUpdaterequest.workBreakdown4
+      }
+    );
   }
 
   private onErrorHandler(method, error: Error) {

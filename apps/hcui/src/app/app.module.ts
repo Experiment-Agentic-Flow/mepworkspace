@@ -1,6 +1,6 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgModule, computed, inject } from '@angular/core';
+import { EnvironmentProviders, NgModule, Provider, computed, inject } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
@@ -182,7 +182,6 @@ import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { Store, StoreModule } from '@ngrx/store';
-import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import LogRocket from 'logrocket';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -260,9 +259,10 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-@NgModule({
-  declarations: [McaaUserSettingComponent, AppComponent],
-  providers: [
+import { provideStoreDevtools } from '@ngrx/store-devtools';
+
+
+  const providers: (EnvironmentProviders | Provider) = [
     {
       provide: ENVIRONMENT_TYPE,
       useFactory: () => env.environment.type,
@@ -475,7 +475,21 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
         },
       };
     }),
-  ],
+  ];
+  if(env.environment.type === 'dev') {
+    providers.push(provideStoreDevtools({
+      stateSanitizer: stateSanitizer,
+      maxAge: 50, // Retains last 50 states / actions
+      logOnly: true, // Restrict extension to log-only mode i.e. no state changes such as rollback, commit, or manual dispatch
+      autoPause: true, // Pauses recording actions and state changes when the extension window is not open
+      trace: false, //  If set to true, will include stack trace for every dispatched action, so you can see it in trace tab jumping directly to that part of code
+      traceLimit: 75, // maximum stack trace frames to be stored (in case trace option was provided as true)
+      connectInZone: true // If set to true, the connection is established within the Angular zone
+    }));
+  }
+  @NgModule({
+  declarations: [McaaUserSettingComponent, AppComponent],
+  providers: providers,
   imports: [
     AppEndpointModule,
     SharedEstimatingContentProviderTopazComponentFeatureModule,
@@ -520,9 +534,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
-    !env.environment.production
-      ? StoreDevtoolsModule.instrument({ stateSanitizer: stateSanitizer, connectInZone: true })
-      : [],
     AppRoutingModule,
     TranslocoModule,
     TranslocoLocaleModule,
