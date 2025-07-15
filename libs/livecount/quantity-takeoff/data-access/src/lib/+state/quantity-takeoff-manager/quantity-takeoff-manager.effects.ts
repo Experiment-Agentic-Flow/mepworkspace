@@ -9,7 +9,6 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
-import { ChangeSetDetails } from '../../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { toObservable } from '@angular/core/rxjs-interop';
 

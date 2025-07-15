@@ -51,11 +51,9 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     private estimatesApi: EstimatesApi,
     private opfsService: OPFSService,
     private quantityTakeoffService: QuantityTakeoffService,
-    private featureFlagsApi: FeatureFlagsApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
-    const isFeatureEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-      'LC_3dQuantityTakeoff'
-    )
+    const isFeatureEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff');
 
     if (isFeatureEnabled()) {
       this.initializeOPFS();
@@ -302,31 +300,70 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       })
     );
   }
+  /**
+   * Project specific fields of connect file items using the data processor worker
+   * @param items The items to project
+   * @param projectFields The fields to include in the result
+   * @returns Observable of projected items
+   */
+  getAllEstimateElements(estimateId: string): Observable<ConnectFileItem[]> {
+    return from(this.opfsService.loadEstimateElements(estimateId)).pipe(
+      switchMap((elements) => {
+        return of(elements);
+      })
+    );
+  }
+  /**
+   * Project specific fields of connect file items using the data processor worker
+   * @param items The items to project
+   * @param projectFields The fields to include in the result
+   * @return Observable of projected items
+   */
+  getAllEstimateItems(estimateId: string): Observable<ConnectFileItem[]> {
+    return from(this.opfsService.loadEstimateItems(estimateId)).pipe(
+      switchMap((items) => {
+        return of(items);
+      })
+    );
+  }
 
-  async updateEstimateItem(estimateId: string, updatedItem: ConnectFileItem): Promise<boolean> {
+  /**
+   * Update an estimate item (parent item) in OPFS
+   * @param estimateId The ID of the estimate
+   * @param updatedItem The updated item data
+   * @returns Observable of boolean indicating whether the update was successful
+   */
+  async updateEstimateItem(estimateId: string, propertyUpdated: string, updatedItem: ConnectFileItem): Promise<boolean> {
     // 1. Load all items
-    const items = await firstValueFrom(this.loadEstimateItems(estimateId));
+    const items = await firstValueFrom(this.getAllEstimateItems(estimateId));
     // 2. Find and update the item
     const index = items.findIndex((item) => item.id === updatedItem.id);
     if (index === -1) {
       throw new Error('Item not found');
     }
-    items[index] = { ...items[index], ...updatedItem };
+    items[index][propertyUpdated] = updatedItem[propertyUpdated];
     // 3. Save the updated array back to OPFS
     return await firstValueFrom(this.saveEstimateItems(estimateId, items));
   }
 
-  async updateEstimateElement(estimateId: string, updatedItem: ConnectFileItem, parentId: string): Promise<boolean> {
-    // 1. Load all items
-    const items = await firstValueFrom(this.loadEstimateElements(estimateId, parentId));
-    // 2. Find and update the item
-    const index = items.findIndex((item) => item.id === updatedItem.id);
+  /**
+   * Update an estimate element (child item) in OPFS
+   * @param estimateId The ID of the estimate
+   * @param updatedItem The updated element data
+   * @param parentId The parent ID to which this element belongs
+   * @returns Observable of boolean indicating whether the update was successful
+   */
+  async updateEstimateElement(estimateId: string, propertyUpdated: string, updatedItem: ConnectFileItem): Promise<boolean> {
+    // 1. Load all elements
+    const elements = await firstValueFrom(this.getAllEstimateElements(estimateId));
+    // 2. Find and update the element
+    const index = elements.findIndex((item) => item.id === updatedItem.id);
     if (index === -1) {
-      throw new Error('Item not found');
+      throw new Error('Element not found');
     }
-    items[index] = { ...items[index], ...updatedItem };
+    elements[index][propertyUpdated] = updatedItem[propertyUpdated];
     // 3. Save the updated array back to OPFS
-    return await firstValueFrom(this.saveEstimateElements(estimateId, items));
+    return await firstValueFrom(this.saveEstimateElements(estimateId, elements));
   }
   /**
    * Download connect models from provided model list and save them to OPFS
@@ -466,7 +503,8 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
         catchError((error) => {
           console.error('Error loading change sets:', error);
           return of([] as ChangeSetDetails[]); // Return empty array on error
-        })),
+        })
+      ),
     }).pipe(
       switchMap(({ psetDefinitionsForConnectFileIds, ChangeSetDetails }) =>
         this.loadConnectFilesForProcessing(connectFileIds).pipe(
