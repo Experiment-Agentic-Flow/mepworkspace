@@ -771,42 +771,51 @@ describe('TakeoffItemGridConfig', () => {
     const selectedEstimateId = 'est-1';
     const parentId = 'parent-1';
     const key = 'item-1';
-    const values = { count: { value: 10 }, itemType: 'typeA' };
+    const values = { count: { value: 10 } };
     let config: TakeoffItemGridConfig;
-    let opfsService: QuantityTakeoffOPFSService;
 
     beforeEach(() => {
       config = TestBed.inject(TakeoffItemGridConfig);
-      opfsService = TestBed.inject(QuantityTakeoffOPFSService);
       jest.spyOn(console, 'error').mockImplementation(() => {});
     });
 
     it('should call handleUpdate and return true for successful update', async () => {
       jest.spyOn(config as any, 'handleUpdate').mockReturnValue(Promise.resolve(true));
       const ds = config.getDataSourceConfiguration(selectedEstimateId, parentId) as any;
-      const result = await ds[`update`](key, values);
-      expect((config as any).handleUpdate).toHaveBeenCalledWith(parentId, selectedEstimateId, key, values);
+      const result = await ds.store().update(key, values);
+      expect((config as any).handleUpdate).toHaveBeenCalledWith(selectedEstimateId, parentId, key, values);
       expect(result).toBe(true);
     });
 
-    it('should throw error if handleUpdate returns false', async () => {
-      jest.spyOn(config as any, 'handleUpdate').mockReturnValue(Promise.resolve(false));
-      const ds = config.getDataSourceConfiguration(selectedEstimateId, parentId) as any;
-      await expect(await ds.update(key, values)).toThrow('Update failed');
+    it('should call handleUpdate with parent id undefined if parent id is not provided and return true for successful update', async () => {
+      const value = {
+        productName: { value: 'new' },
+      };
+      jest.spyOn(config as any, 'handleUpdate').mockReturnValue(Promise.resolve(true));
+      const ds = config.getDataSourceConfiguration(selectedEstimateId) as any;
+      const result = await ds.store().update(key, value);
+      expect((config as any).handleUpdate).toHaveBeenCalledWith(selectedEstimateId, undefined, key, value);
+      expect(result).toBe(true);
     });
+  });
 
-    it('should throw error if handleUpdate throws', async () => {
-      jest.spyOn(config as any, 'handleUpdate').mockReturnValue(Promise.reject('error'));
-      const ds = config.getDataSourceConfiguration(selectedEstimateId, parentId) as any;
-      await expect(await ds.update(key, values)).toThrow();
-    });
+  describe('handleUpdate', () => {
+    let config: TakeoffItemGridConfig;
+    let opfsService: QuantityTakeoffOPFSService;
+    const selectedEstimateId = 'est-1';
+    const parentId = 'parent-1';
+    const key = 'item-1';
 
-    it('should call updateEstimateItem for item update when no parentId', async () => {
-      jest.spyOn(config as any, 'handleUpdate');
-      jest.spyOn(opfsService, 'updateEstimateItem').mockReturnValue(Promise.resolve(true));
+    beforeEach(() => {
+      config = TestBed.inject(TakeoffItemGridConfig);
+      opfsService = TestBed.inject(QuantityTakeoffOPFSService);
+
+      jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateElement').mockResolvedValue(true);
+      jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateItem').mockResolvedValue(true);
+
       config.loadedItems = [
         {
-          id: '1',
+          id: key,
           itemDescription: 'Item 1',
           itemType: QuantityTakeoffItemType.objectType,
           referenceId: 'ref1',
@@ -815,37 +824,136 @@ describe('TakeoffItemGridConfig', () => {
           'Product Name,Product': 'YinYin',
         } as ConnectFileItem,
       ];
-      const ds = config.getDataSourceConfiguration(selectedEstimateId) as any;
-      const result = await ds.update(key, values);
-      expect(opfsService.updateEstimateItem).toHaveBeenCalledWith(
+      config.loadedElements = [
+        {
+          id: key,
+          itemDescription: 'Element 1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          parentId,
+          'height,Dimensions': { value: 10, isManuallyEdited: false },
+        } as ConnectFileItem,
+      ];
+    });
+
+    it('should update primitive property and persist for item', async () => {
+      const values = { 'Product Name,Product': 'NewName' };
+      jest.spyOn(config as any, 'updateEstimateItemOrElementOnOPFS');
+      const result = await (config as any).handleUpdate(selectedEstimateId, undefined, key, values);
+      expect(config.loadedItems[0]['Product Name,Product']).toBe('NewName');
+      expect((config as any).updateEstimateItemOrElementOnOPFS).toHaveBeenCalledWith(
         selectedEstimateId,
-        expect.objectContaining({ id: key, count: { value: 10 }, itemType: 'typeA' })
+        config.loadedItems[0],
+        undefined,
+        undefined
       );
       expect(result).toBe(true);
     });
 
-    it('should call updateEstimateElement for element update when parentId is provided', async () => {
-      jest.spyOn(config as any, 'handleUpdate');
-      jest.spyOn(opfsService, 'updateEstimateElement').mockReturnValue(Promise.resolve(true));
-      config.loadedElements = [
+    it('should update PropertyDetail value and set isManuallyEdited for item', async () => {
+      const values = { count: { value: 5 } };
+      const result = await (config as any).handleUpdate(selectedEstimateId, undefined, key, values);
+      expect(config.loadedItems[0].count.value).toBe(5);
+      expect(config.loadedItems[0].count.isManuallyEdited).toBe(true);
+      expect(result).toBe(true);
+    });
+
+    it('should update element and aggregate parent property', async () => {
+      // Setup parent item
+      config.loadedItems = [
         {
-          id: '1',
-          itemDescription: 'Item 1',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref1',
-          origin: OriginType.model3D,
-          count: { value: 1 },
-          'Product Name,Product': 'YinYin',
+          id: parentId,
+          count: { value: 10, isManuallyEdited: false },
         } as ConnectFileItem,
       ];
-      const ds = config.getDataSourceConfiguration(selectedEstimateId, parentId) as any;
-      const result = await ds.update(key, values);
-      expect(opfsService.updateEstimateElement).toHaveBeenCalledWith(
-        selectedEstimateId,
-        expect.objectContaining({ id: key, count: { value: 10 }, itemType: 'typeA' }),
-        parentId
-      );
+      const values = { count: { value: 7 } };
+      const result = await (config as any).handleUpdate(selectedEstimateId, parentId, key, values);
+      expect(config.loadedElements[0].count.value).toBe(7);
+      expect(config.loadedElements[0].count.isManuallyEdited).toBe(true);
+      expect(config.loadedItems[0].count.value).toBe(10 + (7 - 1)); // prevValue = 1
       expect(result).toBe(true);
+    });
+
+    it('should update element and create property if it does not exist on parent level', async () => {
+      // Setup parent item
+      config.loadedItems = [
+        {
+          id: parentId,
+          count: { value: 10, isManuallyEdited: false },
+        } as ConnectFileItem,
+      ];
+      const values = { 'height,Dimensions': { value: 20 } };
+      const result = await (config as any).handleUpdate(selectedEstimateId, parentId, key, values);
+      expect(config.loadedElements[0]['height,Dimensions'].value).toBe(20);
+      expect(config.loadedElements[0]['height,Dimensions'].isManuallyEdited).toBe(true);
+      expect(config.loadedItems[0]['height,Dimensions']).toBeDefined();
+      expect(config.loadedItems[0]['height,Dimensions'].value).toBe(20);
+      expect(result).toBe(true);
+    });
+
+    it('should update element and if paent item is manually edited, should update teh original value with the aggregated value', async () => {
+      // Setup parent item
+      config.loadedItems = [
+        {
+          id: parentId,
+          count: { value: 10, isManuallyEdited: true, originalValue: 5 },
+        } as ConnectFileItem,
+      ];
+      const values = { count: { value: 7 } };
+      const result = await (config as any).handleUpdate(selectedEstimateId, parentId, key, values);
+      expect(config.loadedElements[0].count.value).toBe(7);
+      expect(config.loadedItems[0].count.originalValue).toBe(10 + (7 - 1)); // prevValue = 1
+      expect(result).toBe(true);
+    });
+
+    it('should not update if item not found', async () => {
+      config.loadedItems = [];
+      const values = { count: { value: 5 } };
+      const result = await (config as any).handleUpdate(selectedEstimateId, undefined, key, values);
+      expect(result).toBeUndefined();
+    });
+
+    it('should not update primitive property if unchanged', async () => {
+      const values = { 'Product Name,Product': 'YinYin' };
+      const result = await (config as any).handleUpdate(selectedEstimateId, undefined, key, values);
+      expect(config.loadedItems[0]['Product Name,Product']).toBe('YinYin');
+      expect(result).toBe(true);
+    });
+
+    it('should handle PropertyDetail with isManuallyEdited true', async () => {
+      config.loadedItems[0].count = { value: 1, isManuallyEdited: true };
+      const values = { count: { value: 3 } };
+      const result = await (config as any).handleUpdate(selectedEstimateId, undefined, key, values);
+      expect(config.loadedItems[0].count.value).toBe(3);
+      expect(config.loadedItems[0].count.isManuallyEdited).toBe(true);
+      expect(result).toBe(true);
+    });
+
+    it('should propagate error from updateEstimateItemOrElementOnOPFS', async () => {
+      // jest.spyOn(config as any, 'updateEstimateItemOrElementOnOPFS').mockResolvedValue(true);
+      jest.spyOn(config as any, 'updateEstimateItemOrElementOnOPFS').mockRejectedValue(new Error('Persist error'));
+      const values = { count: { value: 5 } };
+      await expect((config as any).handleUpdate(selectedEstimateId, undefined, key, values)).rejects.toThrow(
+        'Persist error'
+      );
+    });
+
+    it('should propagate error from updateEstimateItemOrElementOnOPFS', async () => {
+      jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateElement').mockResolvedValue(false);
+      config.loadedItems = [
+        {
+          id: parentId,
+          count: { value: 10, isManuallyEdited: true, originalValue: 5 },
+        } as ConnectFileItem,
+      ];
+      const values = { count: { value: 7 } };
+      const result = await (config as any).handleUpdate(selectedEstimateId, parentId, key, values);
+      expect(result).toBe(false);
+      expect(console.error).toHaveBeenCalledWith(
+        `Failed to update processed items or elements for estimate ${selectedEstimateId}`
+      );
     });
   });
 });

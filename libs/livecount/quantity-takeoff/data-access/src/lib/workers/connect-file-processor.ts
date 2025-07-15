@@ -37,17 +37,20 @@ export class ConnectFileProcessor {
       return [];
     }
 
+    // Prepare psetDefinitions for lookup
+    const psetDefMap = new Map(psetDefinitions.map((pset) => [`${pset.propertyName},${pset.pSetName}`, pset]));
+
     // Group items by composite key
     const groups = this.normalizeUnitsAndGroupItemsByProperties(
       connectFileItems,
       groupBy,
       modelId,
       isMetricJob,
-      psetDefinitions
+      psetDefMap
     );
 
     // Create result array with headers and children
-    return this.createHeadersAndChildItems(groups, modelId, changeSetDetails);
+    return this.createHeadersAndChildItems(groups, modelId, changeSetDetails, psetDefMap);
   }
 
   /**
@@ -64,13 +67,10 @@ export class ConnectFileProcessor {
     groupBy: Array<keyof ConnectFileItem>,
     modelId: string,
     isMetricJob: boolean,
-    psetDefinitions: PsetDefinition[]
+    psetDefMap: Map<string, PsetDefinition>
   ): Map<string, ConnectFileItem[]> {
     let groups = new Map<string, ConnectFileItem[]>();
-
-    // Prepare psetDefinitions for lookup
-    const psetDefMap = new Map(psetDefinitions.map((pset) => [`${pset.propertyName},${pset.pSetName}`, pset]));
-
+    
     for (const item of items) {
       const convertedItem = this.convertItemPropertyValues(item, isMetricJob, psetDefMap);
       groups = this.addItemToGroup(convertedItem, groupBy, modelId, groups);
@@ -161,7 +161,8 @@ export class ConnectFileProcessor {
   private createHeadersAndChildItems(
     groups: Map<string, ConnectFileItem[]>,
     modelId: string,
-    changeSetDetails: ChangeSetDetails[]
+    changeSetDetails: ChangeSetDetails[],
+    psetDefMap: Map<string, PsetDefinition>
   ): ConnectFileItem[] {
     const result: ConnectFileItem[] = [];
 
@@ -178,7 +179,7 @@ export class ConnectFileProcessor {
       }));
       // Apply change set details for child items first, so that they are updated before aggregation
       // This ensures that any manual edits in the change set for child Items are reflected in the aggregated properties
-      this.applyChangeSetDetails(childItems, changeSetDetails);
+      this.applyChangeSetDetails(childItems, changeSetDetails, psetDefMap);
 
       const aggregatedProperties = this.aggregateItemProperties(childItems);
       // Create header record
@@ -200,7 +201,7 @@ export class ConnectFileProcessor {
     });
 
     const headerRecords = result.filter((item) => item.parentId === null || item.parentId === undefined);
-    this.applyChangeSetDetails(headerRecords, changeSetDetails);
+    this.applyChangeSetDetails(headerRecords, changeSetDetails, psetDefMap);
     return result;
   }
 
@@ -209,7 +210,7 @@ export class ConnectFileProcessor {
    * @param items The ConnectFileItems to update
    * @param changeSetDetails Array of change set details to apply
    */
-  private applyChangeSetDetails(items: ConnectFileItem[], changeSetDetails: ChangeSetDetails[]): void {
+  private applyChangeSetDetails(items: ConnectFileItem[], changeSetDetails: ChangeSetDetails[],  psetDefMap: Map<string, PsetDefinition>): void {
     if (!changeSetDetails || !changeSetDetails.length) {
       return;
     }
@@ -228,6 +229,11 @@ export class ConnectFileProcessor {
               item[fieldName] = {
                 value: value,
                 isManuallyEdited: true,
+                quantityTakeoffId: null,
+                annotationId: null,
+                hasAnnotation: false,
+                originalValue: null,
+                propertyType: psetDefMap.has(fieldName) ? psetDefMap.get(fieldName).propertyType : null,
               } as PropertyDetail;
             } else {
               const existingValue = item[fieldName].value;
@@ -259,6 +265,7 @@ export class ConnectFileProcessor {
         const value = item[key];
         if (value && typeof value === 'object' && 'propertyType' in value && 'value' in value) {
           if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
+          value.isManuallyEdited = false; // Reset manual edit flag from child items
           propertyValuesMap[key].push(value);
         }
       }

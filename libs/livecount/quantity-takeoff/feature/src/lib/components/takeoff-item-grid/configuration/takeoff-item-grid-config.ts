@@ -203,20 +203,14 @@ export class TakeoffItemGridConfig {
           changeset: Object.keys(values).reduce((acc, prop) => {
             acc = {
               fieldName: prop,
-              value:
-                values[prop].value !== undefined
-                  ? isNaN(values[prop].value)
-                    ? values[prop].value
-                    : JSON.stringify(values[prop].value)
-                  : values[prop],
+              value: typeof values[prop].value === 'string' ? values[prop].value : JSON.stringify(values[prop].value),
             } as ChangeSet;
             return acc;
           }, {} as ChangeSet),
         };
-        console.log('Updating takeoff item:', key, values, updateRequest);
-        return firstValueFrom(this.quantityTakeoffService.updateTakeoffItem(updateRequest)).then(async (response) => {
+        return lastValueFrom(this.quantityTakeoffService.updateTakeoffItem(updateRequest)).then(async (response) => {
           if (response) {
-            return await this.handleUpdate(parentId, selectedEstimateId, key, values);
+            return await this.handleUpdate(selectedEstimateId, parentId, key, values);
           } else {
             throw new Error('Update failed');
           }
@@ -233,12 +227,13 @@ export class TakeoffItemGridConfig {
    * @param values The new values to apply to the item
    * @returns Promise resolving to true if update was successful, false otherwise
    */
-  private async handleUpdate(parentId: string, selectedEstimateId: string, key: string, values: any): Promise<boolean> {
+  private async handleUpdate(selectedEstimateId: string, parentId: string, key: string, values: any): Promise<boolean> {
     const targetArray = parentId ? this.loadedElements : this.loadedItems;
     const item = targetArray.find((i) => i.id === key);
     if (!item) return;
 
     let parentItem: ConnectFileItem | undefined;
+    const propertyUpdated = Object.keys(values)[0];
     if (parentId) {
       parentItem = this.loadedItems.find((i) => i.id === parentId);
     }
@@ -247,31 +242,45 @@ export class TakeoffItemGridConfig {
     Object.keys(values).forEach((prop) => {
       const updated = values[prop];
       const current = item[prop];
+      const newValue = updated.value !== undefined ? updated.value : updated;
+      let prevValue = 0;
 
       // PropertyDetail type
       if (current && typeof current === 'object' && current.hasOwnProperty('value')) {
-        const prevValue = current.value;
-        const newValue = updated.value !== undefined ? updated.value : updated;
+        prevValue = current.value;
         if (prevValue !== newValue) {
           if (!parentId || !current.isManuallyEdited) current.originalValue = prevValue;
           current.value = newValue;
           current.isManuallyEdited = true;
-
-          if (parentItem) {
-            this.updateParentItemOnElementUpdate(parentItem, prop, newValue, prevValue);
-          }
         }
         item[prop] = current;
       } else {
         // Primitive or non-PropertyDetail
-        if (current !== updated) {
-          item[prop] = updated;
+        if (!current) {
+          const property = {
+            value: updated.value !== undefined ? updated.value : updated,
+            originalValue: 0,
+            isManuallyEdited: true,
+            quantityTakeoffId: null,
+            annotationId: null,
+            hasAnnotation: false,
+          } as PropertyDetail;
+          item[prop] = property;
         }
+      }
+      if (parentItem) {
+        this.updateParentItemOnElementUpdate(parentItem, prop, newValue, prevValue);
       }
     });
 
     // Persist the update
-    return await this.updateEstimateItemOrElementOnOPFS(selectedEstimateId, item, parentId, parentItem);
+    return await this.updateEstimateItemOrElementOnOPFS(
+      selectedEstimateId,
+      item,
+      propertyUpdated,
+      parentId,
+      parentItem
+    );
   }
 
   /**
@@ -290,7 +299,15 @@ export class TakeoffItemGridConfig {
     // Update parent if needed
     if (parentItem) {
       if (!parentItem[prop]) {
-        parentItem[prop] = { value: 0, originalValue: 0, isManuallyEdited: false } as PropertyDetail;
+        parentItem[prop] = {
+          value: prevValue,
+          originalValue: 0,
+          isManuallyEdited: false,
+          annotationId: null,
+          hasAnnotation: false,
+          quantityTakeoffId: null,
+          propertyType: null,
+        } as PropertyDetail;
       }
       if (!parentItem[prop].isManuallyEdited) {
         parentItem[prop].originalValue = parentItem[prop].value;
@@ -313,6 +330,7 @@ export class TakeoffItemGridConfig {
   private async updateEstimateItemOrElementOnOPFS(
     selectedEstimateId: string,
     item: ConnectFileItem,
+    propertyUpdated: string,
     parentId?: string,
     parentItem?: ConnectFileItem
   ): Promise<boolean> {
@@ -320,8 +338,16 @@ export class TakeoffItemGridConfig {
     if (parentId && parentItem) {
       const result = await lastValueFrom(
         forkJoin({
-          elementsSaved: this.quantityTakeoffOPFSService.updateEstimateElement(selectedEstimateId, item, parentId),
-          itemsSaved: this.quantityTakeoffOPFSService.updateEstimateItem(selectedEstimateId, parentItem),
+          elementsSaved: this.quantityTakeoffOPFSService.updateEstimateElement(
+            selectedEstimateId,
+            propertyUpdated,
+            item
+          ),
+          itemsSaved: this.quantityTakeoffOPFSService.updateEstimateItem(
+            selectedEstimateId,
+            propertyUpdated,
+            parentItem
+          ),
         })
       );
       const success = result.itemsSaved && result.elementsSaved;
@@ -330,7 +356,7 @@ export class TakeoffItemGridConfig {
       }
       return success;
     } else {
-      await this.quantityTakeoffOPFSService.updateEstimateItem(selectedEstimateId, item);
+      await this.quantityTakeoffOPFSService.updateEstimateItem(selectedEstimateId, propertyUpdated, item);
       return true;
     }
   }
