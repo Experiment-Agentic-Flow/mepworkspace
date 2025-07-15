@@ -29,58 +29,7 @@
   padding: 0;
 }
 
-:host ::ng-deep .dx-list-item-content {
-  padding: 2px 12px;
-  height:172px;
-}
-
-:host ::ng-deep .dx-list-item {
-  border: none;  
-}
-
-:host ::ng-deep .dx-list-search {
-  margin: 16px 12px 4px 12px
-}
-
-.img-fill {
-  width: 100%;
-  height: 100%;
-  border: 1px solid #B7B9C3;
-  border-radius: 4px;
-}
-
-.drawing-name{
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  height: 18px;
-  vertical-align: middle;
-  width: 162px;
-  float:left;
-}
-
-.name-and-page {
-  margin-top: 2px;
-  margin-bottom: 2px;
-  width: 178px;
-}
-
-.page-number{
-  white-space: nowrap;
-  height: 18px;
-  vertical-align: middle;
-  float: right;
-}
-
-#assembliesGridContainer {
-  height: 100%;
-  background: $col_white;
-  width: calc(100% - 210px);
-}
-
-#noListsContainer,
-#noSelectedListContainer,
-#noAssembliesContainer {
+#noDrawingSelectedContainer {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -88,9 +37,7 @@
   width: 100%;
 }
 
-#noListsCard,
-#noSelectedListCard,
-#noAssembliesCard {
+#noDrawingSelectedCard {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -104,29 +51,23 @@
   background-position: 50% 16%;
 }
 
-
-
-#noListsMessage,
-#noSelectedListMessage,
-#noAssembliesMessage {
+#noDrawingSelectedMessage {
   display: inline-block;
   width: 100%;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: $font-size-18;
+  font-weight: $font-weight-semi-bold;
   height: 30px;
   text-align: center;
   user-select: none;
   margin-top: 20px;
 }
 
-#noListsDescription,
-#noSelectedListDescription,
-#noAssembliesDescription {
+#noDrawingSelectedDescription{
   width: 390px;
   text-align: center;
   user-select: none;
   margin-top: 12px;
-  font-size: 14px;
-  font-weight: 400; 
+  font-size: $font-size-14;
+  font-weight: $font-weight-regular; 
   line-height: 21px;
 }
