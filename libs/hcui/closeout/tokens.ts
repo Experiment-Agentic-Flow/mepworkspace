@@ -7,11 +7,30 @@ export const CLOSEOUT_CONFIG_BASE_URI = new InjectionToken<string>('CLOSEOUT_CON
         const platformServicesURI = inject(PLATFORM_SERVICES_URI);
         const serviceHostOverrideURI = inject(CLOSEOUT_CONFIG_HOST_URI_OVERRIDE);
 
-        return `${serviceHostOverrideURI || platformServicesURI}/closeouts`;
+        return `${serviceHostOverrideURI || platformServicesURI + "/closeouts"}`;
     }
 });
 
 export const CLOSEOUT_CONFIG_HOST_URI_OVERRIDE = new InjectionToken<string>('CLOSEOUT_CONFIG_HOST_URI_OVERRIDE', {
     providedIn: 'root',
     factory: () => '',
+});
+
+export const CLOSEOUT_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: string; url: string }>('CLOSEOUT_HUB_HOST_URI_BASE', {
+  providedIn: 'root',
+  factory: () => {
+    const platformServicesURI = inject(PLATFORM_SERVICES_URI);
+    const serviceHostOverrideURI = inject(CLOSEOUT_HUB_HOST_URI_OVERRIDE);
+
+    return {
+      hubName: 'QuotesHub',
+      url: `${serviceHostOverrideURI || platformServicesURI + "/closeouts"}` + "/quotehub",
+      estimateId: 'dummy-estimate-id', // This can be dynamically set later
+    };
+  },
+});
+
+export const CLOSEOUT_HUB_HOST_URI_OVERRIDE = new InjectionToken<string>('CLOSEOUT_HUB_HOST_URI_OVERRIDE', {
+  providedIn: 'root',
+  factory: () => '',
 });

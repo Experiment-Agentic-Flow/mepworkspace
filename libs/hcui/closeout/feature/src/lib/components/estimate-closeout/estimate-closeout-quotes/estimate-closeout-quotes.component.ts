@@ -3,8 +3,10 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { CloseoutQuote, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutFacade, CloseoutQuote, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { Store } from '@ngrx/store';
+import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'mep-estimate-closeout-quotes',
@@ -22,6 +24,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
     private estimatesApi: EstimatesApi,
     private gridConfig: EstimateCloseoutQuotesGridConfig,
     private translocoService: TranslocoService,
+    private closeoutFacade: CloseoutFacade,
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(this.estimatesApi.selectedEstimateId());
@@ -29,6 +32,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
 
   ngOnInit() {
     this.configureGridOptions();
+    this.subscribeToQuoteUpdates();
   }
 
   private configureGridOptions() {
@@ -77,5 +81,20 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
         total: null
       } as CloseoutQuote;
     };
+  }
+
+  private subscribeToQuoteUpdates() {
+    this.closeoutFacade.quoteUpdatedSuccess$.subscribe((quote) => {
+      console.log('Quote updated successfully:', quote);
+      // Handle the quote update logic here, e.g., refresh the grid or update the UI
+      this.customStoreProviderService.cachedItems = this.customStoreProviderService.cachedItems.map((item) => {
+        if (item.id === quote.quoteId) {
+          return { ...item, markup: quote.markup, total: quote.quoteTotal };
+        }
+        return item;
+      });
+
+      (this.gridOptions.dataSource as DataSource).reload(); // Reload the data source to reflect changes in the grid
+    });
   }
 }

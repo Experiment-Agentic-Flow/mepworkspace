@@ -93,6 +93,9 @@ export enum CloseoutActionTypes {
   LoadLaborDetailFromLineItem = '[Closeout] Load Labor Detail From Line Item',
   LoadLaborDetailFromLineItemSuccess = '[Closeout] Load Labor Detail From Line Item Success',
   LoadLineItemError = '[Closeout] Load Line Item Error',
+  UpdateQuoteMarkup = '[Closeout] Update Quote Markup',
+  UpdateQuoteMarkupSuccess = '[Closeout] Update Quote Markup Success',
+  UpdateQuoteMarkupFailure = '[Closeout] Update Quote Markup Failure',
 }
 
 export class ApiErrorCloseout implements Action {
@@ -451,6 +454,21 @@ export const loadQuotesSuccess = createAction(
 export const loadQuotesFailure = createAction(
   '[Closeout] Load Quotes Failure',
   props<{ error: any }>()
+);
+
+export const updateQuoteMarkup = createAction(
+  '[Closeout] Update Quote Markup',
+  props<{ quoteId: string; markup: number }>()
+);
+
+export const updateQuoteMarkupSuccess = createAction(
+  '[Closeout] Update Quote Markup Success',
+  props<{ quoteId: string; markup: number; quoteTotal: number; }>()
+);
+
+export const updateQuoteMarkupFailure = createAction(
+  '[Closeout] Update Quote Markup Failure',
+  props<{ quoteId: string; error: any }>()
 );
 //END QUOTES
 
