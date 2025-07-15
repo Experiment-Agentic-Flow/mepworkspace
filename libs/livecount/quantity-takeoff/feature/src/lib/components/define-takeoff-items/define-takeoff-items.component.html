@@ -7,7 +7,7 @@
   >
     <img src="/assets/images/takeoff-item.svg" alt="Define Takeoff Items" />
   </button>
- 
+
   <dx-popup
     *ngIf="showDefineTakeoffItemsModal"
     id="defineTakeoffItemsModal"
@@ -80,7 +80,7 @@
           type="submit"
           class="theme-button-primary submit-button"
           (click)="onClickApplyButton()"
-          [disabled]="!hasGroupingDefinitionsChanged()"
+          [disabled]="hasEmptyGroupingProperties || !hasGroupingDefinitionsChanged"
         >
           {{ t('applyChanges') }}
         </button>

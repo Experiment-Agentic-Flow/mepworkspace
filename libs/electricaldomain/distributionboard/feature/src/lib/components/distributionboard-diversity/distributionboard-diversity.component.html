@@ -8,7 +8,7 @@
             <mat-chip-list class="common-chips-section">
                 <mat-chip id="diversityMode_{{opt.value!}}" class="common-chip"
                     *ngFor="let opt of dbdiversity.opts.diversityMode.availableOptions" [editable]="false"
-                    [disabled]="false" disableRipple="true" [highlighted]="opt.value === dbdiversity.setting.diversityMode"
+                    [disabled]="!isInputEnabledSignal()" disableRipple="true" [highlighted]="opt.value === dbdiversity.setting.diversityMode"
                     (click)="updateDiversityMode(opt.value!)">
                     {{opt.displayValue}}
                 </mat-chip>
@@ -361,6 +361,7 @@
                 ngDefaultControl *ngIf="checkDiversityAvailableForAll(dbdiversity.setting.diversityMode, dbdiversity.opts)"
                 [checked]="lockDiversityChecked(dbdiversity.setting)"
                 (switchClick)="onlockDiversity(alw.checked, dbdiversity.setting, dbdiversity.opts)"
+                [disabled]="!isInputEnabledSignal()"
                 label="{{t('distributionboard.diversity.lockDiversity')}}">
             </modus-switch>
         </div>

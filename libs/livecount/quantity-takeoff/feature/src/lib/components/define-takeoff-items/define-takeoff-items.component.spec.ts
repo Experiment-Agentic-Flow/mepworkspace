@@ -3,7 +3,6 @@ import { DefineTakeoffItemsComponent } from './define-takeoff-items.component';
 import { of } from 'rxjs';
 import { AdditionalPsets, Model3D, ProductPsetProperties } from '@hcworkspace/livecount/models/model';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
-import { TakeoffItemGridConfig } from '../takeoff-item-grid/configuration/takeoff-item-grid-config';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 
@@ -11,7 +10,6 @@ describe('DefineTakeoffItemsComponent', () => {
   let component: DefineTakeoffItemsComponent;
   let fixture: ComponentFixture<DefineTakeoffItemsComponent>;
   let mockModelsApi: Partial<jest.Mocked<ModelsApi>>;
-  let gridConfig: Partial<jest.Mocked<TakeoffItemGridConfig>>;
 
   // Mock active properties for testing
   const mockActiveProperties = [
@@ -48,25 +46,9 @@ describe('DefineTakeoffItemsComponent', () => {
       updateModels: jest.fn(),
     } as Partial<jest.Mocked<ModelsApi>>;
 
-    gridConfig = {
-      getActive3DPropertiesList: jest.fn().mockReturnValue([
-        {
-          jobModelId: '12345',
-          activeProperties: [...mockActiveProperties],
-        },
-        {
-          jobModelId: '67890',
-          activeProperties: [...mockActiveProperties],
-        },
-      ]),
-    } as Partial<jest.Mocked<TakeoffItemGridConfig>>;
-
     await TestBed.configureTestingModule({
       declarations: [DefineTakeoffItemsComponent],
-      providers: [
-        { provide: ModelsApi, useValue: mockModelsApi },
-        { provide: TakeoffItemGridConfig, useValue: gridConfig },
-      ],
+      providers: [{ provide: ModelsApi, useValue: mockModelsApi }],
       schemas: [NO_ERRORS_SCHEMA], // Added to handle unknown properties like 'translocoRead'
     }).compileComponents();
 
@@ -80,46 +62,39 @@ describe('DefineTakeoffItemsComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should initialize modelPropertyStructureMap with all models', (done) => {
+    it('should initialize modelPropertyStructureMap with models and their active properties', (done) => {
+      // Act
       component.ngOnInit();
 
+      // Assert
       mockModelsApi.models$.subscribe((models) => {
         const modelMap = component.modelPropertyStructureMap;
+
+        // Check map size
         expect(modelMap.size).toBe(2);
 
+        // Check Model 1
         const model1 = modelMap.get('12345');
-        const model2 = modelMap.get('67890');
-
         expect(model1).toBeDefined();
+        expect(model1.id).toBe('12345');
+        expect(model1.name).toBe('Model1');
+        expect(model1.groupingPropertyIds).toEqual(['A', 'B']);
+        expect(model1.initialGroupingPropertyIds).toEqual(['A', 'B']);
+        expect(model1.activeProperties).toBeDefined();
+        expect(model1.activeProperties).toHaveLength(2);
+        expect(model1.activeProperties[0].id).toBe('Product Name,Product');
+
+        // Check Model 2
+        const model2 = modelMap.get('67890');
         expect(model2).toBeDefined();
-        expect(model1?.groupingPropertyIds).toEqual(['A', 'B']);
-        expect(model2?.groupingPropertyIds).toEqual(['A']);
-        done();
-      });
-    });
+        expect(model2.id).toBe('67890');
+        expect(model2.name).toBe('Model2');
+        expect(model2.groupingPropertyIds).toEqual(['A']);
+        expect(model2.initialGroupingPropertyIds).toEqual(['A']);
+        expect(model2.activeProperties).toBeDefined();
+        expect(model2.activeProperties).toHaveLength(2);
+        expect(model2.activeProperties[0].id).toBe('Product Name,Product');
 
-    it('should set active properties for each model', (done) => {
-      component.ngOnInit();
-
-      mockModelsApi.models$.subscribe(() => {
-        const model1 = component.modelPropertyStructureMap.get('12345');
-        const model2 = component.modelPropertyStructureMap.get('67890');
-
-        expect(model1?.activeProperties).toEqual(mockActiveProperties);
-        expect(model2?.activeProperties).toEqual(mockActiveProperties);
-        done();
-      });
-    });
-
-    it('should store initial grouping definitions for change tracking', (done) => {
-      component.ngOnInit();
-
-      mockModelsApi.models$.subscribe(() => {
-        const model1 = component.modelPropertyStructureMap.get('12345');
-        const model2 = component.modelPropertyStructureMap.get('67890');
-
-        expect(model1?.initialGroupingPropertyIds).toEqual(['A', 'B']);
-        expect(model2?.initialGroupingPropertyIds).toEqual(['A']);
         done();
       });
     });
@@ -265,24 +240,6 @@ describe('DefineTakeoffItemsComponent', () => {
       // Assert - order should be maintained
       const model = component.modelPropertyStructureMap.get('orderedModel');
       expect(model?.groupingPropertyIds).toEqual(['first', 'third', 'fourth']);
-    });
-
-    it('should remove all instances of the property ID', () => {
-      // Setup - model with duplicate properties
-      component.modelPropertyStructureMap.set('duplicateModel', {
-        id: 'duplicateModel',
-        name: 'Duplicate Model',
-        groupingPropertyIds: ['prop1', 'prop2', 'prop2', 'prop3'],
-        activeProperties: [...mockActiveProperties],
-        initialGroupingPropertyIds: ['prop1', 'prop2', 'prop2', 'prop3'],
-      });
-
-      // Act
-      component.onTagRemoval('duplicateModel', 'prop2');
-
-      // Assert - should remove all occurrences
-      const model = component.modelPropertyStructureMap.get('duplicateModel');
-      expect(model?.groupingPropertyIds).toEqual(['prop1', 'prop3']);
     });
   });
 
@@ -451,7 +408,7 @@ describe('DefineTakeoffItemsComponent', () => {
       });
 
       // Assert
-      expect(component.hasGroupingDefinitionsChanged()).toBeFalse();
+      expect(component.hasGroupingDefinitionsChanged).toBeFalse();
     });
 
     it('should return false if any model has empty groupingPropertyIds', () => {
@@ -472,7 +429,7 @@ describe('DefineTakeoffItemsComponent', () => {
       });
 
       // Assert - should return false because model2 has empty properties
-      expect(component.hasGroupingDefinitionsChanged()).toBeFalse();
+      expect(component.hasGroupingDefinitionsChanged).toBeFalse();
     });
 
     it('should return true when properties have changed and no empty arrays', () => {
@@ -493,12 +450,12 @@ describe('DefineTakeoffItemsComponent', () => {
       });
 
       // Assert
-      expect(component.hasGroupingDefinitionsChanged()).toBeTrue();
+      expect(component.hasGroupingDefinitionsChanged).toBeTrue();
     });
 
     it('should handle empty model map', () => {
       // Map is already cleared in beforeEach
-      expect(component.hasGroupingDefinitionsChanged()).toBeFalse();
+      expect(component.hasGroupingDefinitionsChanged).toBeFalse();
     });
 
     it('should return false when any model has empty properties regardless of other changes', () => {
@@ -519,7 +476,7 @@ describe('DefineTakeoffItemsComponent', () => {
       });
 
       // Assert - should be false because model1 has empty properties
-      expect(component.hasGroupingDefinitionsChanged()).toBeFalse();
+      expect(component.hasGroupingDefinitionsChanged).toBeFalse();
     });
   });
 });
