@@ -9,6 +9,10 @@
   padding: 10px;
 }
 
+::ng-deep .dx-header-filter-menu .dx-dropdowneditor-overlay .dx-scrollable-container {
+  height: fit-content !important;
+  max-height: 250px !important;
+}
 
 .grid-container ::ng-deep {
   margin: 18px 24px;
@@ -100,7 +104,7 @@
     height: 40px;
     border-radius: 2px;
     border: 1px solid $col_neutral_gray_6;
-    
+
     .dx-texteditor-input {
       color: $col_neutral_gray_6;
     }
