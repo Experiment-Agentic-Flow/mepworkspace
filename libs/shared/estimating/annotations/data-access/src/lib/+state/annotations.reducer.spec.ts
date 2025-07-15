@@ -1033,43 +1033,30 @@ describe('Annotations Reducer', () => {
   });
 
   describe('commitPendingAnnotationGroups', () => {
-    it('should remove the pending annotation group and add it annotationGroupsBeingSaved if the drawing matches', () => {
-      const drawingId = 'test-drawing-id';
-      const initialGroupInBeingSaved = { id: 'initial-group-id', drawingId } as AnnotationGroup;
-      const pendingGroup = { id: 'pending-group-id1', drawingId } as AnnotationGroup;
+    it('should remove pending groups and  add it to annotationGroupsBeingSaved', () => {
+      const pendingGroup1 = { id: 'pending-group-1', drawingId: 'drawing-1' } as AnnotationGroup;
+      const pendingGroup2 = { id: 'pending-group-2', drawingId: 'drawing-2' } as AnnotationGroup;
 
       const state: AnnotationsState = {
         ...initialState,
-        drawingId,
-        annotationGroupsBeingSaved: [initialGroupInBeingSaved],
-        pendingAnnotationGroupsById: { 'pending-group-id1': pendingGroup },
+        annotationGroupsBeingSaved: [],
+        pendingAnnotationGroupsById: {
+          [pendingGroup1.id]: pendingGroup1,
+          [pendingGroup2.id]: pendingGroup2,
+        },
       } as AnnotationsState;
 
-      const commitGroup = { id: 'pending-group-id1', drawingId, description: 'committed' } as AnnotationGroup;
-      const action = annotationsActions.commitPendingAnnotationGroups([commitGroup]);
+      const groupsToCommit = [
+        { ...pendingGroup1, description: 'committed version of group 1' },
+        { ...pendingGroup2, description: 'committed version of group 2' },
+      ] as AnnotationGroup[];
+
+      const action = annotationsActions.commitPendingAnnotationGroups(groupsToCommit);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.pendingAnnotationGroupsById).toEqual({});
-      expect(result.annotationGroupsBeingSaved).toEqual([commitGroup]);
-    });
-
-    it('should remove the annotation group and not add it annotationGroupsBeingSaved if the drawing does not match', () => {
-      const drawingId = 'test-drawing-id';
-      const otherDrawingId = 'not-test-drawing-id';
-      const initialGroupInBeingSaved = { id: 'initial-group-id', drawingId } as AnnotationGroup;
-      const pendingGroup = { id: 'pending-group-id1', drawingId: otherDrawingId } as AnnotationGroup;
-      const state: AnnotationsState = {
-        ...initialState,
-        drawingId,
-        annotationGroupsBeingSaved: [initialGroupInBeingSaved],
-        pendingAnnotationGroupsById: { 'pending-group-id1': pendingGroup },
-      } as AnnotationsState;
-
-      const action = annotationsActions.commitPendingAnnotationGroups([pendingGroup]);
-      const result: AnnotationsState = annotationsReducer(state, action);
-
-      expect(result.pendingAnnotationGroupsById).toEqual({});
-      expect(result.annotationGroupsBeingSaved).toEqual([]);
+      expect(result.annotationGroupsBeingSaved).toEqual(groupsToCommit);
+      expect(result.annotationGroupsBeingSaved).toHaveLength(2);
     });
   });
 
@@ -1595,6 +1582,32 @@ describe('Annotations Reducer', () => {
       );
 
       expect(result.filterTakeoffIds).toEqual([]);
+    });
+
+    it('should remove a completed group from the annotationGroupsBeingSaved array', () => {
+      const drawingId = 'test-drawing-id';
+      // This group's save operation is now complete. It should be REMOVED from the "being saved" list.
+      const groupToBeRemoved = { id: 'group-1', drawingId, annotations: [] } as AnnotationGroup;
+      // This group was also "being saved", but its success action hasn't arrived yet. It should REMAIN.
+      const groupToRemain = { id: 'group-2', drawingId, annotations: [] } as AnnotationGroup;
+      const previousState: AnnotationsState = {
+        ...initialState,
+        drawingId,
+        annotationGroupsBeingSaved: [groupToBeRemoved, groupToRemain],
+      };
+      const saveObjectsPayload: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: groupToBeRemoved,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split,
+        },
+      ];
+      const action = annotationsActions.saveAnnotationGroupsSuccess(saveObjectsPayload);
+
+      const result = annotationsReducer(previousState, action);
+
+      expect(result.annotationGroupsBeingSaved.length).toBe(1);
+      expect(result.annotationGroupsBeingSaved).toEqual([groupToRemain]);
     });
 
     it('should remove a completed group from the annotationGroupsBeingSaved array', () => {
