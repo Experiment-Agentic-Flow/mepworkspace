@@ -9,25 +9,10 @@
     <div *dxTemplate="let item of 'item'">
         <img
             *ngIf="item?.imagePath || item?.pngPath"
-            class="thumbnail-path img-fill img-border"
+            class="img-border"
             [src]="item.thumbnailPath"
-            [ngStyle]="
-                item.transformMatrix
-                ? {
-                    transform:
-                        'matrix( ' +
-                        item.transformMatrix.a +
-                        ', ' +
-                        item.transformMatrix.b +
-                        ', ' +
-                        item.transformMatrix.c +
-                        ', ' +
-                        item.transformMatrix.d +
-                        ', 0, 0 )'
-                    }
-                : { transform: 'rotate(' + item.rotation + 'deg)' }
-            "
-            [ngClass]="[item.rotation % 180 == 0 ? 'img-fluid' : 'h-100']"
+            [ngStyle]="{ transform: 'rotate(' + item.rotation + 'deg)' }"
+            [ngClass]="[item.rotation % 180 === 0 ? 'img-fill' : 'img-rotated']"
         />
         
         <div class="name-and-page">
