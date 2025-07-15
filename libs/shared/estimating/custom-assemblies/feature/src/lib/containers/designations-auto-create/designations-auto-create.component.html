@@ -1,9 +1,25 @@
 <div id="designationsAutoCreateContainer">
     <div id="mainContent">
         <div class="thumbnails">
-         <mep-designations-drawing-thumbnails-list></mep-designations-drawing-thumbnails-list>
+         <mep-designations-drawing-thumbnails-list
+          (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
+         ></mep-designations-drawing-thumbnails-list>
         </div>
-        <div class="selected-drawing-view"></div>
+        <div class="selected-drawing-view">
+
+        <ng-container *ngIf="!selectedDrawing">
+            <div id="noListsContainer">
+              <div id="noListsCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
+                <div id="noListsMessage">
+                 No Drawing Selected
+                </div>
+                <div id="noListsDescription">
+                 Select a drawing with schedules to automatically create designations from
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
     </div>
     <div id="footer">
     </div>
