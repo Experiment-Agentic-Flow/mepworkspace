@@ -79,6 +79,7 @@ namespace liveCount_e2e.Steps.Models
       Assert.Equal(_toastMessages.TakeoffCompleted, _toastsPage.ReturnToastMessage());
     }
 
+    [Given(@"the estimator adds 3D model file from document manager to current job")]
     [When(@"the estimator adds 3D model file from document manager to current job")]
     public void WhenSelectsAModelFileSelectsTheItemTypesPropertiesMapQuantitiesToiBuilderAndClicksTheContinueButtonInTheAddModelDialog()
     {
@@ -91,7 +92,7 @@ namespace liveCount_e2e.Steps.Models
     [When(@"add Element test model file to a job and navigated to the added model")]
     public void AddElementtestModelFiletoaJobAndNavigatedToTheAddedModel()
     {
-      _modelsSetupHelper.AddElementTestModelToJob();
+      _modelsSetupHelper.AddAModelToJob();
       _modelsPage.ClickOnFirstModelThumbnail();
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -121,12 +122,7 @@ namespace liveCount_e2e.Steps.Models
     {
       _takeoffManagerTablePage.ClickCustomView();
     }
-    [When(@"selects a model file, chooses the Item Types, Properties, and clicks the back button")]
-    public void WhenSelectsAModelFileChoosesTheItemTypesPropertiesAndClicksTheBackButton()
-    {
-      _modelsSetupHelper.SelectItemTypeSelectPropertiesInAddModel();
-      _modelsPage.ClickBackButton();
-    }
+  
     [When(@"the estimator clicks the Next button")]
     public void WhenTheEstimatorClicksTheNextButton()
     {
