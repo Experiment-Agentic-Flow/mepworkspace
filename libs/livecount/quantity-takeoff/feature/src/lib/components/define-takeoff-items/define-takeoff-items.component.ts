@@ -2,7 +2,6 @@ import { Component, Output, EventEmitter } from '@angular/core';
 import { Observable, Subject, takeUntil } from 'rxjs';
 import { Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
-import { TakeoffItemGridConfig } from '../takeoff-item-grid/configuration/takeoff-item-grid-config';
 import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
@@ -18,10 +17,7 @@ export class DefineTakeoffItemsComponent {
   models$: Observable<Model3D[]>;
   @Output() groupingDefinitionUpdated = new EventEmitter();
 
-  constructor(
-    private modelsApi: ModelsApi,
-    private gridConfig: TakeoffItemGridConfig
-  ) {}
+  constructor(private modelsApi: ModelsApi) {}
 
   ngOnInit(): void {
     this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
@@ -44,6 +40,25 @@ export class DefineTakeoffItemsComponent {
     });
   }
 
+  get hasEmptyGroupingProperties(): boolean {
+    return Array.from(this.modelPropertyStructureMap.values()).some((model) => model.groupingPropertyIds.length === 0);
+  }
+
+  get hasGroupingDefinitionsChanged(): boolean {
+    if (this.hasEmptyGroupingProperties) {
+      return false;
+    }
+
+    const modelPropertyStructures = Array.from(this.modelPropertyStructureMap.values());
+
+    // Check if there are actual changes from initial state
+    return modelPropertyStructures.some(
+      (model) =>
+        model.groupingPropertyIds.length !== model.initialGroupingPropertyIds.length ||
+        model.groupingPropertyIds.some((val, idx) => val !== model.initialGroupingPropertyIds[idx])
+    );
+  }
+
   openDefineTakeoffItemsModal(): void {
     this.showDefineTakeoffItemsModal = true;
   }
@@ -61,36 +76,15 @@ export class DefineTakeoffItemsComponent {
       this.modelPropertyStructureMap.set(modelId, modelPropertyStructure);
     }
   }
-
   /**
    * Handles the apply button click by checking for changes and submitting updates if needed
    */
   onClickApplyButton(): void {
-    if (!this.hasGroupingDefinitionsChanged()) {
+    if (!this.hasGroupingDefinitionsChanged) {
       this.closeDefineTakeoffItemsModal();
       return;
     }
     this.saveGroupingDefinitions();
-  }
-
-  /**
-   * Determines if the grouping definitions have changed from their initial state
-   * @returns True if changes were made, false otherwise
-   */
-  hasGroupingDefinitionsChanged(): boolean {
-    const modelPropertyStructures = Array.from(this.modelPropertyStructureMap.values());
-
-    const hasEmptyGroupingProperties = modelPropertyStructures.some((model) => model.groupingPropertyIds.length === 0);
-    if (hasEmptyGroupingProperties) {
-      return false;
-    }
-
-    // Check if there are actual changes from initial state
-    return modelPropertyStructures.some(
-      (model) =>
-        model.groupingPropertyIds.length !== model.initialGroupingPropertyIds.length ||
-        model.groupingPropertyIds.some((val, idx) => val !== model.initialGroupingPropertyIds[idx])
-    );
   }
 
   /**
@@ -110,7 +104,6 @@ export class DefineTakeoffItemsComponent {
     this.modelsApi.updateModels(modelUpdateRequest);
     this.notifyChangesAndCloseModal();
   }
-
   /**
    * Notifies listeners of changes and closes the modal
    */
