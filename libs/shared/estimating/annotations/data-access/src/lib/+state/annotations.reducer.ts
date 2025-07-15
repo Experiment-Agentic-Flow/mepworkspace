@@ -260,10 +260,7 @@ export function annotationsReducer(
       const annotationGroupsBeingSaved: AnnotationGroup[] = [];
       action.groups.forEach((group) => {
         delete pendingAnnotationGroupsById[group.id];
-
-        if (state.drawingId === group.drawingId) {
-          annotationGroupsBeingSaved.push(group);
-        }
+        annotationGroupsBeingSaved.push(group);
       });
 
       state = {
