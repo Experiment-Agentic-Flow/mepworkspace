@@ -24,6 +24,7 @@ import {
   SubContractorGroup,
   SubContractorsPricingModel,
 } from '../models';
+import { CloseoutService } from '../services/closeout.service';
 
 @Injectable({
   providedIn: 'root',
@@ -87,9 +88,15 @@ export class CloseoutFacade {
     map((action) => action.error)
   );
 
+  quoteUpdatedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutActions.updateQuoteMarkupSuccess),
+    map((action) => action)
+  );
+
   constructor(
     private actions$: Actions,
-    private store: Store<CloseoutPartialState>
+    private store: Store<CloseoutPartialState>,
+    private closeoutService: CloseoutService
   ) {}
 
   private showLaborLanding: BehaviorSubject<boolean> = new BehaviorSubject(false);
@@ -201,6 +208,21 @@ export class CloseoutFacade {
 
   quoteCreated(quote: CloseoutQuote) {
     this.store.dispatch(CloseoutActions.quoteCreated({ quote: quote }));
+  }
+
+  updateQuoteMarkup(quoteId: string, markup: number) {
+    this.store.dispatch(CloseoutActions.updateQuoteMarkup({ quoteId, markup }));
+    this.closeoutService.updateQuoteMarkup(quoteId, markup)
+      .subscribe({
+        next: (response) => {
+          // Handle successful response
+          console.log('Quote markup updated successfully:', response);
+        },
+        error: (error) => {
+          // Handle error response
+          console.log(error);
+        }
+      });
   }
   //END QUOTES
 

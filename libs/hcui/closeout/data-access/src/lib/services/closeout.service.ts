@@ -82,6 +82,13 @@ export class CloseoutService {
   createQuote(quote: CloseoutQuote): Observable<CloseoutQuoteResponse> {
     return this.httpClient.post<CloseoutQuoteResponse>(this.closeoutBaseUri + '/quotes', quote);
   }
+
+  updateQuoteMarkup(quoteId: string, markup: number): Observable<CloseoutQuote> {
+    return this.httpClient.put<CloseoutQuote>(
+      `${this.closeoutBaseUri}/quotes/quote`,
+      { Id: quoteId, MarkupPercentage: markup }
+    );
+  }
   //END QUOTES
 
   //BEGIN FINAL PRICING
