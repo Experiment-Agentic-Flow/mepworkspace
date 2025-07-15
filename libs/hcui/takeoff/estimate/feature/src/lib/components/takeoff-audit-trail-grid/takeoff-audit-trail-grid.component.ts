@@ -459,21 +459,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         id: 'replace',
         disableItem$: this.selectedRows
           .asObservable()
-          .pipe(
-            map((rows) => rows.length != 1 || rows.every((row) => row.isAssembly || row.catalog === Catalog.Typical))
-          ),
+          .pipe(map((rows) => this.isReplaceButtonDisabled(rows))),
         tooltipText$: this.selectedRows.asObservable().pipe(
-          map((rows) => {
-            if (rows.length == 1 && rows.every((row) => row.catalog !== Catalog.Typical)) {
-              if (rows.every((row) => row.isAssembly)) {
-                return this.translocoService.translate('estimateTakeoffFeature.disabledReplaceAssemblyTooltip');
-              } else {
-                return this.translocoService.translate('estimateTakeoffFeature.enabledReplaceButtonTooltip');
-              }
-            } else {
-              return this.translocoService.translate('estimateTakeoffFeature.disabledReplaceButtonTooltip');
-            }
-          })
+          map((rows) => this.getReplaceButtonTooltip(rows))
         ),
         itemClicked: (action: MEPToolbarItem) => {
           this.replaceSelectedRow();
@@ -1166,5 +1154,60 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.selectedItemsSignalService.setSelectedItems([]);
     this.isAlive = false;
     this.unsubscribe$.next();
+  }
+
+  /**
+   * Determines if the replace button should be disabled based on selection state
+   * 
+   * The button is enabled only when:
+   * 1. Exactly one row is selected
+   * 2. The selected item is not a typical
+   * 3. The selected item is not an assembly
+   * 
+   * @param rows - Currently selected rows
+   * @returns true if replace button should be disabled, false otherwise
+   */
+  private isReplaceButtonDisabled(rows: EstimateLineItem[]): boolean {
+    return rows.length !== 1 || 
+           rows[0].catalog === Catalog.Typical || 
+           rows[0].isAssembly;
+  }
+
+  /**
+   * Determines the appropriate tooltip text for the replace button based on selection state
+   * 
+   * The function follows these rules:
+   * 1. For multiple selections: show "Select one item to replace" tooltip
+   * 2. For a single selected item:
+   *    - If it's a typical: show "Typicals cannot be replaced" tooltip
+   *    - If it's an assembly:
+   *      - If it's a designation: show specific "Designations cannot be replaced" tooltip
+   *      - Otherwise: show standard "Assemblies cannot be replaced" tooltip
+   *    - If it's a regular item: show enabled "Replace selected item" tooltip
+   * 
+   * @param rows - Currently selected rows in the grid
+   * @returns Localized tooltip text appropriate for current selection
+   */
+  private getReplaceButtonTooltip(rows: EstimateLineItem[]): string {    
+    // Check for invalid selections first
+    if (rows.length !== 1) {
+      return this.translocoService.translate(`${featureScopeName}.disabledReplaceButtonTooltip`);
+    }
+    
+    const selectedItem = rows[0];
+    
+    // Handle different item types
+    if (selectedItem.catalog === Catalog.Typical) {
+      return this.translocoService.translate(`${featureScopeName}.disabledReplaceTypicalTooltip`);
+    }
+    
+    if (selectedItem.isAssembly) {
+      return selectedItem.assemblyCategory === AssemblyCategory.Designation
+        ? this.translocoService.translate(`${featureScopeName}.disabeldReplaceDesignationTooltip`)
+        : this.translocoService.translate(`${featureScopeName}.disabledReplaceAssemblyTooltip`);
+    }
+    
+    // Default case: regular item that can be replaced
+    return this.translocoService.translate(`${featureScopeName}.enabledReplaceButtonTooltip`);
   }
 }

@@ -2147,40 +2147,32 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   describe('replace audit trail item button', () => {
     [
+      { tooltip: `${featureScopeName}.disabledReplaceButtonTooltip`, selectedRowsData: [] },
       {
-        tooltip: 'estimateTakeoffFeature.disabledReplaceAssemblyTooltip',
-        state: 'disabled',
-        selectedRowsData: [{ id: '1', isAssembly: true }],
-      },
-      {
-        tooltip: 'estimateTakeoffFeature.disabledReplaceButtonTooltip',
-        state: 'disabled',
-        selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
-      },
-      {
-        tooltip: 'estimateTakeoffFeature.disabledReplaceButtonTooltip',
-        state: 'disabled',
+        tooltip: `${featureScopeName}.disabledReplaceButtonTooltip`,
         selectedRowsData: [
           { id: '1', isAssembly: false },
           { id: '2', catalog: Catalog.Custom },
         ],
       },
       {
-        tooltip: 'estimateTakeoffFeature.disabledReplaceButtonTooltip',
-        state: 'disabled',
-        selectedRowsData: [
-          { id: '1', isAssembly: false },
-          { id: '2', catalog: Catalog.Typical },
-        ],
+        tooltip: `${featureScopeName}.disabledReplaceAssemblyTooltip`,
+        selectedRowsData: [{ id: '1', isAssembly: true }],
       },
       {
-        tooltip: 'estimateTakeoffFeature.enabledReplaceButtonTooltip',
-        state: 'enabled',
-        selectedRowsData: [{ id: '1', isAssembly: false }],
+        tooltip: `${featureScopeName}.disabledReplaceDesignationTooltip`,
+        selectedRowsData: [{ id: '1', isAssembly: true, AssemblyCategory: AssemblyCategory.Designation }],
       },
-      { tooltip: 'estimateTakeoffFeature.disabledReplaceButtonTooltip', state: 'disabled', selectedRowsData: [] },
+      {
+        tooltip: `${featureScopeName}.disabledReplaceTypicalTooltip`,
+        selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
+      },
+      {
+        tooltip: `${featureScopeName}.enabledReplaceButtonTooltip`,
+        selectedRowsData: [{ id: '1', catalog: Catalog.TopazComponent }],
+      },
     ].forEach((testcase) => {
-      it(`should provide a translated tooltip of replace button if button is ${testcase.state} `, () => {
+      it(`should provide a translated tooltip of replace button`, () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
         const translateService = TestBed.inject(TranslocoService);
@@ -2195,19 +2187,36 @@ describe('TakeoffAuditTrailGridComponent', () => {
         fixture.detectChanges();
 
         expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-        expect(buttonTooltipText).toEqual('' + testcase.tooltip);
+        expect(buttonTooltipText).toEqual(testcase.tooltip);
       });
     });
 
     [
       {
-        selectedRowsData: [{ id: '1', isAssembly: false }],
+        selectedRowsData: [],
+        disabled: true
       },
       {
-        selectedRowsData: [{ id: '1', catalog: Catalog.Custom }],
+        selectedRowsData: [
+          { id: '1', isAssembly: false },
+          { id: '2', catalog: Catalog.Custom },
+        ],
+        disabled: true
       },
+      {
+        selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
+        disabled: true
+      },
+      {
+        selectedRowsData: [{ id: '1', isAssembly: true }],
+        disabled: true
+      },
+      {
+        selectedRowsData: [{ id: '1', catalog: Catalog.TopazComponent }],
+        disabled: false
+      }
     ].forEach((testcase) => {
-      it('should be enabled if only one row has been selected and is not typical or assembly item', () => {
+      it('should handle a disabled state of replace button', () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
 
@@ -2220,7 +2229,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
         fixture.detectChanges();
 
-        expect(buttonIsDisabled).toEqual(false);
+        expect(buttonIsDisabled).toEqual(testcase.disabled);
       });
     });
 
@@ -3660,10 +3669,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         translationText: `${featureScopeName}.disabledEditAssemblyDesignationOrTypicalButtonTooltip`,
       },
       {
-        selectedRows: [
-          { catalog: Catalog.Typical },
-          { isAssembly: true },
-        ],
+        selectedRows: [{ catalog: Catalog.Typical }, { isAssembly: true }],
         nonGraphicalTypicalEnabled: true,
         graphicalTypicalEnabled: true,
         designationEnabled: false,
@@ -3671,7 +3677,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         translationText: `${featureScopeName}.disabledEditAssemblyOrTypicalButtonTooltip`,
       },
       {
-         selectedRows: [
+        selectedRows: [
           { catalog: Catalog.TopazComponent },
           { isAssembly: true, assemblyCategory: AssemblyCategory.Designation },
         ],
@@ -3682,9 +3688,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         translationText: `${featureScopeName}.disabledEditAssemblyOrDesignationButtonTooltip`,
       },
       {
-         selectedRows: [
-          { catalog: Catalog.TopazComponent },
-        ],
+        selectedRows: [{ catalog: Catalog.TopazComponent }],
         nonGraphicalTypicalEnabled: false,
         graphicalTypicalEnabled: false,
         designationEnabled: false,
@@ -3694,7 +3698,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ].forEach((testcase) => {
       it('should show disabled tooltip text for different type of invalid edit of assembly, designation or typical', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>{
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
           if (flag === FeatureFlags.TruEst_DEV_Typicals) {
             return signal(testcase.nonGraphicalTypicalEnabled);
           }
