@@ -105,7 +105,7 @@
           "optimization": false,
           "sourceMap": false,
           "namedChunks": false,
-          "aot": false,
+          "aot": true,
           "extractLicenses": true,
           "vendorChunk": false,
           "buildOptimizer": false
@@ -130,7 +130,7 @@
             "fonts": false
           },
           "outputHashing": "all",
-          "sourceMap": true,
+          "sourceMap": false,
           "namedChunks": false,
           "aot": true,
           "extractLicenses": true,

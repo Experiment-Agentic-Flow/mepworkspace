@@ -348,25 +348,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         id: 'changeWorkBreakdowns',
         disableItem$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            if (rows.length === 0) {
-              return true;
-            }
-            return false;
+            return this.allowChangeWorkBreakdown(rows) !== 'ValidSelectionForChangeWorkBreakdown';
           })
         ),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            if (this.isTypicalsEnabled()) {
-              if (rows.some((row) => row.catalog === Catalog.Typical)) {
+            const allowChangeWorkBreakdown = this.allowChangeWorkBreakdown(rows);
+            switch (allowChangeWorkBreakdown) {
+              case 'DissableChangeWorkBreakdownButton':
+                return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.disabledTooltip');
+              case 'InvalidSelectionForChangeWorkBreakdown':
                 return this.translocoService.translate(
                   'estimateTakeoffFeature.changeWorkBreakdowns.invalidSelectionTooltip'
                 );
-              }
+              case 'ValidSelectionForChangeWorkBreakdown':
+                return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.enabledTooltip');
             }
-            if (rows.length === 0) {
-              return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.disabledTooltip');
-            }
-            return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.enabledTooltip');
           })
         ),
         visible: this.isChangeWorkBreakdowns() === true,
@@ -645,6 +642,23 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
 
     return 'ValidSelectionForDuplicate';
+  }
+
+  private allowChangeWorkBreakdown(
+    rows: EstimateLineItem[]
+  ):
+    | 'DissableChangeWorkBreakdownButton'
+    | 'ValidSelectionForChangeWorkBreakdown'
+    | 'InvalidSelectionForChangeWorkBreakdown' {
+    if (rows.length === 0) {
+      return 'DissableChangeWorkBreakdownButton';
+    }
+
+    if (rows.some((row) => row.catalog === Catalog.Typical)) {
+      return 'InvalidSelectionForChangeWorkBreakdown';
+    }
+
+    return 'ValidSelectionForChangeWorkBreakdown';
   }
 
   onUnableToEditPopupClosed() {
