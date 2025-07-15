@@ -925,7 +925,6 @@ export class ViewState {
 
             if (rows !== undefined) {
                 try {
-                    this.viewRecManager.batchChangeBegin(ChangeType.Delete, ChangeMethod.RowDelete);
                     for (let index = 0; index < rows.length; ++index) {
                         const row = rows[index];
                         if (ViewRow.isDataItemRow(row)) {
@@ -999,7 +998,7 @@ export class ViewState {
                         }
                     });
                 } finally {
-                        this.viewRecManager.batchChangeEnd(ChangeType.Update);
+                    this.viewRecManager.batchChangeEnd(ChangeType.Update, ChangeMethod.CellDelete);
                 }
             }
         } else {
@@ -1024,7 +1023,7 @@ export class ViewState {
                     });
 
                 } finally {
-                    this.viewRecManager.batchChangeEnd(ChangeType.Delete);
+                    this.viewRecManager.batchChangeEnd(ChangeType.Delete, ChangeMethod.RowDelete);
                 }
 
                 this.removeGridRowsByIds(ids);
@@ -1085,7 +1084,7 @@ export class ViewState {
                   }
               }
           } finally {
-              this.viewRecManager.batchChangeEnd(ChangeType.Update);
+              this.viewRecManager.batchChangeEnd(ChangeType.Update, ChangeMethod.CellFillDown);
           }
       }
   
