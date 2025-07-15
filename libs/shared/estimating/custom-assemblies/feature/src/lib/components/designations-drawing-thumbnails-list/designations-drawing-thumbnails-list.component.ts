@@ -25,8 +25,23 @@ export class DesignationsDrawingThumbnailsListComponent implements OnInit {
     this.drawings$ = this.drawingsFacade.currentActiveDrawings$.pipe(
       map((activeDrawings) => {
         const filteredResults = [...activeDrawings.filter((d) => d.isDigitalDrawing || (!d.imagePath && !d.pngPath))];
-        return filteredResults.sort((a, b) => a.name.localeCompare(b.numberText || b.name));
-    })
+        return filteredResults.sort((a, b) => {
+          // If both have numberText, compare by numberText
+          if (a.numberText && b.numberText) {
+            return a.numberText.localeCompare(b.numberText);
+          }
+          // If only a has numberText, a comes first
+          if (a.numberText && !b.numberText) {
+            return -1;
+          }
+          // If only b has numberText, b comes first
+          if (!a.numberText && b.numberText) {
+            return 1;
+          }
+          // If neither has numberText, compare by name and page number
+          return 0;
+        });
+      })
     );
   }
 
