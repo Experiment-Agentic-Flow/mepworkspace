@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
 import { AdaptiveLayoutTakeoffContainerComponent } from './adaptive-layout-takeoff-container.component';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { Subject} from 'rxjs';
+import { Subject } from 'rxjs';
 import { NO_ERRORS_SCHEMA, Component } from '@angular/core';
 import { TakeoffBottomPanelType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -51,7 +51,6 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
     component.showEstimateAssembliesTakeoff = true;
     component.showRecommendedTakeoff = true;
     component.designationsEnabled = true;
-    component.isAutoFittingsEnabled = true;
 
     fixture.detectChanges();
 

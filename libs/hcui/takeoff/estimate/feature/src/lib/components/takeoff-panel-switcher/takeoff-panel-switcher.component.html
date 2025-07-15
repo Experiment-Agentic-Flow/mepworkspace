@@ -1,7 +1,7 @@
 <div class="panel-container h-100">
   @if (panelType === takeoffBottomPanelType.Favorites) {
     <div id="favoritesTakeoffContainer" class="h-100">
-      <mep-favorite-takeoff [isAutoFittingsEnabled]="isAutoFittingsEnabled"></mep-favorite-takeoff>
+      <mep-favorite-takeoff [isAutoFittingsEnabled]="isAutoFittingsEnabled()"></mep-favorite-takeoff>
     </div>
   }
   @if (panelType === takeoffBottomPanelType.HVAC) {
@@ -21,12 +21,12 @@
   }
   @if (panelType === takeoffBottomPanelType.Library) {
     <div id="contentSearchContainer" class="h-100">
-      <mep-library-takeoff [isAutoFittingsEnabled]="isAutoFittingsEnabled"></mep-library-takeoff>
+      <mep-library-takeoff [isAutoFittingsEnabled]="isAutoFittingsEnabled()"></mep-library-takeoff>
     </div>
   }
   @if (panelType === takeoffBottomPanelType.CustomItem) {
     <div id="customItemsTakeoffContainer" class="h-100">
-      <mep-custom-items-takeoff-search [isAutoFittingsEnabled]="isAutoFittingsEnabled"></mep-custom-items-takeoff-search>
+      <mep-custom-items-takeoff-search [isAutoFittingsEnabled]="isAutoFittingsEnabled()"></mep-custom-items-takeoff-search>
     </div>
   }
   @if (panelType === takeoffBottomPanelType.EstimateAssemblies) {

@@ -10,7 +10,7 @@ import { AdaptiveLayoutTakeoffContainerComponent } from '../../components/adapti
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/data-access';
+import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 
 @Component({
   selector: 'mep-estimate-takeoff',
@@ -37,7 +37,7 @@ export class EstimateTakeoffComponent {
   readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
   readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
   readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
-  readonly isAutoFittingsEnabled = this.takeoffToolbarItemsService.isAutoFittingsEnabled();
+  
 
   private separateWindowsModeSubject = new BehaviorSubject<boolean>(false);
   private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(

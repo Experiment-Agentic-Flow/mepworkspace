@@ -19,8 +19,7 @@
 <div class="bottom-panel-container" [ngClass]="{ 'disabled-takeoff-panel': isTakeoffBottomPanelDisabled === true }">
   <mep-takeoff-panel-switcher
     [panelType]="activePanel"
-    [isAutoFittingsEnabled]="isAutoFittingsEnabled"
     [hasGraphicalTakeoff]="hasGraphicalTakeoff"
-    (selectedItemId)="onSelectItemId($event)"
+    (itemSelected)="onSelectItemId($event)"
   ></mep-takeoff-panel-switcher>
 </div>

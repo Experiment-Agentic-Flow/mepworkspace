@@ -17,7 +17,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/data-access';
+import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 
 describe('EstimateTakeoffComponent', () => {
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
@@ -53,7 +53,6 @@ describe('EstimateTakeoffComponent', () => {
       showEstimateAssembliesTakeoff: signal(true),
       showRecommendedTakeoff: signal(false),
       designationsEnabled: signal(true),
-      isAutoFittingsEnabled: signal(false),
     };
 
     TestBed.configureTestingModule({
@@ -117,7 +116,6 @@ describe('EstimateTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-
   describe('TakeoffToolbarItemsService properties', () => {
     it('should return showHvacTakeoff with correct value from takeoffToolbarItemsService ', () => {
       initComponent();
@@ -141,10 +139,6 @@ describe('EstimateTakeoffComponent', () => {
     it('should return designationsEnabled with correct value from takeoffToolbarItemsService ', () => {
       initComponent();
       expect(component.designationsEnabled).toBe(true);
-    });
-    it('should return isAutoFittingsEnabled with correct value from takeoffToolbarItemsService ', () => {
-      initComponent();
-      expect(component.isAutoFittingsEnabled).toBe(false);
     });
   });
   describe('Linked Takeoff', () => {
@@ -193,9 +187,9 @@ describe('EstimateTakeoffComponent', () => {
       TakeoffBottomPanelType.Recommended,
     ].forEach((testCase) => {
       it(`should set the ${testCase} bottom panel`, () => {
-      component.activeBottomPanel = undefined;
-      component.onTakeoffToolbarMenuClicked(testCase);
-      expect(component.activeBottomPanel).toBe(testCase);
+        component.activeBottomPanel = undefined;
+        component.onTakeoffToolbarMenuClicked(testCase);
+        expect(component.activeBottomPanel).toBe(testCase);
       });
     });
   });
@@ -211,8 +205,8 @@ describe('EstimateTakeoffComponent', () => {
 
     ['', null, undefined].forEach((testCase) => {
       it(`should not call selectAnnotationByEstimateLineItemId when ID is ${JSON.stringify(testCase)}`, () => {
-      component.onSelectItemIdFromAuditTrail(testCase);
-      expect(splitWindowDrawingFacadeMock.selectAnnotationByEstimateLineItemId).not.toHaveBeenCalled();
+        component.onSelectItemIdFromAuditTrail(testCase);
+        expect(splitWindowDrawingFacadeMock.selectAnnotationByEstimateLineItemId).not.toHaveBeenCalled();
       });
     });
   });

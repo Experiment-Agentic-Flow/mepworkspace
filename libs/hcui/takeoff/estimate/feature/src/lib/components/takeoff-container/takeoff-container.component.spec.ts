@@ -1,11 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { AssemblyTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemsTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { FavoriteTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import { LibraryTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/library/feature';
-import { TakeoffAuditTrailComponent } from '@hcworkspace/takeoff/estimate/feature';
+import { TakeoffAuditTrailComponent, TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/feature';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -23,8 +22,7 @@ import { signal } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { TakeoffPanelSwitcherComponent } from '../../containers/takeoff-panel-switcher/takeoff-panel-switcher.component';
-import { TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/data-access';
+import { TakeoffPanelSwitcherComponent } from '../takeoff-panel-switcher/takeoff-panel-switcher.component';
 
 describe('TakeoffContainerComponent', () => {
   let component: TakeoffContainerComponent;
@@ -40,7 +38,6 @@ describe('TakeoffContainerComponent', () => {
       showEstimateAssembliesTakeoff: signal(true),
       showRecommendedTakeoff: signal(false),
       designationsEnabled: signal(true),
-      isAutoFittingsEnabled: signal(false),
     };
 
     TestBed.configureTestingModule({
@@ -125,86 +122,6 @@ describe('TakeoffContainerComponent', () => {
         createComponent();
 
         expect(component.designationsEnabled).toBe(true);
-      });
-      it('should return isAutoFittingsEnabled with correct value from takeoffToolbarItemsService ', () => {
-        createComponent();
-
-        expect(component.isAutoFittingsEnabled).toBe(false);
-      });
-    });
-  });
-
-  describe('TakeoffPanelSwitcherComponent elements ', () => {
-    beforeEach(() => {
-      TestBed.resetTestingModule()
-        .configureTestingModule({
-          declarations: [
-            TakeoffContainerComponent,
-            TakeoffPanelSwitcherComponent, //real component in order to be able to access children
-            MockComponent(TakeoffToolbarComponent),
-            MockComponent(TakeoffAuditTrailComponent),
-            MockComponent(HvacTakeoffComponent),
-            MockComponent(LibraryTakeoffSearchComponent),
-            MockComponent(CustomItemsTakeoffSearchComponent),
-            MockComponent(EstimateAssembliesGridComponent),
-            MockComponent(EstimateAssembliesTakeoffContainerComponent),
-            MockComponent(FavoriteTakeoffSearchComponent),
-            MockComponent(AssemblyTakeoffSearchComponent),
-            MockComponent(RecommendedTakeoffSearchComponent),
-          ],
-          imports: [
-            TranslocoTestingModule.forRoot({
-              langs: { en: {} },
-              translocoConfig: {
-                availableLangs: ['en'],
-                defaultLang: 'en',
-              },
-            }),
-          ],
-          providers: [
-            { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
-            { provide: FeatureFlagsApi, useValue: MockService(FeatureFlagsApi) },
-            { provide: DrawingsApi, useValue: MockService(DrawingsApi) },
-            { provide: EstimatesApi, useValue: MockService(EstimatesApi) },
-            { provide: TakeoffToolbarItemsService, useValue: takeoffToolbarItemsServiceMock },
-          ],
-        })
-        .compileComponents();
-    });
-
-    [{ autoFittingsEnabled: false }, { autoFittingsEnabled: true }].forEach((testCase) => {
-      it(`should render Favorites with isAutoFittingsEnabled value (${testCase.autoFittingsEnabled}) in isAutoFittingsEnabled$ observable`, () => {
-        (takeoffToolbarItemsServiceMock.isAutoFittingsEnabled as any).set(testCase.autoFittingsEnabled);
-        createComponent();
-        component.activePanel = TakeoffBottomPanelType.Favorites;
-        fixture.detectChanges();
-
-        const favoritesElement = fixture.debugElement.query(By.css('mep-favorite-takeoff'));
-        expect(favoritesElement.componentInstance.isAutoFittingsEnabled).toBe(testCase.autoFittingsEnabled);
-      });
-    });
-
-    [{ autoFittingsEnabled: false }, { autoFittingsEnabled: true }].forEach((testCase) => {
-      it(`should render Library with isAutoFittingsEnabled value (${testCase.autoFittingsEnabled}) in isAutoFittingsEnabled$ observable`, () => {
-        (takeoffToolbarItemsServiceMock.isAutoFittingsEnabled as any).set(testCase.autoFittingsEnabled);
-        createComponent();
-        component.activePanel = TakeoffBottomPanelType.Library;
-        fixture.detectChanges();
-
-        const libraryElement = fixture.debugElement.query(By.css('mep-library-takeoff'));
-        expect(libraryElement.componentInstance.isAutoFittingsEnabled).toBe(testCase.autoFittingsEnabled);
-      });
-    });
-
-    [{ autoFittingsEnabled: false }, { autoFittingsEnabled: true }].forEach((testCase) => {
-      it(`should render Custom Items with isAutoFittingsEnabled value (${testCase.autoFittingsEnabled}) in isAutoFittingsEnabled$ observable`, () => {
-        (takeoffToolbarItemsServiceMock.isAutoFittingsEnabled as any).set(testCase.autoFittingsEnabled);
-        createComponent();
-        component.activePanel = TakeoffBottomPanelType.CustomItem;
-        fixture.detectChanges();
-
-        const customItemsElement = fixture.debugElement.query(By.css('mep-custom-items-takeoff-search'));
-        expect(customItemsElement.componentInstance.isAutoFittingsEnabled).toBe(testCase.autoFittingsEnabled);
       });
     });
   });

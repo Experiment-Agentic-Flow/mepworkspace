@@ -2,7 +2,7 @@ import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular
 
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/data-access';
+import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 
 @Component({
   selector: 'mep-takeoff-container',
@@ -30,7 +30,7 @@ export class TakeoffContainerComponent implements OnInit {
   readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
   readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
   readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
-  readonly isAutoFittingsEnabled = this.takeoffToolbarItemsService.isAutoFittingsEnabled();
+  
 
   summaryRouterLink = '/summary';
   activeToolbarItem: ToolbarOptions;
