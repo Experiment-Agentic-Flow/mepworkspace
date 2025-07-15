@@ -8,8 +8,7 @@
     <div class="manufacturers-list">
       <ng-container *ngFor="let manufacturer of manufacturers">
         <mep-manufacturers-item
-          [image]="manufacturer.image"
-          [name]="manufacturer.name"
+          [manufacturer]="manufacturer"
           [redirectLink]="redirectLink"
         ></mep-manufacturers-item>
       </ng-container>
