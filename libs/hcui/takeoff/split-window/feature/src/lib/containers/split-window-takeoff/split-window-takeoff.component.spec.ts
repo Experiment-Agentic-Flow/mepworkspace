@@ -17,6 +17,7 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import {
   AdaptiveLayoutTakeoffContainerComponent,
   TakeoffContainerComponent,
+  TakeoffToolbarItemsService,
 } from '@hcworkspace/takeoff/estimate/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { EMPTY, Subject, of } from 'rxjs';
@@ -25,7 +26,6 @@ import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
-import { TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/data-access';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
@@ -49,7 +49,6 @@ describe('SplitWindowTakeoffComponent', () => {
       showEstimateAssembliesTakeoff: signal(true),
       showRecommendedTakeoff: signal(false),
       designationsEnabled: signal(true),
-      isAutoFittingsEnabled: signal(false),
     };
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
     spyOnAllFunctions(splitWindowDrawingFacade);
@@ -135,9 +134,6 @@ describe('SplitWindowTakeoffComponent', () => {
     });
     it('should return designationsEnabled with correct value from takeoffToolbarItemsService ', () => {
       expect(component.designationsEnabled).toBe(true);
-    });
-    it('should return isAutoFittingsEnabled with correct value from takeoffToolbarItemsService ', () => {
-      expect(component.isAutoFittingsEnabled).toBe(false);
     });
   });
   describe('Initial values', () => {

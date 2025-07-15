@@ -12,7 +12,7 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Guid } from 'guid-typescript';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/data-access';
+import { TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/feature';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -37,7 +37,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
   readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
   readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
-  readonly isAutoFittingsEnabled = this.takeoffToolbarItemsService.isAutoFittingsEnabled();
+  
 
   activeBottomPanel: TakeoffBottomPanelType;
   isPrimaryDrawingLoaded = false;

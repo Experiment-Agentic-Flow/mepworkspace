@@ -1,0 +1,136 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TakeoffPanelSwitcherComponent } from './takeoff-panel-switcher.component';
+import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { By } from '@angular/platform-browser';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+
+class MockFeatureFlagsApi {
+  getFlagStatus = jest.fn();
+}
+class MockEstimatesApi {
+  selectedEstimate = jest.fn();
+}
+class MockDrawingsApi {
+  selectedDrawing = jest.fn();
+}
+class MockCoreTakeoffFacade {
+  activeTakeoff = jest.fn();
+}
+describe('TakeoffPanelSwitcherComponent', () => {
+  let component: TakeoffPanelSwitcherComponent;
+  let fixture: ComponentFixture<TakeoffPanelSwitcherComponent>;
+  let featureFlagsApi: MockFeatureFlagsApi;
+  let estimatesApi: MockEstimatesApi;
+  let drawingsApi: MockDrawingsApi;
+  let coreTakeoffFacade: MockCoreTakeoffFacade;
+
+  beforeEach(() => {
+    featureFlagsApi = { getFlagStatus: jest.fn() };
+    estimatesApi = { selectedEstimate: jest.fn() };
+    drawingsApi = { selectedDrawing: jest.fn() };
+    coreTakeoffFacade = { activeTakeoff: jest.fn() };
+
+    TestBed.configureTestingModule({
+      declarations: [TakeoffPanelSwitcherComponent],
+      providers: [
+        { provide: FeatureFlagsApi, useClass: MockFeatureFlagsApi },
+        { provide: EstimatesApi, useClass: MockEstimatesApi },
+        { provide: DrawingsApi, useClass: MockDrawingsApi },
+        { provide: CoreTakeoffFacade, useClass: MockCoreTakeoffFacade },
+      ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    }).compileComponents();
+
+    featureFlagsApi = TestBed.inject(FeatureFlagsApi) as unknown as MockFeatureFlagsApi;
+    estimatesApi = TestBed.inject(EstimatesApi) as unknown as MockEstimatesApi;
+    drawingsApi = TestBed.inject(DrawingsApi) as unknown as MockDrawingsApi;
+    coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade) as unknown as MockCoreTakeoffFacade;
+    featureFlagsApi.getFlagStatus.mockReturnValue(() => true);
+  });
+
+  function initComponent() {
+    fixture = TestBed.createComponent(TakeoffPanelSwitcherComponent);
+    component = fixture.componentInstance;
+
+    component.panelType = TakeoffBottomPanelType.Favorites;
+    component.hasGraphicalTakeoff = false;
+    fixture.detectChanges();
+  }
+  it('should create', () => {
+    initComponent();
+    expect(component).toBeTruthy();
+  });
+
+  it('should emit itemSelected when onSelectItemId is called', () => {
+    initComponent();
+    const testId = 'test-id-123';
+    const emitSpy = jest.spyOn(component.itemSelected, 'emit');
+
+    component.onSelectItemId(testId);
+
+    expect(emitSpy).toHaveBeenCalledWith(testId);
+  });
+
+  it('should return the correct enum from takeoffBottomPanelType getter', () => {
+    initComponent();
+    expect(component.takeoffBottomPanelType).toBe(TakeoffBottomPanelType);
+  });
+
+  it('should display Favorites panel when panelType is Favorites', () => {
+    initComponent();
+    component.panelType = TakeoffBottomPanelType.Favorites;
+    fixture.detectChanges();
+
+    const favoritesContainer = fixture.debugElement.query(By.css('#favoritesTakeoffContainer'));
+    expect(favoritesContainer).toBeTruthy();
+    expect(fixture.debugElement.query(By.css('#hvacTakeoffContainer'))).toBeFalsy();
+  });
+
+  it('should pass hasGraphicalTakeoff to takeoff-audit-trail component', () => {
+    initComponent();
+    component.panelType = TakeoffBottomPanelType.AuditTrail;
+    component.hasGraphicalTakeoff = true;
+    fixture.detectChanges();
+
+    const auditTrailElement = fixture.debugElement.query(By.css('mep-takeoff-audit-trail'));
+    expect(auditTrailElement).toBeTruthy();
+    expect(auditTrailElement.componentInstance.hasGraphicalTakeoff).toBe(true);
+  });
+
+  describe('isAutoFittingsEnabled', () => {
+    beforeEach(() => {
+      estimatesApi.selectedEstimate.mockReturnValue({ id: '1' });
+      drawingsApi.selectedDrawing.mockReturnValue({ id: '2' });
+      coreTakeoffFacade.activeTakeoff.mockReturnValue({ measureType: ItemMeasureType.Length });
+      featureFlagsApi.getFlagStatus.mockReturnValue(() => true);
+    });
+
+    it('should be true when all conditions are met', () => {
+      initComponent();
+      expect(component.isAutoFittingsEnabled()).toBe(true);
+    });
+
+    it('should be false if feature flag is disabled', () => {
+      featureFlagsApi.getFlagStatus.mockReturnValue(() => false);
+      initComponent();
+      expect(component.isAutoFittingsEnabled()).toBe(false);
+    });
+
+    it('should be false if drawing id equals estimate id', () => {
+      drawingsApi.selectedDrawing.mockReturnValue({ id: '1' });
+      initComponent();
+      expect(component.isAutoFittingsEnabled()).toBe(false);
+    });
+
+    it('should be false if measureType is not Length', () => {
+      coreTakeoffFacade.activeTakeoff.mockReturnValue({ measureType: 'Count' });
+      initComponent();
+      expect(component.isAutoFittingsEnabled()).toBe(false);
+    });
+  });
+});

@@ -62,7 +62,7 @@ import { TakeoffAuditTrailTypicalDetailGridComponent } from './components/takeof
 import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
 import { TakeoffChangeWorkBreakdownsComponent } from './components/takeoff-change-work-breakdowns/takeoff-change-work-breakdowns.component';
 import { AngularSplitModule } from 'angular-split';
-import { TakeoffPanelSwitcherComponent } from './containers/takeoff-panel-switcher/takeoff-panel-switcher.component';
+import { TakeoffPanelSwitcherComponent } from './components/takeoff-panel-switcher/takeoff-panel-switcher.component';
 
 @NgModule({
   imports: [
