@@ -53,6 +53,7 @@ import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject, first 
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -78,6 +79,7 @@ describe('GraphicalTakeoffComponent', () => {
   let takeoffPanelFacade: TakeoffPanelFacade;
   let featureFlagsApi: FeatureFlagsApi;
   let drawingsApi: DrawingsApi;
+  let drawingsFacade: DrawingsFacade;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -101,6 +103,17 @@ describe('GraphicalTakeoffComponent', () => {
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
+    });
+
+    drawingsFacade = MockService(DrawingsFacade, {
+      activeSort$: EMPTY,
+      busy$: of(false),
+      convertingDrawings$: EMPTY,
+      currentActiveAndInactiveDrawings$: EMPTY,
+      drawingsConverted$: EMPTY,
+      totalDrawingsToConvert$: EMPTY,
+      isScaleChangeInProgress$: new BehaviorSubject<boolean>(false),
+      showSpinnerDuringScaleChange: true
     });
 
     stateService = MockService(StateService, {
@@ -275,6 +288,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
