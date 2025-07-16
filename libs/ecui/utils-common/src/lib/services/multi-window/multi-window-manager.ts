@@ -1,4 +1,4 @@
-import { inject, Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, Subject } from 'rxjs';
@@ -34,13 +34,11 @@ export class MultiWindowManager implements OnDestroy {
   private readonly isLoggingEnabled = false; // Set to true to enable logging
 
   private cachedRelation: MultiWindowRelation = new MultiWindowRelation(); // This is used to keep track of the cached relation between the parent and child window
-
-  //private multiWindowService: MultiWindowService = inject(MultiWindowService);
   private messageSubject = new Subject<Message>();
   private multiWindowRelationStatusSubject$ = new Subject<CommunicationStatusChangedPayload>();
 
   // Will publish messages received from other windows which are addressed to this window.
-  public multiWindowMessage$: Observable<Message> = this.messageSubject.asObservable();
+  public readonly multiWindowMessage$: Observable<Message> = this.messageSubject.asObservable();
   public readonly multiWindowRelationStatusChanged$: Observable<CommunicationStatusChangedPayload> = this.multiWindowRelationStatusSubject$.asObservable();
 
   constructor(
