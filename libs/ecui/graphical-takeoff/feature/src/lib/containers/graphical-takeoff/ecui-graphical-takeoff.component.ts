@@ -89,13 +89,9 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         isExternal: true,
       });
     });
-    this.multiWindowManager
-      .multiWindowMessage$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((value: Message) => {
-        console.log('Received message in graphical takeoff component:', value); // TODOSS
-        this.multiWindowMessageHandler(value);
-      });
+    this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: Message) => {
+      this.multiWindowMessageHandler(value);
+    });
 
     this.multiWindowManager.sendMessageToParent('graphicalTakeoffInitialized', {});
   }

@@ -189,9 +189,9 @@ export class AppComponent implements OnInit, OnDestroy {
 
         this.showRightNavMenu = false;
       } else if (event.url === this.graphicalTakeoffURL || event.url === this.settingsURL) {
-        // TODOSS - why does the titlebar need a refresh? unless we navigate to it directly
-        // it should still have the value set from the drawings navigation
-        console.log('AppComponent: Graphical Takeoff or Settings URL detected');
+        // TODO MEPTW-5689
+        // The code that was previously here was setting up the correct estimate name in the title bar for scenarios with multiple estimates opened in different windows.
+        // But the drawings which were actually loaded were not necessarily the correct ones.
         this.showRightNavMenu = false;
       } else {
         this.showRightNavMenu = true;
@@ -342,13 +342,10 @@ export class AppComponent implements OnInit, OnDestroy {
     });
 
     this.sharedEstimateService.sharedEstimate$.subscribe((estimate) => {
-      console.log('AppComponent: Selected Estimate ID changed:', estimate?.id); // TODOSS, risky, doesn't work well with multi-window
-
       this.setEstimateId(estimate?.id);
     });
 
     this.estimatesFacade.selectedEstimateId$.subscribe((id) => {
-      console.log('AppComponent: Selected Estimate ID changed:', id); // TODOSS, risky, doesn't work well with multi-window
       this.setEstimateId(id);
     });
 
@@ -378,15 +375,12 @@ export class AppComponent implements OnInit, OnDestroy {
       console.log("App component received message:", value);
       if (value.event === 'renameEstimate') {
         let estimate: MEPEstimateDto = value.data.estimate;
-        this.estimatesFacade.updateEstimate(estimate); // TODOSS - not clear why we need this
-        this.titleBarItem = { id: estimate.id, name: estimate.name }; // TODOSS
+        this.estimatesFacade.updateEstimate(estimate);
+        this.titleBarItem = { id: estimate.id, name: estimate.name };
       }
     });
 
     this.multiWindowManager.multiWindowRelationStatusChanged$.pipe(takeUntil(this.unsubscribe)).subscribe((status) => {
-      console.log('AppComponent: Multi-window relation status changed:', status); // TODOSS
-      console.log('Feature menu items:', this.featureMenuItems); // TODOSS
-
       let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.featureName2DTO); // Not available in the graphical takeoff window
       if (status.isConnected) {
         if (drawingsMenu && !drawingsMenu.selected) {
@@ -399,7 +393,6 @@ export class AppComponent implements OnInit, OnDestroy {
           this.estimatesFacade.openingCanvasTab(false);
         }
         if (status.selfWasChild) {
-          console.log('AppComponent: Parent window disconnected'); // TODOSS
           if (!this.disableApplication) {
             this.disableApplication = true;
             if (this.isTranslationLoaded) {

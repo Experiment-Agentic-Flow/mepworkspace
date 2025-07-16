@@ -31,7 +31,7 @@ class MultiWindowRelation
 export class MultiWindowManager implements OnDestroy {
   private readonly parentSuffix = ';parent';
   private readonly childSuffix = ';child';
-  private readonly isLoggingEnabled = true; // Set to true to enable logging
+  private readonly isLoggingEnabled = false; // Set to true to enable logging
 
   private cachedRelation: MultiWindowRelation = new MultiWindowRelation(); // This is used to keep track of the cached relation between the parent and child window
 
@@ -216,9 +216,6 @@ export class MultiWindowManager implements OnDestroy {
   }
 
   private updateRelations(windows: KnownAppWindow[]) {
-    const windowslog = windows.map(window => `${window.name} (${window.id}) stalled: ${window.stalled}`).join(', ');
-    this.writeToConsole(`Updating relations with known windows: ${windowslog}`); //TODOSS
-
     const estimateId = this.getEstimateId();
     if (!estimateId) {
       // This window is not registered to any estimate, so it doesn't need notifications
