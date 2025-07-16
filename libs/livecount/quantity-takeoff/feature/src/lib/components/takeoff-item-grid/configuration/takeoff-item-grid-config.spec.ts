@@ -821,7 +821,7 @@ describe('TakeoffItemGridConfig', () => {
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
-          'Product Name,Product': 'YinYin',
+          'Product Name,Product': { value: 'YinYin' },
         } as ConnectFileItem,
       ];
       config.loadedElements = [
@@ -839,13 +839,22 @@ describe('TakeoffItemGridConfig', () => {
     });
 
     it('should update primitive property and persist for item', async () => {
-      const values = { 'Product Name,Product': 'NewName' };
+      const values = { 'Height,Product': { value: '10' } };
       jest.spyOn(config as any, 'updateEstimateItemOrElementOnOPFS');
       const result = await (config as any).handleUpdate(selectedEstimateId, undefined, key, values);
-      expect(config.loadedItems[0]['Product Name,Product']).toBe('NewName');
+      expect(config.loadedItems[0]['Height,Product']).toStrictEqual({
+        annotationId: null,
+        hasAnnotation: false,
+        isManuallyEdited: true,
+        originalValue: 0,
+        quantityTakeoffId: null,
+        value: '10',
+        
+      });
       expect((config as any).updateEstimateItemOrElementOnOPFS).toHaveBeenCalledWith(
         selectedEstimateId,
         config.loadedItems[0],
+        'Height,Product',
         undefined,
         undefined
       );
@@ -893,7 +902,7 @@ describe('TakeoffItemGridConfig', () => {
       expect(result).toBe(true);
     });
 
-    it('should update element and if paent item is manually edited, should update teh original value with the aggregated value', async () => {
+    it('should update element and if parent item is manually edited, should update the original value with the aggregated value', async () => {
       // Setup parent item
       config.loadedItems = [
         {
@@ -916,9 +925,9 @@ describe('TakeoffItemGridConfig', () => {
     });
 
     it('should not update primitive property if unchanged', async () => {
-      const values = { 'Product Name,Product': 'YinYin' };
+      const values = { 'Product Name,Product': { value: 'YinYin' } };
       const result = await (config as any).handleUpdate(selectedEstimateId, undefined, key, values);
-      expect(config.loadedItems[0]['Product Name,Product']).toBe('YinYin');
+      expect(config.loadedItems[0]['Product Name,Product']).toStrictEqual({ value: 'YinYin' });
       expect(result).toBe(true);
     });
 

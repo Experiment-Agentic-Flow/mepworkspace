@@ -11,6 +11,7 @@ import { QuantityTakeoffService } from '../services/quantity-takeoff.service';
 import { of } from 'rxjs';
 import { getCovertedPropertyValue } from '../utils/quantity-conversion.util';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { ChangeSetDetails } from '../models/change-set-details';
 
 describe('ConnectFileProcessor', () => {
   let processor: ConnectFileProcessor;
@@ -636,7 +637,15 @@ describe('ConnectFileProcessor', () => {
           } as PropertyDetail,
         },
       ];
-      const result = processor['createHeadersAndChildItems'](new Map([['TypeA - ref1 - origin1', items]]), 'model1',[]);
+      const psetMap: Map<string, PsetDefinition> = new Map([
+        ['Length,Product', { propertyType: PropertyType.LengthMeasure, propertyName: 'Length', pSetName: 'Product' }],
+      ]);
+      const result = processor['createHeadersAndChildItems'](
+        new Map([['TypeA - ref1 - origin1', items]]),
+        'model1',
+        [],
+        psetMap
+      );
       const header = result[0];
       expect(header.Length_Product.value).toBe(12);
     });
@@ -670,7 +679,18 @@ describe('ConnectFileProcessor', () => {
           } as PropertyDetail,
         },
       ];
-      const result = processor['createHeadersAndChildItems'](new Map([['TypeA - ref1 - origin1', items]]), 'model1',[]);
+      const psetMap: Map<string, PsetDefinition> = new Map([
+        [
+          'Product Name,Product',
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+        ],
+      ]);
+      const result = processor['createHeadersAndChildItems'](
+        new Map([['TypeA - ref1 - origin1', items]]),
+        'model1',
+        [],
+        psetMap
+      );
       const header = result[0];
       expect(header['Product Name_Product'].value).toBe('Varies');
     });
@@ -704,7 +724,18 @@ describe('ConnectFileProcessor', () => {
           } as PropertyDetail,
         },
       ];
-      const result = processor['createHeadersAndChildItems'](new Map([['TypeA - ref1 - origin1', items]]), 'model1',[]);
+      const psetMap: Map<string, PsetDefinition> = new Map([
+        [
+          'Product Name,Product',
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+        ],
+      ]);
+      const result = processor['createHeadersAndChildItems'](
+        new Map([['TypeA - ref1 - origin1', items]]),
+        'model1',
+        [],
+        psetMap
+      );
       const header = result[0];
       expect(header['Product Name_Product'].value).toBe('Product 1');
     });
@@ -735,7 +766,18 @@ describe('ConnectFileProcessor', () => {
           } as PropertyDetail,
         },
       ];
-      const result = processor['createHeadersAndChildItems'](new Map([['TypeA - ref1 - origin1', items]]), 'model1',[]);
+      const psetMap: Map<string, PsetDefinition> = new Map([
+        [
+          'Product Name,Product',
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+        ],
+      ]);
+      const result = processor['createHeadersAndChildItems'](
+        new Map([['TypeA - ref1 - origin1', items]]),
+        'model1',
+        [],
+        psetMap
+      );
       const header = result[0];
       expect(header['Product Name_Product'].value).toBe('Product 1');
     });
@@ -790,7 +832,9 @@ describe('ConnectFileProcessor', () => {
       expect(result.length).toBe(3);
       expect(
         result.every((item) =>
-          [QuantityTakeoffItemType.objectType, QuantityTakeoffItemType.beam].includes(item.itemType as QuantityTakeoffItemType)
+          [QuantityTakeoffItemType.objectType, QuantityTakeoffItemType.beam].includes(
+            item.itemType as QuantityTakeoffItemType
+          )
         )
       ).toBe(true);
     });
@@ -848,7 +892,12 @@ describe('ConnectFileProcessor', () => {
     beforeEach(() => {
       processor = TestBed.inject(ConnectFileProcessor);
     });
-    function makeItem(id: string, countValue: number = 5, itemType: string = QuantityTakeoffItemType.objectType, origin: OriginType = OriginType.model3D): ConnectFileItem {
+    function makeItem(
+      id: string,
+      countValue: number = 5,
+      itemType: string = QuantityTakeoffItemType.objectType,
+      origin: OriginType = OriginType.model3D
+    ): ConnectFileItem {
       return {
         id,
         count: { value: countValue },
@@ -862,30 +911,38 @@ describe('ConnectFileProcessor', () => {
     it('should do nothing if changeSetDetails is undefined or empty', () => {
       const items: ConnectFileItem[] = [makeItem('1')];
       const original = JSON.parse(JSON.stringify(items));
-      (processor as any).applyChangeSetDetails(items, undefined);
+      processor[`applyChangeSetDetails`](items, undefined, new Map());
       expect(items).toEqual(original);
-      (processor as any).applyChangeSetDetails(items, []);
+      processor[`applyChangeSetDetails`](items, [], new Map());
       expect(items).toEqual(original);
     });
     it('should not update item if no matching changeSet id', () => {
       const items: ConnectFileItem[] = [makeItem('1')];
-      const changeSetDetails = [{ id: '2', changesets: [{ fieldName: 'count', value: 10 }] }];
-      (processor as any).applyChangeSetDetails(items, changeSetDetails);
+      const changeSetDetails = [
+        { id: '2', estimateId: 'est-1', changesets: [{ fieldName: 'count', value: '10' }] },
+      ] as ChangeSetDetails[];
+      processor[`applyChangeSetDetails`](items, changeSetDetails, new Map());
       expect(items[0].count.value).toBe(5);
       expect(items[0].count.isManuallyEdited).toBeUndefined();
     });
     it('should create PropertyDetail if property does not exist or is not object', () => {
       const item = makeItem('1');
-      (item as any).count = 5;
       const items: ConnectFileItem[] = [item];
-      const changeSetDetails = [{ id: '1', changesets: [{ fieldName: 'count', value: 10 }] }];
-      (processor as any).applyChangeSetDetails(items, changeSetDetails);
-      expect(items[0].count).toEqual({ value: 10, isManuallyEdited: true });
+      const changeSetDetails = [
+        { id: '1', estimateId: 'est-1', changesets: [{ fieldName: 'Length', value: '10' }] },
+      ] as ChangeSetDetails[];
+      const psetMap: Map<string, PsetDefinition> = new Map([
+        ['Length', { propertyType: PropertyType.LengthMeasure, propertyName: 'Length', pSetName: 'Product' }],
+      ]);
+      processor[`applyChangeSetDetails`](items, changeSetDetails, psetMap);
+      expect(items[0].Length).toEqual({  isManuallyEdited: true , originalValue: null, propertyType: PropertyType.LengthMeasure, annotationId: null, hasAnnotation: false, quantityTakeoffId: null, value: 10 });
     });
     it('should update value and set isManuallyEdited and originalValue if property exists as object', () => {
       const items: ConnectFileItem[] = [makeItem('1')];
-      const changeSetDetails = [{ id: '1', changesets: [{ fieldName: 'count', value: 10 }] }];
-      (processor as any).applyChangeSetDetails(items, changeSetDetails);
+      const changeSetDetails = [
+        { id: '1', estimateId: 'est-1', changesets: [{ fieldName: 'count', value: '10' }] },
+      ] as ChangeSetDetails[];
+      processor[`applyChangeSetDetails`](items, changeSetDetails, new Map());
       expect(items[0].count.value).toBe(10);
       expect(items[0].count.isManuallyEdited).toBe(true);
       expect(items[0].count.originalValue).toBe(5);
@@ -893,28 +950,43 @@ describe('ConnectFileProcessor', () => {
     it('should handle multiple changesets for one item', () => {
       const items: ConnectFileItem[] = [makeItem('1')];
       items[0].itemType = 'A';
-      const changeSetDetails = [{ id: '1', changesets: [
-        { fieldName: 'count', value: 10 },
-        { fieldName: 'height', value: '5' }
-      ] }];
-      (processor as any).applyChangeSetDetails(items, changeSetDetails);
+      const psetMap: Map<string, PsetDefinition> = new Map([
+        ['height', { propertyType: PropertyType.LengthMeasure, propertyName: 'Length', pSetName: 'Product' }],
+      ]);
+      const changeSetDetails = [
+        {
+          id: '1',
+          estimateId: 'est-1',
+          changesets: [
+            { fieldName: 'count', value: 10 },
+            { fieldName: 'height', value: '5' },
+          ],
+        },
+      ] as ChangeSetDetails[];
+      processor[`applyChangeSetDetails`](items, changeSetDetails, psetMap);
       expect(items[0].count.value).toBe(10);
       expect(items[0].count.isManuallyEdited).toBe(true);
       expect(items[0].count.originalValue).toBe(5);
+      expect(items[0].height).toBeDefined();
       expect(items[0].height.value).toBe(5);
       expect(items[0].height.isManuallyEdited).toBe(true);
+      expect(items[0].height.originalValue).toBe(null);
     });
     it('should convert numeric string values to numbers', () => {
       const items: ConnectFileItem[] = [makeItem('1')];
-      const changeSetDetails = [{ id: '1', changesets: [{ fieldName: 'count', value: '42' }] }];
-      (processor as any).applyChangeSetDetails(items, changeSetDetails);
+      const changeSetDetails = [
+        { id: '1', estimateId: 'est-1', changesets: [{ fieldName: 'count', value: '42' }] },
+      ] as ChangeSetDetails[];
+      processor[`applyChangeSetDetails`](items, changeSetDetails, new Map());
       expect(items[0].count.value).toBe(42);
     });
     it('should keep non-numeric string values as is', () => {
       const items: ConnectFileItem[] = [makeItem('1')];
       items[0].itemType = 'A';
-      const changeSetDetails = [{ id: '1', changesets: [{ fieldName: 'count', value: '2' }] }];
-      (processor as any).applyChangeSetDetails(items, changeSetDetails);
+      const changeSetDetails = [
+        { id: '1', estimateId: 'est-1', changesets: [{ fieldName: 'count', value: '2' }] },
+      ] as ChangeSetDetails[];
+      processor[`applyChangeSetDetails`](items, changeSetDetails, new Map());
       expect(items[0].count.value).toBe(2);
       expect(items[0].count.isManuallyEdited).toBe(true);
     });
