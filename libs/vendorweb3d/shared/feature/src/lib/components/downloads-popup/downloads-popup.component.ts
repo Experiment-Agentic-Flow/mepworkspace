@@ -61,8 +61,9 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     enableBodyScroll: false,
   };
   currentPage: number = 1;
-  isDownloading: boolean = false;
-  downloading: boolean;
+  isDownloading: boolean;
+  downloadProgressPercent: number;
+  isDownloadingSingleFile: boolean;
   toastConfig: ToastConfig;
   showToastNotification: boolean = false;
   historyLoading$: Observable<boolean>;
@@ -263,7 +264,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   openReportFittingIssuesPopup(selectedFileId: string | undefined): void {
     this.popupControlService.switchPopup(true, PopupType.ReportFittingIssues);
     const selectedFile = this.historyFiles.find((file) => file.id === selectedFileId);
-    this.fittingIssuesFacade.reportFittingIssueProductInfo(selectedFile.productId, selectedFile.fileType, 
+    this.fittingIssuesFacade.reportFittingIssueProductInfo(selectedFile.productId, selectedFile.fileType,
       selectedFile.fileName, selectedFile.applicationVersion);
   }
 
@@ -410,7 +411,9 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((downloadState: DownloadState) => {
-        this.downloading = downloadState.isDownloading;
+        this.isDownloading = downloadState.isDownloading;
+        this.isDownloadingSingleFile = downloadState.isSingleFile;
+        this.downloadProgressPercent = downloadState.progressPercent;
       });
   }
 
