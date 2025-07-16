@@ -34,6 +34,7 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { ContentViewTypeService } from '../../services/content-view-type.service';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeName } from '../../transloco.scope';
+import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
@@ -99,9 +100,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
   let createNodeSuccessSignal: WritableSignal<boolean>;
   let lastCreatedNodeSignal: WritableSignal<WbsNode | null>;
-  let annotationsApi: AnnotationsApi;
-  let hcuiEstiamtesApi: HcuiEstimatesApi;
-  let takeoffOrchestratorApi: TakeoffOrchestratorApi;
 
   beforeEach(() => {
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
@@ -247,6 +245,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
     graphicalTakeoffFacade.updateTakeoffSuccess$ = EMPTY;
     graphicalTakeoffFacade.updateTakeoffByScaleChangeSuccess$ = EMPTY;
 
+    const takeoffAudtiTrailGridToolbarHelperService = MockService(TakeoffAuditTrailGridToolbarHelperService);
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -286,6 +286,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: HcuiEstimatesApi, useValue: hcuiEstiamtesApiStub },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApiStub },
         { provide: ContentViewTypeService, useValue: contentViewTypeSerivceStub },
+        { provide: TakeoffAuditTrailGridToolbarHelperService, useValue: takeoffAudtiTrailGridToolbarHelperService },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -293,6 +294,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           providers: [
             { provide: TakeoffAuditTrailGridColumnDefinition, useValue: columnDefinitionsStub },
             { provide: TakeoffAuditTrailGridConfigFactory, useValue: gridConfigFactoryStub },
+            { provide: TakeoffAuditTrailGridToolbarHelperService, useValue: takeoffAudtiTrailGridToolbarHelperService },
           ],
         },
       })
@@ -2147,44 +2149,46 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   describe('replace audit trail item button', () => {
     [
+      { tooltip: `${featureScopeName}.disabledReplaceButtonTooltip`, selectedRowsData: [] },
       {
-        tooltip: 'estimateTakeoffFeature.disabledReplaceAssemblyTooltip',
-        state: 'disabled',
-        selectedRowsData: [{ id: '1', isAssembly: true }],
-      },
-      {
-        tooltip: 'estimateTakeoffFeature.disabledReplaceButtonTooltip',
-        state: 'disabled',
-        selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
-      },
-      {
-        tooltip: 'estimateTakeoffFeature.disabledReplaceButtonTooltip',
-        state: 'disabled',
+        tooltip: `${featureScopeName}.disabledReplaceButtonTooltip`,
         selectedRowsData: [
           { id: '1', isAssembly: false },
           { id: '2', catalog: Catalog.Custom },
         ],
       },
       {
-        tooltip: 'estimateTakeoffFeature.disabledReplaceButtonTooltip',
-        state: 'disabled',
-        selectedRowsData: [
-          { id: '1', isAssembly: false },
-          { id: '2', catalog: Catalog.Typical },
-        ],
+        tooltip: `${featureScopeName}.disabledReplaceAssemblyTooltip`,
+        selectedRowsData: [{ id: '1', isAssembly: true }],
       },
       {
-        tooltip: 'estimateTakeoffFeature.enabledReplaceButtonTooltip',
-        state: 'enabled',
-        selectedRowsData: [{ id: '1', isAssembly: false }],
+        tooltip: `${featureScopeName}.disabledReplaceDesignationTooltip`,
+        selectedRowsData: [{ id: '1', isAssembly: true, assemblyCategory: AssemblyCategory.Designation }],
       },
-      { tooltip: 'estimateTakeoffFeature.disabledReplaceButtonTooltip', state: 'disabled', selectedRowsData: [] },
+      {
+        tooltip: `${featureScopeName}.disabledReplaceTypicalTooltip`,
+        selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
+      },
+      {
+        tooltip: `${featureScopeName}.enabledReplaceButtonTooltip`,
+        selectedRowsData: [{ id: '1', catalog: Catalog.TopazComponent }],
+      },
     ].forEach((testcase) => {
-      it(`should provide a translated tooltip of replace button if button is ${testcase.state} `, () => {
+      it(`should provide a translated tooltip of replace button`, () => {
+        const takeoffAudtiTrailGridToolbarHelperService = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
+        jest
+          .spyOn(takeoffAudtiTrailGridToolbarHelperService, 'getReplaceButtonTooltip')
+          .mockImplementation((selectedRows) => {
+            if (selectedRows === testcase.selectedRowsData) {
+              return testcase.tooltip;
+            }
+
+            return '';
+          });
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
         const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate').mockReturnValue(testcase.tooltip);
+        jest.spyOn(translateService, 'translate').mockReturnValue(testcase.tooltip);
 
         const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
           .componentInstance as MEPGridComponent;
@@ -2194,20 +2198,46 @@ describe('TakeoffAuditTrailGridComponent', () => {
         mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
         fixture.detectChanges();
 
-        expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
-        expect(buttonTooltipText).toEqual('' + testcase.tooltip);
+        expect(buttonTooltipText).toEqual(testcase.tooltip);
       });
     });
 
     [
       {
-        selectedRowsData: [{ id: '1', isAssembly: false }],
+        selectedRowsData: [],
+        disabled: true,
       },
       {
-        selectedRowsData: [{ id: '1', catalog: Catalog.Custom }],
+        selectedRowsData: [
+          { id: '1', isAssembly: false },
+          { id: '2', catalog: Catalog.Custom },
+        ],
+        disabled: true,
+      },
+      {
+        selectedRowsData: [{ id: '1', catalog: Catalog.Typical }],
+        disabled: true,
+      },
+      {
+        selectedRowsData: [{ id: '1', isAssembly: true }],
+        disabled: true,
+      },
+      {
+        selectedRowsData: [{ id: '1', catalog: Catalog.TopazComponent }],
+        disabled: false,
       },
     ].forEach((testcase) => {
-      it('should be enabled if only one row has been selected and is not typical or assembly item', () => {
+      it('should handle a disabled state of replace button', () => {
+        const takeoffAudtiTrailGridToolbarHelperService = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
+        jest
+          .spyOn(takeoffAudtiTrailGridToolbarHelperService, 'isReplaceButtonDisabled')
+          .mockImplementation((selectedRows) => {
+            if (selectedRows === testcase.selectedRowsData) {
+              return testcase.disabled;
+            }
+
+            return false;
+          });
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         fixture.detectChanges();
 
@@ -2220,7 +2250,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
         fixture.detectChanges();
 
-        expect(buttonIsDisabled).toEqual(false);
+        expect(buttonIsDisabled).toEqual(testcase.disabled);
       });
     });
 
@@ -3584,6 +3614,16 @@ describe('TakeoffAuditTrailGridComponent', () => {
       { selectedRows: [{ catalog: Catalog.TopazComponent }], disabled: true },
     ].forEach((testcase) => {
       it('should disable the editAssemblyDesignationOrTypical button based on selected rows', () => {
+        const takeoffAudtiTrailGridToolbarHelperService = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
+        jest
+          .spyOn(takeoffAudtiTrailGridToolbarHelperService, 'isEditButtonDisabled')
+          .mockImplementation((selectedRows) => {
+            if (selectedRows === testcase.selectedRows) {
+              return testcase.disabled;
+            }
+
+            return false;
+          });
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
 
@@ -3611,46 +3651,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     [
-      { selectedRows: [{ catalog: Catalog.Typical }], translationText: `${featureScopeName}.editTypicalButtonTooltip` },
-      {
-        selectedRows: [{ isAssembly: true, assemblyCategory: AssemblyCategory.Assembly }],
-        translationText: `${featureScopeName}.editAssemblyButtonTooltip`,
-      },
-      {
-        selectedRows: [{ isAssembly: true, assemblyCategory: AssemblyCategory.Designation }],
-        translationText: `${featureScopeName}.editDesignationButtonTooltip`,
-      },
-    ].forEach((testcase) => {
-      it('should show enabled tooltip text for different type of valid edit of assembly, designation or typical', () => {
-        const translateService = TestBed.inject(TranslocoService);
-        jest.spyOn(translateService, 'translate');
-        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        const component = fixture.componentInstance;
-
-        fixture.detectChanges();
-
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-          .componentInstance as MEPGridComponent;
-        const toolbarItem = mepGrid.gridOptions.toolbarOptions.items.find(
-          (item) => item.id === 'editAssemblyDesignationOrTypical'
-        );
-
-        mepGrid.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRows });
-
-        component.mepGrid.dxGrid = <any>{
-          instance: <any>{
-            getSelectedRowsData: jest.fn().mockReturnValue(testcase.selectedRows),
-          },
-        };
-
-        const emits = [];
-        toolbarItem.tooltipText$.subscribe((tooltipText) => emits.push(tooltipText));
-
-        expect(translateService.translate).toHaveBeenCalledWith(testcase.translationText);
-      });
-    });
-
-    [
       {
         selectedRows: [],
         nonGraphicalTypicalEnabled: true,
@@ -3660,10 +3660,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         translationText: `${featureScopeName}.disabledEditAssemblyDesignationOrTypicalButtonTooltip`,
       },
       {
-        selectedRows: [
-          { catalog: Catalog.Typical },
-          { isAssembly: true },
-        ],
+        selectedRows: [{ catalog: Catalog.Typical }, { isAssembly: true }],
         nonGraphicalTypicalEnabled: true,
         graphicalTypicalEnabled: true,
         designationEnabled: false,
@@ -3671,7 +3668,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         translationText: `${featureScopeName}.disabledEditAssemblyOrTypicalButtonTooltip`,
       },
       {
-         selectedRows: [
+        selectedRows: [
           { catalog: Catalog.TopazComponent },
           { isAssembly: true, assemblyCategory: AssemblyCategory.Designation },
         ],
@@ -3682,9 +3679,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         translationText: `${featureScopeName}.disabledEditAssemblyOrDesignationButtonTooltip`,
       },
       {
-         selectedRows: [
-          { catalog: Catalog.TopazComponent },
-        ],
+        selectedRows: [{ catalog: Catalog.TopazComponent }],
         nonGraphicalTypicalEnabled: false,
         graphicalTypicalEnabled: false,
         designationEnabled: false,
@@ -3694,7 +3689,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     ].forEach((testcase) => {
       it('should show disabled tooltip text for different type of invalid edit of assembly, designation or typical', () => {
         const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) =>{
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
           if (flag === FeatureFlags.TruEst_DEV_Typicals) {
             return signal(testcase.nonGraphicalTypicalEnabled);
           }
@@ -3706,8 +3701,30 @@ describe('TakeoffAuditTrailGridComponent', () => {
           }
           return signal(true);
         });
-        const translateService = TestBed.inject(TranslocoService);
-        jest.spyOn(translateService, 'translate');
+        const takeoffAudtiTrailGridToolbarHelperService = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
+        jest
+          .spyOn(takeoffAudtiTrailGridToolbarHelperService, 'getEditButtonTooltip')
+          .mockImplementation(
+            (
+              selectedRows,
+              isTypicalsEnabled,
+              isDesignationsEnabled,
+              hasGraphicalTakeoff,
+              isTypicalsGraphicalTakeoffEnabled
+            ) => {
+              if (
+                selectedRows === testcase.selectedRows &&
+                isTypicalsEnabled === testcase.nonGraphicalTypicalEnabled &&
+                isDesignationsEnabled === testcase.designationEnabled &&
+                hasGraphicalTakeoff === testcase.hasGraphicalTakeoff &&
+                isTypicalsGraphicalTakeoffEnabled === testcase.graphicalTypicalEnabled
+              ) {
+                return testcase.translationText;
+              }
+
+              return '';
+            }
+          );
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const component = fixture.componentInstance;
         component.hasGraphicalTakeoff = testcase.hasGraphicalTakeoff;
@@ -3731,7 +3748,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         const emits = [];
         toolbarItem.tooltipText$.subscribe((tooltipText) => emits.push(tooltipText));
 
-        expect(translateService.translate).toHaveBeenCalledWith(testcase.translationText);
+        expect(emits[0]).toEqual(testcase.translationText);
       });
     });
   });
