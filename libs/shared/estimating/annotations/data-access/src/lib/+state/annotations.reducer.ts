@@ -220,38 +220,23 @@ export function annotationsReducer(
     case commitPendingAnnotationGroupsSuccess.type:
     case AnnotationCommands.syncSavedAnnotationGroups.type: {
       const savedGroups = 'payload' in action ? action.payload : action.groups;
-      const annotationGroups = [...state.annotationGroups];
-      const replacedAnnotationGroups: AnnotationGroup[] = [];
 
-      savedGroups.forEach((savedGroup) => {
-        const oldIndex = annotationGroups.findIndex((a) => a.id === savedGroup.id);
-        if (oldIndex > -1) {
-          const replaced = annotationGroups[oldIndex];
-          replacedAnnotationGroups.push(replaced);
+      const saveObjects = savedGroups.map(
+        (annotationGroup): AnnotationGroupSaveObject => ({
+          annotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: undefined,
+        })
+      );
 
-          annotationGroups[oldIndex] = savedGroup;
-        } else if (savedGroup.drawingId === state.drawingId) {
-          annotationGroups.push(savedGroup);
-        }
-        updateMultiPageGroups(annotationGroups, savedGroup);
+      const intermediateState = onSave(state, saveObjects);
+
+      saveObjects.forEach((saveObject) => {
+        updateMultiPageGroups(intermediateState.annotationGroups, saveObject.annotationGroup);
       });
 
-      const filterTakeoffIds =
-        state.filterTakeoffIds.length > 0
-          ? Array.from(new Set(state.filterTakeoffIds.concat(savedGroups.map((group) => group.estimateLineItemId))))
-          : state.filterTakeoffIds;
+      state = intermediateState;
 
-      state = {
-        ...state,
-        annotationGroups,
-        annotationsSaved: buildAnnotationsSaved(
-          savedGroups.map((group) => group.id),
-          undefined,
-          replacedAnnotationGroups
-        ),
-        currentAnnotation: null,
-        filterTakeoffIds,
-      };
       break;
     }
 
@@ -314,81 +299,7 @@ export function annotationsReducer(
     case saveAnnotationGroupsSuccess.type:
     case splitSaveAnnotationGroupsSuccess.type:
     case mergeSaveAnnotationGroupsSuccess.type: {
-      // TODO: Generic "saveAnnotationGroupsSuccess" is confusing here, because the payload is
-      // set up for use cases that do not exist (for example deleting multiple multi-page groups
-      // at a time). I suggest we remove "saveAnnotationGroupsSuccess" and then keep distinct
-      // reducer handlers for split, merge, etc.
-
-      const annotationGroups = [...state.annotationGroups];
-      const savedGroupIds: string[] = [];
-      const savedTakeoffIds: string[] = [];
-      const deletedGroupIds: string[] = [];
-
-      const replacedAnnotationGroups: AnnotationGroup[] = [];
-
-      action.payload.forEach((saveObject) => {
-        const existingIndex = annotationGroups.findIndex(
-          (existingGroup) => saveObject.annotationGroup.id === existingGroup.id
-        );
-
-        if (existingIndex > -1) {
-          if (saveObject.crudOperation === CrudOperation.delete) {
-            annotationGroups.splice(existingIndex, 1);
-            deletedGroupIds.push(saveObject.annotationGroup.id);
-          } else {
-            // if save
-            const replaced = annotationGroups[existingIndex];
-            replacedAnnotationGroups.push(replaced);
-            savedGroupIds.push(saveObject.annotationGroup.id);
-            if (saveObject.annotationGroup.estimateLineItemId) {
-              savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
-            }
-
-            annotationGroups[existingIndex] = saveObject.annotationGroup;
-          }
-        } else {
-          if (saveObject.crudOperation === CrudOperation.delete) {
-            deletedGroupIds.push(saveObject.annotationGroup.id);
-          } else {
-            // if save
-            if (saveObject.annotationGroup.drawingId === state.drawingId) {
-              // only show annotations for the current drawing
-              annotationGroups.push(saveObject.annotationGroup);
-            }
-
-            savedGroupIds.push(saveObject.annotationGroup.id);
-            if (saveObject.annotationGroup.estimateLineItemId) {
-              savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
-            }
-          }
-        }
-      });
-
-      const drawingId = action.payload.some((x) => x.annotationGroup.multiPageId)
-        ? undefined // if multi-page, it saved or deleted groups on other drawings too
-        : action.payload[0].annotationGroup.drawingId;
-
-      const annotationsSaved =
-        savedGroupIds.length > 0
-          ? buildAnnotationsSaved(savedGroupIds, drawingId, replacedAnnotationGroups)
-          : state.annotationsSaved;
-
-      const annotationsDeleted =
-        deletedGroupIds.length > 0 ? buildAnnotationsDeleted(drawingId, annotationGroups) : state.annotationsDeleted;
-
-      const filterTakeoffIds =
-        state.filterTakeoffIds.length > 0
-          ? Array.from(new Set(state.filterTakeoffIds.concat(savedTakeoffIds)))
-          : state.filterTakeoffIds;
-
-      state = {
-        ...state,
-        annotationGroups,
-        annotationsSaved,
-        annotationsDeleted,
-        currentAnnotation: null,
-        filterTakeoffIds,
-      };
+      state = onSave(state, action.payload);
       break;
     }
     case saveLinkedViewAnnotationsSuccess.type: {
