@@ -100,9 +100,9 @@ describe('TakeoffOrchestratorEffects', () => {
         { id: '1', annotationGroupId: '11345', annotationId: '12', isAutomaticFitting: true } as EstimateLineItem,
         { id: '1', annotationGroupId: null, annotationId: '13', isAutomaticFitting: null } as EstimateLineItem,
       ];
-      const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
+      const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] } = {
         estimateLineItems: lineItems,
-        annotationGroup: { id: '3' } as AnnotationGroup,
+        annotationGroups: [{ id: '3' } as AnnotationGroup],
       };
 
       const hub: any = {
@@ -650,9 +650,9 @@ describe('TakeoffOrchestratorEffects', () => {
         const description = lineItem.itemDescription;
         const translocoService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
-        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
+        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] } = {
           estimateLineItems: [lineItem],
-          annotationGroup: { id: '3' } as AnnotationGroup,
+          annotationGroups: [{ id: '3' } as AnnotationGroup],
         };
 
         const effects = TestBed.inject(TakeoffOrchestratorEffects);
@@ -730,12 +730,12 @@ describe('TakeoffOrchestratorEffects', () => {
         const description = lineItem.itemDescription;
         const translocoService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
-        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
+        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] } = {
           estimateLineItems: [
             lineItem,
             { id: '1', annotationGroupId: '11345', itemDescription: 'description' } as EstimateLineItem,
           ],
-          annotationGroup: { id: '3' } as AnnotationGroup,
+          annotationGroups: [{ id: '3' } as AnnotationGroup],
         };
 
         const effects = TestBed.inject(TakeoffOrchestratorEffects);
@@ -771,12 +771,12 @@ describe('TakeoffOrchestratorEffects', () => {
         const description = lineItem.itemDescription;
         const translocoService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
-        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
+        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] } = {
           estimateLineItems: [
             lineItem,
             { id: '1', annotationGroupId: '11345', itemDescription: 'description' } as EstimateLineItem,
           ],
-          annotationGroup: { id: '3' } as AnnotationGroup,
+          annotationGroups: [{ id: '3' } as AnnotationGroup],
         };
 
         const effects = TestBed.inject(TakeoffOrchestratorEffects);
