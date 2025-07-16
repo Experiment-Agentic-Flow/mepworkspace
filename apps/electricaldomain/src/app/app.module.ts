@@ -118,6 +118,7 @@ export function getBrowserLanguage(): string {
       return 'en-US';
     case 'nl':
       return 'nl';
+    case "de-DE":
     case 'de':
       return 'de';
     default:
