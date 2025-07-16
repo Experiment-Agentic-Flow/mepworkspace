@@ -41,15 +41,15 @@ import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-librar
 import { FieldPath, FieldUtils, DisplayCategory } from '@hcworkspace/ecui/utils-common';
 import { DataType, FieldInfo, FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FilterSource } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
+import { FilterSource } from "@hcworkspace/ecui/ui-common";
 import { TitleBarMode, TitleBarService, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { ChipPanelService } from 'libs/ecui/ui-common/src/lib/components/chip-panel/chip-panel-service';
-import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
+import { ChipPanelService } from "@hcworkspace/ecui/ui-common";
+import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
 import {
   FilterChipConfig,
   ChipSelection,
   CostCenterErrorCodes,
-} from 'libs/ecui/ui-common/src/lib/components/chip/chip.component';
+} from "@hcworkspace/ecui/ui-common";
 import { nameof, FileHelper, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import {
   BreadcrumbItem,
@@ -67,7 +67,7 @@ import {
   ImportPopupComponent,
   SearchState
 } from '@hcworkspace/ecui/ui-common';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import {
   UserAppSettingsCostLibraryItemsOrAssemblies,
   UserAppDataViewModel,

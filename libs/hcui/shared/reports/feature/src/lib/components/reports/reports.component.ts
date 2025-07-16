@@ -10,10 +10,7 @@ import * as pbi from 'powerbi-client';
 import { PowerBIEmbedModule } from 'powerbi-client-angular';
 import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
 import { filter, take, withLatestFrom } from 'rxjs';
-import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
-import { REPORTS_MANAGER_SERVICE_BASE_URI } from '@hcworkspace/hcui/shared/reports/tokens';
 import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
@@ -26,11 +23,8 @@ import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 })
 export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
-  private language;
-  private estimateLineItemBaseURI = inject(ESTIMATE_LINE_ITEM_BASE_URI);
+  private language: string;
   private mepAuthenticateApi = inject(AuthenticateApi);
-  private closeoutBaseURI = inject(CLOSEOUT_CONFIG_BASE_URI);
-  private reportsBaseURI = inject(REPORTS_MANAGER_SERVICE_BASE_URI);
 
   reportConfiguration: IPaginatedReportLoadConfiguration = {
     type: 'report',
@@ -74,11 +68,11 @@ export class ReportsComponent implements OnDestroy {
 
         const accessToken = this.mepAuthenticateApi.accessToken();
 
-        let wbsCategoryName = null;
+        let wbsCategory = null;
         this.route.queryParams.pipe(take(1)).subscribe((params) => {
           const categoryName = params['type'];
           if (Object.values(BreakdownType).includes(categoryName)) {
-            wbsCategoryName = categoryName;
+            wbsCategory = categoryName;
           }
         });
 
@@ -91,14 +85,11 @@ export class ReportsComponent implements OnDestroy {
             { name: 'Language', value: this.language },
             { name: 'EstimateId', value: selectedEstimate.id },
             { name: 'AccessToken', value: accessToken },
-            { name: 'EliURL', value: this.estimateLineItemBaseURI },
-            { name: 'CloseoutURL', value: this.closeoutBaseURI },
-            { name: 'ReportsURL', value: this.reportsBaseURI },
             { name: 'Currency', value: currencySymbol },
             { name: 'UserEstimateId', value: selectedEstimate.estimateid },
             { name: 'TotalPrice', value: closeoutFinalPrice.toString() },
             { name: 'EstimateName', value: selectedEstimate.name },
-            { name: 'WbsCategoryName', value: wbsCategoryName },
+            { name: 'WbsCategory', value: wbsCategory },
           ],
         };
       });

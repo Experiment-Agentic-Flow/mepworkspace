@@ -35,6 +35,7 @@ describe('AnnotationsSelectors', () => {
         annotationGroups: [],
         loaded: false,
         pendingAnnotationGroupsById: {},
+        annotationGroupsBeingSaved: [],
         currentAnnotation: null,
         isAnnotationGroupError: true,
         isAnnotationGroupUpdated: true,
@@ -247,6 +248,28 @@ describe('AnnotationsSelectors', () => {
         state[ANNOTATIONS_FEATURE_KEY].annotationGroups[0],
         state[ANNOTATIONS_FEATURE_KEY].pendingAnnotationGroupsById.groupId,
       ]);
+    });
+
+    it('should include and sort groups that are being saved for the current drawing', () => {
+      const drawingId = 'current-drawing';
+      const beingSavedGroup = { id: 's1', drawingId: drawingId, order: 1, annotations: [] } as AnnotationGroup;
+      const persistentGroup = { id: 'p1', drawingId: drawingId, order: 2, annotations: [] } as AnnotationGroup;
+
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          drawingId: drawingId,
+          annotationGroups: [persistentGroup],
+          pendingAnnotationGroupsById: {},
+          annotationGroupsBeingSaved: [beingSavedGroup],
+        },
+      };
+
+      const result = annotationsSelectors.getAnnotationGroups(state);
+
+      expect(result.length).toEqual(2);
+
+      expect(result).toEqual([beingSavedGroup, persistentGroup]);
     });
   });
 
@@ -2228,6 +2251,36 @@ describe('AnnotationsSelectors', () => {
 
       result = annotationsSelectors.getPromptDeleteLinkedGroupId(state);
       expect(result).toBe('test-id');
+    });
+  });
+
+  describe('getAnnotationGroupsBeingSaved', () => {
+    it('should return annotationGroupsBeingSaved', () => {
+      let result = annotationsSelectors.getAnnotationGroupsBeingSaved(state);
+      expect(result).toEqual([]);
+
+      const mockGroupsBeingSaved: AnnotationGroup[] = [
+        {
+          id: 'group-being-saved-1',
+          drawingId: 'test-drawingId',
+          estimateId: 'test-estimateId',
+          estimateLineItemId: 'test-estimateLineItemId',
+          annotations: [{ id: 'a1', groupId: 'group-being-saved-1' }] as Annotation[],
+          order: 5,
+        },
+      ];
+
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroupsBeingSaved: mockGroupsBeingSaved,
+        },
+      };
+
+      result = annotationsSelectors.getAnnotationGroupsBeingSaved(state);
+
+      expect(result).toBe(mockGroupsBeingSaved);
+      expect(result.length).toBe(1);
     });
   });
 });

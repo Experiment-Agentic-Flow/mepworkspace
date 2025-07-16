@@ -2,6 +2,7 @@ import { createAction, props, union } from '@ngrx/store';
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 
 export const clearSelectedLineItem = createAction('[EstimateTakeoff] Clear Selected Line Item');
 
@@ -176,6 +177,17 @@ export const toggleTakeoff = createAction('[EstimateTakeoff] Toggle Takeoff', pr
 export const loadItemsForTypicalDialog = createAction('[EstimateTakeoff] Load Items For Typical Dialog', props<{selectedItems: EstimateLineItem[]}>());
 export const typicalItemsLoadedSuccess = createAction('[EstimateTakeoff] Typical Items Loaded Success');
 
+export const updateEstimateLineItemsWbs = createAction(
+  '[EstimateTakeoff] Update Estimate Line Items Wbs',
+  props<{ wbsUpdateRequest: WbsUpdate}>()
+);
+
+export const updateEstimateLineItemsWbsSuccess = createAction(
+  '[EstimateTakeoff] Update Estimate Line Items Wbs Success'
+);
+
+export const resetIsUpdatedWbsSuccessfully = createAction('[EstimateTakeoff] Reset Is Updated Wbs Successfully');
+
 const estimateTakeoffActions = union({
   clearSelectedLineItem,
   createLineItem,
@@ -217,7 +229,10 @@ const estimateTakeoffActions = union({
   typicalItemsLoadedSuccess,
   auditTrailRowUpdated,
   clearAuditTrailExpandedRowDetails,
-  getTypicalLineItemDetails
+  getTypicalLineItemDetails,
+  updateEstimateLineItemsWbs,
+  updateEstimateLineItemsWbsSuccess,
+  resetIsUpdatedWbsSuccessfully
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;
