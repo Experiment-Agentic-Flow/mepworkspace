@@ -32,9 +32,12 @@
   @if (activeTakeoffLayoutMode === takeoffLayoutModes.SplitAuditTrail) {
     <div class="view-container">
       <div class="split-container h-100">
-        <as-split direction="vertical" gutterSize="10">
-          <!-- Top panel (Search) -->
-          <as-split-area>
+        <as-split direction="vertical" [gutterSize]="gutterSize" [useTransition]="true">
+          <as-split-area
+            id="takeoffCanvasSplitArea"
+            [size]="splitConfig.areas[0].size"
+            
+          >
             <div class="search-panel h-100">
               <div class="search-toolbar">
                 <mep-takeoff-toolbar
@@ -48,7 +51,13 @@
                   [activeToolbarItem]="activeSearchToolbarItem"
                   [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing"
                   (activeToolbarItemChange)="onSplitViewSearchItemChange($event)"
-                ></mep-takeoff-toolbar>
+                >
+                </mep-takeoff-toolbar>
+                <div class="audit-trail-panel-dragger">
+                  <div class="modus-icons" (click)="isAreaCollapsed ? expandArea() : collapseArea()">
+                    {{ isAreaCollapsed ? 'chevron_double_down' : 'chevron_double_up' }}
+                  </div>
+                </div>
               </div>
               <div class="search-content h-100">
                 <mep-takeoff-container-switcher
@@ -58,15 +67,19 @@
               </div>
             </div>
           </as-split-area>
-          <!-- Bottom panel (Audit Trail) -->
-          <as-split-area>
+          <as-split-area
+            id="takeoffBottomPanelSplit"
+            [size]="splitConfig.areas[1].size"
+           
+          >
             <div class="audit-trail-panel h-100">
               <div class="audit-trail-content h-100">
                 <mep-takeoff-audit-trail
                   #splitViewAuditTrail
                   (selectedItemId)="onSelectItemId($event)"
                   [hasGraphicalTakeoff]="hasGraphicalTakeoff"
-                ></mep-takeoff-audit-trail>
+                >
+                </mep-takeoff-audit-trail>
               </div>
             </div>
           </as-split-area>
