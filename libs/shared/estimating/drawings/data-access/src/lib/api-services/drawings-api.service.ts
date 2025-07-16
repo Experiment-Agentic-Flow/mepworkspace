@@ -38,6 +38,7 @@ export class DrawingsApiService implements DrawingsApi {
   readonly drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
   readonly isReviewingPages$ = this.trimbleConversionPageReviewer.reviewingPage$;
   readonly isChangeScaleInProgress$ = this.drawingsFacade.isScaleChangeInProgress$;
+  readonly showSpinnerDuringScaleChange = this.drawingsFacade.showSpinnerDuringScaleChange;
 
   private scaleChangeRequestedSubject = new Subject<{
     changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };

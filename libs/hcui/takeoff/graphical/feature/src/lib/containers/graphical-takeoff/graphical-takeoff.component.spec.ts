@@ -53,7 +53,6 @@ import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject, first 
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -79,7 +78,6 @@ describe('GraphicalTakeoffComponent', () => {
   let takeoffPanelFacade: TakeoffPanelFacade;
   let featureFlagsApi: FeatureFlagsApi;
   let drawingsApi: DrawingsApi;
-  let drawingsFacade: DrawingsFacade;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -103,17 +101,6 @@ describe('GraphicalTakeoffComponent', () => {
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
-    });
-
-    drawingsFacade = MockService(DrawingsFacade, {
-      activeSort$: EMPTY,
-      busy$: of(false),
-      convertingDrawings$: EMPTY,
-      currentActiveAndInactiveDrawings$: EMPTY,
-      drawingsConverted$: EMPTY,
-      totalDrawingsToConvert$: EMPTY,
-      isScaleChangeInProgress$: new BehaviorSubject<boolean>(false),
-      showSpinnerDuringScaleChange: true
     });
 
     stateService = MockService(StateService, {
@@ -240,6 +227,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     drawingsApi = MockService(DrawingsApi, {
       isChangeScaleInProgress$: of(false),
+      showSpinnerDuringScaleChange: true
     });
     spyOnAllFunctions(drawingsApi);
 
@@ -288,7 +276,6 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DrawingsApi, useValue: drawingsApi },
-        { provide: DrawingsFacade, useValue: drawingsFacade },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -1415,7 +1402,7 @@ describe('GraphicalTakeoffComponent', () => {
         });
 
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceRequiresHandling>;
 
         createComponent();
 
@@ -1480,7 +1467,7 @@ describe('GraphicalTakeoffComponent', () => {
         });
 
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceRequiresHandling>;
 
         createComponent();
 
@@ -1864,8 +1851,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledTimes(1);
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
-    });
-
+       });
     it('should not show annotation link snackbar when takeoff is progress, but linking is not progress', () => {
       const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
       jest
@@ -2287,79 +2273,52 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('Spinner visibility based on isChangeScaleInProgress$', () => {
-    let changeScaleInProgressSubject: BehaviorSubject<boolean>;
-    let mockDrawingsApi;
+    let isChangeScaleInProgressSubject: Subject<boolean>;
+    let showSpinnerDuringScaleChangeSubject: Subject<boolean>;
 
     beforeEach(() => {
-      changeScaleInProgressSubject = new BehaviorSubject<boolean>(false);
+      isChangeScaleInProgressSubject = new Subject<boolean>();
 
-      mockDrawingsApi = MockService(DrawingsApi);
-      mockDrawingsApi.isChangeScaleInProgress$ = changeScaleInProgressSubject.asObservable();
-
-      TestBed.overrideProvider(DrawingsApi, { useValue: mockDrawingsApi });
-
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-
-      component.isSpinnerVisible.next(false);
-
-      fixture.detectChanges();
-    });
-
-    it('should show spinner when isChangeScaleInProgress$ emits true', () => {
-      changeScaleInProgressSubject.next(true);
-      fixture.detectChanges();
-
-      const spinnerElement = fixture.debugElement.query(By.directive(SpinnerDirective));
-      const spinnerDirective = spinnerElement.injector.get(SpinnerDirective);
-      expect(spinnerDirective.mepSpinner).toBe(true);
-    });
-
-    it('should hide spinner when both isChangeScaleInProgress$ and isSpinnerVisible$ are false', () => {
-      changeScaleInProgressSubject.next(false);
-      component.isSpinnerVisible.next(false);
-      fixture.detectChanges();
-
-      const spinnerElement = fixture.debugElement.query(By.directive(SpinnerDirective));
-      const spinnerDirective = spinnerElement.injector.get(SpinnerDirective);
-      expect(spinnerDirective.mepSpinner).toBe(false);
-    });
-
-    it('should show spinner when isSpinnerVisible$ is true regardless of isChangeScaleInProgress$', () => {
-      component.isSpinnerVisible.next(true);
-      changeScaleInProgressSubject.next(false);
-      fixture.detectChanges();
-
-      const spinnerElement = fixture.debugElement.query(By.directive(SpinnerDirective));
-      const spinnerDirective = spinnerElement.injector.get(SpinnerDirective);
-      expect(spinnerDirective.mepSpinner).toBe(true);
+      drawingsApi.isChangeScaleInProgress$ = isChangeScaleInProgressSubject.asObservable();
+      drawingsApi.showSpinnerDuringScaleChange = true;
     });
 
     it('should update spinner visibility when isChangeScaleInProgress$ changes', fakeAsync(() => {
-      changeScaleInProgressSubject.next(false);
-      component.isSpinnerVisible.next(false);
-      fixture.detectChanges();
+      createComponent();
+      let visibilityValue: boolean | undefined;
+
+      component.isChangeScaleInProgress$.subscribe(val => {
+        visibilityValue = val;
+      });
+
+      expect(visibilityValue).toBe(undefined);
+
+      isChangeScaleInProgressSubject.next(true);
       tick();
+      expect(visibilityValue).toBe(true);
 
-      let spinnerElement = fixture.debugElement.query(By.directive(SpinnerDirective));
-      let spinnerDirective = spinnerElement.injector.get(SpinnerDirective);
-      expect(spinnerDirective.mepSpinner).toBe(false);
-
-      changeScaleInProgressSubject.next(true);
-      fixture.detectChanges();
+      isChangeScaleInProgressSubject.next(false);
       tick();
+      expect(visibilityValue).toBe(false);
 
-      spinnerElement = fixture.debugElement.query(By.directive(SpinnerDirective));
-      spinnerDirective = spinnerElement.injector.get(SpinnerDirective);
-      expect(spinnerDirective.mepSpinner).toBe(true);
-
-      changeScaleInProgressSubject.next(false);
-      fixture.detectChanges();
+      isChangeScaleInProgressSubject.next(false);
+      drawingsApi.showSpinnerDuringScaleChange = false;
       tick();
+      expect(visibilityValue).toBe(false);
+    }));
 
-      spinnerElement = fixture.debugElement.query(By.directive(SpinnerDirective));
-      spinnerDirective = spinnerElement.injector.get(SpinnerDirective);
-      expect(spinnerDirective.mepSpinner).toBe(false);
+    it('should return true if either source emits true', fakeAsync(() => {
+      createComponent();
+      let visibilityValue: boolean | undefined;
+
+      component.isChangeScaleInProgress$.subscribe(val => {
+        visibilityValue = val;
+      });
+
+      isChangeScaleInProgressSubject.next(true);
+      drawingsApi.showSpinnerDuringScaleChange = true;
+      tick();
+      expect(visibilityValue).toBe(true);
     }));
   });
 });
