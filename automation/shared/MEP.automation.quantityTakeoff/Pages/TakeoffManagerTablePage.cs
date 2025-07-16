@@ -36,6 +36,7 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byColumnOptionsButton = By.Id("columnOptionsButton");
     private By _byManagePropertyAndColumnOptionsButton = By.Id("managePropertyButton");
     private By _byManagePropertiesAndColumnsCancelButton = By.Id("cancelButton");
+    private By _byManagePropertiesAndColumnsApplyButton = By.Id("submitButton");
     private By _byColumnPickerButton = By.Id("columnPicker");
     private By _byColumnPickerPopover = By.CssSelector("div[data-test='itemsContainer']");
     private By _byDeleteButton = By.CssSelector("div[class='dx-datagrid-header-panel'] div[id='deleteContainer']");
@@ -79,7 +80,8 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byLiveCountPropertiesElementCellValue = By.XPath("//tr[@class='dx-row dx-column-lines dx-master-detail-row']//td//div[@class='custom-cell-template dx-template-wrapper']//span");
     private By _byElementCellConvertedValue = By.XPath("//div[contains(@class, 'takeoff-quantity-cell-validation-template')]");
     private By _byManagePropertiesAndColumnsActiveList = By.CssSelector("as-split-area#activePanelSplit div.dx-scrollable-wrapper span:not(.setNameStyle.hidden-property)");
-
+    private By _byManagePropertiesAndColumnsInactiveList = By.CssSelector("label[class='col-7 label-style'] span");
+    private By _byManagePropertiesAndColumnsPlusIcon = By.XPath("(//i[@class='modus-icons add-circle'])");
     #endregion By Elements
 
     #region Methods
@@ -297,6 +299,7 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public List<string> ReturnListOfColumnHeaderNames()
     {
+      WaitHelper.PowerNap("xlarge");
       var fixedColumnHeaderNames = ActionsHelper.ReturnTextFromWebElementsCollection(_byFixedColumnHeaderNames);
       var scrollableColumnHeaderNames = ActionsHelper.ReturnTextFromWebElementsCollection(_byScrollableColumnHeaderNames);
       return fixedColumnHeaderNames.Concat(scrollableColumnHeaderNames).ToList();
@@ -390,7 +393,20 @@ namespace MEP.automation.quantityTakeoff.Pages
     {
       return ActionsHelper.ReturnTextFromWebElementsCollection(_byManagePropertiesAndColumnsActiveList);
     }
+    public void ClickManagePropertiesAndColumnsHideButton()
+    {
+      By byHideSpecificColumn = By.CssSelector("div.checkbox-container input[type='checkbox']:not(#hideColumn-itemDescription, #hideColumn-origin)");
+      ActionsHelper.ClickMultipleRows(byHideSpecificColumn, 3);
+    }
     public void ClickManagePropertiesAndColumnsCancelButton() => ActionsHelper.Click(_byManagePropertiesAndColumnsCancelButton);
+    public void ClickManagePropertiesAndColumnsApplyButton() => ActionsHelper.Click(_byManagePropertiesAndColumnsApplyButton);
+    public void clickManagePropertiesAndColumnsPlusIcon(int index) => ActionsHelper.Click(_byManagePropertiesAndColumnsPlusIcon, index);
+    public string ReturnInactivePropertiesAndColumnsList(int index)
+    {
+      WaitHelper.PowerNap("xlarge");
+      return ActionsHelper.ReturnText(_byManagePropertiesAndColumnsInactiveList, index);
+    }
+
     #endregion Methods
   }
 }

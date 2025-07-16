@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimatesFacade, estimatesQuery } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Store } from '@ngrx/store';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
@@ -9,6 +9,7 @@ import { hcuiEstimatesQuery } from './estimates.selectors';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
 import { Actions, ofType } from '@ngrx/effects';
+import { Observable } from 'rxjs';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -28,6 +29,9 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   estimateToCreate$ = this.store.select(hcuiEstimatesQuery.getEstimateToCreate);
   isOnCopyEstimateWithTakeoff = this.store.selectSignal(hcuiEstimatesQuery.getIsOnCopyEstimateWithTakeoff);
   isInvalidMcaaToken = this.store.selectSignal(hcuiEstimatesQuery.getIsInvalidMcaaToken);
+  isCopyEstimateWithTakeoffSuccess$: Observable<boolean> = this.actions$.pipe(ofType(HcuiEstimateActions.copyEstimateWithTakeoffSuccess));
+  isValidMCAATokenSuccess$: Observable<boolean> = this.actions$.pipe(ofType(HcuiEstimateActions.validateMCAATokenSuccess));
+  isSpinnerVisible = this.store.selectSignal(estimatesQuery.getSpinnerState);
 
   constructor(
     protected store: Store<fromEstimates.EstimatesPartialState>,
@@ -40,8 +44,8 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
     this.store.dispatch(HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate }));
   }
 
-  setIsOnCopyEstimateWithTakeoff(isOnCopyEstimateWithTakeoff: boolean) {
-    this.store.dispatch(HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({ isOnCopyEstimateWithTakeoff: isOnCopyEstimateWithTakeoff }));
+  setIsOnCopyEstimateWithTakeoff(isOnCopyEstimateWithTakeoff: boolean,  estimateName: string) {
+    this.store.dispatch(HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff({ isOnCopyEstimateWithTakeoff: isOnCopyEstimateWithTakeoff, estimateName }));
   }
 
   setIsInvalidMcaaToken(invalid: boolean) {
@@ -54,5 +58,9 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
 
   setEstimateToCreateForCopy(estimateToCreate: EstimateToCreate) {
     this.store.dispatch(HcuiEstimateActions.setEstimateToCreateForCopy({ estimateToCreate }));
+  }
+
+  validateMCAAToken() {
+    this.store.dispatch(HcuiEstimateActions.validateMCAAToken());
   }
 }

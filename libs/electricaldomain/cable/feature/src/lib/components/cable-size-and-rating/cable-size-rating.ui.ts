@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableFacade, CableSize, CableSizeOptions, CableSizeSelectionOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { Observable } from 'rxjs';
@@ -8,21 +8,21 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-cable-size-rating-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatSelectModule, TranslocoDirective],
-  templateUrl: './cable-size-rating.ui.html',
-  styleUrls: ['./cable-size-rating.ui.scss'],
+    selector: 'mep-cable-size-rating-ui',
+    imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatSelectModule, TranslocoDirective],
+    templateUrl: './cable-size-rating.ui.html',
+    styleUrls: ['./cable-size-rating.ui.scss']
 })
 export class CableSizeRatingUi {
 
   size$: Observable<CableSize | undefined>;
   sizeOptions$: Observable<CableSizeOptions | undefined>;
+  isInputEnabledSignal: Signal<boolean>;
 
   constructor(private cableFacade: CableFacade) {
     this.size$ = cableFacade.size$;
     this.sizeOptions$ = cableFacade.fetchedSizeOptions$;
-
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   onUpdateAuto(isAuto: boolean): void {

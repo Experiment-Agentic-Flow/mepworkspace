@@ -1,8 +1,8 @@
-import { ProductDetailsFile } from './product.model';
+import { ProductDetailsFile } from './product-details.model';
 
 export interface FileDownload {
   fileType: string;
-  applicationVersion: number | null;
+  applicationVersion?: number;
   downloadUrl: string;
   fileName: string;
   image: string;
@@ -17,7 +17,13 @@ export interface DownloadFile {
 
 export interface FileDownloadParams {
   productId: number;
-  fileTypes: string[];
+  fileTypes?: string[];
+  items?: FileDownloadItem[];
+}
+
+export interface FileDownloadItem {
+  fileType: string;
+  applicationVersion?: number;
 }
 
 export interface FileDownloadResult {
@@ -25,6 +31,7 @@ export interface FileDownloadResult {
   path: string;
   fileName: string;
   fileType: string;
+  applicationVersion?: number;
   productId: number;
   imageBlob?: Blob;
 }
@@ -32,6 +39,8 @@ export interface FileDownloadResult {
 export interface DownloadState {
   screenType: string;
   isDownloading: boolean;
+  isSingleFile: boolean;
+  progressPercent: number;
 }
 
 export interface DownloadFilesData {

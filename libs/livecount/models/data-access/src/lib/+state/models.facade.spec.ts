@@ -31,9 +31,9 @@ describe('ModelsFacade', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          groupProperties: [],
+          groupingDefinition: [],
           itemTypes: [],
-          modelProperties: [],
+          activeProperties: [],
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
@@ -116,10 +116,8 @@ describe('ModelsFacade', () => {
         projectId: '1',
         connectFileId: '1',
         itemTypes: ['other', 'beam', 'column'],
-        modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
-        groupProperties: ['Class,Tekla Common'],
-        quantityMappings: [{ quantityName: 'Width' as any, mappingFields: ['Frame Width,Construction'] }],
-        isMetricJob: true,
+        groupingDefinition: ['Class,Tekla Common'],
+        activeProperties: [],
       };
       subject.addModel(model);
       const action = dispatchSpy.mock.calls[0][0];
@@ -127,22 +125,9 @@ describe('ModelsFacade', () => {
     });
   });
 
-  describe('updateModel', () => {
-    it('should dispatch a updateModel action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const subject = TestBed.inject(ModelsFacade);
+  // The updateModel test is removed because the method no longer exists
+  // It has been replaced by the updateModels test below
 
-      let update3DModelRequest: Update3DModelRequest = {
-        id: '1',
-        fieldName: 'name',
-        updatedValue: ' updated Name',
-      };
-      subject.updateModel(update3DModelRequest);
-      const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.updateModel({ update3DModelRequest }));
-    });
-  });
   describe('selectedModel', () => {
     it('should dispatch a selectedModel action', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -156,9 +141,9 @@ describe('ModelsFacade', () => {
         thumbnailPath: '',
         createdDate: '',
         status: '',
-        groupProperties: [],
+        groupingDefinition: [],
         itemTypes: [],
-        modelProperties: [],
+        activeProperties: [],
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
@@ -182,9 +167,9 @@ describe('ModelsFacade', () => {
         thumbnailPath: '',
         createdDate: '',
         status: '',
-        groupProperties: [],
+        groupingDefinition: [],
         itemTypes: [],
-        modelProperties: [],
+        activeProperties: [],
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
@@ -210,32 +195,6 @@ describe('ModelsFacade', () => {
       expect(actualModelProperties).toEqual(expectedModelProperties);
     });
   });
-  describe('loadModelProperties', () => {
-    it('should dispatch a loadModelProperties action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const subject = TestBed.inject(ModelsFacade);
-      let model: Model3D = {
-        id: 'modelID',
-        estimateId: '',
-        connectFileId: '',
-        name: '3D Model File Name',
-        thumbnailPath: '',
-        createdDate: '',
-        status: '',
-        groupProperties: [],
-        itemTypes: [],
-        modelProperties: [],
-        customerId: 'CustomerId',
-        projectId: 'ProjectId',
-        versionId: '1',
-      };
-      subject.loadModelProperties(model.id);
-      const action = dispatchSpy.mock.calls[0][0];
-      expect(action).toEqual(ModelsAction.loadModelProperties({ modelId: model.id }));
-    });
-  });
-
   describe('resetModel3DTakeoffItemsAdded', () => {
     it('should dispatch a resetModel3DTakeoffItemsAdded action', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -418,6 +377,28 @@ describe('ModelsFacade', () => {
       });
 
       actions$.next(ModelsAction.updateTemplateFailure( { template } ));
+    });
+  });
+
+  describe('updateModels', () => {
+    it('should dispatch a updateModels action with a single update request', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(ModelsFacade);
+
+      let update3DModelRequest: Update3DModelRequest = {
+        id: '1',
+        fieldName: 'name',
+        updatedValue: 'updated Name',
+      };
+      
+      // Call updateModels with an array containing the single request
+      subject.updateModels([update3DModelRequest]);
+      
+      const action = dispatchSpy.mock.calls[0][0];
+      expect(action).toEqual(ModelsAction.updateModels({ 
+        update3DModelsRequest: [update3DModelRequest] 
+      }));
     });
   });
 });

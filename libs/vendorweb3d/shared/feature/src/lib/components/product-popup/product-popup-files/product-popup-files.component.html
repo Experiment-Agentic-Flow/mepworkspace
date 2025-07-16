@@ -14,7 +14,7 @@
         dataField="fileName"
         cellTemplate="fileName"
         caption="Name"
-        [width]="280"
+        [width]="350"
       >
         <div *dxTemplate="let mkc of 'fileName'">
           <div class="product-data-row">
@@ -50,27 +50,12 @@
         caption="File type"
         cellTemplate="fileType"
         alignment="center"
-        [width]="65"
+        [width]="90"
       >
         <div *dxTemplate="let mkc of 'fileType'">
-          <img
-            *ngIf="fileTypeIconsMap[mkc.data.fileType]"
-            [src]="fileTypeIconsMap[mkc.data.fileType]"
-            alt=" {{ mkc.data.fileType }} File Type"
-          />
-        </div>
-      </dxi-column>
-      <dxi-column
-        [allowEditing]="false"
-        [allowSorting]="false"
-        dataField="sizeInBytes"
-        caption="Size"
-        cellTemplate="sizeInBytes"
-        alignment="left"
-        [width]="60"
-      >
-        <div class="file-size" *dxTemplate="let mkc of 'sizeInBytes'">
-          {{ mkc.data.sizeInBytes | formatFileSize }}
+          <div class="file-type">
+            <span>{{ mkc.data.fileType | uppercase }}</span>
+          </div>
         </div>
       </dxi-column>
       <dxi-column
@@ -80,17 +65,59 @@
         cellTemplate="add"
         caption=""
         alignment="center"
-        [width]="50"
+        [width]="35"
       >
         <div *dxTemplate="let mkc of 'add'">
           <img
+            *ngIf="mkc.data.fileType === productFileType.ITM || !hasExtendedAccess"
             id="add-download-file-icon-{{ mkc.data.id }}"
             class="action"
             [src]="icon"
             alt="Add to Download List"
-            (click)="onAdd(mkc)"
+            (click)="onAddDownload(mkc)"
           />
+
+          <dx-drop-down-box
+            *ngIf="mkc.data.fileType === productFileType.RFA && hasExtendedAccess"
+            fieldTemplate="field"
+            labelMode="floating"
+            class="file-add-download-drop-box"
+            [(opened)]="isAddDownloadExpanded"
+            [dropDownOptions]="{
+              position: {
+                my: 'right top',
+                at: 'right bottom',
+                of: '.file-add-download-drop-box',
+                offset: '0 5',
+              },
+              width: 'auto',
+            }"
+          >
+            >
+            <div *dxTemplate="let data of 'field'">
+              <img
+                id="add-download-file-icon-{{ mkc.data.id }}"
+                class="action"
+                [src]="'/assets/images/icons/list-alt-add-24.svg'"
+                alt="Add to Download List"
+              />
+              <dx-text-box [value]="" [width]="0" [readOnly]="true"> </dx-text-box>
+            </div>
+            <div *dxTemplate="let data of 'content'">
+              <mep-download-dropdown
+                [onlyRFAOptionAvailable]="true"
+                [onlyITMOptionAvailable]="false"
+                [isAllOptionAvailable]="false"
+                [isDownload]="false"
+                (actionClick)="onAddDownloadOption($event)"
+              >
+              </mep-download-dropdown>
+            </div>
+            <div *dxTemplate="let data of 'dropDownButton'"></div>
+          </dx-drop-down-box>
+
           <dx-tooltip
+            *ngIf="!isAddDownloadExpanded"
             target="#add-download-file-icon-{{ mkc.data.id }}"
             showEvent="mouseenter"
             hideEvent="mouseleave"
@@ -101,7 +128,7 @@
             }"
             [hideOnOutsideClick]="false"
           >
-            <div *dxTemplate="let data = data of 'content'">Add to download list</div>
+            <div *dxTemplate="let data = data of 'content'">Add to Download List</div>
           </dx-tooltip>
         </div>
       </dxi-column>
@@ -112,17 +139,59 @@
         cellTemplate="download"
         caption=""
         alignment="center"
-        [width]="50"
+        [width]="35"
       >
         <div *dxTemplate="let mkc of 'download'" class="download">
           <img
+            *ngIf="mkc.data.fileType === productFileType.ITM"
             id="download-file-icon-{{ mkc.data.id }}"
             class="action"
             [src]="'/assets/images/icons/download-line.svg'"
             alt="Download"
-            (click)="onLoad(mkc)"
+            (click)="onDownload(mkc)"
           />
+
+          <dx-drop-down-box
+            *ngIf="mkc.data.fileType === productFileType.RFA"
+            fieldTemplate="field"
+            labelMode="floating"
+            class="file-download-drop-box"
+            [(opened)]="isDownloadExpanded"
+            [dropDownOptions]="{
+              position: {
+                my: 'right top',
+                at: 'right bottom',
+                of: '.file-download-drop-box',
+                offset: '0 5',
+              },
+              width: 'auto',
+            }"
+          >
+            >
+            <div *dxTemplate="let data of 'field'">
+              <img
+                id="download-file-icon-{{ mkc.data.id }}"
+                class="action"
+                [src]="'/assets/images/icons/download-line.svg'"
+                alt="Download"
+              />
+              <dx-text-box [value]="" [width]="0" [readOnly]="true"> </dx-text-box>
+            </div>
+            <div *dxTemplate="let data of 'content'">
+              <mep-download-dropdown
+                [onlyRFAOptionAvailable]="true"
+                [onlyITMOptionAvailable]="false"
+                [isAllOptionAvailable]="false"
+                [isDownload]="true"
+                (actionClick)="onDownloadOption($event, mkc.data.id)"
+              >
+              </mep-download-dropdown>
+            </div>
+            <div *dxTemplate="let data of 'dropDownButton'"></div>
+          </dx-drop-down-box>
+
           <dx-tooltip
+            *ngIf="!isDownloadExpanded"
             target="#download-file-icon-{{ mkc.data.id }}"
             showEvent="mouseenter"
             hideEvent="mouseleave"
@@ -135,6 +204,7 @@
           >
             <div *dxTemplate="let data = data of 'content'">Download</div>
           </dx-tooltip>
+
           <mep-altcha-status
             *ngIf="isAltchaStatusVisible && mkc.data.id === selectedFileId"
             [altchaStatusConfig]="altchaStatusConfig"

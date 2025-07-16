@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/platform/mep-contacts/feature/src",
   "prefix": "mep",
+  "tags": ["scope:shared", "type:feature"],
+  "generators": {
+    "@nx/angular:component": {
+      "styleext": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@nx/jest:jest",
@@ -19,7 +25,6 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/shared/platform/mep-contacts/feature/jest.config.ts",
-        "tsConfig": "libs/shared/platform/mep-contacts/feature/tsconfig.spec.json",
         "passWithNoTests": true
       },
       "outputs": ["{workspaceRoot}/testreports/shared-platform-mep-contacts-feature"],
@@ -30,11 +35,5 @@
         }
       }
     }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "styleext": "scss"
-    }
-  },
-  "tags": ["scope:shared", "type:feature"]
+  }
 }

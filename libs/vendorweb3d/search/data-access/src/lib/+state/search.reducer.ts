@@ -2,7 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import * as searchActions from './search.actions';
 import { PaginatedProduct, TreeNode } from '@hcworkspace/vendorweb3d/search/model';
 import { Schedule } from '@hcworkspace/vendorweb3d/search/model';
-import { Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 import { FILTER_INITIAL_STATE, Filters, FiltersState, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import { uniqBy } from 'lodash';
 
@@ -16,7 +16,7 @@ export interface Vendorweb3dSearchState {
   products: PaginatedProduct;
   filtersState: FiltersState;
   filtersData: Filters;
-  selectedProductsWithFiles: Product[];
+  selectedProductsWithFiles: ProductDetails[];
 }
 
 export interface SearchPartialState {
@@ -35,6 +35,8 @@ export const initialState: Vendorweb3dSearchState = {
       materials: [],
       installTypes: [],
       productTypes: [],
+      materialSchedule: [],
+      pressureClass: [],
     },
     items: [],
     itemCount: null,
@@ -61,6 +63,8 @@ const emptyStateCopy: Vendorweb3dSearchState = {
       materials: [],
       installTypes: [],
       productTypes: [],
+      materialSchedule: [],
+      pressureClass: [],
     },
     items: [],
     itemCount: null,
@@ -76,6 +80,8 @@ const emptyStateCopy: Vendorweb3dSearchState = {
     materials: 'all',
     installTypes: 'all',
     productTypes: 'all',
+    materialSchedule: 'all',
+    pressureClass: 'all',
     path: '',
     touched: false,
   },

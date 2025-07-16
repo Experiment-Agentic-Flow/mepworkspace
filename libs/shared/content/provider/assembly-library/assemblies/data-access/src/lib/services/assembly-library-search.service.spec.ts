@@ -57,11 +57,13 @@ describe('AssemblyLibrarySearchService', () => {
             id: '1234',
             description: 'assembly 1',
             listId: 'listid',
+            assemblyType: 'C',
           },
           {
             id: '5678',
             description: 'assembly 2',
             listId: 'listid',
+            assemblyType: 'LnC',
           },
         ],
         totalItems: 53,
@@ -73,10 +75,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: '1234',
             name: 'assembly 1',
+            assemblyType: 'C',
           },
           {
             assemblyId: '5678',
             name: 'assembly 2',
+            assemblyType: 'LnC',
           },
         ],
       } as AssemblyLibrarySearchResponse;
@@ -335,10 +339,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             id: 'id-1',
             description: 'description-1',
+            assemblyType: 'C',
           },
           {
             id: 'id-2',
             description: 'description-2',
+            assemblyType: 'LnC',
           },
         ],
       };
@@ -357,10 +363,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: 'id-1',
             name: 'description-1',
+            assemblyType: 'C'
           },
           {
             assemblyId: 'id-2',
             name: 'description-2',
+            assemblyType: 'LnC'
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -380,6 +388,7 @@ describe('AssemblyLibrarySearchService', () => {
           {
             id: 'id-2',
             description: 'description-2',
+            assemblyType: 'LnC',
           },
         ],
       };
@@ -398,6 +407,7 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: 'id-2',
             name: 'description-2',
+            assemblyType: 'LnC'
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -445,10 +455,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             id: 'id-1',
             description: 'description-1',
+            assemblyType: 'C',
           },
           {
             id: 'id-2',
             description: 'description-2',
+            assemblyType: 'LnC',
           },
         ],
       };
@@ -467,10 +479,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: 'id-1',
             name: 'description-1',
+            assemblyType: 'C'
           },
           {
             assemblyId: 'id-2',
             name: 'description-2',
+            assemblyType: 'LnC'
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -654,8 +668,8 @@ describe('AssemblyLibrarySearchService', () => {
       expect(emits[0]).toEqual({
         assemblyId: '12345',
         name: 'assembly 1',
-        totalItems: undefined,
-        totalPages: undefined,
+        totalItems: 0,
+        totalPages: 0,
         items: [
           {
             componentId: 'comp1',
@@ -815,10 +829,50 @@ describe('AssemblyLibrarySearchService', () => {
 
       expect(emits[0]).toEqual({
         assemblyId: '12345',
+        name: 'assembly 1', 
+        assemblyCategory: undefined,
+        assemblyType: undefined,
+        items: [],
+        totalItems: 0,
+        totalPages: 0,
+      });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+    });
+
+     it('should return emptyResponse if assembly items are returned as null', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);     
+      const assemblyId = 'assembly-id';
+      const pageSize = 100;
+      const pageNumber = 1;
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getAssemblyDetails(assemblyId).subscribe((results) => emits.push(results));
+
+      const assemblyDetailUrl = `https://assemblyService.com/assemblies/${assemblyId}`;
+      const assemblyDetailRequest = httpTestingController.expectOne(assemblyDetailUrl);
+      assemblyDetailRequest.flush({
+        id: '12345',
+        description: 'assembly 1',
+        listId: 'listid',
+        created: new Date(),
+        modified: new Date(),
+      } as AssemblyLibraryDetailResponse);
+
+      const expectedUrl = `https://assemblyService.com/items?AssemblyId=${assemblyId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(null);
+
+      expect(emits[0]).toEqual({
+        assemblyId: '12345',
+        assemblyCategory: undefined,
+        assemblyType: undefined,
         name: 'assembly 1',
         items: [],
         totalItems: 0,
-        totalPages: undefined,
+        totalPages: 0,
       });
 
       expect(testRequest.request.method).toEqual('GET');
@@ -903,6 +957,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 1,
             frequency: 1,
             calculationBase: CalculationBaseType.Count,
+            isQuotedItem: false,
           } as any,
           {
             sourceId: '1',
@@ -910,6 +965,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 4,
             frequency: 1,
             calculationBase: CalculationBaseType.Count,
+            isQuotedItem: true,
           } as any,
         ],
       } as LengthCountAssemblyDetail;
@@ -946,6 +1002,7 @@ describe('AssemblyLibrarySearchService', () => {
               uomQuantity: 100,
               laborValues: { [LaborUnits.TrimbleLabor]: 5.1, [LaborUnits.Labor2]: 5.1 * 1.25, [LaborUnits.Labor3]: 5.1 * 1.5 },
             },
+            isQuotedItem: false,
           },
           {
             componentId: '1',
@@ -975,6 +1032,7 @@ describe('AssemblyLibrarySearchService', () => {
                 necaVeryDifficult: 6,
               },
             },
+            isQuotedItem: true,
           },
         ],
       });

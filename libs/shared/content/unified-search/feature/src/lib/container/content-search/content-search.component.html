@@ -32,8 +32,8 @@
             >
             </mep-content-search-action-panel>
           </div>
-          <div class="applied-result-filter-panel" *ngIf="showAppliedFilterPanel$ | async">
-            <mep-content-search-applied-result-filter-panel></mep-content-search-applied-result-filter-panel>
+          <div class="search-results-toolbar" *ngIf="showSearchResultsToolbar$ | async">
+            <mep-content-search-results-toolbar></mep-content-search-results-toolbar>
           </div>
           <div class="search-results-panel">
             <mep-content-search-results-panel

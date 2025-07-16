@@ -6,7 +6,7 @@ import {
   OrderDirection,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions, ofType } from '@ngrx/effects';
-import { map } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
@@ -46,6 +46,10 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   readonly currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
 
+  readonly isAnnotationGroupUpdated$ = this.annotationsFacade.isAnnotationGroupUpdated$;
+
+  readonly isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
+  
   readonly linkedAnnotationGroupsPersistenceRequiresHandling$ = this.actions$.pipe(
     ofType(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling),
     map((action) => action.data)
@@ -112,7 +116,21 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
   }
 
+  setPendingAnnotationGroups(groups: AnnotationGroup[]): void {
+    groups.forEach(group => {
+      this.annotationsFacade.setPendingAnnotationGroup(group);
+    });
+  }
+
   updateLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix): void {
     this.annotationsFacade.updateLinkedViewAnnotation(linkedViewAnnotationGroup, viewport);
+  }
+
+  commitPendingAnnotationGroupsByMultiPageId(multiPageId: string): void {
+    this.annotationsFacade.commitPendingAnnotationGroupsByMultiPageId(multiPageId);
+  }
+
+  discardPendingAnnotationGroupsByMultiPageId(multiPageId: string): void {
+    this.annotationsFacade.discardPendingAnnotationGroupsByMultiPageId(multiPageId);
   }
 }

@@ -1,12 +1,9 @@
 import { FieldPath, FieldUtils, FormatParse } from "@hcworkspace/ecui/utils-common";
 import { DataEntryMode, DataType, AlignText, ValueToText } from "@hcworkspace/ecui/utils-common-model";
 import { SearchProvider, UnitSearchProvider, SuggestionSelection, UnitSearchType, NameSearchProvider, CodeAndNameSearchProvider } from '@hcworkspace/ecui/ui-common'
-import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
 import { TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { TextInputRulesCharacterTest } from "@hcworkspace/ecui/utils-common";
 import { TextInputRules } from "@hcworkspace/ecui/utils-common";
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { FormulaSearchProvider } from "./formula-search-provider";
 
 export class DataEntryLogic {
@@ -238,7 +235,7 @@ export class DataEntryLogic {
             this.comboBoxSource = source;
     }
 
-    setUpUnits(units: UnitWithCode[]) {
+    setUpUnits(units: {code: string}[]) {
         const provider = new UnitSearchProvider();
         this.autoCompleteProvider = provider;
 
@@ -290,7 +287,7 @@ export class DataEntryLogic {
 
 
 
-  setUpKeyQuantityTypes(keyQuantityTypes: KeyQuantityType[]) {
+  setUpKeyQuantityTypes(keyQuantityTypes: {name: string}[]) {
       const provider = new NameSearchProvider();
       this.autoCompleteProvider = provider;
 
@@ -301,7 +298,7 @@ export class DataEntryLogic {
   }
 
     // formulaId is the assigned formula
-    setUpFormulas(formulas: Formula[]) {
+    setUpFormulas(formulas: { id: string, name: string}[]) {
         const provider = new FormulaSearchProvider();
         this.autoCompleteProvider = provider;
 

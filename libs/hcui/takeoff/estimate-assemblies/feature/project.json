@@ -24,7 +24,6 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/hcui/takeoff/estimate-assemblies/feature/jest.config.ts",
-        "tsConfig": "libs/hcui/takeoff/estimate-assemblies/feature/tsconfig.spec.json",
         "styles": ["apps/hcui/src/styles.scss"],
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]

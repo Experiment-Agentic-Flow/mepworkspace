@@ -1,12 +1,10 @@
 import { fakeAsync, flush, TestBed } from "@angular/core/testing";
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoHelper } from "libs/ecui/utils-common/src/lib/test/transloco-helper";
 import { ActivatedRouteSnapshot, Router } from "@angular/router";
-import { LabEqDbsFacade, LabEqRateTableDto, LabEqRateTableMemberDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { LabEqDbsFacade, LabEqDbsLoadError, LabEqRateTableDto, LabEqRateTableMemberDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import {  Observable, of } from "rxjs";
 import { DatabaseResolver } from "./database.resolver";
 import { provideMockActions } from '@ngrx/effects/testing';
-import * as LabEqActions from 'libs/ecui/shared/labor-equip-databases/data-access/src/lib/+state/labeqdb.actions';
 import { hot } from 'jasmine-marbles';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
@@ -79,7 +77,7 @@ describe('DatabaseResolver', () => {
     }));
 
     it('should NOT perform any redirects when there is an error loading databaes ', () => {
-        const loadError = LabEqActions.LabEqDbsLoadError({ error: Error('error') });
+        const loadError = LabEqDbsLoadError({ error: Error('error') });
         actions$ = hot('a', { a: loadError });
 
         const facadeStub = TestBed.inject(LabEqDbsFacade);

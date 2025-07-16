@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@ngneat/transloco';
@@ -9,20 +9,21 @@ import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 defineCustomElements();
 
 @Component({
-  selector: 'mep-cable-armoured-cpc',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective],
-  templateUrl: './cable-armoured-cpc.component.html',
-  styleUrls: ['./cable-armoured-cpc.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-cable-armoured-cpc',
+    imports: [CommonModule, FormsModule, TranslocoDirective],
+    templateUrl: './cable-armoured-cpc.component.html',
+    styleUrls: ['./cable-armoured-cpc.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableArmouredCpcComponent {
   armouredCpc$: Observable<GenericCpcConductor | undefined>;
   armouredCpcOpts$: Observable<GenericCpcConductorOptions | undefined>;
+  isInputEnabledSignal: Signal<boolean>;
 
   constructor(private cableFacade: CableFacade) {
     this.armouredCpc$ = cableFacade.armouredCpc$;
     this.armouredCpcOpts$ = cableFacade.armouredCpcOpts$;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   updateArmouredCpc(armouredCpc: GenericCpcConductor, isChecked: boolean) : void {

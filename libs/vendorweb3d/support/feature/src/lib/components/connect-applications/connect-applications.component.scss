@@ -52,7 +52,16 @@
 
     .download-section {
       display: flex;
-      gap: 16px;
+      gap: 24px;
+
+      > div {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+
+      h4 {
+        margin-bottom: 5px;
+      }
     }
 
     .connect-app-drop-box {
@@ -61,21 +70,15 @@
       background-color: $buildable-content-primary;
       border-radius: 4px;
       border: none;
-      padding: 8px 8px 8px 12px;
 
       &.active {
         background-color: $primary-prog-grey7;
       }
 
-      .dx-popup-content {
-        width: 294px;
-        height: 96px;
-        padding: 12px;
-      }
-
       .drop-down-custom-field {
         display: flex;
         gap: 4px;
+        align-items: center !important;
 
         img {
           width: 24px;
@@ -124,17 +127,22 @@
   }
 }
 
-::ng-deep {
-  .dx-dropdowneditor-overlay .dx-overlay-content {
-    width: auto;
-    right: 0;
-    left: auto !important;
-    transform: translate(0px, 47px) !important;
-    border: 1px solid $primary-prog-grey6;
+::ng-deep .connect-apptications-dropdown-box-overlay .dx-overlay-content.dx-state-focused {
+  border: 1px solid $primary-prog-grey6;
+}
+
+::ng-deep .connect-apptications-dropdown-box-overlay .dx-popup-content {
+  height: 96px !important;
+  padding: 12px;
+}
+
+:host ::ng-deep {
+  .dx-dropdowneditor-input-wrapper {
+    padding: 0px 8px;
   }
 
-  .dx-dropdowneditor-overlay .dx-overlay-content .dx-popup-content {
-    height: 96px !important;
-    padding: 12px;
+  .dx-dropdowneditor-field-template-wrapper,
+  .dx-texteditor-input-container {
+    align-items: center !important;
   }
 }

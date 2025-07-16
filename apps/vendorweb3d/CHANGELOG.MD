@@ -7,15 +7,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 - Ongoing work goes here - gives users an idea on upcoming changes
 - Ongoing work should be moved to a release when the work is ready for public consumption
 
-## [2025.week.version] [date]
-- UI - set the tree menu type: basic or advanced [CONHI-56743](https://jira.trimble.tools/browse/CONHI-56743)
-
-## [2025.21.1] [05/22/2025]
-- Request form status pop-up [CONHI-55991](https://jira.trimble.tools/browse/CONHI-55991)
-- Checkbox issue for "Don't show this again" [CONHI-58187](https://jira.trimble.tools/browse/CONHI-58187)
-- License Request Form Error [CONHI-57497](https://jira.trimble.tools/browse/CONHI-57497)
-- Implement Multi Select- Need shift/ctrl select/deselect functions [CONHI-57450](https://jira.trimble.tools/browse/CONHI-57450)
-- 2024/2025 label in download history/list [CONHI-57768](https://jira.trimble.tools/browse/CONHI-57768)
-- Alphabetize Filter Drop Down Options [CONHI-56744](https://jira.trimble.tools/browse/CONHI-56744)
-- Request form fitting issue [CONHI-55403](https://jira.trimble.tools/browse/CONHI-55403)
-- Search improvements [CONHI-56343](https://jira.trimble.tools/browse/CONHI-56343)
+## [NOTES]
+- Please update CHANGELOG [here](https://docs.google.com/document/d/1EG0mAqIVguw41YwAQ_1xfrv7mmOUKDi7CQXx_O39bEk/edit?usp=sharing)
+- We decided to create a Google document for CHANGELOG tracking because of merge conflicts.

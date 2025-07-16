@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
+import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
+import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { Observable } from 'rxjs';
-import { ConsumeTakeoffOrchestratorCommandsEffects } from './consume-takeoff-orchestrator-commands.effects';
-import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import * as TakeoffOrchestratorActions from '../+state/takeoff-orchestrator.actions';
-import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { ConsumeTakeoffOrchestratorCommandsEffects } from './consume-takeoff-orchestrator-commands.effects';
 
 describe('ConsumeTakeoffOrchestratorCommandsEffects', () => {
   let actions$: Observable<any>;
@@ -14,10 +16,7 @@ describe('ConsumeTakeoffOrchestratorCommandsEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        ConsumeTakeoffOrchestratorCommandsEffects,
-        provideMockActions(() => actions$),
-      ],
+      providers: [ConsumeTakeoffOrchestratorCommandsEffects, provideMockActions(() => actions$)],
     });
 
     effects = TestBed.inject(ConsumeTakeoffOrchestratorCommandsEffects);
@@ -66,7 +65,12 @@ describe('ConsumeTakeoffOrchestratorCommandsEffects', () => {
       const estimateId = 'estimateId';
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorCommands.updateTakeoffByScaleChange({ estimateId, newScale, drawingId, scaleMultiplierRatio }),
+        a: TakeoffOrchestratorCommands.updateTakeoffByScaleChange({
+          estimateId,
+          newScale,
+          drawingId,
+          scaleMultiplierRatio,
+        }),
       });
 
       expect(effects.updateTakeoffByScaleChange$).toBeObservable(
@@ -74,6 +78,31 @@ describe('ConsumeTakeoffOrchestratorCommandsEffects', () => {
           a: TakeoffOrchestratorActions.updateTakeoffByScaleChange({
             updateByScaleChange: { estimateId, newScale, drawingId, scaleMultiplierRatio },
           }),
+        })
+      );
+    });
+  });
+
+  describe('editTypical$', () => {
+    it('should should dispatch TakeoffOrchestratorActions.editTypical', () => {
+      const typicalData: TypicalDefinition = <any>{
+        typicalHeaderId: 'typical123',
+        typicalHeaderName: 'Test Typical',
+      };
+      const deletedLineItemIdsWithLinkedAnnotations = ['item1', 'item2', 'item3'];
+
+      const editTypicalRequest: EditTypicalRequest = {
+        editTypicalData: typicalData,
+        deletedLineItemIdsWithLinkedAnnotations: deletedLineItemIdsWithLinkedAnnotations,
+      };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorCommands.editTypical({ editTypicalRequest }),
+      });
+
+      expect(effects.editTypical$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.editTypical({ editTypicalRequest }),
         })
       );
     });

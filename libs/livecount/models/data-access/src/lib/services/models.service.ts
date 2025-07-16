@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
-import { AddModelDetails, AdditionalPsets, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, PropertyType, ReferenceObjectPsetProperties, Update3DModelRequest, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, AdditionalPsets, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, PropertyType, ReferenceObjectPsetProperties, Update3DModelRequest, Update3DModelRequestCollection, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
 import { HttpClient } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
 import { switchMap } from 'rxjs/operators';
@@ -37,15 +37,14 @@ export class ModelsService {
     );
   }
 
-  updateModel(updateModelRequest: Update3DModelRequest): Observable<boolean> {
+  updateModels(updateModelsRequest: Update3DModelRequest[]): Observable<boolean> {
+    const updateModelsRequestCollection: Update3DModelRequestCollection = {
+      updates: updateModelsRequest,
+    };
     return this.httpClient.patch<boolean>(
       `${this.model3DQuantityTakeoffBaseURI}/Connect3DModel/3DModel`,
-      updateModelRequest
+      updateModelsRequestCollection
     );
-  }
-
-  loadModelProperties(connectFileId: string): Observable<any> {
-    return this.httpClient.get<any>(`${this.trimbleModelsBaseURI}/models/${connectFileId}/psetdefs?top=30000&offset=0`);
   }
 
   loadConnectFileThumbnail(fileId: string): Promise<Blob> {
@@ -71,8 +70,8 @@ export class ModelsService {
       estimateId: model3D.estimateId,
       name: model3D.name,
       groupProperties: model3D.groupingDefinition,
-      itemTypes: model3D.itemTypes,
-      modelProperties: model3D.modelProperties,
+      selectedItemTypes: model3D.selectedItemTypes,
+      activeProperties: model3D.activeProperties,
       thumbnailPath: model3D.thumbnailPath,
       createdDate: model3D.createdDate,
     };

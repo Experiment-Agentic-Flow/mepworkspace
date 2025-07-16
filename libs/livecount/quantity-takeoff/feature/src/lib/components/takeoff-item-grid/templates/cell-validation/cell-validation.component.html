@@ -16,7 +16,7 @@
         cell.data[cell.column.name]?.hasAnnotation ||
           (cell.data[cell.column.name]?.isManuallyEdited &&
             (cell.data.origin === '3D Model' || cell.data.origin === 'Varies'));
-        else unlinkedQuantity
+        else unlinkedCellContent
       "
     >
       <div
@@ -113,10 +113,20 @@
         </div>
       </div>
     </ng-container>
-    <ng-template #unlinkedQuantity>
-      <span id="unlinkedCellText">{{
-        cell.data[cell.column.name]?.value | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-      }}</span>
+   <ng-template #unlinkedCellContent>
+      <div *ngIf="cell.column.dataType === 'number'">
+        <span id="unlinkedCellText"
+          >{{
+            cell.data[cell.column.name]?.value
+              | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+          }}</span
+        >
+      </div>
+      <div *ngIf="cell.column.dataType === 'string'">
+        <span id="unlinkedCellText"
+          > {{ extensionMethods.customCellDisplayValue(cell) }}</span
+        >
+      </div>
     </ng-template>
   </div>
 </div>

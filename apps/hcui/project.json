@@ -105,7 +105,7 @@
           "optimization": false,
           "sourceMap": false,
           "namedChunks": false,
-          "aot": false,
+          "aot": true,
           "extractLicenses": true,
           "vendorChunk": false,
           "buildOptimizer": false
@@ -130,7 +130,7 @@
             "fonts": false
           },
           "outputHashing": "all",
-          "sourceMap": true,
+          "sourceMap": false,
           "namedChunks": false,
           "aot": true,
           "extractLicenses": true,
@@ -298,7 +298,8 @@
         "prod-eu": {
           "buildTarget": "hcui:build:prod-eu"
         }
-      }
+      },
+      "continuous": true
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
@@ -310,7 +311,6 @@
       "executor": "@nx/jest:jest",
       "options": {
         "polyfills": "apps/hcui/src/polyfills.ts",
-        "tsConfig": "apps/hcui/tsconfig.spec.json",
         "jestConfig": "apps/hcui/jest.config.ts",
         "styles": ["apps/hcui/src/styles.scss"],
         "scripts": [],

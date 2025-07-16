@@ -162,7 +162,7 @@ describe('ImageAnnotationProcessor', () => {
 
       const groupId = jest.spyOn(annotationsFacade, 'setPendingAnnotationGroup').mock.lastCall[0].id;
       expect(annotationsFacade.discardPendingAnnotationGroup).toHaveBeenCalledWith(groupId);
-      expect(annotationsFacade.commitPendingAnnotationGroup).not.toHaveBeenCalled();
+      expect(annotationsFacade.commitPendingAnnotationGroupById).not.toHaveBeenCalled();
     });
 
     it('should save annotation after uploading the file successfully', async () => {
@@ -187,7 +187,7 @@ describe('ImageAnnotationProcessor', () => {
           expect(img[1].id).toBe('img-from-file_test-file-name.png');
         }
       );
-      annotationsFacade.commitPendingAnnotationGroup = jest.fn().mockImplementation(() => {
+      annotationsFacade.commitPendingAnnotationGroupById = jest.fn().mockImplementation(() => {
         // expect the image to already be cached at the time the group is committed
 
         expect(fabricExtensionsConnectImageCache.storeImageInCache).toHaveBeenCalledWith(
@@ -239,11 +239,11 @@ describe('ImageAnnotationProcessor', () => {
       });
 
       // commitPendingAnnotationGroup
-      expect(annotationsFacade.commitPendingAnnotationGroup).toHaveBeenCalledWith(
+      expect(annotationsFacade.commitPendingAnnotationGroupById).toHaveBeenCalledWith(
         pendingAnnotationGroup.id,
         expect.any(Function)
       );
-      const patch = jest.spyOn(annotationsFacade, 'commitPendingAnnotationGroup').mock.lastCall[1];
+      const patch = jest.spyOn(annotationsFacade, 'commitPendingAnnotationGroupById').mock.lastCall[1];
       pendingAnnotationGroup.annotations[0].left = 111;
       patch(pendingAnnotationGroup);
       expect(pendingAnnotationGroup.annotations[0].connectFileId).toEqual('connect-file-id'); // should update connect file id
