@@ -1,16 +1,16 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BaseModalData, BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
-import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { MultiWindowManager, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import { Message, MultiWindowService } from 'ngx-multi-window';
+import { Message } from 'ngx-multi-window';
 import { Subject } from 'rxjs';
-import { filter, take, takeUntil } from 'rxjs/operators';
+import { distinctUntilChanged, filter, take, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
@@ -32,9 +32,10 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
   selectedEstimateItem: EstimateItemModel;
 
+  private multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
+
   constructor(
     private annotationsApi: AnnotationsApi,
-    private multiWindowService: MultiWindowService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private stateService: StateService,
     private titleBarService: TitleBarService,
@@ -88,22 +89,18 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         isExternal: true,
       });
     });
-
-    this.multiWindowService
-      .onMessage()
+    this.multiWindowManager
+      .multiWindowMessage$
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((value: Message) => {
-        this.multiWindowServiceMessageHandler(value);
+        console.log('Received message in graphical takeoff component:', value); // TODOSS
+        this.multiWindowMessageHandler(value);
       });
 
-
-    // let the main window know this window is up an listening so the main window can send a 'selectedItem' message
-    const estimateId = localStorage.getItem("estimateId");
-    const parentTabId = localStorage.getItem(estimateId + '-parentTabId');
-    this.multiWindowService.sendMessage(parentTabId, 'graphicalTakeoffInitialized', {});      
+    this.multiWindowManager.sendMessageToParent('graphicalTakeoffInitialized', {});
   }
 
-  multiWindowServiceMessageHandler(value: Message) {
+  private multiWindowMessageHandler(value: Message) {
     if (value.event === 'selectedItem') {
       const selectedItemData: { estimateId: string, type: string, item: object} = value.data;
       if (!selectedItemData.item) {
@@ -128,7 +125,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.stateService.clearEstimateItem();
       } 
     } else if (value.event === 'estimateItemAddedNotVisible') {
-      this.showNoAddedItemVisibleModal(this.noAddedItemVisible);
+      this.showNoAddedItemVisibleModal();
     }
   }
 
@@ -164,19 +161,17 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  showNoAddedItemVisibleModal(modal: BsSimpleModalComponent) {
-    if (modal) {
+  private showNoAddedItemVisibleModal() {
+    if (this.noAddedItemVisible) {
       const data = new BaseModalData();
       data.modalClass = 'modal-lg';
       data.width = '560px';
-
       data.title = this.translation.translate('canvasSidePanel.noAddedItemIsInViewTitle');
       data.paragraphs = [this.translation.translate('canvasSidePanel.noAddedItemIsInViewDescription')];
-
       data.okText = this.translation.translate('ok');
 
-      modal.init(data);
-      modal.show();
+      this.noAddedItemVisible.init(data);
+      this.noAddedItemVisible.show();
     }
   }
 
