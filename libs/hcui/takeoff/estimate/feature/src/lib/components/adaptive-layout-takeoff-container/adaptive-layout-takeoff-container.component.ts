@@ -9,6 +9,7 @@ import {
   ViewChild,
   DestroyRef,
   effect,
+  ElementRef,
 } from '@angular/core';
 import { TakeoffBottomPanelType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -38,6 +39,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   @Input() showRecommendedTakeoff: boolean;
   @Input() designationsEnabled: boolean;
   @Input() isAutoFittingsEnabled: boolean;
+  isAreaCollapsed: boolean = false;
 
   @Input()
   set isSplitAuditTrailMode(value: boolean) {
@@ -55,9 +57,23 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
 
   @ViewChild('splitViewAuditTrail') splitViewAuditTrail: TakeoffAuditTrailComponent;
+  @ViewChild('mepTakeoffToolbar', { read: ElementRef }) mepTakeoffToolbarRef: ElementRef;
 
   takeoffLayoutModes = TakeoffLayoutMode;
+  gutterSize: number = 20;
   ToolbarOptions = ToolbarOptions;
+
+  static readonly TAKEOFF_CONTAINERS_AREA_INDEX = 0;
+  static readonly AUDIT_TRAIL_AREA_INDEX = 1;
+  static readonly MAX_AREA_SIZE = 100;
+  static readonly MIN_AREA_SIZE = 0;
+  splitConfig = {
+    areas: [
+      { size: 50, sizeBeforeCollapse: 50 }, // Takeoff containers area
+      { size: 50, sizeBeforeCollapse: 50 }, // Audit trail area
+    ],
+  };
+
   get activeSearchPanel(): TakeoffBottomPanelType {
     return this.mapToolbarOptionToPanelType(this.activeSearchToolbarItem);
   }
@@ -149,5 +165,35 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     if (this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail && this.splitViewAuditTrail) {
       this.splitViewAuditTrail.refreshAuditTrail();
     }
+  }
+
+  collapseArea() {
+    this.isAreaCollapsed = true;
+    // Collapse takeoff containers area to exactly the toolbar height in percent of the split container
+    const toolbarElement = this.mepTakeoffToolbarRef?.nativeElement as HTMLElement;
+    const splitContainerElement = toolbarElement?.closest('.split-container') as HTMLElement;
+    if (toolbarElement && splitContainerElement) {
+      const toolbarHeight = toolbarElement.offsetHeight;
+      const splitContainerHeight = splitContainerElement.offsetHeight;
+      const mainAreaPercent = Math.min(100, Math.max(0, (toolbarHeight / splitContainerHeight) * 100));
+      this.splitConfig.areas[AdaptiveLayoutTakeoffContainerComponent.TAKEOFF_CONTAINERS_AREA_INDEX].size =
+        mainAreaPercent;
+      this.splitConfig.areas[AdaptiveLayoutTakeoffContainerComponent.AUDIT_TRAIL_AREA_INDEX].size =
+        100 - mainAreaPercent;
+    } else {
+      // Fallback: small minimum
+      const MIN_VISIBLE_PERCENT = 5;
+      this.splitConfig.areas[AdaptiveLayoutTakeoffContainerComponent.TAKEOFF_CONTAINERS_AREA_INDEX].size =
+        MIN_VISIBLE_PERCENT;
+      this.splitConfig.areas[AdaptiveLayoutTakeoffContainerComponent.AUDIT_TRAIL_AREA_INDEX].size =
+        100 - MIN_VISIBLE_PERCENT;
+    }
+  }
+
+  expandArea() {
+    this.isAreaCollapsed = false;
+    this.splitConfig.areas.forEach((area, idx) => {
+      area.size = area.sizeBeforeCollapse ?? 50;
+    });
   }
 }
