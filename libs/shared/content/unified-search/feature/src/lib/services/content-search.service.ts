@@ -5,7 +5,6 @@ import {
   SearchBreadcrumbComponent,
   ResultsGridComponent,
   ResultFilterComponent,
-  AppliedResultFilterComponent,
   SearchFilterTreeComponent,
 } from '@hcworkspace/shared/content/unified-search/ui';
 import { ContentPanelComponentKey } from '../components/content-panels/content-panel-component-keys';
@@ -116,13 +115,6 @@ export class ContentSearchService {
       providerId,
       ContentPanelComponentKey.resultFilter,
       searchProviderConfig.components.resultFilterComponent?.componentOverride || ResultFilterComponent
-    );
-
-    this.componentRegistrationService.registerComponent(
-      providerId,
-      ContentPanelComponentKey.appliedResultFilter,
-      searchProviderConfig.components.appliedResultFilterComponent?.componentOverride || AppliedResultFilterComponent,
-      searchProviderConfig.components.appliedResultFilterComponent?.componentConfig
     );
 
     return providerId;

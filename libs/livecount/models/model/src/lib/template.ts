@@ -4,7 +4,7 @@ export interface Template {
   id: string;
   name: string;
   itemTypes: string[];
-  modelProperties: string[];
+  modelProperties?: string[];
   quantityMappings: QuantityMappingDetail[];
   groupProperties: string[];
 }

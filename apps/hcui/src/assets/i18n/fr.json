@@ -486,7 +486,11 @@
       "expenses": "généraux",
       "finalTotalMarkup": "Total final des suppléments et des taxes",
       "estimateExportButton": "Télécharger l'offre",
-      "estimateGenerateQuotationButton": "Générer un devis"
+      "estimateGenerateQuotationButton": "Générer un devis",
+      "quotationCategory": {
+        "WorkBreakdown4": "Devis par zone",
+        "WorkBreakdown2": "Devis par système"
+      }
     },
     "grid": {
       "noData": "Pas de données"
@@ -638,7 +642,8 @@
     "UPCCODE": "Prix ​​du fournisseur",
     "EstimateAssembly": "Assemblages d'estimation",
     "CustomLibrary": "Bibliothèque personnalisée",
-    "Typical": "Typiques"
+    "Typical": "Typiques",
+    "Designation": "Désignation"
   },
   "takeoff": {
     "countBased": "Coût",

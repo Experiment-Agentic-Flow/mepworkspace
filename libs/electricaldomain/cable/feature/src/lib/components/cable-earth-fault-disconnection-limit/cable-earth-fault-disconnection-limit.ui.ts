@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { CableFacade } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.facade';
 import { CableEntity } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.models';
@@ -8,21 +8,23 @@ import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions } from 
 import { setDisconnectionTime, setMaxDisconnectionTimeMode } from '../../../../../../cable/data-access/src/lib/+state/cable.actions';
 
 @Component({
-  selector: 'mep-cable-earth-fault-disconnection-limit-ui',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true,
-  imports: [
-    CommonModule,
-    EarthFaultDisconnectionLimitComponent
-  ],
-  templateUrl: './cable-earth-fault-disconnection-limit.ui.html',
-  styleUrls: ['./cable-earth-fault-disconnection-limit.ui.scss', '../../../../../../common/styles/common.styles.scss'],
+    selector: 'mep-cable-earth-fault-disconnection-limit-ui',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [
+        CommonModule,
+        EarthFaultDisconnectionLimitComponent
+    ],
+    templateUrl: './cable-earth-fault-disconnection-limit.ui.html',
+    styleUrls: ['./cable-earth-fault-disconnection-limit.ui.scss', '../../../../../../common/styles/common.styles.scss']
 })
 export class CableEarthFaultDisconnectionLimitUiComponent {
   earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;
   earthFaultDisconnectionTimeOptions: EarthFaultDisconnectionTimeOptions | undefined;
 
+  isInputEnabledSignal: Signal<boolean>; 
+
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>) {
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
     this.initialize();
   }
 

@@ -109,6 +109,7 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
         propertyName: 'tax',
         expected: {
           dataField: 'tax',
+          dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
@@ -123,6 +124,7 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
         propertyName: 'overhead',
         expected: {
           dataField: 'overhead',
+          dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
@@ -137,6 +139,7 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
         propertyName: 'markup',
         expected: {
           dataField: 'markup',
+          dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',

@@ -183,21 +183,21 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       switchMap(([_, userId, estimateToCreate]) => {
         const serviceResponse = this.isTruEst_DEV_EstimateOrchestration()
           ? this.estimateDataService.createEstimateByOrchestrator(
-              estimateToCreate.estimateViewModel,
-              estimateToCreate.generateNewProject,
-              estimateToCreate.projectInfo,
-              estimateToCreate.templateEstimateId,
-              estimateToCreate.customerForest,
-              estimateToCreate.transactionId
-            )
+            estimateToCreate.estimateViewModel,
+            estimateToCreate.generateNewProject,
+            estimateToCreate.projectInfo,
+            estimateToCreate.templateEstimateId,
+            estimateToCreate.customerForest,
+            estimateToCreate.transactionId
+          )
           : this.estimateDataService.createEstimateSaga(
-              estimateToCreate.estimateViewModel,
-              estimateToCreate.generateNewProject,
-              estimateToCreate.projectInfo,
-              estimateToCreate.templateEstimateId,
-              estimateToCreate.customerForest,
-              estimateToCreate.transactionId
-            );
+            estimateToCreate.estimateViewModel,
+            estimateToCreate.generateNewProject,
+            estimateToCreate.projectInfo,
+            estimateToCreate.templateEstimateId,
+            estimateToCreate.customerForest,
+            estimateToCreate.transactionId
+          );
 
         return serviceResponse.pipe(
           switchMap(() => {
@@ -265,11 +265,11 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       map(([status, estimateToCreate]) => {
         return estimateToCreate.withTakeoff
           ? HcuiEstimateActions.copyEstimateWithTakeoffFailure({
-              createEstimateInformation: { success: false, errorMessage: status.error },
-            })
+            createEstimateInformation: { success: false, errorMessage: status.error },
+          })
           : HcuiEstimateActions.createEstimateByOrchestratorFailed({
-              createEstimateInformation: { success: false, errorMessage: status.error },
-            });
+            createEstimateInformation: { success: false, errorMessage: status.error },
+          });
       })
     )
   );
@@ -296,18 +296,34 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       ofType(HcuiEstimateActions.setIsOnCopyEstimateWithTakeoff),
       filter((action) => action.isOnCopyEstimateWithTakeoff),
       withLatestFrom(this.authenticateApi.userId$),
-      switchMap(([_, userId]) =>
+      switchMap(([action, userId]) =>
         this.estimatesFacade.selectedEstimate$.pipe(
           first((selectedEstimate) => !!selectedEstimate),
           map((selectedEstimate) => {
-            if (this.hcuiEstimateService.isValidMcaaToken(selectedEstimate)) {
-              const transactionId = Guid.create().toString();
-              const estimateToCreate = this.createEstimateToCopy(selectedEstimate, transactionId);
-              this.estimatesFacade.setEstimateToCreateForCopy(estimateToCreate);
-              return this.createSignalRHubConfig(userId, transactionId);
-            } else {
+            const transactionId = Guid.create().toString();
+            const estimateName = action.estimateName ?? selectedEstimate.name;
+            const estimateWithUpdatedName = { ...selectedEstimate, name: estimateName };
+            const estimateToCreate = this.createEstimateToCopy(estimateWithUpdatedName, transactionId);
+            this.estimatesFacade.setEstimateToCreateForCopy(estimateToCreate);
+            return this.createSignalRHubConfig(userId, transactionId);
+
+          })
+        )
+      )
+    )
+  );
+
+  validateMCAAToken$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.validateMCAAToken),
+      switchMap((_) =>
+        this.estimatesFacade.selectedEstimate$.pipe(
+          first((selectedEstimate) => !!selectedEstimate),
+          map((selectedEstimate) => {
+            if (!this.hcuiEstimateService.isValidMcaaToken(selectedEstimate)) {
               return HcuiEstimateActions.setIsInvalidMcaaToken({ invalid: true });
             }
+            return HcuiEstimateActions.validateMCAATokenSuccess();
           })
         )
       )
@@ -380,13 +396,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   private createEstimateToCopy(selectedEstimate: HcuiEstimate, transactionId: string): EstimateToCreate {
     return {
       transactionId: transactionId,
-      estimateViewModel: {
-        id: selectedEstimate.id,
-        name: selectedEstimate.name,
-        region: selectedEstimate.region,
-        industry: selectedEstimate.industry,
-        workBreakdownTreeList: selectedEstimate.workBreakdownTreeList,
-      } as HcuiEstimate,
+      estimateViewModel: selectedEstimate,
       projectInfo: { projectName: selectedEstimate.projectName, projectId: selectedEstimate.projectId },
       generateNewProject: false,
       customerForest: `MepWbsCustomerForest_${this.applicationSettingsApi.applicationSettings().tenant}_${this.environmentType}`,

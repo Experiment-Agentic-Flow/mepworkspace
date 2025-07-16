@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Output } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Output, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
@@ -11,12 +11,11 @@ import { FaultLevelOptions, FaultLevels, NumberOptions, SelectionOptions, System
 import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from "../../../../../../common/data-access/src/lib/common.functions";
 
 @Component({
-  selector: 'mep-supply-fault-levels',
-  templateUrl: './supply-fault-levels.component.html',
-  styleUrls: ['./supply-fault-levels.component.scss'],
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatChipsModule, TranslocoDirective],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-supply-fault-levels',
+    templateUrl: './supply-fault-levels.component.html',
+    styleUrls: ['./supply-fault-levels.component.scss'],
+    imports: [CommonModule, FormsModule, MatChipsModule, TranslocoDirective],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class SupplyFaultLevelsComponent {
   static validationGroup: string = CommonConstants.FaultLevels;
@@ -44,6 +43,8 @@ export class SupplyFaultLevelsComponent {
   ttEarthingSettings: TtEarthingSettings | undefined;
 
   faultLevelsTooltipText: string;
+
+  isInputEnabledSignal: Signal<boolean>;
 
   @Output() isValidPhaseFaultLevels = new EventEmitter();
   @Output() isValidEarthFaultLevels = new EventEmitter();
@@ -83,6 +84,8 @@ export class SupplyFaultLevelsComponent {
     this.isValidEarthFaultLevelZe = true;
     this.isValidEarthFaultLevelRe = true;
     this.isValidEarthFaultLevelXe = true;
+
+    this.isInputEnabledSignal = supplyFacade.inputEnabledSignal;
 
     this.initializeFormating();
 

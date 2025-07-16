@@ -14,6 +14,9 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { featureScopeName } from '../../transloco.scope';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -60,6 +63,22 @@ describe('AssembliesComponent', () => {
       ],
     };
 
+     const translocoServiceStub: TranslocoService = <any>{
+      selectTranslate(key) {
+        return of(key);
+      },
+      translate(key) {
+        return key;
+      },
+      config: {
+        availableLangs: ['en-en'],
+        defaultLang: 'en-en',
+        reRenderOnLangChange: false,
+      },
+      langChanges$: of(),
+    };
+
+
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
     assembliesFacade.setSelectedCategories = jest.fn();
@@ -69,16 +88,24 @@ describe('AssembliesComponent', () => {
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [AssembliesComponent],
       providers: [
+        { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: ContentListManagementApiService, useValue: contentListManagementApiMock },
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: featureScopeName,
+          },
+          multi: true,
+        },
       ],
     }).compileComponents();
 
     TestBed.overrideComponent(AssembliesComponent, {
       set: {
-        imports: [],
+        imports: [TranslocoTestingModule],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       },
     });
@@ -97,11 +124,55 @@ describe('AssembliesComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    it('should pass customAddActions to the content tree list if designations Auto Create is Enabled and is a designation', () => {
+      featureFlagsApi.getFlagStatus = (flag) => {
+          return signal(
+            flag === 'TruEst_Designations_AutoCreate'
+          );
+        };
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+
+       component.ngOnInit();
+
+      expect(component.customAddActions).toEqual([
+        {
+          id: 'addListFromSchedules',
+          text: 'designationsAutoCreate.createDesignationsFromSchedules',
+        },
+      ]);
+    });
+
+    it('should not pass customAddActions to the content tree list if designations Auto Create is Enabled but not a designation', () => {
+      featureFlagsApi.getFlagStatus = (flag) => {
+          return signal(
+            flag === 'TruEst_Designations_AutoCreate'
+          );
+        };
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Assembly;
+
+       component.ngOnInit();
+
+      expect(component.customAddActions).toEqual([]);
+    });
+
+    it('should not pass customAddActions to the content tree list if designations Auto Create is not Enabled ', () => {
+      featureFlagsApi.getFlagStatus = (flag) => {
+          return signal(
+            flag !== 'TruEst_Designations_AutoCreate'
+          );
+        };
+      initComponent();
+
+      expect(component.customAddActions).toEqual([]);
+    });
+
     it('should set the categories tag to Estimating:Designations_the estimate id if the assembly category is designation', () => {
       initComponent();
 
       component.categories = [];
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = AssemblyCategory.Designation;
 
       fixture.detectChanges();
 
@@ -234,6 +305,35 @@ describe('AssembliesComponent', () => {
       component.onDropElementToList(e);
 
       expect(assembliesFacade.moveAssembly).toBeCalledTimes(0);
+    });
+  });
+
+  describe('onCustomAddActionClicked', () => {
+    it('should set showDesignationsAutoCreate to true when addListFromSchedules is clicked', () => {
+      initComponent();
+
+      component.onCustomAddActionClicked({ id: 'addListFromSchedules' });
+
+      expect(component.showDesignationsAutoCreate).toEqual(true);
+    });
+
+    it('should not change showDesignationsAutoCreate when other action is clicked', () => {
+      initComponent();
+
+      component.onCustomAddActionClicked({ id: 'otherAction' });
+
+      expect(component.showDesignationsAutoCreate).toEqual(false);
+    });
+  });
+
+  describe('closePopUp', () => {
+    it('should set showDesignationsAutoCreate to false', () => {
+      initComponent();
+
+      component.showDesignationsAutoCreate = true;
+      component.closePopUp();
+
+      expect(component.showDesignationsAutoCreate).toEqual(false);
     });
   });
 });

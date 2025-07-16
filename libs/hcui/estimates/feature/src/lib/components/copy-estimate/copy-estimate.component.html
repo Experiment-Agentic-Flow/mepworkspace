@@ -1,0 +1,73 @@
+<div *transloco="let t">
+  <dx-popup
+    [width]="415"
+    [height]="'auto'"
+    [dragEnabled]="false"
+    [hideOnOutsideClick]="false"
+    [(visible)]="isPopUpVisible"
+    title=" {{ t('mepEstimates.estimates.duplicateEstimate') }}"
+    [tabIndex]="-1"
+    id="duplicateEstimatePopup"
+    [showCloseButton]="false"
+    (onHidden)="closePopUp()"
+    (onShowing)="onShowing()"
+    (onShown)="onShown()"
+    (onContentReady)="onContentReady($event)"
+    [wrapperAttr]="{ class: 'estimate-hidden-overflow' }"
+  >
+    <dxi-toolbar-item toolbar="top" location="after">
+      <button id="closeEstimatePopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
+        <i class="ticons ticons-content_close"></i>
+      </button>
+    </dxi-toolbar-item>
+
+    <div
+      id="duplicateEstimatePopupContent"
+      *dxTemplate="let data of 'content'"
+    >
+      <ng-container>
+        <form [formGroup]="duplicateEstimateForm" id="formDuplicateEstimate" (ngSubmit)="onSubmit()">
+          <input type="hidden" name="id" formControlName="id" />
+          <div class="form-group">
+            <label class="theme-input-label theme-input-required-asterisk">{{
+              t('mepEstimates.estimates.newEstimateNameLabel')
+            }}</label>
+            <input
+              #estimateName
+              id="estimateName"
+              data-product-input="estimateName"
+              class="theme-input input-with-clear"
+              [class.invalid]="showErrorForWhitespaceInvalidEstimateName"
+              name="estimateName"
+              formControlName="estimateName"
+              [placeholder]="t('mepEstimates.estimates.estimateNamePlaceholder')"
+              mepClearButton
+            />
+            <label class="theme-input-error-message" *ngIf="showErrorForWhitespaceInvalidEstimateName">
+              {{ t('mepEstimates.estimates.nameRequired') }}
+            </label>
+          </div>
+        </form>
+      </ng-container>
+    </div>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button class="theme-button-secondary" id="btnCancelDuplicateEstimate" (click)="closePopUp()">
+        {{ t('mepEstimates.cancel') }}
+      </button>
+    </dxi-toolbar-item>
+
+    <dxi-toolbar-item toolbar="bottom" location="after">
+      <button
+        class="theme-button-primary"
+        id="btnDuplicateEstimate"
+        data-product-button="duplicateEstimate"
+        form="formDuplicateEstimate"
+        type="submit"
+        [disabled]="duplicateEstimateForm.invalid"
+      >
+      {{ t('mepEstimates.estimates.duplicate')  }}
+      </button>
+    </dxi-toolbar-item>
+  </dx-popup>
+</div>

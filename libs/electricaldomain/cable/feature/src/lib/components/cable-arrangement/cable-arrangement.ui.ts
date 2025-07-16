@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableFacade, GroupedCablesSettings, GroupedCablesSettingsOptions, GroupingArrangement } from '@hcworkspace/electricaldomain/cable/data-access';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -8,20 +8,21 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-cable-arrangement-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
-  templateUrl: './cable-arrangement.ui.html',
-  styleUrls: ['./cable-arrangement.ui.scss'],
+    selector: 'mep-cable-arrangement-ui',
+    imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
+    templateUrl: './cable-arrangement.ui.html',
+    styleUrls: ['./cable-arrangement.ui.scss']
 })
 export class CableArrangementUi {
 
   groupingArrangement$: Observable<GroupingArrangement | undefined>;
   groupingArrangementOpts$: Observable<SelectionOptions<GroupingArrangement> | undefined>;
+  isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private cableFacade: CableFacade) {
     this.groupingArrangement$ = cableFacade.groupingArrangement$;
     this.groupingArrangementOpts$ = cableFacade.groupingArrangementOpts$;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   onUpdateArrangement(event: MatSelectChange) : void {

@@ -1,5 +1,4 @@
 export * from './lib/clipboard-instruction/clipboard-instruction.component';
-export * from './lib/common/window-provider';
 export * from './lib/components/test-grid.component';
 export * from './lib/insert-column/insert-column.component';
 export * from './lib/column-popup.component';
@@ -18,6 +17,7 @@ export * from './lib/spreadsheet-command/spreadsheetcolumn-commandnames';
 export * from './lib/spreadsheet-command/spreadsheetcolumn-commandexecuter';
 export * from './lib/spreadsheet-command/spreadsheetrowcell-commandnames';
 export * from './lib/spreadsheet-command/spreadsheetrowcell-command-executer';
+export * from './lib/spreadsheet-command/rowcell-command-executer';
 export * from './lib/spreadsheet.component';
 export * from './lib/table-popup/table-popup.component';
 export * from './lib/toolbar/toolbar-helper';

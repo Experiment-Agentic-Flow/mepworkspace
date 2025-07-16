@@ -8,6 +8,8 @@ import {
   DOWNLOAD_LIST_EMPTY_STATE,
   DownloadScreenType,
   ScreenDownloads,
+  ProductDetails,
+  PRODUCT_DETAILS_MOCK,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { downloadFilesReducer, downloadFilesInitialState } from './download-files.reducer';
 
@@ -21,6 +23,7 @@ describe('Download Files Reducer', () => {
         downloadFiles: [],
         downloadCSV: null,
         routePopupDoNotShow: false,
+        applicationVersion: 2025,
       },
       action
     );
@@ -47,6 +50,8 @@ describe('Download Files Reducer', () => {
         },
         downloadFiles: null,
         downloadCSV: 'test.csv',
+        routePopupDoNotShow: false,
+        applicationVersion: 2025,
       };
 
       const action = DownloadFilesActions.updateDownloadsState({ restoredState });
@@ -91,8 +96,8 @@ describe('Download Files Reducer', () => {
   describe('Add Downloads', () => {
     it('should add product files to downloadsList', () => {
       const productFiles: ProductDetailsFile[] = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
+        { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
       ];
 
       const action = DownloadFilesActions.addDownloads({
@@ -115,8 +120,8 @@ describe('Download Files Reducer', () => {
     it('should remove a product file from downloadsList', () => {
       const initialDownloadsList: ScreenDownloads = {
         items: [
-          { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-          { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+          { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
+          { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
         ],
         screenType: DownloadScreenType.ProductPopup,
         addedItemsCount: 2,
@@ -131,13 +136,13 @@ describe('Download Files Reducer', () => {
       const newState = downloadFilesReducer(stateWithDownloads, action);
 
       expect(newState.downloadsList.items).toEqual([
-        { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+        { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
       ]);
     });
 
     it('should not change downloadsList if the productFileId does not exist', () => {
       const initialDownloadsList: ScreenDownloads = {
-        items: [{ id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 }],
+        items: [{ id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null }],
         screenType: DownloadScreenType.ProductPopup,
         addedItemsCount: null,
       };
@@ -157,7 +162,7 @@ describe('Download Files Reducer', () => {
   describe('Clear Downloads List', () => {
     it('should clear the downloadsList', () => {
       const initialDownloadsList: ScreenDownloads = {
-        items: [{ id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 }],
+        items: [{ id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null }],
         screenType: DownloadScreenType.ProductPopup,
         addedItemsCount: null,
         testField: null,
@@ -324,6 +329,73 @@ describe('Download Files Reducer', () => {
 
       const newState = downloadFilesReducer(downloadFilesInitialState, action);
       expect(newState.routePopupDoNotShow).toEqual(false);
+    });
+  });
+
+  describe('Application Version', () => {
+    it('should update the state with the new applicationVersion value', () => {
+      const action = DownloadFilesActions.applicationVersion({ applicationVersion: 2024 });
+
+      const newState = downloadFilesReducer(downloadFilesInitialState, action);
+      expect(newState.applicationVersion).toEqual(2024);
+    });
+
+    it('should handle applicationVersion being set to its initial value', () => {
+      const action = DownloadFilesActions.applicationVersion({ applicationVersion: 2025 });
+
+      const newState = downloadFilesReducer(downloadFilesInitialState, action);
+      expect(newState.applicationVersion).toEqual(2025);
+    });
+  });
+
+  describe('fetchLatestProductImage', () => {
+    it('should update the state with the latest product image', () => {
+      const initialDownloadsList: ScreenDownloads = {
+        items: [
+          { id: '1', fileName: 'file1', fileType: 'itm', image: '', productId: 1 },
+          { id: '2', fileName: 'file2', fileType: 'rfa', image: '', productId: 2 },
+        ],
+        screenType: DownloadScreenType.ProductPopup,
+        addedItemsCount: 2,
+      };
+      const stateWithDownloads = {
+        ...downloadFilesInitialState,
+        downloadsList: initialDownloadsList,
+      };
+
+      const action = DownloadFilesActions.fetchLatestProductImageSuccess({ productDetails: PRODUCT_DETAILS_MOCK });
+
+      const newState = downloadFilesReducer(stateWithDownloads, action);
+      expect(newState.downloadsList.items[0].image).toEqual('image1');
+      expect(newState.downloadsList.items[1].image).toEqual('');
+    });
+
+    it('should not update the state if not match filetype', () => {
+      const initialDownloadsList: ScreenDownloads = {
+        items: [
+          { id: '1', fileName: 'file1', fileType: '', image: '', productId: 1 },
+          { id: '2', fileName: 'file2', fileType: '', image: '', productId: 2 },
+        ],
+        screenType: DownloadScreenType.ProductPopup,
+        addedItemsCount: 2,
+      };
+      const stateWithDownloads = {
+        ...downloadFilesInitialState,
+        downloadsList: initialDownloadsList,
+      };
+
+      const action = DownloadFilesActions.fetchLatestProductImageSuccess({ productDetails: PRODUCT_DETAILS_MOCK });
+
+      const newState = downloadFilesReducer(stateWithDownloads, action);
+      expect(newState).toEqual(stateWithDownloads);
+    });
+
+    it('should not change state on error', () => {
+      const errorMessage = 'Error loading product image';
+      const action = DownloadFilesActions.fetchLatestProductImageFailure({ errorMessage });
+
+      const newState = downloadFilesReducer(downloadFilesInitialState, action);
+      expect(newState).toEqual(downloadFilesInitialState);
     });
   });
 });

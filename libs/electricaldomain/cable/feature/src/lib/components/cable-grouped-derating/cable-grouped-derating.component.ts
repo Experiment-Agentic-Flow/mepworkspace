@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
@@ -13,12 +13,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 defineCustomElements();
 
 @Component({
-  selector: 'mep-cable-grouped-derating',
-  standalone: true,
-  imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  templateUrl: './cable-grouped-derating.component.html',
-  styleUrls: ['./cable-grouped-derating.component.scss'],
+    selector: 'mep-cable-grouped-derating',
+    imports: [CommonModule, FormsModule, OverrideButtonsComponent, TranslocoDirective],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    templateUrl: './cable-grouped-derating.component.html',
+    styleUrls: ['./cable-grouped-derating.component.scss']
 })
 export class CableGroupedDeratingComponent implements OnInit {
   static validationGroup = 'GroupedDerating';
@@ -36,6 +35,8 @@ export class CableGroupedDeratingComponent implements OnInit {
 
   isOverrideCgValid: boolean;
 
+  isInputEnabledSignal: Signal<boolean>;
+
   constructor(private cableFacade: CableFacade) {
     this.calculatedCg$ = cableFacade.calculatedCg$;
     this.overrideCg$ = cableFacade.overrideCg$;
@@ -43,6 +44,7 @@ export class CableGroupedDeratingComponent implements OnInit {
     this.shouldOverrideCg$ = cableFacade.shouldOverrideCg$;
     this.shouldOverrideCgOpts$ = cableFacade.shouldOverrideCgOpts$;
     this.isOverrideCgValid = true;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
 
     cableFacade.overrideCg$.pipe(takeUntilDestroyed()).subscribe(ocg => {
 

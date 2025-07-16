@@ -5,6 +5,7 @@ import { TypicalsPartialState } from './typicals.reducer';
 import { typicalsQuery } from './typicals.selectors';
 import { CreateTypicalRequest, TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
 import { Actions, ofType } from '@ngrx/effects';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 
 @Injectable({
   providedIn: 'root',
@@ -16,7 +17,7 @@ export class TypicalsFacade {
   isExistingTypical$ = this.store.select(typicalsQuery.getIsExistingTypical);
   typicalDefinition$ = this.store.select(typicalsQuery.getTypicalDefinition);
   isErrorOnTypical$ = this.store.select(typicalsQuery.getIsErrorOnTypical);
-  editTypicalSuccess$ = this.actions$.pipe(ofType(TypicalsActions.editTypicalSuccess));
+  editTypicalSuccess$ = this.actions$.pipe(ofType(TypicalsActions.editTypicalSuccess, TakeoffOrchestratorEvents.editTypicalSuccess));
   addItemsToTypicalSuccess$ = this.actions$.pipe(ofType(TypicalsActions.addItemsToTypicalSuccess));
  
   
@@ -26,8 +27,8 @@ export class TypicalsFacade {
     this.store.dispatch(TypicalsActions.createTypical({ typicalData }));
   }
 
-  editTypical(typicalData: TypicalDefinition, deletedLineItemIdsWithLinkedAnnotations: string[]) {
-    this.store.dispatch(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations }));
+  editTypical(typicalData: TypicalDefinition, deletedLineItemIdsWithLinkedAnnotations: string[], estimateId: string) {
+    this.store.dispatch(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations, estimateId }));
   }
 
   resetTypical() {

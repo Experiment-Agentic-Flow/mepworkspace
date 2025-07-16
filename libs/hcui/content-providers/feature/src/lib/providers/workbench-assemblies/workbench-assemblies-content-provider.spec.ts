@@ -4,7 +4,13 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 
-import { AssemblyType, CalculationBaseType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyCategory,
+  AssemblyType,
+  CalculationBaseType,
+  ContentItem,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
 import { AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import {
   AssemblyDetail,
@@ -19,7 +25,7 @@ import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/m
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import test from 'node:test';
+
 describe('WorkbenchAssembliesContentProvider', () => {
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
   let estimatesApi: EstimatesApi;
@@ -109,6 +115,35 @@ describe('WorkbenchAssembliesContentProvider', () => {
       subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
 
       expect(searchService.getAssemblyDetails).toHaveBeenCalled();
+    });
+
+    [
+      { assemblyCategory: AssemblyCategory.Assembly, expectedAssemblyCategory: AssemblyCategory.Assembly },
+      { assemblyCategory: AssemblyCategory.Designation, expectedAssemblyCategory: AssemblyCategory.Designation },
+      { assemblyCategory: null, expectedAssemblyCategory: AssemblyCategory.Assembly },
+    ].forEach((testCase) => {
+      it(`should have content item assembly category ${testCase.expectedAssemblyCategory}`, () => {
+        const searchService = TestBed.inject(AssemblyLibrarySearchService);
+        const assemblyDetails = {
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          assemblyCategory: testCase.assemblyCategory,
+          components: [
+            {
+              itemDescription: 'Test1',
+              itemId: '99',
+            } as any,
+          ],
+          assemblyType: AssemblyType.Count,
+        } as LengthCountAssemblyDetail;
+        searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(of(assemblyDetails));
+        const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+
+        const emits = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+        expect(emits[0].assemblyCategory).toEqual(testCase.expectedAssemblyCategory);
+      });
     });
 
     it('should call getAssemblyDetails using new workbench endpoint when featureDevTrimbleCreatorReplacement is true', () => {
@@ -241,6 +276,31 @@ describe('WorkbenchAssembliesContentProvider', () => {
         });
 
         expect(searchServiceNew.getAssemblyDetails).toHaveBeenCalled();
+      });
+    });
+
+    [
+      { assemblyType: AssemblyType.Count, measureType: ItemMeasureType.Count },
+      { assemblyType: AssemblyType.Length, measureType: ItemMeasureType.Length },
+      { assemblyType: AssemblyType.LengthAndCount, measureType: ItemMeasureType.Length },
+    ].forEach((testCase) => {
+      it('should determine measureType based on assembly detail assemblyType not based on items', () => {
+        const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
+        const assemblyDetails: LengthCountAssemblyDetail = {
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          components: [],
+          assemblyType: testCase.assemblyType,
+        };
+        searchServiceNew.getAssemblyDetails = jasmine
+          .createSpy('getAssemblyDetails')
+          .and.returnValue(of(assemblyDetails));
+        const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+
+        const emits = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+        expect(emits[0].measureType).toEqual(testCase.measureType);
       });
     });
 

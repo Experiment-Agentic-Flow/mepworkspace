@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 import { HcuiSharedReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -9,10 +10,8 @@ import * as pbi from 'powerbi-client';
 import { PowerBIEmbedModule } from 'powerbi-client-angular';
 import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';
 import { filter, take, withLatestFrom } from 'rxjs';
-import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
-import { REPORTS_MANAGER_SERVICE_BASE_URI } from '@hcworkspace/hcui/shared/reports/tokens';
+import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 
 @Component({
   selector: 'mep-reports',
@@ -24,11 +23,8 @@ import { REPORTS_MANAGER_SERVICE_BASE_URI } from '@hcworkspace/hcui/shared/repor
 })
 export class ReportsComponent implements OnDestroy {
   reportClass = 'report-container';
-  private language;
-  private estimateLineItemBaseURI = inject(ESTIMATE_LINE_ITEM_BASE_URI);
+  private language: string;
   private mepAuthenticateApi = inject(AuthenticateApi);
-  private closeoutBaseURI = inject(CLOSEOUT_CONFIG_BASE_URI);
-  private reportsBaseURI = inject(REPORTS_MANAGER_SERVICE_BASE_URI);
 
   reportConfiguration: IPaginatedReportLoadConfiguration = {
     type: 'report',
@@ -48,14 +44,15 @@ export class ReportsComponent implements OnDestroy {
   constructor(
     private reportFacade: ReportsFacade,
     private estimatesApi: EstimatesApi,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private route: ActivatedRoute
   ) {
     this.language = this.translocoService.getActiveLang();
     this.reportFacade.getQuotationEmbedConfig();
 
     this.reportFacade.reportConfiguration$
       .pipe(
-        withLatestFrom(  this.estimatesApi.selectedEstimate$, this.reportFacade.closeoutFinalPrice$),
+        withLatestFrom(this.estimatesApi.selectedEstimate$, this.reportFacade.closeoutFinalPrice$),
         filter(([response, selectedEstimate]) => !!response && !!selectedEstimate),
         take(1)
       )
@@ -71,6 +68,14 @@ export class ReportsComponent implements OnDestroy {
 
         const accessToken = this.mepAuthenticateApi.accessToken();
 
+        let wbsCategory = null;
+        this.route.queryParams.pipe(take(1)).subscribe((params) => {
+          const categoryName = params['type'];
+          if (Object.values(BreakdownType).includes(categoryName)) {
+            wbsCategory = categoryName;
+          }
+        });
+
         this.reportConfiguration = {
           ...this.reportConfiguration,
           accessToken: response.embedToken.token,
@@ -80,13 +85,11 @@ export class ReportsComponent implements OnDestroy {
             { name: 'Language', value: this.language },
             { name: 'EstimateId', value: selectedEstimate.id },
             { name: 'AccessToken', value: accessToken },
-            { name: 'EliURL', value: this.estimateLineItemBaseURI },
-            { name: 'CloseoutURL', value: this.closeoutBaseURI },
-            { name: 'ReportsURL', value: this.reportsBaseURI },
             { name: 'Currency', value: currencySymbol },
             { name: 'UserEstimateId', value: selectedEstimate.estimateid },
             { name: 'TotalPrice', value: closeoutFinalPrice.toString() },
-            { name: 'EstimateName', value: selectedEstimate.name }
+            { name: 'EstimateName', value: selectedEstimate.name },
+            { name: 'WbsCategory', value: wbsCategory },
           ],
         };
       });

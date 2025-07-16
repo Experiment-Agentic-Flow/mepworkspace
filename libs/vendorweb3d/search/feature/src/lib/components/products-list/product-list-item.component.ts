@@ -1,5 +1,5 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnChanges } from '@angular/core';
-import { DEFAULT_IMAGE, MAX_SELECTION_LIMIT_MESSAGE, Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnChanges, ElementRef } from '@angular/core';
+import { DEFAULT_IMAGE, MAX_SELECTION_LIMIT_MESSAGE, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
 @Component({
@@ -9,13 +9,13 @@ import { ValueChangedEvent } from 'devextreme/ui/check_box';
   standalone: false,
 })
 export class ProductListItemComponent implements OnChanges {
-  @Input() item: Product;
+  @Input() item: ProductDetails;
   @Input() hasExtendedAccess: boolean;
   @Input() selected = false;
   @Input() isMaxSelectionReached: boolean;
-  @Output() productClicked = new EventEmitter<Product>();
-  @Output() selectProducts = new EventEmitter<{ product: Product; isShiftPressed: boolean }>();
-  @Output() removeSelectedProduct = new EventEmitter<{ product: Product; isShiftPressed: boolean }>();
+  @Output() productClicked = new EventEmitter<ProductDetails>();
+  @Output() selectProducts = new EventEmitter<{ product: ProductDetails; isShiftPressed: boolean }>();
+  @Output() removeSelectedProduct = new EventEmitter<{ product: ProductDetails; isShiftPressed: boolean }>();
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
   isProductImageLoaded = false;
@@ -23,11 +23,13 @@ export class ProductListItemComponent implements OnChanges {
   isDisabled = false;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
 
+  constructor(private elementRef: ElementRef) {}
+
   ngOnChanges({ isMaxSelectionReached }: SimpleChanges): void {
     this.isDisabled = this.selected === false && isMaxSelectionReached?.currentValue;
   }
 
-  handleProductClick(event: MouseEvent, product: Product) {
+  handleProductClick(event: MouseEvent, product: ProductDetails) {
     event.stopPropagation();
     if (this.isDisabled || !this.hasExtendedAccess || (!event.shiftKey && !event.ctrlKey)) {
       this.productClicked.emit(product);
@@ -35,14 +37,14 @@ export class ProductListItemComponent implements OnChanges {
       const eventParam = { product, isShiftPressed: event.shiftKey };
 
       if (!this.selected) {
-      this.selectProducts.emit(eventParam);
+        this.selectProducts.emit(eventParam);
       } else {
-      this.removeSelectedProduct.emit(eventParam);
+        this.removeSelectedProduct.emit(eventParam);
       }
     }
   }
 
-  handleCheckboxClick(event: ValueChangedEvent, product: Product): void {
+  handleCheckboxClick(event: ValueChangedEvent, product: ProductDetails): void {
     event.event?.stopPropagation();
     const isShiftPressed = (event.event as MouseEvent)?.shiftKey ?? false;
     const eventParam = { product, isShiftPressed: isShiftPressed };
@@ -56,5 +58,9 @@ export class ProductListItemComponent implements OnChanges {
 
   preventClickIfDisabled(event: Event): void {
     event.stopPropagation();
+  }
+
+  getNativeElement(): HTMLElement {
+    return this.elementRef.nativeElement;
   }
 }

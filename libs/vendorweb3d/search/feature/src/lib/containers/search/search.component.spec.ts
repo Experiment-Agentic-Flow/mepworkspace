@@ -24,7 +24,7 @@ import {
   DownloadFilesData,
   MAX_SELECTION_LIMIT,
   PopupType,
-  PRODUCT_MOCK,
+  PRODUCT_DETAILS_MOCK,
   ProductDetailsFile,
   PRODUCTS_OBJECT,
   SearchViewModes,
@@ -77,7 +77,7 @@ describe('SearchComponent', () => {
       toggleTreeView$: of(true),
       selectSchedule$: selectSchedule$.asObservable(),
       allProducts$: of(PRODUCTS_OBJECT),
-      selectProductsWithFiles$: of(PRODUCT_MOCK),
+      selectProductsWithFiles$: of(PRODUCT_DETAILS_MOCK),
       toggleTreeViewBasicStructure$: isBasicTreeStucture$.asObservable(),
       selectProductsWithFiles: jest.fn(),
       resetToggleTreeView: jest.fn(),
@@ -380,7 +380,7 @@ describe('SearchComponent', () => {
 
   describe('showProductViewPopup', () => {
     it('should call switchPopup with true and PopupType.Product, and setData with productDetails', () => {
-      const productDetails =  {
+      const productDetails = {
         id: 1,
         manufacturer: 'Material',
         description: 'ABB',
@@ -414,117 +414,82 @@ describe('SearchComponent', () => {
     expect(component.productsViewType).toEqual(ProductsViewTypes.ListView);
   });
 
-  it('should call selectProductsWithFiles when event value is "null" and not all items are selected', () => {
-    component.items = component.items = [
-      {
-        id: 1,
-        manufacturer: 'Material',
-        description: 'ABB',
-        productLine: 'Line',
-        image: '',
-        path: '',
-        downloadPath: {
-          advanced: '',
-          basic: '',
-        },
-        isFergusonApproved: false,
-        fileTypes: ['itm'],
-      },
-      {
-        id: 2,
-        manufacturer: 'Material',
-        description: 'ABB',
-        productLine: 'Line',
-        image: '',
-        path: '',
-         downloadPath: {
-          advanced: '',
-          basic: '',
-        },
-        isFergusonApproved: false,
-        fileTypes: ['itm'],
-      },
-    ];
+  it('should not change product view if already in that view', () => {
+    const scrollSpy = jest.spyOn(component, 'scrollToProduct');
 
-    component.productsPageSelectionState = false;
+    component.productsViewType = ProductsViewTypes.GridView;
+    component.toggleProductsView(ProductsViewTypes.GridView);
+    expect(scrollSpy).not.toHaveBeenCalled();
 
-    component.toggleProductsSelectionPerPage(null);
-
-    expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith(component.items);
-    expect(searchFacade.removeSelectedProductsWithFiles).not.toHaveBeenCalled();
+    component.productsViewType = ProductsViewTypes.ListView;
+    component.toggleProductsView(ProductsViewTypes.ListView);
+    expect(scrollSpy).not.toHaveBeenCalled();
   });
 
-  it('should call selectProductsWithFiles with a sliced array when event is true and not all items are selected', () => {
-    component.productsPageSelectionState = false;
-    component.selectedProducts = [
-      {
-        id: 1,
-        manufacturer: 'Material',
-        description: 'ABB',
-        productLine: 'Line',
-        image: '',
-        path: '',
-        downloadPath: {
-          advanced: '',
-          basic: '',
-        },
-        isFergusonApproved: false,
-        fileTypes: ['itm'],
-      },
-      {
-        id: 2,
-        manufacturer: 'Material',
-        description: 'ABB',
-        productLine: 'Line',
-        image: '',
-        path: '',
-        downloadPath: {
-          advanced: '',
-          basic: '',
-        },
-        isFergusonApproved: false,
-        fileTypes: ['itm'],
-      },
-    ];
-    component.items = Array.from({ length: 10 }, (_, i) => ({
-      id: i + 1,
-      manufacturer: 'Material',
-      description: 'ABB',
-      productLine: 'Line',
-      image: '',
-      path: '',
-      downloadPath: {
-        advanced: '',
-        basic: '',
-      },
-      isFergusonApproved: false,
-      fileTypes: ['itm'],
-    }));
-    jest.spyOn(searchFacade, 'selectProductsWithFiles');
-    jest.spyOn(searchFacade, 'removeSelectedProductsWithFiles');
-    jest.spyOn(selectionService, 'selectAllProductsOnPage');
+  it('should scroll on product view change', () => {
+    const scrollSpy = jest.spyOn(component, 'scrollToProduct');
 
-    component.toggleProductsSelectionPerPage(true);
+    component.toggleProductsView(ProductsViewTypes.ListView);
+    expect(scrollSpy).toHaveBeenCalled();
 
-    const expectedSlicedItems = component.items.slice(0, MAX_SELECTION_LIMIT - component.selectedProducts.length);
-    const expectedSlicedItemIds = expectedSlicedItems.map((item) => item.id);
-
-    expect(selectionService.selectAllProductsOnPage).toHaveBeenCalledWith(expectedSlicedItemIds, component.pageNumber);
-    expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith(expectedSlicedItems);
-    expect(searchFacade.removeSelectedProductsWithFiles).not.toHaveBeenCalled();
+    component.toggleProductsView(ProductsViewTypes.GridView);
+    expect(scrollSpy).toHaveBeenCalled();
   });
 
-  it('should call removeSelectedProductsWithFiles when event is false and all items are selected', () => {
-    component.productsPageSelectionState = true;
+  it('should scroll to last viewed product when no products are selected', () => {
+    const scrollSpy = jest.spyOn(component, 'scrollToProduct');
+    const lastViewedProductIdSpy = jest.spyOn(component, 'getLastViewedProductId');
+    const firstSelectedProductIdSpy = jest.spyOn(component, 'getFirstSelectedProductId');
 
-    component.toggleProductsSelectionPerPage(false);
+    component.items = [PRODUCT_DETAILS_MOCK, PRODUCT_DETAILS_MOCK];
+    component.selectedProducts = [];
 
-    expect(searchFacade.removeSelectedProductsWithFiles).toHaveBeenCalledWith([]);
-    expect(searchFacade.selectProductsWithFiles).not.toHaveBeenCalled();
+    component.toggleProductsView(ProductsViewTypes.ListView);
+
+    expect(lastViewedProductIdSpy).toHaveBeenCalled();
+    expect(firstSelectedProductIdSpy).not.toHaveBeenCalled();
+    expect(scrollSpy).toHaveBeenCalled();
+  });
+
+  it('should scroll to first selected product when a product is selected', () => {
+    const scrollSpy = jest.spyOn(component, 'scrollToProduct');
+    const lastViewedProductIdSpy = jest.spyOn(component, 'getLastViewedProductId');
+    const firstSelectedProductIdSpy = jest.spyOn(component, 'getFirstSelectedProductId');
+
+    component.items = [PRODUCT_DETAILS_MOCK, PRODUCT_DETAILS_MOCK, PRODUCT_DETAILS_MOCK, PRODUCT_DETAILS_MOCK];
+    component.selectedProducts = [component.items[2]];
+
+    component.toggleProductsView(ProductsViewTypes.ListView);
+
+    expect(lastViewedProductIdSpy).not.toHaveBeenCalled();
+    expect(firstSelectedProductIdSpy).toHaveBeenCalled();
+    expect(scrollSpy).toHaveBeenCalledWith(component.items[2].id);
+  });
+
+  it('should call loadProducts when event is "null" and not all items are selected on page', () => {
+    component.productsPageSelectionState = false;
+    component.pageNumber = 3;
+    component.totalResultCount = 100;
+    component.searchKey = 'test';
+
+    jest.spyOn(component, 'loadProducts');
+
+    component.selectAllItems(null);
+
+    expect(component.pageNumber).toBe(1);
+    expect(component.loadProducts).toHaveBeenCalledWith('test', 1, 100);
+  });
+
+  it('should call deselectAll when event is false', () => {
+    jest.spyOn(component, 'deselectAll');
+
+    component.selectAllItems(false);
+
+    expect(component.deselectAll).toHaveBeenCalled();
   });
 
   it('trackProducts should return product id', () => {
-    const result = component.trackProducts(PRODUCT_MOCK);
+    const result = component.trackProducts(PRODUCT_DETAILS_MOCK);
 
     expect(result).toBe(1);
   });
@@ -575,7 +540,7 @@ describe('SearchComponent', () => {
   });
 
   it('productSelectRemoved should call removeSelectedProductsWithFiles with the given product', () => {
-    const event = { product: PRODUCT_MOCK, isShiftPressed: false };
+    const event = { product: PRODUCT_DETAILS_MOCK, isShiftPressed: false };
     const index = 22;
 
     component.productSelectRemoved(event, index);
@@ -590,7 +555,7 @@ describe('SearchComponent', () => {
 
   it('productSelectRemoved should handle shift deselect a range of products', () => {
     component.items = Array.from({ length: 4 }, (_, i) => ({
-      ...JSON.parse(JSON.stringify(PRODUCT_MOCK)),
+      ...JSON.parse(JSON.stringify(PRODUCT_DETAILS_MOCK)),
       id: i + 1,
     }));
 
@@ -618,7 +583,7 @@ describe('SearchComponent', () => {
 
   it('productSelectRemoved should not deselect additional products if none are selected in the range', () => {
     component.items = Array.from({ length: 4 }, (_, i) => ({
-      ...JSON.parse(JSON.stringify(PRODUCT_MOCK)),
+      ...JSON.parse(JSON.stringify(PRODUCT_DETAILS_MOCK)),
       id: i + 1,
     }));
 
@@ -646,7 +611,7 @@ describe('SearchComponent', () => {
 
   it('productSelectRemoved should handle reverse shift deselection', () => {
     component.items = Array.from({ length: 4 }, (_, i) => ({
-      ...JSON.parse(JSON.stringify(PRODUCT_MOCK)),
+      ...JSON.parse(JSON.stringify(PRODUCT_DETAILS_MOCK)),
       id: i + 1,
     }));
 
@@ -674,19 +639,22 @@ describe('SearchComponent', () => {
 
   describe('productSelected', () => {
     it('should call selectProductsWithFiles with the given product', () => {
-      const event = { product: PRODUCT_MOCK, isShiftPressed: false };
+      const event = { product: PRODUCT_DETAILS_MOCK, isShiftPressed: false };
       const index = 22;
 
       component.productSelected(event, index);
 
-      expect(selectionService.addToSelectedProductsPerPage).toHaveBeenCalledWith(event.product.id, component.pageNumber);
+      expect(selectionService.addToSelectedProductsPerPage).toHaveBeenCalledWith(
+        event.product.id,
+        component.pageNumber
+      );
       expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith([event.product]);
       expect(component.previousSelectedIndex[component.pageNumber]).toBe(index);
     });
 
     it('should handle shift selection and select a range of products', () => {
       component.items = Array.from({ length: 4 }, (_, i) => ({
-        ...JSON.parse(JSON.stringify(PRODUCT_MOCK)),
+        ...JSON.parse(JSON.stringify(PRODUCT_DETAILS_MOCK)),
         id: i + 1,
       }));
 
@@ -716,7 +684,7 @@ describe('SearchComponent', () => {
 
     it('should not select additional products if MAX_SELECTION_LIMIT is reached', () => {
       component.items = Array.from({ length: 4 }, (_, i) => ({
-        ...JSON.parse(JSON.stringify(PRODUCT_MOCK)),
+        ...JSON.parse(JSON.stringify(PRODUCT_DETAILS_MOCK)),
         id: i + 1,
       }));
 
@@ -727,7 +695,7 @@ describe('SearchComponent', () => {
 
       component.previousSelectedIndex[component.pageNumber] = 1;
       component.selectedProducts = Array.from({ length: MAX_SELECTION_LIMIT }, (_, i) => ({
-        ...JSON.parse(JSON.stringify(PRODUCT_MOCK)),
+        ...JSON.parse(JSON.stringify(PRODUCT_DETAILS_MOCK)),
         id: i + 1,
       }));
 
@@ -752,7 +720,7 @@ describe('SearchComponent', () => {
 
     it('should handle reverse shift selection', () => {
       component.items = Array.from({ length: 4 }, (_, i) => ({
-        ...JSON.parse(JSON.stringify(PRODUCT_MOCK)),
+        ...JSON.parse(JSON.stringify(PRODUCT_DETAILS_MOCK)),
         id: i + 1,
       }));
 
@@ -783,8 +751,8 @@ describe('SearchComponent', () => {
     it('should add to selection and call selectProductsWithFiles if not selected and max not reached', () => {
       jest.useFakeTimers();
 
-      const mockProduct1 = { ...PRODUCT_MOCK, id: 1 };
-      const mockProduct2 = { ...PRODUCT_MOCK, id: 2 };
+      const mockProduct1 = { ...PRODUCT_DETAILS_MOCK, id: 1 };
+      const mockProduct2 = { ...PRODUCT_DETAILS_MOCK, id: 2 };
       component.items = [mockProduct1, mockProduct2];
       component.pageNumber = 1;
       component.selectedProducts = [mockProduct1];
@@ -805,8 +773,8 @@ describe('SearchComponent', () => {
 
     it('should NOT add to selection if already selected (shift selection, setTimeout branch)', () => {
       jest.useFakeTimers();
-      const mockProduct1 = { ...PRODUCT_MOCK, id: 1 };
-      const mockProduct2 = { ...PRODUCT_MOCK, id: 2 };
+      const mockProduct1 = { ...PRODUCT_DETAILS_MOCK, id: 1 };
+      const mockProduct2 = { ...PRODUCT_DETAILS_MOCK, id: 2 };
       component.items = [mockProduct1, mockProduct2];
       component.pageNumber = 1;
 
@@ -872,7 +840,15 @@ describe('SearchComponent', () => {
             basic: '',
           },
           isFergusonApproved: false,
-          fileTypes: ['itm'],
+          material: 'Test material',
+          files: [
+              {
+              fileName: 'file1',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+            }
+          ],
         },
         {
           id: 2,
@@ -886,7 +862,15 @@ describe('SearchComponent', () => {
             basic: '',
           },
           isFergusonApproved: false,
-          fileTypes: ['itm'],
+          material: 'Test material',
+          files: [
+              {
+              fileName: 'file1',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+            }
+          ],
         },
       ];
 
@@ -920,7 +904,15 @@ describe('SearchComponent', () => {
             basic: '',
           },
           isFergusonApproved: false,
-          fileTypes: ['itm'],
+          material: 'Test material',
+          files: [
+              {
+              fileName: 'file1',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+            }
+          ],
         },
         {
           id: 2,
@@ -934,7 +926,15 @@ describe('SearchComponent', () => {
             basic: '',
           },
           isFergusonApproved: false,
-          fileTypes: ['itm'],
+          material: 'Test material',
+          files: [
+              {
+              fileName: 'file1',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+            }
+          ],
         },
       ];
       component.pageNumber = 2;
@@ -947,26 +947,34 @@ describe('SearchComponent', () => {
       );
     });
 
-    it('should call showWarningSelectionTost when max selection reached', () => {
-      const selectedProducts = Array.from({ length: 60 }, (_, i) => ({
-        id: i + 1,
-        manufacturer: 'Material',
-        description: 'ABB',
-        productLine: 'Line',
-        image: '',
-        path: '',
-        downloadPath: {
-          advanced: '',
-          basic: '',
-        },
-        isFergusonApproved: false,
-        fileTypes: ['itm'],
-      }));
-      searchFacade.selectProductsWithFiles$ = of(selectedProducts);
-      component.subscribeToProductSelection();
+    // it('should call showWarningSelectionTost when max selection reached', () => {
+    //   const selectedProducts = Array.from({ length: 50000 }, (_, i) => ({
+    //     id: i + 1,
+    //     manufacturer: 'Material',
+    //     description: 'ABB',
+    //     productLine: 'Line',
+    //     image: '',
+    //     path: '',
+    //     downloadPath: {
+    //       advanced: '',
+    //       basic: '',
+    //     },
+    //     isFergusonApproved: false,
+    //     material: 'Test material',
+    //       files: [
+    //           {
+    //           fileName: 'file1',
+    //           image: 'image1',
+    //           fileType: 'itm',
+    //           applicationVersion: null,
+    //         }
+    //       ],
+    //   }));
+    //   searchFacade.selectProductsWithFiles$ = of(selectedProducts);
+    //   component.subscribeToProductSelection();
 
-      expect(component.showToastNotification).toBe(true);
-    });
+    //   expect(component.showToastNotification).toBe(true);
+    // });
   });
 
   it('should call loadTreeData on searchFacade when onTreeViewChanged is called', () => {

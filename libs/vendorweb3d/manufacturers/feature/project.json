@@ -14,14 +14,16 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/vendorweb3d/manufacturers/feature/**/*.ts", "libs/sxmobile/projects/feature/**/*.html"]
+        "lintFilePatterns": [
+          "libs/vendorweb3d/manufacturers/feature/**/*.ts",
+          "libs/sxmobile/projects/feature/**/*.html"
+        ]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/vendorweb3d/manufacturers/feature/jest.config.ts",
-        "tsConfig": "libs/vendorweb3d/manufacturers/feature/tsconfig.spec.json"
+        "jestConfig": "libs/vendorweb3d/manufacturers/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/vendorweb3d-manufacturers-feature"]
     }
