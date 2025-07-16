@@ -145,6 +145,7 @@ namespace hcui_e2e.Pages.Estimates
     public string ReturnTextForProjectNameFromEditDialog() => ActionsHelper.ReturnText(_byProjectNameEditDialog);
     
     public void WaitUntilCreateEstimateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byCreateEstimateButton);
+
     public void WaitUntilDuplicateEstimateButtonVisible() => WaitHelper.WaitUntilElementIsVisible(_byDuplicateEstimateButton);
 
     public void WaitUntilEstimateNameVisible() => WaitHelper.WaitUntilElementIsVisible(_byEstimateName);
@@ -152,6 +153,7 @@ namespace hcui_e2e.Pages.Estimates
     public void WaitUntilEstimateIdVisible() => WaitHelper.WaitUntilElementIsVisible(_byEstimateId);
 
     public void WaitUntilPopUpInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byPopUp);
+
     public bool IsCreateEstimateButtonNotDisplayed() => ActionsHelper.IsElementVisible(_byCreateEstimateButton,Times.FIVE_SECONDS);
 
     #endregion Methods

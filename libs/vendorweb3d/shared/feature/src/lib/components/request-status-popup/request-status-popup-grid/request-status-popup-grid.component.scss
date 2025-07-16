@@ -9,10 +9,9 @@
   padding: 10px;
 }
 
-::ng-deep .dx-overlay-content .dx-invalid-message-content{
-  height:  32px !important;
-  border-radius: 4px !important;
-  font-size: 11px;
+::ng-deep .dx-header-filter-menu .dx-dropdowneditor-overlay .dx-scrollable-container {
+  height: fit-content !important;
+  max-height: 250px !important;
 }
 
 .grid-container ::ng-deep {
@@ -108,6 +107,12 @@
 
     .dx-texteditor-input {
       color: $col_neutral_gray_6;
+    }
+
+    .dx-overlay .dx-invalid-message .dx-invalid-message-content{
+      height:  auto !important;
+      border-radius: 4px !important;
+      font-size: 11px;
     }
   }
 

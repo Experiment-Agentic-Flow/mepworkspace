@@ -9,6 +9,7 @@ import {
 } from '@hcworkspace/vendorweb3d/shared/feature';
 
 const categoryMock = {
+  id: 1,
   name: 'Accessories',
   image: '/assets/images/categories-list/Accessories.png',
 };

@@ -4,6 +4,7 @@ import { CableSheathedCpcComponent } from './cable-sheathed-cpc.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CableFacade, GenericCpcConductor, GenericCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
+import { signal } from '@angular/core';
 
 describe('CableSheathedCpcComponent', () => {
   let component: CableSheathedCpcComponent;
@@ -12,7 +13,8 @@ describe('CableSheathedCpcComponent', () => {
   let sheathCpcOpts : GenericCpcConductorOptions = { isUsed: {available: true, notAvailableReason: ""}, }
 	let cableFacade: Partial<CableFacade> = {
     sheathedCpc$: of(sheathCpc),
-    sheathedCpcOpts$: of(sheathCpcOpts)
+    sheathedCpcOpts$: of(sheathCpcOpts),
+    inputEnabledSignal: signal(true),
   }											  
 
   beforeEach(() => {

@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -25,6 +25,7 @@ export class CableGroupedCablesComponent implements OnInit {
   groupedIsSimulataneousOverload$: Observable<boolean | undefined>;
   groupedIsSimulataneousOverloadOpts$: Observable<BooleanOptions | undefined>;
   isGrpdCablesValid: boolean;
+  isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private cableFacade: CableFacade) {
     this.groupedNoInGroup$ = cableFacade.groupedNoInGroup$;
@@ -32,6 +33,7 @@ export class CableGroupedCablesComponent implements OnInit {
     this.groupedIsSimulataneousOverload$ = cableFacade.groupedIsLiableToSimLoad$;
     this.groupedIsSimulataneousOverloadOpts$ = cableFacade.groupedIsLiableToSimLoadOpts$;
     this.isGrpdCablesValid = true;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   ngOnInit() {

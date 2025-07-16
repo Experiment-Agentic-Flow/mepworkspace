@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy, Signal } from '@angular/core';
 import { Observable, Subject, from, of, forkJoin } from 'rxjs';
 import { map, catchError, takeUntil, switchMap } from 'rxjs/operators';
 
@@ -33,6 +33,7 @@ import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -48,10 +49,17 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   constructor(
     private estimatesApi: EstimatesApi,
     private opfsService: OPFSService,
-    private quantityTakeoffService: QuantityTakeoffService
+    private quantityTakeoffService: QuantityTakeoffService,
+    private featureFlagsApi: FeatureFlagsApi,
   ) {
-    this.initializeOPFS();
-    this.initializeWorker();
+    const isFeatureEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+      'LC_3dQuantityTakeoff'
+    )
+
+    if (isFeatureEnabled()) {
+      this.initializeOPFS();
+      this.initializeWorker();
+    }
   }
 
   /**
@@ -485,12 +493,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   private saveProcessedData(estimateId: string, processedData: ProcessConnectFileDataResponse): Observable<boolean> {
     const { parentItems, childItems } = processedData;
-
-    // If no items were processed, return early
-    if (!parentItems.length && !childItems.length) {
-      console.warn('No items were found or processed from connect files');
-      return of(false);
-    }
 
     // Save data using the OPFS manager
     return forkJoin({

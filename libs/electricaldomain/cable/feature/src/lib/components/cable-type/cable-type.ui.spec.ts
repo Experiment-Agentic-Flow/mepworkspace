@@ -4,6 +4,7 @@ import { CableFacade, CableTypeOptions } from '@hcworkspace/electricaldomain/cab
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MatSelectChange } from '@angular/material/select';
 import { of } from 'rxjs';
+import { signal } from '@angular/core';
 
 describe('CableTypeUi', () => {
   let component: CableTypeUi;
@@ -45,7 +46,8 @@ describe('CableTypeUi', () => {
   let cableFacade: Partial<CableFacade> = {
     cableTypeId$: of(123),
     fetchedCableTypeOptions$: of(cableTypeOpts),
-    typeIdChanged: jasmine.createSpy('typeIdChanged')
+    typeIdChanged: jasmine.createSpy('typeIdChanged'),
+    inputEnabledSignal: signal(true)
   }
 
   beforeEach(async () => {

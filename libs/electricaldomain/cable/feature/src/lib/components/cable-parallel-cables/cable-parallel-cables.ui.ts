@@ -27,11 +27,13 @@ export class CableParallelCablesUi implements OnInit {
   parallelCables$: Observable<ParallelCablesSettings | undefined>;
   parallelCablesOptions$: Observable<ParallelCablesSettingsOptions | undefined>;
   isParallelCableValid: boolean;
+  isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private cableFacade: CableFacade) {
     this.parallelCables$ = cableFacade.parallelCables$;
     this.parallelCablesOptions$ = cableFacade.fetchedParallelCablesSettingsOptions$;
     this.isParallelCableValid = true;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   ngOnInit() {

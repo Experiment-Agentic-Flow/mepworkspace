@@ -61,7 +61,7 @@ export class ManufacturersComponent implements OnInit {
 
   startSearchProcess(searchQuery: string) {
     if (searchQuery.trim()) {
-      this.searchFacade.loadProducts(SearchLoadTypes.New, searchQuery, 1, DEFAULT_RECORD_COUNT);
+      this.searchFacade.loadProducts(SearchLoadTypes.New, searchQuery, DEFAULT_RECORD_COUNT, 1);
 
       this.router.navigateByUrl(`/search?searchKey=${searchQuery}&mode=${SearchViewModes.Filter}`);
     }
