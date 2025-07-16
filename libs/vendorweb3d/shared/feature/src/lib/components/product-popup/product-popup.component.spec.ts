@@ -455,14 +455,14 @@ describe('ProductPopupComponent', () => {
       isDownloading: true,
     });
 
-    expect(component.downloading).toBe(true);
+    expect(component.isDownloading).toBe(true);
 
     downloadFilesService.downloading.next({
       screenType: DownloadScreenType.ProductPopup,
       isDownloading: false,
     });
 
-    expect(component.downloading).toBe(false);
+    expect(component.isDownloading).toBe(false);
   });
 
   describe('isAltchaStatusVisible$', () => {
