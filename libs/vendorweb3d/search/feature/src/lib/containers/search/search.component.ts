@@ -94,6 +94,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   isMaxSelectionReached: boolean;
   recordCount = DEFAULT_RECORD_COUNT;
   hasAlreadySelectedAll: boolean;
+  maxPageSizeCount = 10000;
 
   previousSelectedIndex: Record<number, number> = {};
 
@@ -256,7 +257,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     const selectedOnPage = [...(this.selectionService.selectedProductsPerPage[this.pageNumber] || [])];
     if ((event && !this.productsPageSelectionState) || (event === null && !selectedOnPage.length)) {
       this.pageNumber = 1;
-      this.loadProducts(this.searchKey, this.pageNumber, this.totalResultCount);
+      const pageSizeCount = this.totalResultCount < this.maxPageSizeCount ? this.totalResultCount : this.maxPageSizeCount;
+      this.loadProducts(this.searchKey, this.pageNumber, pageSizeCount);
     } else if (event === false) {
       this.deselectAll();
     }
