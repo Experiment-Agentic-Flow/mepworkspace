@@ -24,7 +24,7 @@ export class DesignationsDrawingThumbnailsListComponent implements OnInit {
   ngOnInit() {
     this.drawings$ = this.drawingsFacade.currentActiveDrawings$.pipe(
       map((activeDrawings) => {
-        const filteredResults = [...activeDrawings.filter((d) => d.isDigitalDrawing || d.imagePath || d.pngPath)];
+        const filteredResults = [...activeDrawings.filter((d) => d.isDigitalDrawing)];
         return filteredResults.sort((a, b) => {
           // If both have numberText, compare by numberText
           if (a.numberText && b.numberText) {
