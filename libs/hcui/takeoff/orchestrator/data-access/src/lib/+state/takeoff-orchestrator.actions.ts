@@ -20,7 +20,7 @@ export const takeoffOrchestratorDisconnected = createAction('[TakeoffOrchestrato
 export const takeoffCreated = createAction(
   '[TakeoffOrchestrator] Takeoff Created',
   props<{
-    takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup };
+    takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] };
   }>()
 );
 
