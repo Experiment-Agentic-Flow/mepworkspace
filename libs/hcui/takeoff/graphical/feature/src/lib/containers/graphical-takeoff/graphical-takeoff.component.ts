@@ -15,7 +15,6 @@ import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/anno
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
@@ -93,7 +92,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly isChangeScaleInProgress$ =
     this.drawingsApi.isChangeScaleInProgress$.pipe(
       map(isChangeScaleInProgress =>
-        isChangeScaleInProgress && this.drawingsFacade.showSpinnerDuringScaleChange
+        isChangeScaleInProgress && this.drawingsApi.showSpinnerDuringScaleChange
       )
   );
 
@@ -122,7 +121,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private featureFlagsApi: FeatureFlagsApi,
     private drawingsApi: DrawingsApi,
-    private drawingsFacade: DrawingsFacade
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
