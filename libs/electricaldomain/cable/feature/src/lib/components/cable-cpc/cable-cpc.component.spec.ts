@@ -4,7 +4,7 @@ import { CableCpcComponent } from './cable-cpc.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CableFacade, Cpc, CpcOptions, GenericCpcConductor, GenericCpcConductorOptions, IntegralCpcConductorOptions, SeparateCpcConductor, SeparateCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { CableSeparateCpcComponent } from '../cable-separate-cpc/cable-separate-cpc.component';
 import { CableArmouredCpcComponent } from '../cable-armoured-cpc/cable-armoured-cpc.component';
 import { CableSheathedCpcComponent } from '../cable-sheathed-cpc/cable-sheathed-cpc.component';
@@ -72,6 +72,7 @@ describe('CableCpcComponent', () => {
     metallicTrunkingCpcOpts$: of(genCpcOpts),
     earthCpc$: of(genCpc),
     earthCpcOpts$: of(genCpcOpts),
+    inputEnabledSignal: signal(true),
     areNoneChecked(cpc, cpcOpts) {
       return false;
     },

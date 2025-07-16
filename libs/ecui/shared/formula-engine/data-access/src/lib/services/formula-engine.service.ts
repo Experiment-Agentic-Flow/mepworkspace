@@ -1,9 +1,8 @@
-import { Injectable, Inject } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { FormulaEngineConfig } from '../config/formula-engine.config';
 import { EvaluatableFormula, EvaluatableFormulas, EvaluatedFormulaResult, CompiledFormulaResult } from '../models/formula-engine';
-import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 
 // DEV: If you change any signature of the CRUD methods, please sync it up with FormulaEngineServiceStub (in spec)
 @Injectable({
@@ -11,11 +10,9 @@ import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 })
 export class FormulaEngineService {
   private headers = new HttpHeaders({ 'Content-Type': 'application/json', 'Accept-Language': 'en-US', 'X-Application': 'EstimationConstruct' });
-  private readonly apiUri: string;
-
-  constructor(protected client: HttpClient, @Inject(FormulaEngineConfig) public env: FormulaEngineConfig) {
-    this.apiUri = env.formulaEngineURI;
-  }
+  private client = inject(HttpClient);
+  private env = inject(FormulaEngineConfig);
+  private apiUri = this.env.formulaEngineURI;
 
   evaluateFormula(data: EvaluatableFormula): Observable<EvaluatedFormulaResult> {
     return this.client.post<EvaluatedFormulaResult>(`${this.apiUri}/FormulaEvaluate/evaluateformula`, data, { headers: this.getHeaders });
@@ -31,16 +28,6 @@ export class FormulaEngineService {
 
   validateFormulas(data: EvaluatableFormulas): Observable<{ [id: string]: CompiledFormulaResult }> {
     return this.client.post<{ [id: string]: CompiledFormulaResult }>(`${this.apiUri}/FormulaEvaluate/validateformulas`, data, { headers: this.getHeaders });
-  }
-
-  getHealth(): Observable<{buildVersion: string}> {
-    const data = {};
-    return this.client.get<{buildVersion: string}>(`${this.apiUri}/connected/ping`, { headers: this.getHeaders });
-  }
-
-  getUnitOfMeasures(): Observable<UnitDto[]> {
-    const data = {};
-    return this.client.post<UnitDto[]>(`${this.apiUri}/FormulaEvaluate/getunitofmeasures`, data, { headers: this.getHeaders });
   }
 
   private get getHeaders(): HttpHeaders {

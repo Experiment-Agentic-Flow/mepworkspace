@@ -13,6 +13,7 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { CompanySetupFacade } from './+state/company-setup/company-setup.facade';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
@@ -56,7 +57,9 @@ export class AppComponent implements OnInit {
   authSessionAcquired$ = this.mepAuthenticateFacade.sessionAcquired$;
   customerLoaded$ = this.customerFacade.loaded$;
   isSidebarShown$ = this.navigationFacade.isSidebarShown$;
+  importInProgress$ = this.companySetupFacade.selectShowSpinner$; 
   isSignOut = false;
+  isCustomersPage = false;
 
   eulaURL = '/eula/download';
   labEqDatabaseURL = '/labor/tables';
@@ -94,14 +97,12 @@ export class AppComponent implements OnInit {
   userName: string;
   userEmail: string;
   companyName: string;
-  closeTabs: string = 'closeTabs';
   private unsubscribe = new Subject<void>();
 
   titleBarItem: TitleBarItem;
   allTitleBarItems: TitleBarItem[];
 
   idleTimeout: number = 0;
-  browserRefresh = 'browserRefresh';
   knownWindowsList: KnownAppWindow[];
   estimateId: string;
   allEstimates: MEPEstimateDto[];
@@ -126,14 +127,11 @@ export class AppComponent implements OnInit {
   @HostListener('window:beforeunload', ['$event'])
   beforeUnloadHandler(event: FocusEvent): void {
     this.saveAndClearTabMultiWindowService();
-    localStorage.setItem(this.closeTabs, 'true');
   }
 
   @HostListener('window:unload', ['$event'])
   unloadHandler(event: FocusEvent): void {
     this.saveAndClearTabMultiWindowService();
-    localStorage.removeItem(this.closeTabs);
-    localStorage.removeItem(this.browserRefresh);
   }
 
   private saveAndClearTabMultiWindowService() {
@@ -152,6 +150,7 @@ export class AppComponent implements OnInit {
     private translation: TranslocoService,
     private readonly modalUrlService: ModalUrlService,
     private customerFacade: CustomerFacade,
+    private companySetupFacade: CompanySetupFacade,
     private location: Location,
     private sharedEstimateService: SharedEstimateService,
     private titleBarService: TitleBarService,
@@ -184,6 +183,9 @@ export class AppComponent implements OnInit {
       this.showVerticalMenu = false;
       this.isModal = this.modalUrlService.isModal(event.url);
       this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
+      
+      // Check if current route is the customer page (shared page with independent spinner)
+      this.isCustomersPage = event.url.includes(`/${ROUTE_PATHS.CUSTOMERS}`);
 
       if (event.url.includes(this.drawingsURL)) {
         this.estimateId = event.url.split('=')[1];
@@ -229,12 +231,6 @@ export class AppComponent implements OnInit {
 
       if (this.titleBarService.titleBarMode === TitleBarMode.Estimate) this.setTitleBarItem(undefined);
     });
-
-    router.events.subscribe((event) => {
-      if (event instanceof NavigationStart) {
-        localStorage.setItem(this.browserRefresh, JSON.stringify(!router.navigated));
-      }
-    });
   }
 
   titleBarItemChanged(titleBarItem) {
@@ -254,7 +250,6 @@ export class AppComponent implements OnInit {
       return nameAndId;
     }
   }
-
   ngOnInit() {
     this.mepAuthenticateFacade.sessionAcquired$
       .pipe(takeWhile(() => this.alive))

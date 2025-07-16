@@ -13,8 +13,8 @@
   <div class="search-view-container">
     <div class="tree-container-wrapper" #treeContainer>
       <div *ngIf="toggleTreeView" class="tree-container">
-        <mep-tree-view 
-          [isBasicTreeStucture]="isBasicTreeStucture" 
+        <mep-tree-view
+          [isBasicTreeStucture]="isBasicTreeStucture"
           (treeViewChanged)="onTreeViewChanged()"
         ></mep-tree-view>
       </div>
@@ -46,7 +46,7 @@
                 class="check-box-container"
                 [selectionState]="productsPageSelectionState"
                 [isMaxSelectionReached]="isMaxSelectionReached"
-                (checkboxChanged)="toggleProductsSelectionPerPage($event)"
+                (checkboxChanged)="selectAllItems($event)"
               ></mep-multi-select-checkbox>
             </ng-container>
 
@@ -114,13 +114,13 @@
 
       <ng-container *ngIf="items.length">
         <ng-container *ngIf="productsViewType === productsViewTypes.GridView">
-          <div class="search-results-wrapper">
+          <div class="search-results-wrapper" #productContainer>
             <div
               *ngIf="!areProductsLoading"
               class="search-results-grid"
               [style.--max-columns-count]="Math.min(5, items.length)"
             >
-              <ng-container *ngFor="let item of items; trackBy: trackProducts; let i=index">
+              <ng-container *ngFor="let item of items; trackBy: trackProducts; let i = index">
                 <mep-product-tile
                   [item]="item"
                   [hasExtendedAccess]="hasExtendedAccess"
@@ -129,6 +129,7 @@
                   (productClicked)="fetchAndShowProductDetails($event)"
                   (selectProducts)="productSelected($event, i)"
                   (removeSelectedProduct)="productSelectRemoved($event, i)"
+                  #productComponent
                 >
                 </mep-product-tile>
               </ng-container>
@@ -137,10 +138,10 @@
         </ng-container>
 
         <ng-container *ngIf="productsViewType === productsViewTypes.ListView">
-          <div class="search-results-wrapper">
+          <div class="search-results-wrapper" #productContainer>
             <div *ngIf="!areProductsLoading" class="search-results-list">
               <div
-                *ngFor="let item of items; let last = last; trackBy: trackProducts; let i=index"
+                *ngFor="let item of items; let last = last; trackBy: trackProducts; let i = index"
                 class="list-item-wrapper"
                 [ngClass]="{ 'last-item': last }"
               >
@@ -152,6 +153,7 @@
                   (productClicked)="fetchAndShowProductDetails($event)"
                   (selectProducts)="productSelected($event, i)"
                   (removeSelectedProduct)="productSelectRemoved($event, i)"
+                  #productComponent
                 ></mep-product-list-item>
               </div>
             </div>
@@ -179,17 +181,16 @@
     </div>
   </div>
 </div>
-<mep-product-popup *ngIf="isProductPopupVisible$ | async" 
-  [isBasicTreeStucture]="isBasicTreeStucture">
+<mep-product-popup *ngIf="isProductPopupVisible$ | async" [isBasicTreeStucture]="isBasicTreeStucture">
 </mep-product-popup>
-<mep-downloads-popup *ngIf="isDownloadsPopupVisible$ | async" 
+<mep-downloads-popup
+  *ngIf="isDownloadsPopupVisible$ | async"
   [isBasicTreeStucture]="isBasicTreeStucture"
 ></mep-downloads-popup>
 <mep-sign-in-popup *ngIf="isSignInPopupVisible$ | async"></mep-sign-in-popup>
 <mep-route-folder-popup
   *ngIf="routePopupData.visible"
   [screenType]="routePopupData.screenType"
-  [fileType]="routePopupData.fileType"
   [isBasicTreeStucture]="isBasicTreeStucture"
 ></mep-route-folder-popup>
 <mep-guest-popup *ngIf="isGuestPopupVisible$ | async"></mep-guest-popup>

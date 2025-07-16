@@ -12,6 +12,10 @@ describe('UploadStatusPipe', () => {
     expect(pipe).toBeTruthy();
   });
 
+  it('should transform Uploaded to "Waiting to process"', () => {
+    expect(pipe.transform(UploadStatus.Uploaded)).toBe('Waiting to process');
+  });
+
   it('should transform Pending to "Waiting to process"', () => {
     expect(pipe.transform(UploadStatus.Pending)).toBe('Waiting to process');
   });

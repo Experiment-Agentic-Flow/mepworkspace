@@ -1,24 +1,24 @@
-<a routerLink="{{ redirectLink }}" [queryParams]="{ manufacturers: name, mode: SearchViewModes.Filter }" class="manufacturer-link">
+<a routerLink="{{ redirectLink }}" [queryParams]="{ manufacturers: manufacturer.id }" class="manufacturer-link">
   <div class="manufacturer-tile">
     <div class="manufacturer-logo">
-      <ng-container *ngIf="logo; else emptyImage">
+      <ng-container *ngIf="manufacturer.image; else emptyImage">
         <ng-container *ngIf="!isLogoLoaded">
           <mep-skeleton-image-loader width="80px" height="80px"></mep-skeleton-image-loader>
         </ng-container>
 
         <ng-container>
-          <img [src]="logo"
+          <img [src]="manufacturer.image"
                mepImageFallback="{{ DEFAULT_IMAGE }}"
-               alt="{{ name }}"
+               alt="{{ manufacturer.name }}"
                [ngClass]="{'hide-logo': !isLogoLoaded}"
                (load)="isLogoLoaded = true" />
         </ng-container>
       </ng-container>
 
       <ng-template #emptyImage>
-        <img [src]="DEFAULT_IMAGE" alt="{{ name }}" />
+        <img [src]="DEFAULT_IMAGE" alt="{{ manufacturer.name }}" />
       </ng-template>
     </div>
-    <div class="manufacturer-name" title="{{ name }}">{{ name }}</div>
+    <div class="manufacturer-name" title="{{ manufacturer.name }}">{{ manufacturer.name }}</div>
   </div>
 </a>

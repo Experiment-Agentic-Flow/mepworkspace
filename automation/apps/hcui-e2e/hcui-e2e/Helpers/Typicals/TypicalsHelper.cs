@@ -238,5 +238,17 @@ namespace hcui_e2e.Helpers.Typicals
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     }
+
+    public void VerifyEditTypicalDialogBasedOnIndex(EstimateLineItemData typicalsData, string wbsCategory, string wbsTag, EstimateLineItemData estimateLineItemData,int rowindex)
+    {
+      _typicalsPage.ClickEditTypicalIcon();
+      _typicalsPage.WaitForItemsGridToBeVisible();
+      Assert.Equal(typicalsData.TypicalName, _typicalsPage.ReturnTypicalName());
+      Assert.Equal(wbsCategory, _typicalsPage.ReturnSelectedWbsCategory());
+      Assert.Equal(typicalsData.Quantity, _typicalsPage.ReturnQuantityForWbsTag(wbsTag));
+      Assert.Equal(estimateLineItemData.ItemDescription, _typicalsPage.ReturnTextForItemDescription(rowindex));
+      Assert.Equal(estimateLineItemData.NetPrice, _typicalsPage.ReturnTextForNetPrice(rowindex));
+      Assert.Equal(estimateLineItemData.TotalPrice, _typicalsPage.ReturnTextForTotalPrice(rowindex));
+    }
   }
 }

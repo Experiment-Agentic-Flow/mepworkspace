@@ -7,7 +7,6 @@ import {
 } from '@hcworkspace/shared/content/unified-search/feature';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   ContentSearchType,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -21,28 +20,28 @@ import { map, take, withLatestFrom } from 'rxjs/operators';
 import { featureScopeFactory } from '../../transloco.scope';
 import { AssembliesContentSearchConfigFactoryService } from '../../services/assemblies-content-search-config-factory.service';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 
 @Component({
-  selector: 'mep-assembly-content-search',
-  templateUrl: './assembly-content-search.component.html',
-  styleUrls: ['./assembly-content-search.component.scss'],
-  standalone: true,
-  imports: [
-    TranslocoDirective, 
-    AngularSvgIconModule, 
-    DxToolbarModule, 
-    SharedContentUnifiedSearchFeatureModule,
-  ],
-  providers: [
-    MepToastService,
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-    AssembliesContentSearchConfigFactoryService
-  ],
+    selector: 'mep-assembly-content-search',
+    templateUrl: './assembly-content-search.component.html',
+    styleUrls: ['./assembly-content-search.component.scss'],
+    imports: [
+        TranslocoDirective,
+        AngularSvgIconModule,
+        DxToolbarModule,
+        SharedContentUnifiedSearchFeatureModule,
+    ],
+    providers: [
+        MepToastService,
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+        AssembliesContentSearchConfigFactoryService
+    ]
 })
 export class AssemblyContentSearchComponent implements OnInit {
   libraryContentSearchOptions = new ContentSearchOptions();

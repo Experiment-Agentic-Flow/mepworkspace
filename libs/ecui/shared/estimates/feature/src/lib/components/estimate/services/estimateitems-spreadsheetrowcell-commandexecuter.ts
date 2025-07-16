@@ -39,7 +39,7 @@ import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateDataSource } from '../../../data/EstimateDataSource';
 import { TranslocoService } from '@ngneat/transloco';
-import { RowCellCommandExecuter } from './rowcell-command-executer';
+import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { LabEqRateTable } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/containers/labeqratetable/labeqratetable-viewrec-manager";
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -799,6 +799,29 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     }
 
     return pasteCompleted;
+  }
+
+
+  doBatchEndClipboardDelete(changeMethod: ChangeMethod ) {
+      const deleteWasCut: boolean = (changeMethod === ChangeMethod.RowCut);
+      this.viewState.viewRecManager.batchChangeEnd(ChangeType.Delete, changeMethod, (count: number) => this.batchDeleteCompleted(count, deleteWasCut));
+  }
+
+  batchDeleteCompleted(count: number, deleteWasCut: boolean) {
+      if (!deleteWasCut) {
+          console.log("DEV TODO: removeApplyToMark. 2 ways of delete: Trashcan or More.Delete, each w/ different impl., hence the former not calling removeApplyToMark")
+      }
+      if (this.snackbarService && !deleteWasCut) {
+          const message = this.translation.translate<string>("estimates.snackbar.estimateItemDeletedSuccess", { value: count });
+          this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Success, message, SnackbarEntryActionType.None);
+      }
+  }
+
+  batchAddCompleted(count: number) {
+      if (this.snackbarService) {
+          const message = this.translation.translate<string>("estimates.snackbar.estimateItemAddedSuccess", { value: count });        
+          this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Success, message, SnackbarEntryActionType.None);
+      }
   }
 
   public checkAndPasteValueToCell(estimate: Estimate, entryOrString: SpreadsheetClipboardCell | string): boolean {

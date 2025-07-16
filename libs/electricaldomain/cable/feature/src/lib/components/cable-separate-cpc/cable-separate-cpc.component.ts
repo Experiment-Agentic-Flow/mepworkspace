@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
@@ -10,21 +10,22 @@ import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 defineCustomElements();
 
 @Component({
-  selector: 'mep-cable-separate-cpc',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective, OverrideButtonsComponent, MatSelectModule],
-  templateUrl: './cable-separate-cpc.component.html',
-  styleUrls: ['./cable-separate-cpc.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-cable-separate-cpc',
+    imports: [CommonModule, FormsModule, TranslocoDirective, OverrideButtonsComponent, MatSelectModule],
+    templateUrl: './cable-separate-cpc.component.html',
+    styleUrls: ['./cable-separate-cpc.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableSeparateCpcComponent {
 
   separateCpc$ : Observable<SeparateCpcConductor|undefined>;
   separateCpcOpts$ : Observable<SeparateCpcConductorOptions | undefined>;
+  isInputEnabledSignal: Signal<boolean>;
 
   constructor(private cableFacade: CableFacade) {
     this.separateCpc$ = cableFacade.separateCpc$;
     this.separateCpcOpts$ = cableFacade.separateCpcOpts$;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   onUpdateIsChecked(cpc: SeparateCpcConductor, checked: boolean){

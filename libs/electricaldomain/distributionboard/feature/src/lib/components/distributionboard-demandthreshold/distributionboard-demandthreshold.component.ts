@@ -12,22 +12,21 @@ import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
-  selector: 'mep-db-demandthreshold',
-  standalone: true,
-  imports: [
-    CommonModule,
-    TranslocoDirective,
-    FormsModule,
-  ],
-  templateUrl: './distributionboard-demandthreshold.component.html',
-  styleUrls: ['./distributionboard-demandthreshold.component.scss'],
+    selector: 'mep-db-demandthreshold',
+    imports: [
+        CommonModule,
+        TranslocoDirective,
+        FormsModule,
+    ],
+    templateUrl: './distributionboard-demandthreshold.component.html',
+    styleUrls: ['./distributionboard-demandthreshold.component.scss']
 })
 export class DistributionboardDemandthresholdComponent {
   static validationGroup: string = CommonConstants.DemandThreshold;
 
   readonly localDemandThresholdInputName: string = CommonConstants.localDemandThreshold;
 
-  isInputEnabledSignal: Signal<Boolean>;
+  isInputEnabledSignal: Signal<boolean>;
 
   diversity: Diversity | null = null;
   localDemandThreshold: number | null = null;

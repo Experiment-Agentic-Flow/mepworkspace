@@ -10,8 +10,7 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-logger"],
       "options": {
-        "jestConfig": "libs/shared/utilities/logger/jest.config.ts",
-        "tsConfig": "libs/shared/utilities/logger/tsconfig.spec.json"
+        "jestConfig": "libs/shared/utilities/logger/jest.config.ts"
       }
     }
   }

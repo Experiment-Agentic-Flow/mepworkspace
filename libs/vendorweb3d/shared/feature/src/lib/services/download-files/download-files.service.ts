@@ -20,6 +20,12 @@ import { AltchaVerificationService } from '../altcha-verification/altcha-verific
   providedIn: 'root',
 })
 export class DownloadFilesService {
+  // This value is limited by the server (it is the maximum number of files accepted by the server in one request).
+  readonly prepareFilesDownloadBatchSize = 100;
+  // This value is limited by the client.
+  // Downloading more files in parallel increases resource usage, which may make the browser unresponsive.
+  readonly parallelDownloadBatchSize = 5;
+
   downloadFilesInit = new BehaviorSubject<DownloadFilesInitState>({ screenType: '', initDownload: false });
   downloadFilesSuccess = new BehaviorSubject<DownloadFilesData>({ screenType: '', filesIds: [], productsIds: [] });
   downloadFilesFailed = new BehaviorSubject<DownloadFilesData>({ screenType: '', filesIds: [], productsIds: [] });
@@ -28,40 +34,70 @@ export class DownloadFilesService {
   failedDownloadedFilesIds: string[] = [];
   failedDownloadedProductsIds: number[] = [];
   stopDownload: boolean;
-  downloading = new BehaviorSubject<DownloadState>({ screenType: '', isDownloading: false });
+  downloading = new BehaviorSubject<DownloadState>({
+    screenType: '',
+    isDownloading: false,
+    isSingleFile: false,
+    progressPercent: 0,
+  });
   browserNotSupportError = new Subject<string>();
   clearFilesSelection = new BehaviorSubject<boolean>(false);
   openHistoryTab = new BehaviorSubject<boolean>(false);
   cancelAllDownloadsWithExistingNames = false;
   confirmReplaceAll = false;
   challenge = new Subject<string>();
+  totalFilesCount: number = 0;
+  processedFilesCount: number = 0;
+  screenType: string = '';
 
   constructor(
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private popupControlService: PopupControlService,
     private altchaVerificationService: AltchaVerificationService
-  ) {}
+  ) { }
 
-  async initDownloadFiles(productDetailsFile: ProductDetailsFile[], screenType: string, 
-    altchaWidget: ElementRef, isBasicTreeStucture: boolean) {
+  async initDownloadFiles(
+    productDetailsFile: ProductDetailsFile[],
+    screenType: string,
+    altchaWidget: ElementRef,
+    isBasicTreeStucture: boolean
+  ) {
     try {
+      this.totalFilesCount = productDetailsFile.length;
+      this.processedFilesCount = 0;
+      this.screenType = screenType;
       const directoryHandle = await this.openDirectoryPicker(screenType);
       if (directoryHandle) {
-        this.verifyCaptcha(altchaWidget, screenType);
-        const challenge = await firstValueFrom(this.challenge)
-        const filesToDownload = this.prepareFilesToDownload(productDetailsFile);
-        this.downloadFilesFacade.clearDownloadFiles();
-        this.downloadFilesFacade.downloadFiles(filesToDownload, challenge);
+        for (let i = 0; i < productDetailsFile.length; i += this.prepareFilesDownloadBatchSize) {
+          if (this.stopDownload) {
+            break;
+          }
 
-        this.downloading.next({ screenType, isDownloading: true });
-        const files = await firstValueFrom(
-          this.downloadFilesFacade.downloadFiles$.pipe(
-            filter((files) => !!files.length),
-            take(1)
-          )
-        );
+          const batch = productDetailsFile.slice(i, i + this.prepareFilesDownloadBatchSize);
 
-        await this.handleFileDownloads(files, directoryHandle, isBasicTreeStucture);
+          this.verifyCaptcha(altchaWidget, screenType, i === 0);
+          const challenge = await firstValueFrom(this.challenge);
+
+          this.downloading.next({
+            screenType,
+            isDownloading: true,
+            isSingleFile: this.totalFilesCount === 1,
+            progressPercent: Math.ceil((this.processedFilesCount / this.totalFilesCount) * 100),
+          });
+
+          const filesToDownload = this.prepareFilesToDownload(batch);
+          this.downloadFilesFacade.clearDownloadFiles();
+          this.downloadFilesFacade.downloadFiles(filesToDownload, challenge);
+
+          const files = await firstValueFrom(
+            this.downloadFilesFacade.downloadFiles$.pipe(
+              filter((files) => !!files.length),
+              take(1)
+            )
+          );
+
+          await this.handleFileDownloads(files, directoryHandle, isBasicTreeStucture);
+        }
 
         this.downloadFilesSuccess.next({
           screenType,
@@ -76,7 +112,7 @@ export class DownloadFilesService {
         productsIds: this.failedDownloadedProductsIds,
       });
     } finally {
-      this.downloading.next({ screenType, isDownloading: false });
+      this.downloading.next({ screenType, isDownloading: false, isSingleFile: false, progressPercent: 0 });
       this.resetObservables();
       this.resetValues();
     }
@@ -110,14 +146,15 @@ export class DownloadFilesService {
     return Object.values(
       files.reduce<Record<string, FileDownloadParams>>((acc, p) => {
         const key = p.productId.toString();
+        const item = { fileType: p.fileType, applicationVersion: p.applicationVersion };
 
         if (!acc[key]) {
           acc[key] = {
             productId: p.productId,
-            fileTypes: [p.fileType],
+            items: [item],
           };
         } else {
-          acc[key].fileTypes.push(p.fileType);
+          acc[key].items.push(item);
         }
 
         return acc;
@@ -125,10 +162,11 @@ export class DownloadFilesService {
     );
   }
 
-  private async handleFileDownloads(files: DownloadFile[], directoryHandle: FileSystemDirectoryHandle, 
-    isBasicTreeStucture: boolean): Promise<void> {
-    this.resetDownloadFlags();
-
+  private async handleFileDownloads(
+    files: DownloadFile[],
+    directoryHandle: FileSystemDirectoryHandle,
+    isBasicTreeStucture: boolean
+  ): Promise<void> {
     const results = await this.getDownloads(files, isBasicTreeStucture);
     const fileChecks = results.map(({ path, fileName, fileType }) => ({ path, fileName, fileType }));
     const existingFileResults = await this.checkExistingFiles(directoryHandle, fileChecks);
@@ -140,14 +178,22 @@ export class DownloadFilesService {
     await this.processFileDownloads(results, directoryHandle);
   }
 
-  private resetDownloadFlags(): void {
-    this.cancelAllDownloadsWithExistingNames = false;
-    this.confirmReplaceAll = false;
-  }
-
   private async getDownloads(files: DownloadFile[], isBasicTreeStucture: boolean): Promise<FileDownloadResult[]> {
     const downloadObservables = this.createDownloadObservables(files, isBasicTreeStucture);
-    return await firstValueFrom(forkJoin(downloadObservables));
+    const results = await firstValueFrom(forkJoin(downloadObservables));
+    return results.map((result) => {
+      let updatedPath = result.path;
+
+      // if applicationVersion is present, ensure the path starts with it
+      // this will normally happen for RFA files
+      if (result.applicationVersion) {
+        if (!updatedPath.startsWith(`.\\${result.applicationVersion}`)) {
+          updatedPath = `.\\${result.applicationVersion}\\${updatedPath.replace(/^\.\\/, '')}`;
+        }
+      }
+
+      return { ...result, path: updatedPath };
+    });
   }
 
   private async checkExistingFiles(
@@ -163,7 +209,7 @@ export class DownloadFilesService {
   }
 
   private async handleExistingFiles(totalCount: number, firstExistingFileName: string | undefined): Promise<void> {
-    if (totalCount > 0) {
+    if (!this.confirmReplaceAll && !this.cancelAllDownloadsWithExistingNames && totalCount > 0) {
       const userResponse = await this.showReplacePopup(totalCount, firstExistingFileName);
 
       if (userResponse === PopupResponse.Replace) {
@@ -178,30 +224,62 @@ export class DownloadFilesService {
     results: FileDownloadResult[],
     directoryHandle: FileSystemDirectoryHandle
   ): Promise<void> {
-    for (const result of results) {
-      const { path, fileName, fileType, productId, imageBlob, blob } = result;
-
-      const fileExists = await this.fileExists(directoryHandle, path, fileName, fileType);
-      if (fileExists && this.cancelAllDownloadsWithExistingNames) {
-        continue;
+    for (let i = 0; i < results.length; i += this.parallelDownloadBatchSize) {
+      if (this.stopDownload) {
+        break;
       }
 
-      try {
-        await firstValueFrom(this.saveFile(path, fileName, fileType, blob, directoryHandle));
+      const batch = results.slice(i, i + this.parallelDownloadBatchSize);
 
-        if (imageBlob) {
-          await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
-        }
+      // process batch file downloads in parallel
+      await Promise.all(
+        batch.map(async (result) => {
+          if (this.stopDownload) {
+            return;
+          }
 
-        this.successedDownloadedFilesIds.push(productId + fileType);
-        this.successedDownloadedProductsIds.push(productId);
-      } catch {
-        this.failedDownloadedFilesIds.push(productId + fileType);
-      }
+          const { path, fileName, fileType, applicationVersion, productId, imageBlob, blob } = result;
+          const fileId = `${productId}${fileType}${applicationVersion ?? ''}`;
+
+          try {
+            const fileExists = await this.fileExists(directoryHandle, path, fileName, fileType);
+            if (fileExists && this.cancelAllDownloadsWithExistingNames) {
+              return;
+            }
+
+            await firstValueFrom(this.saveFile(path, fileName, fileType, blob, directoryHandle));
+
+            if (imageBlob) {
+              await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
+            }
+
+            this.successedDownloadedFilesIds.push(fileId);
+            if (!this.successedDownloadedProductsIds.includes(productId)) {
+              this.successedDownloadedProductsIds.push(productId);
+            }
+          } catch {
+            this.failedDownloadedFilesIds.push(fileId);
+            if (!this.failedDownloadedProductsIds.includes(productId)) {
+              this.failedDownloadedProductsIds.push(productId);
+            }
+          } finally {
+            this.processedFilesCount++;
+            this.downloading.next({
+              screenType: this.screenType,
+              isDownloading: true,
+              isSingleFile: this.totalFilesCount === 1,
+              progressPercent: Math.ceil((this.processedFilesCount / this.totalFilesCount) * 100),
+            });
+          }
+        })
+      );
     }
   }
 
-  private createDownloadObservables(files: DownloadFile[], isBasicTreeStucture: boolean): Observable<FileDownloadResult>[] {
+  private createDownloadObservables(
+    files: DownloadFile[],
+    isBasicTreeStucture: boolean
+  ): Observable<FileDownloadResult>[] {
     const observables: Observable<FileDownloadResult>[] = [];
 
     files.forEach((file) => {
@@ -217,6 +295,7 @@ export class DownloadFilesService {
               path: isBasicTreeStucture ? file.downloadPath.basic : file.downloadPath.advanced,
               fileName: fileDownload.fileName,
               fileType: fileDownload.fileType,
+              applicationVersion: fileDownload.applicationVersion,
               productId: file.productId,
             };
           }),
@@ -317,9 +396,9 @@ export class DownloadFilesService {
     });
   }
 
-  private verifyCaptcha(altchaWidget: ElementRef, screenType: string ): void {
+  private verifyCaptcha(altchaWidget: ElementRef, screenType: string, isVisible: boolean): void {
     const element = altchaWidget.nativeElement;
-    this.altchaVerificationService.setAltchaStatusVisibility(true, screenType);
+    this.altchaVerificationService.setAltchaStatusVisibility(isVisible, screenType);
     element.verify();
   }
 
@@ -335,6 +414,10 @@ export class DownloadFilesService {
     this.failedDownloadedFilesIds = [];
     this.failedDownloadedProductsIds = [];
     this.stopDownload = false;
+    this.totalFilesCount = 0;
+    this.processedFilesCount = 0;
+    this.confirmReplaceAll = false;
+    this.cancelAllDownloadsWithExistingNames = false;
   }
 
   stopDownloading() {

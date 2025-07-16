@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy, Signal } from '@angular/core';
 import { Observable, Subject, from, of, forkJoin } from 'rxjs';
 import { map, catchError, takeUntil, switchMap } from 'rxjs/operators';
 
@@ -30,15 +30,17 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { OPFSService } from './opfs.service';
 import { createDataProcessorWorker } from '../utils/data-processor-worker.util';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { QuantityTakeoffService } from './quantity-takeoff.service';
+import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 /**
  * Quantity Takeoff OPFS Service
  * Provides an interface to interact with the OPFS for file operations
  * and the data processor worker for CPU-intensive processing
  */
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class QuantityTakeoffOPFSService implements OnDestroy {
   private dataProcessorWorker: Worker | null = null;
   private pendingRequests = new Map<string, Subject<unknown>>();
@@ -46,10 +48,18 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   constructor(
     private estimatesApi: EstimatesApi,
-    private opfsService: OPFSService
+    private opfsService: OPFSService,
+    private quantityTakeoffService: QuantityTakeoffService,
+    private featureFlagsApi: FeatureFlagsApi,
   ) {
-    this.initializeOPFS();
-    this.initializeWorker();
+    const isFeatureEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+      'LC_3dQuantityTakeoff'
+    )
+
+    if (isFeatureEnabled()) {
+      this.initializeOPFS();
+      this.initializeWorker();
+    }
   }
 
   /**
@@ -246,10 +256,23 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   /**
    * Load estimate items (parent items) from OPFS
    * @param estimateId The ID of the estimate
+   * @param projectFields Optional array of field names to include in the result (projection)
    * @returns Observable of the loaded parent items
    */
-  loadEstimateItems(estimateId: string): Observable<ConnectFileItem[]> {
-    return from(this.opfsService.loadEstimateItems(estimateId));
+  loadEstimateItems(
+    estimateId: string,
+    projectFields: (keyof ConnectFileItem)[] = DEFAULT_CONNECT_FILE_ITEM_FIELDS
+  ): Observable<ConnectFileItem[]> {
+    return from(this.opfsService.loadEstimateItems(estimateId)).pipe(
+      switchMap((items) => {
+        // If no projection needed or no items to process, return as-is
+        if (!projectFields || projectFields.length === 0 || items.length === 0) {
+          return of(items);
+        }
+        // Project fields using the worker
+        return this.projectItemFields(items, projectFields);
+      })
+    );
   }
 
   /**
@@ -408,12 +431,21 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
     const connectFileIds = jobModelsList.map((model) => model.connectFileId);
     const estimateId = this.estimatesApi.selectedEstimateId();
+    const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
 
     // Main processing pipeline with smaller focused operations
-    return this.loadConnectFilesForProcessing(connectFileIds).pipe(
-      switchMap((connectFilesData) => this.processDataInWorker(connectFilesData, jobModelsList)),
-      switchMap((processedData) => this.saveProcessedData(estimateId, processedData))
-    );
+    return this.quantityTakeoffService
+      .getPsetDefinitions(connectFileIds)
+      .pipe(
+        switchMap((psetDefinitionsForConnectFileIds) =>
+          this.loadConnectFilesForProcessing(connectFileIds).pipe(
+            switchMap((connectFilesData) =>
+              this.processDataInWorker(connectFilesData, jobModelsList, isMetricJob, psetDefinitionsForConnectFileIds)
+            ),
+            switchMap((processedData) => this.saveProcessedData(estimateId, processedData))
+          )
+        )
+      );
   }
 
   /**
@@ -433,16 +465,20 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   private processDataInWorker(
     connectFilesData: Record<string, ConnectFileItem[]>,
-    modelsList: Model3D[]
+    modelsList: Model3D[],
+    isMetricJob: boolean,
+    psetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[]
   ): Observable<ProcessConnectFileDataResponse> {
     return this.sendToDataProcessor<ProcessConnectFileDataResponse, ProcessConnectFileDataRequest>(
       DataProcessorMessageType.ProcessConnectFileData,
       {
         connectFilesData,
         modelsList,
+        isMetricJob,
+        psetDefinitionsForConnectFileIds,
       }
     ).pipe(
-      catchError(error => {
+      catchError((error) => {
         console.error('Error processing data in worker:', error);
         return of({ parentItems: [], childItems: [] });
       })
@@ -457,12 +493,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   private saveProcessedData(estimateId: string, processedData: ProcessConnectFileDataResponse): Observable<boolean> {
     const { parentItems, childItems } = processedData;
-
-    // If no items were processed, return early
-    if (!parentItems.length && !childItems.length) {
-      console.warn('No items were found or processed from connect files');
-      return of(false);
-    }
 
     // Save data using the OPFS manager
     return forkJoin({
@@ -484,12 +514,12 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   /**
    * Project specific fields from a set of ConnectFileItems
    * @param items The ConnectFileItem array to project fields from
-   * @param projectFields Optional array of field names to include in the result (defaults to standard fields)
+   * @param projectFields Array of field names to include in the result (defaults to standard fields)
    * @returns Observable of the projected ConnectFileItems
    */
   private projectItemFields(
     items: ConnectFileItem[],
-    projectFields: (keyof ConnectFileItem)[] = DEFAULT_CONNECT_FILE_ITEM_FIELDS
+    projectFields: (keyof ConnectFileItem)[]
   ): Observable<ConnectFileItem[]> {
     // If no items to project, return early
     if (!items || items.length === 0) {
@@ -514,13 +544,13 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       }
     ).pipe(
       map((response) => response.items),
-      catchError(error => {
+      catchError((error) => {
         console.error('Error projecting item fields:', error);
         return of([]);
       })
     );
   }
-  
+
   /**
    * Clean up when service is destroyed
    */

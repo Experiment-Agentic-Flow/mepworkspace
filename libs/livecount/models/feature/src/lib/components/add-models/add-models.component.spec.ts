@@ -136,6 +136,7 @@ describe(AddModelsComponent.name, () => {
         selectedEstimateId: 'selected_estimate_Id',
         selectedProjectId: 'selected_project_Id',
         selectedCustomerId: 'customerId',
+        selectedItemTypes: [],
       };
 
       component.addModel();
@@ -151,6 +152,7 @@ describe(AddModelsComponent.name, () => {
         selectedEstimateId: 'selected_estimate_Id',
         selectedProjectId: 'selected_project_Id',
         selectedCustomerId: 'customerId',
+        selectedItemTypes: [],
       };
       await component.addModel();
 
@@ -173,6 +175,7 @@ describe(AddModelsComponent.name, () => {
         selectedEstimateId: 'selected_estimate_Id',
         selectedProjectId: 'selected_project_Id',
         selectedCustomerId: 'customerId',
+        selectedItemTypes: [],
       };
       processModelSpy = jest.spyOn(component, 'processModel');
     });
@@ -251,11 +254,6 @@ describe(AddModelsComponent.name, () => {
             id: null,
             name: templateName,
             itemTypes: ['wall'],
-            modelProperties: [
-              'Assembly Code,Identity Data',
-              'NetSurfaceArea,Trimble Connect Quantity Data',
-              'NetVolume,Trimble Connect Quantity Data',
-            ],
             groupProperties: ['Assembly Code,Identity Data'],
           });
         });
@@ -315,19 +313,7 @@ describe(AddModelsComponent.name, () => {
     });
   });
 
-  it('should continue To Add Item Types popup on click of continue button on Add Model popup', () => {
-    createComponent();
-    component.currentStep = AddModelSteps.ModelSelection;
 
-    component.continueToAddItemTypes({
-      allFilesPromises: [],
-      selectedEstimateId: 'selected_estimate_Id',
-      selectedProjectId: 'selected_project_Id',
-      selectedCustomerId: 'customerId',
-    });
-
-    expect(component.currentStep as AddModelSteps).toBe(AddModelSteps.ItemTypeSelection);
-  });
 
   it('should set isMetricJob to true if selectedEstimate is metric type', () => {
     estimatesApiStub.selectedEstimate$ = of({
@@ -337,149 +323,12 @@ describe(AddModelsComponent.name, () => {
     expect(component.isMetricJob).toBeTrue();
   });
 
-  it('should set isMetricJob to false if selectedEstimate is not metric type', () => {
+  it('should set isMetricJob to false if selectedEstimate is not  type', () => {
     estimatesApiStub.selectedEstimate$ = of({
       measurementSystem: MeasurementSystem.UsScale,
     } as Estimate);
     createComponent();
     expect(component.isMetricJob).toBeFalse();
-  });
-
-  describe('Back button', () => {
-    describe('Visbility', () => {
-      beforeEach(() => {
-        createComponent();
-      });
-
-      it('should be shown when current step is properties selection', () => {
-        component.currentStep = AddModelSteps.PropertiesSelection;
-        fixture.detectChanges();
-
-        const button = fixture.debugElement.nativeElement.querySelector('#go-back');
-        expect(button).toBeTruthy();
-      });
-
-      it('should be shown when current step is Quantity Mappings', () => {
-        component.currentStep = AddModelSteps.QuantityMappings;
-        fixture.detectChanges();
-
-        const button = fixture.debugElement.nativeElement.querySelector('#go-back');
-        expect(button).toBeTruthy();
-      });
-
-      it('should be shown when current step is TOI Builder', () => {
-        component.currentStep = AddModelSteps.TOIBuilder;
-        fixture.detectChanges();
-
-        const button = fixture.debugElement.nativeElement.querySelector('#go-back');
-        expect(button).toBeTruthy();
-      });
-
-      it('should be hidden when model selection user is on model selection step', () => {
-        component.currentStep = AddModelSteps.ModelSelection;
-        fixture.detectChanges();
-
-        const button = fixture.debugElement.nativeElement.querySelector('#go-back');
-        expect(button).toBeFalsy();
-      });
-
-      it('should be hidden when user is on Item Type selection step', () => {
-        component.currentStep = AddModelSteps.ItemTypeSelection;
-        fixture.detectChanges();
-
-        const button = fixture.debugElement.nativeElement.querySelector('#go-back');
-        expect(button).toBeFalsy();
-      });
-    });
-
-    describe('On click (moveToPreviousStep())', () => {
-      beforeEach(() => {
-        createComponent();
-      });
-
-      describe('When current step is Select Properties', () => {
-        beforeEach(() => {
-          component.currentStep = AddModelSteps.PropertiesSelection;
-          component.isSaveAsNewTemplateProcessInitiated = true;
-          component.moveToPreviousStep();
-        });
-
-        it('should move back to Item Type selection step, and cancel the save as new template process', () => {
-          expect(component.currentStep).toBe(AddModelSteps.ItemTypeSelection);
-          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
-        });
-      });
-
-      describe('When current step is Quantity Mappings', () => {
-        beforeEach(() => {
-          component.currentStep = AddModelSteps.QuantityMappings;
-          component.isSaveAsNewTemplateProcessInitiated = true;
-          component.moveToPreviousStep();
-        });
-
-        it('should move back to Properties Selection step, and cancel the save as new template process', () => {
-          expect(component.currentStep).toBe(AddModelSteps.PropertiesSelection);
-          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
-        });
-      });
-
-      describe('When current step is TOI Builder', () => {
-        beforeEach(() => {
-          component.currentStep = AddModelSteps.TOIBuilder;
-          component.isSaveAsNewTemplateProcessInitiated = true;
-          component.moveToPreviousStep();
-        });
-
-        it('should move back to Quantity Mappings step, and cancel the save as new template process', () => {
-          expect(component.currentStep).toBe(AddModelSteps.QuantityMappings);
-          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
-        });
-      });
-    });
-    describe('On click (moveToNextStep())', () => {
-      beforeEach(() => {
-        createComponent();
-      });
-
-      describe('When current step is Select Item Types', () => {
-        beforeEach(() => {
-          component.currentStep = AddModelSteps.ItemTypeSelection;
-          component.isSaveAsNewTemplateProcessInitiated = true;
-          component.moveToNextStep();
-        });
-
-        it('should move forward to Select Properties step, and cancel the save as new template process', () => {
-          expect(component.currentStep).toBe(AddModelSteps.PropertiesSelection);
-          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
-        });
-      });
-
-      describe('When current step is Select Properties', () => {
-        beforeEach(() => {
-          component.currentStep = AddModelSteps.PropertiesSelection;
-          component.isSaveAsNewTemplateProcessInitiated = true;
-          component.moveToNextStep();
-        });
-
-        it('should move forward to Quantity Mappings step, and cancel the save as new template process', () => {
-          expect(component.currentStep).toBe(AddModelSteps.QuantityMappings);
-          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
-        });
-      });
-
-      describe('When current step is Quantity Mappings', () => {
-        beforeEach(() => {
-          component.currentStep = AddModelSteps.QuantityMappings;
-          component.isSaveAsNewTemplateProcessInitiated = true;
-          component.moveToNextStep();
-        });
-
-        it('should move forward to TOI Builder step, and cancel the save as new template process', () => {
-          expect(component.currentStep).toBe(AddModelSteps.TOIBuilder);
-          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
-        });
-      });
-    });
   });
 
   describe('ngOnDestroy()', () => {
@@ -493,7 +342,6 @@ describe(AddModelsComponent.name, () => {
       expect(component['unsubscribe$'].complete).toHaveBeenCalled();
     });
   });
-
   describe('onAddModel()', () => {
     let processModelSpy: jest.SpyInstance;
     let emitCloseSpy: jest.SpyInstance;
@@ -508,30 +356,132 @@ describe(AddModelsComponent.name, () => {
       selectedEstimateId: 'test_estimate_id',
       selectedProjectId: 'test_project_id',
       selectedCustomerId: 'test_customer_id',
+      selectedItemTypes: [],
     };
-
     beforeEach(() => {
       createComponent();
       processModelSpy = jest.spyOn(component, 'processModel').mockImplementation();
       emitCloseSpy = jest.spyOn(component.close, 'emit');
+      // Initialize the component's selectedModelDetails
+      component.selectedModelDetails = { ...mockModelDetails };
     });
 
-    it('should assign the provided model details to selectedModelDetails', async () => {
-      await component.onAddModel(mockModelDetails);
+    it('should process model with correct model details', async () => {
+      await component.onAddModel();
       
+      expect(processModelSpy).toHaveBeenCalled();
       expect(component.selectedModelDetails).toEqual(mockModelDetails);
     });
 
     it('should emit close event', async () => {
-      await component.onAddModel(mockModelDetails);
+      await component.onAddModel();
       
       expect(emitCloseSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should call processModel', async () => {
-      await component.onAddModel(mockModelDetails);
+      await component.onAddModel();
       
       expect(processModelSpy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('onItemTypesSelected', () => {
+    const mockItemTypes = [
+      { id: 'type1', name: 'Type 1' } as ItemType,
+      { id: 'type2', name: 'Type 2' } as ItemType
+    ];
+
+    beforeEach(() => {
+      createComponent();
+      // Initialize selectedModelDetails to test updateModelWithItemTypes
+      component.selectedModelDetails = {
+        allFilesPromises: [],
+        selectedEstimateId: 'test-estimate',
+        selectedProjectId: 'test-project',
+        selectedCustomerId: 'test-customer',
+        selectedItemTypes: []
+      };
     });
+
+    it('should initialize with default values', () => {
+      expect(component.selectedItemTypes).toEqual([]);
+    });
+
+    it('should update selectedItemTypes with provided items', () => {
+      component.onItemTypesSelected(mockItemTypes);
+      expect(component.selectedItemTypes).toEqual(mockItemTypes);
+    });
+
+    it('should handle empty array input', () => {
+      component.onItemTypesSelected([]);
+      
+      expect(component.selectedItemTypes).toEqual([]);
+      expect(component.selectedModelDetails.selectedItemTypes).toEqual([]);
+    });
+
+    describe('when selectedModelDetails is undefined', () => {
+      beforeEach(() => {
+        component.selectedModelDetails = undefined;
+      });
+
+      it('should not throw error when updating selectedItemTypes', () => {
+        expect(() => {
+          component.onItemTypesSelected(mockItemTypes);
+        }).not.toThrow();
+
+        expect(component.selectedItemTypes).toEqual(mockItemTypes);
+      });
+    });
+
+  });
+
+describe('onModelSelected', () => {
+    const mockItemTypes = [
+      { id: 'type1', name: 'Type 1' } as ItemType,
+      { id: 'type2', name: 'Type 2' } as ItemType
+    ];
+
+    const mockModelDetails = {
+      allFilesPromises: [Promise.resolve({
+        blob: new Blob(['test content'], { type: 'text/plain' }),
+        fileName: 'test_file.rvt',
+        connectFileId: 'test_connect_id'
+      })],
+      selectedEstimateId: 'test_estimate_id',
+      selectedProjectId: 'test_project_id',
+      selectedCustomerId: 'test_customer_id'
+    };
+
+    beforeEach(() => {
+      createComponent();
+      component.selectedItemTypes = mockItemTypes;
+    });
+
+    it('should set isModelSelected based on allFilesPromises length', () => {
+      // Test when there are files
+      component.onModelSelected(mockModelDetails);
+      expect(component.isModelSelected).toBeTrue();
+
+      // Test when there are no files
+      component.onModelSelected({ ...mockModelDetails, allFilesPromises: [] });
+      expect(component.isModelSelected).toBeFalse();
+    });
+
+    it('should not update selectedModelDetails when no files are present', () => {
+      const previousModelDetails = {
+        allFilesPromises: [],
+        selectedEstimateId: 'previous_id',
+        selectedProjectId: 'previous_project',
+        selectedCustomerId: 'previous_customer',
+        selectedItemTypes: []
+      };
+      component.selectedModelDetails = { ...previousModelDetails };
+
+      component.onModelSelected({ ...mockModelDetails, allFilesPromises: [] });
+
+      expect(component.selectedModelDetails).toEqual(previousModelDetails);
+    });
+
   });
 });

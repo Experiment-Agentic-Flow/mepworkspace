@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
 import { CableFacade, CableNeutral, NeutralSizeConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -9,21 +9,21 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoDirective } from '@ngneat/transloco';
 
 @Component({
-  selector: 'mep-cable-neutral-conductor-sizing-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, TranslocoDirective],
-  templateUrl: './cable-neutral-conductor-sizing.ui.html',
-  styleUrls: ['./cable-neutral-conductor-sizing.ui.scss'],
+    selector: 'mep-cable-neutral-conductor-sizing-ui',
+    imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, TranslocoDirective],
+    templateUrl: './cable-neutral-conductor-sizing.ui.html',
+    styleUrls: ['./cable-neutral-conductor-sizing.ui.scss']
 })
 export class CableNeutralConductorSizingUi {
 
   neutralSizeConductor$: Observable<CableNeutral | undefined>;
   neutralSizeConductorOpts$: Observable<NeutralSizeConductorOptions | undefined>;
+  isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private cableFacade: CableFacade) {
     this.neutralSizeConductorOpts$ = cableFacade.fetchedCableNeutralSettingOptions$
     this.neutralSizeConductor$ = cableFacade.neutralSizeSetting$;
-
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   onUpdateReducedNeutral(event: MatSelectChange) {

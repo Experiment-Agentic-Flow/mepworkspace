@@ -116,6 +116,12 @@
     "takeoffType_LnC": "Count & Length",
     "takeoffTypeIsRequiredMessage": "At least one takeoff type is required"
   },
+  "designationsAutoCreate": {
+    "createDesignationsFromSchedules": "Create designation list from schedules",
+    "cancel": "Cancel",
+    "createDesignationsFromListTitle": "Create Designations from Schedules",
+    "createDesignationsFromListDescription": "Navigate through the previously selected drawings and highlight the schedules to use for Designation creation"
+  },
   "noDataText": "There are no items to display.",
   "deleteConfirmButtonText": "Delete",
   "deleteCancelButtonText": "Cancel"
