@@ -176,8 +176,10 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
         this.areProductsLoading = products.loading;
         this.totalPages = products.totalPages;
         const itemIds = this.items.map((item) => item.id);
-        if (this.selectedProducts.length > DEFAULT_RECORD_COUNT) {
-          this.selectionService.selectAllProductsOnPage(itemIds, this.pageNumber);
+        const selectedIdsOnPage = itemIds.filter((id) => this.selectedProducts.some((selectedProduct) => selectedProduct.id === id));
+
+        if (selectedIdsOnPage.length > 0) {
+          this.selectionService.selectAllProductsOnPage(selectedIdsOnPage, this.pageNumber);
         }
       });
   }
