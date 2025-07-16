@@ -60,7 +60,7 @@ export class TakeoffOrchestratorEffects {
         const onTakeoffCreated$ = hub
           .on<{
             estimateLineItems: EstimateLineItem[];
-            annotationGroup: AnnotationGroup;
+            annotationGroups: AnnotationGroup[];
           }>('CreateLineItemsAnnotationCompleted')
           .pipe(
             map((takeoffInformation) => {
