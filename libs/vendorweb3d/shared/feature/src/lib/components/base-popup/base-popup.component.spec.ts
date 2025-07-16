@@ -36,4 +36,22 @@ describe('BasePopupComponent', () => {
 
     expect(closePopupEmitSpy).toHaveBeenCalled();
   });
+
+  it('should return true for enableBodyScrollCheck when popupConfig is undefined', () => {
+    component.popupConfig = undefined as any;
+    expect(component.enableBodyScrollCheck).toBe(true);
+  });
+
+  it('should return value of popupConfig.enableBodyScroll when popupConfig is defined', () => {
+    component.popupConfig = { enableBodyScroll: false } as any;
+    expect(component.enableBodyScrollCheck).toBe(false);
+
+    component.popupConfig = { enableBodyScroll: true } as any;
+    expect(component.enableBodyScrollCheck).toBe(true);
+  });
+
+  it('should return true for enableBodyScrollCheck when popupConfig.enableBodyScroll is undefined', () => {
+    component.popupConfig = {} as any;
+    expect(component.enableBodyScrollCheck).toBe(true);
+  });
 });
