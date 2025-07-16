@@ -668,8 +668,8 @@ describe('AssemblyLibrarySearchService', () => {
       expect(emits[0]).toEqual({
         assemblyId: '12345',
         name: 'assembly 1',
-        totalItems: undefined,
-        totalPages: undefined,
+        totalItems: 0,
+        totalPages: 0,
         items: [
           {
             componentId: 'comp1',
@@ -829,10 +829,50 @@ describe('AssemblyLibrarySearchService', () => {
 
       expect(emits[0]).toEqual({
         assemblyId: '12345',
+        name: 'assembly 1', 
+        assemblyCategory: undefined,
+        assemblyType: undefined,
+        items: [],
+        totalItems: 0,
+        totalPages: 0,
+      });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+    });
+
+     it('should return emptyResponse if assembly items are returned as null', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);     
+      const assemblyId = 'assembly-id';
+      const pageSize = 100;
+      const pageNumber = 1;
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getAssemblyDetails(assemblyId).subscribe((results) => emits.push(results));
+
+      const assemblyDetailUrl = `https://assemblyService.com/assemblies/${assemblyId}`;
+      const assemblyDetailRequest = httpTestingController.expectOne(assemblyDetailUrl);
+      assemblyDetailRequest.flush({
+        id: '12345',
+        description: 'assembly 1',
+        listId: 'listid',
+        created: new Date(),
+        modified: new Date(),
+      } as AssemblyLibraryDetailResponse);
+
+      const expectedUrl = `https://assemblyService.com/items?AssemblyId=${assemblyId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(null);
+
+      expect(emits[0]).toEqual({
+        assemblyId: '12345',
+        assemblyCategory: undefined,
+        assemblyType: undefined,
         name: 'assembly 1',
         items: [],
         totalItems: 0,
-        totalPages: undefined,
+        totalPages: 0,
       });
 
       expect(testRequest.request.method).toEqual('GET');

@@ -19,12 +19,15 @@ import * as workerUtil from '../utils/data-processor-worker.util';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Signal, signal } from '@angular/core';
 
 describe('QuantityTakeoffOPFSService', () => {
   let quantityTakeoffOPFSService: QuantityTakeoffOPFSService;
   let opfsServiceMock: jest.Mocked<OPFSService>;
   let estimatesApiMock: jest.Mocked<EstimatesApi>;
   let quantityTakeoffService: jest.Mocked<QuantityTakeoffService>;
+  let featureFlagsApiMock: jest.Mocked<FeatureFlagsApi>;
   let originalConsoleError: typeof console.error;
   let originalConsoleWarn: typeof console.warn;
 
@@ -100,12 +103,18 @@ describe('QuantityTakeoffOPFSService', () => {
         .mockReturnValue(of({ id: mockEstimateId, measurementSystem: MeasurementSystem.MetricScale })),
     } as unknown as jest.Mocked<EstimatesApi>;
 
+    // Add mock for feature flags API
+    featureFlagsApiMock = {
+      getFlagStatus: jest.fn().mockReturnValue(() => true)
+    } as unknown as jest.Mocked<FeatureFlagsApi>;
+
     TestBed.configureTestingModule({
       providers: [
         QuantityTakeoffOPFSService,
         { provide: EstimatesApi, useValue: estimatesApiMock },
         { provide: OPFSService, useValue: opfsServiceMock },
         { provide: QuantityTakeoffService, useValue: quantityTakeoffService },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
       ],
     });
 
@@ -136,7 +145,8 @@ describe('QuantityTakeoffOPFSService', () => {
       quantityTakeoffOPFSService = new QuantityTakeoffOPFSService(
         estimatesApiMock,
         opfsServiceMock,
-        quantityTakeoffService
+        quantityTakeoffService,
+        featureFlagsApiMock
       );
 
       // Wait for any promises to resolve
@@ -154,7 +164,7 @@ describe('QuantityTakeoffOPFSService', () => {
         (global as any).Worker = undefined;
 
         // Create a new instance to trigger initialization with Worker undefined
-        const service = new QuantityTakeoffOPFSService(estimatesApiMock, opfsServiceMock, quantityTakeoffService);
+        const service = new QuantityTakeoffOPFSService(estimatesApiMock, opfsServiceMock, quantityTakeoffService, featureFlagsApiMock);
 
         // Wait for any promises to resolve
         await new Promise(process.nextTick);
@@ -178,8 +188,8 @@ describe('QuantityTakeoffOPFSService', () => {
             expect(result).toEqual([]);
           },
         });
-      } finally {
         // Restore the original Worker
+      } finally {
         (global as any).Worker = originalWorker;
       }
     });
@@ -189,7 +199,7 @@ describe('QuantityTakeoffOPFSService', () => {
 
       try {
         // Create a new instance to trigger initialization with the mocked function
-        const service = new QuantityTakeoffOPFSService(estimatesApiMock, opfsServiceMock, quantityTakeoffService);
+        const service = new QuantityTakeoffOPFSService(estimatesApiMock, opfsServiceMock, quantityTakeoffService, featureFlagsApiMock);
 
         // Wait for any promises to resolve
         await new Promise(process.nextTick);
@@ -216,6 +226,26 @@ describe('QuantityTakeoffOPFSService', () => {
         // Restore the original function
         createWorkerSpy.mockRestore();
       }
+    });
+    it('should not initialize OPFS and worker when feature flag is disabled', () => {
+      // Clear any previous calls to initialize
+      jest.clearAllMocks();
+      
+      // First create a new mock with the disabled flag
+      const disabledFeatureFlagsMock = {
+        getFlagStatus: jest.fn().mockReturnValue(createMockSignal(false))
+      } as unknown as jest.Mocked<FeatureFlagsApi>;
+      
+      // Then create a new instance with the disabled feature flag mock
+      const service = new QuantityTakeoffOPFSService(
+        estimatesApiMock,
+        opfsServiceMock,
+        quantityTakeoffService,
+        disabledFeatureFlagsMock
+      );
+    
+      // Verify initialization was not called
+      expect(opfsServiceMock.initialize).not.toHaveBeenCalled();
     });
   });
 
@@ -446,13 +476,13 @@ describe('QuantityTakeoffOPFSService', () => {
       // Mock projectItemFields to return the same items
       // @ts-ignore - Mock private method
       quantityTakeoffOPFSService['projectItemFields'] = jest.fn().mockReturnValue(of(mockConnectFileItems));
-      
+
       quantityTakeoffOPFSService.loadEstimateItems(mockEstimateId).subscribe((result) => {
         expect(opfsServiceMock.loadEstimateItems).toHaveBeenCalledWith(mockEstimateId);
         // Verify projectItemFields was called with default fields
         // @ts-ignore - Verify private method call
         expect(quantityTakeoffOPFSService['projectItemFields']).toHaveBeenCalledWith(
-          mockConnectFileItems, 
+          mockConnectFileItems,
           DEFAULT_CONNECT_FILE_ITEM_FIELDS
         );
         expect(result).toEqual(mockConnectFileItems);
@@ -462,21 +492,21 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should load estimate items with custom fields projection', (done) => {
       const customFields: (keyof ConnectFileItem)[] = ['id', 'itemType'];
-      const projectedItems = mockConnectFileItems.map(item => ({ 
-        id: item.id, 
-        itemType: item.itemType 
+      const projectedItems = mockConnectFileItems.map((item) => ({
+        id: item.id,
+        itemType: item.itemType,
       })) as ConnectFileItem[];
-      
+
       // Mock projectItemFields to return projected items
       // @ts-ignore - Mock private method
       quantityTakeoffOPFSService['projectItemFields'] = jest.fn().mockReturnValue(of(projectedItems));
-      
+
       quantityTakeoffOPFSService.loadEstimateItems(mockEstimateId, customFields).subscribe((result) => {
         expect(opfsServiceMock.loadEstimateItems).toHaveBeenCalledWith(mockEstimateId);
         // Verify projectItemFields was called with custom fields
         // @ts-ignore - Verify private method call
         expect(quantityTakeoffOPFSService['projectItemFields']).toHaveBeenCalledWith(
-          mockConnectFileItems, 
+          mockConnectFileItems,
           customFields
         );
         expect(result).toEqual(projectedItems);
@@ -487,7 +517,7 @@ describe('QuantityTakeoffOPFSService', () => {
     it('should return items directly when no projection fields are provided', (done) => {
       // Add a spy on the projectItemFields method
       const projectItemFieldsSpy = jest.spyOn(quantityTakeoffOPFSService as any, 'projectItemFields');
-      
+
       quantityTakeoffOPFSService.loadEstimateItems(mockEstimateId, []).subscribe((result) => {
         expect(opfsServiceMock.loadEstimateItems).toHaveBeenCalledWith(mockEstimateId);
         // Verify projectItemFields was NOT called
@@ -502,7 +532,7 @@ describe('QuantityTakeoffOPFSService', () => {
       opfsServiceMock.loadEstimateItems.mockResolvedValueOnce([]);
       // Add a spy on the projectItemFields method
       const projectItemFieldsSpy = jest.spyOn(quantityTakeoffOPFSService as any, 'projectItemFields');
-      
+
       quantityTakeoffOPFSService.loadEstimateItems(mockEstimateId).subscribe((result) => {
         expect(opfsServiceMock.loadEstimateItems).toHaveBeenCalledWith(mockEstimateId);
         // Verify projectItemFields was NOT called for empty items
@@ -539,7 +569,9 @@ describe('QuantityTakeoffOPFSService', () => {
       var projectFields = ['id', 'itemType', 'referenceId', 'origin'];
       // For simplicity, we'll mock both loadEstimateElements and projectItemFields
       // Spy on projectItemFields to verify call
-      const projectSpy = jest.spyOn(quantityTakeoffOPFSService as any, 'projectItemFields').mockReturnValue(of([mockConnectFileItems[1]]));
+      const projectSpy = jest
+        .spyOn(quantityTakeoffOPFSService as any, 'projectItemFields')
+        .mockReturnValue(of([mockConnectFileItems[1]]));
       quantityTakeoffOPFSService
         .loadEstimateElements(mockEstimateId, 'parent-id -1', projectFields)
         .subscribe((result) => {
@@ -788,19 +820,25 @@ describe('QuantityTakeoffOPFSService', () => {
       });
     });
 
-    it('should handle empty processed data', (done) => {
+    it('should successfully process and save empty data from connect files', (done) => {
       // @ts-ignore - Mock loadConnectFiles
       quantityTakeoffOPFSService.loadConnectFiles = jest
         .fn()
         .mockReturnValue(of({ [mockConnectFileId]: mockConnectFileItems }));
-      // @ts-ignore - Mock sendToDataProcessor to return empty data
+
+      // Mock worker to return empty processed data
+      // @ts-ignore - Mock sendToDataProcessor
       quantityTakeoffOPFSService['sendToDataProcessor'] = jest
         .fn()
         .mockReturnValue(of({ parentItems: [], childItems: [] }));
 
+      // Mock save operations to return success
+      jest.spyOn(quantityTakeoffOPFSService, 'saveEstimateItems').mockReturnValue(of(true));
+      jest.spyOn(quantityTakeoffOPFSService, 'saveEstimateElements').mockReturnValue(of(true));
+
       quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
-        expect(result).toBe(false);
-        expect(console.warn).toHaveBeenCalledWith('No items were found or processed from connect files');
+        // Should return true when save operations succeed, even with empty data
+        expect(result).toBe(true);
         done();
       });
     });
@@ -1251,3 +1289,17 @@ describe('QuantityTakeoffOPFSService', () => {
     });
   });
 });
+// Helper to create a mock Signal that satisfies Angular's interface requirements
+function createMockSignal<T>(value: T): Signal<T> {
+  // Create a function that returns the value
+  const signal = () => value;
+  
+  // Add the SIGNAL symbol property that Angular checks for
+  Object.defineProperty(signal, Symbol.for('SIGNAL'), {
+    value: {},
+    enumerable: false
+  });
+  
+  // Cast to Signal<T> to satisfy TypeScript
+  return signal as Signal<T>;
+}

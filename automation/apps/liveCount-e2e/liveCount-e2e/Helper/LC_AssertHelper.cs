@@ -312,5 +312,10 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationSidePanelPage.WaitUntilElementStyleDropdownIsVisible();
       _graphicalTakeoffAnnotationSidePanelPage.WaitElementStyleDropdownIsPresent(styleText);
     }
+
+    public void MessageAnnotaionDetailsPanelAssertHelper(CommonAnnotationData messageAnnotaionDetailsPanel)
+    {
+      Assert.Equal(messageAnnotaionDetailsPanel.messageAnnotationNotSelected, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextMessageAnnotationNotSelected());
+    }
   }
 }

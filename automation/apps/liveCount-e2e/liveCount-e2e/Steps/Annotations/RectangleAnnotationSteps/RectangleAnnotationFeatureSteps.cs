@@ -332,9 +332,12 @@ namespace liveCount_e2e.Steps.TakeoffPageSteps.RectangleAnnotationSteps
     public void ThenEstimatorCalibratesTheDrawingsScaleForRectangle()
     {
       PointCoords[] selectRectCoords = { new(125, 125) };
+      PointCoords[] deselectRectCoords = { new(400, 400) };
       PointCoords[] calibrateCoords = { new(700, 450), new(900, 450) };
 
       _canvasScaleHelper.CalibrateDrawingScale(calibrateCoords, "100");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectRectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectRectCoords);
       _waitHelper.PowerNap("medium");
       _assertHelper.RectangleAssertHelper(_areaPerimeterCalibratedScale);
