@@ -9,7 +9,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 export class FileReplacementPopupActionsComponent {
   @Output() replace = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();
-  @Input() isSingleFile: boolean;
+  @Input() isDownloadingSingleFile: boolean;
 
   cancelAction() {
     this.cancel.emit();
