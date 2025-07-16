@@ -1,9 +1,9 @@
 import { AnnotationCommands, AnnotationCommandsUnion } from '@hcworkspace/shared/estimating/annotations/api';
 import {
-  ActionType,
   Annotation,
   AnnotationFilterState,
   AnnotationGroup,
+  AnnotationGroupSaveObject,
   CommonContinuationPointProps,
   CommonTakeoffAnnotationProps,
   CrudOperation,
@@ -63,8 +63,8 @@ import {
   updateAnnotationBaseFilters,
   updateAnnotationFilterCategories,
   updateAnnotationGroup,
-  updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   updateAnnotationGroupSuccess,
+  updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   updateAnnotationScale,
   updateAnnotationScaleFailure,
   updateAnnotationScaleSuccess,
@@ -90,6 +90,7 @@ export interface AnnotationsState {
    */
   loaded: boolean;
   pendingAnnotationGroupsById: { [groupId: string]: AnnotationGroup };
+  annotationGroupsBeingSaved: AnnotationGroup[];
   currentAnnotation: AnnotationGroup;
   promptDeleteLinkedGroupId: string;
   isAnnotationGroupUpdated: boolean;
@@ -130,6 +131,7 @@ export const initialState: AnnotationsState = {
   annotationGroups: [],
   loaded: false,
   pendingAnnotationGroupsById: {},
+  annotationGroupsBeingSaved: [],
   currentAnnotation: null,
   promptDeleteLinkedGroupId: null,
   isAnnotationGroupUpdated: false,
@@ -265,24 +267,21 @@ export function annotationsReducer(
       break;
     }
     case commitPendingAnnotationGroups.type: {
-      // Moving the pending annotation group to be committed to the persistent `annotationGroups`. If the group was
+      // Moving the pending annotation group to be committed to `annotationGroupsBeingSaved`. If the group was
       // still pending and another save request came in, the newest changes would not be saved to the server (see
       // effects where saves for pending annotations are only applied locally until it's committed).
 
-      const pendingAnnotationGroups = { ...state.pendingAnnotationGroupsById };
-      let annotationGroups: AnnotationGroup[] = [];
+      const pendingAnnotationGroupsById = { ...state.pendingAnnotationGroupsById };
+      let annotationGroupsBeingSaved: AnnotationGroup[] = [];
       action.groups.forEach((group) => {
-        delete pendingAnnotationGroups[group.id];
-
-        if (state.drawingId === group.drawingId) {
-          annotationGroups.push(group);
-        }
+        delete pendingAnnotationGroupsById[group.id];
+        annotationGroupsBeingSaved.push(group);
       });
 
       state = {
         ...state,
-        annotationGroups: [...state.annotationGroups, ...annotationGroups],
-        pendingAnnotationGroupsById: pendingAnnotationGroups,
+        annotationGroupsBeingSaved: [...state.annotationGroupsBeingSaved, ...annotationGroupsBeingSaved],
+        pendingAnnotationGroupsById,
       };
       break;
     }
@@ -1077,4 +1076,93 @@ function applyMeasurementPatchToAnnotationGroup(patch: MeasurementPatch, group: 
     });
   }
   return group;
+}
+
+function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSaveObject[]): AnnotationsState {
+  // TODO: Generic "saveAnnotationGroupsSuccess" is confusing here, because the payload is
+  // set up for use cases that do not exist (for example deleting multiple multi-page groups
+  // at a time). I suggest we remove "saveAnnotationGroupsSuccess" and then keep distinct
+  // reducer handlers for split, merge, etc.
+
+  const annotationGroups = [...previousState.annotationGroups];
+  const savedGroupIds: string[] = [];
+  const savedTakeoffIds: string[] = [];
+  const deletedGroupIds: string[] = [];
+
+  const annotationGroupsBeingSaved = previousState.annotationGroupsBeingSaved.filter((pending) => {
+    if (saveObjects.some((saveObject) => saveObject.annotationGroup.id === pending.id)) {
+      return false;
+    }
+    return true;
+  });
+
+  const replacedAnnotationGroups: AnnotationGroup[] = [];
+
+  saveObjects.forEach((saveObject) => {
+    const existingIndex = annotationGroups.findIndex(
+      (existingGroup) => saveObject.annotationGroup.id === existingGroup.id
+    );
+
+    if (existingIndex > -1) {
+      if (saveObject.crudOperation === CrudOperation.delete) {
+        annotationGroups.splice(existingIndex, 1);
+        deletedGroupIds.push(saveObject.annotationGroup.id);
+      } else {
+        // if save
+        const replaced = annotationGroups[existingIndex];
+        replacedAnnotationGroups.push(replaced);
+        savedGroupIds.push(saveObject.annotationGroup.id);
+        if (saveObject.annotationGroup.estimateLineItemId) {
+          savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
+        }
+
+        annotationGroups[existingIndex] = saveObject.annotationGroup;
+      }
+    } else {
+      if (saveObject.crudOperation === CrudOperation.delete) {
+        deletedGroupIds.push(saveObject.annotationGroup.id);
+      } else {
+        // if save
+        if (saveObject.annotationGroup.drawingId === previousState.drawingId) {
+          // only show annotations for the current drawing
+          annotationGroups.push(saveObject.annotationGroup);
+        }
+
+        savedGroupIds.push(saveObject.annotationGroup.id);
+        if (saveObject.annotationGroup.estimateLineItemId) {
+          savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
+        }
+      }
+    }
+  });
+
+  const drawingId = saveObjects.some((x) => x.annotationGroup.multiPageId)
+    ? undefined // if multi-page, it saved or deleted groups on other drawings too
+    : saveObjects[0].annotationGroup.drawingId;
+
+  const annotationsSaved =
+    savedGroupIds.length > 0
+      ? buildAnnotationsSaved(savedGroupIds, drawingId, replacedAnnotationGroups)
+      : previousState.annotationsSaved;
+
+  const annotationsDeleted =
+    deletedGroupIds.length > 0
+      ? buildAnnotationsDeleted(drawingId, annotationGroups)
+      : previousState.annotationsDeleted;
+
+  const filterTakeoffIds =
+    previousState.filterTakeoffIds.length > 0
+      ? Array.from(new Set(previousState.filterTakeoffIds.concat(savedTakeoffIds)))
+      : previousState.filterTakeoffIds;
+
+  const nextState = {
+    ...previousState,
+    annotationGroups,
+    annotationsSaved,
+    annotationsDeleted,
+    annotationGroupsBeingSaved,
+    currentAnnotation: null,
+    filterTakeoffIds,
+  };
+  return nextState;
 }

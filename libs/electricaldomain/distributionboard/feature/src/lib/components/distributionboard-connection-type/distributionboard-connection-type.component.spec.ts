@@ -4,6 +4,7 @@ import { DistributionBoardFacade } from '@hcworkspace/electricaldomain/distribut
 import { ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { signal } from '@angular/core';
 
 describe('DistributionboardConnectionTypeComponent', () => {
   let component: DistributionboardConnectionTypeComponent;
@@ -21,7 +22,8 @@ describe('DistributionboardConnectionTypeComponent', () => {
 
   let dbFacade: Partial<DistributionBoardFacade> = {
     connectionType$: of(ElectricalConnectionType.AcThreePhaseNeutral),
-    connectionTypeOptions$: of(connectionTypeOptions)
+    connectionTypeOptions$: of(connectionTypeOptions),
+    isInputEnabledSignal: signal(true),
   }
 
   beforeEach(async () => {

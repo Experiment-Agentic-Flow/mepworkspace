@@ -9,7 +9,7 @@ import {
   ViewChildren,
 } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable, skip, Subject, takeUntil, take, combineLatest, filter, first } from 'rxjs';
+import { Observable, skip, Subject, takeUntil, take, combineLatest, filter } from 'rxjs';
 import { ProductSelectionService } from '../../services/product-selection.service';
 import { SearchService } from '../../services/search.service';
 import { ProductsViewTypes, Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
@@ -355,6 +355,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     const materials = params['materials'] || DEFAULT_FILTER_VALUE;
     const installTypes = params['installTypes'] || DEFAULT_FILTER_VALUE;
     const productTypes = params['productTypes'] || DEFAULT_FILTER_VALUE;
+    const materialSchedule = params['materialSchedule'] || DEFAULT_FILTER_VALUE;
+    const pressureClass = params['pressureClass'] || DEFAULT_FILTER_VALUE;
     const fergusonFeatured = params['fergusonFeatured'] || false;
 
     this.filtersState = {
@@ -364,6 +366,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       materials,
       installTypes,
       productTypes,
+      materialSchedule,
+      pressureClass,
       touched: true,
     };
 
