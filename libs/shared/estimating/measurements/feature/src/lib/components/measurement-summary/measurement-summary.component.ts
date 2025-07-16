@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, linkedSignal, ViewChild } from '@angular/core';
+import { Component, computed, linkedSignal, signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -19,8 +19,10 @@ import {
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { DxPopupModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { ContextMenuPreparingEvent, FilterRow } from 'devextreme/ui/data_grid';
+import { ColumnPickerItem } from 'libs/shared/user-interface/mep-grid/src/lib/components/column-picker/column-picker-item.model';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 
 export const measurementSummary_showOnlyFromCurrentDrawing_settingsKey =
@@ -46,7 +48,15 @@ export type MeasurementRowData = {
   selector: 'mep-measurement-summary',
   templateUrl: './measurement-summary.component.html',
   styleUrl: './measurement-summary.component.scss',
-  imports: [CommonModule, TranslocoDirective, SharedUserInterfaceMepGridModule, MeasurementsDataAccessModule],
+  imports: [
+    CommonModule,
+    TranslocoDirective,
+    SharedUserInterfaceMepGridModule,
+    MeasurementsDataAccessModule,
+    DxToolbarModule,
+    DxTooltipModule,
+    DxPopupModule,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -59,6 +69,9 @@ export class MeasurementSummaryComponent {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   private filterRowOptions: FilterRow = null;
+  columnPickerItems: ColumnPickerItem[];
+  private readonly columnPickerPaddingHeightOffset = 64;
+  columnPickerMaxHeight = signal(null);
 
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
@@ -221,6 +234,7 @@ export class MeasurementSummaryComponent {
       createColumnOptions({
         alignment: 'center',
         caption: this.translate('quantity'),
+        name: 'quantity',
         columns: [
           createColumnOptions({
             alignment: 'right',
@@ -388,5 +402,81 @@ export class MeasurementSummaryComponent {
 
   private translate(key: string) {
     return this.translocoService.translate(`${featureScopeName}.summary.${key}`);
+  }
+
+  readonly isColumnPickerVisible = signal(false);
+
+  public setupGridColumnPickerItems() {
+    this.columnPickerMaxHeight.set(
+      `${this.mepGrid.dxGridElementRef.nativeElement.offsetHeight - this.columnPickerPaddingHeightOffset}px`
+    );
+    this.isColumnPickerVisible.set(!this.isColumnPickerVisible());
+    this.columnPickerItems = [];
+    let visibleColumns = this.mepGrid.dxGrid.instance.getVisibleColumns();
+    let i = 0;
+    let isVisibleLevelColumnsBand = false;
+    //add bands columns from all levels to visible columns
+    do {
+      const visibleLevelColumnsBand = this.mepGrid.dxGrid.instance
+        .getVisibleColumns(i)
+        .filter((column) => column.isBand);
+      if (visibleLevelColumnsBand.length > 0) {
+        isVisibleLevelColumnsBand = true;
+        visibleColumns = [...visibleColumns, ...visibleLevelColumnsBand];
+      } else {
+        isVisibleLevelColumnsBand = false;
+      }
+      i++;
+    } while (isVisibleLevelColumnsBand);
+
+    this.setupColumnPickerItems(this.columnPickerItems, this.mepGrid.gridOptions.columns, visibleColumns);
+    this.columnPickerItems = this.columnPickerItems.sort((a, b) => a.text.localeCompare(b.text));
+
+    this.columnPickerItems.forEach((item) => {
+      if (item.children && item.children.length > 0) {
+        item.children = item.children.sort((a, b) => a.text.localeCompare(b.text));
+      }
+    });
+  }
+
+  private setupColumnPickerItems(columnPickerItems, columns, visibleColumns) {
+    columns
+      .filter((column) => column.showInColumnChooser && column.visible)
+      .forEach((column) => {
+        const childColumnPickerItems = column.columns
+          ? column.columns.map((childColumn) => this.createColumnPickerItem(childColumn, column, visibleColumns))
+          : [];
+
+        const columnItem = this.createColumnPickerItem(column, null, visibleColumns);
+        columnItem.children = childColumnPickerItems;
+
+        columnPickerItems.push(columnItem);
+      });
+  }
+
+  private createColumnPickerItem(column, parentColumn, visibleColumns) {
+    const isParent = !!column.columns;
+    const isVisibleColumn = (item) => visibleColumns.find((visibleColumn) => visibleColumn.name === item.name);
+    const notAllChildrenSelected = isParent && column.columns.some((child) => !isVisibleColumn(child));
+
+    return {
+      key: column.name,
+      text: column.caption,
+      parentKey: parentColumn ? parentColumn.name : undefined,
+      expanded: !!parentColumn,
+      isSelected: !!isVisibleColumn(column),
+      children: parentColumn ? column.columns : [],
+      isIndeterminate: notAllChildrenSelected && !!isVisibleColumn(column),
+      disabled: !column.allowHiding,
+    };
+  }
+
+  onColumnPickerSelectionChanged(e: { selection: ColumnPickerItem[] }) {
+    this.mepGrid.dxGrid.instance.beginUpdate();
+    e.selection.forEach((item) => {
+      this.mepGrid.dxGrid.instance.columnOption(item.key, 'visible', item.isSelected);
+    });
+    this.mepGrid.dxGrid.instance.refresh();
+    this.mepGrid.dxGrid.instance.endUpdate();
   }
 }

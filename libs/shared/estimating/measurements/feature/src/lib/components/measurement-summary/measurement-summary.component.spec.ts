@@ -972,6 +972,110 @@ describe('MeasurementSummaryComponent', () => {
     });
   });
 
+  describe('column pickerItems', () => {
+    beforeEach(() => {
+      estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+        signal([
+          {
+            id: 'test-measurement-id',
+            layerId: 'layer-id',
+            itemDescription: 'item-description',
+            annotationDescription: 'annotation-description',
+            length: 5,
+            count: 6,
+            area: 7,
+            groupType: AnnotationGroupType.lengthTakeoff,
+            isLinked: true,
+            drawingIds: ['drawing-id'],
+            userName: 'user-name',
+          } as Measurement,
+        ])
+      );
+    });
+    it('should setup column picker items', () => {
+      const visibleColumns = [
+        {
+          dataField: 'quantity',
+          caption: 'Quantity',
+          name: 'quantity',
+          isBand: true,
+          columns: [
+            { datafield: 'length', name: 'length' },
+            { dataField: 'area', name: 'area' },
+            { dataField: 'count', name: 'count' },
+          ],
+        },
+        { dataField: 'length', name: 'length' },
+        { dataField: 'count', name: 'count' },
+      ];
+      const comp = createComponent();
+      const gridOptions = comp.gridOptions();
+      const columns = gridOptions.columns;
+      comp.mepGrid = {
+        dxGrid: {
+          instance: {
+            refresh: jest.fn().mockName('refresh'),
+            selectRows: jest.fn().mockName('selectRows'),
+            navigateToRow: jest.fn().mockName('navigateToRow'),
+            getVisibleColumns: jest
+              .fn()
+              .mockName('getVisibleColumns')
+              .mockReturnValueOnce(visibleColumns)
+              .mockReturnValueOnce(visibleColumns)
+              .mockReturnValueOnce([]),
+          },
+        },
+        gridOptions: {
+          columns: columns,
+        },
+        dxGridElementRef: {
+          nativeElement: {
+            offsetHeight: 100,
+          },
+        },
+      } as any;
+
+      comp.setupGridColumnPickerItems();
+
+      const columnPickerItems = comp.columnPickerItems;
+      expect(columnPickerItems).toBeDefined();
+      expect(columnPickerItems.length).toBeGreaterThan(0);
+    });
+    it('should update column picker items when columns change', () => {
+      const comp = createComponent();
+      comp.mepGrid = {
+        dxGrid: {
+          instance: {
+            beginUpdate: jest.fn().mockName('beginUpdate'),
+            endUpdate: jest.fn().mockName('endUpdate'),
+            refresh: jest.fn().mockName('refresh'),
+            selectRows: jest.fn().mockName('selectRows'),
+            navigateToRow: jest.fn().mockName('navigateToRow'),
+            columnOption: jest.fn().mockName('columnOption'),
+          },
+        },
+      } as any;
+
+      comp.onColumnPickerSelectionChanged({
+        selection: [
+          { key: 'columnA', isSelected: true },
+          { key: 'columnB', isSelected: true },
+        ] as any,
+      });
+
+      // Assert
+      expect(comp.mepGrid.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
+      expect((comp.mepGrid.dxGrid.instance.columnOption as jest.Mock).mock.calls[0][0]).toEqual('columnA');
+      expect((comp.mepGrid.dxGrid.instance.columnOption as jest.Mock).mock.calls[0][1]).toEqual('visible');
+      expect((comp.mepGrid.dxGrid.instance.columnOption as jest.Mock).mock.calls[0][2]).toEqual(true);
+      expect((comp.mepGrid.dxGrid.instance.columnOption as jest.Mock).mock.calls[1][0]).toEqual('columnB');
+      expect((comp.mepGrid.dxGrid.instance.columnOption as jest.Mock).mock.calls[1][1]).toEqual('visible');
+      expect((comp.mepGrid.dxGrid.instance.columnOption as jest.Mock).mock.calls[1][2]).toEqual(true);
+      expect(comp.mepGrid.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
+    });
+  });
+
   function getGridDataSource() {
     return component.gridOptions().dataSource as CustomStore<MeasurementRowData, string>;
   }

@@ -2,6 +2,38 @@
   <div id="header-container">
     <div class="header-left-side">
       <label class="header-title">{{ t('summary.title') }}</label>
+
+      <div class="right-separator">|</div>
+
+      <button
+        #columnPickerButton
+        class="btn image-button"
+        type="button"
+        title="{{ t('summary.showHideColumns') }}"
+        (click)="setupGridColumnPickerItems()"
+      >
+        <img src="assets/shared/images/column-picker.svg" alt="" />
+      </button>
+      <dx-popup
+        [wrapperAttr]="{ id: 'measurement-summary-column-picker-wrapper' }"
+        [width]="'auto'"
+        [height]="'auto'"
+        [showTitle]="true"
+        [title]="t('summary.columnPicker')"
+        [dragEnabled]="false"
+        [shading]="false"
+        [showCloseButton]="false"
+        [hideOnOutsideClick]="true"
+        [visible]="isColumnPickerVisible()"
+      >
+        <dxo-position my="top left" at="left bottom" [of]="columnPickerButton"></dxo-position>
+        <mep-grid-column-picker
+          [maxHeight]="columnPickerMaxHeight()"
+          [items]="columnPickerItems"
+          (selectionChanged)="onColumnPickerSelectionChanged($event)"
+        ></mep-grid-column-picker>
+      </dx-popup>
+
       <div class="right-separator">|</div>
       <div id="toggle-current-drawing">
         <button
@@ -33,7 +65,6 @@
       <i data-test-id="close-measurement-summary" class="modus-icons" (click)="close()">close</i>
     </div>
   </div>
-
   <mep-grid
     class="mep-grid-compact"
     [gridOptions]="gridOptions()"
