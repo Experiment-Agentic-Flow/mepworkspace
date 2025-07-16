@@ -39,8 +39,8 @@ export interface FileDownloadResult {
 export interface DownloadState {
   screenType: string;
   isDownloading: boolean;
-  totalFilesCount: number;
-  processedFilesCount: number;
+  isSingleFile: boolean;
+  progressPercent: number;
 }
 
 export interface DownloadFilesData {

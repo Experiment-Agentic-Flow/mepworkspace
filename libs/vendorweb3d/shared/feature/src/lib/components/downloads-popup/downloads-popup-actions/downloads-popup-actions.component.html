@@ -1,7 +1,7 @@
 <div
   class="actions"
   [ngClass]="
-    downloadsPopupContentType === contentType.DownloadHistory || downloading ? 'download-history' : 'download-list'
+    downloadsPopupContentType === contentType.DownloadHistory || isDownloading ? 'download-history' : 'download-list'
   "
 >
   <ng-container *ngIf="downloadsPopupContentType === contentType.DownloadHistory">
@@ -16,8 +16,7 @@
   </ng-container>
   <ng-container *ngIf="downloadsPopupContentType === contentType.DownloadList">
     <dx-button
-      *ngIf="!downloading"
-      [disabled]="disabled"
+      *ngIf="!isDownloading"
       icon="/assets/images/icons/icon-trash.svg"
       class="btn outlined"
       stylingMode="outlined"
@@ -27,8 +26,7 @@
     ></dx-button>
     <div class="download-action">
       <dx-button
-        *ngIf="!downloading && hasSelectedFiles"
-        [disabled]="disabled"
+        *ngIf="!isDownloading && hasSelectedFiles"
         icon="/assets/images/icons/icon-download.svg"
         class="btn"
         text="Download Selected"
@@ -40,14 +38,14 @@
         [altchaStatusConfig]="altchaStatusConfig"
       ></mep-altcha-status>
     </div>
-    <div class="downloading-container" *ngIf="downloading">
+    <div class="downloading-container" *ngIf="isDownloading">
       <dx-load-indicator id="small-indicator" height="20" width="20"></dx-load-indicator>
       <div class="downloading">
         {{
-          totalFilesCount === 1
+          isDownloadingSingleFile
           ? 'Downloading File...'
-          : downloadPercent > 0
-            ? 'Downloading Files... (' + downloadPercent + '%)'
+          : downloadProgressPercent > 0
+            ? 'Downloading Files... (' + downloadProgressPercent + '%)'
             : 'Downloading Files...'
         }}
       </div>

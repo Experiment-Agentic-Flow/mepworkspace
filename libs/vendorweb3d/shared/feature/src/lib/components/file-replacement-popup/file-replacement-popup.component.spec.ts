@@ -49,14 +49,14 @@ describe('FileReplacementPopupComponent', () => {
     const description: ReplaceFilesPopupDescription = { filesCount: 1, fileName: 'test' };
     component['setDescription'](description);
     expect(component.description).toBe('“test” already exists. Replacing it will overwrite its content.');
-    expect(component.isSingleFile).toBe(true);
+    expect(component.isDownloadingSingleFile).toBe(true);
   });
 
   it('should set description correctly for multiple files', () => {
     const description: ReplaceFilesPopupDescription = { filesCount: 3, fileName: 'test' };
     component['setDescription'](description);
     expect(component.description).toBe('Multiple files, including “test”, already exist. Replacing them will overwrite their content.');
-    expect(component.isSingleFile).toBe(false);
+    expect(component.isDownloadingSingleFile).toBe(false);
   });
 
   it('should subscribe to replaceFilesPopupDescription on init and update description', () => {
@@ -64,6 +64,6 @@ describe('FileReplacementPopupComponent', () => {
     popupControlService.replaceFilesPopupDescription.next(description);
     fixture.detectChanges();
     expect(component.description).toBe('Multiple files, including “test”, already exist. Replacing them will overwrite their content.');
-    expect(component.isSingleFile).toBe(false);
+    expect(component.isDownloadingSingleFile).toBe(false);
   });
 });

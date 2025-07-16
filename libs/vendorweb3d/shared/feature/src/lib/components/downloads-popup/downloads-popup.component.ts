@@ -62,8 +62,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   };
   currentPage: number = 1;
   isDownloading: boolean;
-  downloadPercent: number;
-  totalFilesCount: number;
+  downloadProgressPercent: number;
+  isDownloadingSingleFile: boolean;
   toastConfig: ToastConfig;
   showToastNotification: boolean = false;
   historyLoading$: Observable<boolean>;
@@ -412,8 +412,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       )
       .subscribe((downloadState: DownloadState) => {
         this.isDownloading = downloadState.isDownloading;
-        this.totalFilesCount = downloadState.totalFilesCount;
-        this.downloadPercent = Math.ceil((downloadState.processedFilesCount / this.totalFilesCount) * 100);
+        this.isDownloadingSingleFile = downloadState.isSingleFile;
+        this.downloadProgressPercent = downloadState.progressPercent;
       });
   }
 
