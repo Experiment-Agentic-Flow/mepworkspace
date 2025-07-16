@@ -116,11 +116,8 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
       }
     });
 
-    this.multiWindowsManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe$)).subscribe({
-      next: (value: Message) => {
-        console.log('EcuiTakeoffCalculatorComponent received message: ', value); // TODOSS
-
-        if (value.event === 'selectedItem') {
+    this.multiWindowsManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe$)).subscribe((value: Message) => {
+      if (value.event === 'selectedItem') {
         this.keepAnnotationSelected = false;
       } else if (value.event === 'estimateItemAddedSuccessfully') {
         if (this.estimateItemAddInProgress && this.selectedAnnotationGroup) {
@@ -128,13 +125,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
           this.selectAnnotationAndValue();
         }
         this.estimateItemAddInProgress = false;
-      }
-      },
-      error: (err) => {
-        console.error('EcuiTakeoffCalculatorComponent Error receiving message:', err); // TODOSS 
-      },
-      complete: () => {
-        console.log('EcuiTakeoffCalculatorComponent Message subscription completed'); // TODOSS
       }
     });
 

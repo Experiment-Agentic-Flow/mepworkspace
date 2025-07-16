@@ -1156,23 +1156,20 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // Clear undo/redo stack
     this.undoRedoStack.clear();
 
-    this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe(
-        (value) => {
-          console.log('EstimateComponent Received message from multiWindowManager:', value); // TODOSS
-          if (value.event === "AddNewEstimateItem") {
-            const result = value.data as AddEstimateItemFromTakeoffCalculator;
-            this.addSingleItemToEstimate(
-              "multiWindowService",
-              result.costLibraryId,
-              result.costLibraryItemId,
-              result.costCenterId
-            );
-          } else if (value.event === "graphicalTakeoffInitialized") {
-            const row = this.viewState.getActiveRow();
-            this.spreadSheetSelectedItemChanged(row, true);
-          }
-        }
-      );
+    this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value) => {
+      if (value.event === "AddNewEstimateItem") {
+        const result = value.data as AddEstimateItemFromTakeoffCalculator;
+        this.addSingleItemToEstimate(
+          "multiWindowService",
+          result.costLibraryId,
+          result.costLibraryItemId,
+          result.costCenterId
+        );
+      } else if (value.event === "graphicalTakeoffInitialized") {
+        const row = this.viewState.getActiveRow();
+        this.spreadSheetSelectedItemChanged(row, true);
+      }
+    });
 
     this.estimatesFacade.isCanvasTabOpening$
       .pipe(
