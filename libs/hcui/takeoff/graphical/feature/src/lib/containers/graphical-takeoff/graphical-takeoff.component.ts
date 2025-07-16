@@ -55,8 +55,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeDrawing: any = {}; //Needed here
   isBottomPanelOpen = false;
   isSplitDisabled = false;
-  defaultCanvasSplit = 70;
-  defaultBottomPanelSplit = 30;
+  defaultCanvasSplit = 60;
+  defaultBottomPanelSplit = 40;
   defaultCollapsedBottomPanelSplitPixel = 46;
   canvasSplitSize: number;
   bottomPanelSplitSize: number;
