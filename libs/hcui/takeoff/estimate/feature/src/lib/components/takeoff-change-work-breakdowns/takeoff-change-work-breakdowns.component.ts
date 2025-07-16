@@ -6,6 +6,7 @@ import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -14,7 +15,6 @@ import { DxPopupModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-takeoff-change-work-breakdowns',
-  standalone: true,
   imports: [
     WbsSelectComponent,
     DxPopupModule,
@@ -30,6 +30,7 @@ export class TakeoffChangeWorkBreakdownsComponent {
   @ViewChild(WbsSelectComponent) wbsSelectComponent: WbsSelectComponent;
   readonly visible = input<boolean>(false);
   readonly isPopUpOpen = output<boolean>();
+  readonly wbsUpdateSuccess = output<boolean>();
 
   private readonly estimateTakeoffFacade = inject(EstimateTakeoffFacade);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
@@ -37,6 +38,7 @@ export class TakeoffChangeWorkBreakdownsComponent {
   private readonly takeoffWbsService = inject(TakeoffWbsBuilderService);
   private readonly hcuiWbsApi = inject(HcuiWbsApi);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly estimateApi = inject(EstimatesApi);
 
   isBusy = false;
   isLineItemError = computed<boolean>(() => this.estimateTakeoffFacade.isLineItemError());
@@ -47,24 +49,29 @@ export class TakeoffChangeWorkBreakdownsComponent {
   hasWbsChanges = signal(false);
 
   constructor() {
-    effect(
-      () => {
-        if (this.visible()) {
-          const selectedWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
-            this.selectedItemsSignalService.getSelectedItems(),
-            this.wbsTreeList()
-          );
-          this.hcuiWbsApi.setSelectedTags(selectedWbsTags);
+    effect(() => {
+      if (this.visible()) {
+        const selectedWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
+          this.selectedItemsSignalService.getSelectedItems(),
+          this.wbsTreeList()
+        );
+        this.hcuiWbsApi.setSelectedTags(selectedWbsTags);
 
-          // Reset form dirty state when the popup is opened
-          this.hasWbsChanges.set(false);
+        // Reset form dirty state when the popup is opened
+        this.hasWbsChanges.set(false);
 
+        setTimeout(() => {
           this.trackFormWbsChanges();
-        }
-      },
-
-      { allowSignalWrites: true }
-    );
+        }, 200);
+      }
+    });
+    effect(() => {
+      if (this.estimateTakeoffFacade.isWbsUpdatedSuccessfully()) {
+        this.isBusy = false;
+        this.wbsUpdateSuccess.emit(true);
+        this.isPopUpOpen.emit(false);
+      }
+    });
   }
   private trackFormWbsChanges(): void {
     const wbsSelectionForm = this.wbsSelectComponent?.form();
@@ -81,6 +88,17 @@ export class TakeoffChangeWorkBreakdownsComponent {
   }
 
   onSubmit(): void {
-    this.isPopUpOpen.emit(false);
+    this.isBusy = true;
+
+    const selectedTags = this.hcuiWbsApi.selectedTags();
+    const selectEstimateLineItems = this.selectedItemsSignalService.getSelectedItems();
+
+    const wbsUpdateRequest = this.takeoffWbsService.setWbsDataForUpdate(
+      this.estimateApi.selectedEstimateId(),
+      selectEstimateLineItems,
+      selectedTags
+    );
+
+    this.estimateTakeoffFacade.updateEstimateLineItemsWbs(wbsUpdateRequest);
   }
 }

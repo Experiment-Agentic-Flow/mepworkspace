@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
@@ -11,21 +11,23 @@ import { TranslocoDirective } from '@ngneat/transloco';
 
 defineCustomElements();
 @Component({
-  selector: 'mep-cable-euro-class-ui',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, TranslocoDirective],
-  templateUrl: './cable-euro-class.ui.html',
-  styleUrls: ['./cable-euro-class.ui.scss'],
+    selector: 'mep-cable-euro-class-ui',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, TranslocoDirective],
+    templateUrl: './cable-euro-class.ui.html',
+    styleUrls: ['./cable-euro-class.ui.scss']
 })
 export class CableEuroClassUi {
 
   euroClass$: Observable<CableEuroClassification|undefined>;
   euroClassOpts$: Observable<CableEuroClassificationOptions|undefined>;
 
+  isInputEnabledSignal: Signal<boolean>;
+
   constructor(private cableFacade: CableFacade) {
     this.euroClassOpts$ = this.cableFacade.fetchedEuroClassificationOptions$;
     this.euroClass$ = this.cableFacade.cableEuroClass$;
+    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
   }
 
   get euroClassTooltipText(): string {

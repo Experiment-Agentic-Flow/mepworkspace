@@ -4,8 +4,8 @@ import { ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 describe('DownloadFilesActions Actions', () => {
   it('should addDownloads action with payload', () => {
     const productFiles: ProductDetailsFile[] = [
-      { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-      { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+      { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
+      { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
     ];
     const action = DownloadFilesActions.addDownloads({ productFiles, screenType: '', addedItemsCount: null });
     expect(action.type).toBe('[Downloads] Add Download');
@@ -102,5 +102,18 @@ describe('DownloadFilesActions Actions', () => {
     const routePopupDoNotShow = true;
     const action = DownloadFilesActions.routePopupDoNotShow({ routePopupDoNotShow });
     expect(action.type).toBe('[Route Popup] Route Popup Do Not Show Again');
+  });
+
+  it('should create applicationVersion action', () => {
+    const applicationVersion = 2025;
+    const action = DownloadFilesActions.applicationVersion({ applicationVersion });
+    expect(action.type).toBe('[ApplicationVersion] Set Application Version');
+  });
+
+  it('should create fetchLatestProductImage action with payload', () => {
+    const productId = 123;
+    const action = DownloadFilesActions.fetchLatestProductImage({ productId });
+    expect(action.type).toBe('[fetchLatestProductImage] Fetch Latest Product Image');
+    expect(action.productId).toBe(productId);
   });
 });

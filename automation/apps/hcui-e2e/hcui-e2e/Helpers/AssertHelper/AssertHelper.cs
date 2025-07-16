@@ -2,12 +2,14 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.FavoritesLists;
+using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
+using MEP.automation.settings.Pages;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -21,26 +23,30 @@ namespace hcui_e2e.Helpers.AssertHelper
   {
     private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
+    private DrawingsPage _drawingsPage;
     private EstimatesPage _estimatesPage;
     private int[] xyCoords = { 0, 0, 348, 0 };
     private ItemsPage _itemsPage;
     private NavigationMenuPage _navigationMenuPage;
     private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
     private ProjectHelper _projectHelper;
+    private SettingsStylesPage _settingsStylesPage;
     private Spinners _spinner;
     private SummaryPage _summaryPage;
     private int index = 0;
     private AddItemsToFavoritesListsPage _addItemsToFavoritesListsPage;
 
-    public AssertHelper(AddItemsToFavoritesListsPage addItemsToFavoritesListsPage, AuditTrailPage auditTrailPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
+    public AssertHelper(AddItemsToFavoritesListsPage addItemsToFavoritesListsPage, AuditTrailPage auditTrailPage, DrawingsPage drawingsPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, SettingsStylesPage settingsStylesPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
     {
       _addItemsToFavoritesListsPage = addItemsToFavoritesListsPage;
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
+      _drawingsPage = drawingsPage;
       _estimatesPage = estimatesPage;
       _itemsPage = ItemsPage;
       _navigationMenuPage = navigationMenuPage;
       _projectHelper = projectHelper;
+      _settingsStylesPage = settingsStylesPage;
       _spinner = spinner;
       _summaryPage = summaryPage;
     }
@@ -247,6 +253,22 @@ namespace hcui_e2e.Helpers.AssertHelper
       {
         throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
       }
+    }
+
+    public void AssertNumberOfDrawings(string expectedNumberOfDrawings)
+    {
+      Assert.Equal(expectedNumberOfDrawings, _drawingsPage.ReturnTextforNumberOfDrawings());
+    }
+
+    public void AssertNewStyleData()
+    {
+      Assert.Equal("_LCN AUTO STYLE", _settingsStylesPage.ReturnTextStyleName(0));
+      Assert.Equal("Cross", _settingsStylesPage.ReturnTextPointStyle());
+      Assert.Equal("Dashed", _settingsStylesPage.ReturnTextLineStyle(0));
+      Assert.Equal("5", _settingsStylesPage.ReturnTextPointSize(0));
+      Assert.Equal("10", _settingsStylesPage.ReturnTextStrokeWidth(0));
+      Assert.Equal("5", _settingsStylesPage.ReturnStyleHighlighterWidth(0));
+      Assert.Equal("LCN", _settingsStylesPage.ReturnTextPointTextField());
     }
 
     public void AssertSummaryGridWithItemTypeGrouping(EstimateLineItemData summaryGridData, int index)

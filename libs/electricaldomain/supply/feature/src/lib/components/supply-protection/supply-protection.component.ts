@@ -12,11 +12,10 @@ import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/d
 import { Observable, Subscription } from 'rxjs';
 
 @Component({
-  selector: 'mep-supply-protection',
-  templateUrl: './supply-protection.component.html',
-  styleUrl: './supply-protection.component.scss',
-  standalone: true,
-  imports: [CommonModule, FormsModule, ProtectionComponent, UiconfigDirective]
+    selector: 'mep-supply-protection',
+    templateUrl: './supply-protection.component.html',
+    styleUrl: './supply-protection.component.scss',
+    imports: [CommonModule, FormsModule, ProtectionComponent, UiconfigDirective]
 })
 export class SupplyProtectionComponent implements OnInit, OnDestroy {
   projectId: string;

@@ -4,38 +4,38 @@ import * as WbsActions from '@hcworkspace/hcui/wbs/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { WbsNodesResolverService } from './wbs-nodes-resolver.service';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 describe('WbsNodesResolverService', () => {
   let actions$: Observable<any> = <any>{};
-  let stateService: StateService;
   let wbsApi: HcuiWbsApi;
+  let hcuiEstimatesApi: HcuiEstimatesApi;
   const FOREST_ID = '1244forest';
 
-  beforeEach(() => {
-    stateService = MockService(StateService, {
-      loadNodes: jest.fn(),
-      get nodesLoaded$() {
-        return of(false);
-      },
-      get estimateWbsTrees$() {
+  beforeEach(() => { 
+    hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
+      get estimateWbsTreeList$() {
         return of([{ id: 'estimateId', treeId: 'estimateTree', name: '', color: '' }]);
-      },
+      }, 
     });
-
+    
     wbsApi = MockService(HcuiWbsApi, {
       get customerForestId$() {
         return of(FOREST_ID);
       },
       isForestTreeDataLoaded: jest.fn(),
+      loadNodes: jest.fn(),
+      get nodesLoaded$() {
+        return of(false);
+      },
     });
 
     TestBed.configureTestingModule({
       providers: [
         WbsNodesResolverService,
-        { provide: StateService, useValue: stateService },
         { provide: HcuiWbsApi, useValue: wbsApi },
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi},
         provideMockActions(() => actions$),
       ],
     });
@@ -48,7 +48,7 @@ describe('WbsNodesResolverService', () => {
 
   it('should load nodes if the nodes are not loaded', () => {
     jest.spyOn(wbsApi, 'isForestTreeDataLoaded').mockReturnValue(false);
-    jest.spyOn(stateService, 'nodesLoaded$', 'get').mockReturnValue(of(true));
+    jest.spyOn(wbsApi, 'nodesLoaded$', 'get').mockReturnValue(of(true));
 
     actions$ = of(WbsActions.loadNodesSuccess);
 
@@ -60,8 +60,8 @@ describe('WbsNodesResolverService', () => {
 
     expect(wbsApi.isForestTreeDataLoaded).toHaveBeenCalledTimes(1);
     expect(wbsApi.isForestTreeDataLoaded).toHaveBeenCalledWith(FOREST_ID, ['estimateId']);
-    expect(stateService.loadNodes).toHaveBeenCalledTimes(1);
-    expect(stateService.loadNodes).toHaveBeenCalledWith([
+    expect(wbsApi.loadNodes).toHaveBeenCalledTimes(1);
+    expect(wbsApi.loadNodes).toHaveBeenCalledWith([
       { forestId: FOREST_ID, treeId: 'estimateId', deletedNodes: true },
     ]);
     expect(result).toBe(true);
@@ -79,7 +79,7 @@ describe('WbsNodesResolverService', () => {
 
     expect(wbsApi.isForestTreeDataLoaded).toHaveBeenCalledTimes(1);
     expect(wbsApi.isForestTreeDataLoaded).toHaveBeenCalledWith(FOREST_ID, ['estimateId']);
-    expect(stateService.loadNodes).not.toHaveBeenCalled();
+    expect(wbsApi.loadNodes).not.toHaveBeenCalled();
     expect(resultValue).toBe(true);
   });
 
@@ -90,7 +90,7 @@ describe('WbsNodesResolverService', () => {
 
     subject.resolve(<any>{}, <any>{});
 
-    expect(stateService.loadNodes).not.toHaveBeenCalled();
+    expect(wbsApi.loadNodes).not.toHaveBeenCalled();
   });
 
   it('should emit an error if there is an error when loading the nodes', (done) => {
@@ -105,7 +105,7 @@ describe('WbsNodesResolverService', () => {
       },
       error: (error) => {
         expect(error).toBeDefined();
-        expect(stateService.loadNodes).toHaveBeenCalledTimes(1);
+        expect(wbsApi.loadNodes).toHaveBeenCalledTimes(1);
         done();
       },
     });

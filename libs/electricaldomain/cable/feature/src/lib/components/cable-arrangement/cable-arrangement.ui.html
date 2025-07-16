@@ -3,9 +3,10 @@
         <div class="grp-arrangement-container" *transloco="let t">
             <label class="cable-label-text arrangement-text-container">{{t('cable.grouping.arrangement')}}</label>
             <div class="dropdown-container">
-                <div class="dropdown-input-container" style="flex-direction: column; width: 552px;">
+                <div class="dropdown-input-container" style="flex-direction: column; width: 552px;" [class.disabled]="!isInputEnabledSignal()">
                     <mat-select id="arrangement" class="dropdown-input-text dropdown-icon-16"
-                        [(ngModel)]="grp.arrangement" (selectionChange)="onUpdateArrangement($event)">
+                        [(ngModel)]="grp.arrangement" (selectionChange)="onUpdateArrangement($event)"
+                        [disabled]="!isInputEnabledSignal()">
                         <mat-option class="dropdown-input-text dropdown-option-notick"
                             *ngFor="let item of grp.opts.availableOptions"
                             [value]="item.value">{{item.displayValue}}</mat-option>

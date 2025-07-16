@@ -4,6 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/user-interface/auto-select/src",
   "prefix": "mep",
+  "tags": ["scope:shared", "type:ui"],
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -14,11 +15,9 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/shared/user-interface/auto-select/tsconfig.spec.json",
         "jestConfig": "libs/shared/user-interface/auto-select/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-auto-select"]
     }
-  },
-  "tags": ["scope:shared", "type:ui"]
+  }
 }

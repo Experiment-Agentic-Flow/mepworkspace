@@ -8,6 +8,7 @@ import { DxToolbarModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ToolbarTemplatesComponent } from './toolbar-templates.component';
+import { provideNgReflectAttributes } from '@angular/core';
 
 @Component({
   template: `<dx-toolbar [hoverStateEnabled]="true" [items]="toolbarItems" [ngStyle]="{ height: '55px' }">
@@ -46,6 +47,7 @@ describe('ToolbarTemplatesComponent', () => {
         }),
       ],
       declarations: [ToolbarTemplatesComponent, WrapperComponent],
+      providers: [provideNgReflectAttributes()],
     }).compileComponents();
   });
 
@@ -221,6 +223,26 @@ describe('ToolbarTemplatesComponent', () => {
 
       const toolbarItem = {
         template: 'dropDownButtonAction',
+        items: [{ id: 'test_item', itemClicked: jest.fn() }],
+      };
+      component.toolbarItems = [toolbarItem];
+
+      fixture.detectChanges();
+
+      const button = fixture.debugElement.nativeElement.querySelector(`#test_item`) as HTMLElement;
+      button.click();
+
+      expect(toolbarItem.items[0].itemClicked).toHaveBeenCalledWith(toolbarItem.items[0]);
+    });
+  });
+
+   describe('addDropDownButtonAction', () => {
+    it(`should invoke the addDropDownButton items click event handler when an item in the dropdown is clicked`, () => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+
+      const toolbarItem = {
+        template: 'addDropDownButtonAction',
         items: [{ id: 'test_item', itemClicked: jest.fn() }],
       };
       component.toolbarItems = [toolbarItem];

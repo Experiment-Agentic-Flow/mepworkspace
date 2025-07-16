@@ -49,15 +49,15 @@ export class TakeoffWorkflowsOrchestrationEffects {
           EstimateTakeoffActions.saveLineItemsSuccess({
             lineItems: action.takeoffInformation.estimateLineItems,
           }),
-          AnnotationCommands.syncSavedAnnotationGroup(action.takeoffInformation.annotationGroup),
+          AnnotationCommands.syncSavedAnnotationGroups(action.takeoffInformation.annotationGroups),
         ];
       })
     )
   );
 
-  syncSavedAnnotationGroup$ = createEffect(() =>
+  syncSavedAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationCommands.syncSavedAnnotationGroup),
+      ofType(AnnotationCommands.syncSavedAnnotationGroups),
       withLatestFrom(this.estimateTakeoffFacade.isLineItemCreated$),
       filter(([_, isLineItemCreated]) => isLineItemCreated),
       map(() => {

@@ -88,8 +88,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
-  isScaleChangeEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
-
   constructor(
     private annotationsApi: AnnotationsApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -398,26 +396,32 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(
         distinctUntilChanged(),
         takeUntil(this.unsubscribe$),
-        withLatestFrom(this.takeoffPanelFacade.isTakeoffPanelOpen$, this.linkedViewService.linkingProgress$)
+        withLatestFrom(
+          this.takeoffPanelFacade.isTakeoffPanelOpen$,
+          this.linkedViewService.linkingProgress$,
+          this.sharedGraphicalTakeoffApi.multiPageRunInfo$
+        )
       )
-      .subscribe(([selectedDrawing, isTakeoffPanelOpen, linkingProgress]) => {
+      .subscribe(([selectedDrawing, isTakeoffPanelOpen, linkingProgress, multiPageRunInfo]) => {
         this.activeDrawing = selectedDrawing;
 
         this.isScaleSet = !!this.activeDrawing?.scaleId && this.activeDrawing?.scaleId !== NOT_SET_SCALE_ID;
 
-        if (isTakeoffPanelOpen) {
-          this.takeoffPanelFacade.takeoffPanelCancelled();
-        }
+        if (multiPageRunInfo == null) {
+          if (isTakeoffPanelOpen) {
+            this.takeoffPanelFacade.takeoffPanelCancelled();
+          }
 
-        if (
-          (this.isScaleSet || !selectedDrawing?.isDigitalDrawing) &&
-          (linkingProgress === undefined ||
-            linkingProgress === LinkedViewStep.notStarted ||
-            linkingProgress === LinkedViewStep.secondLinkAdded)
-        ) {
-          this.openAndEnableBottomPanel();
-        } else {
-          this.closeAndDisableBottomPanel();
+          if (
+            (this.isScaleSet || !selectedDrawing?.isDigitalDrawing) &&
+            (linkingProgress === undefined ||
+              linkingProgress === LinkedViewStep.notStarted ||
+              linkingProgress === LinkedViewStep.secondLinkAdded)
+          ) {
+            this.openAndEnableBottomPanel();
+          } else {
+            this.closeAndDisableBottomPanel();
+          }
         }
       });
   }

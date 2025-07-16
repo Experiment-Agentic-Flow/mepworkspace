@@ -8,7 +8,7 @@
 
     <div class="cable-temp-container" *transloco="let t">
         <div class="cable-temp-sub-container">
-            <div class="modus-text-input cable-temp-label-inputtext-container">
+            <div class="modus-text-input cable-temp-label-inputtext-container" [class.disabled]="!isInputEnabledSignal()">
                 <div class="label-container">
                     <label class="cable-temp-label-text">
                         {{cableTemp.opts.isInGround ? t('cable.details.groundTemp') : t('cable.details.ambTemp') }} 
@@ -52,16 +52,16 @@
                 }
             </div>
 
-            <div class="modus-text-input cable-temp-label-inputtext-container" style="padding-top: 29px;">
+            <div class="modus-text-input cable-temp-label-inputtext-container" style="padding-top: 29px;" [class.disabled]="!isInputEnabledSignal()">
                 <div class="label-container" style="display: flex;">
                     <label class="label-text-normal" style="width: 184px; line-height: 28px;">Ca</label>
                     <div class="override-button-container">
                         <mep-electricaldomain-override-button [shouldOverride]="cableTemp.settings.shouldOverrideCa"
-                            (updateOverride)="onUpdateShouldOverrideCa($event)">
+                            [isInputEnabledValue]="isInputEnabledSignal()" (updateOverride)="onUpdateShouldOverrideCa($event)">
                         </mep-electricaldomain-override-button>
                     </div>
                 </div>
-                <div class="modus-text-input" [ngClass]="{'disabled' : !cableTemp.settings.shouldOverrideCa}">
+                <div class="modus-text-input" [ngClass]="{'disabled' : !cableTemp.settings.shouldOverrideCa || !isInputEnabledSignal()}">
 
                     @if (cableTemp.settings.shouldOverrideCa) {
                         <div class="input-container medium cable-temp-input-text"

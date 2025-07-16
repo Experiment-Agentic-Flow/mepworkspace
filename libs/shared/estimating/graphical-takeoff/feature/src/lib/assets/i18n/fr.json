@@ -54,7 +54,9 @@
       "placeholder": "Entrer la distance",
       "setScale": "Configurer l'échelle",
       "clear": "Supprimer"
-    }
+    },
+    "numberLabel": "Nombre",
+    "nameLabel": "Nom"
   },
   "linkedView": {
     "secondStepInstructions": {

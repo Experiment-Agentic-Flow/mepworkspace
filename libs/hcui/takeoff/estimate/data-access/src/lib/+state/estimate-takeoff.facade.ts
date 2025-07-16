@@ -4,11 +4,12 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import * as EstimateTakeoffBroadcastActions from './estimate-takeoff-broadcast.actions';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
+import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 
 @Injectable({
   providedIn: 'root',
@@ -21,6 +22,7 @@ export class EstimateTakeoffFacade {
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
   isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
   isDuplicatedSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
+  isWbsUpdatedSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsWbsUpdatedSuccessfully);
   isLineItemError = this.store.selectSignal(estimateTakeoffQuery.getIsLineItemError);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
   auditTrailExpandedRowDetails$ = this.store.select(estimateTakeoffQuery.getAuditTrailExpandedRowDetails);
@@ -33,10 +35,17 @@ export class EstimateTakeoffFacade {
     itemDescription: string;
     lineItemType: AnnotationGroupType;
   }>;
-  broadcastRefreshAuditTrailGrid$: Observable<void>;
   toggleTakeoff$: Observable<{ toggleTakeoff: boolean }> = this.actions$.pipe(
     ofType(EstimateTakeoffActions.toggleTakeoff)
   );
+
+  // TO DO:
+  // After TruEst_DEV_ScaleChange is deleted, the broadcastRefreshAuditTrailGrid$ and broadcastRefreshDetailedAuditTrailGrid$ observables needs to be removed.
+  broadcastRefreshAuditTrailGrid$: Observable<void>;
+  broadcastRefreshDetailedAuditTrailGrid$: Observable<{
+    success: boolean;
+    drawingId: string;
+  }>;
 
   constructor(
     private store: Store<fromEstimateTakeoff.EstimateTakeoffPartialState>,
@@ -44,8 +53,15 @@ export class EstimateTakeoffFacade {
   ) {
     this.editAssemblySuccess$ = this.actions$.pipe(ofType(EstimateTakeoffActions.editAssemblySuccess));
     this.linkAnnotation$ = this.actions$.pipe(ofType(EstimateTakeoffActions.linkAnnotation));
+
+    // TO DO:
+    // After TruEst_DEV_ScaleChange is deleted, the broadcastRefreshAuditTrailGrid$ and broadcastRefreshDetailedAuditTrailGrid$ observables needs to be removed.
     this.broadcastRefreshAuditTrailGrid$ = this.actions$.pipe(
       ofType(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid)
+    );
+    this.broadcastRefreshDetailedAuditTrailGrid$ = this.actions$.pipe(
+      ofType(EstimateTakeoffBroadcastActions.broadcastRefreshDetailedAuditTrailGrid),
+      map((action) => ({ success: true, drawingId: action.drawingId }))
     );
   }
 
@@ -136,6 +152,14 @@ export class EstimateTakeoffFacade {
   }
 
   loadTypicalItemsDialog(selectedItems: EstimateLineItem[]) {
-    this.store.dispatch(EstimateTakeoffActions.loadItemsForTypicalDialog({selectedItems: selectedItems}));
+    this.store.dispatch(EstimateTakeoffActions.loadItemsForTypicalDialog({ selectedItems: selectedItems }));
+  }
+
+  updateEstimateLineItemsWbs(wbsUpdateRequest: WbsUpdate) {
+    this.store.dispatch(EstimateTakeoffActions.updateEstimateLineItemsWbs({ wbsUpdateRequest }));
+  }
+
+  resetIsUpdatedWbsSuccessfully() {
+    this.store.dispatch(EstimateTakeoffActions.resetIsUpdatedWbsSuccessfully());
   }
 }

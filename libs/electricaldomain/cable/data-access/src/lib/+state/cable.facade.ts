@@ -48,6 +48,7 @@ export class CableFacade {
   hasGroupingValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasGroupingValidationErrors);
   hasCpcValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasCpcValidationErrors);
 
+  inputEnabledSignal = this.store.selectSignal(CableSelectors.isInputEnabled);
   applyEnabled$ = this.store.pipe(select(CableSelectors.isApplyEnabled));
   applying$ = this.store.pipe(select(CableSelectors.isApplying));
 

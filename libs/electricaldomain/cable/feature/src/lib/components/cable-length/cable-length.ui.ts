@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { AllowanceType, CableFacade, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -13,12 +13,11 @@ import { TranslocoDirective } from '@ngneat/transloco';
 defineCustomElements();
 
 @Component({
-  selector: 'mep-cable-length-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatChipsModule, TranslocoDirective],
-  templateUrl: './cable-length.ui.html',
-  styleUrls: ['./cable-length.ui.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-cable-length-ui',
+    imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatChipsModule, TranslocoDirective],
+    templateUrl: './cable-length.ui.html',
+    styleUrls: ['./cable-length.ui.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableLengthUi implements OnInit {
   static validationGroup = 'CableLength';
@@ -30,6 +29,7 @@ export class CableLengthUi implements OnInit {
   lengthOptions$: Observable<CableLengthOptions | undefined>;
   isDesignLengthValid: boolean = true;
   isDesignAllowanceValid: boolean = true;
+  isInputEnabledSignal: Signal<boolean>; 
 
   private calcDesignAllowance: number;
   //private totalLength: number;
@@ -38,6 +38,7 @@ export class CableLengthUi implements OnInit {
     this.length$ = cableFacade.length$;
     this.lengthOptions$ = cableFacade.fetchedLengthOptions$;
     this.calcDesignAllowance = 0;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
     // this.totalLength = 0;
   }
   

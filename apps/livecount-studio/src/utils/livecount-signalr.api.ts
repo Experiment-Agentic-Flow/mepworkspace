@@ -1,7 +1,7 @@
-import { signal, computed } from '@angular/core';
-import { userId, tidAccessToken } from './access';
+import { computed, signal } from '@angular/core';
+import { tidAccessToken, userId } from './access';
 import { Logger } from './logger';
-import { livecountUrl } from './studio-env';
+import { lcSignalrUrl } from './studio-env';
 
 export class LiveCountSignalrApi {
   readonly connected = computed(() => this.state().connected());
@@ -11,7 +11,7 @@ export class LiveCountSignalrApi {
   readonly error = computed(() => this.state().error());
 
   private readonly state = computed(() => {
-    const url = `${livecountUrl()}/notifications`;
+    const url = `${lcSignalrUrl()}`;
     const hubName = 'NotificationHub';
     const receiveMessageEventName = 'ReceiveMessageToUser';
 

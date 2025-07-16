@@ -12,6 +12,10 @@ describe('UploadStatusClassPipe', () => {
     expect(pipe).toBeTruthy();
   });
 
+  it('should return "pending" for status "Uploaded"', () => {
+    expect(pipe.transform(UploadStatus.Uploaded)).toBe('pending');
+  });
+
   it('should return "pending" for status "Pending"', () => {
     expect(pipe.transform(UploadStatus.Pending)).toBe('pending');
   });

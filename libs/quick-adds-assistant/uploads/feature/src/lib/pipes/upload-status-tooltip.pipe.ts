@@ -18,6 +18,10 @@ export class UploadStatusTooltipPipe implements PipeTransform {
       const percentage = Math.round((current / total) * 100);
       return `File is processing (${percentage}%): ${statusDetail} products`;
     }
+
+    if (status === UploadStatus.Uploaded) {
+      return UploadStatusTooltips[UploadStatus.Pending];
+    }
     return UploadStatusTooltips[status];
   }
 }

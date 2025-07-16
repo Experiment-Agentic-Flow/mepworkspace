@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { InGroundProperties, InGroundPropertiesOptions, CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
@@ -12,17 +12,17 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CableDepthOfLayUi } from '../cable-depth-of-lay/cable-depth-of-lay.ui';
 
 @Component({
-  selector: 'mep-cable-soil-thermal-resistivity-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule,MatSelectModule, OverrideButtonsComponent, TranslocoDirective],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  templateUrl: './cable-soil-thermal-resistivity.ui.html',
-  styleUrls: ['./cable-soil-thermal-resistivity.ui.scss'],
+    selector: 'mep-cable-soil-thermal-resistivity-ui',
+    imports: [CommonModule, FormsModule, MatSelectModule, OverrideButtonsComponent, TranslocoDirective],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    templateUrl: './cable-soil-thermal-resistivity.ui.html',
+    styleUrls: ['./cable-soil-thermal-resistivity.ui.scss']
 })
 export class CableSoilThermalResistivityUi implements OnInit {
   inGroudProperties$: Observable<InGroundProperties | undefined>;
   inGroudPropertiesOptions$: Observable<InGroundPropertiesOptions | undefined>;
   calculatedCs$: Observable<number | undefined>;
+  isInputEnabledSignal: Signal<boolean>; 
 
   overrideCs: number | null = null;
 
@@ -35,6 +35,7 @@ export class CableSoilThermalResistivityUi implements OnInit {
     this.calculatedCs$ = cableFacade.fetchedCalculatedCs$;
     this.isSoilThermalResistivityValid = true;
     this.isOverrideCsValid = true;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
 
     cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCs = igp?.overrideCs ?? null);
   }

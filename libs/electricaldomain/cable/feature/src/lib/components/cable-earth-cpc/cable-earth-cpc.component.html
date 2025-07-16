@@ -4,7 +4,8 @@
             <modus-switch id="earthCpcId" #earthCpcVar
                 [label]="t('cable.cpc.earthConductor')"
                 [checked]="earCpc.val.isUsed"
-                (switchClick)="updateEarthCpc(earCpc.val, earthCpcVar.checked)">
+                (switchClick)="updateEarthCpc(earCpc.val, earthCpcVar.checked)"
+                [disabled]="!isInputEnabledSignal()">
             </modus-switch>
         </div>
     </ng-container>

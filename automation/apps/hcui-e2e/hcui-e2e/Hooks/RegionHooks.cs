@@ -6,6 +6,7 @@ using MEP.automation.authentication.Helper;
 using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Newtonsoft.Json;
 using OpenQA.Selenium;
 using System;
@@ -65,38 +66,33 @@ namespace hcui_e2e.Hooks
     }
 
     [BeforeScenario()]
-    public static void BeforeScenarioRun(
-    FeatureContext featureContext,
-    ScenarioContext scenarioContext,
-    WebDriverManager webDriverManager,
-    ITestOutputHelper outputHelper,
-    ISpecFlowOutputHelper specFlowOutputHelper = null)
+    public static void BeforeScenarioRun(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager,
+      ITestOutputHelper outputHelper)
     {
-      try
+      var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+
+      if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
       {
-        var scenarioRegionIndustry = scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
+        throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
+      }
+      else
+      {
+        outputHelper.WriteLine($"Starting webdriver for : {featureContext.FeatureInfo.Title} ");
+        webDriverManager.StartWebDriver(scenarioRegionIndustry);
 
-        if (!Enum.GetValues(typeof(RegionIndustry)).Cast<RegionIndustry>().Any(ri => ri.ToString() == scenarioRegionIndustry))
-        {
-          throw new Exception($"The specified regionIndustry is invalid: {scenarioRegionIndustry}");
-        }
-
-        outputHelper.WriteLine($"[BeforeScenarioRun] Preparing WebDriver for: {scenarioRegionIndustry}");
-
-        if (IsWebDriverDisposed(webDriverManager))
-        {
-          outputHelper.WriteLine("[BeforeScenarioRun] WebDriver is null or disposed. Starting a new WebDriver instance.");
-          webDriverManager.StartWebDriver(scenarioRegionIndustry);
-        }
+        // Commenting this method to check the CICD Build issue
+        // webDriverManager.SetupNetworkLogging();
 
         var _estimatesPage = new EstimatesPage(webDriverManager);
 
         if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
         {
-          outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title}");
+          outputHelper.WriteLine($"Logging in webdriver for : {featureContext.FeatureInfo.Title} ");
           WaitHelper waitHelper = new WaitHelper(webDriverManager);
           var login = ConfigurationHelper.EnvironmentConfiguration.Logins.Find(login => login.RegionIndustryId == scenarioRegionIndustry);
-          new LoginHelper(webDriverManager).LoginToSite(login.UserName, login.Password);
+          new LoginHelper(webDriverManager).LoginToSite(
+          login.UserName,
+          login.Password);
           _estimatesPage.WaitUntilCreateEstimateButtonVisible();
           webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
         }
@@ -106,51 +102,17 @@ namespace hcui_e2e.Hooks
           webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-estimates");
           _estimatesPage.WaitUntilCreateEstimateButtonVisible();
         }
+      }
 
-        if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-estimates")
-        {
-          _estimatesPage = new EstimatesPage(webDriverManager);
-          webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-estimates");
-          WaitHelper waitHelper = new WaitHelper(webDriverManager);
-          waitHelper.WaitUntilUrlContains("all-estimates");
-          _estimatesPage.WaitUntilCreateEstimateButtonVisible();
-        }
-
-        Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
-      }
-      catch (Exception ex)
+      if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-estimates")
       {
-        outputHelper.WriteLine($"[BeforeScenarioRun] Exception: {ex}");
-        outputHelper?.WriteLine($"[BeforeScenarioRun] Exception: {ex}");
-        throw;
+        var _estimatesPage = new EstimatesPage(webDriverManager);
+        webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/all-estimates");
+        WaitHelper waitHelper = new WaitHelper(webDriverManager);
+        waitHelper.WaitUntilUrlContains("all-estimates");
+        _estimatesPage.WaitUntilCreateEstimateButtonVisible();
       }
-    }
-
-    private static bool IsWebDriverDisposed(WebDriverManager webDriverManager)
-    {
-      try
-      {
-        // If WebDriver is null, consider it disposed
-        if (webDriverManager?.WebDriver == null)
-          return true;
-
-        // Try a harmless operation
-        var url = webDriverManager.WebDriver.Url;
-        return false;
-      }
-      catch (ObjectDisposedException)
-      {
-        return true;
-      }
-      catch (WebDriverException ex) when (ex.Message.Contains("The HTTP request to the remote WebDriver server") || ex.Message.Contains("no such session"))
-      {
-        return true;
-      }
-      catch
-      {
-        // Any other exception may indicate a broken driver
-        return true;
-      }
+      Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
 
     [AfterScenario]
@@ -172,42 +134,14 @@ namespace hcui_e2e.Hooks
     [AfterScenario]
     public void CloseExtraBrowserWindowsOnError()
     {
-      try
+      IList<string> windowsCount = new List<string>(_webDriverManager.WebDriver.WindowHandles);
+      if (windowsCount.Count > 1)
       {
-        var driver = _webDriverManager.WebDriver;
-        if (driver == null)
-          return;
-
-        var windowHandles = driver.WindowHandles.ToList();
-        if (windowHandles.Count > 1)
+        for (int i = windowsCount.Count - 1; i >= 1; i--)
         {
-          // Close all but the first window
-          for (int i = windowHandles.Count - 1; i >= 1; i--)
-          {
-            try
-            {
-              driver.SwitchTo().Window(windowHandles[i]);
-              driver.Close();
-            }
-            catch (Exception ex)
-            {
-              _specFlowOutputHelper?.WriteLine($"Failed to close window {windowHandles[i]}: {ex.Message}");
-            }
-          }
-          // Switch back to the first window if it still exists
-          try
-          {
-            driver.SwitchTo().Window(windowHandles[0]);
-          }
-          catch (Exception ex)
-          {
-            _specFlowOutputHelper?.WriteLine($"Failed to switch to main window: {ex.Message}");
-          }
+          _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[i]).Close();
         }
-      }
-      catch (Exception ex)
-      {
-        _specFlowOutputHelper?.WriteLine($"Exception in CloseExtraBrowserWindowsOnError: {ex.Message}");
+        _webDriverManager.WebDriver.SwitchTo().Window(_webDriverManager.WebDriver.WindowHandles[0]);
       }
     }
 
@@ -262,89 +196,6 @@ namespace hcui_e2e.Hooks
     public static void AfterFeatureRun(WebDriverManager webDriverManager)
     {
       webDriverManager.ReleaseWebDrivers();
-      //   Only force kill in CI/CD environments : Only force kill if any chrome/chromedriver processes remain
-      var isCiCd = Environment.GetEnvironmentVariable("CICD");
-      if (string.Equals(isCiCd, "true", StringComparison.OrdinalIgnoreCase))
-      {
-        bool chromeStillRunning = System.Diagnostics.Process.GetProcessesByName("chrome").Any();
-        bool chromeDriverStillRunning = System.Diagnostics.Process.GetProcessesByName("chromedriver").Any();
-
-        if (chromeStillRunning || chromeDriverStillRunning)
-        {
-          ForceKillChromeProcessesStatic();
-        }
-      }
-    }
-
-    public static void ForceKillChromeProcessesStatic()
-    {
-      try
-      {
-        var chromeProcesses = System.Diagnostics.Process.GetProcessesByName("chrome");
-        var chromeDriverProcesses = System.Diagnostics.Process.GetProcessesByName("chromedriver");
-
-        Console.WriteLine($"[ForceKill] Found {chromeProcesses.Length} chrome process(es) and {chromeDriverProcesses.Length} chromedriver process(es) to check.");
-
-        foreach (var proc in chromeProcesses)
-        {
-          try
-          {
-            Console.WriteLine($"[ForceKill] Attempting to kill chrome process: PID={proc.Id}, StartTime={proc.StartTime}, MainWindowTitle='{proc.MainWindowTitle}'");
-            proc.Kill(true);
-            Console.WriteLine($"[ForceKill] Successfully killed chrome process: PID={proc.Id}");
-          }
-          catch (Exception ex)
-          {
-            Console.WriteLine($"[ForceKill][Error] Failed to kill chrome process: PID={proc.Id}, Error={ex.Message}");
-          }
-        }
-
-        foreach (var proc in chromeDriverProcesses)
-        {
-          try
-          {
-            Console.WriteLine($"[ForceKill] Attempting to kill chromedriver process: PID={proc.Id}, StartTime={proc.StartTime}");
-            proc.Kill(true);
-            Console.WriteLine($"[ForceKill] Successfully killed chromedriver process: PID={proc.Id}");
-          }
-          catch (Exception ex)
-          {
-            Console.WriteLine($"[ForceKill][Error] Failed to kill chromedriver process: PID={proc.Id}, Error={ex.Message}");
-          }
-        }
-
-        // Wait a moment for processes to exit
-        System.Threading.Thread.Sleep(1000);
-
-        // Check and log remaining processes after kill attempts
-        var chromeProcessesAfter = System.Diagnostics.Process.GetProcessesByName("chrome");
-        var chromeDriverProcessesAfter = System.Diagnostics.Process.GetProcessesByName("chromedriver");
-        Console.WriteLine($"[ForceKill] Chrome processes after cleanup: {chromeProcessesAfter.Length}");
-        Console.WriteLine($"[ForceKill] ChromeDriver processes after cleanup: {chromeDriverProcessesAfter.Length}");
-
-        if (chromeProcessesAfter.Length > 0 || chromeDriverProcessesAfter.Length > 0)
-        {
-          Console.WriteLine($"[ForceKill][Warning] Some Chrome or ChromeDriver processes are still running after cleanup!");
-          if (chromeProcessesAfter.Length > 0)
-          {
-            var pids = chromeProcessesAfter.Select(p => p.Id).ToArray();
-            Console.WriteLine($"[ForceKill][Warning] Remaining Chrome process PIDs: {string.Join(", ", pids)}");
-          }
-          if (chromeDriverProcessesAfter.Length > 0)
-          {
-            var pids = chromeDriverProcessesAfter.Select(p => p.Id).ToArray();
-            Console.WriteLine($"[ForceKill][Warning] Remaining ChromeDriver process PIDs: {string.Join(", ", pids)}");
-          }
-        }
-        else
-        {
-          Console.WriteLine($"[ForceKill] All Chrome and ChromeDriver processes have been successfully terminated.");
-        }
-      }
-      catch (Exception ex)
-      {
-        Console.WriteLine($"[ForceKill][Critical] Exception during force kill: {ex}");
-      }
     }
   }
 }
