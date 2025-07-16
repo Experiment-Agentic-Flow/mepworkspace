@@ -28,7 +28,6 @@
         <div class="tab-content" *ngIf="downloadListFiles.length; else emptyDownloadList">
           <mep-downloads-files
             [files]="downloadListFiles"
-            [isDownloading]="isDownloading"
             [isAltchaStatusVisible]="isAltchaStatusVisible$ | async"
             (selectFile)="setSelectedFiles($event)"
             (deleteFile)="deleteFile($event)"
@@ -88,11 +87,10 @@
           </span>
           <mep-downloads-popup-actions
             class="actions"
-            [disabled]="isDownloading || (isAltchaStatusVisible$ | async)"
             [downloadsPopupContentType]="currentContentType"
             [isDownloading]="isDownloading"
-            [downloadPercent]="downloadPercent"
-            [totalFilesCount]="totalFilesCount"
+            [downloadProgressPercent]="downloadProgressPercent"
+            [isDownloadingSingleFile]="isDownloadingSingleFile"
             [hasSelectedFiles]="selectedFiles.length > 0"
             [isAltchaStatusVisible]="(isAltchaStatusVisible$ | async) && !selectedFileId"
             (add)="addSelectedFilesToDownloadList()"

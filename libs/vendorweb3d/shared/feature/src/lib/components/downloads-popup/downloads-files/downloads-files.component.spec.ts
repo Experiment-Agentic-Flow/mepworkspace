@@ -163,7 +163,7 @@ describe('DownloadsFilesComponent', () => {
     expect(component.isMaxSelectionReached).toBe(MOCK_FILES.length >= MAX_SELECTION_LIMIT);
   });
 
-  it('should clear selection and reset isMaxSelectionReached when 60000 more rows are selected', () => {
+  it('should clear selection and reset isMaxSelectionReached when 50000 more rows are selected', () => {
     const mockEvent: SelectionChangedEvent = {
       selectedRowsData: new Array(MAX_SELECTION_LIMIT * 2).fill({}),
       selectedRowKeys: Array.from({ length: MAX_SELECTION_LIMIT * 2 }, (_, i) => i + 1),
@@ -179,7 +179,7 @@ describe('DownloadsFilesComponent', () => {
     expect(component.isMaxSelectionReached).toBe(false);
 
     const selectionDifference = mockEvent.selectedRowKeys.length - mockEvent.currentSelectedRowKeys.length;
-    expect(selectionDifference).toBe(60000);
+    expect(selectionDifference).toBe(50000);
   });
 
   it('should set isMaxSelectionReached to true and limit selection when more than 60000 rows are selected', () => {

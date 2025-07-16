@@ -37,8 +37,8 @@ export class DownloadFilesService {
   downloading = new BehaviorSubject<DownloadState>({
     screenType: '',
     isDownloading: false,
-    totalFilesCount: 0,
-    processedFilesCount: 0,
+    isSingleFile: false,
+    progressPercent: 0,
   });
   browserNotSupportError = new Subject<string>();
   clearFilesSelection = new BehaviorSubject<boolean>(false);
@@ -81,8 +81,8 @@ export class DownloadFilesService {
           this.downloading.next({
             screenType,
             isDownloading: true,
-            totalFilesCount: this.totalFilesCount,
-            processedFilesCount: this.processedFilesCount,
+            isSingleFile: this.totalFilesCount === 1,
+            progressPercent: Math.ceil((this.processedFilesCount / this.totalFilesCount) * 100),
           });
 
           const filesToDownload = this.prepareFilesToDownload(batch);
@@ -112,7 +112,7 @@ export class DownloadFilesService {
         productsIds: this.failedDownloadedProductsIds,
       });
     } finally {
-      this.downloading.next({ screenType, isDownloading: false, totalFilesCount: 0, processedFilesCount: 0 });
+      this.downloading.next({ screenType, isDownloading: false, isSingleFile: false, progressPercent: 0 });
       this.resetObservables();
       this.resetValues();
     }
@@ -267,8 +267,8 @@ export class DownloadFilesService {
             this.downloading.next({
               screenType: this.screenType,
               isDownloading: true,
-              totalFilesCount: this.totalFilesCount,
-              processedFilesCount: this.processedFilesCount,
+              isSingleFile: this.totalFilesCount === 1,
+              progressPercent: Math.ceil((this.processedFilesCount / this.totalFilesCount) * 100),
             });
           }
         })

@@ -31,7 +31,6 @@ export class DownloadsFilesComponent implements OnChanges {
     });
   }
   @Input() isAltchaStatusVisible: boolean;
-  @Input() isDownloading: boolean;
   @Output() selectFile: EventEmitter<ProductDetailsFile[]> = new EventEmitter<ProductDetailsFile[]>();
   @Output() deleteFile: EventEmitter<number> = new EventEmitter<number>();
   // eslint-disable-next-line max-len
