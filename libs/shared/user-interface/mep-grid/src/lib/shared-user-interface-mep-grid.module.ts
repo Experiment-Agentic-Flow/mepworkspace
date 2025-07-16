@@ -42,7 +42,7 @@ import { GridItemsCountComponent } from './components/grid-items-count/grid-item
     SharedUserInterfaceMepInfographicModule,
     DxTreeViewModule,
     DxTooltipModule,
-    GridItemsCountComponent
+    GridItemsCountComponent,
   ],
   declarations: [
     MEPGridComponent,
@@ -56,7 +56,7 @@ import { GridItemsCountComponent } from './components/grid-items-count/grid-item
     GroupingSelectionComponent,
     GroupItemSelectorComponent,
   ],
-  exports: [MEPGridComponent, MEPTemplateDirective, MEPCellNotificationDirective],
+  exports: [MEPGridComponent, MEPTemplateDirective, MEPCellNotificationDirective, MEPColumnPickerComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

@@ -14,12 +14,12 @@
   align-items: center;
 
   .right-separator {
+    padding: 0 $spacing-02 0 $spacing-02;
     cursor: default;
   }
 
   .header-left-side {
     display: flex;
-    gap: 16px;
     align-items: center;
 
     .header-title {
@@ -54,9 +54,12 @@
     }
   }
 
+  .header-left-side {
+    display: flex;
+    align-items: baseline;
+  }
   .header-right-side {
     display: flex;
-    gap: $spacing-03;
 
     .disabled {
       color: lightgray;
@@ -69,6 +72,34 @@
       cursor: pointer;
     }
   }
+}
+
+::ng-deep #measurement-summary-column-picker-wrapper {
+  .dx-popup-normal {
+    padding: 8px 0;
+  }
+  .dx-popup-content {
+    padding: 0px;
+  }
+  .dx-treeview-item {
+    padding: 0px;
+  }
+  .dx-popup-title {
+    div {
+      font-size: 14px;
+    }
+  }
+}
+
+.btn.image-button {
+  padding: 0;
+  border: none;
+}
+
+#columnPickerButton {
+  height: 31px;
+  width: 31px;
+  padding: 0;
 }
 
 mep-grid {
