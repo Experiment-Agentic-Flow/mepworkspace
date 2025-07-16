@@ -164,9 +164,7 @@ export class AppComponent implements OnInit, OnDestroy {
     // Set default
     this.navigationFacade.setIsSidebarShown(false);
 
-    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {
-      console.log('AppComponent: NavigationEnd event triggered, event url', event.url);
-      
+    this.router.events.pipe(filter((event) => event instanceof NavigationEnd)).subscribe((event: NavigationEnd) => {      
       this.showVerticalMenu = false;
       this.isModal = this.modalUrlService.isModal(event.url);
       this.navigationFacade.setIsSidebarShown(this.isSidebarShow(event));
