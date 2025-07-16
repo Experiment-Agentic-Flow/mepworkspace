@@ -1,7 +1,7 @@
 <div class="actions">
   <dx-button
     class="btn"
-    [text]="isSingleFile ? 'Cancel' : 'Skip All'"
+    [text]="isDownloadingSingleFile ? 'Cancel' : 'Skip All'"
     class="btn outlined"
     stylingMode="outlined"
     type="default"
@@ -9,7 +9,7 @@
   ></dx-button>
   <dx-button
     class="btn"
-    [text]="isSingleFile ? 'Replace' : 'Replace All'"
+    [text]="isDownloadingSingleFile ? 'Replace' : 'Replace All'"
     type="default"
     (onClick)="replaceAction()"
   ></dx-button>
