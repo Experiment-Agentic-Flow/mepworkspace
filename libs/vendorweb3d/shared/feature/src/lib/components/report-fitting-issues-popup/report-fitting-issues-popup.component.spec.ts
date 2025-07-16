@@ -53,4 +53,32 @@ describe('ReportFittingIssuesPopupComponent', () => {
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.ReportFittingIssues);
     expect(popupControlService.setPopupResponse).toHaveBeenCalledWith(PopupResponse.Cancel);
   });
+
+  it('should set reportFittingIssueProductInfo and fileDetails on ngOnInit', () => {
+    const expectedInfo: ReportFittingIssueProductInfo = {
+      fileType: 'itm',
+      applicationVersion: 2024,
+      fileName: 'test',
+      productId: 1
+    };
+    expect(component.reportFittingIssueProductInfo).toEqual(expectedInfo);
+    expect(component.fileDetails).toBe('ITM, 2024');
+  });
+
+  it('should update fileDetails when applicationVersion is missing', () => {
+    reportFittingIssueProductInfoSubject.next({
+      fileType: 'dwg',
+      applicationVersion: undefined,
+      fileName: 'test2',
+      productId: 2
+    });
+    fixture.detectChanges();
+    expect(component.fileDetails).toBe('DWG');
+  });
+
+  it('should unsubscribe on ngOnDestroy', () => {
+    const unsubscribeSpy = jest.spyOn((component as any).unsubscribe$, 'next');
+    component.ngOnDestroy();
+    expect(unsubscribeSpy).toHaveBeenCalled();
+  });
 });
