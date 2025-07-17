@@ -1,4 +1,6 @@
 <div class="title-container">
-  <div class="title">Replace existing files?</div>
+  <div class="title">
+    {{ isDownloadingSingleFile ? 'Replace existing file?' : 'Replace existing files?' }}
+  </div>
   <dx-button icon="/assets/images/icons/close-bold-outline.svg" class="btn" text="" type="outline" (click)="close()"></dx-button>
 </div>

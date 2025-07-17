@@ -88,8 +88,10 @@
           <mep-downloads-popup-actions
             class="actions"
             [downloadsPopupContentType]="currentContentType"
-            [downloading]="downloading"
-            [hasSelectedFiles]="selectedFiles.length"
+            [isDownloading]="isDownloading"
+            [downloadProgressPercent]="downloadProgressPercent"
+            [isDownloadingSingleFile]="isDownloadingSingleFile"
+            [hasSelectedFiles]="selectedFiles.length > 0"
             [isAltchaStatusVisible]="(isAltchaStatusVisible$ | async) && !selectedFileId"
             (add)="addSelectedFilesToDownloadList()"
             (clear)="clearDownloads()"

@@ -92,6 +92,9 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   toastConfig: ToastConfig;
   Math = Math;
   isMaxSelectionReached: boolean;
+  recordCount = DEFAULT_RECORD_COUNT;
+  hasAlreadySelectedAll: boolean;
+  maxPageSizeCount = 10000;
 
   previousSelectedIndex: Record<number, number> = {};
 
@@ -155,21 +158,36 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   subscribeToProducts(): void {
-    this.searchFacade.allProducts$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
-      this.items = products.items;
-      this.totalResultCount = products.totalItems;
-      this.areProductsLoading = products.loading;
-      this.totalPages = products.totalPages;
-      this.productsPageSelectionState = this.selectionService.getProductsPageSelectionState(
-        this.items,
-        this.pageNumber
-      );
-    });
+    this.searchFacade.allProducts$
+      .pipe(
+        takeUntil(this.unsubscribe),
+        filter((products) => !products.loading)
+      )
+      .subscribe((products) => {
+        if (this.hasAlreadySelectedAll === false) {
+          this.searchFacade.selectProductsWithFiles(products.items);
+          const itemIds = this.items.map((item) => item.id);
+          this.areProductsLoading = products.loading;
+          this.selectionService.selectAllProductsOnPage(itemIds, this.pageNumber);
+          return;
+        }
+        this.items = products.items;
+        this.totalResultCount = products.totalItems;
+        this.areProductsLoading = products.loading;
+        this.totalPages = products.totalPages;
+        const itemIds = this.items.map((item) => item.id);
+        const selectedIdsOnPage = itemIds.filter((id) => this.selectedProducts.some((selectedProduct) => selectedProduct.id === id));
+
+        if (selectedIdsOnPage.length > 0) {
+          this.selectionService.selectAllProductsOnPage(selectedIdsOnPage, this.pageNumber);
+        }
+      });
   }
 
   subscribeToFilters(): void {
     this.searchFacade.filtersState$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersState) => {
       this.transformedFilters = this.transformToFilters(filtersState);
+      this.hasAlreadySelectedAll = null;
       this.searchFacade.clearSelectedProductsWithFiles();
       this.selectionService.clearSelectedProductsPerPage();
       this.filtersState = filtersState;
@@ -218,12 +236,6 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   subscribeToProductSelection(): void {
     this.searchFacade.selectProductsWithFiles$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
       this.selectedProducts = products;
-      this.isMaxSelectionReached = this.selectedProducts.length === MAX_SELECTION_LIMIT;
-
-      if (this.isMaxSelectionReached) {
-        this.showWarningSelectionToast();
-      }
-
       if (!products.length && Object.entries(this.selectionService.selectedProductsPerPage).length) {
         this.selectionService.clearSelectedProductsPerPage();
       }
@@ -241,38 +253,22 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       .subscribe((data) => (this.routePopupData = data));
   }
 
-  toggleProductsSelectionPerPage(event: boolean): void {
+  selectAllItems(event: boolean): void {
+    this.hasAlreadySelectedAll = false;
+
     const selectedOnPage = [...(this.selectionService.selectedProductsPerPage[this.pageNumber] || [])];
-    const itemIds = this.items.map((item) => item.id);
-
-    if (
-      this.selectedProducts.length === MAX_SELECTION_LIMIT &&
-      selectedOnPage.length !== this.selectedProducts.length
-    ) {
-      return this.deselectAll(itemIds);
-    }
-
     if ((event && !this.productsPageSelectionState) || (event === null && !selectedOnPage.length)) {
-      const remainingSlots =
-        selectedOnPage.length === this.selectedProducts.length
-          ? MAX_SELECTION_LIMIT
-          : MAX_SELECTION_LIMIT - this.selectedProducts.length;
-
-      const { slicedItemsIds, slicedItemsData } = this.getUnselectedItems(remainingSlots, selectedOnPage);
-      this.selectionService.selectAllProductsOnPage([...slicedItemsIds, ...selectedOnPage], this.pageNumber);
-      this.searchFacade.selectProductsWithFiles([
-        ...slicedItemsData,
-        ...this.items.filter((item) => selectedOnPage.includes(item.id)),
-      ]);
-      this.resetPreviousSelectedIndex();
-    } else if (event === false && this.productsPageSelectionState) {
-      this.deselectAll(itemIds);
+      this.pageNumber = 1;
+      const pageSizeCount = this.totalResultCount < this.maxPageSizeCount ? this.totalResultCount : this.maxPageSizeCount;
+      this.loadProducts(this.searchKey, this.pageNumber, pageSizeCount);
+    } else if (event === false) {
+      this.deselectAll();
     }
   }
 
-  deselectAll(itemIds: number[]): void {
+  deselectAll(): void {
     this.selectionService.deselectAllProductsOnPage(this.pageNumber);
-    this.searchFacade.removeSelectedProductsWithFiles(itemIds);
+    this.searchFacade.clearSelectedProductsWithFiles();
     this.resetPreviousSelectedIndex();
   }
 
@@ -309,13 +305,14 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       });
   }
 
-  loadProducts(searchKey = '', pageNumber = 1): void {
+  loadProducts(searchKey = '', pageNumber = 1, recordCount = DEFAULT_RECORD_COUNT): void {
     this.pageNumber = pageNumber;
+    this.recordCount = recordCount;
     this.areProductsLoading = true;
     this.searchFacade.loadProducts(
       SearchLoadTypes.New,
       searchKey,
-      DEFAULT_RECORD_COUNT,
+      this.recordCount,
       this.pageNumber,
       this.transformedFilters
     );
@@ -416,7 +413,10 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onPageChange(event: CustomEvent): void {
-    if (!this.areProductsLoading) this.loadProducts(this.searchKey, event.detail);
+    if (!this.areProductsLoading) {
+      this.hasAlreadySelectedAll = true;
+      this.loadProducts(this.searchKey, event.detail);
+    }
   }
 
   subscribeToElementsResize(): void {

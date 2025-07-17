@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from "@angular/core";
+import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from "@angular/core";
 import { TranslocoService } from "@ngneat/transloco";
 import { BaseRateColumnRow, UserRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
 import { FieldPath, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
@@ -6,7 +6,6 @@ import { KeyboardEventKey, SelectAllCheckbox } from "@hcworkspace/ecui/ui-common
 import { BaseRateColumn, LabEqDbsFacade, LabEqRateTableDto, LabEqUserRateColumnType, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { filter, takeUntil } from "rxjs/operators";
 import { Subject } from "rxjs";
-import { LabEqRateTable } from "../../containers/labeqratetable/labeqratetable-viewrec-manager";
 
 @Component({
   selector: "twineworkspace-labeq-user-rate-column-row",
@@ -14,7 +13,7 @@ import { LabEqRateTable } from "../../containers/labeqratetable/labeqratetable-v
   styleUrls: ["./user-rate-column-row.component.scss"],
   standalone: false
 })
-export class LabEqUserRateColumnRowComponent {
+export class LabEqUserRateColumnRowComponent implements OnInit, OnDestroy {
   @Input("allRows") set setAllUserRateColumnRows(value: UserRateColumnRow[]) {
     if (value) {
       this.allUserRateColumnRows = value;

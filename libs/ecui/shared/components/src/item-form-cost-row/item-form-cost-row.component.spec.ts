@@ -28,7 +28,8 @@ import { SnackbarService, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { DataEntryInfo, DataEntryLogic } from '../data-entry/data-entry-logic';
 import { UnitBase, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { ChooseCrewComponent, ChooseCrewResult} from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 

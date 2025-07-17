@@ -44,6 +44,7 @@ namespace hcui_e2e.Steps.AutomaticFittingsSteps
     public void GivenTheEstimatorTakeoffLengthItemWithBends()
     {
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeOffPage.MoveSplitGutterIcon();
       _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemWithBends(_lengthBasedTradeService2.Source, _lengthBasedTradeService2.CatalogNumber);
     }
 
@@ -52,10 +53,9 @@ namespace hcui_e2e.Steps.AutomaticFittingsSteps
     {
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-      _graphicalTakeOffPage.MoveSplitGutterIcon();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, automaticFittingsDataList[0], 0, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, automaticFittingsDataList[0], 2, typicalGraphical: true);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, automaticFittingsDataList[1], 1, typicalGraphical: true);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, automaticFittingsDataList[2], 2, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, automaticFittingsDataList[2], 0, typicalGraphical: true);
       _graphicalTakeOffPage.MoveSplitGutterIconDown();
       _projectHelper.DeleteAllProjects();
     }
