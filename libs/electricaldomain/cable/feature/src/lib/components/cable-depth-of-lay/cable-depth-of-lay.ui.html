@@ -3,7 +3,7 @@
     <div *ngIf="inGroudProperties.settings && inGroudProperties.opts && inGroudProperties.opts.depthOfLay.available">
         <div class="correction-factor-container" *transloco="let t">
             <div class="correction-factor-sub-container">
-                <div class="modus-text-input correction-factor-label-inputtext-container">
+                <div class="modus-text-input correction-factor-label-inputtext-container" [class.disabled]="!isInputEnabledSignal()">
                     <div class="label-container">
                         <label class="correction-factor-label-text">{{t('cable.details.depthOfLay')}}</label>
                     </div>
@@ -32,13 +32,13 @@
                     <div class="label-container">
                         <label class="label-text-normal" style="width: 184px; line-height: 32px;">Cd</label>
                         <div class="correction-factor-override-button-container">
-                            <mep-electricaldomain-override-button [shouldOverride]="inGroudProperties.settings.shouldOverrideCd"
+                            <mep-electricaldomain-override-button [shouldOverride]="inGroudProperties.settings.shouldOverrideCd" [isInputEnabledValue]="isInputEnabledSignal()"
                                 (updateOverride)="onUpdateShouldOverrideCd($event)">
                             </mep-electricaldomain-override-button>
                         </div>
                     </div>
                     <div class="modus-text-input"
-                        [ngClass]="{'disabled' : inGroudProperties.settings.shouldOverrideCd === false}">
+                        [ngClass]="{'disabled' : inGroudProperties.settings.shouldOverrideCd === false|| !isInputEnabledSignal()}">
 
                         @if (inGroudProperties.settings.shouldOverrideCd) {
                             <div class="input-container medium correction-factor-input-text"

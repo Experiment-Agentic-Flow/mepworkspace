@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { Store } from '@ngrx/store';
 import { CableFacade } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.facade';
 import { CableEntity } from 'libs/electricaldomain/cable/data-access/src/lib/+state/cable.models';
@@ -21,7 +21,10 @@ export class CableEarthFaultDisconnectionLimitUiComponent {
   earthFaultDisconnectionTime: EarthFaultDisconnectionTime | undefined;
   earthFaultDisconnectionTimeOptions: EarthFaultDisconnectionTimeOptions | undefined;
 
+  isInputEnabledSignal: Signal<boolean>; 
+
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>) {
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
     this.initialize();
   }
 

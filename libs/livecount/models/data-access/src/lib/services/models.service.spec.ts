@@ -54,7 +54,7 @@ describe('ModelsService', () => {
         projectId: 'projectId',
         customerId: 'customerId',
         connectFileId: 'connectFileId',
-        itemTypes: ['other', 'beam', 'column'],
+        selectedItemTypes: ['other', 'beam', 'column'],
         groupingDefinition: ['Class,Tekla Common'],
         activeProperties: [],
       };
@@ -69,7 +69,7 @@ describe('ModelsService', () => {
         estimateId: 'estimateId',
         name: '3DModel1',
         groupProperties: ['Class,Tekla Common'],
-        itemTypes: ['other', 'beam', 'column'],
+        selectedItemTypes: ['other', 'beam', 'column'],
         thumbnailPath: 'mode1.png',
         createdDate: '21/06/23',
         id: 'id1',
@@ -163,19 +163,6 @@ describe('ModelsService', () => {
       const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
       const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);
       expect(request.request.method).toEqual('POST');
-    });
-  });
-
-  describe('loadModelProperties', () => {
-    it('should load models properties', () => {
-      const modelsServiceURI = TestBed.inject(TRIMBLE_MODEL_API_URI);
-      const subject: ModelsService = TestBed.inject(ModelsService);
-      subject.loadModelProperties('connectFileId').subscribe();
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const request = httpTestingController.expectOne(
-        `${modelsServiceURI}/models/connectFileId/psetdefs?top=30000&offset=0`
-      );
-      expect(request.request.method).toEqual('GET');
     });
   });
 

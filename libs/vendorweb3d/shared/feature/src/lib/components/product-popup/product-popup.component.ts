@@ -43,7 +43,9 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   showToastNotification: boolean = false;
   hasExtendedAccess: boolean;
   toastConfig: ToastConfig;
-  downloading: boolean;
+  isDownloading: boolean;
+  downloadProgressPercent: number;
+  isDownloadingSingleFile: boolean;
   hideRoutePopup: boolean;
   challengeUrl: string;
   isAltchaStatusVisible$: Observable<boolean>;
@@ -362,7 +364,9 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((downloadState: DownloadState) => {
-        this.downloading = downloadState.isDownloading;
+        this.isDownloading = downloadState.isDownloading;
+        this.isDownloadingSingleFile = downloadState.isSingleFile;
+        this.downloadProgressPercent = downloadState.progressPercent;
       });
   }
 

@@ -13,7 +13,7 @@ export interface Model3D {
   status: string;
   versionId?: string;
   groupingDefinition: string[];
-  itemTypes: string[];
+  selectedItemTypes: string[];
   activeProperties: PsetDefinition[];
   fileDownloadUrl?: string;
 }
@@ -34,7 +34,7 @@ export interface add3DModelTakeoffItemsInput {
   estimateId: string;
   name: string;
   groupProperties: string[];
-  itemTypes: string[];
+  selectedItemTypes: string[];
   activeProperties?: PsetDefinition[];
   thumbnailPath: string;
   createdDate: string;

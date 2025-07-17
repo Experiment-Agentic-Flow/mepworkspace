@@ -5,6 +5,7 @@ import { CableFacade, ViewCable } from '@hcworkspace/electricaldomain/cable/data
 import { provideMockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';
 import { EarthFaultDisconnectionTimeOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { signal } from '@angular/core';
 
 describe('CableEarthFaultDisconnectionLimitUiComponent', () => {
   let component: CableEarthFaultDisconnectionLimitUiComponent;
@@ -27,7 +28,8 @@ describe('CableEarthFaultDisconnectionLimitUiComponent', () => {
   }
   let cableFacade: Partial<CableFacade> = {
     fetchedCable$: of(fetchedCable),
-    fetchedEarthFaultDisconnectionTimeOptions$: of(efDiscTimeOpts)
+    fetchedEarthFaultDisconnectionTimeOptions$: of(efDiscTimeOpts),
+    inputEnabledSignal: signal(true)
   }
   beforeEach(async () => {
     await TestBed.configureTestingModule({

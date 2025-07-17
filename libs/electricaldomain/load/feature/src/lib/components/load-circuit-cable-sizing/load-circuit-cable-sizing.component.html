@@ -11,9 +11,10 @@
                     <label class="col basicFont">{{t('limitMaxCableSizeTo')}}</label>
                     <!-- 2nd column -->
                     <div class="col dropdown-container" style="padding-left: 8px">
-                        <div class="dropdown-input-container" style="width: 120px">
+                        <div class="dropdown-input-container" style="width: 120px"  [class.disabled]="!isInputEnabledSignal()">
                             <mat-select id="maxCableSize" class="dropdown-input-text dropdown-icon-16"
-                                [(ngModel)]="maxCableSizeDisplayValue" (selectionChange)="onUpdateMaxCableSize($event)">
+                                [(ngModel)]="maxCableSizeDisplayValue" (selectionChange)="onUpdateMaxCableSize($event)"
+                                [disabled]="!isInputEnabledSignal()">
                                 <mat-option class="dropdown-input-text dropdown-option-notick"
                                     *ngFor="let item of cableSizingOptions!.maxCableSize.availableOptions"
                                     [value]="item.displayValue" [disabled]="!item.available">

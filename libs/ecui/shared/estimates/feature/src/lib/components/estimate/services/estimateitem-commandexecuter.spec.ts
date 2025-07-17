@@ -24,7 +24,7 @@ import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsItem, WbsType, WbsHierarchy } from '../../../data/wbs-hierarchy-type-item';
 import { CostType } from '../../../data/CostType';
-import { ChooseCrewResult } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 

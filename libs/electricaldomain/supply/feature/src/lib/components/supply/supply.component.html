@@ -52,13 +52,14 @@
     <div class="common-apply-button-container">
       <button id="applySupplyChanges" class="apply-button" style="width: 100%;"
         (click)="saveSupply(projectId,supplyId, supply)" [disabled]="!isApplyEnabledSignal()">
-
-        <span *ngIf="!loaded">
-          <modus-spinner color="white" size=".5rem"></modus-spinner>
-          &nbsp;{{t('supply.window.applyingState')}}...
-        </span>
-
-        <span *ngIf="loaded">{{t('supply.window.applyBtn')}}</span>
+        @if (isApplying$ | async) {
+          <span>
+            <modus-spinner color="white" size=".5rem"></modus-spinner>
+            &nbsp;{{t('supply.window.applyingState')}}...
+          </span>
+        }@else{
+          <span>{{t('supply.window.applyBtn')}}</span>
+        } 
       </button>
     </div>
   </div>
