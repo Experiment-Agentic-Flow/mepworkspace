@@ -10,7 +10,7 @@ import {
   EstimateDataAccess,
   ManageTotalsPageItemComponent,
 } from '@hcworkspace/ecui/shared/estimates/feature';
-import { AddSubtractZero, CssStyleOverride, ViewRecManager, ViewState, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
+import { AddSubtractZero, CssStyleOverride, UndoableViewRecManager, ViewRecManager, ViewState, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import {
   TrackableChangeUpdate,
   UndoRedoStack,
@@ -41,7 +41,7 @@ import { Pass } from '../data/pass';
 import { PassesChange, TakeoffCalculatorService, TakeoffCalculatorMessageKey } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 import { HttpErrorResponse } from '@angular/common/http';
 
-export class EstimateViewRecManager implements ViewRecManager {
+export class EstimateViewRecManager implements UndoableViewRecManager {
   public fieldValueGetter: (dataItem: object, fieldName: string) => any;
   public fieldValueSetter: (dataItem: object, fieldName: string, value: any) => any;
   public fieldValueCopier: (dataItemDst: object, dataItemSrc: object, fieldName: string) => any;
@@ -63,7 +63,7 @@ export class EstimateViewRecManager implements ViewRecManager {
   public orderOverride: (dataItem: object, fieldName: string, dataType: DataType, value: any) => number;
   public viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;
-  public batchChangeEnd: (type: ChangeType, completed?: (count: number, changeType: ChangeType) => void) => void;
+  public batchChangeEnd: (type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void) => void;
   public viewGroupRecTotalsComplete: (dataItem: object) => void;
   public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;  
   public viewRowCreate: (record: object, index: number, allRecords: object[]) => ViewRow;
@@ -107,8 +107,8 @@ export class EstimateViewRecManager implements ViewRecManager {
     this.fieldChangeCheckerAllowed = (dataItem: EstimatingEntity, fieldName: string, changeMethod: ChangeMethod) => dataItem.fieldChangeAllowed(fieldName, changeMethod);
     this.recordDeleteCheckerAllowed = (dataItem: EstimatingEntity, changeMethod: ChangeMethod) => dataItem.recordDeleteAllowed(changeMethod);
     this.fieldChangeCheckerRequiresRetotal = (dataItem: EstimatingEntity, fieldName: string) => dataItem.fieldChangeRequiresRecalc(fieldName);
-    this.batchChangeBegin = (arg1, arg2) => this.doBatchChangeBegin(arg1, arg2);
-    this.batchChangeEnd = (arg1, arg2) => this.doBatchChangeEnd(arg1, arg2);
+    this.batchChangeBegin = (type, method) => this.doBatchChangeBegin(type, method);
+    this.batchChangeEnd = (type, method) => this.doBatchChangeEnd(type, method);
     this.fieldValueFormatter = (dataItem, value, fieldName, dataType, formatString, valueToTextMap) => this.formatFieldValue(dataItem, value, fieldName, dataType, formatString, valueToTextMap);
     this.fieldValueStyler = (row, value, fieldName, dataType) => this.styleFieldValue(row, value, fieldName, dataType);
   }
@@ -277,7 +277,9 @@ export class EstimateViewRecManager implements ViewRecManager {
 
 
   private doBatchChangeBegin(type: ChangeType, method: ChangeMethod): void {
-    this.undoRedoStack.startBlock(this.uiContext, type, method);
+    if (method != ChangeMethod.Undo && method != ChangeMethod.Redo)
+      this.undoRedoStack.startBlock(this.uiContext, type, method);
+
     if (this.estimateDataAccess) {
       switch (type) {
         case ChangeType.Update: {
@@ -296,8 +298,10 @@ export class EstimateViewRecManager implements ViewRecManager {
     }
   }
 
-  private doBatchChangeEnd(type: ChangeType, completed?: (count: number, changeType: ChangeType) => void): void {
-    this.undoRedoStack.endBlock();
+  private doBatchChangeEnd(type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void): void {
+    if (method != ChangeMethod.Undo && method != ChangeMethod.Redo)
+      this.undoRedoStack.endBlock();
+
     if (this.estimateDataAccess) {
       switch (type) {
         case ChangeType.Update: {

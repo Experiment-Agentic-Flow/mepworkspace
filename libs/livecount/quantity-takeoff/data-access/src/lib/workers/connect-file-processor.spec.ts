@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { ConnectFileProcessor } from './connect-file-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { OriginType, PsetDefinition, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginType, PropertyDetail, PsetDefinition, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffService } from '../services/quantity-takeoff.service';
 import { of } from 'rxjs';
 import { getCovertedPropertyValue } from '../utils/quantity-conversion.util';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 describe('ConnectFileProcessor', () => {
   let processor: ConnectFileProcessor;
@@ -584,6 +585,257 @@ describe('ConnectFileProcessor', () => {
       // value null
       expect(getCovertedPropertyValue(1, null, true)).toBe(0);
       expect(getCovertedPropertyValue(1, null, false)).toBe(0);
+    });
+  });
+
+  describe('ConnectFileProcessor aggregation logic', () => {
+    let processor: ConnectFileProcessor;
+
+    beforeEach(() => {
+      processor = new ConnectFileProcessor();
+    });
+
+    it('should aggregate measure type properties by summing values', () => {
+      const items = [
+        {
+          id: '1',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 2 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          Length_Product: {
+            propertyType: PropertyType.LengthMeasure,
+            value: 5,
+          } as PropertyDetail,
+        },
+        {
+          id: '2',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 3 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          Length_Product: {
+            propertyType: PropertyType.LengthMeasure,
+            value: 7,
+          } as PropertyDetail,
+        },
+      ];
+      const result = processor['createHeadersAndChildItems'](new Map([[
+        'TypeA - ref1 - origin1', items
+      ]]), 'model1');
+      const header = result[0];
+      expect(header.Length_Product.value).toBe(12);
+    });
+
+    it('should aggregate non-measure type properties as "Varies" if values differ', () => {
+      const items = [
+        {
+          id: '1',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          'Product Name_Product': {
+            propertyType: PropertyType.StringValue,
+            value: 'Product 1',
+          } as PropertyDetail,
+        },
+        {
+          id: '2',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          'Product Name_Product': {
+            propertyType: PropertyType.StringValue,
+            value: 'Product 2',
+          } as PropertyDetail,
+        },
+      ];
+      const result = processor['createHeadersAndChildItems'](new Map([
+        ['TypeA - ref1 - origin1', items]
+      ]), 'model1');
+      const header = result[0];
+      expect(header['Product Name_Product'].value).toBe('Varies');
+    });
+
+    it('should aggregate non-measure type properties as the value if all are the same', () => {
+      const items = [
+        {
+          id: '1',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          'Product Name_Product': {
+            propertyType: PropertyType.StringValue,
+            value: 'Product 1',
+          } as PropertyDetail,
+        },
+        {
+          id: '2',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          'Product Name_Product': {
+            propertyType: PropertyType.StringValue,
+            value: 'Product 1',
+          } as PropertyDetail,
+        },
+      ];
+      const result = processor['createHeadersAndChildItems'](new Map([
+        ['TypeA - ref1 - origin1', items]
+      ]), 'model1');
+      const header = result[0];
+      expect(header['Product Name_Product'].value).toBe('Product 1');
+    });
+
+    it('should include properties not present in the first item but present in others', () => {
+      const items = [
+        {
+          id: '1',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          // No 'Product Name_Product' property here
+        },
+        {
+          id: '2',
+          itemType: 'TypeA',
+          referenceId: 'ref1',
+          origin: 'origin1',
+          count: { value: 1 },
+          estimateId: 'est1',
+          jobModelId: 'model1',
+          'Product Name_Product': {
+            propertyType: PropertyType.StringValue,
+            value: 'Product 1',
+          } as PropertyDetail,
+        },
+      ];
+      const result = processor['createHeadersAndChildItems'](new Map([
+        ['TypeA - ref1 - origin1', items]
+      ]), 'model1');
+      const header = result[0];
+      expect(header['Product Name_Product'].value).toBe('Product 1');
+    });
+  });
+
+  describe('filterItemsByType', () => {
+    const items: ConnectFileItem[] = [
+      {
+        id: '1',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'ref1',
+        origin: OriginType.model3D,
+        count: { value: 1 },
+      },
+      {
+        id: '2',
+        itemType: QuantityTakeoffItemType.sectionType,
+        referenceId: 'ref2',
+        origin: OriginType.model3D,
+        count: { value: 1 },
+      },
+      {
+        id: '3',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'ref3',
+        origin: OriginType.model3D,
+        count: { value: 1 },
+      },
+    ];
+
+    it('should return all items when selectedItemTypes is empty', () => {
+      const result = processor.filterItemsByType(items, []);
+      expect(result).toEqual(items);
+    });
+
+    it('should return all items when selectedItemTypes is null', () => {
+      const result = processor.filterItemsByType(items, null);
+      expect(result).toEqual(items);
+    });
+
+    it('should filter items by single item type', () => {
+      const result = processor.filterItemsByType(items, [QuantityTakeoffItemType.objectType]);
+      expect(result.length).toBe(2);
+      expect(result.every((item) => item.itemType === QuantityTakeoffItemType.objectType)).toBe(true);
+    });
+
+    it('should filter items by multiple item types', () => {
+      const result = processor.filterItemsByType(items, [
+        QuantityTakeoffItemType.objectType,
+        QuantityTakeoffItemType.sectionType,
+      ]);
+      expect(result.length).toBe(3);
+      expect(
+        result.every((item) =>
+          [QuantityTakeoffItemType.objectType, QuantityTakeoffItemType.sectionType].includes(item.itemType)
+        )
+      ).toBe(true);
+    });
+
+    it('should return empty array when no items match selected types', () => {
+      const result = processor.filterItemsByType(items, ['nonexistentType']);
+      expect(result.length).toBe(0);
+    });
+
+    it('should return empty array when items is empty', () => {
+      const result = processor.filterItemsByType([], [QuantityTakeoffItemType.objectType]);
+      expect(result).toEqual([]);
+    });
+
+    it('should return empty array when items is null', () => {
+      const result = processor.filterItemsByType(null, [QuantityTakeoffItemType.objectType]);
+      expect(result).toEqual([]);
+    });
+
+    it('should return all items when selectedItemTypes is undefined', () => {
+      const items: ConnectFileItem[] = [
+        {
+          id: '1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+        }
+      ];
+      const result = processor.filterItemsByType(items, undefined);
+      expect(result).toEqual(items);
+    });
+
+    it('should perform efficiently with large datasets', () => {
+      // Create a large array of items
+      const largeItemSet: ConnectFileItem[] = Array.from({ length: 10000 }, (_, i) => ({
+        id: i.toString(),
+        itemType: i % 2 === 0 ? QuantityTakeoffItemType.objectType : QuantityTakeoffItemType.sectionType,
+        referenceId: `ref${i}`,
+        origin: OriginType.model3D,
+        count: { value: 1 },
+      }));
+
+      const startTime = performance.now();
+      const result = processor.filterItemsByType(largeItemSet, [QuantityTakeoffItemType.objectType]);
+      const endTime = performance.now();
+
+      expect(result.length).toBe(5000); 
+      expect(endTime - startTime).toBeLessThan(50); 
     });
   });
 });

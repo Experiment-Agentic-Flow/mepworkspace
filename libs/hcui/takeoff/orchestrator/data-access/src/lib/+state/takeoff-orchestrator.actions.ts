@@ -1,8 +1,9 @@
+import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
-import { UpdateTakeoffSagaRequest } from './models/update-takeoff-saga-request.models';
 import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
+import { UpdateTakeoffSagaRequest } from './models/update-takeoff-saga-request.models';
 
 export const generateLineItem = createAction(
   '[TakeoffOrchestrator] Generate Line Item',
@@ -19,7 +20,7 @@ export const takeoffOrchestratorDisconnected = createAction('[TakeoffOrchestrato
 export const takeoffCreated = createAction(
   '[TakeoffOrchestrator] Takeoff Created',
   props<{
-    takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup };
+    takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] };
   }>()
 );
 
@@ -208,6 +209,21 @@ export const excludeAnnotationFailed = createAction(
   props<{ errorMessage: string }>()
 );
 
+export const editTypical = createAction(
+  '[TakeoffOrchestrator] Edit Typical',
+  props<{ editTypicalRequest: EditTypicalRequest }>()
+);
+
+export const editTypicalSuccess = createAction(
+  '[TakeoffOrchestrator] Edit Typical Success',
+  props<{ success: boolean; typicalHeaderId: string }>()
+);
+
+export const editTypicalFailed = createAction(
+  '[TakeoffOrchestrator] Edit Typical Failed',
+  props<{ errorMessage: string }>()
+);
+
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorDisconnected,
   takeoffCreated,
@@ -234,7 +250,9 @@ const takeoffOrchestratorActions = union({
   updateTakeoffByScaleChange,
   updateTakeoffByScaleChangeSuccess,
   updateTakeoffByScaleChangeFailed,
+  editTypical,
+  editTypicalSuccess,
+  editTypicalFailed,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;
-

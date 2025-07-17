@@ -17,8 +17,8 @@ export class DefaultViewRecManager implements ViewRecManager {
     public recordDeleteCheckerAllowed: (dataItem: object, changeMethod: ChangeMethod) => boolean;
     public orderOverride: (dataItem: object, fieldName: string, value: any) => number;
     public viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
-    public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void = this.doBatchChangeBegin;
-    public batchChangeEnd: (type: ChangeType) => void = this.doBatchChangeEnd;
+    public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void = (type, method) => { this.doBatchChangeBegin(type, method) };
+    public batchChangeEnd: (type: ChangeType, method: ChangeMethod) => void = (type, method) => { this.doBatchChangeEnd(type, method); };
     public viewGroupRecTotalsComplete: (record: object) => void;
     public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;    
     public viewRowCreate: (record: object, index: number, records: object[]) => ViewRow;
@@ -29,11 +29,17 @@ export class DefaultViewRecManager implements ViewRecManager {
     public descriptionOrNameFieldName: string;
     public orderFieldName: string;
 
+    public uiContext: { components: { component: object; data: any }[] };
+    public uiContextActiveComponent: { component: object; data: any };
+    public applyUiContext(uiContext: { components: { component: any; data: any }[] }) {
+        
+    }
+
     private _viewRecs: ViewRec[] = [];
 
     // For UT only
     private doBatchChangeBegin(type: ChangeType, method: ChangeMethod) {}
-    private doBatchChangeEnd(type: ChangeType) {}
+    private doBatchChangeEnd(type: ChangeType, method: ChangeMethod) {}
     private doGetValue(dataItem: object, fieldName: string) { 
         let value = undefined;
         if (dataItem && fieldName && fieldName.length)

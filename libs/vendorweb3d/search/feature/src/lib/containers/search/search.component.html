@@ -46,7 +46,7 @@
                 class="check-box-container"
                 [selectionState]="productsPageSelectionState"
                 [isMaxSelectionReached]="isMaxSelectionReached"
-                (checkboxChanged)="toggleProductsSelectionPerPage($event)"
+                (checkboxChanged)="selectAllItems($event)"
               ></mep-multi-select-checkbox>
             </ng-container>
 
@@ -191,7 +191,6 @@
 <mep-route-folder-popup
   *ngIf="routePopupData.visible"
   [screenType]="routePopupData.screenType"
-  [fileType]="routePopupData.fileType"
   [isBasicTreeStucture]="isBasicTreeStucture"
 ></mep-route-folder-popup>
 <mep-guest-popup *ngIf="isGuestPopupVisible$ | async"></mep-guest-popup>

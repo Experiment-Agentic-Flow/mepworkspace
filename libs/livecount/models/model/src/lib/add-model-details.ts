@@ -13,7 +13,7 @@ export interface AddModelDetails {
   status: string;
   versionId?: string;
   groupingDefinition: string[];
-  itemTypes: string[];
+  selectedItemTypes: string[];
   activeProperties: PsetDefinition[];
 }
 export interface PropertyInfo {

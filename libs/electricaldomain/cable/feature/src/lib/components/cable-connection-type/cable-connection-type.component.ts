@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -17,9 +17,12 @@ export class CableConnectionTypeComponent {
   connectionType$: Observable<ElectricalConnectionType | undefined>;
   connectionTypeOptions$: Observable<SelectionOptions<ElectricalConnectionType> | undefined>;
 
+  isInputEnabledSignal: Signal<boolean>; 
+
   constructor(private cableFacade: CableFacade) {
     this.connectionType$ = cableFacade.connectionType$;
     this.connectionTypeOptions$ = cableFacade.connectionTypeOptions$;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   onClickConnectionType(connType: ElectricalConnectionType): void {

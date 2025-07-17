@@ -1395,7 +1395,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   contextMenu(event: PointerEvent) {
     const ht = this.flexGrid.hitTest(event);
     if (ht.panel) {
-      event.preventDefault();
+      event.preventDefault(); 
       event.stopPropagation();
     }
   }

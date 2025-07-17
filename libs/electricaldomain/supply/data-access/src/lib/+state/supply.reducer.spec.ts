@@ -47,16 +47,16 @@ describe('Supply Reducer', () => {
   }
   )
 
-  describe('Update Supply', () => {
+    describe('Update Supply', () => {
 
-  it('updateSupply should set isApplying to true', () => {
+    it('updateSupply should set isApplying to true', () => {
 
-    const result = supplyReducer(supplyState, SupplyActions.updateSupply({ projectId: 'PRJ01', supplyId: 'SUPP-1', viewSupply: {} as any }));
+      const result = supplyReducer(supplyState, SupplyActions.updateSupply({ projectId: 'PRJ01', supplyId: 'SUPP-1', viewSupply: {} as any }));
 
-    expect(result.isApplying).toBeTruthy();
-    expect(result.loaded).toBeFalsy();
+      expect(result.isApplying).toBeTruthy();
+      expect(result.loaded).toBeFalsy();
+    });
   });
-});
 
   describe('Update Supply', () => {
     it('updateSupply should execute successfully ', () => {
@@ -110,6 +110,7 @@ function createSupplyState(projectId: string, supplyId: string) : SupplyState{
     projectId: projectId,
     supplyEntity : createSupplyEntity(projectId, supplyId),
     loaded : false,
+    isApplying: false,
     validationErrors: {}
   }
 }

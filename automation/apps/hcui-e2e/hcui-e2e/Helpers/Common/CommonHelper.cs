@@ -1602,20 +1602,26 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToCreateGraphicalEstimateAndTakeoffItemsWithBendsInMultiPageDrawings()
     {
       CommonStepsToCreateGraphicalEstimateAndAddMultiPageDrawings();
+      _graphicalTakeoffPage.MoveSplitGutterIcon();
       CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInGraphical(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
       _contentSearchPage.ClickAuditTrailLink();
       _graphicalTakeoffPage.SelectDrawings("MultiPageDrawing2");
+      _contentSearchPage.ClickAuditTrailLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _contentSearchPage.ClickAuditTrailLink();
       CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInGraphical(_lengthBasedTradeService1.Source, _lengthBasedTradeService1.CatalogNumber);
       _contentSearchPage.ClickAuditTrailLink();
       _graphicalTakeoffPage.SelectDrawings("MultiPageDrawing3");
+      _contentSearchPage.ClickAuditTrailLink();
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _contentSearchPage.ClickAuditTrailLink();
       CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInGraphical(_lengthBasedTradeService2.Source, _lengthBasedTradeService2.CatalogNumber);
     }
 
     public void CommonStepsToCreateGraphicalEstimateAndTakeoffMultipleItemsInMultiPageDrawings()
     {
       CommonStepsToCreateGraphicalEstimateAndAddMultiPageDrawings();
+      _graphicalTakeoffPage.MoveSplitGutterIcon();
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
@@ -1675,6 +1681,12 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
     }
     public void CommonStepsToTakeoffALengthBasedTradeServiceItemWithBends(string source, string catalogNumber)
+    {
+      SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
+      TakeOffLibraryContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
+    }
+    public void CommonStepsToTakeoffACountBasedTradeServiceItem(string source, string catalogNumber)
     {
       SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
