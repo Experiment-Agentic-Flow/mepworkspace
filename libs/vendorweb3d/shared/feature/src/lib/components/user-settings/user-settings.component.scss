@@ -31,8 +31,6 @@
   .dx-overlay-content {
     background-color: $primary-prog-grey8;
     border-radius: 4px !important;
-    width: fit-content !important;
-    max-width: 400px
   }
 }
 
@@ -49,6 +47,7 @@
 }
 
 .user-email {
+  white-space: nowrap;
   font-size: $font-size-12;
   margin-bottom: 10px;
 }

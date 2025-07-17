@@ -17,6 +17,7 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   userDetails: AuthorizationClaims;
   userEmail$: Observable<string>;
   hasExtendedAccess: boolean;
+  maxEmailCharacterLength: number = 30;
 
   get userNameInitials(): string {
     if (this.userDetails) {
