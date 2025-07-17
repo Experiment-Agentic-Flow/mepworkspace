@@ -249,7 +249,7 @@ export class DataEntryLogic {
             this.comboBoxSource = source;
     }
 
-    setUpUnits(units: {code: string}[]) {
+    setUpUnitAutoComplete(units: {code: string}[]) {
         const provider = new UnitSearchProvider();
         this.autoCompleteProvider = provider;
 
@@ -299,7 +299,7 @@ export class DataEntryLogic {
       }
     }
 
-  setUpKeyQuantityTypes(keyQuantityTypes: {name: string}[]) {
+    setupByNameAutoComplete(namedObjects: {name: string}[]) {
       const provider = new NameSearchProvider();
       this.autoCompleteProvider = provider;
 

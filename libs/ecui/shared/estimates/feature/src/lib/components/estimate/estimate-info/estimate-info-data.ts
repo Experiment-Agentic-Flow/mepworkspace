@@ -291,7 +291,7 @@ export class EstimateInfoData  {
         this.units = units;
         this.allDataEntryLogics.forEach((logic) => {
             if (logic.dataEntryMode === DataEntryMode.UnitAutoComplete){
-                logic.setupByCodeAutoComplete(this.units);
+                logic.setUpUnitAutoComplete(this.units);
             }
         });
     }

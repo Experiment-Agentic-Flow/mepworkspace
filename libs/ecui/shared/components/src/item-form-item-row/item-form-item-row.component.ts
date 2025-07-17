@@ -399,9 +399,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
             logic.setUpFormulas(formulas);
           } else if (entry.fieldName === nameof<Item>('takeoffUnit')) {
-            logic.setupByCodeAutoComplete(this.itemRow.collections.units);
+            logic.setUpUnitAutoComplete(this.itemRow.collections.units);
           } else if (entry.fieldName === nameof<Item>('keyQuantityType')) {
-            logic.setupByNameProvider(this.itemRow.collections.keyQuantityTypes);
+            logic.setupByNameAutoComplete(this.itemRow.collections.keyQuantityTypes);
           } else if (entry.dataType == DataType.Boolean) {
             logic.setUpBooleanFieldComboBox(this.booleanComboBoxEntries);
           }
