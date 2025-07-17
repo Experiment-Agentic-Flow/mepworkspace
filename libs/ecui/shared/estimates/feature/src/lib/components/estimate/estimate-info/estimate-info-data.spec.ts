@@ -79,7 +79,7 @@ describe(EstimateInfoData.name, () => {
       let logic = subject.dataEntryCellToLogic(cell);                    
       subject.allDataEntryLogics = [logic];
 
-      let spy = spyOn(logic,'setupByCodeAutoComplete');
+      let spy = spyOn(logic,'setUpUnitAutoComplete');
 
       let unit = { code: "ft"} as UnitWithCode;
       subject.setupUnits([unit]);

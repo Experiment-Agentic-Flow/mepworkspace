@@ -357,11 +357,11 @@ describe(DataEntryComponent.name, () => {
 
     autoComplete.validateTextInputOnKey();
     autoComplete.validateTextInputOnBlur();
-    autoComplete.setupByCodeAutoComplete(undefined);
+    autoComplete.setUpUnitAutoComplete(undefined);
 
     const unit = {code: "sqft"};
     const unit1 = {code: "metre"};
-    autoComplete.setUpUnits([unit, unit1]);
+    autoComplete.setUpUnitAutoComplete([unit, unit1]);
 
     const selection = new UnitSearchType(unit,'value');
     const suggestion= new SuggestionSelection();

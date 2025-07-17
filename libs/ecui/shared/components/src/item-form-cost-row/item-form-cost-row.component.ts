@@ -252,7 +252,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                     if (isJcc) {
                         this.setupJobCostCategory(logic);
                     } else if (entry.fieldName === FieldPath.nameof<CLCostItem>("unit")) {
-                        logic.setupByCodeAutoComplete(this.itemRow.collections.units);
+                        logic.setUpUnitAutoComplete(this.itemRow.collections.units);
                     } else if (entry.fieldName === FieldPath.nameof<CLCostItem>("conversionUnit")) {
                       this.setUpProdUnits(logic);
                     } else if (entry.fieldName === FieldPath.nameof<EstimateCostItem>("costAdjustmentMethod")) {
