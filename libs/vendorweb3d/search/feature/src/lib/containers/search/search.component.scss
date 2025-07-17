@@ -28,8 +28,13 @@ $paginationControlMarginTop: 24px;
   .tree-container {
     min-width: 340px;
     padding: 24px 12px 24px 64px;
-    height: calc(100vh - $pageHeaderHeight - $pageFooterHeight - $paginationControlHeight - $paginationControlMarginTop - 10px);
-    min-height: calc($minScreenHeight - $pageHeaderHeight - $pageFooterHeight - $paginationControlHeight - $paginationControlMarginTop - 10px);
+    height: calc(
+      100vh - $pageHeaderHeight - $pageFooterHeight - $paginationControlHeight - $paginationControlMarginTop - 10px
+    );
+    min-height: calc(
+      $minScreenHeight - $pageHeaderHeight - $pageFooterHeight - $paginationControlHeight - $paginationControlMarginTop -
+        10px
+    );
   }
 
   .categories-container {
@@ -78,7 +83,7 @@ $paginationControlMarginTop: 24px;
       @media (min-width: 2746px) {
         margin: 0 auto;
         position: relative;
-        left: calc(var(--tree-view-width)/-2);
+        left: calc(var(--tree-view-width) / -2);
       }
     }
 
@@ -205,4 +210,14 @@ $paginationControlMarginTop: 24px;
   left: 50%;
   transform: translate(-50%, 0);
   position: absolute;
+}
+
+.loading-text {
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: $font-size-18;
+  color: $col_neutral_gray_10;
+  text-align: center;
 }
