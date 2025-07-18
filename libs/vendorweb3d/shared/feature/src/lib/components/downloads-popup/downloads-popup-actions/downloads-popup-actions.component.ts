@@ -42,4 +42,16 @@ export class DownloadsPopupActionsComponent {
   cancelDownloading(): void {
     this.cancel.emit();
   }
+
+  get downloadStatusMessage(): string {
+    if (this.isDownloadingSingleFile) {
+      return 'Downloading File...';
+    }
+
+    if (this.downloadProgressPercent > 0) {
+      return `Downloading Files... (${this.downloadProgressPercent.toFixed(2)}%)`;
+    }
+
+    return 'Downloading Files...';
+  }
 }

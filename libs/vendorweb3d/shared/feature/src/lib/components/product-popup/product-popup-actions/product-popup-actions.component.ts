@@ -34,4 +34,16 @@ export class ProductPopupActionsComponent {
     this.isDownloadExpanded = false;
     this.download.emit({ downloadOptions: event, fileId: null });
   }
+
+  get downloadStatusMessage(): string {
+    if (this.isDownloadingSingleFile) {
+      return 'Downloading File...';
+    }
+
+    if (this.downloadProgressPercent > 0) {
+      return `Downloading Files... (${this.downloadProgressPercent.toFixed(2)}%)`;
+    }
+
+    return 'Downloading Files...';
+  }
 }
