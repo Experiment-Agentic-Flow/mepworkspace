@@ -82,7 +82,7 @@ export class DownloadFilesService {
             screenType,
             isDownloading: true,
             isSingleFile: this.totalFilesCount === 1,
-            progressPercent: Math.ceil((this.processedFilesCount / this.totalFilesCount) * 100),
+            progressPercent: (this.processedFilesCount / this.totalFilesCount) * 100,
           });
 
           const filesToDownload = this.prepareFilesToDownload(batch);
@@ -268,7 +268,7 @@ export class DownloadFilesService {
               screenType: this.screenType,
               isDownloading: true,
               isSingleFile: this.totalFilesCount === 1,
-              progressPercent: Math.ceil((this.processedFilesCount / this.totalFilesCount) * 100),
+              progressPercent: (this.processedFilesCount / this.totalFilesCount) * 100,
             });
           }
         })
