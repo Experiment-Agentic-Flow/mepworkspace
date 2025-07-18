@@ -2,7 +2,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of, throwError } from 'rxjs';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { FormatDatePipe, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { ProjectSettingsComponent } from './project-settings.component';
 import { ProjectMemberComponent } from '../project-member/project-member.component';
@@ -25,7 +25,6 @@ import {
   SuggestionSelection, UnitSearchType, NameSearchType, KeyboardEventKey
 } from '@hcworkspace/ecui/ui-common';
 import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 
 // Dev notes:
 // 1. Don't spy a component's function or it'll be stubbed out

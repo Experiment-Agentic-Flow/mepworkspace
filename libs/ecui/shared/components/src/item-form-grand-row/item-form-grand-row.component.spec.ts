@@ -16,7 +16,7 @@ import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/featu
 import { FormatParse, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { DataType } from "@hcworkspace/ecui/utils-common-model";
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { nameof } from 'libs/ecui/utils-common/src/lib/components/common/nameof';
+import { nameof } from "@hcworkspace/ecui/utils-common";
 import { Observable, of, throwError } from 'rxjs';
 
 describe(ItemFormGrandRowComponent.name, () => {
