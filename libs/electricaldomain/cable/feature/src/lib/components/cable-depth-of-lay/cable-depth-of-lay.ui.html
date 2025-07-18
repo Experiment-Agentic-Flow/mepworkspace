@@ -56,8 +56,8 @@
                                     />
                             </div>
                             <label *ngIf="!checkIfCdValid(cdModel.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)"
-                                class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor', {deratingFactor:'Cd', min: inGroudProperties.opts.overrideCd.minValue,
-                                max: inGroudProperties.opts.overrideCd.maxValue})}}</label>
+                                class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor', {deratingFactor:'Cd', min: inGroudProperties.opts.overrideCd.minValue | number,
+                                max: inGroudProperties.opts.overrideCd.maxValue | number})}}</label>
                         }
                         @else {
                             <div class="input-container medium cable-temp-input-text">
