@@ -22,6 +22,7 @@ import {
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { Router } from '@angular/router';
 import {
+  AssemblyCategory,
   AssemblyType,
   Catalog,
   CatalogTranslated,
@@ -344,11 +345,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           if (selectedItem.catalog === Catalog.Typical) {
             this.openEditTypicalsDialog(selectedItem);
           } else {
+            if (selectedItem.assemblyCategory === AssemblyCategory.Designation) {
+              this.showEditAssembly(selectedItem);
+              return;
+            }
+
             this.canEditAssembly(selectedItem.estimateId, selectedItem.id).subscribe((canEdit) => {
               if (canEdit) {
-                this.editSelectedRowClicked.emit(selectedItem);
-                this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedItem);
-                this.selectedItemsSignalService.setSelectedItems([selectedItem]);
+                this.showEditAssembly(selectedItem);
               } else {
                 this.showCannotEditAssemblyMessage.next(true);
               }
@@ -590,6 +594,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         return of(false);
       })
     );
+  }
+
+  private showEditAssembly(selectedItem: EstimateLineItem) {
+    this.editSelectedRowClicked.emit(selectedItem);
+    this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedItem);
+    this.selectedItemsSignalService.setSelectedItems([selectedItem]);
   }
 
   ngOnInit() {

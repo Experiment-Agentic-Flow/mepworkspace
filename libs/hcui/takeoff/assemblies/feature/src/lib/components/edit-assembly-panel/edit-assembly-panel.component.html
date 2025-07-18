@@ -1,22 +1,30 @@
 <mep-takeoff-panel
   id="assemblyTakeoffPanel"
   data-test="assemblyTakeoffPanel"
-  [title]="'assembliesTakeoffFeature.editAssemblyPanel.editAssembly' | transloco"
+  [title]="
+    (editItem.assemblyCategory === 'Designation'
+      ? 'assembliesTakeoffFeature.editAssemblyPanel.editDesignation'
+      : 'assembliesTakeoffFeature.editAssemblyPanel.editAssembly'
+    ) | transloco
+  "
   (committed)="onTakeoffCommitted()"
   [panelWidth]="'574'"
 >
   <div *mepFormTemplate="let form of 'details'">
-    <mep-assembly-takeoff-detail [takeoffForm]="form"></mep-assembly-takeoff-detail>
+    <mep-assembly-takeoff-detail
+      [takeoffForm]="form"
+      [assemblyCategory]="editItem.assemblyCategory"
+    ></mep-assembly-takeoff-detail>
 
     <div class="panel-bottom-spacing"></div>
     @if (isTruEst_DEV_ImproveWBS_TakeoffPanel()) {
       <mep-wbs-select [form]="form" [isTitleVisible]="true" [useSuggestedTags]="false"></mep-wbs-select>
     } @else {
-    <mep-wbs-extended-selection
-      [form]="form"
-      #wbsSelectionPro
-      [selectedKeys]="selectedWbsKeys"
-    ></mep-wbs-extended-selection>
+      <mep-wbs-extended-selection
+        [form]="form"
+        #wbsSelectionPro
+        [selectedKeys]="selectedWbsKeys"
+      ></mep-wbs-extended-selection>
     }
     <div id="assemblyItemsSection">
       <mep-accordion
@@ -26,21 +34,26 @@
       >
         <ng-template #sectionContents>
           <div class="assembly-items-container">
-            <mep-assembly-items (addItemClicked)="onAddAssemblyItemClicked()"></mep-assembly-items>
+            <mep-assembly-items
+              (addItemClicked)="onAddAssemblyItemClicked()"
+              [assemblyCategory]="editItem.assemblyCategory"
+            ></mep-assembly-items>
           </div>
         </ng-template>
       </mep-accordion>
     </div>
 
-    <div class="panel-bottom-spacing"></div>
-    <mep-takeoff-pricing-and-labor
-      [currency]="currency()"
-      [showPriceQuantity]="false"
-      [showLaborQuantity]="false"
-      [priceColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption' | transloco"
-      [laborColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption' | transloco"
-    ></mep-takeoff-pricing-and-labor>
-    <div class="panel-bottom-spacing"></div>
+    @if (editItem.assemblyCategory !== 'Designation') {
+      <div class="panel-bottom-spacing"></div>
+      <mep-takeoff-pricing-and-labor
+        [currency]="currency()"
+        [showPriceQuantity]="false"
+        [showLaborQuantity]="false"
+        [priceColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption' | transloco"
+        [laborColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption' | transloco"
+      ></mep-takeoff-pricing-and-labor>
+      <div class="panel-bottom-spacing"></div>
+    }
   </div>
 </mep-takeoff-panel>
 
