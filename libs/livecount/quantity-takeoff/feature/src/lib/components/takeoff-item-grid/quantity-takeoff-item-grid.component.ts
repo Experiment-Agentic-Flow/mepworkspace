@@ -31,6 +31,7 @@ import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
+  updateChangeSetRequest,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, map, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, Subject } from 'rxjs';
@@ -1111,7 +1112,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   deleteTakeoffItem() {
-    let deleteItemId = this.selectedRow.id;
+    let deletedItem = this.selectedRow;
 
     const dialogOptions = createDialogOptions({
       title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
@@ -1130,7 +1131,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItemId);
+        const deleteRequest: updateChangeSetRequest = {
+                  id: deletedItem.id,
+                  estimateId: deletedItem.estimateId,
+                  parentId: deletedItem.parentId,
+                  isDeleted: true
+                };
+        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteRequest);
       }
     });
   }
