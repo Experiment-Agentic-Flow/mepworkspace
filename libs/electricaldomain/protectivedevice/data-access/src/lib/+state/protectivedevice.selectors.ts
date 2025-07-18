@@ -30,14 +30,10 @@ export const selectIsLoaded = createSelector(
 );
 
 
-export const isInputEnabled = createSelector(
+export const selectIsInputEnabled = createSelector(
     selectIsLoaded,
     selectError,
     (isLoaded, error) => isLoaded && (error === null)
 );
 
-export const selectIsApplyEnabled = createSelector(
-  isInputEnabled,
-  selectIsApplying,
-  (isInputEnabled, isApplying) => isInputEnabled && !isApplying
-);
+export const selectIsApplyEnabled = selectIsInputEnabled;
