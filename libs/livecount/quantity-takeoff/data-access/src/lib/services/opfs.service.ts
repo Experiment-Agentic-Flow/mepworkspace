@@ -230,7 +230,7 @@ export class OPFSService {
    * @param errorContext Context information for error messages
    * @returns Promise<boolean> indicating whether the write operation was successful
    */
-   private async writeJsonToFile<T>(
+  private async writeJsonToFile<T>(
     fileHandle: FileSystemFileHandle,
     data: T,
     errorContext: string
@@ -342,3 +342,4 @@ export class OPFSService {
     return estimates;
   }
 }
+
