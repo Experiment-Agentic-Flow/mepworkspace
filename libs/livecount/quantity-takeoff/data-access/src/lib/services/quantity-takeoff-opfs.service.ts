@@ -514,7 +514,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
               jobModelsList,
               isMetricJob,
               psetDefinitionsForConnectFileIds,
-              ChangeSetDetails // pass change set details here
+              ChangeSetDetails // pass change set details for processing
             )
           ),
           switchMap((processedData) => this.saveProcessedData(estimateId, processedData))

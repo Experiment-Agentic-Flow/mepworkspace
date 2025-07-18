@@ -4,7 +4,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StateService } from '../application-services/state.service';
 import { BehaviorSubject, of } from 'rxjs';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
 import {
@@ -15,8 +15,7 @@ import {
 import { Guid } from 'guid-typescript';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { updateChangeSetRequest } from '../models/change-set-details';
 
 describe('QuantityTakeoffService', () => {

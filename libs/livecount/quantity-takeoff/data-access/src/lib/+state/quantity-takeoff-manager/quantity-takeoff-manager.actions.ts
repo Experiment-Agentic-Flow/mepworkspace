@@ -144,4 +144,4 @@ export const downloadConnectModelsFailure = createAction(
 export const processModelUpdates = createAction(
   QuantityTakeoffManagerActionTypes.ProcessModelUpdates,
   props<{ jobModelsList: Model3D[] }>()
-);
+); 

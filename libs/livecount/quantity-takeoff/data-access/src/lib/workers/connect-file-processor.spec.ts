@@ -925,6 +925,7 @@ describe('ConnectFileProcessor', () => {
       expect(items[0].count.value).toBe(5);
       expect(items[0].count.isManuallyEdited).toBeUndefined();
     });
+    
     it('should create PropertyDetail if property does not exist or is not object', () => {
       const item = makeItem('1');
       const items: ConnectFileItem[] = [item];
@@ -937,6 +938,7 @@ describe('ConnectFileProcessor', () => {
       processor[`applyChangeSetDetails`](items, changeSetDetails, psetMap);
       expect(items[0].Length).toEqual({  isManuallyEdited: true , originalValue: null, propertyType: PropertyType.LengthMeasure, annotationId: null, hasAnnotation: false, quantityTakeoffId: null, value: 10 });
     });
+
     it('should update value and set isManuallyEdited and originalValue if property exists as object', () => {
       const items: ConnectFileItem[] = [makeItem('1')];
       const changeSetDetails = [
@@ -947,6 +949,7 @@ describe('ConnectFileProcessor', () => {
       expect(items[0].count.isManuallyEdited).toBe(true);
       expect(items[0].count.originalValue).toBe(5);
     });
+
     it('should handle multiple changesets for one item', () => {
       const items: ConnectFileItem[] = [makeItem('1')];
       items[0].itemType = 'A';
@@ -972,6 +975,7 @@ describe('ConnectFileProcessor', () => {
       expect(items[0].height.isManuallyEdited).toBe(true);
       expect(items[0].height.originalValue).toBe(null);
     });
+
     it('should convert numeric string values to numbers', () => {
       const items: ConnectFileItem[] = [makeItem('1')];
       const changeSetDetails = [
@@ -980,6 +984,7 @@ describe('ConnectFileProcessor', () => {
       processor[`applyChangeSetDetails`](items, changeSetDetails, new Map());
       expect(items[0].count.value).toBe(42);
     });
+
     it('should keep non-numeric string values as is', () => {
       const items: ConnectFileItem[] = [makeItem('1')];
       items[0].itemType = 'A';
