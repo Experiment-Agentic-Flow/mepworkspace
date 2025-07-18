@@ -208,7 +208,8 @@ export class ConnectFileProcessor {
   /**
    * Applies change set details to ConnectFileItems
    * @param items The ConnectFileItems to update
-   * @param changeSetDetails Array of change set details to apply
+   * @param changeSetDetails The change set details to apply
+   * @param psetDefMap Map of pset definitions for property conversion
    */
   private applyChangeSetDetails(items: ConnectFileItem[], changeSetDetails: ChangeSetDetails[],  psetDefMap: Map<string, PsetDefinition>): void {
     if (!changeSetDetails || !changeSetDetails.length) {
@@ -271,7 +272,7 @@ export class ConnectFileProcessor {
       }
     }
 
-    // Aggregate properties
+    // Aggregate other properties
     const otherAggregatedProperties: { [key: string]: PropertyDetail } = {};
     for (const key in propertyValuesMap) {
       const values = propertyValuesMap[key];

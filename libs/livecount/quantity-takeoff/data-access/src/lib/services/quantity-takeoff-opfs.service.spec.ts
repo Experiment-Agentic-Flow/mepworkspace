@@ -20,7 +20,7 @@ import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { Signal, signal } from '@angular/core';
+import { Signal } from '@angular/core';
 
 describe('QuantityTakeoffOPFSService', () => {
   let quantityTakeoffOPFSService: QuantityTakeoffOPFSService;

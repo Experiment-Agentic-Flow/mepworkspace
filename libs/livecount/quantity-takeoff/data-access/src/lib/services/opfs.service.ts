@@ -77,10 +77,10 @@ export class OPFSService {
   async saveConnectFileData(connectFileId: string, data: ConnectFileItem[]): Promise<boolean> {
     try {
       const connectFilesDirHandle = await this.getConnectFilesDirectory();
-
+      
       // Create or get a file with the connectFileId as name
       const fileHandle = await connectFilesDirHandle.getFileHandle(`${connectFileId}.json`, { create: true });
-
+      
       // Use the common file writing helper
       return this.writeJsonToFile(fileHandle, data, `connect file ${connectFileId}`);
     } catch (err) {
@@ -95,12 +95,16 @@ export class OPFSService {
   async loadConnectFileData(connectFileId: string): Promise<ConnectFileItem[]> {
     try {
       const connectFilesDirHandle = await this.getConnectFilesDirectory();
-
+      
       // Get the file handle
       const fileHandle = await connectFilesDirHandle.getFileHandle(`${connectFileId}.json`);
-
+      
       // Use the common file reading helper
-      return await this.readJsonFromFile<ConnectFileItem[]>(fileHandle, `connect file ${connectFileId}`, []);
+      return await this.readJsonFromFile<ConnectFileItem[]>(
+        fileHandle, 
+        `connect file ${connectFileId}`,
+        []
+      );
     } catch (err) {
       throw new Error(`Connect file ${connectFileId} not found or corrupted: ${err.message}`);
     }
@@ -226,17 +230,21 @@ export class OPFSService {
    * @param errorContext Context information for error messages
    * @returns Promise<boolean> indicating whether the write operation was successful
    */
-  private async writeJsonToFile<T>(fileHandle: FileSystemFileHandle, data: T, errorContext: string): Promise<boolean> {
+   private async writeJsonToFile<T>(
+    fileHandle: FileSystemFileHandle,
+    data: T,
+    errorContext: string
+  ): Promise<boolean> {
     try {
       const writableStream = await fileHandle.createWritable();
-
+      
       // Convert data to JSON
       const jsonString = JSON.stringify(data);
 
       // Write data to file
       await writableStream.write(jsonString);
       await writableStream.close(); // Ensure data is written to disk
-
+      
       return true; // Return true to indicate success
     } catch (err) {
       console.error(`Failed to write ${errorContext}:`, err);
@@ -259,15 +267,15 @@ export class OPFSService {
     try {
       // Get the file
       const file = await fileHandle.getFile();
-
+      
       // Read the file contents as text
       const fileContent = await file.text();
-
+      
       // Return default value if file is empty
       if (!fileContent) {
         return defaultValue;
       }
-
+      
       // Parse and return the data
       return JSON.parse(fileContent);
     } catch (err) {
@@ -304,7 +312,11 @@ export class OPFSService {
       const fileHandle = await estimateSubDirHandle.getFileHandle(filename);
 
       // Use our common file reading helper
-      return await this.readJsonFromFile<T[]>(fileHandle, `file ${filename} for estimate ${estimateId}`, []);
+      return await this.readJsonFromFile<T[]>(
+        fileHandle,
+        `file ${filename} for estimate ${estimateId}`,
+        []
+      );
     } catch (err) {
       // If file doesn't exist yet or can't be read, return empty array
       console.warn(`File ${filename} for estimate ${estimateId} not found: ${err.message}`);
