@@ -41,7 +41,7 @@
   }
   @if (panelType === takeoffBottomPanelType.AuditTrail) {
     <div id="auditTrailContainer" class="h-100">
-      <mep-takeoff-audit-trail (selectedItemId)="onSelectItemId($event)" [hasGraphicalTakeoff]="hasGraphicalTakeoff"></mep-takeoff-audit-trail>
+      <mep-takeoff-audit-trail [hasGraphicalTakeoff]="hasGraphicalTakeoff"></mep-takeoff-audit-trail>
     </div>
   }
 </div>

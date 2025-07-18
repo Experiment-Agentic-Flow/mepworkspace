@@ -37,7 +37,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   @Input() showEstimateAssembliesTakeoff: boolean;
   @Input() showRecommendedTakeoff: boolean;
   @Input() designationsEnabled: boolean;
-  @Input() isAutoFittingsEnabled: boolean;
 
   @Input()
   set isSplitAuditTrailMode(value: boolean) {
