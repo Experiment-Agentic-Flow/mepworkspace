@@ -22,7 +22,7 @@ export class ProtectivedeviceFacade {
   deviceCombination$ = this.store.pipe(select(ProtectivedeviceSelectors.deviceCombination));
   getBulkCombinationOptionsResponse$ = this.store.pipe(select(ProtectivedeviceSelectors.getBulkCombinationOptionsResponse));
 
-  inputEnabledSignal = this.store.selectSignal(ProtectivedeviceSelectors.isInputEnabled);
+  inputEnabledSignal = this.store.selectSignal(ProtectivedeviceSelectors.selectIsInputEnabled);
   isApplyingSignal = this.store.selectSignal(ProtectivedeviceSelectors.selectIsApplying);
   isApplyEnabledSignal = this.store.selectSignal(ProtectivedeviceSelectors.selectIsApplyEnabled);
 
