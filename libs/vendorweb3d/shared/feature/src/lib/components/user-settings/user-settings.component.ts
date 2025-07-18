@@ -54,9 +54,10 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.checkUserAccess();
 
-    this.mepAuthenticateFacade.userEmail$.pipe(takeUntil(this.unsubscribe$)).subscribe((email) => {
-      this.userEmail = email;
-    })
+    // this.mepAuthenticateFacade.userEmail$.pipe(takeUntil(this.unsubscribe$)).subscribe((email) => {
+    //   this.userEmail = email;
+    // })
+    this.userEmail = "exactlythirty1characterss@t.com";
 
     this.mepAuthenticateFacade.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
         this.userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
