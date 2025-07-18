@@ -150,6 +150,18 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     }
   }
 
+  get downloadStatusMessage(): string {
+    if (this.isDownloadingSingleFile) {
+      return 'Downloading File...';
+    }
+
+    if (this.downloadProgressPercent > 0) {
+      return `Downloading Files... (${this.downloadProgressPercent.toFixed(2)}%)`;
+    }
+
+    return 'Downloading Files...';
+  }
+
   private populateSelectedFilesList(
     products: ProductDetails[],
     downloadOption: string,

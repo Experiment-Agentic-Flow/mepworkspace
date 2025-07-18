@@ -245,20 +245,20 @@ describe('MultiDownloadToolbarComponent', () => {
   it('should add files to download list', () => {
     component.addToDownloads({ downloadOption: MultiDownloadOptions.ITM, applicationVersion: null });
     const productFiles = [
-      { 
-        productId: 1, 
-        id: '1itm', 
-        fileType: 'itm', 
-        applicationVersion: null, 
-        fileName: 'Test product', 
+      {
+        productId: 1,
+        id: '1itm',
+        fileType: 'itm',
+        applicationVersion: null,
+        fileName: 'Test product',
         image: 'image1'
       },
-      { 
-        productId: 1, 
-        id: '1itm', 
-        fileType: 'itm', 
-        applicationVersion: null, 
-        fileName: 'Test product', 
+      {
+        productId: 1,
+        id: '1itm',
+        fileType: 'itm',
+        applicationVersion: null,
+        fileName: 'Test product',
         image: 'image1'
       }
     ];
@@ -280,23 +280,23 @@ describe('MultiDownloadToolbarComponent', () => {
     downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
 
     expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(      [
-        { 
-          productId: 1,
-          id: '1itm', 
-          fileType: 'itm', 
-          applicationVersion: null, 
-          fileName: 'Test product', 
-          image: 'image1' 
-        },
-        { 
-          productId: 1,
-          id: '1itm', 
-          fileType: 'itm', 
-          applicationVersion: null, 
-          fileName: 'Test product', 
-          image: 'image1' 
-        }
-      ],
+      {
+        productId: 1,
+        id: '1itm',
+        fileType: 'itm',
+        applicationVersion: null,
+        fileName: 'Test product',
+        image: 'image1'
+      },
+      {
+        productId: 1,
+        id: '1itm',
+        fileType: 'itm',
+        applicationVersion: null,
+        fileName: 'Test product',
+        image: 'image1'
+      }
+    ],
       DownloadScreenType.ProductView,
       component.altchaWidget,
       false
@@ -571,7 +571,7 @@ describe('MultiDownloadToolbarComponent', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-             {
+            {
               fileName: 'ABB',
               image: 'image1',
               fileType: 'itm',
@@ -595,7 +595,7 @@ describe('MultiDownloadToolbarComponent', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-             {
+            {
               fileName: 'ABB',
               image: 'image1',
               fileType: 'itm',
@@ -749,6 +749,32 @@ describe('MultiDownloadToolbarComponent', () => {
       component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
         expect(value).toBe(false);
       });
+    });
+  });
+
+  describe('downloadStatusMessage', () => {
+    it('should return "Downloading File..." when isDownloadingSingleFile is true', () => {
+      component.isDownloadingSingleFile = true;
+      component.downloadProgressPercent = 0;
+      expect(component.downloadStatusMessage).toBe('Downloading File...');
+    });
+
+    it('should return progress percent with two decimals when multiple files and downloadProgressPercent > 0', () => {
+      component.isDownloadingSingleFile = false;
+      component.downloadProgressPercent = 42.2;
+      expect(component.downloadStatusMessage).toBe('Downloading Files... (42.20%)');
+    });
+
+    it('should return progress percent with two decimals when multiple files and downloadProgressPercent has more decimals', () => {
+      component.isDownloadingSingleFile = false;
+      component.downloadProgressPercent = 42.1234;
+      expect(component.downloadStatusMessage).toBe('Downloading Files... (42.12%)');
+    });
+
+    it('should return "Downloading Files..." when multiple files and downloadProgressPercent is 0', () => {
+      component.isDownloadingSingleFile = false;
+      component.downloadProgressPercent = 0;
+      expect(component.downloadStatusMessage).toBe('Downloading Files...');
     });
   });
 });
