@@ -99,9 +99,8 @@ registerLocaleData(localeNl, 'nl');
     { provide: HTTP_INTERCEPTORS, useClass: ElectricalDomainAuthInterceptor, multi: true },
     WebViewService,
     {
-     provide: LOCALE_ID,
-      useFactory: () => getBrowserLanguage(),
-      deps: [TranslocoService]
+      provide: LOCALE_ID,
+      useFactory: () => getBrowserLanguage()
     }
   ],
   bootstrap: [AppComponent],
@@ -111,17 +110,16 @@ export class AppModule {
 }
 
 export function getBrowserLanguage(): string {
-  let lang = getBrowserCultureLang();
-  switch (lang) {
-    case 'en-US':
-    case 'en':
-      return 'en-US';
-    case 'nl':
-      return 'nl';
-    case "de-DE":
-    case 'de':
-      return 'de';
-    default:
-      return 'en-US';
-  }
+    // Map language codes to their corresponding locale
+  const localeMap: Record<string, string> = {
+    'en': 'en-US',
+    'en-US': 'en-US',
+    'nl': 'nl',
+    'de': 'de',
+    'de-DE': 'de'
+  };
+  
+  const lang = getBrowserCultureLang();
+  // Return the mapped locale or default to en-US
+  return localeMap[lang] || 'en-US';
 }
