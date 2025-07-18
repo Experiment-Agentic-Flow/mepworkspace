@@ -14,5 +14,6 @@ export interface ChangeSetUpdateRequest {
   id: string;
   estimateId: string;
   parentId?: string;
-  changeset: ChangeSet;
+  changeset?: ChangeSet;
+  isDeleted?: boolean;
 }

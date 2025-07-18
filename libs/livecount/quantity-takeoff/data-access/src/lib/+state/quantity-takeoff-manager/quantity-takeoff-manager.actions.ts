@@ -4,6 +4,7 @@ import {
   RestoreTakeoffQuantity
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
+import { updateChangeSetRequest } from '../../models/change-set-details';
 
 export enum QuantityTakeoffManagerActionTypes {
   RowSelected = '[Quantity Takeoff Manager] Selected Row',
@@ -52,11 +53,11 @@ export const resetIsTakeoffManagerLoaded = createAction(
 );
 export const itemDelete = createAction(
   QuantityTakeoffManagerActionTypes.ItemDelete, 
-  props<{ id: string }>()
+  props<{ deletedItem: updateChangeSetRequest }>()
 );
 export const itemDeleteSuccess = createAction(
   QuantityTakeoffManagerActionTypes.ItemDeleteSuccess,
-  props<{ quantityTakeoffIds: string[] }>()
+  props<{ isDeleted: boolean }>()
 );
 export const itemDeleteFailed = createAction(
   QuantityTakeoffManagerActionTypes.ItemDeleteFailed
