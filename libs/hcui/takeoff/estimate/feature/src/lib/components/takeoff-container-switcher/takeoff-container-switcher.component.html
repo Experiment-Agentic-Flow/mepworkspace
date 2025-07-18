@@ -1,0 +1,47 @@
+<div class="panel-container h-100">
+  @if (panelType === takeoffBottomPanelType.Favorites) {
+    <div id="favoritesTakeoffContainer" class="h-100">
+      <mep-favorite-takeoff [isAutoFittingsEnabled]="isAutoFittingsEnabled()"></mep-favorite-takeoff>
+    </div>
+  }
+  @if (panelType === takeoffBottomPanelType.HVAC) {
+    <div id="hvacTakeoffContainer" class="h-100">
+      <mep-hvac-takeoff></mep-hvac-takeoff>
+    </div>
+  }
+  @if (panelType === takeoffBottomPanelType.Assemblies) {
+    <div id="assembliesTakeoffContainer" class="h-100">
+      <mep-assembly-takeoff></mep-assembly-takeoff>
+    </div>
+  }
+  @if (panelType === takeoffBottomPanelType.Designations) {
+    <div id="designationsTakeoffContainer" class="h-100">
+      <mep-designation-takeoff></mep-designation-takeoff>
+    </div>
+  }
+  @if (panelType === takeoffBottomPanelType.Library) {
+    <div id="contentSearchContainer" class="h-100">
+      <mep-library-takeoff [isAutoFittingsEnabled]="isAutoFittingsEnabled()"></mep-library-takeoff>
+    </div>
+  }
+  @if (panelType === takeoffBottomPanelType.CustomItem) {
+    <div id="customItemsTakeoffContainer" class="h-100">
+      <mep-custom-items-takeoff-search [isAutoFittingsEnabled]="isAutoFittingsEnabled()"></mep-custom-items-takeoff-search>
+    </div>
+  }
+  @if (panelType === takeoffBottomPanelType.EstimateAssemblies) {
+    <div id="estimateAssembliesTakeoffContainer" class="h-100">
+      <mep-estimate-assemblies-takeoff-container></mep-estimate-assemblies-takeoff-container>
+    </div>
+  }
+  @if (panelType === takeoffBottomPanelType.Recommended) {
+    <div id="recommendedTakeoffContainer" class="h-100">
+      <mep-recommended-takeoff></mep-recommended-takeoff>
+    </div>
+  }
+  @if (panelType === takeoffBottomPanelType.AuditTrail) {
+    <div id="auditTrailContainer" class="h-100">
+      <mep-takeoff-audit-trail (selectedItemId)="onSelectItemId($event)" [hasGraphicalTakeoff]="hasGraphicalTakeoff"></mep-takeoff-audit-trail>
+    </div>
+  }
+</div>
