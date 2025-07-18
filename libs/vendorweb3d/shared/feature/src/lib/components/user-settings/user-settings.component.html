@@ -19,19 +19,15 @@
 >
   <div class="user-profile-content">
     <div class="user-name">{{ userName }}</div>
-    @if ((userEmail$ | async)?.length > maxEmailCharacterLength) {
-      <div class="user-email" id="user-email">{{ (userEmail$ | async).slice(0, maxEmailCharacterLength) + "..." }}</div>
+      <div class="user-email" id="user-email">{{ displayEmail }}</div>
       <dx-tooltip
         target="#user-email"
         showEvent="mouseenter"
         hideEvent="mouseleave"
-      >
-        <div *dxTemplate="let data = data of 'content'">{{ userEmail$ | async }}</div>
+        [disabled]="isToolTipDisabled"
+        >
+        <div *dxTemplate="let data = data of 'content'">{{ userEmail }}</div>
       </dx-tooltip>
-    }
-    @else {
-      <div class="user-email" id="user-email">{{ userEmail$ | async }}</div>
-    }
 
     <dx-button
       *ngIf="hasExtendedAccess"
