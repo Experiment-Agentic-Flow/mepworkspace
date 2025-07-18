@@ -9,7 +9,8 @@
 .actions-container {
   padding: 16px 16px;
 
-  &.download-history, &.download-list {
+  &.download-history,
+  &.download-list {
     display: flex;
     justify-content: end;
     align-items: center;
@@ -76,6 +77,16 @@
     .dx-tabs:not(.dx-tabs-nav-buttons) .dx-tabs-scrollable::after {
       border: none;
     }
+  }
+
+  .loading-results-text {
+    font-size: $font-size-18;
+    color: $primary-prog-grey9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 10%;
+    margin-left: 5px;
   }
 }
 
