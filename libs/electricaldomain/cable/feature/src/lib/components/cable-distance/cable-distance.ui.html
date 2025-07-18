@@ -57,8 +57,8 @@
                             </div>
                             <label *ngIf="!checkIfCiValid(ciModel.value, cableThermalIns.opts.overrideCi)"
                                 class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
-                                {deratingFactor:'Ci', min:cableThermalIns.opts.overrideCi.minValue,
-                                max:cableThermalIns.opts.overrideCi.maxValue})}}
+                                {deratingFactor:'Ci', min:cableThermalIns.opts.overrideCi.minValue | number,
+                                max:cableThermalIns.opts.overrideCi.maxValue | number})}}
                             </label>
                         }
                         @else {
