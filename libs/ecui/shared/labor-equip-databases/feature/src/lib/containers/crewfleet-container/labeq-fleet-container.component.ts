@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { Subject } from "rxjs";
 import { takeUntil } from "rxjs/operators";
-import { LabEqCrewDto, LabEqDbsFacade, LabEqTradeDto, LabEqType } from "../../../../../data-access/src";
+import { LabEqCrewDto, LabEqDbsFacade, LabEqTradeDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 
 @Component({

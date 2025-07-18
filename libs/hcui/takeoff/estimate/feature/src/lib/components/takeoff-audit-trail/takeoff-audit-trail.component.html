@@ -20,6 +20,7 @@
   <mep-takeoff-change-work-breakdowns
     [visible]="isChangeWorkBreakdownsPopUpVisible"
     (isPopUpOpen)="onChangeWorkBreakdownsPopUpVisible($event)"
+    (wbsUpdateSuccess)="onWbsUpdateSuccess()"
     ></mep-takeoff-change-work-breakdowns>
 
   <mep-takeoff-replace-item

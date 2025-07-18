@@ -64,8 +64,8 @@
                 </ng-container>
                 <twineworkspace-bs-component-modal [id]="'choose-crew-dialog'" [backgroundColor]="'#F3F3F7'"
                 [style]="chooseCrewDialogStyle" #chooseCrewDialog>
-                  <twineworkspace-choose-crew #chooseCrewComponent [id]="'choose-crew-component'" (onClickOK)="assignChosenCrew($event)"
-                  (onClickCancel)="hideChooseCrew()"></twineworkspace-choose-crew>
+                  <twineworkspace-choose-crew #chooseCrewComponent [id]="'choose-crew-component'" (confirmClicked)="assignChosenCrew($event)"
+                  (cancelClicked)="hideChooseCrew()"></twineworkspace-choose-crew>
               </twineworkspace-bs-component-modal>
               </div>
               <div style="width: 100%; background-color: #F3F3F7;">
