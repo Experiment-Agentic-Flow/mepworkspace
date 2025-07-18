@@ -32,5 +32,16 @@ export class CableSizeRatingUi {
   onUpdateSizeId(event: MatSelectChange) {
     this.cableFacade.updateSizeId(event.value);
   }
+  
+  getDisplayedSelectedSizeId(setting: CableSize | undefined, opts: CableSizeOptions | undefined): number | undefined {
+    if (!setting || !opts) {
+      return undefined;
+    }
+    if (setting.isAuto && opts.calculatedPhaseSize != undefined && opts.calculatedPhaseSize != null) {
+      const matchedAutoSizeOption = opts.id.availableOptions.find((opt) => opt.size === opts.calculatedPhaseSize);
+      return matchedAutoSizeOption?.value ?? setting.id;
+    }
+    return setting.id;
+  }
 
 }
