@@ -4,30 +4,41 @@
   </div>
 
   <div class="popup-content" popup-body>
-    <div *ngIf="reportIssuesLoading$ | async" [mepSpinner]="reportIssuesLoading$ | async" mepSpinnerSize="large"></div>
-    <dx-tabs
-      [(selectedIndex)]="selectedTabIndex"
-      [rtlEnabled]="false"
-      [scrollByContent]="false"
-      [showNavButtons]="false"
-      [dataSource]="tabs"
-      [orientation]="'horizontal'"
-      [stylingMode]="'secondary'"
-      [iconPosition]="'left'"
-      class="tabs"
-      itemTemplate="content"
-      (onItemClick)="onTabSelect($event)"
-    >
-      <div *dxTemplate="let c of 'content'">
-        <img [src]="c.icon" alt="{{ c.text }} icon" class="tab-icon" />
-        {{ c.text }}
-      </div></dx-tabs
-    >
-    <div class="popup-content-container">
-      <mep-request-status-popup-grid
-        [selectedStatus]="selectedStatus"
-        [dataSource]="reportIssues"
-      ></mep-request-status-popup-grid>
+    <div *ngIf="(reportIssuesLoading$ | async) == false; else loadingSpinner">
+      <dx-tabs
+        [(selectedIndex)]="selectedTabIndex"
+        [rtlEnabled]="false"
+        [scrollByContent]="false"
+        [showNavButtons]="false"
+        [dataSource]="tabs"
+        [orientation]="'horizontal'"
+        [stylingMode]="'secondary'"
+        [iconPosition]="'left'"
+        class="tabs"
+        itemTemplate="content"
+        (onItemClick)="onTabSelect($event)"
+      >
+        <div *dxTemplate="let c of 'content'">
+          <img [src]="c.icon" alt="{{ c.text }} icon" class="tab-icon" />
+          {{ c.text }}
+        </div></dx-tabs
+      >
+      <div class="popup-content-container">
+        <mep-request-status-popup-grid
+          [selectedStatus]="selectedStatus"
+          [dataSource]="reportIssues"
+        ></mep-request-status-popup-grid>
+      </div>
     </div>
   </div>
+  <ng-template #loadingSpinner>
+    <div class="loading-spinner-flex-container">
+      <div
+        *ngIf="reportIssuesLoading$ | async"
+        [mepSpinner]="reportIssuesLoading$ | async"
+        mepSpinnerSize="large"
+      ></div>
+      <div class="loading-spinner-text">Loading Results</div>
+    </div>
+  </ng-template>
 </mep-base-popup>
