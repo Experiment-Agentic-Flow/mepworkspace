@@ -7,7 +7,7 @@ describe('DateTimeFormats', () => {
 
   it('should handler default', () => {
     
-    spyOn(dtf, "getLocale").and.returnValue("en-US");
+    jest.spyOn(dtf, "getLocale").mockReturnValue("en-US");
 
     expect(dtf.localeId.primary).toBe("en");
     expect(dtf.use24HourTime).toBe(false);
@@ -19,9 +19,9 @@ describe('DateTimeFormats', () => {
     expect(dtf.wijmoTimeControlFormatShort).toBe('hh:mm tt');
   });
 
-  it('should handler dutch', () => {
+  it('should handle dutch', () => {
     
-    spyOn(dtf, "getLocale").and.returnValue("nl");
+    jest.spyOn(dtf, "getLocale").mockReturnValue("nl");
 
     expect(dtf.localeId.primary).toBe("nl");
     expect(dtf.use24HourTime).toBe(true);

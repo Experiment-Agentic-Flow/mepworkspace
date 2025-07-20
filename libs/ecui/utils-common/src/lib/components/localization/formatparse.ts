@@ -101,17 +101,17 @@ export class FormatParse {
         return code;
     }
 
-    // detect which of the 3 standard orders are used by the given locale
+    // detect which of the 3 available orders are used by the given locale
     static dateFormatShortOrderFromLocale(locale: string): string {
-        const result = Intl.DateTimeFormat(locale, { dateStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date("2020-10-30"));
+        const result = Intl.DateTimeFormat(locale, { dateStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date("3333-11-22"));
         
         if (result[0] == "1")
             return "MDY";
 
         if (result[0] == "2")
-            return "YMD";
+            return "DMY";
 
-        return "DMY";
+        return "YMD";
     }
 
     static dateFormatSeparatorFromLocale(locale: string): string {

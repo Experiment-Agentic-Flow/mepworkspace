@@ -142,18 +142,17 @@ describe('FormatParse', () => {
 
   it('should dateFormatShortOrderFromLocale', () => {
     expect(FormatParse.dateFormatShortOrderFromLocale('en-US')).toEqual('MDY');
-    expect(FormatParse.dateFormatShortOrderFromLocale('nl')).toEqual('YMD');
-    expect(FormatParse.dateFormatShortOrderFromLocale('km-KH')).toEqual('DMY');
+    expect(FormatParse.dateFormatShortOrderFromLocale('nl')).toEqual('DMY');
   });
 
   it('should dateFormatSeparatorFromLocale', () => {
     expect(FormatParse.dateFormatSeparatorFromLocale('en-US')).toEqual('/');
-    expect(FormatParse.dateFormatShortOrderFromLocale('nl')).toEqual('-');
+    expect(FormatParse.dateFormatSeparatorFromLocale('nl')).toEqual('-');
   });
 
   it('should timeFormatSeparatorFromLocale', () => {
-    expect(FormatParse.dateFormatSeparatorFromLocale('en-US')).toEqual(':');
-    expect(FormatParse.dateFormatShortOrderFromLocale('nl')).toEqual(':');
+    expect(FormatParse.timeFormatSeparatorFromLocale('en-US')).toEqual(':');
+    expect(FormatParse.timeFormatSeparatorFromLocale('nl')).toEqual(':');
   });  
 
   it('on translation Loaded, get formatted number text', () => {

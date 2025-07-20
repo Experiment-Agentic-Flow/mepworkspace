@@ -1824,6 +1824,38 @@ describe('EstimateComponent', () => {
     expect(spy).toHaveBeenCalledWith(EstimateItemCommandNames.ChooseWbsItem);
   });
 
+  it('should gridClipboardChanged', () => {
+    const spy = spyOn(component, 'spreadSheetClipboardChanged');
+    component.gridClipboardChanged();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should gridCommandKeyPressed', () => {
+    const event = { key: KeyboardEventKey.Enter } as KeyboardEvent
+    const spy = spyOn(component.estimateCommands, 'gridCommandKeyPressed');
+    component.gridCommandKeyPressed(event);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should findTextOnKeyDown FindNext', () => {
+    const event = { key: KeyboardEventKey.Enter, shiftKey: false, stopPropagation: () =>{} , preventDefault: () =>{}  } as KeyboardEvent
+    const spy = spyOn(component.estimateCommands, 'executeCommand');
+    component.findTextOnKeyDown(event);
+    expect(spy).toHaveBeenCalledWith(FindCommandNames.FindNext);
+  });
+
+  it('should findTextOnKeyDown FindPrevious', () => {
+    const event = { key: KeyboardEventKey.Enter, shiftKey: true, stopPropagation: () =>{} , preventDefault: () =>{} } as KeyboardEvent
+    const spy = spyOn(component.estimateCommands, 'executeCommand');
+    component.findTextOnKeyDown(event);
+    expect(spy).toHaveBeenCalledWith(FindCommandNames.FindPrevious);
+  });
+
+  it('should findTextInputEscaped', () => {
+    component.findState.findIsExpanded = true;
+    component.findTextInputEscaped();
+    expect(component.findState.findIsExpanded).toBeFalse();
+  });
 
   afterEach(() => {
     TestBed.resetTestingModule();
