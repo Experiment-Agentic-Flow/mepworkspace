@@ -31,10 +31,18 @@ export class TranslationLanguageChanged {
         .pipe(filter((e) => e.type === 'translationLoadSuccess'))
         .pipe(takeUntil(this.unsubscribe))
         .subscribe((e) => {
-          if (this.languageChanged)
-            this.languageChanged(e);
+          const scope = e.payload?.scope ?? "";
+          if ( ! this.isNonEstConScope(scope)) {
+            if (this.languageChanged)
+              this.languageChanged(e);
+          }
         });
       }
+  }
+
+  public isNonEstConScope(scope: string) {
+    const scopes = ["sharedAnnotations", "mepDialog", "mepToolbar", "mepGrid", "projectFilesFeature", "drawingsFeature", "stylesFeature", "layersFeature"];
+    return scopes.includes(scope);
   }
 
   public destroy() {

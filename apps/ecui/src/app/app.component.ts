@@ -27,6 +27,7 @@ import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
 import { LabEqRateTable } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { validateWijmoLicense } from 'wijmo-validator';
+import * as wijmoInput from '@mescius/wijmo.input';
 
 validateDevExtremeLicense();
 validateWijmoLicense(environment);
@@ -163,6 +164,8 @@ export class AppComponent implements OnInit {
   ) {
     let drawingsMenu;
 
+    this.wijmoSetup();
+
     this.estimatesFacade.allEstimates$
       .pipe(
         filter((allEstimates) => !!allEstimates),
@@ -231,6 +234,25 @@ export class AppComponent implements OnInit {
 
       if (this.titleBarService.titleBarMode === TitleBarMode.Estimate) this.setTitleBarItem(undefined);
     });
+  }
+
+  wijmoSetup() {
+    wijmoInput.InputDate.controlTemplate =
+      '<div style="position:relative" class="wj-template">' +
+      '<div class="wj-input">' +
+      '<div class="wj-input-group wj-input-btn-visible">' +
+      '<input wj-part="input" type="text" class="wj-form-control"/>' +
+      '<span wj-part="btn" class="wj-input-group-btn" tabindex="-1">' +
+      '<button class="wj-btn wj-btn-default" type="button" tabindex="-1">' +
+      '<span class="wj-glyph-calendar"></span>' +
+      '</button>' +
+      '</span>' +
+      '</div>' +
+      '</div>' +
+      '<div wj-part="dropdown" class="wj-content wj-dropdown-panel" ' +
+      'style="display:none;position:absolute;z-index:100">' +
+      '</div>' +
+      '</div>';    
   }
 
   titleBarItemChanged(titleBarItem) {
@@ -733,8 +755,8 @@ export class AppComponent implements OnInit {
   }
 
   setLanguage(lang: string) {
-    this.translation.setActiveLang(lang);
     FormatParse.setLocale(lang);
+    this.translation.setActiveLang(lang);
   }
 
   setTitleBarMode(titleBarMode: TitleBarMode) {
@@ -761,7 +783,7 @@ export class AppComponent implements OnInit {
   }
 
   dumpTranslocoDifferences(event: TranslocoEvents) {
-    if (event) {
+    if (event?.payload && event?.payload.scope === null) {
       let langNames = this.translation.getAvailableLangs();
       let otherNameLang = event.payload.langName;
       let baseLangName: string = '';

@@ -1,23 +1,35 @@
 import { DateTimeFormats } from './datetimeformats';
-import { LocaleId, LocalizationManager } from './LocalizationManager';
 
 describe('DateTimeFormats', () => {
-  const dtf = new DateTimeFormats(new LocalizationManager());
+  const dtf = new DateTimeFormats();
 
   beforeEach(() => {});
 
   it('should handler default', () => {
-    dtf.localeId = new LocaleId('en-US');
-    console.log('locale: ' + JSON.stringify(dtf.localeId));
+    
+    spyOn(dtf, "getLocale").and.returnValue("en-US");
+
+    expect(dtf.localeId.primary).toBe("en");
     expect(dtf.use24HourTime).toBe(false);
-    expect(dtf.wijmoDateAndTimeControlFormat).toBe('dddd, MMMM dd yyyy hh:mm:ss tt');
-    expect(dtf.wijmoDateControlFormat).toBe('dddd, MMMM dd yyyy');
-    expect(dtf.wijmoDateFormat).toBe('dddd, MMMM dd, yyyy');
+    expect(dtf.wijmoDateAndTimeControlFormat).toBe('MM/dd/yyyy hh:mm:ss tt');
+    expect(dtf.wijmoDateAndTimeControlFormatShort).toBe('MM/dd/yyyy hh:mm tt');
+    expect(dtf.wijmoDateControlFormat).toBe('MM/dd/yyyy');
+    expect(dtf.wijmoDateControlFormatShort).toBe('MM/dd/yyyy');
     expect(dtf.wijmoTimeControlFormat).toBe('hh:mm:ss tt');
-    dtf.localeId = new LocaleId('de-DE');
-    expect(dtf.use24HourTime).toBe(true);
-    const result = new DateTimeFormats(undefined);
-    expect(result.localeId.primary).toBe("en");
+    expect(dtf.wijmoTimeControlFormatShort).toBe('hh:mm tt');
   });
 
+  it('should handler dutch', () => {
+    
+    spyOn(dtf, "getLocale").and.returnValue("nl");
+
+    expect(dtf.localeId.primary).toBe("nl");
+    expect(dtf.use24HourTime).toBe(true);
+    expect(dtf.wijmoDateAndTimeControlFormat).toBe('yyyy-MM-dd HH:mm:ss');
+    expect(dtf.wijmoDateAndTimeControlFormatShort).toBe('yyyy-MM-dd HH:mm:ss');
+    expect(dtf.wijmoDateControlFormat).toBe('yyyy-MM-dd');
+    expect(dtf.wijmoDateControlFormatShort).toBe('yyyy-MM-dd');
+    expect(dtf.wijmoTimeControlFormat).toBe('HH:mm:ss');
+    expect(dtf.wijmoTimeControlFormatShort).toBe('HH:mm');    
+  });
 });

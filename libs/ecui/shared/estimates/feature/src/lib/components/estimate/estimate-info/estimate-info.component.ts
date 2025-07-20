@@ -1,14 +1,14 @@
-import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnDestroy, AfterViewChecked } from "@angular/core";
+import { Component, Input, Output, EventEmitter, ViewChild, OnDestroy, AfterViewChecked, OnChanges, SimpleChanges } from "@angular/core";
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from "rxjs/operators";
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { EstimateValidator } from '../../create/create-estimate.component';
 import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
 import { FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
-import { Estimate, EstimateInfo } from "../../../data/Estimate";
+import { Estimate } from "../../../data/Estimate";
 import { EstimateInfoData } from "./estimate-info-data";
 
 @Component({
@@ -17,7 +17,7 @@ import { EstimateInfoData } from "./estimate-info-data";
     styleUrls: ["./estimate-info.component.css"],
   standalone: false
 })
-export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecked {
+export class EstimateInfoComponent implements OnChanges, OnDestroy, AfterViewChecked {
     @Input() estimate: Estimate;
     @Output() estimateUpdated = new EventEmitter<{fieldName: string, oldValue: any}>();
     @Output() estimateInfoUpdated = new EventEmitter<{fieldName: string, oldValue: any}>();
@@ -33,6 +33,8 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
     private translationLanguageChanged: TranslationLanguageChanged;
     private focusHelper = new FocusHelper();
     
+    units: UnitWithCode[] = [];
+
     estimateInfoData: EstimateInfoData;
 
     estimateTabLabel = "";
@@ -48,6 +50,7 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
         this.nameLogic.validatorBlur = () => this.validateNameBlur();
 
         this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
+        this.initialize();
     }
 
     @Input() set sidePanelVisible(value: boolean) {
@@ -65,16 +68,21 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
         }
     }
 
-    ngOnInit() {
+    initializeFromEstimate(estimate: Estimate) {
+        this.estimate = estimate;
         this.estimateInfoData = new EstimateInfoData(this.translation, this.estimate.estimateInfo, this.estimateInfoUpdated);
 
         this.setValues();
 
         this.estimateInfoData.buildTabs();
         this.unitRepository.getUnits().subscribe(units => {
+            this.units = units;
             this.estimateInfoData.setupUnits(units);
         });
 
+    }
+
+    initialize() {
         this.estimatesFacade.allEstimates$.pipe(takeUntil(this.ngUnSubscribe)).subscribe(estimates => {
             if (estimates) {
                 this.estimates = estimates;
@@ -92,17 +100,24 @@ export class EstimateInfoComponent implements OnInit, OnDestroy, AfterViewChecke
         this.estimatesFacade.loadAll();
     }
 
+    ngOnChanges(changes: SimpleChanges) {
+        if (changes?.estimate) {
+            this.initializeFromEstimate(changes.estimate.currentValue as Estimate)
+        }
+    }
+
     languageChanged() {
         this.estimateTabLabel = this.translation.translate("estimateInfo.tabName.estimate");
         this.clientTabLabel = this.translation.translate("estimateInfo.tabName.client");
         this.customTabLabel = this.translation.translate("estimateInfo.tabName.custom");
         if (this.estimateInfoData) {
-            this.estimateInfoData.languageChanged();
+            this.estimateInfoData.languageChanged();            
+            this.estimateInfoData.buildTabs();
+            this.estimateInfoData.setupUnits(this.units);  
         }
     }
 
     ngOnDestroy() {
-        //this.estimatesFacade.clearEstimatesState();
         this.ngUnSubscribe.next();
         this.ngUnSubscribe.complete();
         this.translationLanguageChanged.destroy();

@@ -126,7 +126,7 @@ import { CrewServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/
 import { RateTableServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { Pass } from '../../data/pass';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { SpreadsheetComponent, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { EstimateItemCommandNames, SpreadsheetComponent, SpreadsheetRowCellCommandNames, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
@@ -1805,6 +1805,25 @@ describe('EstimateComponent', () => {
     component.hideItemExplorer(estimateItem);
     expect(spy).toHaveBeenCalled();
   });
+
+  it('should executeCommand', () => {
+    const spy = spyOn(component.estimateCommands, 'executeCommand');
+    component.executeCommand(SpreadsheetRowCellCommandNames.Refresh);
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.Refresh);
+  });
+
+  it('should queryCommand', () => {
+    const spy = spyOn(component.estimateCommands, 'queryCommand');
+    component.queryCommand(SpreadsheetRowCellCommandNames.Refresh);
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.Refresh);
+  });
+
+  it('should showChooseWbsItemDialog', () => {
+    const spy = spyOn(component.estimateCommands, 'executeCommand');
+    component.showChooseWbsItemDialog();
+    expect(spy).toHaveBeenCalledWith(EstimateItemCommandNames.ChooseWbsItem);
+  });
+
 
   afterEach(() => {
     TestBed.resetTestingModule();

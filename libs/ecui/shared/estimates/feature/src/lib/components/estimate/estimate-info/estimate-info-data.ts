@@ -384,7 +384,5 @@ export class EstimateInfoData  {
                 logic.textInputLogic.localeChanged();
             }
         });        
-
-        this.buildTabs();
     }
 }
