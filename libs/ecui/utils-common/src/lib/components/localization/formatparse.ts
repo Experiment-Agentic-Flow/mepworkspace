@@ -101,6 +101,33 @@ export class FormatParse {
         return code;
     }
 
+    // detect which of the 3 standard orders are used by the given locale
+    static dateFormatShortOrderFromLocale(locale: string): string {
+        const result = Intl.DateTimeFormat(locale, { dateStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date("2020-10-30"));
+        
+        if (result[0] == "1")
+            return "MDY";
+
+        if (result[0] == "2")
+            return "YMD";
+
+        return "DMY";
+    }
+
+    static dateFormatSeparatorFromLocale(locale: string): string {
+        const result = Intl.DateTimeFormat(locale, { dateStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date());
+        const stripDigits = result.replace(/[0-9]/g, "");
+        
+        return stripDigits[0] ?? "";
+    }
+
+    static timeFormatSeparatorFromLocale(locale: string): string {
+        const result = Intl.DateTimeFormat(locale, { timeStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date());
+        const stripDigits = result.replace(/[0-9]/g, "");
+        
+        return stripDigits[0] ?? "";
+    }
+
     setupLocaleCurrencies() {
 
         const map = [ // TODO: this needs to be extended and live in the db
@@ -423,12 +450,6 @@ export class FormatParse {
 
     static parseFloatFromFormat(valueText: string, format: string, returnNanOnBadInput = true): number {
         const fieldFormat = new FieldFormat(format, DataType.Number);
-        const localeFormats = FormatParse.getInstance();
-
-        const locale = localeFormats._locale;
-        if ( ! fieldFormat.localeOverride) {
-            fieldFormat.localeOverride = locale;
-        }
 
         format = fieldFormat.toFormatString();
 
@@ -484,12 +505,6 @@ export class FormatParse {
 
     static parseIntegerFromFormat(valueText: string, format: string, returnNanOnBadInput = false): number {
         const fieldFormat = new FieldFormat(format, DataType.Number);
-        const localeFormats = FormatParse.getInstance();
-
-        const locale = localeFormats._locale;
-        if ( ! fieldFormat.localeOverride) {
-            fieldFormat.localeOverride = locale;
-        }
 
         format = fieldFormat.toFormatString();
 

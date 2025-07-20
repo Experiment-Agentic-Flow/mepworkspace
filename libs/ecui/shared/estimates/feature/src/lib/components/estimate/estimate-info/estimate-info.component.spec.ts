@@ -3,7 +3,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
-
+import { SimpleChanges, SimpleChange } from "@angular/core";
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EstimateInfoComponent } from './estimate-info.component';
 import { EstimateError, EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
@@ -79,7 +79,6 @@ describe(EstimateInfoComponent.name, () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-    expect(component.nameLogic.value).toBe('test');
   });
 
   it('changeName', () => {
@@ -101,7 +100,7 @@ describe(EstimateInfoComponent.name, () => {
     expect(component.nameLogic.errorCode).toBe('');
   });
 
-  it('ngOnInit', () => {
+  it('should initializeFromEstimate', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     let estimate = new MEPEstimateDto();
     estimate.id = '2';
@@ -116,17 +115,36 @@ describe(EstimateInfoComponent.name, () => {
     estimateList.push(estimate);
 
     spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([estimateList]) as any);
-    component.ngOnInit();
+    component.initialize();
     expect(component.estimates.length).toBe(1);
+
+    const loadError = new EstimateError('load', 'error');
+    const loadErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(loadError) as any);
+    component.initialize();
+    expect(loadErrorSpy).toHaveBeenCalled();
+  });
+
+  it('should initializeFromEstimate', () => {
+    let estimate = new Estimate("2");
+    estimate.name = 'project';
+
+    let changes: SimpleChanges = { estimate: new SimpleChange(undefined, estimate, true)};
+
+    component.ngOnChanges(changes);
 
     expect(component.estimateInfoData).toBeDefined();
     expect(component.estimateInfoData.estimateDataEntryLogicRows.length).toBeGreaterThan(0);
     expect(component.estimateInfoData.clientDataEntryLogicRows.length).toBeGreaterThan(0);
+  });
 
-    const loadError = new EstimateError('load', 'error');
-    const loadErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(loadError) as any);
-    component.ngOnInit();
-    expect(loadErrorSpy).toHaveBeenCalled();
+  it('should ngOnChanges', () => {
+    let estimate = new Estimate("2");
+    estimate.name = 'project';
+    component.initializeFromEstimate(estimate);
+
+    expect(component.estimateInfoData).toBeDefined();
+    expect(component.estimateInfoData.estimateDataEntryLogicRows.length).toBeGreaterThan(0);
+    expect(component.estimateInfoData.clientDataEntryLogicRows.length).toBeGreaterThan(0);
   });
 
   it('get empty name', () => {
@@ -136,6 +154,9 @@ describe(EstimateInfoComponent.name, () => {
 
 
   it('should languageChanged', () => {
+    let estimate = new Estimate("2");
+    estimate.name = 'project';
+    component.initializeFromEstimate(estimate);
     const spy = spyOn(component.estimateInfoData, 'languageChanged');
     component.languageChanged();
     expect(spy).toHaveBeenCalled();

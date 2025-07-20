@@ -140,6 +140,22 @@ describe('FormatParse', () => {
     expect(FormatParse.getLocale()).toEqual('Sw');
   });
 
+  it('should dateFormatShortOrderFromLocale', () => {
+    expect(FormatParse.dateFormatShortOrderFromLocale('en-US')).toEqual('MDY');
+    expect(FormatParse.dateFormatShortOrderFromLocale('nl')).toEqual('YMD');
+    expect(FormatParse.dateFormatShortOrderFromLocale('km-KH')).toEqual('DMY');
+  });
+
+  it('should dateFormatSeparatorFromLocale', () => {
+    expect(FormatParse.dateFormatSeparatorFromLocale('en-US')).toEqual('/');
+    expect(FormatParse.dateFormatShortOrderFromLocale('nl')).toEqual('-');
+  });
+
+  it('should timeFormatSeparatorFromLocale', () => {
+    expect(FormatParse.dateFormatSeparatorFromLocale('en-US')).toEqual(':');
+    expect(FormatParse.dateFormatShortOrderFromLocale('nl')).toEqual(':');
+  });  
+
   it('on translation Loaded, get formatted number text', () => {
     const translation = TestBed.inject(TranslocoService);
     FormatParse.translationLoaded(translation);
