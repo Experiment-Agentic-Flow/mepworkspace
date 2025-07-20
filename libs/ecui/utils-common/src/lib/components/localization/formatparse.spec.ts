@@ -143,6 +143,7 @@ describe('FormatParse', () => {
   it('should dateFormatShortOrderFromLocale', () => {
     expect(FormatParse.dateFormatShortOrderFromLocale('en-US')).toEqual('MDY');
     expect(FormatParse.dateFormatShortOrderFromLocale('nl')).toEqual('DMY');
+    expect(FormatParse.dateFormatShortOrderFromLocale('zh-TW')).toEqual('YMD');
   });
 
   it('should dateFormatSeparatorFromLocale', () => {

@@ -25,10 +25,10 @@ describe('DateTimeFormats', () => {
 
     expect(dtf.localeId.primary).toBe("nl");
     expect(dtf.use24HourTime).toBe(true);
-    expect(dtf.wijmoDateAndTimeControlFormat).toBe('yyyy-MM-dd HH:mm:ss');
-    expect(dtf.wijmoDateAndTimeControlFormatShort).toBe('yyyy-MM-dd HH:mm:ss');
-    expect(dtf.wijmoDateControlFormat).toBe('yyyy-MM-dd');
-    expect(dtf.wijmoDateControlFormatShort).toBe('yyyy-MM-dd');
+    expect(dtf.wijmoDateAndTimeControlFormat).toBe('dd-MM-yyyy HH:mm:ss');
+    expect(dtf.wijmoDateAndTimeControlFormatShort).toBe('dd-MM-yyyy HH:mm');
+    expect(dtf.wijmoDateControlFormat).toBe('dd-MM-yyyy');
+    expect(dtf.wijmoDateControlFormatShort).toBe('dd-MM-yyyy');
     expect(dtf.wijmoTimeControlFormat).toBe('HH:mm:ss');
     expect(dtf.wijmoTimeControlFormatShort).toBe('HH:mm');    
   });

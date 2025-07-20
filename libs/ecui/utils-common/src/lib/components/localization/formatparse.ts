@@ -116,16 +116,16 @@ export class FormatParse {
 
     static dateFormatSeparatorFromLocale(locale: string): string {
         const result = Intl.DateTimeFormat(locale, { dateStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date());
-        const stripDigits = result.replace(/[0-9]/g, "");
+        const onlyPunct = result.replace(/[^\p{P}]/gu, ""); 
         
-        return stripDigits[0] ?? "";
+        return onlyPunct[0] ?? "";
     }
 
     static timeFormatSeparatorFromLocale(locale: string): string {
         const result = Intl.DateTimeFormat(locale, { timeStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date());
-        const stripDigits = result.replace(/[0-9]/g, "");
+        const onlyPunct = result.replace(/[^\p{P}]/gu, ""); 
         
-        return stripDigits[0] ?? "";
+        return onlyPunct[0] ?? "";
     }
 
     setupLocaleCurrencies() {
