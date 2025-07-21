@@ -17,7 +17,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 
 describe('EstimateTakeoffComponent', () => {
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
@@ -25,7 +24,6 @@ describe('EstimateTakeoffComponent', () => {
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let splitWindowDrawingFacadeMock: Partial<SplitWindowDrawingFacade>;
   let featureFlagsApiMock: Partial<FeatureFlagsApi>;
-  let takeoffToolbarItemsServiceMock: Partial<TakeoffToolbarItemsService>;
   let routerEvents$: BehaviorSubject<any>;
 
   let router;
@@ -47,13 +45,6 @@ describe('EstimateTakeoffComponent', () => {
     };
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
-    takeoffToolbarItemsServiceMock = {
-      showHvacTakeoff: signal(true),
-      showAssembliesTakeoff: signal(false),
-      showEstimateAssembliesTakeoff: signal(true),
-      showRecommendedTakeoff: signal(false),
-      designationsEnabled: signal(true),
-    };
 
     TestBed.configureTestingModule({
       imports: [
@@ -79,7 +70,6 @@ describe('EstimateTakeoffComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
         { provide: DrawingsApi, useValue: MockService(DrawingsApi) },
         { provide: EstimatesApi, useValue: MockService(EstimatesApi) },
-        { provide: TakeoffToolbarItemsService, useValue: takeoffToolbarItemsServiceMock },
       ],
     })
       .overrideComponent(EstimateTakeoffComponent, {
@@ -116,31 +106,6 @@ describe('EstimateTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('TakeoffToolbarItemsService properties', () => {
-    it('should return showHvacTakeoff with correct value from takeoffToolbarItemsService ', () => {
-      initComponent();
-      expect(component.showHvacTakeoff).toBe(true);
-    });
-
-    it('should return showAssembliesTakeoff with correct value from takeoffToolbarItemsService ', () => {
-      initComponent();
-      expect(component.showAssembliesTakeoff).toBe(false);
-    });
-
-    it('should return showEstimateAssembliesTakeoff with correct value from takeoffToolbarItemsService ', () => {
-      initComponent();
-      expect(component.showEstimateAssembliesTakeoff).toBe(true);
-    });
-
-    it('should return showRecommendedTakeoff with correct value from takeoffToolbarItemsService ', () => {
-      initComponent();
-      expect(component.showRecommendedTakeoff).toBe(false);
-    });
-    it('should return designationsEnabled with correct value from takeoffToolbarItemsService ', () => {
-      initComponent();
-      expect(component.designationsEnabled).toBe(true);
-    });
-  });
   describe('Linked Takeoff', () => {
     [
       { isLinked: true, isDisabled: true },
