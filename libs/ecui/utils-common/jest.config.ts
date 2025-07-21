@@ -5,8 +5,8 @@ export default jestConfigBuilder('ecui/utils-common', {
       global: {
         statements: 87,
         branches: 83,
-        functions: 87,
-        lines: 81,
+        functions: 81,
+        lines: 87,
       },
     },
   });
