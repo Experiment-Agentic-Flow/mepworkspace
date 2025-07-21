@@ -65,10 +65,10 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private isReadonlyContentList = signal(false);
   private mepGridApi: MepGridApi;
   private isDeleteInProgress = false;
-
+  
   hasNoLists = false;
   selectedListId = signal<string>(undefined);
-
+  
   gridOptions: MEPGridOptions;
   isSanitizedContentShown: Signal<boolean> = signal(false);
 
@@ -173,6 +173,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   }
 
   private configureGridOptions() {
+    const gridStoreKey = this.listItemOptions.storageKey;
     this.gridOptions = createGridOptions({
       columns: this.listItemOptions.columnOptions, // HON-25724: Add check for columns or provide a default column when not configured
       editing: createEditingOptions({
@@ -181,9 +182,19 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         allowUpdating: this.listItemOptions.isCreateItemEnabled(),
         selectTextOnEditStart: true,
       }),
+      allowColumnReordering: true,
+      stateStoring: {
+        enabled: true,
+        type: 'custom',
+        customSave: (state) => {
+          this.customSave(state, gridStoreKey);
+        },
+        customLoad: () => {
+          return this.customLoad(gridStoreKey);
+        },
+      },
     });
 
-    this.gridOptions.stateStoring.storageKey = this.listItemOptions.storageKey;
     this.gridOptions.selection = createSelectionOptions({
       showRowSelector: this.listItemOptions.isCreateItemEnabled(),
     });
@@ -394,6 +405,18 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         return notification;
       }
     }
+  };
+
+  private customLoad(gridStoreKey: string): any {
+    const storedState = localStorage.getItem(gridStoreKey);
+    const state = JSON.parse(storedState);
+    if (state) delete state.pageIndex; // Delete pageIndex for the users that have it stored already to avoid issues with pagination
+    return state;
+  };
+
+  private customSave(state: any, gridStoreKey: string) {
+    state.selectedRowKeys = []; // Empties selected row keys before state is saved
+    localStorage.setItem(gridStoreKey, JSON.stringify(state));
   };
 
   ngOnDestroy(): void {

@@ -1,4 +1,4 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed } from '@angular/core/testing';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -302,6 +302,33 @@ describe('FavoriteListsSearchConfigFactory', () => {
         JSON.stringify({ columns: [{ dataField: 'column1' }], selectedRowKeys: [] })
       );
     });
+
+    it('should remove pageIndex from loaded state', () => {
+      jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
+
+      const mockState = {
+        columns: [{ dataField: 'column1' }],
+        selectedRowKeys: ['row1'],
+        pageIndex: 2
+      };
+
+      localStorage.getItem.mockImplementation(() => {
+        return JSON.stringify(mockState);
+      });
+
+      const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+      let searchConfig: ContentSearchProviderConfig;
+      
+      subject.getSearchConfig('NA' as Region).subscribe((config) => (searchConfig = config));
+
+      const customLoadFn = searchConfig.components.resultsComponent.componentConfig.gridOptions.stateStoring.customLoad;
+      const loadedState = customLoadFn() as any;
+      
+      expect(localStorage.getItem).toHaveBeenCalledWith('favorite-lists-content-search-grid-user-state-user_123');
+      expect(loadedState).toBeDefined();
+      expect(loadedState.columns).toBeDefined();
+      expect(loadedState.selectedRowKeys).toBeDefined();
+      expect(loadedState.pageIndex).toBeUndefined();
+    });
   });
 });
-
