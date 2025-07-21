@@ -16,6 +16,7 @@ import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 
 @Component({
   selector: 'mep-adaptive-layout-takeoff-container',
@@ -33,11 +34,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   @Input() allowCombinePrimaryDrawing = false;
   @Input() isTakeoffBottomPanelDisabled = false;
   @Input() hasGraphicalTakeoff = false;
-  @Input() showHvacTakeoff: boolean;
-  @Input() showAssembliesTakeoff: boolean;
-  @Input() showEstimateAssembliesTakeoff: boolean;
-  @Input() showRecommendedTakeoff: boolean;
-  @Input() designationsEnabled: boolean;
   @Input() isAutoFittingsEnabled: boolean;
   showExpandCollapseButton = true;
   isAreaCollapsed: boolean = false;
@@ -83,11 +79,18 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   }
 
   private coreTakeoffFacade: CoreTakeoffFacade = inject(CoreTakeoffFacade);
+  private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
   private destroyRef = inject(DestroyRef);
   private _isSplitAuditTrailMode = false;
 
   activeTakeoffLayoutMode: TakeoffLayoutMode = TakeoffLayoutMode.Standard;
   activeSearchToolbarItem: ToolbarOptions = ToolbarOptions.Favorites;
+
+  readonly showHvacTakeoff = this.takeoffToolbarItemsService.showHvacTakeoff();
+  readonly showAssembliesTakeoff = this.takeoffToolbarItemsService.showAssembliesTakeoff();
+  readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
+  readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
+  readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
 
   constructor() {
     effect(() => {
@@ -199,7 +202,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   }
 
   onIsAreaCollapsedChanged(isCollapsed: boolean): void {
-    if(isCollapsed) {
+    if (isCollapsed) {
       this.collapseArea();
     } else {
       this.expandArea();
