@@ -99,8 +99,69 @@ export class TakeoffAutomaticFittingService {
       const connector = previousAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
       const line = previousAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
 
+      // Only remove the connector if it actually generated a bend (with angle >= 22.5 degrees)
       if (connector?.counted && line?.counted) {
-        this.automaticFittingsApi.removeLastConnector();
+        // We need to check if the removed point actually created a bend
+        // If there are at least 3 points (2 lines), check if the angle between them would generate a bend
+        if (length >= 4) {
+          // Get the line before the current line to check if there was a bend
+          const previousLine = previousAnnotation.annotations[length - 3] as LengthTakeoffLineAnnotation;
+
+          if (previousLine?.counted) {
+            // Calculate the angle between the two lines using the same logic as
+            // AutomaticFittingsSolverService.getBendAngle
+
+            const vector1 = {
+              X: +previousLine.x2 - +previousLine.x1,
+              Y: +previousLine.y2 - +previousLine.y1
+            };
+
+            const vector2 = {
+              X: +line.x2 - +line.x1,
+              Y: +line.y2 - +line.y1
+            };
+
+            // Normalize vectors
+            const normalizeVector = (v: { X: number, Y: number }) => {
+              const length = Math.sqrt(v.X * v.X + v.Y * v.Y);
+              if (length > 0.000001) {
+                v.X = v.X / length;
+                v.Y = v.Y / length;
+              }
+            };
+
+            normalizeVector(vector1);
+            normalizeVector(vector2);
+
+            // Calculate dot product
+            let dotProduct = vector1.X * vector2.X + vector1.Y * vector2.Y;
+
+            // Clamp dot product to [-1, 1]
+            if (dotProduct < -1.0) {
+              dotProduct = -1.0;
+            } else if (dotProduct > 1.0) {
+              dotProduct = 1.0;
+            }
+
+            // Get angle in radians
+            const angle = Math.acos(dotProduct);
+
+            // Convert to degrees
+            const angleDegrees = Math.round(57.295779513 * angle);
+
+            // Apply the same threshold logic as AutomaticFittingsSolverService
+            const shouldHaveBend = angleDegrees >= 22.5;
+
+            // Only remove the connector if the angle is above the threshold for creating a bend
+            if (shouldHaveBend) {
+              this.automaticFittingsApi.removeLastConnector();
+            }
+          }
+        } else {
+          // Not enough points to create a bend, so we should remove the connector
+          // as it must be a simple connector without a bend
+          this.automaticFittingsApi.removeLastConnector();
+        }
       }
     }
   }
