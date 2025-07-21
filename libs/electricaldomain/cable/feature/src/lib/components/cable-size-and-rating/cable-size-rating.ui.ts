@@ -33,7 +33,7 @@ export class CableSizeRatingUi {
     this.cableFacade.updateSizeId(event.value);
   }
   
-  getDisplayedSelectedSizeId(setting: CableSize | undefined, opts: CableSizeOptions | undefined): number | undefined {
+  getDisplayedSelectedSizeId(setting: CableSize | undefined, opts: CableSizeOptions | undefined): number {
     if (!setting || !opts) {
       return -1;
     }
