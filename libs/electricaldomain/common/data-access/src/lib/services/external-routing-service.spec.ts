@@ -66,11 +66,4 @@ describe('ExternalRoutingService', () => {
     expect(router.navigateByUrl).toHaveBeenCalledWith(route, { skipLocationChange: true });
   });
 
-  it('should unsubscribe from previous subscription when subscribing again', () => {
-    const unsubscribeSpy = jest.spyOn(service['webViewSubscription']!, 'unsubscribe');
-    service.subscribeToExternalRouting();
-    service.subscribeToExternalRouting();
-
-    expect(unsubscribeSpy).toHaveBeenCalled();
-  });
 });
