@@ -65,6 +65,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   downloading: boolean;
   downloadProgressPercent: number;
   isDownloadingSingleFile: boolean;
+  isCancelingDownload: boolean;
   toastConfig: ToastConfig;
   showToastNotification: boolean = false;
   historyLoading$: Observable<boolean>;
@@ -187,7 +188,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   cancelDownload(): void {
-    this.fileDownloadService.stopDownloading();
+    this.fileDownloadService.cancelDownload(DownloadScreenType.DownloadPopup);
   }
 
   showToastNotificationChange(showToastNotification: boolean): void {
@@ -413,7 +414,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       )
       .subscribe((downloadState: DownloadState) => {
         this.isDownloading = downloadState.isDownloading;
-        this.isDownloadingSingleFile = downloadState.isSingleFile;
+        this.isDownloadingSingleFile = downloadState.isDownloadingSingleFile;
+        this.isCancelingDownload = downloadState.isCancelingDownload;
         this.downloadProgressPercent = downloadState.progressPercent;
       });
   }

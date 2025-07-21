@@ -91,6 +91,7 @@
             [isDownloading]="isDownloading"
             [downloadProgressPercent]="downloadProgressPercent"
             [isDownloadingSingleFile]="isDownloadingSingleFile"
+            [isCancelingDownload]="isCancelingDownload"
             [hasSelectedFiles]="selectedFiles.length > 0"
             [isAltchaStatusVisible]="(isAltchaStatusVisible$ | async) && !selectedFileId"
             (add)="addSelectedFilesToDownloadList()"

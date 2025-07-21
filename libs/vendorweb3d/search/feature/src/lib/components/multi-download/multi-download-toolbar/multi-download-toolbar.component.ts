@@ -59,6 +59,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   isDownloading: boolean;
   downloadProgressPercent: number;
   isDownloadingSingleFile: boolean;
+  isCancelingDownload: boolean;
   onlyITMOptionAvailable: boolean;
   onlyRFAOptionAvailable: boolean;
   isAllOptionAvailable: boolean;
@@ -129,8 +130,9 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     this.addedToDownloads.emit();
   }
 
-  cancelDownloading(): void {
-    this.fileDownloadService.stopDownloading();
+  cancelDownload(): void {
+    this.isCancelingDownload = true;
+    this.fileDownloadService.cancelDownload(DownloadScreenType.ProductView);
   }
 
   ngOnDestroy(): void {
@@ -151,6 +153,10 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   }
 
   get downloadStatusMessage(): string {
+    if (this.isCancelingDownload) {
+      return 'Cancelling Download...';
+    }
+
     if (this.isDownloadingSingleFile) {
       return 'Downloading File...';
     }
@@ -271,7 +277,8 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
       )
       .subscribe((downloadState: DownloadState) => {
         this.isDownloading = downloadState.isDownloading;
-        this.isDownloadingSingleFile = downloadState.isSingleFile;
+        this.isDownloadingSingleFile = downloadState.isDownloadingSingleFile;
+        this.isCancelingDownload = downloadState.isCancelingDownload;
         this.downloadProgressPercent = downloadState.progressPercent;
       });
   }

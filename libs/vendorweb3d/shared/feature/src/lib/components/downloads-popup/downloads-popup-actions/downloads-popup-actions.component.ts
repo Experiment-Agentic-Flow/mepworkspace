@@ -12,6 +12,7 @@ export class DownloadsPopupActionsComponent {
   @Input() isDownloading: boolean;
   @Input() downloadProgressPercent: number;
   @Input() isDownloadingSingleFile: boolean;
+  @Input() isCancelingDownload: boolean;
   @Input() hasSelectedFiles: boolean;
   @Input() isAltchaStatusVisible: boolean;
   @Output() clear: EventEmitter<boolean> = new EventEmitter<boolean>();
@@ -40,10 +41,15 @@ export class DownloadsPopupActionsComponent {
   }
 
   cancelDownloading(): void {
+    this.isCancelingDownload = true;
     this.cancel.emit();
   }
 
   get downloadStatusMessage(): string {
+    if (this.isCancelingDownload) {
+      return 'Cancelling Download...';
+    }
+
     if (this.isDownloadingSingleFile) {
       return 'Downloading File...';
     }

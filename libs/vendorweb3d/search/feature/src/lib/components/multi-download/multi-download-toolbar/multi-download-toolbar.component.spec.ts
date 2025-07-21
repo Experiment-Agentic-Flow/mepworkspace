@@ -53,7 +53,7 @@ describe('MultiDownloadToolbarComponent', () => {
     };
 
     const mockFileDownloadService = {
-      stopDownloading: jest.fn(),
+      cancelDownload: jest.fn(),
       downloading: new BehaviorSubject<DownloadState>({ screenType: '', isDownloading: false }),
       downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
@@ -224,10 +224,10 @@ describe('MultiDownloadToolbarComponent', () => {
     expect(component.isAllOptionAvailable).toBe(true);
   });
 
-  it('should call stopDownloading when cancelDownloading is invoked', () => {
+  it('should call cancelDownload when cancelDownloading is invoked', () => {
     component.selectedProducts = [PRODUCT_DETAILS_MOCK];
-    component.cancelDownloading();
-    expect(downloadFilesService.stopDownloading).toHaveBeenCalled();
+    component.cancelDownload();
+    expect(downloadFilesService.cancelDownload).toHaveBeenCalledWith(DownloadScreenType.ProductView);
   });
 
   it('should set isDownloading to true when downloading subject emits true for ProductView', () => {
@@ -757,6 +757,13 @@ describe('MultiDownloadToolbarComponent', () => {
       component.isDownloadingSingleFile = true;
       component.downloadProgressPercent = 0;
       expect(component.downloadStatusMessage).toBe('Downloading File...');
+    });
+
+    it('should return "Cancelling Download..." when isCancelingDownload is true', () => {
+      component.isCancelingDownload = true;
+      component.isDownloadingSingleFile = false;
+      component.downloadProgressPercent = 0;
+      expect(component.downloadStatusMessage).toBe('Cancelling Download...');
     });
 
     it('should return progress percent with two decimals when multiple files and downloadProgressPercent > 0', () => {
