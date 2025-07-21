@@ -7,6 +7,9 @@
   (onSelectionChanged)="onSelectionChanged($event)"
   >
   <div *dxTemplate="let item of 'item'">
+    <div class="designations-indicator">
+      <div class="schedule-number">1</div>
+    </div>
     <img
       *ngIf="item?.imagePath || item?.pngPath"
       class="img-border"
