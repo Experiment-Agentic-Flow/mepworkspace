@@ -70,7 +70,7 @@ export class ConnectFileProcessor {
     psetDefMap: Map<string, PsetDefinition>
   ): Map<string, ConnectFileItem[]> {
     let groups = new Map<string, ConnectFileItem[]>();
-    
+
     for (const item of items) {
       const convertedItem = this.convertItemPropertyValues(item, isMetricJob, psetDefMap);
       groups = this.addItemToGroup(convertedItem, groupBy, modelId, groups);
@@ -153,9 +153,11 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Creates header records and child items for each group
+   * Creates header records and child items for each group with optimized change set application
    * @param groups Grouped items by composite key
    * @param modelId Model ID to assign
+   * @param changeSetDetails Change sets to apply
+   * @param psetDefMap Map of property definitions
    * @returns Flat array with header and child items
    */
   private createHeadersAndChildItems(
@@ -164,29 +166,57 @@ export class ConnectFileProcessor {
     changeSetDetails: ChangeSetDetails[],
     psetDefMap: Map<string, PsetDefinition>
   ): ConnectFileItem[] {
+    // Early return for empty data
+    if (!groups.size) {
+      return [];
+    }
+
+    // Create change set lookup map for O(1) access
+    const changeSetMap = new Map<string, ChangeSetDetails>();
+    if (changeSetDetails?.length) {
+      changeSetDetails.forEach((changeSet) => {
+        if (changeSet?.id) {
+          changeSetMap.set(changeSet.id, changeSet);
+        }
+      });
+    }
+
+    // Create result arrays for headers and children
     const result: ConnectFileItem[] = [];
+    const headerRecords: ConnectFileItem[] = [];
 
-    groups.forEach((items, compositeKey) => {
+    // Process each group once
+    groups.forEach((items, groupKey) => {
       const firstItem = items[0];
-      const parentId = modelId ? `${modelId}_${compositeKey}` : compositeKey;
+      const parentId = modelId ? `${modelId}_${groupKey}` : groupKey;
 
-      // Map child items with parent reference
-      const childItems = items.map((item, index) => ({
-        ...item,
-        id: modelId ? `${modelId}_${item.id}` : item.id,
-        parentId: parentId,
-        itemDescription: `${compositeKey} (${index + 1})`,
-      }));
-      // Apply change set details for child items first, so that they are updated before aggregation
-      // This ensures that any manual edits in the change set for child Items are reflected in the aggregated properties
-      this.applyChangeSetDetails(childItems, changeSetDetails, psetDefMap);
+      // Process child items
+      const childItems = items.map((item, index) => {
+        const childId = modelId ? `${modelId}_${item.id}` : item.id;
+        const childItem = {
+          ...item,
+          id: childId,
+          parentId,
+          itemDescription: `${groupKey} (${index + 1})`,
+        };
 
+        // Apply change set to child item inline (avoids separate iteration)
+        this.applyChangeSetToItem(childItem, changeSetMap.get(childItem.id), psetDefMap);
+
+        return childItem;
+      });
+
+      // Add child items to result
+      result.push(...childItems);
+
+      // Aggregate properties from the updated child items
       const aggregatedProperties = this.aggregateItemProperties(childItems);
+
       // Create header record
       const headerRecord: ConnectFileItem = {
         id: parentId,
         parentId: null,
-        itemDescription: compositeKey,
+        itemDescription: groupKey,
         itemType: firstItem.itemType,
         referenceId: firstItem.referenceId,
         origin: firstItem.origin,
@@ -196,55 +226,65 @@ export class ConnectFileProcessor {
         ...aggregatedProperties.otherAggregatedProperties,
       };
 
-      // Add header and children to result array
-      result.push(headerRecord, ...childItems);
+      // Add header to headerRecords for later change set application
+      headerRecords.push(headerRecord);
     });
 
-    const headerRecords = result.filter((item) => item.parentId === null || item.parentId === undefined);
-    this.applyChangeSetDetails(headerRecords, changeSetDetails, psetDefMap);
+    // Apply change sets to header records
+    headerRecords.forEach((header) => {
+      this.applyChangeSetToItem(header, changeSetMap.get(header.id), psetDefMap);
+    });
+
+    result.push(...headerRecords);
     return result;
   }
 
   /**
-   * Applies change set details to ConnectFileItems
-   * @param items The ConnectFileItems to update
-   * @param changeSetDetails The change set details to apply
-   * @param psetDefMap Map of pset definitions for property conversion
+   * Applies a change set to a single item (helper method to avoid redundant code)
+   * @param item The item to update
+   * @param changeSet The change set to apply
+   * @param psetDefMap Map of property definitions
    */
-  private applyChangeSetDetails(items: ConnectFileItem[], changeSetDetails: ChangeSetDetails[],  psetDefMap: Map<string, PsetDefinition>): void {
-    if (!changeSetDetails || !changeSetDetails.length) {
+  private applyChangeSetToItem(
+    item: ConnectFileItem,
+    changeSet: ChangeSetDetails | undefined,
+    psetDefMap: Map<string, PsetDefinition>
+  ): void {
+    if (!changeSet?.changesets?.length) {
       return;
     }
-    for (const item of items) {
-      // Find changeset for this item (by id)
-      const changeSet = changeSetDetails?.find((cs) => cs.id === item.id);
-      if (changeSet && changeSet.changesets && changeSet.changesets.length > 0) {
-        // For each property in the changeset
-        changeSet.changesets.forEach((change) => {
-          if (change) {
-            const fieldName = change.fieldName;
-            const value = isNaN(Number(change.value)) ? change.value : Number(change.value);
-            // Only update if isManuallyEdited is true
-            if (!item[fieldName] || typeof item[fieldName] !== 'object') {
-              // If property doesn't exist or is not an object, create it
-              item[fieldName] = {
-                value: value,
-                isManuallyEdited: true,
-                quantityTakeoffId: null,
-                annotationId: null,
-                hasAnnotation: false,
-                originalValue: null,
-                propertyType: psetDefMap.has(fieldName) ? psetDefMap.get(fieldName).propertyType : null,
-              } as PropertyDetail;
-            } else {
-              const existingValue = item[fieldName].value;
-              // Update value and isManuallyEdited flag
-              item[fieldName].value = value;
-              item[fieldName].isManuallyEdited = true;
-              item[fieldName].originalValue = existingValue;
-            }
-          }
-        });
+
+    for (const change of changeSet.changesets) {
+      if (!change) continue;
+
+      const fieldName = change.fieldName;
+      const value = isNaN(Number(change.value)) ? change.value : Number(change.value);
+
+      // Special handling for DEFAULT_CONNECT_FILE_ITEM_FIELDS
+      if (DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(fieldName)) {
+        item[fieldName] = value;
+        continue;
+      }
+
+      // For other fields, handle as PropertyDetail objects
+      if (!item[fieldName]) {
+        // Create new PropertyDetail if it doesn't exist
+        item[fieldName] = {
+          value,
+          isManuallyEdited: true,
+          quantityTakeoffId: null,
+          annotationId: null,
+          hasAnnotation: false,
+          originalValue: null,
+          propertyType: psetDefMap.has(fieldName) ? psetDefMap.get(fieldName)?.propertyType : null,
+        } as PropertyDetail;
+      } else if (typeof item[fieldName] === 'object') {
+        // Update existing PropertyDetail
+        const property = item[fieldName] as PropertyDetail;
+        const existingValue = property.value;
+        property.value = value;
+        property.isManuallyEdited = true;
+        property.originalValue = existingValue;
       }
     }
   }

@@ -333,15 +333,15 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @param updatedItem The updated item data
    * @returns Observable of boolean indicating whether the update was successful
    */
-  async updateEstimateItem(estimateId: string, propertyUpdated: string, updatedItem: ConnectFileItem): Promise<boolean> {
+  async updateEstimateItem(estimateId: string, itemId: string, propertyName: string, propertyValue: any): Promise<boolean> {
     // 1. Load all items
     const items = await firstValueFrom(this.getAllEstimateItems(estimateId));
     // 2. Find and update the item
-    const index = items.findIndex((item) => item.id === updatedItem.id);
+    const index = items.findIndex((item) => item.id === itemId);
     if (index === -1) {
       throw new Error('Item not found');
     }
-    items[index][propertyUpdated] = updatedItem[propertyUpdated];
+    items[index][propertyName] = propertyValue;
     // 3. Save the updated array back to OPFS
     return await firstValueFrom(this.saveEstimateItems(estimateId, items));
   }
@@ -353,15 +353,15 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @param parentId The parent ID to which this element belongs
    * @returns Observable of boolean indicating whether the update was successful
    */
-  async updateEstimateElement(estimateId: string, propertyUpdated: string, updatedItem: ConnectFileItem): Promise<boolean> {
+  async updateEstimateElement(estimateId: string, elementId: string, propertyName: string, propertyValue: any): Promise<boolean> {
     // 1. Load all elements
     const elements = await firstValueFrom(this.getAllEstimateElements(estimateId));
     // 2. Find and update the element
-    const index = elements.findIndex((item) => item.id === updatedItem.id);
+    const index = elements.findIndex((item) => item.id === elementId);
     if (index === -1) {
       throw new Error('Element not found');
     }
-    elements[index][propertyUpdated] = updatedItem[propertyUpdated];
+    elements[index][propertyName] = propertyValue;
     // 3. Save the updated array back to OPFS
     return await firstValueFrom(this.saveEstimateElements(estimateId, elements));
   }
