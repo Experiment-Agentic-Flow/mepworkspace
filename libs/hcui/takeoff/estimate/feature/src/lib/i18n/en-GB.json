@@ -33,6 +33,10 @@
   "disabledMultipleDeleteButtonTooltip": "To delete item(s), select one or more rows",
   "createNewTypicals": "Create New Typical",
   "takeoff": "Takeoff",
+  "search": "Search",
+  "auditTrail": "Audit Trail",
+  "maximizeAuditTrail": "Maximise Audit Trail",
+  "restoreAdaptiveView": "Restore Adaptive View",
   "grid": {
     "source": "Source",
     "catalogueNumber": "Catalogue Number",

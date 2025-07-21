@@ -1,10 +1,10 @@
 <div id="takeoff-toolbar" *transloco="let t; read: 'estimateTakeoffFeature'">
   <mep-takeoff-toolbar
-    [showHvacTakeoff]="showHvacTakeoff$ | async"
-    [showAssembliesTakeoff]="showAssembliesTakeoff$ | async"
-    [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff$ | async"
-    [showRecommendedTakeoff]="showRecommendedTakeoff$ | async"
-    [showDesignationsTakeoff]="designationsEnabled()"
+    [showHvacTakeoff]="showHvacTakeoff"
+    [showAssembliesTakeoff]="showAssembliesTakeoff"
+    [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff"
+    [showRecommendedTakeoff]="showRecommendedTakeoff"
+    [showDesignationsTakeoff]="designationsEnabled"
     [isAddTakeoffDisabled]="isAddTakeoffDisabled"
     [(activeToolbarItem)]="activeToolbarItem"
     [showNextButton]="showNextButton"
@@ -17,48 +17,8 @@
 </div>
 
 <div class="bottom-panel-container" [ngClass]="{ 'disabled-takeoff-panel': isTakeoffBottomPanelDisabled === true, 'h-0': isPanelOpen === false }">
-  <div id="favoritesTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.Favorites">
-    <mep-favorite-takeoff [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"></mep-favorite-takeoff>
-  </div>
-
-  <div id="hvacTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.HVAC">
-    <mep-hvac-takeoff></mep-hvac-takeoff>
-  </div>
-
-  <div id="assembliesTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.Assemblies">
-    <mep-assembly-takeoff></mep-assembly-takeoff>
-  </div>
-
-  <div id="designationsTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.Designations">
-    <mep-designation-takeoff></mep-designation-takeoff>
-  </div>
-
-  <div id="contentSearchContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.Library">
-    <mep-library-takeoff [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"></mep-library-takeoff>
-  </div>
-
-  <div id="customItemsTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.CustomItem">
-    <mep-custom-items-takeoff-search
-      [isAutoFittingsEnabled]="isAutoFittingsEnabled$ | async"
-    ></mep-custom-items-takeoff-search>
-  </div>
-
-  <div
-    id="estimateAssembliesTakeoffContainer"
-    class="h-100"
-    *ngIf="activePanel === takeoffBottomPanelType.EstimateAssemblies"
-  >
-    <mep-estimate-assemblies-takeoff-container> </mep-estimate-assemblies-takeoff-container>
-  </div>
-
-  <div id="recommendedTakeoffContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.Recommended">
-    <mep-recommended-takeoff> </mep-recommended-takeoff>
-  </div>
-
-  <div id="auditTrailContainer" class="h-100" *ngIf="activePanel === takeoffBottomPanelType.AuditTrail">
-    <mep-takeoff-audit-trail
-      (selectedItemId)="onSelectItemId($event)"
-      [hasGraphicalTakeoff]="hasGraphicalTakeoff"
-    ></mep-takeoff-audit-trail>
-  </div>
+  <mep-takeoff-container-switcher
+    [panelType]="activePanel"
+    [hasGraphicalTakeoff]="hasGraphicalTakeoff"
+  ></mep-takeoff-container-switcher>
 </div>
