@@ -35,7 +35,7 @@ export class CableSizeRatingUi {
   
   getDisplayedSelectedSizeId(setting: CableSize | undefined, opts: CableSizeOptions | undefined): number | undefined {
     if (!setting || !opts) {
-      return undefined;
+      return -1;
     }
     if (setting.isAuto && opts.calculatedPhaseSize != undefined && opts.calculatedPhaseSize != null) {
       const matchedAutoSizeOption = opts.id.availableOptions.find((opt) => opt.size === opts.calculatedPhaseSize);
