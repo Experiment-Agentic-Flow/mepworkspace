@@ -18,7 +18,6 @@ import { Location } from '@angular/common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   ComboTitleComponent,
-  HeaderComponent,
   IconButtonComponent,
   PrimaryButtonComponent,
   SnackbarComponent,
@@ -238,7 +237,6 @@ describe('AppComponent', () => {
         MepActiveUserStubComponent,
         MepParentNavStubComponent,
         SnackbarComponent,
-        HeaderComponent,
         IconButtonComponent,
         UserAvatarComponent,
         PrimaryButtonComponent,

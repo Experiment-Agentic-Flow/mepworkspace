@@ -18,7 +18,7 @@ describe('MEPEstimate', () => {
         
     });
 
-    it('MEPEstimate more', () => {
+    it('MEPEstimate setting properties, getting properties', () => {
         let dto = new MEPEstimateDto();
         let date = new Date();
         let date2 = new Date(100000);

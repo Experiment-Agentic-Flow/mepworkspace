@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormatParse } from './formatparse';
+import { FieldFormatDateOrder } from '../field/fieldformat';
 
 describe('FormatParse', () => {
   beforeEach(() => {
@@ -141,9 +142,9 @@ describe('FormatParse', () => {
   });
 
   it('should dateFormatShortOrderFromLocale', () => {
-    expect(FormatParse.dateFormatShortOrderFromLocale('en-US')).toEqual('MDY');
-    expect(FormatParse.dateFormatShortOrderFromLocale('nl')).toEqual('DMY');
-    expect(FormatParse.dateFormatShortOrderFromLocale('zh-TW')).toEqual('YMD');
+    expect(FormatParse.dateFormatShortOrderFromLocale('en-US')).toEqual(FieldFormatDateOrder.MonthDayYear);
+    expect(FormatParse.dateFormatShortOrderFromLocale('nl')).toEqual(FieldFormatDateOrder.DayMonthYear);
+    expect(FormatParse.dateFormatShortOrderFromLocale('zh-TW')).toEqual(FieldFormatDateOrder.YearMonthDay);
   });
 
   it('should dateFormatSeparatorFromLocale', () => {
@@ -154,6 +155,11 @@ describe('FormatParse', () => {
   it('should timeFormatSeparatorFromLocale', () => {
     expect(FormatParse.timeFormatSeparatorFromLocale('en-US')).toEqual(':');
     expect(FormatParse.timeFormatSeparatorFromLocale('nl')).toEqual(':');
+  });  
+
+  it('should timeFormatIs24HourFromLocale', () => {
+    expect(FormatParse.timeFormatIs24HourFromLocale('en-US')).toBe(false);
+    expect(FormatParse.timeFormatIs24HourFromLocale('nl')).toBe(true);
   });  
 
   it('on translation Loaded, get formatted number text', () => {
