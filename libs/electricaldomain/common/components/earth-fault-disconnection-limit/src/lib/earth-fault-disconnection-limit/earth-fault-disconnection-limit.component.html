@@ -48,7 +48,7 @@
                         <mat-option class="dropdown-input-text dropdown-option-notick"
                             *ngFor="let item of earthFaultDisconnectionTimeOptions!.disconnectionTime.availableOptions"
                             [value]="item.value" [disabled]="!item.available">
-                            {{item.displayValue}}
+                            {{item.displayValue | formatDecimalNumberWithUnit}} 
                         </mat-option>
                     </mat-select>
                 </div>
