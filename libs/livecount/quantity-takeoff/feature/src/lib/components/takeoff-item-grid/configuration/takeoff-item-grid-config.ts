@@ -34,6 +34,7 @@ import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyTypeToUnitTypeMap } from '../../../assets/default-data/property-type-to-unit-type-map';
 import { invisibleUnicodeText } from '../../../constants/constants';
 import { v } from '@angular/cdk/scrolling-module.d-BvCGMKMo';
+import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from 'libs/livecount/quantity-takeoff/data-access/src/lib/constants/constants';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -227,51 +228,51 @@ export class TakeoffItemGridConfig {
    * @param values The new values to apply to the item
    * @returns Promise resolving to true if update was successful, false otherwise
    */
-  private async handleUpdate(selectedEstimateId: string, parentId: string, key: string, values: any): Promise<boolean> {
+  private async handleUpdate(
+    selectedEstimateId: string,
+    parentId: string,
+    key: string,
+    values: Record<string, { value: any }>
+  ): Promise<boolean> {
     const targetArray = parentId ? this.loadedElements : this.loadedItems;
     const item = targetArray.find((i) => i.id === key);
-    if (!item) return;
+    if (!item) return false;
 
     let parentItem: ConnectFileItem | undefined;
     const propertyUpdated = Object.keys(values)[0];
-    if (parentId) {
-      parentItem = this.loadedItems.find((i) => i.id === parentId);
-    }
     // Update Item with the latest values
-    // Iterate over each property in values and update the item accordingly
-    Object.keys(values).forEach((prop) => {
-      const updated = values[prop];
-      const current = item[prop];
-      const newValue = updated.value !== undefined ? updated.value : updated;
-      let prevValue = 0;
+    const incomingPropertyChange = values[propertyUpdated];
+    const existingProperty = item[propertyUpdated];
+    const newValue = incomingPropertyChange.value !== undefined ? incomingPropertyChange.value : incomingPropertyChange;
+    let prevValue = 0;
 
-      // PropertyDetail type
-      if (current && typeof current === 'object' && current.hasOwnProperty('value')) {
-        prevValue = current.value;
-        if (prevValue !== newValue) {
-          if (!parentId || !current.isManuallyEdited) current.originalValue = prevValue;
-          current.value = newValue;
-          current.isManuallyEdited = true;
-        }
-        item[prop] = current;
-      } else {
-        // Primitive or non-PropertyDetail
-        if (!current) {
-          const property = {
-            value: updated.value !== undefined ? updated.value : updated,
-            originalValue: 0,
-            isManuallyEdited: true,
-            quantityTakeoffId: null,
-            annotationId: null,
-            hasAnnotation: false,
-          } as PropertyDetail;
-          item[prop] = property;
-        }
+    // PropertyDetail type
+    if (existingProperty && typeof existingProperty === 'object' && existingProperty.hasOwnProperty('value')) {
+      prevValue = existingProperty.value;
+      if (prevValue !== newValue) {
+        if (!parentId || !existingProperty.isManuallyEdited) existingProperty.originalValue = prevValue;
+        existingProperty.value = newValue;
+        existingProperty.isManuallyEdited = true;
       }
-      if (parentItem) {
-        this.updateParentItemOnElementUpdate(parentItem, prop, newValue, prevValue);
+      item[propertyUpdated] = existingProperty;
+    } else {
+      // Primitive or non-PropertyDetail
+      if (!existingProperty && !DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(propertyUpdated)) {
+        const property = {
+          value: newValue,
+          originalValue: null,
+          isManuallyEdited: true,
+          quantityTakeoffId: null,
+          annotationId: null,
+          hasAnnotation: false,
+        } as PropertyDetail;
+        item[propertyUpdated] = property;
       }
-    });
+    }
+    if (parentId && !DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(propertyUpdated)) {
+      parentItem = this.loadedItems.find((i) => i.id === parentId);
+      this.updateParentItemOnElementUpdate(parentItem, propertyUpdated, newValue, prevValue);
+    }
 
     // Persist the update
     return await this.updateEstimateItemOrElementOnOPFS(
@@ -297,25 +298,22 @@ export class TakeoffItemGridConfig {
     prevValue: number
   ): void {
     // Update parent if needed
-    if (parentItem) {
-      if (!parentItem[prop]) {
-        parentItem[prop] = {
-          value: prevValue,
-          originalValue: 0,
-          isManuallyEdited: false,
-          annotationId: null,
-          hasAnnotation: false,
-          quantityTakeoffId: null,
-          propertyType: null,
-        } as PropertyDetail;
-      }
-      if (!parentItem[prop].isManuallyEdited) {
-        parentItem[prop].originalValue = parentItem[prop].value;
-        parentItem[prop].value = parentItem[prop].value + (newValue - prevValue);
-      } else {
-        //update Original value, if isManuallyEdited is true, So that the aggregated will be correct on reverting
-        parentItem[prop].originalValue = parentItem[prop].value + (newValue - prevValue);
-      }
+    if (!parentItem[prop]) {
+      parentItem[prop] = {
+        value: newValue,
+        originalValue: null,
+        isManuallyEdited: false,
+        annotationId: null,
+        hasAnnotation: false,
+        quantityTakeoffId: null,
+        propertyType: null,
+      } as PropertyDetail;
+    } else if (!parentItem[prop].isManuallyEdited) {
+      parentItem[prop].originalValue = parentItem[prop].value;
+      parentItem[prop].value = parentItem[prop].value + (newValue - prevValue);
+    } else {
+      //update Original value, if isManuallyEdited is true, So that the aggregated will be correct on reverting
+      parentItem[prop].originalValue = parentItem[prop].value + (newValue - prevValue);
     }
   }
 
@@ -340,13 +338,15 @@ export class TakeoffItemGridConfig {
         forkJoin({
           elementsSaved: this.quantityTakeoffOPFSService.updateEstimateElement(
             selectedEstimateId,
+            item.id,
             propertyUpdated,
-            item
+            item[propertyUpdated]
           ),
           itemsSaved: this.quantityTakeoffOPFSService.updateEstimateItem(
             selectedEstimateId,
+            parentItem.id,
             propertyUpdated,
-            parentItem
+            parentItem[propertyUpdated]
           ),
         })
       );
@@ -356,7 +356,12 @@ export class TakeoffItemGridConfig {
       }
       return success;
     } else {
-      await this.quantityTakeoffOPFSService.updateEstimateItem(selectedEstimateId, propertyUpdated, item);
+      await this.quantityTakeoffOPFSService.updateEstimateItem(
+        selectedEstimateId,
+        item.id,
+        propertyUpdated,
+        item[propertyUpdated]
+      );
       return true;
     }
   }
