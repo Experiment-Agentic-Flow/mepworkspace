@@ -1,7 +1,11 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AuthorizationClaims, MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
+import {
+  AuthorizationClaims,
+  MepAuthenticateFacade,
+  TokenParserService,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
-import { Observable, Subject, take, combineLatest, takeUntil } from 'rxjs';
+import { Subject, combineLatest, takeUntil } from 'rxjs';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
@@ -16,9 +20,9 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   isVisible = false;
   userDetails: AuthorizationClaims;
   hasExtendedAccess: boolean;
-  maxEmailCharacterLength: number = 30;
   userEmail: string = '';
-  isToolTipDisabled: boolean = true;
+  emailToolTip: boolean;
+  @ViewChild('userEmailRef', { static: false }) userEmailElement: ElementRef;
 
   get userNameInitials(): string {
     if (this.userDetails) {
@@ -34,21 +38,12 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
     return '';
   }
 
-  get displayEmail(): string {
-    if(this.userEmail.length > this.maxEmailCharacterLength) {
-      this.isToolTipDisabled = false;
-      return this.userEmail.substring(0, this.maxEmailCharacterLength) + '...';
-    }
-    else {
-      return this.userEmail;
-    }
-  }
-
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
     private popupControlService: PopupControlService,
-    private tokenParserService: TokenParserService
+    private tokenParserService: TokenParserService,
+    private ChangeDetectorRef: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -56,10 +51,10 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
 
     this.mepAuthenticateFacade.userEmail$.pipe(takeUntil(this.unsubscribe$)).subscribe((email) => {
       this.userEmail = email;
-    })
+    });
 
     this.mepAuthenticateFacade.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
-        this.userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
+      this.userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
     });
   }
 
@@ -85,6 +80,23 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
       .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
         this.hasExtendedAccess = isAuthenticated && hasLicense;
       });
+  }
+
+  doesEmailHaveEllipsis(): boolean {
+    const element = this.userEmailElement?.nativeElement;
+    return element.scrollWidth > element.clientWidth;
+  }
+
+  onPopupShown() {
+    setTimeout(() => {
+      if (this.doesEmailHaveEllipsis()) {
+        this.emailToolTip = true;
+      } else {
+        this.emailToolTip = false;
+      }
+
+      this.ChangeDetectorRef.detectChanges();
+    });
   }
 
   ngOnDestroy(): void {
