@@ -66,6 +66,16 @@ describe('TakeoffContainerSwitcherComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should emit itemSelected when onSelectItemId is called', () => {
+    initComponent();
+    const testId = 'test-id-123';
+    const emitSpy = jest.spyOn(component.itemSelected, 'emit');
+
+    component.onSelectItemId(testId);
+
+    expect(emitSpy).toHaveBeenCalledWith(testId);
+  });
+
   it('should return the correct enum from takeoffBottomPanelType getter', () => {
     initComponent();
     expect(component.takeoffBottomPanelType).toBe(TakeoffBottomPanelType);
