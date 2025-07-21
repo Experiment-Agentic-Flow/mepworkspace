@@ -35,6 +35,7 @@ export class AssembliesFacade {
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
   assemblyOrchestrationRequest$ = this.store.select(assembliesQuery.getAssemblyOrchestrationRequest);
+  aiSchedules$ = this.store.select(assembliesQuery.getAISchedules);
 
   splitterConfigurationForAssemblies$ = this.store.select(assembliesQuery.getSplitterConfigurationForAssemblies);
   splitterConfigurationForAssemblyBuilder$ = this.store.select(
@@ -126,5 +127,9 @@ export class AssembliesFacade {
 
   showOrderedContent() {
     this.store.dispatch(AssembliesActions.showOrderedContent());
+  }
+
+  onDrawingThumbnailSelected(drawingId: string) {
+    this.store.dispatch(AssembliesActions.getAISchedules({ drawingId }));
   }
 }

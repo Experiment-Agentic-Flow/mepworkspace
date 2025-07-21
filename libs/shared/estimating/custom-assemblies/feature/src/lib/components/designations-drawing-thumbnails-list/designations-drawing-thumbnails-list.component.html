@@ -4,10 +4,11 @@
   [searchEnabled]="true"
   searchExpr="name"
   selectionMode="single"
-  (onSelectionChanged)="onSelectionChanged($event)"
-  >
+  (onItemClick)="onDrawingSelected($event)"
+  keyExpr="id"
+>
   <div *dxTemplate="let item of 'item'">
-    <div class="designations-indicator">
+    <div *ngIf="item?.hasAiSchedule" class="designations-indicator">
       <div class="schedule-number">1</div>
     </div>
     <img

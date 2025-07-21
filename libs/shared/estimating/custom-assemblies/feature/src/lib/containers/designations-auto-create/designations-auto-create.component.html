@@ -5,6 +5,18 @@
           (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
          ></mep-designations-drawing-thumbnails-list>
         </div>
+        <mep-canvas-layout
+          [leftPanelTitle]="leftPanelTitle"
+          (leftPanelClose)="onCloseSchedulesPanel()"
+          class="canvas-layout"
+         
+          >
+          <div style="height: 100%; width: 100%; position: relative;">
+          
+
+          </div>
+           <mep-canvas-navigation-toolbar id="canvasNavigationToolbar"></mep-canvas-navigation-toolbar>
+        </mep-canvas-layout>
         <div class="selected-drawing-view">
 
         <ng-container *ngIf="!selectedDrawing">
@@ -24,12 +36,10 @@
     <div id="footer">
       <div id="buttonsContainer">
         <button
-          id="submitButton"
-          data-test-button="commit"
+          id="importMockDataButton"
           type="submit"
-          class="theme-button-primary submit-button"        
-          form="takeoffPanelForm"
-          data-product-id="commitButton"
+          class="theme-button-primary submit-button"
+          (click)="onImportMockDataButtonClicked($event)"        
         >
           Import mock data
         </button>
