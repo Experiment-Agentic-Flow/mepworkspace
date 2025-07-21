@@ -5,18 +5,18 @@ describe('DateTimeFormats', () => {
 
   beforeEach(() => {});
 
-  it('should handler default', () => {
+  it('should handle US english', () => {
     
     jest.spyOn(dtf, "getLocale").mockReturnValue("en-US");
 
     expect(dtf.localeId.primary).toBe("en");
     expect(dtf.use24HourTime).toBe(false);
-    expect(dtf.wijmoDateAndTimeControlFormat).toBe('MM/dd/yyyy hh:mm:ss tt');
-    expect(dtf.wijmoDateAndTimeControlFormatShort).toBe('MM/dd/yyyy hh:mm tt');
-    expect(dtf.wijmoDateControlFormat).toBe('MM/dd/yyyy');
-    expect(dtf.wijmoDateControlFormatShort).toBe('MM/dd/yyyy');
-    expect(dtf.wijmoTimeControlFormat).toBe('hh:mm:ss tt');
-    expect(dtf.wijmoTimeControlFormatShort).toBe('hh:mm tt');
+    expect(dtf.wijmoDateAndTimeControlFormat).toBe('M/d/yyyy hh:mm:ss tt');
+    expect(dtf.wijmoDateAndTimeControlFormatShort).toBe('M/d/yyyy hh:mm tt');
+    expect(dtf.wijmoDateControlFormat).toBe('M/d/yyyy');
+    expect(dtf.wijmoDateControlFormatShort).toBe('M/d/yyyy');
+    expect(dtf.wijmoTimeControlFormat).toBe('h:mm:ss tt');
+    expect(dtf.wijmoTimeControlFormatShort).toBe('h:mm tt');
   });
 
   it('should handle dutch', () => {
