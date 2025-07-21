@@ -1,8 +1,9 @@
+<div *ngIf="areProductsLoading || (areProductDetailsLoading$ | async)" class="loading-spinner-container">
+  <div [mepSpinner]="true" mepSpinnerSize="large"></div>
+  <div class="loading-spinner-text">Loading results</div>
+</div>
+
 <div class="search-container">
-  <div *ngIf="areProductsLoading || (areProductDetailsLoading$ | async)">
-    <div [mepSpinner]="true" mepSpinnerSize="large"></div>
-    <div class="loading-text">Loading products</div>
-  </div>
   <div class="header-wrapper">
     <mep-general-page-header>
       <mep-search-bar
