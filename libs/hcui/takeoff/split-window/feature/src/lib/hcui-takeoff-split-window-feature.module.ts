@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
-import { SplitWindowButtonComponent } from '@hcworkspace/hcui/takeoff/split-window/feature';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
@@ -9,6 +8,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SplitWindowTakeoffComponent } from './containers/split-window-takeoff/split-window-takeoff.component';
 import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/feature';
 import { featureScopeFactory } from './transloco.scope';
+import { SplitWindowButtonComponent } from './components/split-window-button/split-window-button.component';
 
 export const splitWindowTakeoffRoutes: Route[] = [
   {

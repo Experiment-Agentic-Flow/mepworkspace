@@ -8,7 +8,7 @@
             <div class="device-contents-container">
                 <div *uiconfig="'device.switch'" class="device-switch-container">
                     <modus-switch [id]="CircuitProtectionDeviceType[this.deviceType] + '_onOff'" #onOff
-                        label="{{t('common.device.on')}}" [checked]="isCheckedOnOff()" [disabled]="isDisabledOnOff()"
+                        label="{{t('common.device.on')}}" [checked]="isCheckedOnOff()" [disabled]="isDisabledOnOff() || !isInputEnabled"
                         (switchClick)="switchClickOnOff(onOff.checked)">
                     </modus-switch>
                 </div>
@@ -24,7 +24,7 @@
                         <div class="device-button-container">
                             <modus-button [id]="CircuitProtectionDeviceType[this.deviceType] + '_changeDevice'"
                                 class="device-button" size="small" button-style="outline" color="primary"
-                                (click)="changeDevice()">
+                                (click)="changeDevice()" [disabled]="!isInputEnabled">
                                 {{t('common.device.changeDevice')}}
                             </modus-button>
                         </div>
