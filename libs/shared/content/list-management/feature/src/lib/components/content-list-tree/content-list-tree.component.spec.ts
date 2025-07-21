@@ -207,6 +207,60 @@ describe('ContentListTreeComponent', () => {
         );
       });
 
+      it('should use an addDropDownButton with the addAction in the drop down aswell as any custom actions, if any custom add actions have been set', () => {
+        initComponent();
+        component.customAddActions = [
+           {
+            id: 'addListFromSchedules',
+            text: "Add List From Schedules",
+          },
+        ]
+
+        component.ngOnInit();
+
+        expect(component.toolbarItems.length).toBe(5);
+        expect(component.toolbarItems[0]).toEqual(
+          expect.objectContaining({
+            template: 'customAction',
+            location: 'before',
+          })
+        );
+        expect(component.toolbarItems[1]).toEqual(
+          expect.objectContaining({
+            template: 'customAction',
+            location: 'before',
+          })
+        );
+        expect(component.toolbarItems[2]).toEqual(
+          expect.objectContaining({
+            template: 'deleteAction',
+            location: 'after',
+          })
+        );
+        expect(component.toolbarItems[3]).toEqual(
+          expect.objectContaining({
+            template: 'editAction',
+            location: 'after',
+          })
+        );
+        expect(component.toolbarItems[4]).toEqual(
+          expect.objectContaining({
+            template: 'addDropDownButtonAction',
+            location: 'after',
+            items: [
+              expect.objectContaining({
+                id: 'addList',
+                text: 'listManagement.contentListsTree.toolbar.createList',
+              }),
+              expect.objectContaining({
+                id: 'addListFromSchedules',
+                text: "Add List From Schedules",
+              }),
+            ]
+          })
+        );
+      });
+
       it('should set isManageListPopUpVisible to true and isEditModeEnabled to false when create item clicked', () => {
         initComponent();
 

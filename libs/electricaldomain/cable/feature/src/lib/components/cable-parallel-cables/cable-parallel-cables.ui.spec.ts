@@ -17,6 +17,7 @@ noInParallel: {additionalInfo: "", available: true, decimalPlaces: 2, maxValue: 
   let cableFacade : Partial<CableFacade> = {
     parallelCables$: of(parallelCables),
     fetchedParallelCablesSettingsOptions$ : of(parallelCablesOpts),
+    inputEnabledSignal: signal(true),
     noInParallelWithOptionsSignal: signal<NumberWithOptions>({value: 1, options: defNumberOptions}),
     updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
   }

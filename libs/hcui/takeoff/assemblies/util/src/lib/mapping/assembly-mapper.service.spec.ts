@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { AssemblyMapperService } from './assembly-mapper.service';
 import {
+  AssemblyCategory,
   AssemblyType,
   CalculationBaseType,
   Catalog,
@@ -36,12 +37,12 @@ describe('AssemblyMapperService', () => {
     const assemblyItemContent = {
       catalog: 'item-catalog',
       catalogNumber: 'item-catalog-number',
-      finish: "finish",
-      material: "material",
-      installationType: "installationType",
-      color: "color",
-      itemProps : {
-        upc: "upc"
+      finish: 'finish',
+      material: 'material',
+      installationType: 'installationType',
+      color: 'color',
+      itemProps: {
+        upc: 'upc',
       },
       assemblyItemFrequency: 10,
       assemblyItemCalculationBase: CalculationBaseType.Length,
@@ -63,6 +64,7 @@ describe('AssemblyMapperService', () => {
       priceOrigin: undefined,
       laborOrigin: undefined,
       laborType: undefined,
+      assemblyCategory: AssemblyCategory.Assembly,
     } as ContentItem;
 
     return assemblyItemContent;
@@ -153,12 +155,13 @@ describe('AssemblyMapperService', () => {
     // Assert
     expect(result).toEqual({
       id: undefined,
+      assemblyCategory: assemblyContent.assemblyCategory,
       assemblyType: assemblyContent.assemblyType,
       catalog: assemblyContent.catalog,
       description: assemblyContent.itemDescription,
       itemId: assemblyContent.itemId,
       items: expect.anything(),
-      measureType: assemblyContent.measureType,
+      measureType: assemblyContent.measureType
     });
 
     expect(subject.mapContentItemToAssemblyItem).toHaveBeenCalled();
@@ -259,7 +262,12 @@ describe('AssemblyMapperService', () => {
   it('should map a line item to an assembly', () => {
     const subject = TestBed.inject(AssemblyMapperService);
 
-    let assembly = { ...mockEstimateLineItem(), assemblyCount: 10, assemblyLength: 100 };
+    let assembly = {
+      ...mockEstimateLineItem(),
+      assemblyCount: 10,
+      assemblyLength: 100,
+      assemblyCategory: AssemblyCategory.Designation,
+    };
     let content = [
       {
         ...mockEstimateLineItem(),
@@ -295,6 +303,7 @@ describe('AssemblyMapperService', () => {
     expect(result).toEqual({
       id: assembly.id,
       assemblyType: assembly.assemblyType,
+      assemblyCategory: assembly.assemblyCategory,
       catalog: assembly.catalog,
       description: assembly.itemDescription,
       itemId: assembly.itemId,
@@ -507,8 +516,8 @@ describe('AssemblyMapperService', () => {
     it('should return the calculation base count if no calculation base set and no measure type is set', () => {
       const subject = TestBed.inject(AssemblyMapperService);
 
-      const assemblyItem = {      
-        measureType: undefined,  
+      const assemblyItem = {
+        measureType: undefined,
       };
 
       // Act
@@ -518,5 +527,4 @@ describe('AssemblyMapperService', () => {
       expect(result).toEqual(CalculationBaseType.Count);
     });
   });
-
 });

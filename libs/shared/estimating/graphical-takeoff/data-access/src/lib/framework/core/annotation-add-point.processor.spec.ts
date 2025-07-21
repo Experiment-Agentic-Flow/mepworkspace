@@ -4,7 +4,7 @@ import {
   FabricLengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { cloneDeep } from 'lodash';
+import { clone, cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
@@ -232,6 +232,28 @@ describe('AnnotationAddPointProcessor', () => {
       expect(returned.length).toEqual(5);
       expect(returned.filter((x) => x.type === 'circle').length).toEqual(3);
       expect(returned.filter((x) => x.type === 'line').length).toEqual(2);
+    });
+
+    it('should remove multiDrawingLink and supportHover from the added point', () => {
+      const firstCircleMultiDrawingLink = clone(annotationCircle1);
+      firstCircleMultiDrawingLink.multiDrawingLink = {
+        linkDrawingName: 'link-drawing-name',
+        linkPointId: 'link-point-id',
+        linkGroupId: 'link-group-id',
+        linkRevisionId: 'link-revision-id',
+        thisDrawingName: 'this-drawing-name',
+        thisRevisionId: 'this-revision-id',
+        allCounts: [],
+      };
+      firstCircleMultiDrawingLink.supportHover = true;
+      const group = [annotationCircle1, annotationLine1, annotationCircle2];
+      const selectedObject = annotationLine1;
+      const canvasClickPoint = { x: 5, y: 5 };
+
+      const { addedPoint } = annotationAddPointProcessor.addPointToLine(group, selectedObject, canvasClickPoint);
+
+      expect(addedPoint.multiDrawingLink).toBeNull();
+      expect(addedPoint.supportHover).toBeFalse();
     });
   });
 

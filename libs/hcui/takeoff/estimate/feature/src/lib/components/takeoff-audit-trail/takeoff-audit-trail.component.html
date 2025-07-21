@@ -2,7 +2,6 @@
   <mep-takeoff-audit-trail-grid
     [dataSource]="auditTrail"
     [hasGraphicalTakeoff]="hasGraphicalTakeoff"
-    (selectedItemId)="onSelectItemId($event)"
     (editSelectedRowClicked)="onAuditTrailGridEditRowClicked($event)"
     (replaceSelectedRowClicked)="onAuditTrailGridReplaceRowClicked($event)"
     (isMultipleDuplicateItemsPopUpVisible)="onMultipleDuplicateItemsPopUpVisible($event)"
@@ -20,6 +19,7 @@
   <mep-takeoff-change-work-breakdowns
     [visible]="isChangeWorkBreakdownsPopUpVisible"
     (isPopUpOpen)="onChangeWorkBreakdownsPopUpVisible($event)"
+    (wbsUpdateSuccess)="onWbsUpdateSuccess()"
     ></mep-takeoff-change-work-breakdowns>
 
   <mep-takeoff-replace-item

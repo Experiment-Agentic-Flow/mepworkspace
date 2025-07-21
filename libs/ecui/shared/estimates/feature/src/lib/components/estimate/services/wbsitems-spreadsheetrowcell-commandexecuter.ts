@@ -14,7 +14,7 @@ import { Estimate } from "../../../data/Estimate";
 import { TranslocoService } from "@ngneat/transloco";
 import { ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { ModalAdapter } from "@hcworkspace/ecui/ui-common";
-import { RowCellCommandExecuter } from "./rowcell-command-executer";
+import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 export class WbsItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
     private readonly _modalAdapters: ModalAdapter[];

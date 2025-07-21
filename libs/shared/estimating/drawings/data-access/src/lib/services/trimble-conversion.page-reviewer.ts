@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
 import { BehaviorSubject, filter, firstValueFrom } from 'rxjs';
 import { TrimbleConversionService } from './trimble-conversion.service';
@@ -12,6 +13,7 @@ export class TrimbleConversionPageReviewer {
   constructor(
     private readonly authenticateApi: AuthenticateApi,
     private readonly httpClient: HttpClient,
+    private readonly logger: Logger,
     private readonly pdfRenderer: PdfRenderer,
     private readonly trimbleConversionService: TrimbleConversionService
   ) {}
@@ -42,6 +44,7 @@ export class TrimbleConversionPageReviewer {
     await firstValueFrom(this.authenticateApi.validAuthentication$.pipe(filter((valid) => valid)));
 
     const [review] = await firstValueFrom(this.trimbleConversionService.getPagesToReview(1));
+    this.logger.debug(`Got page to review.`, review?.id, review?.pdfDownloadUrl);
     if (!review) {
       this.reviewingPageSubject.next(false);
       return;
@@ -57,7 +60,7 @@ export class TrimbleConversionPageReviewer {
       // Upload the PNG to the S3 bucket
       await firstValueFrom(this.uploadFile(pngBlob, review.pngUploadUrl)).catch((error) => {
         canCreateThumbnail = false;
-        console.error(`Failed to upload reviewed page PNG ${review.id}`, error);
+        this.logger.error(`Failed to upload reviewed page PNG ${review.id}`, error);
       });
 
       if (canCreateThumbnail) {
@@ -65,11 +68,11 @@ export class TrimbleConversionPageReviewer {
         // fire and forget - because server does not check the thumbnail to be on S3 bucket
         const thumbnailBlob = await this.createThumbnailImageBlob(renderCanvas, 100, 100);
         firstValueFrom(this.uploadFile(thumbnailBlob, review.thumbnailUploadUrl)).catch((error) => {
-          console.error(`Failed to upload reviewed page thumbnail ${review.id}`, error);
+          this.logger.error(`Failed to upload reviewed page thumbnail ${review.id}`, error);
         });
       }
     } catch (error) {
-      console.error('Failed to render reviewed page PNG', error);
+      this.logger.error('Failed to render reviewed page PNG', error);
     }
 
     await firstValueFrom(this.trimbleConversionService.setPageReviewToDone(review.id));

@@ -32,7 +32,7 @@ import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
@@ -122,6 +122,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   show3DView: any = true;
   activePropertiesList: ActivePropertiesInfo[] = [];
   activePropertyDefinitionsWithIds: ActivePropertiesInfo[];
+  groupingDefinitionsChanged: boolean = false;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -197,14 +198,19 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         if (activeProperties) {
           // Process activeProperties and map to activePropertyDefinitionsWithIds
           this.activePropertiesList = activeProperties;
-          this.gridConfig.activePropertiesList(this.activePropertiesList);
-          // this.activePropertyDefinitionsWithIds = this.activePropertiesList.map((propertyInfo) => ({
-          //   ...propertyInfo,
-          //   activeProperties: propertyInfo.activeProperties.map((property) => ({
-          //     ...property,
-          //     id: `${property.propertyName},${property.pSetName}`,
-          //   })),
-          // }));
+          this.gridConfig.setActiveProperties(this.activePropertiesList);
+        }
+      });
+    this.quantityTakeoffManagerFacade.connectModelsDataProcessed$
+      .pipe(
+        filter((processed) => processed === true),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(() => {
+        if (this.takeoffItems && this.groupingDefinitionsChanged) {
+          this.takeoffItems.reload();
+          this.groupingDefinitionsChanged = false;
+          this.mepGrid.dxGrid.instance.instance().endCustomLoading();
         }
       });
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
@@ -371,6 +377,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((models) => models.length > 0),
+        tap((models) => {
+          if (this.groupingDefinitionsChanged) {
+            this.quantityTakeoffManagerFacade.processModelUpdates(models);
+          }
+        }),
         switchMap((models) => {
           const uniqueConnectFileIds = [...new Set(models.map((model) => String(model.connectFileId)))];
           return this.quantityTakeoffService
@@ -414,6 +425,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.viewInactiveColumnInfo.emit({
             inactiveColumnInfo: this.inactiveColumnsList ? this.inactiveColumnsList.map((col) => col.id) : [],
           });
+          this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
         } else if (this.loaderEnabled) {
           this.mepGrid.dxGrid.instance.instance().endCustomLoading();
           this.loaderEnabled = false;
@@ -426,13 +438,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
           this.isGridLoaded = true;
           this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
-          // Only initialize columns on first load when the list is empty
-          // This prevents resetting column configurations when the grid reloads due to other operations
-          // like expanding/collapsing rows or toggling column visibility
-          // if (this.activeColumnsList.length === 0) {
-          //   this.updateActiveAndInactiveList();
-          //   this.updatePreviousActiveColumnsList(this.activeColumnsList);
-          // }
         }
       });
   }
@@ -907,7 +912,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     if (active3DProperties.length > 0) {
       const pSetsByModel = this.convertActivated3DPropertiesToActivePropertiesInfo(active3DProperties);
-      this.gridConfig.activePropertiesList(pSetsByModel);
+      this.gridConfig.setActiveProperties(pSetsByModel);
 
       // Create the update request array
       const update3DModelRequests = this.createModelUpdateRequests(pSetsByModel);
@@ -1190,6 +1195,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     if (this.mepGrid && this.mepGrid.dxGrid) {
       this.mepGrid.dxGrid.instance.repaint();
     }
+  }
+
+  onGroupingDefinitionUpdated() {
+    this.groupingDefinitionsChanged = true;
+    this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
   }
 }
 

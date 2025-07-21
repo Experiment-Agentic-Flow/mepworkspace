@@ -2,7 +2,12 @@
   id="assemblyTakeoffPanel"
   data-test="assemblyTakeoffPanel"
   data-product-id="assemblyTakeoffPanel"
-  [title]="(assemblyCategory !== 'designation' ? 'assembliesTakeoffFeature.takeoffPanel.takeoffAssembly' : 'assembliesTakeoffFeature.takeoffPanel.takeoffDesignation') | transloco"
+  [title]="
+    (assemblyCategory !== 'Designation'
+      ? 'assembliesTakeoffFeature.takeoffPanel.takeoffAssembly'
+      : 'assembliesTakeoffFeature.takeoffPanel.takeoffDesignation'
+    ) | transloco
+  "
   (committed)="onTakeoffCommitted()"
   [panelWidth]="'574'"
 >
@@ -28,14 +33,14 @@
         <ng-template #sectionContents>
           <div class="assembly-items-container">
             <mep-assembly-items
-            (addItemClicked)="onAddAssemblyItemClicked()"
-            [assemblyCategory]="assemblyCategory"
-          ></mep-assembly-items>
+              (addItemClicked)="onAddAssemblyItemClicked()"
+              [assemblyCategory]="assemblyCategory"
+            ></mep-assembly-items>
           </div>
         </ng-template>
       </mep-accordion>
     </div>
-    @if (assemblyCategory !== 'designation') {
+    @if (assemblyCategory !== 'Designation') {
       <div class="panel-bottom-spacing"></div>
       <mep-takeoff-pricing-and-labor
         [currency]="currency()"

@@ -9,7 +9,7 @@ import { EMPTY, of } from 'rxjs';
 import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { AssemblyTakeoffSearchComponent } from './assembly-takeoff-search.component';
 import { AssembliesTakeoffSearchConfigFactoryService } from '../../services/assemblies-takeoff-search-config-factory.service';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyTakeoffSearchComponent', () => {
   let assembliesTakeoffSearchConfigFactoryService = MockService(AssembliesTakeoffSearchConfigFactoryService);

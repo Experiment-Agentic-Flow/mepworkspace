@@ -10,6 +10,7 @@ import * as EstimateTakeoffBroadcastActions from './estimate-takeoff-broadcast.a
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
+import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 
 describe('EstimateTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -382,5 +383,44 @@ describe('EstimateTakeoffFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       EstimateTakeoffActions.loadItemsForTypicalDialog({ selectedItems: selectedItems })
     );
+  });
+
+  it('updateEstimateLineItemsWbs() should dispatch an updateEstimateLineItemsWbs() action to update WBS for estimate line items', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    const wbsUpdateRequest: WbsUpdate = {
+      estimateId: 'test-estimate-id',
+      lineIds: ['line1', 'line2', 'line3'],
+      workBreakdown1: { value: 'WBS1', action: WbsUpdateAction.Set },
+      workBreakdown2: { value: 'WBS2', action: WbsUpdateAction.Set },
+      workBreakdown3: { value: 'WBS3', action: WbsUpdateAction.Set },
+      workBreakdown4: { value: 'WBS4', action: WbsUpdateAction.Set },
+    };
+
+    subject.updateEstimateLineItemsWbs(wbsUpdateRequest);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.updateEstimateLineItemsWbs({ wbsUpdateRequest })
+    );
+  });
+
+  it('resetIsUpdatedWbsSuccessfully() should dispatch a resetIsUpdatedWbsSuccessfully() action to reset the WBS update success flag', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    subject.resetIsUpdatedWbsSuccessfully();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.resetIsUpdatedWbsSuccessfully());
+  });
+
+  it('isWbsUpdatedSuccessfully should return whether WBS update completed successfully', () => {
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsWbsUpdatedSuccessfully, true);
+    storeMock.refreshState();
+
+    expect(subject.isWbsUpdatedSuccessfully()).toBe(true);
+
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsWbsUpdatedSuccessfully, false);
+    storeMock.refreshState();
+
+    expect(subject.isWbsUpdatedSuccessfully()).toBe(false);
   });
 });

@@ -109,4 +109,11 @@ describe('DownloadFilesActions Actions', () => {
     const action = DownloadFilesActions.applicationVersion({ applicationVersion });
     expect(action.type).toBe('[ApplicationVersion] Set Application Version');
   });
+
+  it('should create fetchLatestProductImage action with payload', () => {
+    const productId = 123;
+    const action = DownloadFilesActions.fetchLatestProductImage({ productId });
+    expect(action.type).toBe('[fetchLatestProductImage] Fetch Latest Product Image');
+    expect(action.productId).toBe(productId);
+  });
 });

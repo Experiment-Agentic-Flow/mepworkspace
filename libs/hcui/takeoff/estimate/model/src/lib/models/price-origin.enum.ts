@@ -6,4 +6,5 @@ export enum PriceOrigin {
   CompanyDefined = 'CompanyDefined',
   UserDiscounted = 'UserDiscounted',
   CompanyDiscounted = 'CompanyDiscounted',
+  Quoted = 'Quoted',
 }

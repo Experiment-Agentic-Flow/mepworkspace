@@ -19,7 +19,7 @@ export class AssemblyTakeoffService {
 
   getAssemblyContents(estimateId: string, assemblyLineItemId: string) {
     return this.httpClient.get<EstimateLineItem[]>(
-      `${this.estimateLineItemBaseURI}/assemblylineitem/records/get-assembly-contents` +
+      `${this.estimateLineItemBaseURI}/v2/assemblylineitem/records/get-assembly-contents` +
       `?estimateId=${estimateId}` +
       `&assemblyLineItemId=${assemblyLineItemId}`
     );
@@ -30,7 +30,7 @@ export class AssemblyTakeoffService {
     assemblyCount: number,
     assemblyItems: AssemblyItem[]
   ): Observable<AssemblyPriceLabor> {
-    if (!assemblyLength && !assemblyCount) {
+    if ((!assemblyLength && !assemblyCount) || assemblyItems.length === 0) {
       // TODO: Can remove this when the service call below handles zeros
       return of(<AssemblyPriceLabor>{ unitLabor: 0, unitPrice: 0, totalLabor: 0, totalPrice: 0 });
     }
@@ -87,7 +87,7 @@ export class AssemblyTakeoffService {
   assemblyItemExists(estimateId: string, itemDescription: string, originalItemId?: string) {
     const encodedDescription = encodeURIComponent(itemDescription);
     return this.httpClient.get(
-      `${this.estimateLineItemBaseURI}/assemblylineitem/records/exists` +
+      `${this.estimateLineItemBaseURI}/v2/assemblylineitem/records/exists` +
       `?estimateId=${estimateId}` +
       `&itemDescription=${encodedDescription}` +
       (originalItemId != null ? `&originalItemId=${originalItemId}` : '')

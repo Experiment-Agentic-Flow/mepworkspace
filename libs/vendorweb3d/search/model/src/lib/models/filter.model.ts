@@ -4,6 +4,8 @@ export interface Filters {
   materials: SubFiltersItem[];
   installTypes: SubFiltersItem[];
   productTypes: SubFiltersItem[];
+  materialSchedule: SubFiltersItem[];
+  pressureClass: SubFiltersItem[];
 }
 
 export interface FiltersState {
@@ -13,6 +15,8 @@ export interface FiltersState {
   installTypes: string;
   productTypes: string;
   path: string;
+  materialSchedule: string;
+  pressureClass: string;
   fergusonFeatured?: string;
   touched?: boolean;
 }
