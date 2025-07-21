@@ -1,4 +1,4 @@
-import { FieldFormat, FieldFormatShow, FieldFormatMode, FieldFormatBooleanMode, FieldFormatDateMode } from "../field/fieldformat"
+import { FieldFormat, FieldFormatShow, FieldFormatMode, FieldFormatBooleanMode, FieldFormatDateMode, FieldFormatDateOrder } from "../field/fieldformat"
 import { FieldValueGetter } from "../field/fieldinfo"
 import { TranslocoService } from "@ngneat/transloco";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
@@ -23,7 +23,7 @@ export class FormatParse {
     private _booleanTextMap = [
         this._booleanTextFallback
     ];
-
+    
     constructor() {
         this._currencies = {};
         this._numberFormats = {};
@@ -67,7 +67,6 @@ export class FormatParse {
         localeFormats._booleanText = entry;
     }    
 
-
     // we do care about the browser locale, bet we have to be prepared to override it if necessary
     static getInstance() {
         if (FormatParse.instance == undefined) {
@@ -103,15 +102,15 @@ export class FormatParse {
 
     // detect which of the 3 available orders are used by the given locale
     static dateFormatShortOrderFromLocale(locale: string): string {
-        const result = Intl.DateTimeFormat(locale, { dateStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date("3333-11-22"));
+        const result = Intl.DateTimeFormat(locale, { dateStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date("3333-11-22T12:00:00"));
         
         if (result[0] == "1")
-            return "MDY";
+            return FieldFormatDateOrder.MonthDayYear;
 
         if (result[0] == "2")
-            return "DMY";
+            return FieldFormatDateOrder.DayMonthYear;
 
-        return "YMD";
+        return FieldFormatDateOrder.YearMonthDay;
     }
 
     static dateFormatSeparatorFromLocale(locale: string): string {
@@ -127,6 +126,11 @@ export class FormatParse {
         
         return onlyPunct[0] ?? "";
     }
+
+    static timeFormatIs24HourFromLocale(locale: string): boolean {
+        const result = Intl.DateTimeFormat(locale, { timeStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date("2000-10-20T18:00:00"));
+        return result.includes("18"); /// using 'includes' because some locales put a prefix on the time
+    }    
 
     setupLocaleCurrencies() {
 

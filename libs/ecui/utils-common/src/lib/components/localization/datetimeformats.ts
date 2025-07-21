@@ -1,6 +1,7 @@
 import { Injectable } from "@angular/core";
-import { LocaleId } from "./LocalizationManager";
+import { LocaleId } from "./localeid";
 import { FormatParse } from "./formatparse";
+import { FieldFormatDateOrder } from "../field/fieldformat";
 
 @Injectable({ providedIn: "root" })
 export class DateTimeFormats {
@@ -24,11 +25,7 @@ export class DateTimeFormats {
     }
 
     public get use24HourTime(): boolean {
-        // TODO: this is not exact, but most english-speaking countries use 12 hour time
-        if (this.localeId.primary === "en")
-            return false;
-
-        return true;
+        return FormatParse.timeFormatIs24HourFromLocale(this.getLocale());
     }
 
     // The following formats are for Wijmo date and time controls.  Note that
@@ -54,12 +51,12 @@ export class DateTimeFormats {
         const dateOrder = FormatParse.dateFormatShortOrderFromLocale(this.getLocale());
         let format: string;
 
-        if (dateOrder === "YMD")
-            format = `yyyy${dateSep}MM${dateSep}dd`;
-        else if (dateOrder === "MDY")
-            format = `MM${dateSep}dd${dateSep}yyyy`;
-        else
+        if (dateOrder === FieldFormatDateOrder.DayMonthYear)
             format = `dd${dateSep}MM${dateSep}yyyy`;
+        else if (dateOrder === FieldFormatDateOrder.MonthDayYear)
+            format = `M${dateSep}d${dateSep}yyyy`;
+        else
+            format = `yyyy${dateSep}MM${dateSep}dd`;
 
         return format;
     }
@@ -69,7 +66,7 @@ export class DateTimeFormats {
         if (this.use24HourTime)
             return `HH${timeSep}mm${timeSep}ss`;
 
-        return `hh${timeSep}mm${timeSep}ss tt`;
+        return `h${timeSep}mm${timeSep}ss tt`;
     }
 
     get wijmoTimeControlFormatShort(): string {
@@ -77,6 +74,6 @@ export class DateTimeFormats {
         if (this.use24HourTime)
             return `HH${timeSep}mm`;
 
-        return `hh${timeSep}mm tt`;
+        return `h${timeSep}mm tt`;
     }
 }
