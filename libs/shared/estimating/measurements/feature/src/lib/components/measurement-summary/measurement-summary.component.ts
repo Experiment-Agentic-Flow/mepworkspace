@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, ViewChild } from '@angular/core';
+import { Component, computed, linkedSignal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -11,6 +11,7 @@ import {
   MeasurementsDataAccessModule,
   MeasurementsFacade,
 } from '@hcworkspace/shared/estimating/measurements/data-access';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import {
   createColumnOptions,
   createGridOptions,
@@ -21,6 +22,9 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/t
 import CustomStore from 'devextreme/data/custom_store';
 import { ContextMenuPreparingEvent, FilterRow } from 'devextreme/ui/data_grid';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
+
+export const measurementSummary_showOnlyFromCurrentDrawing_settingsKey =
+  'measurementSummary_showOnlyFromCurrentDrawing';
 
 export type MeasurementRowData = {
   id: string;
@@ -39,17 +43,17 @@ export type MeasurementRowData = {
 };
 
 @Component({
-    selector: 'mep-measurement-summary',
-    templateUrl: './measurement-summary.component.html',
-    styleUrl: './measurement-summary.component.scss',
-    imports: [CommonModule, TranslocoDirective, SharedUserInterfaceMepGridModule, MeasurementsDataAccessModule],
-    providers: [
-        {
-            provide: TRANSLOCO_SCOPE,
-            useFactory: featureScopeFactory,
-            multi: true,
-        },
-    ]
+  selector: 'mep-measurement-summary',
+  templateUrl: './measurement-summary.component.html',
+  styleUrl: './measurement-summary.component.scss',
+  imports: [CommonModule, TranslocoDirective, SharedUserInterfaceMepGridModule, MeasurementsDataAccessModule],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
 })
 export class MeasurementSummaryComponent {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -62,7 +66,8 @@ export class MeasurementSummaryComponent {
     private estimatesApi: EstimatesApi,
     private measurementsFacade: MeasurementsFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private userSettingsApi: UserSettingsApi
   ) {
     this.measurementsFacade.measurementIdToSelect$.pipe(takeUntilDestroyed()).subscribe((id) => {
       if (id) {
@@ -112,9 +117,22 @@ export class MeasurementSummaryComponent {
     const yes = this.translate('yes');
     const no = this.translate('no');
 
+    const showOnlyFromCurrentDrawing = this.showOnlyFromCurrentDrawing();
+    const currentDrawingId = this.drawingsApi.selectedDrawing().id;
+
     const measurements = this.measurementsFacade
       .selectedEstimateMeasurements()
-      .filter((measurement) => measurement.drawingIds.every((drawingId) => drawingNamesByIds.has(drawingId)))
+      .filter((measurement) => {
+        if (showOnlyFromCurrentDrawing && measurement.drawingIds[0] !== currentDrawingId) {
+          // filter out measurements from other drawings
+          return false;
+        }
+        if (!measurement.drawingIds.every((drawingId) => drawingNamesByIds.has(drawingId))) {
+          // filter out deleted drawings
+          return false;
+        }
+        return true;
+      })
       .map((measurement) => {
         const rowData: MeasurementRowData = {
           id: measurement.id,
@@ -315,12 +333,26 @@ export class MeasurementSummaryComponent {
 
   readonly isDownloadDisabled = computed(() => !this.measurementsFacade.selectedEstimateMeasurements().length);
 
+  readonly showOnlyFromCurrentDrawing = linkedSignal<boolean>(() => {
+    const userSettings = this.userSettingsApi.userSettings();
+    return userSettings?.[measurementSummary_showOnlyFromCurrentDrawing_settingsKey] ?? false;
+  });
+
   download() {
     this.measurementsFacade.downloadSummary();
   }
 
   close() {
     this.measurementsFacade.setIsSummaryOpen(false);
+  }
+
+  setShowOnlyFromCurrentDrawing(showOnlyFromCurrentDrawing: boolean) {
+    this.showOnlyFromCurrentDrawing.set(showOnlyFromCurrentDrawing);
+
+    this.userSettingsApi.updateUserSettings(
+      measurementSummary_showOnlyFromCurrentDrawing_settingsKey,
+      showOnlyFromCurrentDrawing
+    );
   }
 
   onContextMenuPreparing(e: ContextMenuPreparingEvent) {

@@ -10,6 +10,7 @@ import * as SupplyActions from '../../../../../data-access/src/lib/+state/supply
 import { SupplyComponent } from './supply.component';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { signal } from '@angular/core';
 
 interface TestSchema {
   supply: SupplyState;
@@ -35,6 +36,7 @@ describe('SupplyComponent', () => {
     supplyFacade.phaseFaultLevelsOptions$ = EMPTY;
     supplyFacade.earthFaultLevelsOptions$ = EMPTY;
     supplyFacade.isLoaded$ = EMPTY;
+    supplyFacade.inputEnabledSignal = signal(true);
 
     await TestBed.configureTestingModule({
       imports: [

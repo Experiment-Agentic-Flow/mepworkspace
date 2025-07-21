@@ -51,6 +51,8 @@ export const PRODUCTS_EMPTY_STATE = {
     materials: [],
     installTypes: [],
     productTypes: [],
+    materialSchedule: [],
+    pressureClass: [],
   },
 };
 
@@ -67,6 +69,8 @@ export const PRODUCTS_PAGINATED_OBJECT = {
     materials: [],
     installTypes: [],
     productTypes: [],
+    materialSchedule: [],
+    pressureClass: [],
   },
 };
 

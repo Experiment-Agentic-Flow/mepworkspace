@@ -5,7 +5,8 @@
   "notInvitedToProjectText": "Not Invited to Project",
   "quotation": {
     "finalPricing": "Final Pricing",
-    "quotationByArea": "Quotation By Area"
+    "quotationByArea": "Quotation By Area",
+    "quotationBySystem": "Quotation By System"
   },
   "designations": "Designations"
 }

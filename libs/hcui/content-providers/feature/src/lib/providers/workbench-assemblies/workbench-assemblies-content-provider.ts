@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
+  AssemblyCategory,
   AssemblyType,
   CalculationBaseType,
   ContentItem,
@@ -46,7 +47,8 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     return assemblyDetails$.pipe(
       map((assembly) => {
         const item: ContentItem = {
-          assemblyType: null, // Will be calculated right after
+          assemblyType: assembly.assemblyType,
+          assemblyCategory: assembly.assemblyCategory ?? AssemblyCategory.Assembly, // Default to Assembly if not specified
           itemId: assembly.assemblyId ? assembly.assemblyId : assemblyId,
           itemDescription: assembly.name,
           catalogNumber: undefined,
@@ -66,16 +68,9 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           },
         };
 
-        let childrenCalculationTypes: CalculationBaseType[] = [];
-        item.children.forEach((child) => {
-          childrenCalculationTypes.push(child.assemblyItemCalculationBase);
-        });
-
-        item.assemblyType = childrenCalculationTypes.includes(CalculationBaseType.Count)
-          ? childrenCalculationTypes.includes(CalculationBaseType.Length)
-            ? AssemblyType.LengthAndCount
-            : AssemblyType.Count
-          : AssemblyType.Length;
+        if (item.children.length > 0) {
+          item.assemblyType = this.determineAssemblyTypeFromChildren(item.children);
+        }
 
         switch (item.assemblyType) {
           case AssemblyType.Count: {
@@ -124,6 +119,9 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           catalog: component.catalog,
           assemblyItemFrequency: component.frequency,
           assemblyItemCalculationBase: component.calculationType,
+          itemProps: {
+            isQuotedItem: component.isQuotedItem,
+          },
         }
     );
     return mappedItems;
@@ -160,5 +158,25 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     return isCustomLibrary
       ? this.laborHelperService.getCustomItemLaborValueFromLaborValues(laborHours, laborValues, this.laborUnits)
       : discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
+  }
+
+  private determineAssemblyTypeFromChildren(children: ContentItem[]): AssemblyType {
+    // Extract calculation types from children
+    const childrenCalculationTypes: CalculationBaseType[] = children.map(
+      (child) => child.assemblyItemCalculationBase
+    );
+
+    // Check for presence of Count and Length calculation types
+    const hasCount = childrenCalculationTypes.includes(CalculationBaseType.Count);
+    const hasLength = childrenCalculationTypes.includes(CalculationBaseType.Length);
+
+    // Determine assembly type based on calculation types
+    if (hasCount && hasLength) {
+      return AssemblyType.LengthAndCount;
+    } else if (hasCount) {
+      return AssemblyType.Count;
+    } else {
+      return AssemblyType.Length;
+    }
   }
 }

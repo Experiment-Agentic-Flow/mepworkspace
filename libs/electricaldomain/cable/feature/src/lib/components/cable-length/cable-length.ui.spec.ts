@@ -55,6 +55,7 @@ describe('CableLengthUi', () => {
   let cableFacade : Partial<CableFacade> = {
     length$ : of(length),
     fetchedLengthOptions$: of(lenOpts),
+    inputEnabledSignal: signal(true),
     cableLengthWithOptionsSignal : signal<NumberWithOptions>({value: 1, options: defNumberOptions}),
     overrideDesignAllowanceWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
     updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },

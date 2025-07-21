@@ -13,8 +13,7 @@ import {
 import * as AssembliesActions from './assemblies.actions';
 import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
 import { AssembliesState, initialState as defaultInitialState, reducer } from './assemblies.reducer';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
@@ -97,6 +96,33 @@ describe('Assemblies Reducer', () => {
     });
   });
 
+  describe('startCreateAssembly', () => {
+    it('should set the assemblyOrchestrationRequest object', () => {
+      initialState.assemblyOrchestrationRequest = null;
+
+      const startCreateAssemblyAction = AssembliesOrchestratorActions.startCreateAssembly({
+        assemblyRequest: <any>{
+          name: 'New Assembly Name',
+          assemblyItems: [],
+          assemblyCategory: AssemblyCategory.Designation,
+          assemblyType: AssemblyType.LengthAndCount,
+          }
+      });
+
+      const newState = reducer(initialState, startCreateAssemblyAction);
+      expect(newState).toEqual({ 
+        ...initialState, 
+        assemblyOrchestrationRequest: {
+          name: 'New Assembly Name',
+          assemblyItems: [],
+          assemblyCategory: AssemblyCategory.Designation,
+          assemblyType: AssemblyType.LengthAndCount,
+        },
+        isSpinnerVisible: true,
+      });
+    });
+  });
+
   describe('updateAssemblyFailed', () => {
     it('should set the assemblyOrchestrationRequest to undefined', () => {
       initialState.assemblyOrchestrationRequest = <any>{
@@ -104,6 +130,21 @@ describe('Assemblies Reducer', () => {
       };
 
       const newState = reducer(initialState, AssembliesOrchestratorActions.updateAssemblyFailed);
+      expect(newState).toEqual({ 
+        ...initialState, 
+        assemblyOrchestrationRequest: undefined
+      });
+    });
+    
+  });
+
+  describe('createAssemblyFailed', () => {
+    it('should set the assemblyOrchestrationRequest to undefined', () => {
+      initialState.assemblyOrchestrationRequest = <any>{
+        assemblyId: '123',
+      };
+
+      const newState = reducer(initialState, AssembliesOrchestratorActions.createAssemblyFailed);
       expect(newState).toEqual({ 
         ...initialState, 
         assemblyOrchestrationRequest: undefined
@@ -275,7 +316,8 @@ describe('Assemblies Reducer', () => {
   describe('saveAssemblySuccess', () => {
     [
       AssembliesActions.saveAssemblySuccess,
-      AssembliesOrchestratorActions.updateAssemblySuccess
+      AssembliesOrchestratorActions.updateAssemblySuccess,
+      AssembliesOrchestratorActions.createAssemblySuccess,
     ].forEach((action) => {
       it('should set selectAssembly and update assemblies and items on update action', () => {
         const expectedAssembly = { id: '1' } as Assembly;
@@ -356,6 +398,7 @@ describe('Assemblies Reducer', () => {
         const selectAssemblyAction = action({
           assembly: expectedAssembly,
           itemsResponse: itemResponse,
+          transactionId: 'transactionId',
         });
 
         const newState = reducer(state, selectAssemblyAction);
