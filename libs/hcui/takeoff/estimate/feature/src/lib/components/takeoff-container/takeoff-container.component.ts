@@ -22,6 +22,7 @@ export class TakeoffContainerComponent implements OnInit {
 
   @Output() onTakeoffToolbarMenuClicked = new EventEmitter<TakeoffBottomPanelType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
+  showExpandCollapseButton = true;
 
   private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
 
@@ -30,7 +31,7 @@ export class TakeoffContainerComponent implements OnInit {
   readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
   readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
   readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
-  
+
 
   summaryRouterLink = '/summary';
   activeToolbarItem: ToolbarOptions;

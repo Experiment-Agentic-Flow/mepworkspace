@@ -39,6 +39,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   @Input() showRecommendedTakeoff: boolean;
   @Input() designationsEnabled: boolean;
   @Input() isAutoFittingsEnabled: boolean;
+  showExpandCollapseButton = true;
   isAreaCollapsed: boolean = false;
 
   @Input()
@@ -195,5 +196,13 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     this.splitConfig.areas.forEach((area, idx) => {
       area.size = area.sizeBeforeCollapse ?? 50;
     });
+  }
+
+  onIsAreaCollapsedChanged(isCollapsed: boolean): void {
+    if(isCollapsed) {
+      this.collapseArea();
+    } else {
+      this.expandArea();
+    }
   }
 }

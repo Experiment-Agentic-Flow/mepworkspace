@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, input, Input, Output } from '@angular/core';
 import { ToolbarOptions } from '../models/toolbar-options';
 
 @Component({
@@ -10,6 +10,7 @@ import { ToolbarOptions } from '../models/toolbar-options';
 })
 export class TakeoffToolbarComponent {
   @Output() activeToolbarItemChange = new EventEmitter<ToolbarOptions>();
+  @Output() isAreaCollapsedChanged = new EventEmitter<boolean>();
 
   @Input() showNextButton = false;
   @Input() nextButtonText: string;
@@ -23,6 +24,8 @@ export class TakeoffToolbarComponent {
   @Input() showAuditTrail = true;
   @Input() isAddTakeoffDisabled = false;
   @Input() allowCombinePrimaryDrawing = false;
+  @Input() showExpandCollapseButton = false;
+  isAreaCollapsed: boolean = false;
 
   private _activeToolbarItem: ToolbarOptions;
 
@@ -42,5 +45,15 @@ export class TakeoffToolbarComponent {
 
   get toolbarOptions() {
     return ToolbarOptions;
+  }
+
+  expandArea(){
+    this.isAreaCollapsed = false;
+    this.isAreaCollapsedChanged.emit(this.isAreaCollapsed);
+  }
+
+  collapseArea(){
+    this.isAreaCollapsed = true;
+    this.isAreaCollapsedChanged.emit(this.isAreaCollapsed);
   }
 }
