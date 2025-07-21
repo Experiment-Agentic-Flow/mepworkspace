@@ -143,7 +143,6 @@ export class EstimateDataAccess {
     this.setEstimateModifiedOnBy();
     this.estimateService.update(this.estimate.mepEstimate.mepEstimateDto).subscribe({
       next: (result) => {
-        console.log('Success updating estimate');
       },
       error: (error) => {
         this.estimateWriteFailed([], error);

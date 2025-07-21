@@ -5,7 +5,7 @@ import { takeUntil } from "rxjs/operators";
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { EstimateValidator } from '../../create/create-estimate.component';
-import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
+import { KeyboardEventKey, TextInputLogic } from "@hcworkspace/ecui/ui-common";
 import { FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
 import { Estimate } from "../../../data/Estimate";
@@ -146,6 +146,12 @@ export class EstimateInfoComponent implements OnChanges, OnDestroy, AfterViewChe
             const data = {fieldName: 'name', oldValue: this.estimate.name};
             this.estimate.name = this.nameLogic.value;
             this.estimateUpdated.emit(data);
+        }
+    }
+
+    public onKeyUp(event: KeyboardEvent) {
+        if (event.key === KeyboardEventKey.Escape) {
+            this.nameLogic.revertToOriginal();
         }
     }
 

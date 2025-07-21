@@ -3,19 +3,20 @@ import { CreateMEPEstimateDto, MEPEstimate, MEPEstimateDto } from './estimate';
 describe('MEPEstimate', () => {
     let stringPayload = '{ "estimate": {"projectSize":100,"projectUnit":"m2"}, "wbs": {"attributeWbsTypeIds":["wid1"],"alternateWbsTypeIds":["wid2"]}}';
 
-    it('MEPEstimate empty', () => {
-        let subject = new MEPEstimate();
-        expect(subject.name).toBe("");
-    });
+    describe('constructor', () => {    
+        it('create MEPEstimate with no constructor arg', () => {
+            let subject = new MEPEstimate();
+            expect(subject.name).toBe("");
+        });
 
-    it('MEPEstimate basic create', () => {
-        let dto = new MEPEstimateDto();
-        dto.name = "test1";
-        dto.customPayload = stringPayload;
-        let subject = new MEPEstimate(dto);
-        expect(subject.name).toBe("test1");
-        expect(subject.name).toBe("test1");
-        
+        it('create MEPEstimate with constructor arg', () => {
+            let dto = new MEPEstimateDto();
+            dto.name = "test1";
+            dto.customPayload = stringPayload;
+            let subject = new MEPEstimate(dto);
+            expect(subject.name).toBe("test1");
+            expect(subject.name).toBe("test1");
+        });
     });
 
     it('MEPEstimate setting properties, getting properties', () => {

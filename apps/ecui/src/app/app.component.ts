@@ -237,6 +237,10 @@ export class AppComponent implements OnInit {
   }
 
   wijmoSetup() {
+    // The Wijmo Date Picker has a a drop-arrow to show display calendar selector UI, but the Date-Time picker shows a nice calendar icon
+    // (as well as a time icon) to display the calendar selector UI.  We would like to show the calendar icon for the Date Picker too.
+    // This is Wijmo's suggest solution for this. (see https://developer.mescius.com/wijmo/demos/Input/InputDate/Customization/angular)
+
     wijmoInput.InputDate.controlTemplate =
       '<div style="position:relative" class="wj-template">' +
       '<div class="wj-input">' +
