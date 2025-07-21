@@ -21,7 +21,7 @@ export class QuantityTakeoffService {
   ) {}
 
   updateTakeoffItem(takeoffItem: updateChangeSetRequest): Observable<boolean> {
-    return this.httpClient.put<boolean>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/upsertQuantityTakeoffItem`, takeoffItem, {
+    return this.httpClient.put<boolean>(`${this.quantityTakeoffBaseURI}/Changeset/upsertQuantityTakeoffItem`, takeoffItem, {
       headers: this.getHeaders(),
     });
   }
@@ -85,7 +85,7 @@ export class QuantityTakeoffService {
 
   getChangeSetsForEstimate(estimateId: string): Observable<ChangeSetDetails[]> {
     return this.httpClient.get<ChangeSetDetails[]>(
-      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/changeset/${estimateId}`
+      `${this.quantityTakeoffBaseURI}/Changeset/${estimateId}`
     );
   }
 }
