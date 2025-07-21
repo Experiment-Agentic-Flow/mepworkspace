@@ -7,11 +7,12 @@ import { CableFacade, SeparateCpcConductor, SeparateCpcConductorOptions } from '
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
+import { FormatDecimalNumberWithUnitPipe } from '../../../../../../common/pipes/FormatDecimalNumberWithUnit.pipe';
 defineCustomElements();
 
 @Component({
     selector: 'mep-cable-separate-cpc',
-    imports: [CommonModule, FormsModule, TranslocoDirective, OverrideButtonsComponent, MatSelectModule],
+    imports: [CommonModule, FormsModule, TranslocoDirective, OverrideButtonsComponent, MatSelectModule, FormatDecimalNumberWithUnitPipe],
     templateUrl: './cable-separate-cpc.component.html',
     styleUrls: ['./cable-separate-cpc.component.scss'],
     schemas: [CUSTOM_ELEMENTS_SCHEMA]
