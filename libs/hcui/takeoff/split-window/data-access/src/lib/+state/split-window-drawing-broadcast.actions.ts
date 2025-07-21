@@ -159,7 +159,7 @@ export const broadcastSetIsWindowDrawingLoaded = createAction(
 
 export const broadcastTakeoffCreated = createAction(
   '[Split Window Drawing Broadcast] Takeoff Created',
-  props<{ annotationGroup: AnnotationGroup }>()
+  props<{ annotationGroups: AnnotationGroup[] }>()
 );
 
 export const broadcastUnlinkLineItemAnnotationSuccess = createAction(

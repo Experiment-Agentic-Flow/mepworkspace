@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal, inject } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { Actions, ofType } from '@ngrx/effects';
@@ -18,7 +18,11 @@ import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
  */
 @Injectable({ providedIn: 'root' })
 export class CoreTakeoffFacade {
+  private store = inject(Store<any>);
+  private actions$ = inject(Actions);
+
   activeTakeoff$: Observable<ActiveTakeoff>;
+  activeTakeoff: Signal<ActiveTakeoff> = this.store.selectSignal(TakeoffQuery.getTakeoff);
   measureTypeChanged$: Observable<{ measureType: ItemMeasureType }>;
   isMeasureLinked$: Observable<boolean>;
   takeoffQuantityCleared$: Observable<void>;
@@ -28,7 +32,7 @@ export class CoreTakeoffFacade {
   takeoffError$: Observable<void>;
   contentLoadFailed$: Observable<boolean>;
 
-  constructor(private store: Store<any>, private actions$: Actions) {
+  constructor() {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
 
     this.takeoffStarted$ = this.actions$.pipe(
@@ -44,7 +48,12 @@ export class CoreTakeoffFacade {
     );
 
     this.takeoffFinished$ = this.actions$.pipe(
-      ofType(TakeoffPanelAction.panelCancelled, TakeoffPanelAction.panelClosed, CoreTakeoffAction.takeoffCommitSuccess, CoreTakeoffAction.takeoffEditSuccess)
+      ofType(
+        TakeoffPanelAction.panelCancelled,
+        TakeoffPanelAction.panelClosed,
+        CoreTakeoffAction.takeoffCommitSuccess,
+        CoreTakeoffAction.takeoffEditSuccess
+      )
     );
 
     this.takeoffSuccess$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitSuccess));

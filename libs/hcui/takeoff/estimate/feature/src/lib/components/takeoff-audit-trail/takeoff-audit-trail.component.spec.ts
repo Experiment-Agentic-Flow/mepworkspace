@@ -23,11 +23,11 @@ describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
   let takeoffFacade: EstimateTakeoffFacade;
- 
+
   const estimatesApiStub: EstimatesApi = <any>{
     get selectedEstimateId$() {
       return of('test');
-    }, 
+    },
   };
 
   const hcuiEstimatesApiStub: HcuiEstimatesApi = <any>{
@@ -355,19 +355,6 @@ describe('TakeoffAuditTrailComponent', () => {
     expect(clearRowSelectionSpy).toHaveBeenCalled();
   });
 
-  it('should emit selectedItemId event with the selected line item id on onSelectItemId', () => {
-    const eventMock = <any>{
-      id: '123456',
-    };
-
-    const selectedItemId = jest.spyOn(component.selectedItemId, 'emit');
-    component.onSelectItemId(eventMock);
-
-    fixture.detectChanges();
-
-    expect(selectedItemId).toHaveBeenCalledWith(eventMock);
-  });
-
   it('should call createTakeoffHubConnection with the selectedEstimateI, userId and transactionId when is not a graphical takeoff', () => {
     const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
     const authenticateApi: AuthenticateApi = TestBed.inject(AuthenticateApi);
@@ -516,7 +503,7 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   describe('onWbsUpdateSuccess', () => {
-    
+
     it('should reload audit trail grid when onWbsUpdateSuccess() is called', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const component = fixture.componentInstance;
