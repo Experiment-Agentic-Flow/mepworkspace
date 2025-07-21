@@ -729,29 +729,6 @@ describe('MultiDownloadToolbarComponent', () => {
     });
   });
 
-  describe('isAltchaStatusVisible$', () => {
-    it('should emit true when screenType is ProductView and isVisible is true', () => {
-      altchaVisibilitySubject.next({
-        isVisible: true,
-        screenType: DownloadScreenType.ProductView,
-      });
-      component.ngOnInit();
-      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(true);
-      });
-    });
-
-    it('should emit false when screenType is missing and isVisible is false', () => {
-      altchaVisibilitySubject.next({
-        isVisible: false,
-        screenType: null,
-      });
-      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(false);
-      });
-    });
-  });
-
   describe('downloadStatusMessage', () => {
     it('should return "Downloading File..." when isDownloadingSingleFile is true', () => {
       component.isDownloadingSingleFile = true;

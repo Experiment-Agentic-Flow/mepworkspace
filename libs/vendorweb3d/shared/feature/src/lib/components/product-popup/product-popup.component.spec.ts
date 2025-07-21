@@ -3,7 +3,7 @@ import { ProductPopupComponent } from './product-popup.component';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { BehaviorSubject, of, Subject, take } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import {
   ActionType,
   DownloadFilesData,
@@ -39,14 +39,8 @@ describe('ProductPopupComponent', () => {
   let guestTermsFacade: Vendorweb3dGuestTermsFacade;
   let guestTermsService: GuestTermsService;
   let licenseFacade: LicenseFacade;
-  let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
 
   beforeEach(() => {
-    altchaVisibilitySubject = new BehaviorSubject<{ isVisible: boolean; screenType: string }>({
-      isVisible: false,
-      screenType: '',
-    });
-
     const mockPopupService = {
       data: new Subject<ProductDetails>(),
       switchPopup: jest.fn(),
@@ -463,29 +457,6 @@ describe('ProductPopupComponent', () => {
     });
 
     expect(component.isDownloading).toBe(false);
-  });
-
-  describe('isAltchaStatusVisible$', () => {
-    it('should emit true when screenType is ProductView and isVisible is true', () => {
-      altchaVisibilitySubject.next({
-        isVisible: true,
-        screenType: DownloadScreenType.ProductPopup,
-      });
-      component.ngOnInit();
-      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(true);
-      });
-    });
-
-    it('should emit false when screenType is missing and isVisible is false', () => {
-      altchaVisibilitySubject.next({
-        isVisible: false,
-        screenType: null,
-      });
-      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(false);
-      });
-    });
   });
 
   describe('calculateDownloadFilesCount', () => {

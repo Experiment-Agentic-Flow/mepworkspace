@@ -14,7 +14,7 @@ import {
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { combineLatest, filter, map, Observable, Subject, takeUntil } from 'rxjs';
+import { combineLatest, filter, Subject, takeUntil } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
@@ -48,7 +48,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   isDownloadingSingleFile: boolean;
   hideRoutePopup: boolean;
   challengeUrl: string;
-  isAltchaStatusVisible$: Observable<boolean>;
 
   popupConfig = {
     class: 'popup',
@@ -85,14 +84,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.subscribeToDownloading();
     this.subscribeToRoutePopupDoNotShow();
     this.challengeUrl = this.challengeService.getChallengeUrl();
-    this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
-      // eslint-disable-next-line max-len
-      filter(
-        (altchaStatusVisibility) =>
-          altchaStatusVisibility.screenType === DownloadScreenType.ProductPopup || !altchaStatusVisibility.screenType
-      ),
-      map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
-    );
   }
 
   closePopup(): void {

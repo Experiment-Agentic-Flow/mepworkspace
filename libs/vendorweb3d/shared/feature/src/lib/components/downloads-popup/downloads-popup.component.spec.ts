@@ -574,29 +574,6 @@ describe('DownloadsPopupComponent', () => {
     expect(component.showToastNotification).toBe(false);
   });
 
-  describe('isAltchaStatusVisible$', () => {
-    it('should emit true when screenType is ProductView and isVisible is true', () => {
-      altchaVisibilitySubject.next({
-        isVisible: true,
-        screenType: DownloadScreenType.DownloadPopup,
-      });
-      component.ngOnInit();
-      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(true);
-      });
-    });
-
-    it('should emit false when screenType is missing and isVisible is false', () => {
-      altchaVisibilitySubject.next({
-        isVisible: false,
-        screenType: null,
-      });
-      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(false);
-      });
-    });
-  });
-
   describe('reportFittingIssue', () => {
     it('should open the report fitting issue popup', () => {
       component.historyFiles = [
