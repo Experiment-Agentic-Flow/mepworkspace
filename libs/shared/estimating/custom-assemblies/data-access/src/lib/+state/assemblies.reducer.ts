@@ -1,4 +1,5 @@
 import {
+  AISchedule,
   Assembly,
   AssemblyItemUi,
   AssemblyOrchestrationRequest,
@@ -30,6 +31,7 @@ export interface AssembliesState {
   selectedList: ContentList;
   showOrderedContent: boolean;
   assemblyOrchestrationRequest?: AssemblyOrchestrationRequest; 
+  aiSchedules?: AISchedule[];
 }
 
 export interface AssembliesPartialState {
@@ -134,6 +136,12 @@ const assembliesReducer = createReducer(
     return {
       ...state,
       selectedCategories: action.categories,
+    };
+  }),
+   on(AssembliesActions.getAISchedulesSuccess, (state, action) => {
+    return {
+      ...state,
+      aiSchedules: action.aiSchedules,
     };
   }),
   on(AssembliesActions.resetError, (state) => ({
