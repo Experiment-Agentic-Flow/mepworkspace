@@ -170,8 +170,8 @@ describe('AutocountSidePanelComponent', () => {
         }),
       ],
       declarations: [
+        AutoCountSidePanelComponent,
         MockComponent(AutoCountEditableNameComponent),
-        MockComponent(AutoCountSidePanelComponent),
         SliderPanelTestDoubleComponent,
         DxAccordionTestDoubleComponent,
         DxTemplateTestDoubleDirective,
@@ -224,13 +224,13 @@ describe('AutocountSidePanelComponent', () => {
         ...automatedSearchResultA,
         searchId: '_automated_searchId_B',
         name: 'B',
-        autoDetectionCategory: AutocountAICategory.ReceptacleRecognition,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
       };
       const automatedSearchResultNoName = {
         ...automatedSearchResultA,
         searchId: '_automated_searchId_C',
         name: undefined,
-        autoDetectionCategory: AutocountAICategory.SwitchRecognition,
+        autoDetectionCategory: AutocountAICategory.SwitchesAndSensors,
       };
 
       const automatedSearchResultUndefined = {
@@ -240,18 +240,61 @@ describe('AutocountSidePanelComponent', () => {
         autoDetectionCategory: AutocountAICategory.Undefined,
       };
 
+      const automatedSearch_Communications_Category = {
+        ...automatedSearchResultA,
+        searchId: '_automated_searchId_E',
+        name: 'E',
+        autoDetectionCategory: AutocountAICategory.Communications,
+      };
+      const automatedSearch_FireAlarm_Category = {
+        ...automatedSearchResultA,
+        searchId: '_automated_searchId_F',
+        name: 'F',
+        autoDetectionCategory: AutocountAICategory.FireAlarm,
+      };
+      const automatedSearch_LightingFixtures_Category = {
+        ...automatedSearchResultA,
+        searchId: '_automated_searchId_G',
+        name: 'G',
+        autoDetectionCategory: AutocountAICategory.LightingFixtures,
+      };
+      const automatedSearch_MotorizedAndHVACEquipment_Category = {
+        ...automatedSearchResultA,
+        searchId: '_automated_searchId_H',
+        name: 'H',
+        autoDetectionCategory: AutocountAICategory.MotorizedAndHVACEquipment,
+      };
+      const automatedSearch_MotorsAndControls_Category = {
+        ...automatedSearchResultA,
+        searchId: '_automated_searchId_I',
+        name: 'I',
+        autoDetectionCategory: AutocountAICategory.MotorsAndControls,
+      };
+      const automatedSearch_PowerDistributionEquipment_Category = {
+        ...automatedSearchResultA,
+        searchId: '_automated_searchId_J',
+        name: 'J',
+        autoDetectionCategory: AutocountAICategory.PowerDistributionEquipment,
+      };
+
       autocountFacade.activeDrawingSearches = signal([
         searchResult,
         automatedSearchResultB,
         automatedSearchResultNoName,
         automatedSearchResultA,
         automatedSearchResultUndefined,
+        automatedSearch_Communications_Category,
+        automatedSearch_FireAlarm_Category,
+        automatedSearch_LightingFixtures_Category,
+        automatedSearch_MotorizedAndHVACEquipment_Category,
+        automatedSearch_MotorsAndControls_Category,
+        automatedSearch_PowerDistributionEquipment_Category,
       ]);
       createComponent();
 
       expect(component.automatedSearchResults()).toEqual([
         {
-          category: AutocountAICategory.SwitchRecognition,
+          category: AutocountAICategory.SwitchesAndSensors,
           categoryLabel: `${featureScopeName}.aiSymbolRequest.SwitchesAndSensors`,
           searches: [automatedSearchResultNoName],
         },
@@ -261,9 +304,39 @@ describe('AutocountSidePanelComponent', () => {
           searches: [automatedSearchResultA],
         },
         {
-          category: AutocountAICategory.ReceptacleRecognition,
+          category: AutocountAICategory.OutletsAndReceptacles,
           categoryLabel: `${featureScopeName}.aiSymbolRequest.OutletsAndReceptacles`,
           searches: [automatedSearchResultB],
+        },
+        {
+          category: AutocountAICategory.Communications,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.Communications`,
+          searches: [automatedSearch_Communications_Category],
+        },
+        {
+          category: AutocountAICategory.FireAlarm,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.FireAlarm`,
+          searches: [automatedSearch_FireAlarm_Category],
+        },
+        {
+          category: AutocountAICategory.LightingFixtures,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.LightingFixtures`,
+          searches: [automatedSearch_LightingFixtures_Category],
+        },
+        {
+          category: AutocountAICategory.MotorizedAndHVACEquipment,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.MotorizedAndHVACEquipment`,
+          searches: [automatedSearch_MotorizedAndHVACEquipment_Category],
+        },
+        {
+          category: AutocountAICategory.MotorsAndControls,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.MotorsAndControls`,
+          searches: [automatedSearch_MotorsAndControls_Category],
+        },
+        {
+          category: AutocountAICategory.PowerDistributionEquipment,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.PowerDistributionEquipment`,
+          searches: [automatedSearch_PowerDistributionEquipment_Category],
         },
         {
           category: AutocountAICategory.Undefined,
