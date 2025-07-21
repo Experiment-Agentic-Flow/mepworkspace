@@ -67,13 +67,6 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   rfaSelectedCount: number;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
   challengeUrl: string;
-  isAltchaStatusVisible$: Observable<boolean>;
-  altchaStatusConfig: AltchaStatusConfig = {
-    top: '35px',
-    left: '0',
-    width: '165px',
-    arrowPosition: 'top',
-  };
 
   constructor(
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
@@ -90,13 +83,6 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
 
   ngOnInit(): void {
     this.challengeUrl = this.challengeService.getChallengeUrl();
-    this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
-      filter(
-        (altchaStatusVisibility) =>
-          altchaStatusVisibility.screenType === DownloadScreenType.ProductView || !altchaStatusVisibility.screenType
-      ),
-      map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
-    );
 
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
