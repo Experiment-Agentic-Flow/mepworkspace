@@ -50,10 +50,10 @@ describe('CableSizeRatingUi', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should return undefined if setting or opts is undefined', () => {
-    expect(component.getDisplayedSelectedSizeId(undefined, undefined)).toBeUndefined();
-    expect(component.getDisplayedSelectedSizeId({} as CableSize, undefined)).toBeUndefined();
-    expect(component.getDisplayedSelectedSizeId(undefined, {} as CableSizeOptions)).toBeUndefined();
+  it('should return -1 if setting or opts is undefined', () => {
+    expect(component.getDisplayedSelectedSizeId(undefined, undefined)).toBe(-1);
+    expect(component.getDisplayedSelectedSizeId({} as CableSize, undefined)).toBe(-1);
+    expect(component.getDisplayedSelectedSizeId(undefined, {} as CableSizeOptions)).toBe(-1);
   });
 
     it('should return auto size option value when isAuto and calculatedPhaseSize match', () => {
