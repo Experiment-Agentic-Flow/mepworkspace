@@ -4,16 +4,18 @@
     [titleIcon]="titleIcon"
     [linkText]="linkText"
     [linkIcon]="linkIcon"
-    [linkRoute]="'/manufacturers'">
-    <div class="manufacturers-list">
+    [linkRoute]="'/manufacturers'"
+  >
+    <div class="manufacturers-list" *ngIf="manufacturers && manufacturers.length; else noResultsText">
       <ng-container *ngFor="let manufacturer of manufacturers">
-        <mep-manufacturers-item
-          [manufacturer]="manufacturer"
-          [redirectLink]="redirectLink"
-        ></mep-manufacturers-item>
+        <mep-manufacturers-item [manufacturer]="manufacturer" [redirectLink]="redirectLink"></mep-manufacturers-item>
       </ng-container>
     </div>
+
+    <ng-template #noResultsText>
+      <div class="no-results-text-container">
+        <div class="no-results-text">No results matched your criteria.</div>
+      </div>
+    </ng-template>
   </mep-header-wrapper>
 </div>
-
-

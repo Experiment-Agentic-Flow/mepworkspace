@@ -1,3 +1,4 @@
+@use 'trimbleThemes/theme.scss' as *;
 @use 'ferguson-colors.scss' as *;
 
 :host {
@@ -11,9 +12,29 @@
   margin-top: auto;
 }
 
-.mep-spinner {
-  div {
-    border-color: $primary-prog-grey7 transparent transparent transparent;
+.loading-spinner-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  width: 100%;
+  z-index: 1001;
+  position: relative;
+
+  .mep-spinner {
+    div {
+      border-color: $primary-prog-grey7 transparent transparent transparent;
+    }
+  }
+
+  .loading-spinner-text {
+    font-size: $font-size-18;
+    color: $primary-prog-grey9;
+    margin-top: 150px;
+    position: static;
+    display: block;
+    text-align: center;
   }
 }
 
