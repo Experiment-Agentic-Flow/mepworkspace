@@ -24,7 +24,7 @@
         </div></dx-tabs
       >
       <div class="popup-content-container">
-        <div *ngIf="reportIssues; else noResultsText">
+        <div *ngIf="reportIssues && reportIssues.length; else noResultsText">
           <mep-request-status-popup-grid
             [selectedStatus]="selectedStatus"
             [dataSource]="reportIssues"
@@ -32,14 +32,14 @@
         </div>
         <ng-template #noResultsText>
           <div class="no-results-text-container">
-            <div class="no-results-text">No results matched your criteria</div>
+            <div class="no-results-text">No results matched your criteria.</div>
           </div>
         </ng-template>
       </div>
     </div>
   </div>
   <ng-template #loadingSpinner>
-    <div class="loading-spinner-flex-container">
+    <div class="loading-spinner-container">
       <div
         *ngIf="reportIssuesLoading$ | async"
         [mepSpinner]="reportIssuesLoading$ | async"

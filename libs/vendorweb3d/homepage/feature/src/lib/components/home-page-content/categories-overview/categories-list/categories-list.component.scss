@@ -1,3 +1,5 @@
+@use 'trimbleThemes/theme.scss' as *;
+@use 'ferguson-colors.scss' as *;
 @use 'breakpoints.scss' as *;
 
 .categories-list-container {
@@ -11,12 +13,26 @@
       grid-template-columns: repeat(9, 1fr);
     }
 
-    mep-categories-item:nth-child(n+9) {
+    mep-categories-item:nth-child(n + 9) {
       display: none;
 
       @include ultra {
         display: block;
       }
+    }
+  }
+
+  .no-results-text-container {
+    display: flex;
+    justify-content: left;
+    align-items: left;
+    height: 100%;
+    width: 100%;
+
+    .no-results-text {
+      font-size: $font-size-18;
+      color: $primary-prog-grey9;
+      text-align: left;
     }
   }
 }
