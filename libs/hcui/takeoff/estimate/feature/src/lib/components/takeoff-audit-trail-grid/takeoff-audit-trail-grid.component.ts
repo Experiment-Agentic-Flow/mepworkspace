@@ -141,7 +141,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   @Input() hasGraphicalTakeoff: boolean = false;
 
-  @Output() selectedItemId = new EventEmitter<string>();
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() isMultipleDuplicateItemsPopUpVisible = new EventEmitter<boolean>();
@@ -778,10 +777,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.selectedRows.next(e.selectedRowsData || []);
 
     const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
-    if (selectedLineItem && e.selectedRowsData.length === 1) {
-      this.selectedItemId.emit(selectedLineItem.id);
-    }
-
+    
     this.selectedItemIds = e.selectedRowsData.map((item) => item.id);
   }
 
