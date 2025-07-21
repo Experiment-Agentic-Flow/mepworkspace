@@ -229,13 +229,7 @@ export function annotationsReducer(
         })
       );
 
-      const intermediateState = onSave(state, saveObjects);
-
-      saveObjects.forEach((saveObject) => {
-        updateMultiPageGroupsCounts(intermediateState.annotationGroups, saveObject.annotationGroup);
-      });
-
-      state = intermediateState;
+      state = onSave(state, saveObjects);
 
       break;
     }
@@ -1000,7 +994,11 @@ function buildAnnotationsDeleted(
 function updateMultiPageGroupsCounts(annotationGroups: AnnotationGroup[], currentAnnotationGroup: AnnotationGroup) {
   if (currentAnnotationGroup.multiPageId) {
     const multiPageAnnotationGroups: AnnotationGroup[] = annotationGroups
-      .filter((annotationGroup) => annotationGroup.multiPageId === currentAnnotationGroup.multiPageId)
+      .filter(
+        (annotationGroup) =>
+          annotationGroup.multiPageId === currentAnnotationGroup.multiPageId &&
+          annotationGroup.id !== currentAnnotationGroup.id
+      )
       .map((annotationGroup) => cloneDeep(annotationGroup));
 
     const drawingCounts = (
@@ -1082,7 +1080,6 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
         if (saveObject.annotationGroup.estimateLineItemId) {
           savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
         }
-
         annotationGroups[existingIndex] = saveObject.annotationGroup;
       }
     } else {
@@ -1107,10 +1104,11 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
     ? undefined // if multi-page, it saved or deleted groups on other drawings too
     : saveObjects[0].annotationGroup.drawingId;
 
-  const annotationsSaved =
-    savedGroupIds.length > 0
-      ? buildAnnotationsSaved(savedGroupIds, drawingId, replacedAnnotationGroups)
-      : previousState.annotationsSaved;
+  let annotationsSaved = previousState.annotationsSaved;
+  if (savedGroupIds.length > 0) {
+    annotationsSaved = buildAnnotationsSaved(savedGroupIds, drawingId, replacedAnnotationGroups);
+    updateMultiPageGroupsCounts(annotationGroups, saveObjects[saveObjects.length - 1].annotationGroup);
+  }
 
   const annotationsDeleted =
     deletedGroupIds.length > 0
