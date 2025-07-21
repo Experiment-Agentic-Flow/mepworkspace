@@ -30,4 +30,8 @@ export class DesignationsAutoCreateComponent {
   onSelectedDrawingChanged(drawing: Drawing | null) {
     this.selectedDrawing = drawing;
   }
+
+  onCancelButtonClicked(e){
+
+  }
 }

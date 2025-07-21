@@ -71,3 +71,16 @@
   font-weight: $font-weight-regular; 
   line-height: 21px;
 }
+
+#buttonsContainer{
+  float:right;
+  margin-right: 12px;
+  margin-top: 18px;
+  display: flex;
+  gap: 12px;
+  flex-direction: row;
+
+}
+
+
+
