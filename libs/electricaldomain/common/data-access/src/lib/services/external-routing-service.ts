@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
-import { ElectricalDomainAuthService } from '../auth.services';
 import { WebViewService } from '../web-view-service';
 
 @Injectable({
@@ -11,7 +10,6 @@ export class ExternalRoutingService {
   private webViewSubscription: Subscription | undefined;
 
   constructor(
-    private authService: ElectricalDomainAuthService,
     private router: Router,
     private webViewService: WebViewService,    
   ) {}
