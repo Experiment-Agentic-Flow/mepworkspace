@@ -1,16 +1,18 @@
-import { Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, OnDestroy, OnInit, inject, Signal, computed } from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import { BehaviorSubject, Subject, combineLatest, filter, take, takeUntil, withLatestFrom } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, filter, take, takeUntil } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Guid } from 'guid-typescript';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/feature';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -20,6 +22,23 @@ import { Guid } from 'guid-typescript';
 })
 export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly destroy: DestroyRef = inject(DestroyRef);
+  private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
+  public readonly stateService = inject(PrimaryDrawingStateService);
+  private readonly router = inject(Router);
+  public readonly coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private readonly estimateTakeoffApi = inject(EstimateTakeoffApi);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  private readonly authenticateApi = inject(AuthenticateApi);
+  private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
+  private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
+
+  readonly showHvacTakeoff = this.takeoffToolbarItemsService.showHvacTakeoff();
+  readonly showAssembliesTakeoff = this.takeoffToolbarItemsService.showAssembliesTakeoff();
+  readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
+  readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
+  readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
+  
+
   activeBottomPanel: TakeoffBottomPanelType;
   isPrimaryDrawingLoaded = false;
   private selectedEstimateId: string;
@@ -29,15 +48,19 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
 
-  constructor(
-    private splitWindowDrawingFacade: SplitWindowDrawingFacade,
-    private stateService: PrimaryDrawingStateService,
-    private router: Router,
-    private coreTakeoffFacade: CoreTakeoffFacade,
-    private estimateTakeoffApi: EstimateTakeoffApi,
-    private takeoffOrchestratorApi: TakeoffOrchestratorApi,
-    private authenticateApi: AuthenticateApi
-  ) {
+  private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    'TruEst_DEV_ImproveAuditTrailVisibility'
+  );
+
+  // Always in separate windows mode in this component
+  private separateWindowsMode = toSignal(new BehaviorSubject<boolean>(true).asObservable(), { initialValue: true });
+
+  private readonly shouldUseSplitAuditTrailLayout = computed(
+    () => this.separateWindowsMode() && this.isSplitAuditTrailEnabled()
+  );
+  isSplitAuditTrailMode$: Observable<boolean> = toObservable(this.shouldUseSplitAuditTrailLayout);
+
+  constructor() {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
   }
 
