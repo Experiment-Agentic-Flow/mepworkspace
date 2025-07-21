@@ -1768,24 +1768,26 @@ describe('EstimateComponent', () => {
     expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimateDto);
   });
 
-  it('should updateEstimateInfo', () => {
-    const mockDataCode = { fieldName: 'sections.estimate.projectCode', oldValue: 'myCode1' };
-    const mockDataProjUnit = { fieldName: component.fieldNameForProjectUnit, oldValue: 'sqyd' };
-    const mockDataProjSize = { fieldName: component.fieldNameForProjectSize, oldValue: 10 };
-    const updateSpy = spyOn(component.estimateDataAccess, 'updateItem');
-    const refreshSpy = spyOn(component.viewState, 'invalidateGrid');
 
-    component.updateEstimateInfo(mockDataCode);
+  describe('updateEstimateInfo', () => {
+    it('should update the item when updateEstimateInfo called, and also refresh the grid if field is projectSize or projectUnit', () => {
+      const mockDataCode = { fieldName: 'sections.estimate.projectCode', oldValue: 'myCode1' };
+      const mockDataProjUnit = { fieldName: component.fieldNameForProjectUnit, oldValue: 'sqyd' };
+      const mockDataProjSize = { fieldName: component.fieldNameForProjectSize, oldValue: 10 };
+      const updateSpy = spyOn(component.estimateDataAccess, 'updateItem');
+      const refreshSpy = spyOn(component.viewState, 'invalidateGrid');
 
-    expect(updateSpy).toHaveBeenCalled();
-    expect(refreshSpy).toHaveBeenCalledTimes(0);
+      component.updateEstimateInfo(mockDataCode);
 
-    component.updateEstimateInfo(mockDataProjUnit);
-    expect(refreshSpy).toHaveBeenCalledTimes(1);
- 
-    component.updateEstimateInfo(mockDataProjSize);
-    expect(refreshSpy).toHaveBeenCalledTimes(2);
+      expect(updateSpy).toHaveBeenCalled();
+      expect(refreshSpy).toHaveBeenCalledTimes(0);
 
+      component.updateEstimateInfo(mockDataProjUnit);
+      expect(refreshSpy).toHaveBeenCalledTimes(1);
+  
+      component.updateEstimateInfo(mockDataProjSize);
+      expect(refreshSpy).toHaveBeenCalledTimes(2);
+    });
   });
 
   it('should update canvas tab opening status based on the estimates store', () => {

@@ -106,34 +106,37 @@ describe(EstimateInfoData.name, () => {
       expect(logic.disabled).toBe(true);
     });
 
-    it('should languageChanged', () => {
+    describe('languageChanged', () => {    
+      it('should call localeChanged on data entries when languageChanged', () => {
 
-      let cell = { dataType: DataType.String, dataEntryMode: DataEntryMode.TextInput} as DataEntryCell
-      let logic = subject.dataEntryCellToLogic(cell);                    
-      subject.allDataEntryLogics = [logic];
+        let cell = { dataType: DataType.String, dataEntryMode: DataEntryMode.TextInput} as DataEntryCell
+        let logic = subject.dataEntryCellToLogic(cell);                    
+        subject.allDataEntryLogics = [logic];
 
-      let spy = spyOn(logic.textInputLogic,'localeChanged');
-      subject.languageChanged();
-      expect(spy).toHaveBeenCalled();
+        let spy = spyOn(logic.textInputLogic,'localeChanged');
+        subject.languageChanged();
+        expect(spy).toHaveBeenCalled();
+      });    
     });    
 
-    it('should cellValueChanged', () => {
-      subject.estimateInfo.sections.estimate.projectCode = "testCode";
-      let fieldName = "sections.estimate.projectCode";
-      let cell = { dataType: DataType.String, dataEntryMode: DataEntryMode.TextInput, fieldName: fieldName} as DataEntryCell
-      let logic = subject.dataEntryCellToLogic(cell);                    
-      subject.allDataEntryLogics = [logic];
+    describe('cellValueChanged', () => {        
+      it('should call "updated" if the data changes and not call "updated" if the data does not change', () => {
+        subject.estimateInfo.sections.estimate.projectCode = "testCode";
+        let fieldName = "sections.estimate.projectCode";
+        let cell = { dataType: DataType.String, dataEntryMode: DataEntryMode.TextInput, fieldName: fieldName} as DataEntryCell
+        let logic = subject.dataEntryCellToLogic(cell);                    
+        subject.allDataEntryLogics = [logic];
 
-      let spy = spyOn(subject.updated, 'emit');
-      subject.cellValueChanged ("id", fieldName, DataType.String, "testCode");
-      expect(spy).toHaveBeenCalledTimes(0);
-      subject.cellValueChanged ("id", fieldName, DataType.String, "newCode");
-      expect(spy).toHaveBeenCalledTimes(1);
+        let spy = spyOn(subject.updated, 'emit');
+        subject.cellValueChanged ("id", fieldName, DataType.String, "testCode");
+        expect(spy).toHaveBeenCalledTimes(0);
+        subject.cellValueChanged ("id", fieldName, DataType.String, "newCode");
+        expect(spy).toHaveBeenCalledTimes(1);
 
-      // check defaultValueFromDataType
-      subject.estimateInfo.sections.estimate.projectCode = undefined;
-      subject.cellValueChanged ("id", fieldName, DataType.String, "");
-      expect(spy).toHaveBeenCalledTimes(1);
+        // check defaultValueFromDataType
+        subject.estimateInfo.sections.estimate.projectCode = undefined;
+        subject.cellValueChanged ("id", fieldName, DataType.String, "");
+        expect(spy).toHaveBeenCalledTimes(1);
+      }); 
     }); 
-
   })
