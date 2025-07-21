@@ -79,6 +79,12 @@
     }
   }
 
+  .mep-spinner {
+    div {
+      border-color: $primary-prog-grey7 transparent transparent transparent;
+    }
+  }
+
   .loading-results-text {
     font-size: $font-size-18;
     color: $primary-prog-grey9;
