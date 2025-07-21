@@ -15,6 +15,33 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
 import { ElementRef } from '@angular/core';
 
 describe('DownloadFilesService', () => {
+  describe('openDirectoryPicker', () => {
+    it('should throw error if showDirectoryPicker is not in window', async () => {
+      delete (window as any).showDirectoryPicker;
+      (window as any).FileSystemWritableFileStream = {};
+      try {
+        await (service as any).openDirectoryPicker('test');
+      } catch (e) {
+        expect(e).toBeInstanceOf(Error);
+      }
+    });
+
+    it('should throw error if FileSystemWritableFileStream is not in window', async () => {
+      (window as any).showDirectoryPicker = () => {};
+      delete (window as any).FileSystemWritableFileStream;
+      try {
+        await (service as any).openDirectoryPicker('test');
+      } catch (e) {
+        expect(e).toBeInstanceOf(Error);
+      }
+    });
+
+    it('should throw DOMException AbortError', async () => {
+      (window as any).showDirectoryPicker = jest.fn().mockRejectedValue(new DOMException('Aborted', 'AbortError'));
+      (window as any).FileSystemWritableFileStream = {};
+      await expect((service as any).openDirectoryPicker('test')).rejects.toThrow(DOMException);
+    });
+  });
   let service: DownloadFilesService;
   let mockDownloadFilesFacade: jest.Mocked<Vendorweb3dDownloadFilesFacade>;
   let downloadFiles$: BehaviorSubject<DownloadFile[]>;
@@ -110,7 +137,7 @@ describe('DownloadFilesService', () => {
     });
 
     it('should break and not process downloads if stopDownload is true', async () => {
-      service.stopDownload = true;
+      DownloadFilesService.isCancelingDownload[DownloadScreenType.DownloadPopup] = true;
       const mockFiles: ProductDetailsFile[] = [
         { productId: 1, fileType: 'itm', image: '', fileName: 'test', applicationVersion: null },
         { productId: 2, fileType: 'rfa', image: '', fileName: 'test', applicationVersion: 2025 },
@@ -124,7 +151,7 @@ describe('DownloadFilesService', () => {
       // Should call openDirectoryPicker, but not handleFileDownloads due to stopDownload
       expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
       expect(spyHandleFileDownloads).not.toHaveBeenCalled();
-      expect(service.downloading.value.isDownloading).toBe(false);
+      expect(DownloadFilesService.isCancelingDownload[DownloadScreenType.DownloadPopup]).toBe(false);
     });
   });
 
@@ -323,6 +350,16 @@ describe('DownloadFilesService', () => {
   });
 
   describe('showReplacePopup', () => {
+    it('should resolve with response if popupResponse emits after delay', async () => {
+      const existingFileCount = 2;
+      const firstExistingFileName = 'file2.rfa';
+      setTimeout(() => {
+        popupControlService.popupResponse.next(PopupResponse.Replace);
+      }, 10);
+      const response = await service['showReplacePopup'](existingFileCount, firstExistingFileName);
+      expect(response).toBe(PopupResponse.Replace);
+    });
+
     it('should show the replace popup and handle the user response', async () => {
       const existingFileCount = 3;
       const firstExistingFileName = 'file1.rfa';
@@ -521,6 +558,20 @@ describe('DownloadFilesService', () => {
   });
 
   describe('saveFile', () => {
+    it('should handle error thrown by getFileHandle', (done) => {
+      const mockDirHandle = {
+        getFileHandle: jest.fn().mockRejectedValue(new Error('getFileHandle error')),
+      };
+      jest.spyOn(service as any, 'createFolders').mockResolvedValue(mockDirHandle as any);
+      service['saveFile']('folder', 'file', 'pdf', new Blob(), mockDirHandle as any).subscribe({
+        next: () => done(new Error('Expected error, but got success')),
+        error: (error) => {
+          expect(error.message).toBe('getFileHandle error');
+          done();
+        },
+      });
+    });
+    
     it('should save the file in the correct directory', (done) => {
       const mockDirHandle = {
         getFileHandle: jest.fn().mockResolvedValue({
@@ -594,11 +645,11 @@ describe('DownloadFilesService', () => {
     });
   });
 
-  describe('stopDownloading', () => {
-    it('should set stopDownload to true', () => {
-      service.stopDownloading();
+  describe('cancelDownload', () => {
+    it('should set isCancelingDownload to true', () => {
+      service.cancelDownload(DownloadScreenType.DownloadPopup);
 
-      expect(service.stopDownload).toBe(true);
+      expect(DownloadFilesService.isCancelingDownload[DownloadScreenType.DownloadPopup]).toBe(true);
     });
   });
 

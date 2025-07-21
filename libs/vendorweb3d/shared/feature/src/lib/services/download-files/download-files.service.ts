@@ -26,6 +26,8 @@ export class DownloadFilesService {
   // Downloading more files in parallel increases resource usage, which may make the browser unresponsive.
   readonly parallelDownloadBatchSize = 5;
 
+  static isCancelingDownload: Record<string, boolean> = {};
+
   downloadFilesInit = new BehaviorSubject<DownloadFilesInitState>({ screenType: '', initDownload: false });
   downloadFilesSuccess = new BehaviorSubject<DownloadFilesData>({ screenType: '', filesIds: [], productsIds: [] });
   downloadFilesFailed = new BehaviorSubject<DownloadFilesData>({ screenType: '', filesIds: [], productsIds: [] });
@@ -33,11 +35,11 @@ export class DownloadFilesService {
   successedDownloadedProductsIds: number[] = [];
   failedDownloadedFilesIds: string[] = [];
   failedDownloadedProductsIds: number[] = [];
-  stopDownload: boolean;
   downloading = new BehaviorSubject<DownloadState>({
     screenType: '',
     isDownloading: false,
-    isSingleFile: false,
+    isDownloadingSingleFile: false,
+    isCancelingDownload: false,
     progressPercent: 0,
   });
   browserNotSupportError = new Subject<string>();
@@ -68,8 +70,16 @@ export class DownloadFilesService {
       this.screenType = screenType;
       const directoryHandle = await this.openDirectoryPicker(screenType);
       if (directoryHandle) {
+        this.downloading.next({
+          screenType,
+          isDownloading: true,
+          isDownloadingSingleFile: this.totalFilesCount === 1,
+          isCancelingDownload: false,
+          progressPercent: 0,
+        });
+
         for (let i = 0; i < productDetailsFile.length; i += this.prepareFilesDownloadBatchSize) {
-          if (this.stopDownload) {
+          if (this.isCancelingCurrentDownload) {
             break;
           }
 
@@ -81,7 +91,8 @@ export class DownloadFilesService {
           this.downloading.next({
             screenType,
             isDownloading: true,
-            isSingleFile: this.totalFilesCount === 1,
+            isDownloadingSingleFile: this.totalFilesCount === 1,
+            isCancelingDownload: this.isCancelingCurrentDownload,
             progressPercent: (this.processedFilesCount / this.totalFilesCount) * 100,
           });
 
@@ -112,10 +123,20 @@ export class DownloadFilesService {
         productsIds: this.failedDownloadedProductsIds,
       });
     } finally {
-      this.downloading.next({ screenType, isDownloading: false, isSingleFile: false, progressPercent: 0 });
+      this.downloading.next({
+        screenType,
+        isDownloading: false,
+        isDownloadingSingleFile: false,
+        isCancelingDownload: false,
+        progressPercent: 0,
+      });
       this.resetObservables();
       this.resetValues();
     }
+  }
+
+  private get isCancelingCurrentDownload(): boolean {
+    return DownloadFilesService.isCancelingDownload[this.screenType];
   }
 
   private async openDirectoryPicker(screen: string): Promise<FileSystemDirectoryHandle> {
@@ -225,7 +246,7 @@ export class DownloadFilesService {
     directoryHandle: FileSystemDirectoryHandle
   ): Promise<void> {
     for (let i = 0; i < results.length; i += this.parallelDownloadBatchSize) {
-      if (this.stopDownload) {
+      if (this.isCancelingCurrentDownload) {
         break;
       }
 
@@ -234,7 +255,7 @@ export class DownloadFilesService {
       // process batch file downloads in parallel
       await Promise.all(
         batch.map(async (result) => {
-          if (this.stopDownload) {
+          if (this.isCancelingCurrentDownload) {
             return;
           }
 
@@ -267,7 +288,8 @@ export class DownloadFilesService {
             this.downloading.next({
               screenType: this.screenType,
               isDownloading: true,
-              isSingleFile: this.totalFilesCount === 1,
+              isCancelingDownload: DownloadFilesService.isCancelingDownload[this.screenType],
+              isDownloadingSingleFile: this.totalFilesCount === 1,
               progressPercent: (this.processedFilesCount / this.totalFilesCount) * 100,
             });
           }
@@ -285,7 +307,7 @@ export class DownloadFilesService {
     files.forEach((file) => {
       file.fileDownloads.forEach((fileDownload) => {
         const observable = from(this.downloadBlobFile(fileDownload.downloadUrl)).pipe(
-          takeWhile(() => !this.stopDownload),
+          takeWhile(() => !this.isCancelingCurrentDownload),
           map(async (blob) => {
             const imageBlob: Blob | undefined = await this.downloadBlobFile(fileDownload.image);
 
@@ -413,15 +435,16 @@ export class DownloadFilesService {
     this.successedDownloadedProductsIds = [];
     this.failedDownloadedFilesIds = [];
     this.failedDownloadedProductsIds = [];
-    this.stopDownload = false;
     this.totalFilesCount = 0;
     this.processedFilesCount = 0;
     this.confirmReplaceAll = false;
     this.cancelAllDownloadsWithExistingNames = false;
+
+    DownloadFilesService.isCancelingDownload[this.screenType] = false;
   }
 
-  stopDownloading() {
-    this.stopDownload = true;
+  cancelDownload(screenType: string) {
+    DownloadFilesService.isCancelingDownload[screenType] = true;
   }
 
   saveCSV(csvString: string): void {

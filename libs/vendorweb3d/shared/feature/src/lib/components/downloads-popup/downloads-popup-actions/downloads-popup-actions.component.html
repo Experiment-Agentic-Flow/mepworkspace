@@ -44,6 +44,7 @@
         {{ downloadStatusMessage }}
       </div>
       <dx-button
+        *ngIf="!isCancelingDownload"
         class="btn outlined"
         text="Cancel Download"
         stylingMode="outlined"

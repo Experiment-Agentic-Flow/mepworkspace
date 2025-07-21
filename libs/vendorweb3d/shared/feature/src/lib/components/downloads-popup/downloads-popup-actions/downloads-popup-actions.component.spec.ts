@@ -60,6 +60,13 @@ describe('DownloadsPopupActionsComponent', () => {
       expect(component.downloadStatusMessage).toBe('Downloading File...');
     });
 
+    it('should return "Cancelling Download..." when isCancelingDownload is true', () => {
+      component.isCancelingDownload = true;
+      component.isDownloadingSingleFile = false;
+      component.downloadProgressPercent = 0;
+      expect(component.downloadStatusMessage).toBe('Cancelling Download...');
+    });
+
     it('should return progress percent with two decimals when multiple files and downloadProgressPercent > 0', () => {
       component.isDownloadingSingleFile = false;
       component.downloadProgressPercent = 42.2;

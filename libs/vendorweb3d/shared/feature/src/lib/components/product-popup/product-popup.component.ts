@@ -365,7 +365,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       )
       .subscribe((downloadState: DownloadState) => {
         this.isDownloading = downloadState.isDownloading;
-        this.isDownloadingSingleFile = downloadState.isSingleFile;
+        this.isDownloadingSingleFile = downloadState.isDownloadingSingleFile;
         this.downloadProgressPercent = downloadState.progressPercent;
       });
   }

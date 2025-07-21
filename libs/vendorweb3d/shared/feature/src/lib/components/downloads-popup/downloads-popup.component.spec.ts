@@ -70,13 +70,15 @@ describe('DownloadsPopupComponent', () => {
 
     const mockFileDownloadService = {
       downloading: of({ screen: '', isDownloading: false }),
-      downloadFilesInit: new Subject<boolean>(),
+      downloadFilesInit: new Subject<{ initDownload: boolean; screenType: DownloadScreenType }>(),
       initDownloadFiles: jest.fn(),
       resetObservables: jest.fn(),
       downloadFilesSuccess: new Subject<DownloadFilesData>(),
       downloadFilesFailed: new Subject<DownloadFilesData>(),
-      browserNotSupportError: new Subject<string>(),
-      stopDownloading: jest.fn(),
+      browserNotSupportError: new Subject<DownloadScreenType>(),
+      openHistoryTab: new Subject<boolean>(),
+      cancelDownload: jest.fn(),
+      clearFilesSelection: new BehaviorSubject<boolean>(false),
       saveCSV: jest.fn(),
       challenge: new Subject<string>(),
     };
@@ -120,7 +122,7 @@ describe('DownloadsPopupComponent', () => {
       imports: [DxPopupModule, DxButtonModule, DxDataGridModule, DxTabsModule, DxToastModule, HttpClientTestingModule],
       providers: [
         { provide: PopupControlService, useValue: popupControlServiceMock },
-        { provide: downloadFilesService, useValue: mockFileDownloadService },
+        { provide: DownloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
         { provide: Vendorweb3dFittingIssuesFacade, useFactory: () => fittingIssuesFacadeStub },
         { provide: ToastControlService, useValue: mockToastControlService },
@@ -411,10 +413,10 @@ describe('DownloadsPopupComponent', () => {
   });
 
   describe('cancelDownload', () => {
-    it('should call stopDownloading on fileDownloadService', () => {
-      component.cancelDownload();
+    it('should call cancelDownload on fileDownloadService', () => {
+    component.cancelDownload();
 
-      expect(downloadFilesService.stopDownloading).toBeDefined();
+    expect(downloadFilesService.cancelDownload).toHaveBeenCalledWith(DownloadScreenType.DownloadPopup);
     });
   });
 
