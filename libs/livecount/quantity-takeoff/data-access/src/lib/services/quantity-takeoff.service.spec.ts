@@ -152,7 +152,7 @@ describe('QuantityTakeoffService', () => {
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     service.updateTakeoffItem(takeoffItemUpdateRequest).subscribe();
 
-    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem/upsertQuantityTakeoffItem`);
+    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/Changeset/upsertQuantityTakeoffItem`);
     expect(request.request.method).toEqual('PUT');
     expect(request.request.body).toEqual(takeoffItemUpdateRequest);
   });
@@ -168,7 +168,7 @@ describe('QuantityTakeoffService', () => {
     service.getChangeSetsForEstimate(estimateId).subscribe();
 
     const request = httpTestingController.expectOne(
-      `${quantityTakeoffURI}/QuantityTakeoffItem/changeset/1`
+      `${quantityTakeoffURI}/Changeset/${estimateId}`
     );
     expect(request.request.method).toEqual('GET');
   });
