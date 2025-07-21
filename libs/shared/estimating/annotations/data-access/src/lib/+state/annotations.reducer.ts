@@ -232,7 +232,7 @@ export function annotationsReducer(
       const intermediateState = onSave(state, saveObjects);
 
       saveObjects.forEach((saveObject) => {
-        updateMultiPageGroups(intermediateState.annotationGroups, saveObject.annotationGroup);
+        updateMultiPageGroupsCounts(intermediateState.annotationGroups, saveObject.annotationGroup);
       });
 
       state = intermediateState;
@@ -242,9 +242,65 @@ export function annotationsReducer(
 
     case setPendingAnnotationGroups.type: {
       const pendingAnnotationGroups = { ...state.pendingAnnotationGroupsById };
-      action.groups.forEach((group) => {
-        pendingAnnotationGroups[group.id] = group;
+
+      action.groups.forEach((currentGroup) => {
+        // Add the current annotation group to pendingAnnotationGroupsById
+        pendingAnnotationGroups[currentGroup.id] = currentGroup;
       });
+
+      // Process each group in action.groups
+      action.groups.forEach((currentGroup) => {
+        // Handle multi-drawing groups
+        if (currentGroup.multiPageId) {
+          // 1. Find all continuation points (annotations with multiDrawingLink)
+          const continuationPoints = currentGroup.annotations.filter(
+            (annotation: Annotation) =>
+              'multiDrawingLink' in annotation &&
+              annotation.multiDrawingLink != null &&
+              annotation.multiDrawingLink.linkPointId !== 'PENDING'
+          );
+
+          continuationPoints.forEach((continuationPoint) => {
+            const pendingGroupToUpdate = cloneDeep(
+              Object.values(pendingAnnotationGroups).find(
+                (group) =>
+                  group.multiPageId === currentGroup.multiPageId &&
+                  group.id !== currentGroup.id &&
+                  'multiDrawingLink' in continuationPoint &&
+                  group.id === continuationPoint.multiDrawingLink.linkGroupId
+              )
+            );
+
+            if (!pendingGroupToUpdate) {
+              return;
+            }
+            //2. Check for pending links that need to be updated
+            pendingGroupToUpdate.annotations.forEach((annotation) => {
+              if (
+                'multiDrawingLink' in annotation &&
+                annotation.multiDrawingLink != null &&
+                annotation.multiDrawingLink.linkPointId === 'PENDING'
+              ) {
+                // Find matching continuation point
+                const matchingPoint = continuationPoints.find(
+                  (cp) =>
+                    'multiDrawingLink' in cp && cp.multiDrawingLink && cp.multiDrawingLink.linkPointId === annotation.id
+                );
+
+                if (matchingPoint && 'multiDrawingLink' in matchingPoint) {
+                  annotation.multiDrawingLink.linkPointId = matchingPoint.id;
+                  annotation.multiDrawingLink.linkGroupId = currentGroup.id;
+                  annotation.multiDrawingLink.linkRevisionId = matchingPoint.multiDrawingLink.thisRevisionId;
+                  annotation.multiDrawingLink.linkDrawingName = matchingPoint.multiDrawingLink.thisDrawingName;
+                }
+              }
+            });
+            //3. Update the pending group
+            pendingAnnotationGroups[pendingGroupToUpdate.id] = pendingGroupToUpdate;
+          });
+        }
+      });
+
       state = {
         ...state,
         pendingAnnotationGroupsById: pendingAnnotationGroups,
@@ -520,7 +576,7 @@ export function annotationsReducer(
         replacedAnnotationGroups.push(replaced[0]);
       }
 
-      updateMultiPageGroups(updatedList, action.payload);
+      updateMultiPageGroupsCounts(updatedList, action.payload);
 
       state = {
         ...state,
@@ -941,7 +997,7 @@ function buildAnnotationsDeleted(
   };
 }
 
-function updateMultiPageGroups(annotationGroups: AnnotationGroup[], currentAnnotationGroup: AnnotationGroup) {
+function updateMultiPageGroupsCounts(annotationGroups: AnnotationGroup[], currentAnnotationGroup: AnnotationGroup) {
   if (currentAnnotationGroup.multiPageId) {
     const multiPageAnnotationGroups: AnnotationGroup[] = annotationGroups
       .filter((annotationGroup) => annotationGroup.multiPageId === currentAnnotationGroup.multiPageId)
