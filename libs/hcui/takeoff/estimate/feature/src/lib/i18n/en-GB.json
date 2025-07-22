@@ -11,6 +11,8 @@
   "enabledReplaceButtonTooltip": "Replace item",
   "disabledReplaceButtonTooltip": "To replace an item, select one row",
   "disabledReplaceAssemblyTooltip": "Assemblies cannot be replaced",
+  "disabledReplaceTypicalTooltip": "Typicals cannot be replaced",
+  "disabeldReplaceDesignationTooltip": "Designations cannot be replaced",
   "unlinkButtonTooltip": "Unlink item from annotation",
   "disabledUnlinkButtonTooltip": "To unlink one item from its annotation, select one linked item",
   "automaticBendUnlinkButtonToolTip": "To unlink this item, select the related length item",
@@ -31,6 +33,10 @@
   "disabledMultipleDeleteButtonTooltip": "To delete item(s), select one or more rows",
   "createNewTypicals": "Create New Typical",
   "takeoff": "Takeoff",
+  "search": "Search",
+  "auditTrail": "Audit Trail",
+  "maximizeAuditTrail": "Maximise Audit Trail",
+  "restoreAdaptiveView": "Restore Adaptive View",
   "grid": {
     "source": "Source",
     "catalogueNumber": "Catalogue Number",
@@ -68,7 +74,7 @@
     "drawing": "Drawing",
     "noDrawing": "No drawing",
     "origin": "Origin",
-    "blank" : "(Blank)"
+    "blank": "(Blank)"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
@@ -129,9 +135,9 @@
     "title": "Duplicate",
     "duplicateItems": "Duplicate",
     "cancel": "Cancel",
-    "successDuplicate":"Successfully duplicated items",
+    "successDuplicate": "Successfully duplicated items",
     "drawing": "Drawing",
-    "explanationText" : "Specify the new values or make no changes to retain the original values.",
+    "explanationText": "Specify the new values or make no changes to retain the original values.",
     "duplicationFailure": "Failed to duplicate items"
   },
   "changeWorkBreakdowns": {
