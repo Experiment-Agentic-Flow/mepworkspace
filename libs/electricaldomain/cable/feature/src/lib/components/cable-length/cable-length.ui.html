@@ -2,7 +2,7 @@
     <div class="length-container" *ngIf="cableLength.setting !== undefined && cableLength.opts !== undefined">
         <div *transloco="let t;">
             <label class="length-section-header-text">{{t('cable.details.designLength')}}</label>
-            <div class="length-details-section">
+            <div *uiconfig="'cable.navigation.details.designAllowance'" class="length-details-section">
                 <div class="modus-text-input" style="padding: 0px !important;" [class.disabled]="!isInputEnabledSignal()"> 
                     <div class="label-container length-inputtext-header">
                         <label>{{t('cable.details.cableLength')}}</label>

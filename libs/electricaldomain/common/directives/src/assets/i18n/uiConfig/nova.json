@@ -15,18 +15,20 @@
     },
     "cable": {
         "navigation": {
-            "details": {
-                "visible": true
-            },
-            "connection": {
-                "visible": true
-            },
-            "grouping": {
-                "visible": true
-            },
-            "protection": {
-                "visible": false
+          "details": {
+            "designAllowance": {
+              "visible": false
             }
+          },
+          "connection": {
+            "visible": true
+          },
+          "grouping": {
+            "visible": true
+          },
+          "protection": {
+            "visible": false
+          }
         },
         "cpc": {
             "sheathed": {
