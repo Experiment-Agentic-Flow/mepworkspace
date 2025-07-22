@@ -927,11 +927,14 @@ namespace hcui_e2e.Helpers.Common
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _lengthBasedCustomItem);
     }
 
-    public void CommonStepsToTakeoffALengthBasedCustomItemInGraphical()
+    public void CommonStepsToTakeoffALengthBasedCustomItemInGraphical(bool notNecessaryForCopyEstimate = true)
     {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      if (notNecessaryForCopyEstimate)
+      {
+        CommonStepsTillTakeOffWithDrawings();
+        CommonStepsToUploadASinglePageDrawingAndSetScale();
+        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      }
       _auditTrailPage.ClickCustomItemsLink();
       _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_lengthBasedCustomItem, drawingPointCoords);
       CommonStepsToContextMenuCommit();
