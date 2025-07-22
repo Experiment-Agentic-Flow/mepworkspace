@@ -5,6 +5,7 @@ import { DownloadFilesService } from './download-files.service';
 import {
   DownloadFile,
   DownloadScreenType,
+  FileDownloadResult,
   PopupResponse,
   PopupType,
   ProductDetailsFile,
@@ -27,7 +28,7 @@ describe('DownloadFilesService', () => {
     });
 
     it('should throw error if FileSystemWritableFileStream is not in window', async () => {
-      (window as any).showDirectoryPicker = () => {};
+      (window as any).showDirectoryPicker = () => { };
       delete (window as any).FileSystemWritableFileStream;
       try {
         await (service as any).openDirectoryPicker('test');
@@ -198,156 +199,6 @@ describe('DownloadFilesService', () => {
     });
   });
 
-  describe('handleFileDownloads', () => {
-    it('should handle successful and failed downloads and save files correctly', async () => {
-      const mockFiles: DownloadFile[] = [
-        {
-          productId: 1,
-          path: 'folder1',
-          downloadPath: {
-            advanced: 'folder1',
-            basic: 'folder1',
-          },
-          fileDownloads: [
-            {
-              downloadUrl: 'http://file-url.com/file1',
-              fileName: 'file1',
-              fileType: 'rfa',
-              image: 'http://file-url.com/image1',
-              applicationVersion: null,
-            },
-          ],
-        },
-      ];
-
-      const mockDirectoryHandle = {
-        getDirectoryHandle: jest.fn().mockImplementation(async () => {
-          return {
-            getDirectoryHandle: jest.fn().mockResolvedValue({}),
-          } as unknown as FileSystemDirectoryHandle;
-        }),
-      } as unknown as FileSystemDirectoryHandle;
-
-      const spyCreateDownloadObservables = jest.spyOn(service as any, 'createDownloadObservables').mockReturnValue([
-        of({
-          blob: new Blob(),
-          path: 'folder1',
-          downloadPath: {
-            advanced: 'folder1',
-            basic: 'folder1',
-          },
-          fileName: 'file1',
-          fileType: 'itm',
-          productId: 1,
-          imageBlob: new Blob(),
-        }),
-      ]);
-
-      const spySaveFile = jest.spyOn(service as any, 'saveFile').mockReturnValue(of(undefined));
-
-      await service['handleFileDownloads'](mockFiles, mockDirectoryHandle as any, false);
-
-      expect(spyCreateDownloadObservables).toHaveBeenCalledWith(mockFiles, false);
-      expect(spySaveFile).toHaveBeenCalledTimes(2);
-      expect(service.successedDownloadedFilesIds).toContain('1itm');
-    });
-
-    it('should handle errors in the outer try-catch block', async () => {
-      const files = [
-        {
-          productId: '1',
-          fileName: 'file1',
-          fileType: 'pdf',
-          path: 'path1',
-          downloadPath: {
-            advanced: 'path1',
-            basic: 'path1',
-          },
-          blob: new Blob([]),
-        },
-      ];
-      const directoryHandle: FileSystemDirectoryHandle = {} as FileSystemDirectoryHandle;
-
-      jest
-        .spyOn(service as any, 'createDownloadObservables')
-        .mockReturnValue(throwError(() => new Error('Failed to create download observables')));
-
-      await expect(service['handleFileDownloads'](files as any, directoryHandle, false)).rejects.toThrow(
-        'Failed to create download observables'
-      );
-    });
-
-    it('should return 1 when file exists in countExistingFiles', async () => {
-      const mockDirectoryHandle = {};
-      const mockFolder = {
-        getFileHandle: jest.fn().mockResolvedValue({}),
-      };
-
-      jest.spyOn(service as any, 'createFolders').mockResolvedValue(mockFolder);
-
-      const result = await (service as any).countExistingFiles(mockDirectoryHandle, 'test-path', 'test-file', 'txt');
-
-      expect(result).toBe(1);
-      expect(mockFolder.getFileHandle).toHaveBeenCalledWith('test-file.txt', { create: false });
-    });
-
-    it('should return true when file exists in fileExists', async () => {
-      const mockDirectoryHandle = {};
-      const mockFolder = {
-        getFileHandle: jest.fn().mockResolvedValue({}),
-      };
-
-      jest.spyOn(service as any, 'createFolders').mockResolvedValue(mockFolder);
-
-      const result = await (service as any).fileExists(mockDirectoryHandle, 'test-path', 'test-file', 'txt');
-
-      expect(result).toBe(true);
-      expect(mockFolder.getFileHandle).toHaveBeenCalledWith('test-file.txt', { create: false });
-    });
-
-    it('should skip file download if fileExists returns true and cancelAllDownloadsWithExistingNames is true', async () => {
-      service.cancelAllDownloadsWithExistingNames = true;
-      const mockDirectoryHandle = {};
-      const mockResult = {
-        path: 'test-path',
-        fileName: 'test-file',
-        fileType: 'txt',
-        productId: 1,
-        imageBlob: null,
-        blob: {},
-      };
-
-      jest.spyOn(service as any, 'fileExists').mockResolvedValue(true);
-      jest.spyOn(service as any, 'saveFile');
-
-      await (service as any).processFileDownloads([mockResult], mockDirectoryHandle);
-
-      expect(service['saveFile']).not.toHaveBeenCalled();
-      expect(service.successedDownloadedFilesIds).not.toContain('1txt');
-      expect(service.successedDownloadedProductsIds).not.toContain([1]);
-    });
-
-    it('should add productId to failedDownloadedFilesIds if saveFile throws an error', async () => {
-      service.cancelAllDownloadsWithExistingNames = false;
-      const mockDirectoryHandle = {};
-      const mockResult = {
-        path: 'test-path',
-        fileName: 'test-file',
-        fileType: 'txt',
-        productId: 1,
-        imageBlob: null,
-        blob: {},
-      };
-
-      jest.spyOn(service as any, 'fileExists').mockResolvedValue(false);
-      jest.spyOn(service as any, 'saveFile').mockRejectedValue(new Error('Failed to save file'));
-
-      await (service as any).processFileDownloads([mockResult], mockDirectoryHandle);
-
-      expect(service['saveFile']).toHaveBeenCalledTimes(1);
-      expect(service.failedDownloadedFilesIds).toContain('1txt');
-    });
-  });
 
   describe('showReplacePopup', () => {
     it('should resolve with response if popupResponse emits after delay', async () => {
@@ -387,10 +238,10 @@ describe('DownloadFilesService', () => {
   });
 
   describe('prepareFilesToDownload', () => {
-    it('should accumulate file types for the same productId', () => {
+    it('should accumulate file types for the same productId and include applicationVersion', () => {
       const mockFiles: ProductDetailsFile[] = [
         { productId: 1, fileType: 'itm', image: '', fileName: 'file1', applicationVersion: null },
-        { productId: 1, fileType: 'itm', image: '', fileName: 'file2', applicationVersion: null },
+        { productId: 1, fileType: 'itm', image: '', fileName: 'file2', applicationVersion: 2024 },
         { productId: 2, fileType: 'rfa', image: '', fileName: 'file3', applicationVersion: 2025 },
         { productId: 2, fileType: 'rfa', image: '', fileName: 'file3', applicationVersion: 2024 },
       ];
@@ -400,129 +251,15 @@ describe('DownloadFilesService', () => {
       expect(result.length).toBe(2);
 
       expect(result[0].productId).toBe(1);
-      expect(result[0].items).toEqual([{ fileType: 'itm', applicationVersion: null }, { fileType: 'itm', applicationVersion: null }]);
+      expect(result[0].items).toEqual([
+        { fileType: 'itm', applicationVersion: null },
+        { fileType: 'itm', applicationVersion: 2024 },
+      ]);
 
       expect(result[1].productId).toBe(2);
-      expect(result[1].items).toEqual([{ fileType: 'rfa', applicationVersion: 2025 }, { fileType: 'rfa', applicationVersion: 2024 }]);
-    });
-  });
-
-  describe('createDownloadObservables', () => {
-    it('should create download observables for each file', () => {
-      const mockFiles: DownloadFile[] = [
-        {
-          productId: 1,
-          path: 'folder1',
-          downloadPath: {
-            advanced: 'folder1',
-            basic: 'folder1',
-          },
-          fileDownloads: [
-            {
-              downloadUrl: 'http://file-url.com/file1',
-              fileName: 'file1',
-              fileType: 'itm',
-              image: 'http://file-url.com/image1',
-              applicationVersion: null,
-            },
-          ],
-        },
-        {
-          productId: 2,
-          path: 'folder2',
-          downloadPath: {
-            advanced: 'folder2',
-            basic: 'folder2',
-          },
-          fileDownloads: [
-            {
-              downloadUrl: 'http://file-url.com/file2',
-              fileName: 'file2',
-              fileType: 'rfa',
-              image: 'http://file-url.com/image2',
-              applicationVersion: null,
-            },
-          ],
-        },
-      ];
-
-      const spyDownloadBlobFile = jest.spyOn(service as any, 'downloadBlobFile').mockResolvedValue(new Blob());
-
-      const result = service['createDownloadObservables'](mockFiles, false);
-
-      expect(result.length).toBe(2);
-      expect(spyDownloadBlobFile).toHaveBeenCalledTimes(2);
-    });
-  });
-
-  describe('createDownloadObservables', () => {
-    const mockFiles: DownloadFile[] = [
-      {
-        productId: 1,
-        path: 'path/to/file1',
-        downloadPath: {
-          advanced: 'path/to/file1',
-          basic: 'path/to/file1',
-        },
-        fileDownloads: [
-          { downloadUrl: 'url1', image: 'image1', fileName: 'file1', fileType: 'type1', applicationVersion: null },
-          { downloadUrl: 'url2', image: 'image2', fileName: 'file2', fileType: 'type2', applicationVersion: null },
-        ],
-      },
-      {
-        productId: 2,
-        path: 'path/to/file2',
-        downloadPath: {
-          advanced: 'path/to/file2',
-          basic: 'path/to/file2',
-        },
-        fileDownloads: [
-          { downloadUrl: 'url3', image: 'image3', fileName: 'file3', fileType: 'type3', applicationVersion: 2024 },
-        ],
-      },
-    ];
-
-    it('should generate observables that emit correct results', async () => {
-      jest
-        .spyOn(service as any, 'downloadBlobFile')
-        .mockImplementation((url: string) =>
-          url.includes('image')
-            ? Promise.resolve(new Blob([`image data for ${url}`]))
-            : Promise.resolve(new Blob([`data for ${url}`]))
-        );
-
-      const observables = service['createDownloadObservables'](mockFiles, false);
-
-      const results = await Promise.all(observables.map((obs) => obs.toPromise()));
-
-      expect(results).toEqual([
-        {
-          blob: expect.any(Blob),
-          imageBlob: expect.any(Blob),
-          path: 'path/to/file1',
-          fileName: 'file1',
-          fileType: 'type1',
-          applicationVersion: null,
-          productId: 1,
-        },
-        {
-          blob: expect.any(Blob),
-          imageBlob: expect.any(Blob),
-          path: 'path/to/file1',
-          fileName: 'file2',
-          fileType: 'type2',
-          applicationVersion: null,
-          productId: 1,
-        },
-        {
-          blob: expect.any(Blob),
-          imageBlob: expect.any(Blob),
-          path: 'path/to/file2',
-          fileName: 'file3',
-          fileType: 'type3',
-          applicationVersion: 2024,
-          productId: 2,
-        },
+      expect(result[1].items).toEqual([
+        { fileType: 'rfa', applicationVersion: 2025 },
+        { fileType: 'rfa', applicationVersion: 2024 },
       ]);
     });
   });
@@ -571,7 +308,7 @@ describe('DownloadFilesService', () => {
         },
       });
     });
-    
+
     it('should save the file in the correct directory', (done) => {
       const mockDirHandle = {
         getFileHandle: jest.fn().mockResolvedValue({
@@ -667,128 +404,440 @@ describe('DownloadFilesService', () => {
       expect(createObjectURLSpy).toHaveBeenCalled();
     });
   });
-  describe('getDownloads', () => {
-    it('should return FileDownloadResult[] with unchanged path if applicationVersion is not present', async () => {
-      const files: DownloadFile[] = [
+
+  describe('handleFileDownloads', () => {
+    let directoryHandle: any;
+    let files: DownloadFile[];
+
+    beforeEach(() => {
+      directoryHandle = {};
+      files = [
         {
           productId: 1,
-          path: 'folder1',
-          downloadPath: {
-            advanced: 'test-path-advanced',
-            basic: 'test-path-basic',
-          },
+          downloadPath: { basic: 'basic-path', advanced: 'advanced-path' },
           fileDownloads: [
             {
-              downloadUrl: 'http://file-url.com/file1',
               fileName: 'file1',
               fileType: 'itm',
-              applicationVersion: undefined,
-              image: 'http://file-url.com/image1',
+              applicationVersion: null,
+              downloadUrl: 'http://file-url.com/file1',
+              image: 'http://file-url.com/image1'
             },
-          ],
-        },
-      ];
-
-      const mockBlob = new Blob();
-      jest.spyOn(service as any, 'downloadBlobFile').mockResolvedValue(mockBlob);
-
-      const results = await service['getDownloads'](files, true);
-
-      expect(results.length).toBe(1);
-      expect(results[0].applicationVersion).toBeUndefined();
-      expect(results[0].path).toBe('test-path-basic');
-    });
-
-    it('should prepend applicationVersion to path if not already present', async () => {
-      const files: DownloadFile[] = [
-        {
-          productId: 2,
-          path: 'subfolder',
-          downloadPath: {
-            advanced: 'test-path-advanced',
-            basic: 'test-path-basic',
-          },
-          fileDownloads: [
             {
-              downloadUrl: 'http://file-url.com/file2',
               fileName: 'file2',
               fileType: 'rfa',
-              applicationVersion: 2024,
-              image: 'http://file-url.com/image2',
-            },
-          ],
-        },
-      ];
-
-      const mockBlob = new Blob();
-      jest.spyOn(service as any, 'downloadBlobFile').mockResolvedValue(mockBlob);
-
-      const results = await service['getDownloads'](files, true);
-
-      expect(results.length).toBe(1);
-      expect(results[0].applicationVersion).toBe(2024);
-      expect(results[0].path).toBe('.\\2024\\test-path-basic');
-    });
-
-    it('should not duplicate applicationVersion if already present in path', async () => {
-      const files: DownloadFile[] = [
-        {
-          productId: 3,
-          path: '.\\2024\\subfolder',
-          downloadPath: {
-            advanced: '.\\2024\\test-path-advanced',
-            basic: '.\\2024\\test-path-basic',
-          },
-          fileDownloads: [
-            {
-              downloadUrl: 'http://file-url.com/file3',
-              fileName: 'file3',
-              fileType: 'rfa',
-              applicationVersion: 2024,
-              image: 'http://file-url.com/image3',
-            },
-          ],
-        },
-      ];
-
-      const mockBlob = new Blob();
-      jest.spyOn(service as any, 'downloadBlobFile').mockResolvedValue(mockBlob);
-
-      const results = await service['getDownloads'](files, false);
-
-      expect(results.length).toBe(1);
-      expect(results[0].applicationVersion).toBe(2024);
-      expect(results[0].path).toBe('.\\2024\\test-path-advanced');
-    });
-
-    it('should handle path that starts with a backslash', async () => {
-      const files: DownloadFile[] = [
-        {
-          productId: 4,
-          path: '.\\subfolder',
-          downloadPath: {
-            advanced: '.\\test-path-advanced',
-            basic: '.\\test-path-basic',
-          },
-          fileDownloads: [
-            {
-              downloadUrl: 'http://file-url.com/file4',
-              fileName: 'file4',
-              fileType: 'rfa',
               applicationVersion: 2025,
-              image: 'http://file-url.com/image4',
-            },
+              downloadUrl: 'http://file-url.com/file2',
+              image: 'http://file-url.com/image2'
+            }
           ],
+          path: ''
+        }
+      ];
+    });
+
+    it('should build results array with correct paths and call checkExistingFiles, handleExistingFiles, and processFileDownloads', async () => {
+      const spyCheckExistingFiles = jest.spyOn(service as any, 'checkExistingFiles').mockResolvedValue([
+        { fileName: 'file1', exists: false },
+        { fileName: 'file2', exists: true }
+      ]);
+      const spyHandleExistingFiles = jest.spyOn(service as any, 'handleExistingFiles').mockResolvedValue(undefined);
+      const spyProcessFileDownloads = jest.spyOn(service as any, 'processFileDownloads').mockResolvedValue(undefined);
+
+      await service['handleFileDownloads'](files, directoryHandle, false);
+
+      expect(spyCheckExistingFiles).toHaveBeenCalledWith(directoryHandle, [
+        { path: 'advanced-path', fileName: 'file1', fileType: 'itm' },
+        { path: '.\\2025\\advanced-path', fileName: 'file2', fileType: 'rfa' }
+      ]);
+      expect(spyHandleExistingFiles).toHaveBeenCalledWith(1, 'file2');
+      expect(spyProcessFileDownloads).toHaveBeenCalled();
+    });
+
+    it('should use basic path if isBasicTreeStucture is true', async () => {
+      jest.spyOn(service as any, 'checkExistingFiles').mockResolvedValue([
+        { fileName: 'file1', exists: false },
+        { fileName: 'file2', exists: false }
+      ]);
+      jest.spyOn(service as any, 'handleExistingFiles').mockResolvedValue(undefined);
+      jest.spyOn(service as any, 'processFileDownloads').mockResolvedValue(undefined);
+
+      await service['handleFileDownloads'](files, directoryHandle, true);
+
+      // The first path should be 'basic-path', the second should be '.\\2025\\basic-path'
+      expect((service as any).checkExistingFiles).toHaveBeenCalledWith(directoryHandle, [
+        { path: 'basic-path', fileName: 'file1', fileType: 'itm' },
+        { path: '.\\2025\\basic-path', fileName: 'file2', fileType: 'rfa' }
+      ]);
+    });
+
+    it('should handle empty files array', async () => {
+      const spyCheckExistingFiles = jest.spyOn(service as any, 'checkExistingFiles').mockResolvedValue([]);
+      const spyHandleExistingFiles = jest.spyOn(service as any, 'handleExistingFiles').mockResolvedValue(undefined);
+      const spyProcessFileDownloads = jest.spyOn(service as any, 'processFileDownloads').mockResolvedValue(undefined);
+
+      await service['handleFileDownloads']([], directoryHandle, false);
+
+      expect(spyCheckExistingFiles).toHaveBeenCalledWith(directoryHandle, []);
+      expect(spyHandleExistingFiles).toHaveBeenCalledWith(0, undefined);
+      expect(spyProcessFileDownloads).toHaveBeenCalledWith([], directoryHandle);
+    });
+
+    it('should propagate errors from checkExistingFiles', async () => {
+      jest.spyOn(service as any, 'checkExistingFiles').mockRejectedValue(new Error('check error'));
+      await expect(service['handleFileDownloads'](files, directoryHandle, false)).rejects.toThrow('check error');
+    });
+
+    it('should propagate errors from handleExistingFiles', async () => {
+      jest.spyOn(service as any, 'checkExistingFiles').mockResolvedValue([
+        { fileName: 'file1', exists: false },
+        { fileName: 'file2', exists: true }
+      ]);
+      jest.spyOn(service as any, 'handleExistingFiles').mockRejectedValue(new Error('existing error'));
+      await expect(service['handleFileDownloads'](files, directoryHandle, false)).rejects.toThrow('existing error');
+    });
+
+    it('should propagate errors from processFileDownloads', async () => {
+      jest.spyOn(service as any, 'checkExistingFiles').mockResolvedValue([
+        { fileName: 'file1', exists: false },
+        { fileName: 'file2', exists: true }
+      ]);
+      jest.spyOn(service as any, 'handleExistingFiles').mockResolvedValue(undefined);
+      jest.spyOn(service as any, 'processFileDownloads').mockRejectedValue(new Error('process error'));
+      await expect(service['handleFileDownloads'](files, directoryHandle, false)).rejects.toThrow('process error');
+    });
+  });
+
+  describe('checkExistingFiles', () => {
+    let directoryHandle: any;
+
+    beforeEach(() => {
+      directoryHandle = {};
+    });
+
+    it('should return exists=true for files with count > 0', async () => {
+      const fileChecks = [
+        { path: 'folder1', fileName: 'file1', fileType: 'pdf' },
+        { path: 'folder2', fileName: 'file2', fileType: 'txt' },
+      ];
+      jest.spyOn(service as any, 'countExistingFiles')
+        .mockResolvedValueOnce(1)
+        .mockResolvedValueOnce(2);
+
+      const result = await service['checkExistingFiles'](directoryHandle, fileChecks);
+
+      expect(result).toEqual([
+        { fileName: 'file1', exists: true },
+        { fileName: 'file2', exists: true },
+      ]);
+      expect((service as any).countExistingFiles).toHaveBeenCalledWith(directoryHandle, 'folder1', 'file1', 'pdf');
+      expect((service as any).countExistingFiles).toHaveBeenCalledWith(directoryHandle, 'folder2', 'file2', 'txt');
+    });
+
+    it('should return exists=false for files with count = 0', async () => {
+      const fileChecks = [
+        { path: 'folder1', fileName: 'file1', fileType: 'pdf' },
+        { path: 'folder2', fileName: 'file2', fileType: 'txt' },
+      ];
+      jest.spyOn(service as any, 'countExistingFiles')
+        .mockResolvedValueOnce(0)
+        .mockResolvedValueOnce(0);
+
+      const result = await service['checkExistingFiles'](directoryHandle, fileChecks);
+
+      expect(result).toEqual([
+        { fileName: 'file1', exists: false },
+        { fileName: 'file2', exists: false },
+      ]);
+    });
+
+    it('should handle errors thrown by countExistingFiles', async () => {
+      const fileChecks = [
+        { path: 'folder1', fileName: 'file1', fileType: 'pdf' },
+      ];
+      jest.spyOn(service as any, 'countExistingFiles').mockRejectedValueOnce(new Error('count error'));
+
+      await expect(service['checkExistingFiles'](directoryHandle, fileChecks)).rejects.toThrow('count error');
+    });
+
+    it('should handle empty fileChecks array', async () => {
+      const fileChecks: any[] = [];
+      const result = await service['checkExistingFiles'](directoryHandle, fileChecks);
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('processFileDownloads', () => {
+    let directoryHandle: any;
+    let results: FileDownloadResult[] = [
+      {
+        path: 'folder',
+        fileName: 'file1',
+        fileType: 'pdf',
+        applicationVersion: null,
+        productId: 1,
+        fileUrl: 'http://file-url.com/file1',
+        imageUrl: 'http://file-url.com/image1'
+      },
+      {
+        path: 'folder',
+        fileName: 'file2',
+        fileType: 'txt',
+        applicationVersion: 2024,
+        productId: 2,
+        fileUrl: 'http://file-url.com/file2',
+        imageUrl: 'http://file-url.com/image2'
+      }
+    ];
+
+    beforeEach(() => {
+      directoryHandle = {};
+      service.successedDownloadedFilesIds = [];
+      service.successedDownloadedProductsIds = [];
+      service.failedDownloadedFilesIds = [];
+      service.failedDownloadedProductsIds = [];
+      service.totalFilesCount = 2;
+      service.processedFilesCount = 0;
+      service.screenType = 'testScreen';
+      DownloadFilesService.isCancelingDownload['testScreen'] = false;
+      service.cancelAllDownloadsWithExistingNames = false;
+      results = [
+        {
+          path: 'folder',
+          fileName: 'file1',
+          fileType: 'pdf',
+          applicationVersion: null,
+          productId: 1,
+          fileUrl: 'http://file-url.com/file1',
+          imageUrl: 'http://file-url.com/image1'
         },
+        {
+          path: 'folder',
+          fileName: 'file2',
+          fileType: 'txt',
+          applicationVersion: 2024,
+          productId: 2,
+          fileUrl: 'http://file-url.com/file2',
+          imageUrl: 'http://file-url.com/image2'
+        }
+      ];
+    });
+
+    it('should process file downloads and update success arrays', async () => {
+      jest.spyOn(service as any, 'fileExists').mockResolvedValue(false);
+      jest.spyOn(service as any, 'downloadBlobFile').mockResolvedValue(new Blob());
+      jest.spyOn(service as any, 'saveFile').mockReturnValue(of(undefined));
+
+      await service['processFileDownloads'](results, directoryHandle);
+
+      expect(service.successedDownloadedFilesIds).toContain('1pdf');
+      expect(service.successedDownloadedFilesIds).toContain('2txt2024');
+      expect(service.successedDownloadedProductsIds).toContain(1);
+      expect(service.successedDownloadedProductsIds).toContain(2);
+      expect(service.failedDownloadedFilesIds.length).toBe(0);
+      expect(service.failedDownloadedProductsIds.length).toBe(0);
+      expect(service.processedFilesCount).toBe(2);
+    });
+
+    it('should skip download if fileExists and cancelAllDownloadsWithExistingNames is true', async () => {
+      service.cancelAllDownloadsWithExistingNames = true;
+      jest.spyOn(service as any, 'fileExists').mockResolvedValue(true);
+
+      await service['processFileDownloads'](results, directoryHandle);
+
+      expect(service.successedDownloadedFilesIds.length).toBe(0);
+      expect(service.successedDownloadedProductsIds.length).toBe(0);
+      expect(service.failedDownloadedFilesIds.length).toBe(0);
+      expect(service.failedDownloadedProductsIds.length).toBe(0);
+      expect(service.processedFilesCount).toBe(2);
+    });
+
+    it('should skip processing if isCancelingCurrentDownload is true before batch', async () => {
+      jest.spyOn(service as any, 'isCancelingCurrentDownload', 'get').mockReturnValue(true);
+
+      await service['processFileDownloads'](results, directoryHandle);
+
+      expect(service.successedDownloadedFilesIds.length).toBe(0);
+      expect(service.processedFilesCount).toBe(0);
+    });
+
+    // it('should skip processing if isCancelingCurrentDownload is true inside batch', async () => {
+    //   let callCount = 0;
+    //   jest.spyOn(service as any, 'fileExists').mockImplementation(() => {
+    //     callCount++;
+    //     if (callCount === 1) {
+    //       jest.spyOn(service as any, 'isCancelingCurrentDownload', 'get').mockReturnValue(true);
+    //     }
+    //     return Promise.resolve(false);
+    //   });
+    //   jest.spyOn(service as any, 'downloadBlobFile').mockResolvedValue(new Blob());
+    //   jest.spyOn(service as any, 'saveFile').mockReturnValue(of(undefined));
+
+    //   await service['processFileDownloads'](results, directoryHandle);
+
+    //   expect(service.successedDownloadedFilesIds.length).toBe(0);
+    //   expect(service.processedFilesCount).toBe(1);
+    // });
+
+    it('should add to failed arrays if an error is thrown', async () => {
+      jest.spyOn(service as any, 'fileExists').mockRejectedValue(new Error('fail'));
+      await service['processFileDownloads'](results, directoryHandle);
+
+      expect(service.failedDownloadedFilesIds).toContain('1pdf');
+      expect(service.failedDownloadedFilesIds).toContain('2txt2024');
+      expect(service.failedDownloadedProductsIds).toContain(1);
+      expect(service.failedDownloadedProductsIds).toContain(2);
+      expect(service.successedDownloadedFilesIds.length).toBe(0);
+      expect(service.processedFilesCount).toBe(2);
+    });
+
+    it('should not add duplicate productIds to successedDownloadedProductsIds', async () => {
+      jest.spyOn(service as any, 'fileExists').mockResolvedValue(false);
+      jest.spyOn(service as any, 'downloadBlobFile').mockResolvedValue(new Blob());
+      jest.spyOn(service as any, 'saveFile').mockReturnValue(of(undefined));
+      results = [
+        {
+          path: 'folder',
+          fileName: 'file1',
+          fileType: 'pdf',
+          applicationVersion: null,
+          productId: 1,
+          fileUrl: 'http://file-url.com/file1',
+          imageUrl: 'http://file-url.com/image1'
+        },
+        {
+          path: 'folder',
+          fileName: 'file2',
+          fileType: 'txt',
+          applicationVersion: 2024,
+          productId: 1,
+          fileUrl: 'http://file-url.com/file2',
+          imageUrl: 'http://file-url.com/image2'
+        }
       ];
 
-      const mockBlob = new Blob();
-      jest.spyOn(service as any, 'downloadBlobFile').mockResolvedValue(mockBlob);
+      await service['processFileDownloads'](results, directoryHandle);
 
-      const results = await service['getDownloads'](files, true);
+      expect(service.successedDownloadedProductsIds).toEqual([1]);
+    });
 
-      expect(results.length).toBe(1);
-      expect(results[0].path).toBe('.\\2025\\test-path-basic');
+    it('should handle missing fileUrl gracefully', async () => {
+      jest.spyOn(service as any, 'fileExists').mockResolvedValue(false);
+      results[0].fileUrl = undefined;
+      jest.spyOn(service as any, 'downloadBlobFile').mockResolvedValue(new Blob());
+      jest.spyOn(service as any, 'saveFile').mockReturnValue(of(undefined));
+
+      await service['processFileDownloads'](results, directoryHandle);
+
+      expect(service.successedDownloadedFilesIds).toContain('2txt2024');
+      expect(service.successedDownloadedFilesIds).not.toContain('1pdf');
+    });
+
+    it('should handle missing imageUrl gracefully', async () => {
+      jest.spyOn(service as any, 'fileExists').mockResolvedValue(false);
+      jest.spyOn(service as any, 'downloadBlobFile').mockImplementation((url: string) => {
+        if (url === 'http://file-url.com/image1') return Promise.resolve(undefined);
+        return Promise.resolve(new Blob());
+      });
+      jest.spyOn(service as any, 'saveFile').mockReturnValue(of(undefined));
+
+      await service['processFileDownloads'](results, directoryHandle);
+
+      expect(service.successedDownloadedFilesIds).toContain('1pdf');
+      expect(service.successedDownloadedFilesIds).toContain('2txt2024');
+    });
+
+    it('should update downloading BehaviorSubject with correct progress', async () => {
+      jest.spyOn(service as any, 'fileExists').mockResolvedValue(false);
+      jest.spyOn(service as any, 'downloadBlobFile').mockResolvedValue(new Blob());
+      jest.spyOn(service as any, 'saveFile').mockReturnValue(of(undefined));
+      const spyDownloadingNext = jest.spyOn(service.downloading, 'next');
+
+      await service['processFileDownloads'](results, directoryHandle);
+
+      expect(spyDownloadingNext).toHaveBeenCalledWith(expect.objectContaining({
+        screenType: 'testScreen',
+        isDownloading: true,
+        isCancelingDownload: false,
+        isDownloadingSingleFile: false,
+        progressPercent: expect.any(Number),
+      }));
+    });
+  });
+
+  describe('fileExists', () => {
+    let directoryHandle: any;
+    let createdDir: any;
+
+    beforeEach(() => {
+      createdDir = {
+        getFileHandle: jest.fn(),
+      };
+      directoryHandle = {};
+      jest.spyOn(service as any, 'createFolders').mockResolvedValue(createdDir);
+    });
+
+    it('should return true if getFileHandle resolves', async () => {
+      createdDir.getFileHandle.mockResolvedValue({});
+      const result = await service['fileExists'](directoryHandle, 'folder', 'file', 'pdf');
+      expect(service['createFolders']).toHaveBeenCalledWith('folder', directoryHandle);
+      expect(createdDir.getFileHandle).toHaveBeenCalledWith('file.pdf', { create: false });
+      expect(result).toBe(true);
+    });
+
+    it('should return false if getFileHandle rejects', async () => {
+      createdDir.getFileHandle.mockRejectedValue(new Error('not found'));
+      const result = await service['fileExists'](directoryHandle, 'folder', 'file', 'pdf');
+      expect(result).toBe(false);
+    });
+
+    it('should propagate error from createFolders', async () => {
+      (service as any).createFolders.mockRejectedValueOnce(new Error('createFolders error'));
+      await expect(service['fileExists'](directoryHandle, 'folder', 'file', 'pdf')).rejects.toThrow('createFolders error');
+    });
+
+    it('should call getFileHandle with correct file name and options', async () => {
+      createdDir.getFileHandle.mockResolvedValue({});
+      await service['fileExists'](directoryHandle, 'some/path', 'myfile', 'txt');
+      expect(createdDir.getFileHandle).toHaveBeenCalledWith('myfile.txt', { create: false });
+    });
+  });
+
+  describe('countExistingFiles', () => {
+    let directoryHandle: any;
+    let createdDir: any;
+
+    beforeEach(() => {
+      createdDir = {
+        getFileHandle: jest.fn(),
+      };
+      directoryHandle = {};
+      jest.spyOn(service as any, 'createFolders').mockResolvedValue(createdDir);
+    });
+
+    it('should return 1 if getFileHandle resolves', async () => {
+      createdDir.getFileHandle.mockResolvedValue({});
+      const result = await service['countExistingFiles'](directoryHandle, 'folder', 'file', 'pdf');
+      expect(service['createFolders']).toHaveBeenCalledWith('folder', directoryHandle);
+      expect(createdDir.getFileHandle).toHaveBeenCalledWith('file.pdf', { create: false });
+      expect(result).toBe(1);
+    });
+
+    it('should return 0 if getFileHandle rejects', async () => {
+      createdDir.getFileHandle.mockRejectedValue(new Error('not found'));
+      const result = await service['countExistingFiles'](directoryHandle, 'folder', 'file', 'pdf');
+      expect(result).toBe(0);
+    });
+
+    it('should propagate error from createFolders', async () => {
+      (service as any).createFolders.mockRejectedValueOnce(new Error('createFolders error'));
+      await expect(service['countExistingFiles'](directoryHandle, 'folder', 'file', 'pdf')).rejects.toThrow('createFolders error');
+    });
+
+    it('should call getFileHandle with correct file name and options', async () => {
+      createdDir.getFileHandle.mockResolvedValue({});
+      await service['countExistingFiles'](directoryHandle, 'some/path', 'myfile', 'txt');
+      expect(createdDir.getFileHandle).toHaveBeenCalledWith('myfile.txt', { create: false });
     });
   });
 });

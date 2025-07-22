@@ -27,13 +27,13 @@ export interface FileDownloadItem {
 }
 
 export interface FileDownloadResult {
-  blob: Blob;
   path: string;
   fileName: string;
   fileType: string;
   applicationVersion?: number;
   productId: number;
-  imageBlob?: Blob;
+  fileUrl: string,
+  imageUrl: string
 }
 
 export interface DownloadState {
