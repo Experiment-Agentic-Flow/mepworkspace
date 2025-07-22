@@ -25,9 +25,10 @@ export class TakeoffToolbarComponent {
   @Input() isAddTakeoffDisabled = false;
   @Input() allowCombinePrimaryDrawing = false;
   @Input() showExpandCollapseButton = false;
-  isAreaCollapsed: boolean = false;
+  @Input() isChevronUp = false;
 
   private _activeToolbarItem: ToolbarOptions;
+  isAreaCollapsed: boolean = false;
 
   get activeToolbarItem() {
     return this._activeToolbarItem;
@@ -41,6 +42,11 @@ export class TakeoffToolbarComponent {
   onTakeoffToolbarItemClick(toolbarItem: ToolbarOptions) {
     this._activeToolbarItem = toolbarItem;
     this.activeToolbarItemChange.emit(toolbarItem);
+    if (this.isAreaCollapsed) {
+      this.isAreaCollapsed = false;
+      this.isChevronUp = !this.isChevronUp;
+      this.isAreaCollapsedChanged.emit(this.isAreaCollapsed);
+    }
   }
 
   get toolbarOptions() {
@@ -49,11 +55,13 @@ export class TakeoffToolbarComponent {
 
   expandArea(){
     this.isAreaCollapsed = false;
+    this.isChevronUp = !this.isChevronUp;
     this.isAreaCollapsedChanged.emit(this.isAreaCollapsed);
   }
 
   collapseArea(){
     this.isAreaCollapsed = true;
+    this.isChevronUp = !this.isChevronUp;
     this.isAreaCollapsedChanged.emit(this.isAreaCollapsed);
   }
 }

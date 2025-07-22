@@ -42,6 +42,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     'TruEst_DEV_ImproveAuditTrailVisibility'
   );
+  showExpandCollapseButton = this.isSplitAuditTrailEnabled();
 
   // Always in separate windows mode in this component
   private separateWindowsMode = toSignal(new BehaviorSubject<boolean>(true).asObservable(), { initialValue: true });

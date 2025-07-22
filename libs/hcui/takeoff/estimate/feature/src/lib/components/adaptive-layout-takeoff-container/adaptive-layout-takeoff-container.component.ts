@@ -35,8 +35,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   @Input() isTakeoffBottomPanelDisabled = false;
   @Input() hasGraphicalTakeoff = false;
   @Input() isAutoFittingsEnabled: boolean;
-  showExpandCollapseButton = true;
-  isAreaCollapsed: boolean = false;
+  @Input() showExpandCollapseButton = true;
 
   @Input()
   set isSplitAuditTrailMode(value: boolean) {
@@ -169,7 +168,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   }
 
   collapseArea() {
-    this.isAreaCollapsed = true;
     // Collapse takeoff containers area to exactly the toolbar height in percent of the split container
     const toolbarElement = this.mepTakeoffToolbarRef?.nativeElement as HTMLElement;
     const splitContainerElement = toolbarElement?.closest('.split-container') as HTMLElement;
@@ -192,7 +190,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   }
 
   expandArea() {
-    this.isAreaCollapsed = false;
     this.splitConfig.areas.forEach((area, idx) => {
       area.size = area.sizeBeforeCollapse ?? 50;
     });

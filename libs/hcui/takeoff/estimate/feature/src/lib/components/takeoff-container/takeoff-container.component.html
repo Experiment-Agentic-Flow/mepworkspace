@@ -12,7 +12,9 @@
     [nextButtonRouterLink]="summaryRouterLink"
     [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing"
     [showExpandCollapseButton]="showExpandCollapseButton"
+    [isChevronUp]="isChevronUp"
     (activeToolbarItemChange)="onActiveToolbarItemChange($event)"
+    (isAreaCollapsedChanged)="onIsAreaCollapsedChanged($event)"
   >
   </mep-takeoff-toolbar>
 </div>
