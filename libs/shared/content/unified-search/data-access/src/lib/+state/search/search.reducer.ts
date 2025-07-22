@@ -19,7 +19,7 @@ export interface SearchState {
 export const initialSearchState: SearchState = {
   isSearching: false,
   searchTerm: '',
-  pageSize: 100,
+  pageSize: 50,
   searchResults: [],
   selectedSearchResultsKeys: [],
   totalResultsCount: 0,

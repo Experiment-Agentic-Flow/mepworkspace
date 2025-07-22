@@ -49,6 +49,7 @@ describe('TakeoffSearchComponent', () => {
     fixture.detectChanges();
 
     expect(component.contentSearchOptions.providers[0].providerKey).toEqual('provider1');
+    expect(component.contentSearchOptions.searchResults.pageSize).toEqual(100);
     expect(component.contentSearchOptions.search.rememberLastUsedProvider).toBeTruthy();
     expect(component.contentSearchOptions.search.lastUsedProviderLocalStorageKey).toEqual('last-used-provider-takeoff-provider1-test-user-id');
   });

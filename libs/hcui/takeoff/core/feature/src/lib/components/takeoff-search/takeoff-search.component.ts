@@ -23,7 +23,8 @@ export class TakeoffSearchComponent implements OnInit {
 
   ngOnInit(): void {
     this.contentSearchOptions.providers = this.providerConfigs;
-    
+    this.contentSearchOptions.searchResults.pageSize = 100;
+
     if(this.providerIdentifier) {
       this.contentSearchOptions.search.rememberLastUsedProvider = true;
       this.contentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-takeoff-${this.providerIdentifier}-${this.authenticateApi.userId()}`;

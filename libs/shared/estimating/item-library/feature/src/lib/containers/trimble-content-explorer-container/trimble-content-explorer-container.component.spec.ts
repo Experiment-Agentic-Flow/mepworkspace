@@ -57,6 +57,11 @@ describe('TrimbleContentExplorerContainerComponent', () => {
       initComponent();
       expect(component.contentSearchOptions.search.hideProviderDropdown).toBeTruthy();
     });
+
+    it('should set searchResults pageSize to 100', () => {
+      initComponent();
+      expect(component.contentSearchOptions.searchResults.pageSize).toBe(100);
+    });
   });
 
   describe('ngOnInit', () => {
