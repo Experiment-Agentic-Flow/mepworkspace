@@ -109,11 +109,6 @@ export const setSelectedLineItem = createAction(
   props<{ item: EstimateLineItem }>()
 );
 
-export const updateLineItemQuantity = createAction(
-  '[EstimateTakeoff] Update Line Item Quantity',
-  props<{ itemId: string; quantity: number }>()
-);
-
 export const updateLineItemsQuantities = createAction(
   '[EstimateTakeoff] Update Line Items Quantities',
   props<{ estimateLineItemsDataBatch: { itemId: string; count: number; length: number }[] }>()
@@ -205,7 +200,6 @@ const estimateTakeoffActions = union({
   resetIsDuplicatedSuccessfully,
   estimateTakeoffError,
   setSelectedLineItem,
-  updateLineItemQuantity,
   updateLineItemsQuantitiesSuccess,
   updateLineItemQuantitySuccess,
   setAvailableLineItemSizes,
