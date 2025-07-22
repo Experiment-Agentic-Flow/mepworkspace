@@ -10,18 +10,18 @@ import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class LassoToolbarButtonsConfig {
   constructor(
-    private annotationsApi: AnnotationsApi,
     private drawingsApi: DrawingsApi,
     private drawingCompareApi: DrawingCompareApi,
-    private drawingViewsApi: DrawingViewsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
+    private customAssembliesApi: CustomAssembliesApi,
     private translocoService: TranslocoService
   ) {}
 
@@ -43,6 +43,22 @@ export class LassoToolbarButtonsConfig {
       return !selectedDrawingLoaded && !drawingCompareAlignmentInProgress;
     })
   );  
+
+   readonly showHidePreviewPanel: ToolbarButtonData = {
+    onClick: () => {
+      this.customAssembliesApi.onShowHideAISChedulesPreviewPanelClicked();
+    },
+    isActive$: of(true),
+    isDisabled$: of(false),
+    tooltipText$: of(this.translocoService.translate(this.translatePath('lasso'))),
+    icon$: of({ svgSrc: this.assetPath('list-bulleted.svg') }),
+    dataTestId: 'canvasToolShowHidePreviewPanel',
+    dataProductId: 'showHidePreviewPanelToolbarButton',
+    keyboardShortcut: {
+      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.fitToWindow.key)),
+      description: this.translocoService.translate(this.translatePath('lasso')),
+    },
+  };
 
   readonly lasso: ToolbarButtonData = {
     onClick: () => {

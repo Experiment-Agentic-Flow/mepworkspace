@@ -33,6 +33,15 @@
   width:100%;
 }
 
+.preview-panel-closed {
+  left: 210px;
+  z-index: 1;
+}
+
+.preview-panel-open {
+  left: 0;
+}
+
 #noDrawingSelectedContainer {
   display: flex;
   align-items: center;

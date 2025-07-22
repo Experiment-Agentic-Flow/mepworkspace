@@ -4,13 +4,16 @@
          <mep-designations-drawing-thumbnails-list
           (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
          ></mep-designations-drawing-thumbnails-list>
+         <mep-canvas-lasso-toolbar  *ngIf="!showPreviewPanel()" id="canvasLassoToolbar" class="preview-panel-closed"></mep-canvas-lasso-toolbar>
         </div>
+
+         
         <mep-canvas-layout
-          [leftPanelTitle]="showLeftPanel ? t('listPreview') : ''"
+          [leftPanelTitle]="showPreviewPanel() ? t('listPreview') : ''"
           (leftPanelClose)="onCloseSchedulesPanel()"
           class="canvas-layout"
          >
-           <mep-canvas-lasso-toolbar  *ngIf="showLeftPanel" id="canvasLassoToolbar"></mep-canvas-lasso-toolbar>
+           <mep-canvas-lasso-toolbar  *ngIf="showPreviewPanel()" id="canvasLassoToolbar" class="preview-panel-open"></mep-canvas-lasso-toolbar>
 
             <div class="selected-drawing-view">
               <ng-container *ngIf="!selectedDrawing">
