@@ -10,7 +10,7 @@ import {
   PopupType,
   ProductDetailsFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { BehaviorSubject, filter, forkJoin, from, map, Observable, Subject, switchMap, take, takeWhile } from 'rxjs';
+import { BehaviorSubject, filter, Observable, Subject, take } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
 import { PopupControlService } from '../popup/popup-control.service';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -24,7 +24,7 @@ export class DownloadFilesService {
   readonly prepareFilesDownloadBatchSize = 100;
   // This value is limited by the client.
   // Downloading more files in parallel increases resource usage, which may make the browser unresponsive.
-  readonly parallelDownloadBatchSize = 5;
+  readonly parallelDownloadBatchSize = 10;
 
   static isCancelingDownload: Record<string, boolean> = {};
 
@@ -188,7 +188,31 @@ export class DownloadFilesService {
     directoryHandle: FileSystemDirectoryHandle,
     isBasicTreeStucture: boolean
   ): Promise<void> {
-    const results = await this.getDownloads(files, isBasicTreeStucture);
+    const results: FileDownloadResult[] = [];
+    for (const file of files) {
+      const downloadPath = isBasicTreeStucture ? file.downloadPath.basic : file.downloadPath.advanced;
+      for (const fileDownload of file.fileDownloads) {
+        let path = downloadPath;
+        if (fileDownload.applicationVersion) {
+          // if applicationVersion is present, ensure the path starts with it
+          // this will normally happen for RFA files
+          if (!path.startsWith(`.\\${fileDownload.applicationVersion}`)) {
+            path = `.\\${fileDownload.applicationVersion}\\${path.replace(/^\.\\/, '')}`;
+          }
+        }
+
+        results.push({
+          path,
+          fileName: fileDownload.fileName,
+          fileType: fileDownload.fileType,
+          applicationVersion: fileDownload.applicationVersion,
+          productId: file.productId,
+          fileUrl: fileDownload.downloadUrl,
+          imageUrl: fileDownload.image
+        });
+      }
+    }
+
     const fileChecks = results.map(({ path, fileName, fileType }) => ({ path, fileName, fileType }));
     const existingFileResults = await this.checkExistingFiles(directoryHandle, fileChecks);
 
@@ -197,24 +221,6 @@ export class DownloadFilesService {
     await this.handleExistingFiles(totalCount, firstExistingFileName);
 
     await this.processFileDownloads(results, directoryHandle);
-  }
-
-  private async getDownloads(files: DownloadFile[], isBasicTreeStucture: boolean): Promise<FileDownloadResult[]> {
-    const downloadObservables = this.createDownloadObservables(files, isBasicTreeStucture);
-    const results = await firstValueFrom(forkJoin(downloadObservables));
-    return results.map((result) => {
-      let updatedPath = result.path;
-
-      // if applicationVersion is present, ensure the path starts with it
-      // this will normally happen for RFA files
-      if (result.applicationVersion) {
-        if (!updatedPath.startsWith(`.\\${result.applicationVersion}`)) {
-          updatedPath = `.\\${result.applicationVersion}\\${updatedPath.replace(/^\.\\/, '')}`;
-        }
-      }
-
-      return { ...result, path: updatedPath };
-    });
   }
 
   private async checkExistingFiles(
@@ -254,12 +260,12 @@ export class DownloadFilesService {
 
       // process batch file downloads in parallel
       await Promise.all(
-        batch.map(async (result) => {
+        batch.map(async (downloadItem) => {
           if (this.isCancelingCurrentDownload) {
             return;
           }
 
-          const { path, fileName, fileType, applicationVersion, productId, imageBlob, blob } = result;
+          const { path, fileName, fileType, applicationVersion, productId } = downloadItem;
           const fileId = `${productId}${fileType}${applicationVersion ?? ''}`;
 
           try {
@@ -268,15 +274,22 @@ export class DownloadFilesService {
               return;
             }
 
-            await firstValueFrom(this.saveFile(path, fileName, fileType, blob, directoryHandle));
+            if (downloadItem.fileUrl) {
+              const fileBlob: Blob | undefined = await this.downloadBlobFile(downloadItem.fileUrl);
 
-            if (imageBlob) {
-              await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
-            }
+              if (fileBlob) {
+                await firstValueFrom(this.saveFile(path, fileName, fileType, fileBlob, directoryHandle));
 
-            this.successedDownloadedFilesIds.push(fileId);
-            if (!this.successedDownloadedProductsIds.includes(productId)) {
-              this.successedDownloadedProductsIds.push(productId);
+                const imageBlob: Blob | undefined = await this.downloadBlobFile(downloadItem.imageUrl);
+                if (imageBlob) {
+                  await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
+                }
+
+                this.successedDownloadedFilesIds.push(fileId);
+                if (!this.successedDownloadedProductsIds.includes(productId)) {
+                  this.successedDownloadedProductsIds.push(productId);
+                }
+              }
             }
           } catch {
             this.failedDownloadedFilesIds.push(fileId);
@@ -296,38 +309,6 @@ export class DownloadFilesService {
         })
       );
     }
-  }
-
-  private createDownloadObservables(
-    files: DownloadFile[],
-    isBasicTreeStucture: boolean
-  ): Observable<FileDownloadResult>[] {
-    const observables: Observable<FileDownloadResult>[] = [];
-
-    files.forEach((file) => {
-      file.fileDownloads.forEach((fileDownload) => {
-        const observable = from(this.downloadBlobFile(fileDownload.downloadUrl)).pipe(
-          takeWhile(() => !this.isCancelingCurrentDownload),
-          map(async (blob) => {
-            const imageBlob: Blob | undefined = await this.downloadBlobFile(fileDownload.image);
-
-            return {
-              blob,
-              imageBlob,
-              path: isBasicTreeStucture ? file.downloadPath.basic : file.downloadPath.advanced,
-              fileName: fileDownload.fileName,
-              fileType: fileDownload.fileType,
-              applicationVersion: fileDownload.applicationVersion,
-              productId: file.productId,
-            };
-          }),
-          switchMap((result) => from(result))
-        );
-        observables.push(observable);
-      });
-    });
-
-    return observables;
   }
 
   private saveFile(
