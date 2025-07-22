@@ -2,6 +2,7 @@
   "assembliesGrid": {
     "assemblyDescription": "Assembly Description",
     "designationDescription": "Designation Description",
+    "takeoffType": "Takeoff Type",
     "creationDate": "Created Date",
     "modificationDate": "Modified Date",
     "selectList": "Select a List",
