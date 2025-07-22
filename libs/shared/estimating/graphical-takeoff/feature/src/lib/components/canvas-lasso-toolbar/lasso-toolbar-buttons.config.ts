@@ -1,13 +1,9 @@
 import { computed, Injectable } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { LeftCanvasPanelType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, map, of } from 'rxjs';
+import { map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
@@ -17,38 +13,17 @@ import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assem
 })
 export class LassoToolbarButtonsConfig {
   constructor(
-    private drawingsApi: DrawingsApi,
-    private drawingCompareApi: DrawingCompareApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
     private customAssembliesApi: CustomAssembliesApi,
     private translocoService: TranslocoService
   ) {}
-
-  private readonly selectedDrawingLoaded$ = combineLatest([
-    this.sharedGraphicalTakeoffFacade.loadedDrawingId$,
-    this.drawingsApi.selectedDrawing$,
-  ]).pipe(
-    map(([loadedDrawingId, selectedDrawing]) => Boolean(selectedDrawing && selectedDrawing.id === loadedDrawingId))
-  );
-
-  private readonly drawingCompareAlignmentInProgress$ = toObservable(this.drawingCompareApi.isAlignmentInProgress);
-
-  private readonly canvasBackgroundNotReady$ = combineLatest([
-    this.selectedDrawingLoaded$,
-    this.drawingCompareAlignmentInProgress$,
-  ]).pipe(
-    map(([selectedDrawingLoaded, drawingCompareAlignmentInProgress]) => {
-      // during drawing compare we can't use loadedDrawingId to check if background is loaded
-      return !selectedDrawingLoaded && !drawingCompareAlignmentInProgress;
-    })
-  );  
-
+ 
    readonly showHidePreviewPanel: ToolbarButtonData = {
     onClick: () => {
       this.customAssembliesApi.onShowHideAISChedulesPreviewPanelClicked();
     },
-    isActive$: of(true),
+    isActive$: of(false),
     isDisabled$: of(false),
     tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.aiSchedules.showHidePreviewPanel')),
     icon$: of({ svgSrc: this.assetPath('list-bulleted.svg') }),
@@ -60,8 +35,9 @@ export class LassoToolbarButtonsConfig {
     onClick: () => {
       this.sharedGraphicalTakeoffFacade.zoomCanvasToFitViewport();
     },
+    //TODO: Logic for disabled and active states
     isActive$: of(false),
-    isDisabled$: this.canvasBackgroundNotReady$,
+    isDisabled$: of(true), // Initially disabled until canvas is ready
     tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lasso')),
     icon$: of({ svgSrc: this.assetPath('box-select.svg') }),
     dataTestId: 'canvasToolLasso',
@@ -73,7 +49,8 @@ export class LassoToolbarButtonsConfig {
       this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.pan);
     },
     isActive$: toObservable(computed(() => this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan)),
-    isDisabled$: this.canvasBackgroundNotReady$,
+    //TODO: Logic for disabled state
+    isDisabled$: of(true),
     tooltipText$: of(this.translocoService.translate(this.translatePath('pan'))),
     icon$: of({ svgSrc: this.assetPath('pan.svg') }),
     dataTestId: 'canvasToolPan',
@@ -89,7 +66,8 @@ export class LassoToolbarButtonsConfig {
       this.sharedGraphicalTakeoffFacade.zoomCanvasWithStep(1.25);
     },
     isActive$: of(false),
-    isDisabled$: this.canvasBackgroundNotReady$,
+   //TODO: Logic for disabled state
+    isDisabled$: of(true),
     tooltipText$: of(this.translocoService.translate(this.translatePath('zoomIn'))),
     icon$: of({ svgSrc: this.assetPath('zoom-in.svg') }),
     dataTestId: 'canvasToolZoomIn',
@@ -101,7 +79,8 @@ export class LassoToolbarButtonsConfig {
       this.sharedGraphicalTakeoffFacade.zoomCanvasWithStep(-1.25);
     },
     isActive$: of(false),
-    isDisabled$: this.canvasBackgroundNotReady$,
+   //TODO: Logic for disabled state
+    isDisabled$: of(true),
     tooltipText$: of(this.translocoService.translate(this.translatePath('zoomOut'))),
     icon$: of({ svgSrc: this.assetPath('zoom-out.svg') }),
     dataTestId: 'canvasToolZoomOut',
