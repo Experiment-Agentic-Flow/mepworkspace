@@ -22,12 +22,15 @@ export class AnnotationQuantityProcessor {
   getGroupQuantities(annotationGroup: AnnotationGroup, includePendingRun = false): Quantities {
     const multiDrawingLink = this.annotationObjectInfo.getValidMultiDrawingLink(annotationGroup);
     if (multiDrawingLink) {
-      const multiPageQuantities = this.getGroupQuantitiesFromAllCounts(multiDrawingLink.allCounts);
-
       if (!includePendingRun) {
-        return multiPageQuantities;
+        return this.getGroupQuantitiesFromAllCounts(multiDrawingLink.allCounts);
       }
 
+      //  get quantities from the multi-page run except the current run
+      const multiPageDrawingCounts = multiDrawingLink.allCounts.filter(count => count.groupId !== annotationGroup.id);
+      const multiPageQuantities = this.getGroupQuantitiesFromAllCounts(multiPageDrawingCounts);
+
+      //  get quantities from the current run
       const annotations = this.annotationSerializer.ungroup(annotationGroup);
       const currentRunQuantities = this.getQuantities(annotations);
 
