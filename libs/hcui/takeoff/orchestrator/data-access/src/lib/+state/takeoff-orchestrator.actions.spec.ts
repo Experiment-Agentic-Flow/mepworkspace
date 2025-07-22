@@ -9,9 +9,10 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   it('should return takeoffCreated action', () => {
-    expect(TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: undefined }).type).toBe(
-      '[TakeoffOrchestrator] Takeoff Created'
-    );
+    expect(
+      TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: { estimateLineItems: [], annotationGroups: [] } })
+        .type
+    ).toBe('[TakeoffOrchestrator] Takeoff Created');
   });
 
   it('should return takeoffError action', () => {
