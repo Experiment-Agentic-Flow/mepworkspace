@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ViewChild, OnDestroy } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import {
@@ -30,7 +30,7 @@ import { PassModel } from '@hcworkspace/ecui/shared/estimates/model';
   styleUrls: ['./ecui-takeoff-calculator.component.scss'],
   standalone: false
 })
-export class EcuiTakeoffCalculatorComponent implements OnInit {
+export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   @ViewChild('estimateAddItemPopup') estimateAddItemPopup: BsComponentModalComponent;
 
   @Input() panelHeight: string = null;
@@ -99,6 +99,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   }
 
   ngOnInit() {
+    console.log('EcuiTakeoffCalculatorComponent: ngOnInit');
     this.stateService.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroup) => {
       //selected annotation is cleared(undefined) on updating annotation during linking process. Do not update the undefined annotation details
       if (!this.keepAnnotationSelected) {
@@ -149,7 +150,8 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   }  
 
   ngOnDestroy(): void {
-    this.stateService.clearSelectedAnnotationGroup();
+    console.log('EcuiTakeoffCalculatorComponent: ngOnDestroy');
+    //this.stateService.clearSelectedAnnotationGroup(); //TODOSS
     this.translationLanguageChanged.destroy();
     this.unsubscribe$.next();
   }
