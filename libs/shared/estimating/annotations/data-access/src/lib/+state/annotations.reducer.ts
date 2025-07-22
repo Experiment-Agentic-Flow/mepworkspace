@@ -93,7 +93,7 @@ export interface AnnotationsState {
   annotationGroupsBeingSaved: AnnotationGroup[];
   currentAnnotation: AnnotationGroup;
   promptDeleteLinkedGroupId: string;
-  isAnnotationGroupUpdated: boolean;
+  isAnnotationGroupsUpdated: boolean;
   isAnnotationGroupDeleted: boolean;
   isAnnotationGroupError: boolean;
   isAnnotationScaleUpdated: boolean;
@@ -134,7 +134,7 @@ export const initialState: AnnotationsState = {
   annotationGroupsBeingSaved: [],
   currentAnnotation: null,
   promptDeleteLinkedGroupId: null,
-  isAnnotationGroupUpdated: false,
+  isAnnotationGroupsUpdated: false,
   isAnnotationGroupDeleted: false,
   isAnnotationGroupError: false,
   isAnnotationScaleUpdated: false,
@@ -541,7 +541,7 @@ export function annotationsReducer(
         ...state,
         annotationGroups: [...updatedList, ...annotationGroups],
         annotationsSaved: buildAnnotationsSaved(updatedGroupIds, primaryDrawingId, replacedAnnotationGroups),
-        isAnnotationGroupUpdated: true,
+        isAnnotationGroupsUpdated: true,
         currentAnnotation: null,
       };
       break;
@@ -567,7 +567,7 @@ export function annotationsReducer(
       state = {
         ...state,
         isAnnotationGroupError: false,
-        isAnnotationGroupUpdated: false,
+        isAnnotationGroupsUpdated: false,
       };
       break;
     }

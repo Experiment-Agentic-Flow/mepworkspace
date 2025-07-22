@@ -24,9 +24,9 @@ export const getIsLineItemQuantityUpdated = createSelector(
   (state: EstimateTakeoffState) => state.isEstimateItemQuantityUpdated
 );
 
-export const getIsLineItemQuantitiesUpdated = createSelector(
+export const getIsLineItemsQuantitiesUpdated = createSelector(
   getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.isLineItemQuantitiesUpdated
+  (state: EstimateTakeoffState) => state.isLineItemsQuantitiesUpdated
 );
 
 export const getIsLineItemDeleted = createSelector(
@@ -70,7 +70,7 @@ export const getIsWbsUpdatedSuccessfully = createSelector(
 
 export const estimateTakeoffQuery = {
   getSelectedLineItem,
-  getIsLineItemQuantitiesUpdated,
+  getIsLineItemsQuantitiesUpdated,
   getIsLineItemCreated,
   getIsLineItemQuantityUpdated,
   getIsLineItemDeleted,

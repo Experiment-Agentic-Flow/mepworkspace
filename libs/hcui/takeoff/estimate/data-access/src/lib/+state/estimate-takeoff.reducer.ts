@@ -15,7 +15,7 @@ export interface EstimateTakeoffState {
   isEstimateItemError: boolean;
   availableLineItemSizes: ContentItemSize[];
   isLineItemDescriptionUniqueError: boolean;
-  isLineItemQuantitiesUpdated: boolean;
+  isLineItemsQuantitiesUpdated: boolean;
   isEstimateItemReplaced: boolean;
   auditTrailExpandedRowDetails: AuditTrailExpandedRowDetails[];
   isUpdatedWbsSuccessfully: boolean; // used to track if WBS is updated successfully
@@ -36,7 +36,7 @@ export const initialState: EstimateTakeoffState = {
   availableLineItemSizes: [],
   isLineItemDescriptionUniqueError: false,
   isAuditTrailLoaded: false,
-  isLineItemQuantitiesUpdated: false,
+  isLineItemsQuantitiesUpdated: false,
   isEstimateItemReplaced: false,
   auditTrailExpandedRowDetails: [],
   isUpdatedWbsSuccessfully: false,
@@ -255,14 +255,14 @@ export function estimatesTakeoffReducer(
         ...state,
         isAuditTrailLoaded: true,
         //Temporarily fix for HON-31174 issue
-        isLineItemQuantitiesUpdated: false,
+        isLineItemsQuantitiesUpdated: false,
       };
       break;
     }
     case EstimateTakeoffActions.updateLineItemsQuantities.type: {
       state = {
         ...state,
-        isLineItemQuantitiesUpdated: false,
+        isLineItemsQuantitiesUpdated: false,
         isEstimateItemError: false,
       };
       break;
@@ -291,7 +291,7 @@ export function estimatesTakeoffReducer(
 
       state = {
         ...state,
-        isLineItemQuantitiesUpdated: true,
+        isLineItemsQuantitiesUpdated: true,
         auditTrailExpandedRowDetails: auditTrailExpandedDetails,
       };
       break;
