@@ -50,8 +50,11 @@
             [activeContainer]="activeContainer"
             [isPanelOpen]="isBottomPanelOpen"
             [hasGraphicalTakeoff]="true"
+            [showExpandCollapseButton]="showExpandCollapseButton"
+            [isChevronUp]="isChevronUp"
             (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
             (duplicateItemPanelOpenChangeFromAuditTrail)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"
+            (isAreaCollapsedChanged)="onIsAreaCollapsedChanged($event)"
           >
           </mep-takeoff-container>
         </div>

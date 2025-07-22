@@ -34,6 +34,7 @@ export class EstimateTakeoffComponent {
   private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility
   );
+  showExpandCollapseButton = this.isSplitAuditTrailEnabled();
   private readonly shouldUseSplitAuditTrailLayout: Signal<boolean> = computed(() => this.isSplitAuditTrailEnabled());
   isSplitAuditTrailMode$: Observable<boolean> = toObservable(this.shouldUseSplitAuditTrailLayout);
 

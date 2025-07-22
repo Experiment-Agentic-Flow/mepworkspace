@@ -1,4 +1,5 @@
 import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
@@ -18,10 +19,12 @@ export class TakeoffContainerComponent implements OnInit {
   @Input() allowCombinePrimaryDrawing = false;
   @Input() isTakeoffBottomPanelDisabled = false;
   @Input() hasGraphicalTakeoff = false;
+  @Input() showExpandCollapseButton = true;
+  @Input() isChevronUp: boolean = false;
 
   @Output() onTakeoffToolbarMenuClicked = new EventEmitter<TakeoffContainerType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
-  showExpandCollapseButton = true;
+  @Output() isAreaCollapsedChanged = new EventEmitter<boolean>();
 
   private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
 
@@ -76,5 +79,9 @@ export class TakeoffContainerComponent implements OnInit {
 
   onSelectItemId(id: string) {
     this.selectItemIdFromAuditTrail.emit(id);
+  }
+
+  onIsAreaCollapsedChanged(isCollapsed: boolean): void {
+    this.isAreaCollapsedChanged.emit(isCollapsed);
   }
 }

@@ -87,6 +87,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isUpdateFaultToleranceEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
+  private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+      FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility
+    );
+  showExpandCollapseButton = this.isSplitAuditTrailEnabled();
+  isChevronUp = true;
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -472,7 +477,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.activeContainer === container) {
+    if (this.activeContainer === container && !this.isSplitAuditTrailEnabled()) {
       this.isBottomPanelOpen = false;
       this.activeContainer = undefined;
       this.takeoffContainer.activeToolbarItem = undefined;
@@ -722,6 +727,17 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
       });
   }
+
+  onIsAreaCollapsedChanged(isCollapsed: boolean): void {
+    if (isCollapsed) {
+      this.collapseBottomPanel();
+      this.isBottomPanelOpen = false;
+    } else {
+      this.expandBottomPanel();
+      this.isBottomPanelOpen = true;
+    }
+  }
+
 
   ngOnDestroy(): void {
     this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId, this.transactionId);
