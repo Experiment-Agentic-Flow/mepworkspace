@@ -34,11 +34,10 @@
   @if (activeTakeoffLayoutMode === takeoffLayoutModes.SplitAuditTrail) {
     <div class="view-container">
       <div class="split-container h-100">
-        <as-split direction="vertical" [gutterSize]="gutterSize" [useTransition]="true">
+        <as-split direction="vertical" [useTransition]="true">
           <as-split-area
             id="takeoffCanvasSplitArea"
             [size]="splitConfig.areas[0].size"
-
           >
             <div class="search-panel h-100">
               <div class="search-toolbar">
