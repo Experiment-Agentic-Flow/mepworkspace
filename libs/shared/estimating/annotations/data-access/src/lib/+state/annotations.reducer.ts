@@ -230,7 +230,6 @@ export function annotationsReducer(
       );
 
       state = onSave(state, saveObjects);
-
       break;
     }
 
