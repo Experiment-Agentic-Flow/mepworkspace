@@ -31,14 +31,8 @@ describe('AssembliesGridConfig', () => {
       const dataFields = ['description', 'created', 'modified'];
       const config = TestBed.inject(AssembliesGridConfig);
       const columnDefinitions = TestBed.inject(AssembliesGridColumnDefinition);
-      const assemblySpy = jest.spyOn(columnDefinitions,'assemblyDescription', 'get').mockReturnValue({
-        dataField: 'description',
-        caption: 'assemblyDescription',
-      })
-      const designationSpy = jest.spyOn(columnDefinitions,'designationDescription', 'get').mockReturnValue({
-        dataField: 'description',
-        caption: 'designationDescription',
-      })
+      const assemblySpy = jest.spyOn(columnDefinitions,'assemblyDescription', 'get');
+      const designationSpy = jest.spyOn(columnDefinitions,'designationDescription', 'get');
 
       const gridOptions = config.getGridOptions(AssemblyCategory.Assembly);
       expect(gridOptions.columns.length).toEqual(dataFields.length);
@@ -46,21 +40,16 @@ describe('AssembliesGridConfig', () => {
       expect(designationSpy).not.toHaveBeenCalled();
       dataFields.forEach((dataField, index) => {
         expect(gridOptions.columns[index].dataField).toEqual(dataField);
+        expect(gridOptions.columns[index].width).toEqual('33%');
       });
     });
+
     it('should provide the right columns to the grid for when the assemblyCategory is a designation', () => {
-        const dataFields = ['description', 'created', 'modified'];
+        const dataFields = ['description', 'assemblyType', 'created', 'modified'];
         const config = TestBed.inject(AssembliesGridConfig);
         const columnDefinitions = TestBed.inject(AssembliesGridColumnDefinition);
-        const assemblySpy = jest.spyOn(columnDefinitions,'assemblyDescription', 'get').mockReturnValue({
-            dataField: 'description',
-            caption: 'assemblyDescription',
-          })
-          const designationSpy = jest.spyOn(columnDefinitions,'designationDescription', 'get').mockReturnValue({
-            dataField: 'description',
-            caption: 'designationDescription',
-          })
-    
+        const assemblySpy = jest.spyOn(columnDefinitions,'assemblyDescription', 'get');
+        const designationSpy = jest.spyOn(columnDefinitions,'designationDescription', 'get');
   
         const gridOptions = config.getGridOptions(AssemblyCategory.Designation);
         expect(gridOptions.columns.length).toEqual(dataFields.length);
@@ -68,6 +57,7 @@ describe('AssembliesGridConfig', () => {
         expect(designationSpy).toHaveBeenCalled();
         dataFields.forEach((dataField, index) => {
           expect(gridOptions.columns[index].dataField).toEqual(dataField);
+          expect(gridOptions.columns[index].width).toEqual('25%');
         });
     });
   });
