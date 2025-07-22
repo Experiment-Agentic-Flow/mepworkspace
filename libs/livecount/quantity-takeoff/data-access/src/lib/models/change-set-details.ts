@@ -10,7 +10,7 @@ export interface ChangeSetDetails {
   changesets: ChangeSet[];
 }
 
-export interface updateChangeSetRequest {
+export interface ChangeSetUpdateRequest {
   id: string;
   estimateId: string;
   parentId?: string;

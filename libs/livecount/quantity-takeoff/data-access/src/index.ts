@@ -13,3 +13,4 @@ export * from './lib/services/quantity-takeoff-opfs.service';
 export * from './lib/models/connect-file-data.interface';
 export * from './lib/+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 export * from './lib/+state/quantity-takeoff.reducer';
+export * from './lib/constants/constants';

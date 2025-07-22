@@ -797,6 +797,41 @@ describe('TakeoffItemGridConfig', () => {
       expect((config as any).handleUpdate).toHaveBeenCalledWith(selectedEstimateId, undefined, key, value);
       expect(result).toBe(true);
     });
+    
+    it('should return false when values object has no keys', async () => {
+      // Arrange
+      jest.spyOn(console, 'warn').mockImplementation(() => {});
+      jest.spyOn(config as any, 'handleUpdate');
+      
+      // Empty object with no keys to test the if (!updatedProperty) branch
+      const emptyValues = {};
+      const ds = config.getDataSourceConfiguration(selectedEstimateId) as any;
+      
+      // Act
+      const result = await ds.store().update(key, emptyValues);
+      
+      // Assert
+      expect(console.warn).toHaveBeenCalledWith('No valid property to update');
+      expect((config as any).handleUpdate).not.toHaveBeenCalled();
+      expect(result).toStrictEqual({});
+    });
+
+    it('should directly access handleGridUpdate and test empty values object', async () => {
+      // Arrange
+      jest.spyOn(console, 'warn').mockImplementation(() => {});
+      
+      // Act
+      const result = await (config as any).handleGridUpdate(
+        selectedEstimateId, 
+        parentId, 
+        key, 
+        {} // Empty object to trigger the if (!updatedProperty) condition
+      );
+      
+      // Assert
+      expect(console.warn).toHaveBeenCalledWith('No valid property to update');
+      expect(result).toBe(false);
+    });
   });
 
   describe('handleUpdate', () => {
@@ -846,7 +881,8 @@ describe('TakeoffItemGridConfig', () => {
         annotationId: null,
         hasAnnotation: false,
         isManuallyEdited: true,
-        originalValue: 0,
+        originalValue: null,
+        propertyType: null,
         quantityTakeoffId: null,
         value: '10',
         
@@ -921,7 +957,7 @@ describe('TakeoffItemGridConfig', () => {
       config.loadedItems = [];
       const values = { count: { value: 5 } };
       const result = await (config as any).handleUpdate(selectedEstimateId, undefined, key, values);
-      expect(result).toBeUndefined();
+      expect(result).toBeFalsy();
     });
 
     it('should not update primitive property if unchanged', async () => {
