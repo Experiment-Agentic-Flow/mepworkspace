@@ -4,13 +4,21 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ContentListManagerService } from '../services/content-list-manager.service';
 import { CustomAssembliesApiService } from './custom-assemblies-api.service';
+import { AssembliesFacade } from '../+state/assemblies.facade';
 
 describe('CustomAssembliesApiService', () => {
   let discoverySearchService: DiscoverySearchService;
   let contentListManagerService: ContentListManagerService;
+  let assembliesFacade: AssembliesFacade;
+
   beforeEach(() => {
     discoverySearchService = MockService(DiscoverySearchService);
     contentListManagerService = MockService(ContentListManagerService);
+    assembliesFacade = MockService(AssembliesFacade, {
+      onShowHideAISChedulesPreviewPanelClicked: jest.fn(),
+    });
+
+
     TestBed.configureTestingModule({
       providers: [
         CustomAssembliesApiService,
@@ -21,6 +29,10 @@ describe('CustomAssembliesApiService', () => {
         {
           provide: ContentListManagerService,
           useValue: contentListManagerService,
+        },
+         {
+          provide: AssembliesFacade,
+          useValue: assembliesFacade,
         },
       ],
     });
@@ -97,4 +109,12 @@ describe('CustomAssembliesApiService', () => {
       expect(contentListManagerService.getItemsByIds).not.toHaveBeenCalled();
     });
   });
+
+   describe('onShowHideAISChedulesPreviewPanelClicked', () => {
+      it('should call onShowHideAISChedulesPreviewPanelClicked from AssembliesFacade', () => {
+        const subject = TestBed.inject(CustomAssembliesApiService);
+        subject.onShowHideAISChedulesPreviewPanelClicked();
+        expect(assembliesFacade.onShowHideAISChedulesPreviewPanelClicked).toHaveBeenCalled();
+      });
+    });
 });

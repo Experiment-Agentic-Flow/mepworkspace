@@ -7,17 +7,23 @@ import { CommonModule } from '@angular/common';
 import { DxListModule } from 'devextreme-angular';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 describe('DesignationsDrawingThumbnailsListComponent', () => {
   let component: DesignationsDrawingThumbnailsListComponent;
   let fixture: ComponentFixture<DesignationsDrawingThumbnailsListComponent>;
   let drawingsFacadeMock: DrawingsFacade;
   let currentActiveDrawingsSubject: BehaviorSubject<Drawing[]>;  
+  let assembliesFacade: AssembliesFacade;
 
   beforeEach(() => {
     // Create spy for DrawingsFacade
     drawingsFacadeMock = MockService(DrawingsFacade, {
       currentActiveDrawings$: EMPTY
+    });
+
+    assembliesFacade = MockService(AssembliesFacade, {
+      aiSchedules$: of([]) // Mock aiSchedules$ to return an empty array  
     });
     
     TestBed.configureTestingModule({
@@ -28,7 +34,8 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
         DesignationsDrawingThumbnailsListComponent
       ],
       providers: [
-        { provide: DrawingsFacade, useValue: drawingsFacadeMock }
+        { provide: DrawingsFacade, useValue: drawingsFacadeMock },
+        { provide: AssembliesFacade, useValue: assembliesFacade }
       ],
     }).compileComponents();
 
@@ -133,7 +140,7 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
     });
   });
 
-  it('should emit the selected drawing when selection changes', () => {
+  it('should emit the selected drawing when a drawing is selected', () => {
     initComponent();
     
     // Spy on the output event
@@ -141,11 +148,108 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
     
     // Mock the selection changed event from DevExtreme list
     const mockEvent = {
-      addedItems: [{ id: '2', numberText: '', isDigitalDrawing: true }]
+      itemData: { id: '2', numberText: '', isDigitalDrawing: true }
     };
     
-    component.onSelectionChanged(mockEvent);
+    component.onDrawingSelected(mockEvent);
     
     expect(component.selectedDrawingChanged.emit).toHaveBeenCalledWith({ id: '2', numberText: '', isDigitalDrawing: true });
+  });
+
+  describe('ngOnInit', () => {
+    it('should add aiSchedule property to drawings', () => {
+      const mockDrawings = [
+        { id: '1', numberText: 'A-101', isDigitalDrawing: true } as Drawing
+      ];
+      const mockSchedules = [
+        <any>{ id: 's1', drawingId: '1', scheduleName: 'Schedule 1' }
+      ];
+      
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      
+      drawingsFacade.currentActiveDrawings$ = of(mockDrawings);
+      assembliesFacade.aiSchedules$ = of(mockSchedules);
+      
+      initComponent();
+      
+      component.drawings$.subscribe(drawings => {
+        expect(drawings.length).toBe(1);
+        expect(drawings[0].id).toBe('1');
+        expect(drawings[0].aiSchedule).toEqual(mockSchedules[0]);
+        expect(drawings[0].hasAiSchedule).toBe(true);
+      });
+    });
+    
+    it('should set aiSchedule to null when no matching schedule exists', () => {
+      const mockDrawings = [
+        { id: '1', numberText: 'A-101', isDigitalDrawing: true } as Drawing
+      ];
+      const mockSchedules = [
+        <any>{ id: 's1', drawingId: '2', scheduleName: 'Schedule 1' }
+      ];
+      
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      
+      drawingsFacade.currentActiveDrawings$ = of(mockDrawings);
+      assembliesFacade.aiSchedules$ = of(mockSchedules);
+      
+      initComponent();
+      
+      component.drawings$.subscribe(drawings => {
+        expect(drawings.length).toBe(1);
+        expect(drawings[0].id).toBe('1');
+        expect(drawings[0].aiSchedule).toBeNull();
+        expect(drawings[0].hasAiSchedule).toBe(false);
+      });
+    });
+    
+    it('should handle null or undefined aiSchedules', () => {
+      const mockDrawings = [
+        { id: '1', numberText: 'A-101', isDigitalDrawing: true } as Drawing
+      ];
+      
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      
+      drawingsFacade.currentActiveDrawings$ = of(mockDrawings);
+      assembliesFacade.aiSchedules$ = of(null);
+      
+      initComponent();
+      
+      component.drawings$.subscribe(drawings => {
+        expect(drawings.length).toBe(1);
+        expect(drawings[0].id).toBe('1');
+        expect(drawings[0].aiSchedule).toBeNull();
+        expect(drawings[0].hasAiSchedule).toBe(false);
+      });
+    });
+    
+    it('should correctly identify drawing with a matching aiSchedule', () => {
+      const mockDrawings = [
+        { id: '1', numberText: 'A-101', isDigitalDrawing: true } as Drawing,
+        { id: '2', numberText: 'B-101', isDigitalDrawing: true } as Drawing
+      ];
+      const mockSchedules = [
+        <any>{ id: 's1', drawingId: '1', scheduleName: 'Schedule 1' }
+      ];
+      
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      
+      drawingsFacade.currentActiveDrawings$ = of(mockDrawings);
+      assembliesFacade.aiSchedules$ = of(mockSchedules);
+      
+      initComponent();
+      
+      component.drawings$.subscribe(drawings => {
+        expect(drawings.length).toBe(2);
+        expect(drawings[0].id).toBe('1');
+        expect(drawings[0].hasAiSchedule).toBe(true);
+        expect(drawings[1].id).toBe('2');
+        expect(drawings[1].hasAiSchedule).toBe(false);
+      });
+    });
   });
 });

@@ -1,15 +1,18 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DesignationsAutoCreateComponent } from './designations-auto-create.component';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
+import { CanvasComponent, CanvasLassoToolbarComponent, CanvasLayoutComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
   let fixture: ComponentFixture<DesignationsAutoCreateComponent>;
+  let assembliesFacade: AssembliesFacade;
   
   // Mock translations for testing
   const translations = {
@@ -22,11 +25,18 @@ describe('DesignationsAutoCreateComponent ', () => {
   };
 
   beforeEach(() => {
+    assembliesFacade = MockService(AssembliesFacade, {
+      showAISchedulesPreviewPanel: signal(false)
+    });
+
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [
         DesignationsAutoCreateComponent,
+        MockComponent(CanvasComponent),
         MockComponent(DesignationsDrawingThumbnailsListComponent),
+        MockComponent(CanvasLayoutComponent),
+        MockComponent(CanvasLassoToolbarComponent),
         TranslocoTestingModule.forRoot({
           langs: { en: translations },
           translocoConfig: {
@@ -34,8 +44,17 @@ describe('DesignationsAutoCreateComponent ', () => {
             defaultLang: 'en'
           }
         })
-      ]
+      ],
+      providers: [
+        { provide: AssembliesFacade, useValue: assembliesFacade },
+      ],
     }).compileComponents();
+     TestBed.overrideComponent(DesignationsAutoCreateComponent, {
+      set: {
+        imports: [TranslocoTestingModule],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
+    });
   });
 
   function initComponent() {
@@ -57,6 +76,11 @@ describe('DesignationsAutoCreateComponent ', () => {
       // Verify the message is displayed
       component.selectedDrawing = null; // Ensure selectedDrawing is null
       fixture.detectChanges();
+
+
+      const designationsAutoCreateContainer = fixture.debugElement.query(By.css('#designationsAutoCreateContainer'));
+      const innerHtmlContent: string = designationsAutoCreateContainer.nativeElement.innerHTML;
+      console.log('designationsAutoCreateContainer', innerHtmlContent);
 
       const noDrawingContainer = fixture.debugElement.query(By.css('#noDrawingSelectedContainer'));
       const noDrawingMessage = fixture.debugElement.query(By.css('#noDrawingSelectedMessage'));
@@ -90,7 +114,7 @@ describe('DesignationsAutoCreateComponent ', () => {
       initComponent();    
       
       // Simulate selection change
-      const mockDrawing = { id: '1', name: 'Test Drawing', isDigitalDrawing: true };
+      const mockDrawing = { id: '1', scheduleName: 'Test Drawing', isDigitalDrawing: true };
       component.onSelectedDrawingChanged(<any>mockDrawing);
       
       expect(component.selectedDrawing).toBe(mockDrawing);
