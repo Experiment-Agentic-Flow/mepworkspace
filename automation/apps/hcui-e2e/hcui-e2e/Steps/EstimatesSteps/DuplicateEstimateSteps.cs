@@ -175,12 +175,6 @@ public class DuplicateEstimateSteps
     _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInGraphical(_countBasedAssembly.Source, _countBasedAssembly.SearchString, false, false);
   }
 
-  [Given(@"the estimator takeoff a Count based Item Library item in Graphical Takeoff for Copy Estimate")]
-  public void GivenTheEstimatorTakeoffACountBasedItemLibraryItemInGraphicalTakeoffForCopyEstimate()
-  {
-    _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical();
-  }
-
   [Given(@"the estimator takeoff a Length based Custom item in Graphical Takeoff for Copy Estimate")]
   public void GivenTheEstimatorTakeoffALengthBasedCustomItemInGraphicalTakeoffForCopyEstimate()
   {
