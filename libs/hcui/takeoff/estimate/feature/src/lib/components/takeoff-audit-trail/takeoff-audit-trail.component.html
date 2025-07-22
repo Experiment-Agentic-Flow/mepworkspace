@@ -2,13 +2,13 @@
   <mep-takeoff-audit-trail-grid
     [dataSource]="auditTrail"
     [hasGraphicalTakeoff]="hasGraphicalTakeoff"
+    (selectedItemId)="onSelectItemId($event)"
     (editSelectedRowClicked)="onAuditTrailGridEditRowClicked($event)"
     (replaceSelectedRowClicked)="onAuditTrailGridReplaceRowClicked($event)"
     (isMultipleDuplicateItemsPopUpVisible)="onMultipleDuplicateItemsPopUpVisible($event)"
     (isChangeWorkBreakdownsPopUpVisible)="onChangeWorkBreakdownsPopUpVisible($event)"
   >
   </mep-takeoff-audit-trail-grid>
-
 
   <mep-takeoff-duplicate-multiple-items
     [visible]="isMultipleDuplicateItemsPopUpVisible"
@@ -20,7 +20,7 @@
     [visible]="isChangeWorkBreakdownsPopUpVisible"
     (isPopUpOpen)="onChangeWorkBreakdownsPopUpVisible($event)"
     (wbsUpdateSuccess)="onWbsUpdateSuccess()"
-    ></mep-takeoff-change-work-breakdowns>
+  ></mep-takeoff-change-work-breakdowns>
 
   <mep-takeoff-replace-item
     *ngIf="isReplaceTakeoffPanelOpen"
