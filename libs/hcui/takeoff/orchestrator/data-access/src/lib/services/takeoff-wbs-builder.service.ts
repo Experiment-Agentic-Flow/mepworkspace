@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNodeExtended, WbsUpdate, WbsUpdateAction, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@ngneat/transloco';
 
@@ -18,13 +18,57 @@ export class TakeoffWbsBuilderService {
     const tagsToRemove = nodes.filter((node) => !node.id);
 
     if (tagsToUpdate.length > 0) {
-      this.buildWbsForLineItem(estimateLineItem, tagsToUpdate);      
+      this.buildWbsForLineItem(estimateLineItem, tagsToUpdate);
       this.buildWbsForAssemblyItem(estimateLineItem, tagsToUpdate);
     }
 
     if (tagsToRemove.length > 0) {
       this.removeWbsPropertiesForLineItem(estimateLineItem, tagsToRemove);
     }
+  }
+
+  setWbsDataForUpdate(estimateId: string, estimateLineItem: EstimateLineItem[], nodes: WbsNodeExtended[]): WbsUpdate {
+    if (nodes == null || nodes.length === 0) {
+      return;
+    };
+    let wbsUpdate: WbsUpdate = {
+      estimateId: estimateId,
+      lineIds: estimateLineItem.map((item) => item.id),
+      workBreakdown1: null,
+      workBreakdown2: null,
+      workBreakdown3: null,
+      workBreakdown4: null,
+    }
+
+    const tagsToUpdate = nodes.filter((node) => this.shouldIncludeNodeInUpdate(node, estimateLineItem));
+    const tagsToRemove = nodes.filter((node) => !node.id);
+
+    if (tagsToUpdate.length > 0) {
+      tagsToUpdate.forEach((node) => {
+        const wbsProperty = this.getProperty(node);
+        wbsUpdate[wbsProperty] = {
+          action: WbsUpdateAction.Set,
+          value: node.nodeName,
+          metadata:{
+            nodeId: node.id,
+            forestId: node.forestId,
+            treeId: node.treeId,
+            categoryName: this.translocoService.translate(`${wbsProperty}`, {}, 'en-US'),
+          }
+        };
+      });
+    }
+
+    if (tagsToRemove.length > 0) {
+      tagsToRemove.forEach((node) => {
+        const wbsProperty = this.getProperty(node);
+        wbsUpdate[wbsProperty] = {
+          action: WbsUpdateAction.Clear,
+        };
+      });
+    }
+
+    return wbsUpdate;
   }
 
   //Set the wbs information and wbs metadata to the estimate line item
@@ -58,13 +102,13 @@ export class TakeoffWbsBuilderService {
     };
   }
 
-  private removeWbsPropertiesForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {    
+  private removeWbsPropertiesForLineItem(estimateLineItem: EstimateLineItem, nodes: WbsNodeExtended[]) {
     if (!estimateLineItem.wbsMetadata) {
       estimateLineItem.wbsMetadata = {};
     } else {
       nodes.forEach((node) => {
         this.removePropertyAndMetadata(estimateLineItem, node);
-      });  
+      });
     }
   }
 
@@ -145,5 +189,22 @@ export class TakeoffWbsBuilderService {
     } else {
       wbsTags.push({ treeId: wbsTree.id, treeName: wbsTree.name } as WbsNodeExtended);
     }
+  }
+
+  private shouldIncludeNodeInUpdate(node: WbsNodeExtended, estimateLineItem: EstimateLineItem[]): boolean {
+    // Filter out nodes with no id or with "Multiple Values" id
+    if (!node.id || node.id === this.MULTIPLE_VALUES) {
+      return false;
+    }
+
+    // Check if the node is already in all estimateLineItems' wbsMetadata
+    // If this node exists in all line items, filter it out
+    const wbsProperty = this.getProperty(node);
+    return !estimateLineItem.every((item) => {
+      if (item.wbsMetadata && item.wbsMetadata[wbsProperty]) {
+        return item.wbsMetadata[wbsProperty].nodeId === node.id;
+      }
+      return false;
+    });
   }
 }

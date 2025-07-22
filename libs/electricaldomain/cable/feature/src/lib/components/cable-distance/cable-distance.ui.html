@@ -4,7 +4,7 @@
         <div class="correction-factor-container" *transloco="let t">
             <div class="correction-factor-sub-container">
                 <div class="modus-text-input correction-factor-label-inputtext-container"
-                     style="width: 240px; line-height: 32px; padding: 0px;">
+                     style="width: 240px; line-height: 32px; padding: 0px;" [class.disabled] = "!isInputEnabledSignal()">
                     <div class="label-container">
                         <label class="correction-factor-label-text">{{t('cable.details.distance')}}</label>
                     </div>
@@ -33,13 +33,13 @@
                         <label class="label-text-normal" style="width: 184px; line-height: 32px;">Ci</label>
                         <div class="correction-factor-override-button-container">
                             <mep-electricaldomain-override-button [shouldOverride]="cableThermalIns.settings.shouldOverrideCi"
-                                (updateOverride)="onUpdateShouldOverrideCi($event)">
+                                [isInputEnabledValue]="isInputEnabledSignal()" (updateOverride)="onUpdateShouldOverrideCi($event)">
                             </mep-electricaldomain-override-button>
                         </div>
                     </div>
 
                     <div class="modus-text-input" style="width: 240px; padding: 0px;"
-                        [ngClass]="{'disabled' : cableThermalIns.settings.shouldOverrideCi === false}">
+                        [ngClass]="{'disabled' : cableThermalIns.settings.shouldOverrideCi === false || !isInputEnabledSignal()}">
                         
                         @if (cableThermalIns.settings.shouldOverrideCi) {
                             <div class="input-container medium correction-factor-input-text"

@@ -11,7 +11,7 @@ describe('TrimbleLibrarySearchConfig', () => {
   let mockColumns: MEPColumnOptions[];
   let searchAdapter: TrimbleLibrarySearchAdapter;
   let authenticateApi: AuthenticateApi;
-  
+
   beforeEach(() => {
     localStorage = {
       getItem: jest.fn().mockImplementation(() => {
@@ -82,10 +82,32 @@ describe('TrimbleLibrarySearchConfig', () => {
       let searchConfig = TestBed.inject(TrimbleLibrarySearchConfig);
 
       const gridOptions = searchConfig.components.resultsComponent.componentConfig.gridOptions;
-      
+
       gridOptions.stateStoring.customLoad();
 
       expect(spy).toHaveBeenCalledWith('library-content-search-grid-user-state-user_123');
+    });
+
+    it('should remove pageIndex from loaded state', () => {
+      jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
+
+      localStorage.getItem.mockImplementation(() => {
+        return JSON.stringify({
+          columns: [{ dataField: 'column1' }],
+          selectedRowKeys: ['row1'],
+          pageIndex: 2
+        });
+      });
+
+      let searchConfig = TestBed.inject(TrimbleLibrarySearchConfig);
+      const gridOptions = searchConfig.components.resultsComponent.componentConfig.gridOptions;
+
+      const loadedState = gridOptions.stateStoring.customLoad();
+
+      expect(loadedState).toBeDefined();
+      expect(loadedState.columns).toBeDefined();
+      expect(loadedState.selectedRowKeys).toBeDefined();
+      expect(loadedState.pageIndex).toBeUndefined();
     });
 
     it('should call local storage for saving grid state with specific key and empty selected row keys', () => {
@@ -93,9 +115,9 @@ describe('TrimbleLibrarySearchConfig', () => {
       const spy = jest.spyOn(localStorage, 'setItem');
 
       let searchConfig = TestBed.inject(TrimbleLibrarySearchConfig);
-      
+
       const gridOptions = searchConfig.components.resultsComponent.componentConfig.gridOptions;
-      
+
       const gridState = { columns: [{ dataField: 'column1' }], selectedRowKeys: ['row1', 'row2'] };
       gridOptions.stateStoring.customSave(gridState);
 

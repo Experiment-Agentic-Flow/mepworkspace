@@ -9,7 +9,9 @@ import { AltchaStatusConfig, DownloadOptions } from '@hcworkspace/vendorweb3d/sh
 })
 export class ProductPopupActionsComponent {
   @Input() hasExtendedAccess: boolean;
-  @Input() downloading: boolean;
+  @Input() isDownloading: boolean;
+  @Input() downloadProgressPercent: number;
+  @Input() isDownloadingSingleFile: boolean;
   @Input() isAltchaStatusVisible: boolean;
   @Output() add = new EventEmitter<DownloadOptions>();
   @Output() download = new EventEmitter<{ downloadOptions: DownloadOptions; fileId?: number }>();

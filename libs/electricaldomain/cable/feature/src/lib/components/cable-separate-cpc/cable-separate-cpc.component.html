@@ -6,7 +6,8 @@
         <div class="cpc-switch">
             <modus-switch [label]="t('cable.cpc.separateConductor')" #sepCpcIsUsed
                 [checked]="sepCpc.val.isUsed"
-                (switchClick)="onUpdateIsChecked(sepCpc.val, sepCpcIsUsed.checked)">
+                (switchClick)="onUpdateIsChecked(sepCpc.val, sepCpcIsUsed.checked)" 
+                [disabled]="!isInputEnabledSignal()">
             </modus-switch>
         </div>
         <div class="cable-dropdown-container" *ngIf="sepCpcIsUsed.checked" style="padding-bottom: 18px; padding-right: 8px;">
@@ -14,16 +15,17 @@
                 <label class="cable-label-text" style="width: 200px;">{{t('cable.cpc.size')}}</label>
                 <div class="common-override-button-container">
                     <mep-electricaldomain-override-button [shouldOverride]="!sepCpc.val.isAuto"
-                        (updateOverride)="onUpdateIsAuto(sepCpc.val, $event)">
+                        [isInputEnabledValue]="isInputEnabledSignal()"(updateOverride)="onUpdateIsAuto(sepCpc.val, $event)">
                     </mep-electricaldomain-override-button>
                 </div>
             </div>
             <div class="dropdown-container" style="width: 224px;">
-                <div class="dropdown-input-container" [ngClass]="{'disabled' : sepCpc.val.isAuto}"
-                    style="width: 224px;">
+                @let isDisable = sepCpc.val.isAuto || !isInputEnabledSignal();
+                <div class="dropdown-input-container" [ngClass]="{'disabled' : isDisable}"
+                    [class.disable]="!isInputEnabledSignal()" style="width: 224px;">
                     <mat-select id="cpcsize" class="dropdown-input-text dropdown-icon-16"
                         [(ngModel)]="sepCpc.val.sizeId" (selectionChange)="onUpdateSizeId(sepCpc.val, $event)"
-                        [ngClass]="{'disabled' : sepCpc.val.isAuto}" [disabled]="sepCpc.val.isAuto">
+                        [ngClass]="{'disabled' : isDisable}" [disabled]="sepCpc.val.isAuto">
                         <mat-option class="dropdown-input-text dropdown-option-notick"
                             *ngFor="let item of sepCpc.opts.sizeId.availableOptions" [value]="item.value">
                             {{item.displayValue}}

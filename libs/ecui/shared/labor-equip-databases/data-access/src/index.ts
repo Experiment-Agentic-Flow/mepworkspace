@@ -6,11 +6,16 @@ export * from './lib/models/dto/labeqdbdto';
 export * from './lib/+state/labeqdb.effects';
 export * from './lib/+state/labeqdb.facade';
 export * from './lib/+state/labeqdb.reducer';
+export * from './lib/+state/labeqdb.actions';
 
 //export * from './lib/config/labor-equip-trades.config';
 export * from './lib/models/dto/labeqtradedto';
 export * from './lib/services/labeqtrade.service';
+export * from './lib/services/crew.service';
+export * from './lib/services/databases.service';
+export * from './lib/services/ratetable.service';
 
+export * from './lib/models/choosecrewresult';
 export * from './lib/models/dto/labeqcrewdto';
 
 export * from './lib/models/dto/labeqratetabledto';

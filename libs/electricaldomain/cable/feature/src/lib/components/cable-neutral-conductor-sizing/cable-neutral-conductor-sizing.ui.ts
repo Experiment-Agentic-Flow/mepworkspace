@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
 import { CableFacade, CableNeutral, NeutralSizeConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -18,11 +18,12 @@ export class CableNeutralConductorSizingUi {
 
   neutralSizeConductor$: Observable<CableNeutral | undefined>;
   neutralSizeConductorOpts$: Observable<NeutralSizeConductorOptions | undefined>;
+  isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private cableFacade: CableFacade) {
     this.neutralSizeConductorOpts$ = cableFacade.fetchedCableNeutralSettingOptions$
     this.neutralSizeConductor$ = cableFacade.neutralSizeSetting$;
-
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   onUpdateReducedNeutral(event: MatSelectChange) {
