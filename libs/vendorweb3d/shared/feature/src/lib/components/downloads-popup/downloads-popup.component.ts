@@ -3,7 +3,6 @@ import { DownloadFilesService } from '../../services/download-files/download-fil
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
-  AltchaState,
   DownloadFilesData,
   DownloadHistory,
   DownloadScreenType,
@@ -13,18 +12,16 @@ import {
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { filter, map, Observable, Subject, takeUntil } from 'rxjs';
+import { filter, Observable, Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
 import {
   Vendorweb3dDownloadFilesFacade,
   getDownloadHistoryLoading,
-  ChallengeService,
   getIsReportIssueSuccess,
   Vendorweb3dFittingIssuesFacade,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tabs';
-import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
 
 @Component({
   selector: 'mep-downloads-popup',
@@ -33,7 +30,6 @@ import { AltchaVerificationService } from '../../services/altcha-verification/al
   standalone: false,
 })
 export class DownloadsPopupComponent implements OnInit, OnDestroy {
-  @ViewChild('altchaWidget') altchaWidget: ElementRef;
   @Input() isBasicTreeStucture: boolean;
   private readonly unsubscribe$ = new Subject<void>();
   showPopup$: Observable<boolean>;
@@ -70,7 +66,6 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   showToastNotification: boolean = false;
   historyLoading$: Observable<boolean>;
   hideRoutePopup: boolean;
-  challengeUrl: string;
 
   tabs = [
     {
@@ -93,14 +88,11 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     private fittingIssuesFacade: Vendorweb3dFittingIssuesFacade,
     private fileDownloadService: DownloadFilesService,
     private toastControlService: ToastControlService,
-    private store: Store,
-    private challengeService: ChallengeService,
-    private altchaVerificationService: AltchaVerificationService
+    private store: Store
   ) {}
 
   ngOnInit(): void {
     this.historyLoading$ = this.store.select(getDownloadHistoryLoading);
-    this.challengeUrl = this.challengeService.getChallengeUrl();
 
     this.initializeDownloadCSV();
     this.loadDownloadHistory();
@@ -200,19 +192,6 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     }
   }
 
-  onAltchaComplete(event: CustomEvent): void {
-    this.altchaVerificationService.setStatus(event?.detail?.state);
-    const eventState = event?.detail?.state;
-    if (eventState=== AltchaState.VERIFIED) {
-      this.fileDownloadService.challenge.next(event.detail.payload);
-    }
-
-    if (eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
-      const element = this.altchaWidget.nativeElement;
-      element.reset();
-    }
-  }
-
   updateDownloadHistory(): void {
     this.historyFiles = [];
     this.downloadFilesFacade.clearDownloadsHistory();
@@ -277,7 +256,6 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
           this.fileDownloadService.initDownloadFiles(
             this.getFilesToDownload(),
             DownloadScreenType.DownloadPopup,
-            this.altchaWidget,
             this.isBasicTreeStucture
           );
         }

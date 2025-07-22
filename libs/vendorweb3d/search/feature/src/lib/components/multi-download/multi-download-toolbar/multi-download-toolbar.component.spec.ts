@@ -3,7 +3,7 @@ import { MultiDownloadToolbarComponent } from './multi-download-toolbar.componen
 import { DownloadService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { BehaviorSubject, of, Subject, take } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import {
   ConfirmDownloadPopupDescription,
   DownloadScreenType,
@@ -15,7 +15,7 @@ import {
   ProductDetails,
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 
@@ -26,14 +26,8 @@ describe('MultiDownloadToolbarComponent', () => {
   let searchFacade: Vendorweb3dSearchFacade;
   let popupService: PopupControlService;
   let downloadFilesService: DownloadFilesService;
-  let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
 
   beforeEach(async () => {
-    altchaVisibilitySubject = new BehaviorSubject<{ isVisible: boolean; screenType: string }>({
-      isVisible: false,
-      screenType: '',
-    });
-
     const mockDownloadFilesFacade = {
       addDownloads: jest.fn(),
       routePopupDoNotShow$: of(false),
@@ -56,8 +50,7 @@ describe('MultiDownloadToolbarComponent', () => {
       cancelDownload: jest.fn(),
       downloading: new BehaviorSubject<DownloadState>({ screenType: '', isDownloading: false }),
       downloadFilesInit: new Subject<boolean>(),
-      initDownloadFiles: jest.fn(),
-      challenge: new Subject<string>()
+      initDownloadFiles: jest.fn()
     };
 
     await TestBed.configureTestingModule({
@@ -268,13 +261,6 @@ describe('MultiDownloadToolbarComponent', () => {
   it('should call initDownloadFiles when downloadFilesInit emits true', () => {
     component.isBasicTreeStucture = false;
     component.downloadOption = MultiDownloadOptions.ITM;
-    const mockElement = {
-      verify: jest.fn(),
-      reset: jest.fn(),
-    };
-    component.altchaWidget = {
-      nativeElement: mockElement,
-    } as unknown as ElementRef;
 
     component.ngOnInit();
     downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
@@ -298,7 +284,6 @@ describe('MultiDownloadToolbarComponent', () => {
       }
     ],
       DownloadScreenType.ProductView,
-      component.altchaWidget,
       false
     );
   });
@@ -438,52 +423,6 @@ describe('MultiDownloadToolbarComponent', () => {
       await component.download({ downloadOption: MultiDownloadOptions.RFA, applicationVersion: 2025 });
 
       expect(component.rfaSelectedCount).toBe(10);
-    });
-  });
-
-  describe('Altcha Complete', () => {
-    it('should set altcha status and challenge id when captcha verified', () => {
-      const mockElement = {
-        verify: jest.fn(),
-        reset: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
-
-      const mockEvent = new CustomEvent('altchaComplete', {
-        detail: {
-          state: 'verified',
-        },
-      });
-
-      component.download({ downloadOption: MultiDownloadOptions.ALL, applicationVersion: 2024 });
-      component.onAltchaComplete(mockEvent);
-
-      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
-    });
-
-    it('should reset capthca when captha unverified', () => {
-      const mockElement = {
-        verify: jest.fn(),
-        reset: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
-
-      const mockEvent = new CustomEvent('altchaComplete', {
-        detail: {
-          state: 'unverified',
-          payload: 'payload',
-        },
-      });
-
-      component.onAltchaComplete(mockEvent);
-
-      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
   });
 
