@@ -119,3 +119,16 @@ Scenario: Duplicate Estimate with new layer
 Examples:
     | regionIndustry |
     | USElec         |
+
+Scenario: Duplicate Estimate with annotations and estimate line items
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a Count based Item Library item in Graphical Takeoff for Copy Estimate
+  And the estimator takeoff a Count only Assembly item in Graphical Takeoff for Copy Estimate
+  And the estimator takeoff a Length based Custom item in Graphical Takeoff for Copy Estimate
+  And the estimator navigates to all estimates page
+  When the estimator duplicates the estimate
+  Then the data for annotations and estimate line items is displayed correctly in the duplicated estimate
+
+Examples:
+    | regionIndustry |
+    | USElec         |

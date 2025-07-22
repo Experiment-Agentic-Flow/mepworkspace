@@ -2,18 +2,23 @@ using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Closeout;
 using hcui_e2e.Helpers.Common;
-using hcui_e2e.Helpers.DrawingHelper;
 using hcui_e2e.Helpers.Estimates;
+using hcui_e2e.Helpers.GraphicalTakeOffHelper;
 using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Model;
+using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.Estimates;
+using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.Pages.NavigationMenu;
-using liveCount_e2e.Pages.Header;
+using hcui_e2e.TestData;
 using liveCount_e2e.Helper;
+using liveCount_e2e.Pages.Header;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.project.Helper;
 using MEP.automation.settings.Helper;
 using MEP.automation.settings.Pages;
@@ -29,16 +34,16 @@ namespace hcui_e2e.Steps.EstimatesSteps;
 public class DuplicateEstimateSteps
 {
   private AssertHelper _assertHelper;
+  private AuditTrailPage _auditTrailPage;
   private CanvasLayerPage _canvasLayerPage;
   private CanvasSetupHelper _canvasSetupHelper;
   private CommonHelper _commonHelper;
-  private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[0];
-  private DrawingHelper _drawingHelper;
   private EstimateHelper _estimateHelper;
   private EstimatesPage _estimatesPage;
   private EstimateWBSHelper _estimateWbsHelper;
   private GeneralExpensesHelper _generalExpensesHelper;
   private GeneralExpensesPage _generalExpensesPage;
+  private GraphicalTakeOffPage _graphicalTakeOffPage;
   private HeaderPage _headerPage;
   private IndirectLaborHelper _indirectLaborHelper;
   private LaborPage _laborPage;
@@ -52,23 +57,45 @@ public class DuplicateEstimateSteps
   private Spinners _spinners;
   private SubContractorsHelper _subContractorsHelper;
   private WaitHelper _waitHelper;
+
+  private CanvasAnnotationHelper _canvasAnnotationHelper;
+  private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+  private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+  private GraphicalTakeOffHelper _graphicalTakeOffHelper;
+  private CreateEstimateDataModel _createEstimateData = JsonConvert.DeserializeObject<List<CreateEstimateDataModel>>(File.ReadAllText(@"../../../TestData/EstimatesData.json"))[0];
   private List<CloseoutLineItemData> closeoutGeneralExpensesList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/GeneralExpenses.json"));
   private List<CloseoutLineItemData> closeoutIndirectLaborList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/IndirectLabor.json"));
   private List<CloseoutLineItemData> closeoutRentalEquipmentList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/RentalEquipment.json"));
   private List<CloseoutLineItemData> closeoutSubContractorsList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/SubContractors.json"));
+  private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[85];
+  private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[15];
+  private EstimateLineItemData itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[18];
+
+  private string _scenarioRegionIndustry;
   private int index = 1;
   private string expectedNumberOfDrawings = "2 Drawings";
+  private RectangleCoords xyRecCoords = new(300, 230, 361, 410);
 
-  public DuplicateEstimateSteps(AssertHelper assertHelper, CanvasLayerPage canvasLayerPage, CanvasSetupHelper canvasSetupHelper, CommonHelper commonHelper, DrawingHelper drawingHelper,EstimatesPage estimatesPage, EstimateHelper estimateHelper, EstimateWBSHelper estimateWbsHelper, GeneralExpensesHelper generalExpensesHelper, GeneralExpensesPage generalExpensesPage, HeaderPage headerPage,IndirectLaborHelper indirectLaborHelper, LaborPage laborPage, LeftHandNavigationPanelPage leftHandNavigationPanelPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper, RentalEquipmentPage rentalEquipmentPage, SettingsStyleHelper settingsStyleHelper, SettingsStylesPage settingsStylesPage, Spinners spinners, SubContractorsHelper subContractorsHelper, WaitHelper waitHelper)
+  public DuplicateEstimateSteps(AssertHelper assertHelper, AuditTrailPage auditTrailPage, CanvasLayerPage canvasLayerPage,
+    CanvasSetupHelper canvasSetupHelper, CommonHelper commonHelper, EstimatesPage estimatesPage, GraphicalTakeOffPage graphicalTakeOffPage,
+    EstimateHelper estimateHelper, EstimateWBSHelper estimateWbsHelper, GeneralExpensesHelper generalExpensesHelper,
+    GeneralExpensesPage generalExpensesPage, HeaderPage headerPage,IndirectLaborHelper indirectLaborHelper,
+    LaborPage laborPage, LeftHandNavigationPanelPage leftHandNavigationPanelPage, NavigationMenuPage navigationMenuPage,
+    ProjectHelper projectHelper, RentalEquipmentHelper rentalEquipmentHelper,
+    RentalEquipmentPage rentalEquipmentPage, SettingsStyleHelper settingsStyleHelper, SettingsStylesPage settingsStylesPage,
+    Spinners spinners, SubContractorsHelper subContractorsHelper, WaitHelper waitHelper,
+    CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage, CanvasAnnotationHelper canvasAnnotationHelper,
+    GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage, GraphicalTakeOffHelper graphicalTakeOffHelper)
   {
     _assertHelper = assertHelper;
+    _auditTrailPage = auditTrailPage;
     _canvasLayerPage = canvasLayerPage;
     _canvasSetupHelper = canvasSetupHelper;
     _commonHelper = commonHelper;
-    _drawingHelper = drawingHelper;
     _estimatesPage = estimatesPage;
     _estimateHelper = estimateHelper;
     _estimateWbsHelper = estimateWbsHelper;
+    _graphicalTakeOffPage = graphicalTakeOffPage;
     _generalExpensesHelper = generalExpensesHelper;
     _generalExpensesPage = generalExpensesPage;
     _headerPage = headerPage;
@@ -84,6 +111,10 @@ public class DuplicateEstimateSteps
     _settingsStylesPage = settingsStylesPage;
     _spinners = spinners;
     _waitHelper = waitHelper;
+    _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+    _canvasAnnotationHelper = canvasAnnotationHelper;
+    _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+    _graphicalTakeOffHelper = graphicalTakeOffHelper;
   }
 
   [Given(@"the estimator adds subcontractor group")]
@@ -136,6 +167,24 @@ public class DuplicateEstimateSteps
     _waitHelper.WaitUntilUrlContains("settings");
     _settingsStyleHelper.CreateNewStyleWithParameters(false);
     _headerPage.ClickGoBackLink();
+  }
+
+  [Given(@"the estimator takeoff a Count only Assembly item in Graphical Takeoff for Copy Estimate")]
+  public void GivenTheEstimatorTakeoffACountOnlyAssemblyItemInGraphicalTakeoffForCopyEstimate()
+  {
+    _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInGraphical(_countBasedAssembly.Source, _countBasedAssembly.SearchString, false, false);
+  }
+
+  [Given(@"the estimator takeoff a Count based Item Library item in Graphical Takeoff for Copy Estimate")]
+  public void GivenTheEstimatorTakeoffACountBasedItemLibraryItemInGraphicalTakeoffForCopyEstimate()
+  {
+    _commonHelper.CommonStepsToTakeoffACountBasedItemLibraryItemInGraphical();
+  }
+
+  [Given(@"the estimator takeoff a Length based Custom item in Graphical Takeoff for Copy Estimate")]
+  public void GivenTheEstimatorTakeoffALengthBasedCustomItemInGraphicalTakeoffForCopyEstimate()
+  {
+    _commonHelper.CommonStepsToTakeoffALengthBasedCustomItemInGraphical(false);
   }
 
   [When(@"the estimator duplicates the estimate")]
@@ -258,6 +307,22 @@ public class DuplicateEstimateSteps
     Assert.Equal("Default", _canvasLayerPage.ReturnTextFromLayerList(0));
     Assert.Equal("LCN Auto Layer", _canvasLayerPage.ReturnTextFromLayerList(1));
     Assert.Equal("_LCN AUTO STYLE", _canvasLayerPage.ReturnTextFromAssociatedLayerStyle(1));
+    _projectHelper.DeleteAllProjects();
+  }
+
+  [Then(@"the data for annotations and estimate line items is displayed correctly in the duplicated estimate")]
+  public void ThenTheDataForAnnotationsAndEstimateLineItemsIsDisplayedCorrectlyInTheDuplicatedEstimate()
+  {
+    _estimatesPage.DoubleClickFirstEstimateDisplayed();
+    _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+    _graphicalTakeOffPage.MoveSplitGutterIcon();
+    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0);
+    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedAssembly, 1, false, "wbs", true, true);
+    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryData, 2);
+    _graphicalTakeOffPage.MoveSplitGutterIconDown();
+    _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+    _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
+    Assert.True(_graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen());
     _projectHelper.DeleteAllProjects();
   }
 
