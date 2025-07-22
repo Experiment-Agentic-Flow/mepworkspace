@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectorRef } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {
   AuthorizationClaims,
   MepAuthenticateFacade,
@@ -43,7 +43,6 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
     private licenseFacade: LicenseFacade,
     private popupControlService: PopupControlService,
     private tokenParserService: TokenParserService,
-    private ChangeDetectorRef: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -80,23 +79,6 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
       .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
         this.hasExtendedAccess = isAuthenticated && hasLicense;
       });
-  }
-
-  doesEmailHaveEllipsis(): boolean {
-    const element = this.userEmailElement?.nativeElement;
-    return element.scrollWidth > element.clientWidth;
-  }
-
-  onPopupShown() {
-    setTimeout(() => {
-      if (this.doesEmailHaveEllipsis()) {
-        this.emailToolTip = true;
-      } else {
-        this.emailToolTip = false;
-      }
-
-      this.ChangeDetectorRef.detectChanges();
-    });
   }
 
   ngOnDestroy(): void {
