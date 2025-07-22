@@ -8,6 +8,7 @@ import { DesignationsDrawingThumbnailsListComponent } from '../../components/des
 import { MockComponent, MockService } from 'ng-mocks';
 import { CanvasComponent, CanvasLassoToolbarComponent, CanvasLayoutComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { CommonModule } from '@angular/common';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
@@ -43,15 +44,17 @@ describe('DesignationsAutoCreateComponent ', () => {
             availableLangs: ['en'],
             defaultLang: 'en'
           }
-        })
+        }),
+        // Add CommonModule for ngIf support in standalone component
+        CommonModule
       ],
       providers: [
         { provide: AssembliesFacade, useValue: assembliesFacade },
       ],
     }).compileComponents();
-     TestBed.overrideComponent(DesignationsAutoCreateComponent, {
+    TestBed.overrideComponent(DesignationsAutoCreateComponent, {
       set: {
-        imports: [TranslocoTestingModule],
+        imports: [TranslocoTestingModule, CommonModule],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       },
     });
@@ -76,11 +79,6 @@ describe('DesignationsAutoCreateComponent ', () => {
       // Verify the message is displayed
       component.selectedDrawing = null; // Ensure selectedDrawing is null
       fixture.detectChanges();
-
-
-      const designationsAutoCreateContainer = fixture.debugElement.query(By.css('#designationsAutoCreateContainer'));
-      const innerHtmlContent: string = designationsAutoCreateContainer.nativeElement.innerHTML;
-      console.log('designationsAutoCreateContainer', innerHtmlContent);
 
       const noDrawingContainer = fixture.debugElement.query(By.css('#noDrawingSelectedContainer'));
       const noDrawingMessage = fixture.debugElement.query(By.css('#noDrawingSelectedMessage'));
@@ -118,6 +116,83 @@ describe('DesignationsAutoCreateComponent ', () => {
       component.onSelectedDrawingChanged(<any>mockDrawing);
       
       expect(component.selectedDrawing).toBe(mockDrawing);
+    });
+  });
+
+  describe('onImportMockDataButtonClicked', () => {
+    it('should call assembliesFacade.onDrawingThumbnailSelected with selectedDrawing id when clicked', () => {
+      initComponent();
+      
+      // Set up a selected drawing
+      const mockDrawing = { id: '123', name: 'Test Drawing', isDigitalDrawing: true } as Drawing;
+      component.selectedDrawing = mockDrawing;
+      
+      // Spy on the facade method
+      jest.spyOn(assembliesFacade, 'onDrawingThumbnailSelected');
+      
+      // Call the method with a mock event
+      component.onImportMockDataButtonClicked(new Event('click'));
+      
+      // Verify the facade method was called with the correct ID
+      expect(assembliesFacade.onDrawingThumbnailSelected).toHaveBeenCalledWith('123');
+    });
+    
+    it('should call assembliesFacade.onDrawingThumbnailSelected with undefined when no drawing selected', () => {
+      initComponent();
+      
+      // Ensure no drawing is selected
+      component.selectedDrawing = null;
+      
+      // Spy on the facade method
+      jest.spyOn(assembliesFacade, 'onDrawingThumbnailSelected');
+      
+      // Call the method with a mock event
+      component.onImportMockDataButtonClicked(new Event('click'));
+      
+      // Verify the facade method was called with undefined
+      expect(assembliesFacade.onDrawingThumbnailSelected).toHaveBeenCalledWith(undefined);
+    });
+  });
+
+  describe('onCancelButtonClicked', () => {
+    it('should emit cancelButtonClicked event when called', () => {
+      initComponent();
+      
+      // Spy on the output event
+      jest.spyOn(component.cancelButtonClicked, 'emit');
+      
+      // Call the method with a mock event
+      component.onCancelButtonClicked(new Event('click'));
+      
+      // Verify the event was emitted
+      expect(component.cancelButtonClicked.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('onCloseSchedulesPanel', () => {
+    it('should call assembliesFacade.onShowHideAISChedulesPreviewPanelClicked when called', () => {
+      initComponent();
+      
+      // Spy on the facade method
+      jest.spyOn(assembliesFacade, 'onShowHideAISChedulesPreviewPanelClicked');
+      
+      // Call the method
+      component.onCloseSchedulesPanel();
+      
+      // Verify the facade method was called
+      expect(assembliesFacade.onShowHideAISChedulesPreviewPanelClicked).toHaveBeenCalled();
+    });
+  });
+
+  describe('showPreviewPanel', () => {
+    it('should reference the showAISchedulesPreviewPanel signal from assembliesFacade', () => {
+      initComponent();
+      
+      // Test that the component property references the facade signal
+      expect(component.showPreviewPanel).toBe(assembliesFacade.showAISchedulesPreviewPanel);
+      
+      // Verify the signal value is properly accessed
+      expect(component.showPreviewPanel()).toBe(false);
     });
   });
 

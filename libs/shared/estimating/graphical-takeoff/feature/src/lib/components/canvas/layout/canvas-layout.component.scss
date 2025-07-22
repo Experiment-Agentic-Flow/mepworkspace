@@ -39,7 +39,7 @@
         var(--side-panel-header-color) var(--side-panel-header-height),
         transparent var(--side-panel-header-height),
         transparent 100%
-      ) !important;
+      );
 
       z-index: 3;
     }
