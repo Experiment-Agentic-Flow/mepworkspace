@@ -15,6 +15,7 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 export class TakeoffContainerSwitcherComponent {
   @Input() panelType: TakeoffBottomPanelType;
   @Input() hasGraphicalTakeoff: boolean;
+  @Output() itemSelected = new EventEmitter<string>();
 
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly estimatesApi = inject(EstimatesApi);
@@ -29,6 +30,10 @@ export class TakeoffContainerSwitcherComponent {
     const isLengthMeasure = this.coreTakeoffFacade.activeTakeoff()?.measureType === ItemMeasureType.Length;
     return automaticFittingsEnabled() && isDrawingSelected && isLengthMeasure;
   });
+
+  onSelectItemId(id: string) {
+    this.itemSelected.emit(id);
+  }
 
   get takeoffBottomPanelType() {
     return TakeoffBottomPanelType;
