@@ -64,7 +64,7 @@ export const deleteLineItemsByAnnotations = createAction(
       annotationGroup: AnnotationGroup;
       countedCount: number;
       countedLength: number;
-    };
+    }[];
   }>()
 );
 
@@ -75,7 +75,7 @@ export const deleteLineItemsByAnnotationsSuccess = createAction(
       annotationGroup: AnnotationGroup;
       countedCount: number;
       countedLength: number;
-    };
+    }[];
   }>()
 );
 
