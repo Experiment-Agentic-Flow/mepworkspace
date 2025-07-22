@@ -19,7 +19,8 @@
           class="actions"
           [hasExtendedAccess]="hasExtendedAccess"
           [isAltchaStatusVisible]="(isAltchaStatusVisible$ | async) && !selectedFileId"
-          [downloading]="downloading"
+          [isDownloading]="isDownloading"
+          [isDownloadingSingleFile]="isDownloadingSingleFile"
           (add)="addFilesToDownloadList($event)"
           (download)="initiateFileDownload($event)"
         ></mep-product-popup-actions>

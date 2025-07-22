@@ -1,14 +1,11 @@
 import { CommandState } from "libs/ecui/ui-common/src/lib/components/ui-commands/services/command-router";
 import { SpreadsheetRowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
-import { ViewState, ViewTableRowsChangedReason, ViewRow, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, ViewGroupRow, GroupMode, ViewInfoKeys } from "@hcworkspace/ecui/ui-common";
+import { SpreadsheetClipboard, UndoableViewRecManager } from '@hcworkspace/ecui/ui-common';
+import { ViewState, ViewTableRowsChangedReason, ViewRow, SnackbarService, ViewGroupRow, GroupMode, ViewInfoKeys } from "@hcworkspace/ecui/ui-common";
 import { UndoableChange } from '@hcworkspace/ecui/utils-common-model';
 import { UndoRedoStack, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod, ChangeType } from "@hcworkspace/ecui/utils-common-model";
-import { EstimateViewRecManager } from "../../../data/EstimateViewRecManager";
 import { TranslocoService } from "@ngneat/transloco";
-
-// TODO: fix this so it is no estimate-specific
 
 export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandExecuter {
     constructor(commandPrefix: string, commandNames: Object, public viewState: ViewState, public clipboard: SpreadsheetClipboard, public undoRedoStack: UndoRedoStack,
@@ -24,13 +21,13 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
         return allow;
     }
 
-    protected applyUiContext(uiContext: { components: { component: any, data: any }[]}) {
-        const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
+    applyUiContext(uiContext: { components: { component: any, data: any }[]}) {
+        const vrm = this.viewState.viewRecManager as UndoableViewRecManager;
         vrm.applyUiContext(uiContext);
     }
 
     protected doUndoRedo(uc: UndoableChange, isRedo: boolean, uiContext: object): boolean {
-        const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
+        const vrm = this.viewState.viewRecManager as UndoableViewRecManager;
         let result = false;
         if (uc instanceof TrackableChangeUpdate) {
           result = vrm.doUndoRedoFieldChange(uc, isRedo, uiContext);
@@ -50,7 +47,7 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
 
         if (this.undoRedoStack.canUndo) {
             const isRedo = false;
-            const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
+            const vrm = this.viewState.viewRecManager;
             const ure = this.undoRedoStack.undo();
             this.applyUiContext(ure.uiContext);
 
@@ -59,14 +56,14 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
             } else if (ure.changes.length > 1) {
                 try {
                     this.viewState.batchGridOpBegin();
-                    vrm.estimateDataAccess.batchAddBegin();
-                    vrm.estimateDataAccess.batchDeleteBegin();
-                    vrm.estimateDataAccess.batchUpdateBegin();
+                    vrm.batchChangeBegin(ChangeType.Add, ChangeMethod.Undo);
+                    vrm.batchChangeBegin(ChangeType.Update, ChangeMethod.Undo);
+                    vrm.batchChangeBegin(ChangeType.Delete, ChangeMethod.Undo);
                     ure.changes.forEach(entry => this.doUndoRedo(entry, isRedo, ure.uiContext));
                 } finally {
-                    vrm.estimateDataAccess.batchUpdateEnd();
-                    vrm.estimateDataAccess.batchDeleteEnd();
-                    vrm.estimateDataAccess.batchAddEnd();
+                    vrm.batchChangeEnd(ChangeType.Add, ChangeMethod.Undo);
+                    vrm.batchChangeEnd(ChangeType.Update, ChangeMethod.Undo);
+                    vrm.batchChangeEnd(ChangeType.Delete, ChangeMethod.Undo);
                     this.viewState.batchGridOpEnd();
                 }
             }
@@ -94,7 +91,7 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
         if (this.undoRedoStack.canRedo) {
             const isRedo = true;
             const ure = this.undoRedoStack.redo();
-            const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
+            const vrm = this.viewState.viewRecManager;
             this.applyUiContext(ure.uiContext);
             
             if (ure.changes.length == 1) {
@@ -102,44 +99,22 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
             } else if (ure.changes.length > 1) {
                 try {
                     this.viewState.batchGridOpBegin();
-                    vrm.estimateDataAccess.batchAddBegin();
-                    vrm.estimateDataAccess.batchDeleteBegin();
-                    vrm.estimateDataAccess.batchUpdateBegin();
+                    vrm.batchChangeBegin(ChangeType.Add, ChangeMethod.Redo);
+                    vrm.batchChangeBegin(ChangeType.Update, ChangeMethod.Redo);
+                    vrm.batchChangeBegin(ChangeType.Delete, ChangeMethod.Redo);
                     ure.changes.forEach(entry => {
                           this.doUndoRedo(entry, isRedo, ure.uiContext);
                     });
                 } finally {
-                    vrm.estimateDataAccess.batchUpdateEnd();
-                    vrm.estimateDataAccess.batchDeleteEnd();
-                    vrm.estimateDataAccess.batchAddEnd();
+                    vrm.batchChangeEnd(ChangeType.Add, ChangeMethod.Redo);
+                    vrm.batchChangeEnd(ChangeType.Update, ChangeMethod.Redo);
+                    vrm.batchChangeEnd(ChangeType.Delete, ChangeMethod.Redo);
                     this.viewState.batchGridOpEnd();
                 }
             }
 
             const selection = this.viewState.getSelection();
             this.viewState.gridSelectionChangedHandler(selection);            
-        }
-    }
-
-    doBatchEndClipboardDelete(changeMethod: ChangeMethod ) {
-        const deleteWasCut: boolean = (changeMethod === ChangeMethod.RowCut);
-        this.viewState.viewRecManager.batchChangeEnd(ChangeType.Delete, (count: number) => this.batchDeleteCompleted(count, deleteWasCut));
-    }
-
-    batchDeleteCompleted(count: number, deleteWasCut: boolean) {
-        if (!deleteWasCut) {
-            console.log("DEV TODO: removeApplyToMark. 2 ways of delete: Trashcan or More.Delete, each w/ different impl., hence the former not calling removeApplyToMark")
-        }
-        if (this.snackbarService && !deleteWasCut) {
-            const message = this.translation.translate<string>("estimates.snackbar.estimateItemDeletedSuccess", { value: count });
-            this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Success, message, SnackbarEntryActionType.None);
-        }
-    }
-
-    batchAddCompleted(count: number) {
-        if (this.snackbarService) {
-            const message = this.translation.translate<string>("estimates.snackbar.estimateItemAddedSuccess", { value: count });        
-            this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Success, message, SnackbarEntryActionType.None);
         }
     }
 
@@ -163,12 +138,6 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
     public queryRefresh(state: CommandState, arg?: any): boolean {
         return true;
     }
-
-    // canPasteEntity(entity: EstimatingEntity, viewRecTypeId: string): boolean {
-    //     if (!(entity instanceof EstimatingEntity) || viewRecTypeId !== entity.typeId)
-    //         return false;
-    //     return true;
-    // }
 
     // Added just not to display "not find execute function"
     queryPrintView(state: CommandState, arg?: any): boolean { return true; }

@@ -92,11 +92,22 @@ describe('UserSettingsComponent', () => {
     expect(mepAuthenticateFacade.logout).toHaveBeenCalled();
   });
 
-  it('should set userEmail$ observable', () => {
+  it('should set userEmail from mepAuthenticateFacade.userEmail$', () => {
     component.ngOnInit();
-    component.userEmail$.subscribe((email) => {
+    mepAuthenticateFacade.userEmail$.subscribe((email) => {
       expect(email).toBe('sean.roanan@example.com');
     });
+  });
+
+  it.each([
+    {email: 'short@gmail.com', maxLength: 30, expected: 'short@gmail.com'},
+    {email: 'audentes_fortuna_iuvat@gmail.com', maxLength: 30, expected: 'audentes_fortuna_iuvat@gmail.c...'},
+    {email: 'exactlythirtycharacters@tr.com', maxLength: 30, expected: 'exactlythirtycharacters@tr.com'},
+    {email: 'exactlythirty1characterss@t.com', maxLength: 30, expected: 'exactlythirty1characterss@t.co...'}
+  ])('should display correct email format', ({email, maxLength, expected}) => {
+    component.maxEmailCharacterLength = maxLength;
+    component.userEmail=email;
+    expect(component.displayEmail).toBe(expected);
   });
 
   it.each([

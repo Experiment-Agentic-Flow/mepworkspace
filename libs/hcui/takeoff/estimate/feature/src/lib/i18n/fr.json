@@ -10,7 +10,9 @@
   "duplicateButtonTooltipInvalidSelection": "Votre sélection contient des typiques. Les typiques ne peuvent pas être dupliqués",
   "enabledReplaceButtonTooltip": "Remplacer l'article",
   "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez une ligne",
-  "disabledReplaceAssemblyTooltip": "Impossible de remplacer les assemblages",
+  "disabledReplaceAssemblyTooltip": "Les assemblages ne peuvent pas être remplacés",
+  "disabledReplaceTypicalTooltip": "Les documents typiques ne peuvent pas être remplacés",
+  "disabeldReplaceDesignationTooltip": "Les désignations ne peuvent pas être remplacées",
   "unlinkButtonTooltip": "Dissocier un article d'une annotation",
   "disabledUnlinkButtonTooltip": "Pour dissocier un article d'une annotation, sélectionnez un article associé",
   "linkButtonTooltip": "Associer un article à une annotation",
@@ -30,7 +32,10 @@
   "deleteMultipleButtonTooltip": "Supprimer le(s) article(s)",
   "disabledMultipleDeleteButtonTooltip": "Pour supprimer un ou plusieurs articles, sélectionnez une ou plusieurs lignes",
   "createNewTypicals": "Créer un nouveau type",
-  "takeoff": "Saisie",
+  "takeoff": "Prélèvement",
+  "search": "Recherche",
+  "auditTrail": "Historique d'audit",
+  "maximizeAuditTrail": "Maximiser la piste d'audit",
   "grid": {
     "source": "Source",
     "catalogueNumber": "Référence catalogue",
@@ -68,7 +73,7 @@
     "drawing": "Dessin",
     "noDrawing": "Aucun dessin",
     "origin": "Origine",
-    "blank" : "(Vide)"
+    "blank": "(Vide)"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",
@@ -131,7 +136,7 @@
     "cancel": "Annuler",
     "successDuplicate": "Articles dupliqués avec succès",
     "drawing": "Drawing",
-    "explanationText" : "Spécifiez les nouvelles valeurs ou ne faites aucun changement pour conserver les valeurs d'origine.",
+    "explanationText": "Spécifiez les nouvelles valeurs ou ne faites aucun changement pour conserver les valeurs d'origine.",
     "duplicationFailure": "Erreur lors de la duplication d'articles"
   },
   "changeWorkBreakdowns": {
