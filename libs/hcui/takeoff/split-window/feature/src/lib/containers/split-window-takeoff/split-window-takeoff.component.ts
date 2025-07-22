@@ -6,6 +6,7 @@ import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import {
   BehaviorSubject,
+  Observable,
   Subject,
   combineLatest,
   distinctUntilChanged,
@@ -41,14 +42,13 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
   private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
-  private readonly authenticateApi = inject(AuthenticateApi);
 
   readonly showHvacTakeoff = this.takeoffToolbarItemsService.showHvacTakeoff();
   readonly showAssembliesTakeoff = this.takeoffToolbarItemsService.showAssembliesTakeoff();
   readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
   readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
   readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
-  
+
 
   activeBottomPanel: TakeoffBottomPanelType;
   isPrimaryDrawingLoaded = false;
@@ -68,7 +68,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     ).pipe(distinctUntilChanged()),
     { initialValue: true }
   );
-  
+
   private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     'TruEst_DEV_ImproveAuditTrailVisibility'
   );
