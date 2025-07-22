@@ -35,7 +35,7 @@ export class QuantityTakeoffService {
 
   exposeTakeoffData(connectFileItems: ConnectFileItem[]): Observable<boolean> {
     return this.httpClient.post<boolean>(
-      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/ExposeTakeoffData`,
+      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/publishTakeoffData`,
       connectFileItems,
       { headers: this.getHeaders() }
     );

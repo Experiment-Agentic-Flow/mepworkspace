@@ -11,11 +11,13 @@ import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/connect-file.cons
 import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ConnectFileProcessor {
+  constructor() {}
   /**
    * Converts and aggregates ConnectFileItems by specified fields
    * @param connectFileItems The connect file items to group
@@ -143,11 +145,13 @@ export class ConnectFileProcessor {
       groups.set(compositeKey, []);
     }
 
-    // Add model ID
-    const itemWithModelId = modelId ? { ...item, jobModelId: modelId } : item;
+    // const estimateId = this.estimatesApi.selectedEstimateId();
+
+    // Add model ID and estimate ID to the item
+    const itemWithJobModelAndEstimateIds = modelId ? { ...item, jobModelId: modelId, estimateId: '123' } : item;
 
     // Add to group
-    groups.get(compositeKey).push(itemWithModelId);
+    groups.get(compositeKey).push(itemWithJobModelAndEstimateIds);
     return groups;
   }
 
