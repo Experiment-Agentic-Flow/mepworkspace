@@ -16,7 +16,7 @@ import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 })
 export class EstimateTakeoffFacade {
   isLineItemQuantityUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemQuantityUpdated);
-  isLineItemQuantitiesUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemQuantitiesUpdated);
+  isLineItemsQuantitiesUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemsQuantitiesUpdated);
   isAuditTrailLoaded$ = this.store.select(estimateTakeoffQuery.getIsAuditTrailLoaded);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);

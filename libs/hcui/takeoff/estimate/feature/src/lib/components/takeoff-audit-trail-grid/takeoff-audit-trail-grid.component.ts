@@ -713,13 +713,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     combineLatest([
       this.takeoffOrchestratorApi.updateScaleInformation$,
-      this.annotationsApi.isAnnotationGroupUpdated$,
+      this.annotationsApi.isAnnotationGroupsUpdated$,
       this.annotationsApi.isAnnotationGroupDeleted$,
     ])
       .pipe(
         filter(
-          ([updateScaleInformation, isAnnotationGroupUpdated, isAnnotationGroupDeleted]) =>
-            updateScaleInformation?.success || isAnnotationGroupUpdated || isAnnotationGroupDeleted
+          ([updateScaleInformation, isAnnotationGroupsUpdated, isAnnotationGroupDeleted]) =>
+            updateScaleInformation?.success || isAnnotationGroupsUpdated || isAnnotationGroupDeleted
         ),
         takeUntil(this.unsubscribe$)
       )

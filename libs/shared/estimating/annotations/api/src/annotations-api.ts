@@ -70,7 +70,7 @@ export abstract class AnnotationsApi {
 
   readonly currentAnnotation$: Observable<AnnotationGroup>;
 
-  readonly isAnnotationGroupUpdated$: Observable<boolean>;
+  readonly isAnnotationGroupsUpdated$: Observable<boolean>;
   
   readonly isAnnotationGroupDeleted$: Observable<boolean>;
 

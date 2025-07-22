@@ -33,8 +33,8 @@ export class GraphicalTakeoffEffects {
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateLineItemsAnnotationGroups),
       switchMap((action) => {
-        const { isLineItemQuantitiesUpdated$, isLineItemError$ } = this.estimateTakeoffFacade;
-        const { isAnnotationGroupUpdated$, isAnnotationGroupError$ } = this.annotationsFacade;
+        const { isLineItemsQuantitiesUpdated$, isLineItemError$ } = this.estimateTakeoffFacade;
+        const { isAnnotationGroupsUpdated$, isAnnotationGroupError$ } = this.annotationsFacade;
 
         this.estimateTakeoffFacade.updateLineItemsQuantities(
           action.updateLineItemsBatch.map((data) => ({
@@ -44,7 +44,7 @@ export class GraphicalTakeoffEffects {
           }))
         );
 
-        const estimateLineItemErrorOrSuccess$ = combineLatest([isLineItemError$, isLineItemQuantitiesUpdated$]).pipe(
+        const estimateLineItemErrorOrSuccess$ = combineLatest([isLineItemError$, isLineItemsQuantitiesUpdated$]).pipe(
           filter(([error, success]) => error || success),
           take(1),
           map(([error, success]) => {
@@ -58,7 +58,7 @@ export class GraphicalTakeoffEffects {
           })
         );
 
-        const annotationGroupErrorOrSuccess$ = combineLatest([isAnnotationGroupError$, isAnnotationGroupUpdated$]).pipe(
+        const annotationGroupErrorOrSuccess$ = combineLatest([isAnnotationGroupError$, isAnnotationGroupsUpdated$]).pipe(
           filter(([error, success]) => error || success),
           take(1),
           tap(([error, success]) => {
