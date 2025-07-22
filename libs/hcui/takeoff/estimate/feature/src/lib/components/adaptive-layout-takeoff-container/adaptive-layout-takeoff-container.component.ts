@@ -56,7 +56,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   @ViewChild('mepTakeoffToolbar', { read: ElementRef }) mepTakeoffToolbarRef: ElementRef;
 
   takeoffLayoutModes = TakeoffLayoutMode;
-  gutterSize: number = 20;
   ToolbarOptions = ToolbarOptions;
 
   static readonly TAKEOFF_CONTAINERS_AREA_INDEX = 0;
@@ -167,30 +166,28 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     }
   }
 
-  collapseArea() {
-    // Collapse takeoff containers area to exactly the toolbar height in percent of the split container
-    const toolbarElement = this.mepTakeoffToolbarRef?.nativeElement as HTMLElement;
-    const splitContainerElement = toolbarElement?.closest('.split-container') as HTMLElement;
+  collapseArea(): void {
+    // Collapse takeoff containers area to the toolbar height (as % of split container), fallback to minimum if not available
+    const toolbarElement = this.mepTakeoffToolbarRef?.nativeElement as HTMLElement | undefined;
+    const splitContainerElement = toolbarElement?.closest('.split-container') as HTMLElement | undefined;
+    const areas = this.splitConfig.areas;
+    const takeoffIdx = AdaptiveLayoutTakeoffContainerComponent.TAKEOFF_CONTAINERS_AREA_INDEX;
+    const auditIdx = AdaptiveLayoutTakeoffContainerComponent.AUDIT_TRAIL_AREA_INDEX;
+   
     if (toolbarElement && splitContainerElement) {
-      const toolbarHeight = toolbarElement.offsetHeight;
-      const splitContainerHeight = splitContainerElement.offsetHeight;
-      const mainAreaPercent = Math.min(100, Math.max(0, (toolbarHeight / splitContainerHeight) * 100));
-      this.splitConfig.areas[AdaptiveLayoutTakeoffContainerComponent.TAKEOFF_CONTAINERS_AREA_INDEX].size =
-        mainAreaPercent;
-      this.splitConfig.areas[AdaptiveLayoutTakeoffContainerComponent.AUDIT_TRAIL_AREA_INDEX].size =
-        100 - mainAreaPercent;
+      const percent = Math.min(100, Math.max(0, (toolbarElement.offsetHeight / splitContainerElement.offsetHeight) * 100));
+      areas[takeoffIdx].size = percent;
+      areas[auditIdx].size = 100 - percent;
     } else {
-      // Fallback: small minimum
       const MIN_VISIBLE_PERCENT = 5;
-      this.splitConfig.areas[AdaptiveLayoutTakeoffContainerComponent.TAKEOFF_CONTAINERS_AREA_INDEX].size =
-        MIN_VISIBLE_PERCENT;
-      this.splitConfig.areas[AdaptiveLayoutTakeoffContainerComponent.AUDIT_TRAIL_AREA_INDEX].size =
-        100 - MIN_VISIBLE_PERCENT;
+      areas[takeoffIdx].size = MIN_VISIBLE_PERCENT;
+      areas[auditIdx].size = 100 - MIN_VISIBLE_PERCENT;
     }
   }
 
-  expandArea() {
-    this.splitConfig.areas.forEach((area, idx) => {
+  expandArea(): void {
+    // Restore each area's size to its value before collapse, defaulting to 50 if not set
+    this.splitConfig.areas.forEach(area => {
       area.size = area.sizeBeforeCollapse ?? 50;
     });
   }
