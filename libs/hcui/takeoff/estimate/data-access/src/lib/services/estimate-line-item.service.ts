@@ -78,15 +78,6 @@ export class EstimateLineItemService {
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
 
-  updateEstimateLineItemQuantity(estimateLineItemId: string, quantityNum: number) {
-    const formData = new FormData();
-
-    formData.append('key', estimateLineItemId);
-    formData.append('values', JSON.stringify({ quantity: quantityNum }));
-
-    return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`, formData);
-  }
-
   updateLineItemQuantities(estimateLineItemId: string, count: number, length: number) {
     const formData = new FormData();
 
