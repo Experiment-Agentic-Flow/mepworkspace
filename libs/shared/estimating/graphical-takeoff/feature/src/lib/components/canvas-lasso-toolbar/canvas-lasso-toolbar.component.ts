@@ -14,6 +14,7 @@ export class CanvasLassoToolbarComponent {
   readonly lassoButtonsDataSource = computed(() => {
 
     const dataSource: ToolbarButtonData[] = [];
+    dataSource.push(this.config.showHidePreviewPanel);
     dataSource.push(this.config.lasso);
     dataSource.push(this.config.pan);
     dataSource.push(this.config.zoomOut);

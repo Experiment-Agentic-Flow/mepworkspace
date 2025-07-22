@@ -26,7 +26,7 @@ export class DesignationsAutoCreateComponent {
 
   @Output() cancelButtonClicked = new EventEmitter<void>();
   
-  showLeftPanel = false;
+  readonly showPreviewPanel = this.assembliesFacade.showAISchedulesPreviewPanel;
 
   constructor(private assembliesFacade: AssembliesFacade) {
   }
@@ -43,13 +43,11 @@ export class DesignationsAutoCreateComponent {
   }
 
   onImportMockDataButtonClicked(e: Event) {
-    this.assembliesFacade.onDrawingThumbnailSelected(this.selectedDrawing?.id);
-    this.showLeftPanel = true;
-
+    this.assembliesFacade.onDrawingThumbnailSelected(this.selectedDrawing?.id);   
   }
 
-  onCloseSchedulesPanel() {
-    this.showLeftPanel = false;
+  onCloseSchedulesPanel() {    
+    this.assembliesFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
 
 

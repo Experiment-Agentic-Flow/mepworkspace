@@ -32,6 +32,7 @@ export interface AssembliesState {
   showOrderedContent: boolean;
   assemblyOrchestrationRequest?: AssemblyOrchestrationRequest; 
   aiSchedules?: AISchedule[];
+  showAISchedulesPreviewPanel: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -54,6 +55,8 @@ export const initialState: AssembliesState = {
   showOrderedContent: false,
   assemblyOrchestrationRequest: undefined,
   aiSchedules: [],
+  showAISchedulesPreviewPanel: false,
+  
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -139,10 +142,17 @@ const assembliesReducer = createReducer(
       selectedCategories: action.categories,
     };
   }),
+   on(AssembliesActions.showAISchedulesPreviewPanel, (state) => {
+    return {
+      ...state,
+      showAISchedulesPreviewPanel: !state.showAISchedulesPreviewPanel
+    };
+  }),
    on(AssembliesActions.getAISchedulesSuccess, (state, action) => {
     return {
       ...state,
       aiSchedules: [...state.aiSchedules, ...action.aiSchedules],
+      showAISchedulesPreviewPanel: true
     };
   }),
   on(AssembliesActions.resetError, (state) => ({
