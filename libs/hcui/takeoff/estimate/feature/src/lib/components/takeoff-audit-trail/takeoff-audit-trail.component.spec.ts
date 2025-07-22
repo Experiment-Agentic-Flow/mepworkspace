@@ -23,11 +23,11 @@ describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
   let takeoffFacade: EstimateTakeoffFacade;
- 
+
   const estimatesApiStub: EstimatesApi = <any>{
     get selectedEstimateId$() {
       return of('test');
-    }, 
+    },
   };
 
   const hcuiEstimatesApiStub: HcuiEstimatesApi = <any>{
@@ -41,7 +41,6 @@ describe('TakeoffAuditTrailComponent', () => {
       return EMPTY;
     },
   };
-
 
   const typicalsApiStub: TypicalsApi = {
     editTypicalSuccess$: EMPTY,
@@ -206,8 +205,9 @@ describe('TakeoffAuditTrailComponent', () => {
       fixture.detectChanges();
 
       // Replace with the actual dialog component if available, otherwise use a selector or debugElement
-      const dialog = fixture.debugElement.query(By.directive(TakeoffChangeWorkBreakdownsComponent)).
-        injector.get(TakeoffChangeWorkBreakdownsComponent);
+      const dialog = fixture.debugElement
+        .query(By.directive(TakeoffChangeWorkBreakdownsComponent))
+        .injector.get(TakeoffChangeWorkBreakdownsComponent);
       expect(dialog).toBeTruthy();
     });
 
@@ -219,7 +219,7 @@ describe('TakeoffAuditTrailComponent', () => {
       fixture.detectChanges();
 
       const dialogDebugElement = fixture.debugElement.query(By.directive(TakeoffChangeWorkBreakdownsComponent));
-      expect(dialogDebugElement).toBeTruthy(); 
+      expect(dialogDebugElement).toBeTruthy();
     });
   });
 
@@ -512,5 +512,30 @@ describe('TakeoffAuditTrailComponent', () => {
 
     expect(reloadGridSpy).toHaveBeenCalled();
     expect(typicalsApi.resetTypical).toHaveBeenCalled();
+  });
+
+  describe('onWbsUpdateSuccess', () => {
+    it('should reload audit trail grid when onWbsUpdateSuccess() is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      const reloadAuditTrailSpy = jest.spyOn(component, 'reloadAuditTrail');
+
+      fixture.detectChanges();
+      component.onWbsUpdateSuccess();
+
+      expect(reloadAuditTrailSpy).toHaveBeenCalled();
+    });
+
+    it('should reset the isUpdatedWbsSuccessfully flag in takeoffFacade when onWbsUpdateSuccess() is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      const takeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const resetIsUpdatedWbsSuccessfullySpy = jest.spyOn(takeoffFacade, 'resetIsUpdatedWbsSuccessfully');
+
+      fixture.detectChanges();
+      component.onWbsUpdateSuccess();
+
+      expect(resetIsUpdatedWbsSuccessfullySpy).toHaveBeenCalled();
+    });
   });
 });

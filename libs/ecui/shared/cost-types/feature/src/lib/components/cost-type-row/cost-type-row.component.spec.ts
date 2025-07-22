@@ -10,7 +10,7 @@ import { BsComboBoxComponent, BsSimpleModalComponent, DropdownItem, MoreKeys, Mo
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
-import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
+import { FormatDatePipe } from "@hcworkspace/ecui/utils-common";
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { of, throwError } from 'rxjs';

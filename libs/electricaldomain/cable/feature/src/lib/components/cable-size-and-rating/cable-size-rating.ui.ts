@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableFacade, CableSize, CableSizeOptions, CableSizeSelectionOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { Observable } from 'rxjs';
@@ -17,11 +17,12 @@ export class CableSizeRatingUi {
 
   size$: Observable<CableSize | undefined>;
   sizeOptions$: Observable<CableSizeOptions | undefined>;
+  isInputEnabledSignal: Signal<boolean>;
 
   constructor(private cableFacade: CableFacade) {
     this.size$ = cableFacade.size$;
     this.sizeOptions$ = cableFacade.fetchedSizeOptions$;
-
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   onUpdateAuto(isAuto: boolean): void {

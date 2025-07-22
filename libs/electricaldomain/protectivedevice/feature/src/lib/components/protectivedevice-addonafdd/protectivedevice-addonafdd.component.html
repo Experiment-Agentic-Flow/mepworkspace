@@ -14,6 +14,7 @@
                     [ocpdHasRcd]="ocpdHasAfdd()"
                     [useCase]="useCase"
                     [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
+                    [isInputEnabledValue]= "isInputEnabledSignal()"
                     (addDevice)="onAddDevice($event)" 
                     (removeDevice)="onRemoveDevice($event)">
                 </mep-electricaldomain-device>

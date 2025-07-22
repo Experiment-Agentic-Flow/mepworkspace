@@ -10,10 +10,12 @@
                 </div>
                 <div class="cable-type-input-and-button-frame">
                     <div class="cable-type-text-input"
-                        style="flex-direction: row ;padding-top: 10px; padding-left: 10px; padding-right: 10px; background: aliceblue; width: 700px;">
+                        style="flex-direction: row ;padding-top: 10px; padding-left: 10px; padding-right: 10px; background: aliceblue; width: 700px;"
+                        [class.disabled]="!isInputEnabledSignal()">
                         <mat-select id="cableType" class="cable-type-text-input-content mat-select-type dropdown-icon-24"
                             [(ngModel)]="cblType.typeId" (selectionChange)="onUpdateCableType($event)"
-                            (openedChange)="onSelectOpened($event)" panelClass="cable-type-panel">
+                            (openedChange)="onSelectOpened($event)" panelClass="cable-type-panel"
+                            [disabled]= "!isInputEnabledSignal()">
                             <!-- Search for the select dropdown -->
                             <mat-select-header>
                                 <div class="cable-type-header-wrapper">

@@ -4,6 +4,7 @@ import { CableMetallicTrunkingCpcComponent } from './cable-metallic-trunking-cpc
 import { GenericCpcConductor, GenericCpcConductorOptions, CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { signal } from '@angular/core';
 
 describe('CableMetallicTrunkingCpcComponent', () => {
   let component: CableMetallicTrunkingCpcComponent;
@@ -12,7 +13,8 @@ describe('CableMetallicTrunkingCpcComponent', () => {
   let mttCpcOpts : GenericCpcConductorOptions = { isUsed: {available: true, notAvailableReason: ""} };
   let cableFacade : Partial<CableFacade> = {
     metallicTrunkingCpc$: of(mttCpc),
-    metallicTrunkingCpcOpts$: of(mttCpcOpts)
+    metallicTrunkingCpcOpts$: of(mttCpcOpts),
+    inputEnabledSignal: signal(true),
   }
 
   beforeEach(() => {

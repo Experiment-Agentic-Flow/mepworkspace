@@ -15,21 +15,33 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   isVisible = false;
   userDetails: AuthorizationClaims;
-  userEmail$: Observable<string>;
   hasExtendedAccess: boolean;
+  maxEmailCharacterLength: number = 30;
+  userEmail: string = '';
+  isToolTipDisabled: boolean = true;
 
   get userNameInitials(): string {
     if (this.userDetails) {
-      return (this.userDetails.given_name[0] + this.userDetails.family_name[0]);
+      return this.userDetails.given_name[0] + this.userDetails.family_name[0];
     }
     return '';
   }
 
   get userName(): string {
     if (this.userDetails) {
-      return (this.userDetails.given_name + ' ' + this.userDetails.family_name);
+      return this.userDetails.given_name + ' ' + this.userDetails.family_name;
     }
     return '';
+  }
+
+  get displayEmail(): string {
+    if(this.userEmail.length > this.maxEmailCharacterLength) {
+      this.isToolTipDisabled = false;
+      return this.userEmail.substring(0, this.maxEmailCharacterLength) + '...';
+    }
+    else {
+      return this.userEmail;
+    }
   }
 
   constructor(
@@ -42,7 +54,9 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.checkUserAccess();
 
-    this.userEmail$ = this.mepAuthenticateFacade.userEmail$;
+    this.mepAuthenticateFacade.userEmail$.pipe(takeUntil(this.unsubscribe$)).subscribe((email) => {
+      this.userEmail = email;
+    })
 
     this.mepAuthenticateFacade.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
         this.userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
@@ -51,6 +65,10 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
 
   toggle() {
     this.isVisible = !this.isVisible;
+  }
+
+  onHidden() {
+    this.isVisible = false;
   }
 
   logout() {

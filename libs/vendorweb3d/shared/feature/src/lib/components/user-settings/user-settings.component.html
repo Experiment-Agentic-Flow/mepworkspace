@@ -7,7 +7,7 @@
 ></dx-button>
 
 <dx-popup
-  [(visible)]="isVisible"
+  [visible]="isVisible"
   [position]="{ my: 'right top', at: 'right bottom', of: '#profile-button', offset: '0 15' }"
   [hideOnOutsideClick]="true"
   [showTitle]="false"
@@ -15,12 +15,22 @@
   [width]="210"
   [height]="hasExtendedAccess ? 154 : 105"
   [shading]="false"
+  (onHidden)="onHidden()"
 >
   <div class="user-profile-content">
     <div class="user-name">{{ userName }}</div>
-    <div class="user-email">{{ userEmail$ | async }}</div>
+      <div class="user-email" id="user-email">{{ displayEmail }}</div>
+      <dx-tooltip
+        target="#user-email"
+        showEvent="mouseenter"
+        hideEvent="mouseleave"
+        [disabled]="isToolTipDisabled"
+        >
+        <div *dxTemplate="let data = data of 'content'">{{ userEmail }}</div>
+      </dx-tooltip>
+
     <dx-button
-    *ngIf="hasExtendedAccess"
+      *ngIf="hasExtendedAccess"
       icon="/assets/images/icons/white-flag-icon.svg"
       text="Request Status"
       stylingMode="text"
