@@ -3,11 +3,7 @@
     <mep-adaptive-layout-takeoff-container
       [isAddTakeoffDisabled]="disableTakeoff"
       [activePanel]="activeBottomPanel"
-      [showHvacTakeoff]="showHvacTakeoff"
-      [showAssembliesTakeoff]="showAssembliesTakeoff"
-      [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff"
-      [showRecommendedTakeoff]="showRecommendedTakeoff"
-      [designationsEnabled]="designationsEnabled"
+      [isAutoFittingsEnabled]="isAutoFittingsEnabled"
       [allowCombinePrimaryDrawing]="false"
       [isSplitAuditTrailMode]="isSplitAuditTrailMode$ | async"
       (takeoffToolbarMenuClicked)="onTakeoffToolbarMenuClicked($event)"

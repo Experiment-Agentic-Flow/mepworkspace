@@ -12,7 +12,6 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Guid } from 'guid-typescript';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/feature';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -30,14 +29,6 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
-  private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
-
-  readonly showHvacTakeoff = this.takeoffToolbarItemsService.showHvacTakeoff();
-  readonly showAssembliesTakeoff = this.takeoffToolbarItemsService.showAssembliesTakeoff();
-  readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
-  readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
-  readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
-  
 
   activeBottomPanel: TakeoffBottomPanelType;
   isPrimaryDrawingLoaded = false;
