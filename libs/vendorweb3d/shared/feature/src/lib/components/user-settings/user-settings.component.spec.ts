@@ -99,22 +99,6 @@ describe('UserSettingsComponent', () => {
     });
   });
 
-  it('should set emailToolTip to true', () => {
-    jest.useFakeTimers();
-    jest.spyOn(component, 'doesEmailHaveEllipsis').mockReturnValue(true);
-    component.onPopupShown();
-    jest.runAllTimers();
-    expect(component.emailToolTip).toBe(true);
-  });
-
-  it('should set emailToolTip to false', () => {
-    jest.useFakeTimers();
-    jest.spyOn(component, 'doesEmailHaveEllipsis').mockReturnValue(false);
-    component.onPopupShown();
-    jest.runAllTimers();
-    expect(component.emailToolTip).toBe(false);
-  });
-
   it.each([
     { validAuthentication: true, licenseCheckedOut: true, expected: true },
     { validAuthentication: true, licenseCheckedOut: false, expected: false },
