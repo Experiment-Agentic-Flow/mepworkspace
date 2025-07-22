@@ -95,3 +95,10 @@ export interface AggregatedPropertyDetails {
 export interface PropertyValuesMap {
    [key: string]: PropertyDetail[] 
 }
+
+export interface ModelProcessingDetails {
+  Items: ConnectFileItem[];
+  groupBy: Array<keyof ConnectFileItem>;
+  modelId: string;
+  isMetricJob: boolean;
+}

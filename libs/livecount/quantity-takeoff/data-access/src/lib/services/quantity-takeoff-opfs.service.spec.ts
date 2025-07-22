@@ -1339,7 +1339,7 @@ describe('QuantityTakeoffOPFSService', () => {
         origin: OriginType.model3D,
         'Product Name,Product': 'M_RPC Beetle',
       };
-      const result = await quantityTakeoffOPFSService.updateEstimateItem(mockEstimateId, 'itemType', item);
+      const result = await quantityTakeoffOPFSService.updateEstimateItem(mockEstimateId, item.id, 'itemType', item.itemType);
       expect(opfsServiceMock.saveEstimateItems).toHaveBeenCalledWith(mockEstimateId, [item, mockConnectFileItems[1]]);
       expect(result).toBe(true);
     });
@@ -1354,7 +1354,7 @@ describe('QuantityTakeoffOPFSService', () => {
         origin: OriginType.model3D,
         'Product Name,Product': 'M_RPC Beetle',
       };
-      const result = await quantityTakeoffOPFSService.updateEstimateItem(mockEstimateId, 'itemType', item);
+      const result = await quantityTakeoffOPFSService.updateEstimateItem(mockEstimateId, item.id, 'itemType', item.itemType);
       expect(opfsServiceMock.saveEstimateItems).toHaveBeenCalledWith(mockEstimateId, [item, mockConnectFileItems[1]]);
       expect(result).toBe(false);
     });
@@ -1371,7 +1371,7 @@ describe('QuantityTakeoffOPFSService', () => {
         'Product Name,Product': 'M_RPC Beetle',
       };
 
-      await expect(quantityTakeoffOPFSService.updateEstimateItem(mockEstimateId, 'itemType', item)).rejects.toThrow(
+      await expect(quantityTakeoffOPFSService.updateEstimateItem(mockEstimateId, item.id, 'itemType', item.itemType)).rejects.toThrow(
         'Update error'
       );
     });
@@ -1388,7 +1388,7 @@ describe('QuantityTakeoffOPFSService', () => {
         'Product Name,Product': 'M_RPC Beetle',
       };
 
-      await expect(quantityTakeoffOPFSService.updateEstimateItem(mockEstimateId, 'itemType', item)).rejects.toThrow(
+      await expect(quantityTakeoffOPFSService.updateEstimateItem(mockEstimateId, item.id, 'itemType', item.itemType)).rejects.toThrow(
         'Item not found'
       );
     });
@@ -1408,7 +1408,7 @@ describe('QuantityTakeoffOPFSService', () => {
         parentId: 'parent-id -1',
       };
 
-      const result = await quantityTakeoffOPFSService.updateEstimateElement(mockEstimateId, 'itemType', element);
+      const result = await quantityTakeoffOPFSService.updateEstimateElement(mockEstimateId, element.id, 'itemType', element.itemType);
       expect(opfsServiceMock.saveEstimateElements).toHaveBeenCalledWith(mockEstimateId, [
         mockConnectFileItems[0],
         element,
@@ -1428,7 +1428,7 @@ describe('QuantityTakeoffOPFSService', () => {
         parentId: 'parent-id -1',
       };
 
-      const result = await quantityTakeoffOPFSService.updateEstimateElement(mockEstimateId, 'itemType', element);
+      const result = await quantityTakeoffOPFSService.updateEstimateElement(mockEstimateId, element.id, 'itemType', element.itemType);
       expect(opfsServiceMock.saveEstimateElements).toHaveBeenCalledWith(mockEstimateId, [
         mockConnectFileItems[0],
         element,
@@ -1448,7 +1448,7 @@ describe('QuantityTakeoffOPFSService', () => {
       };
 
       await expect(
-        quantityTakeoffOPFSService.updateEstimateElement(mockEstimateId, 'itemType', element)
+        quantityTakeoffOPFSService.updateEstimateElement(mockEstimateId, element.id, 'itemType', element.itemType)
       ).rejects.toThrow('Update error');
     });
 
@@ -1465,7 +1465,7 @@ describe('QuantityTakeoffOPFSService', () => {
       };
 
       await expect(
-        quantityTakeoffOPFSService.updateEstimateElement(mockEstimateId, 'itemType', element)
+        quantityTakeoffOPFSService.updateEstimateElement(mockEstimateId, element.id, 'itemType', element.itemType)
       ).rejects.toThrow('Element not found');
     });
   });

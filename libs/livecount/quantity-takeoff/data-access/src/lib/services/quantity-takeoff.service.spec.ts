@@ -16,7 +16,7 @@ import { Guid } from 'guid-typescript';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { updateChangeSetRequest } from '../models/change-set-details';
+import { ChangeSetUpdateRequest } from '../models/change-set-details';
 
 describe('QuantityTakeoffService', () => {
   let service: QuantityTakeoffService;
@@ -143,7 +143,7 @@ describe('QuantityTakeoffService', () => {
         fieldName: 'count',
         value: '3',
       },
-    } as updateChangeSetRequest;
+    } as ChangeSetUpdateRequest;
 
     const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
 
@@ -152,7 +152,7 @@ describe('QuantityTakeoffService', () => {
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     service.updateTakeoffItem(takeoffItemUpdateRequest).subscribe();
 
-    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/Changeset/upsertQuantityTakeoffItem`);
+    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/Changeset/UpsertChangeset`);
     expect(request.request.method).toEqual('PUT');
     expect(request.request.body).toEqual(takeoffItemUpdateRequest);
   });

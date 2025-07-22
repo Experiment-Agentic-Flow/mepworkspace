@@ -60,12 +60,15 @@ describe('TakeoffElementGridComponent', () => {
     getItemTypes: () => <any>{},
   });
 
-  const quantityTakeoffOPFSServiceMock = MockService(QuantityTakeoffOPFSService, {
-    initializeOPFS: jest.fn().mockResolvedValue(true),
-    initializeWorker: jest.fn().mockResolvedValue(true),
-    loadEstimateItems: jest.fn().mockResolvedValue([]),
-    loadEstimateElements: jest.fn().mockResolvedValue([])
-  });
+  const quantityTakeoffOPFSServiceMock = MockService(
+    QuantityTakeoffOPFSService,
+    {
+      initializeOPFS: jest.fn().mockResolvedValue(true),
+      initializeWorker: jest.fn().mockResolvedValue(true),
+      loadEstimateItems: jest.fn().mockResolvedValue([]),
+      loadEstimateElements: jest.fn().mockResolvedValue([]),
+    } as Partial<QuantityTakeoffOPFSService>
+  );
 
   const takeoffItemGridConfigMock = MockService(TakeoffItemGridConfig, {
     getDataSourceConfiguration: jest.fn().mockReturnValue(new DataSource({
@@ -492,6 +495,19 @@ describe('TakeoffElementGridComponent', () => {
         data: { count: { annotationId: '1234' } },
       } as any);
       expect(emitterSpy).toHaveBeenCalledWith(clearSelectedAnnotation);
+    });
+  });
+
+   describe('onRowUpdating', () => {
+    it('should emit the Updating element grid id', () => {
+      createComponent();
+      fixture.detectChanges();
+      const resetIsTakeoffManagerLoadedSpy = jest.spyOn(TestBed.inject(QuantityTakeoffManagerFacade), 'resetIsTakeoffManagerLoaded');
+      const emitterSpy = jest.spyOn(component.elementGridUpdating, 'emit');
+
+      component.gridOptions.onRowUpdating({ key: '1' } as any);
+      expect(resetIsTakeoffManagerLoadedSpy).toHaveBeenCalled();
+      expect(emitterSpy).toHaveBeenCalledWith('1');
     });
   });
 
