@@ -7,7 +7,6 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
-import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
@@ -25,6 +24,7 @@ import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
+import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
@@ -382,21 +382,21 @@ describe('SplitWindowTakeoffComponent', () => {
 
   describe('onTakeoffToolbarMenuClicked', () => {
     [
-      TakeoffBottomPanelType.Assemblies,
-      TakeoffBottomPanelType.AuditTrail,
-      TakeoffBottomPanelType.CustomItem,
-      TakeoffBottomPanelType.EstimateAssemblies,
-      TakeoffBottomPanelType.Favorites,
-      TakeoffBottomPanelType.HVAC,
-      TakeoffBottomPanelType.Library,
-      TakeoffBottomPanelType.Recommended,
+      TakeoffContainerType.Assemblies,
+      TakeoffContainerType.AuditTrail,
+      TakeoffContainerType.CustomItem,
+      TakeoffContainerType.EstimateAssemblies,
+      TakeoffContainerType.Favorites,
+      TakeoffContainerType.HVAC,
+      TakeoffContainerType.Library,
+      TakeoffContainerType.Recommended,
     ].forEach((testCase) => {
-      it(`should set the ${testCase} bottom panel`, () => {
-        component.activeBottomPanel = undefined;
+      it(`should set the ${testCase} container`, () => {
+        component.activeContainer = undefined;
 
         component.onTakeoffToolbarMenuClicked(testCase);
 
-        expect(component.activeBottomPanel).toBe(testCase);
+        expect(component.activeContainer).toBe(testCase);
       });
     });
   });

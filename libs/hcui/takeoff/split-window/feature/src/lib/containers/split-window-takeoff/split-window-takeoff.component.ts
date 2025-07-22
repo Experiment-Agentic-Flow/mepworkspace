@@ -3,7 +3,6 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { Router } from '@angular/router';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
-import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { BehaviorSubject, Observable, Subject, combineLatest, filter, take, takeUntil } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
@@ -12,6 +11,7 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Guid } from 'guid-typescript';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-split-window-takeoff',
@@ -30,7 +30,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
 
-  activeBottomPanel: TakeoffBottomPanelType;
+  activeContainer: TakeoffContainerType;
   isPrimaryDrawingLoaded = false;
   private selectedEstimateId: string;
   private userId: string;
@@ -52,7 +52,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   isSplitAuditTrailMode$: Observable<boolean> = toObservable(this.shouldUseSplitAuditTrailLayout);
 
   constructor() {
-    this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
+    this.activeContainer = TakeoffContainerType.AuditTrail;
   }
 
   ngOnInit(): void {
@@ -113,8 +113,8 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       });
   }
 
-  onTakeoffToolbarMenuClicked(panelType: TakeoffBottomPanelType) {
-    this.activeBottomPanel = panelType;
+  onTakeoffToolbarMenuClicked(containerType: TakeoffContainerType) {
+    this.activeContainer = containerType;
   }
 
   onSelectItemIdFromAuditTrail(selectedLineItemId: string) {

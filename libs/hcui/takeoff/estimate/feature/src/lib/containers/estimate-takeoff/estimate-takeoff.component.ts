@@ -1,8 +1,8 @@
-import { Component, OnInit, ViewChild, Signal, computed, inject } from '@angular/core';
+import { Component, ViewChild, Signal, computed, inject } from '@angular/core';
 import { NavigationSkipped, Router } from '@angular/router';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { distinctUntilChanged, filter } from 'rxjs/operators';
@@ -10,7 +10,6 @@ import { AdaptiveLayoutTakeoffContainerComponent } from '../../components/adapti
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 
 @Component({
   selector: 'mep-estimate-takeoff',
@@ -23,7 +22,7 @@ export class EstimateTakeoffComponent {
   @ViewChild(AdaptiveLayoutTakeoffContainerComponent) takeoffContainer: AdaptiveLayoutTakeoffContainerComponent;
 
   disableTakeoff = false;
-  activeBottomPanel: TakeoffBottomPanelType = TakeoffBottomPanelType.AuditTrail;
+  activeContainer: TakeoffContainerType = TakeoffContainerType.AuditTrail;
 
   private readonly coreTakeoffFacade = inject(CoreTakeoffFacade);
   private readonly router = inject(Router);
@@ -45,8 +44,8 @@ export class EstimateTakeoffComponent {
         takeUntilDestroyed()
       )
       .subscribe(() => {
-        if (this.activeBottomPanel !== TakeoffBottomPanelType.AuditTrail) {
-          this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
+        if (this.activeContainer !== TakeoffContainerType.AuditTrail) {
+          this.setActiveContainer(TakeoffContainerType.AuditTrail);
         }
       });
 
@@ -70,8 +69,8 @@ export class EstimateTakeoffComponent {
     this.customItemTakeoffFacade.loadCustomItems();
   }
 
-  onTakeoffToolbarMenuClicked(panelType: TakeoffBottomPanelType) {
-    this.setActiveBottomPanel(panelType);
+  onTakeoffToolbarMenuClicked(containerType: TakeoffContainerType) {
+    this.setActiveContainer(containerType);
   }
 
   onSelectItemIdFromAuditTrail(id: string | null | undefined) {
@@ -81,11 +80,11 @@ export class EstimateTakeoffComponent {
     }
   }
 
-  private setActiveBottomPanel(panel: TakeoffBottomPanelType) {
-    this.activeBottomPanel = panel;
+  private setActiveContainer(container: TakeoffContainerType) {
+    this.activeContainer = container;
 
-    // If the panel being set is the audit trail, make sure to refresh it
-    if (panel === TakeoffBottomPanelType.AuditTrail && this.takeoffContainer) {
+    // If the container being set is the audit trail, make sure to refresh it
+    if (container === TakeoffContainerType.AuditTrail && this.takeoffContainer) {
       setTimeout(() => {
         this.takeoffContainer.refreshAuditTrail();
       }, 0);

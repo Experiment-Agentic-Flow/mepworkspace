@@ -10,7 +10,7 @@
           [showRecommendedTakeoff]="showRecommendedTakeoff"
           [showDesignationsTakeoff]="designationsEnabled"
           [isAddTakeoffDisabled]="isAddTakeoffDisabled"
-          [activeToolbarItem]="activePanel"
+          [activeToolbarItem]="activeContainer"
           [showNextButton]="showNextButton"
           [nextButtonText]="t('nextSummary')"
           [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing"
@@ -22,7 +22,7 @@
 
       <div class="bottom-panel-container" [class.disabled-takeoff-panel]="isTakeoffBottomPanelDisabled === true">
         <mep-takeoff-container-switcher
-          [panelType]="activePanel"
+          [containerType]="activeContainer"
           [hasGraphicalTakeoff]="hasGraphicalTakeoff"
           (itemSelected)="onSelectItemId($event)"
         ></mep-takeoff-container-switcher>
@@ -60,7 +60,7 @@
               </div>
               <div class="search-content h-100">
                 <mep-takeoff-container-switcher
-                  [panelType]="activeSearchPanel"
+                  [containerType]="activeSearchContainer"
                   [hasGraphicalTakeoff]="hasGraphicalTakeoff"
                 ></mep-takeoff-container-switcher>
               </div>

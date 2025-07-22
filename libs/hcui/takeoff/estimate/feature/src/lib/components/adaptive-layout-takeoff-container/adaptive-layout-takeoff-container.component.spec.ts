@@ -3,7 +3,7 @@ import { AdaptiveLayoutTakeoffContainerComponent } from './adaptive-layout-takeo
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Subject } from 'rxjs';
 import { NO_ERRORS_SCHEMA, Component, signal } from '@angular/core';
-import { TakeoffBottomPanelType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { MockService } from 'ng-mocks';
 import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
@@ -56,7 +56,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
     fixture = TestBed.createComponent(AdaptiveLayoutTakeoffContainerComponent);
     component = fixture.componentInstance;
 
-    component.activePanel = TakeoffBottomPanelType.Library;
+    component.activeContainer = TakeoffContainerType.Library;
     component.isPanelOpen = true;
     component.isQuantityReadOnly = false;
 
@@ -126,7 +126,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
       component.onStandardToolbarItemChange(ToolbarOptions.AuditTrail);
 
-      expect(component.takeoffToolbarMenuClicked.emit).toHaveBeenCalledWith(TakeoffBottomPanelType.AuditTrail);
+      expect(component.takeoffToolbarMenuClicked.emit).toHaveBeenCalledWith(TakeoffContainerType.AuditTrail);
     });
 
     it('should update active search toolbar item when toolbar item changes in split view', () => {
@@ -140,30 +140,30 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
       component.onSplitViewSearchItemChange(ToolbarOptions.Favorites);
 
-      expect(component.takeoffToolbarMenuClicked.emit).toHaveBeenCalledWith(TakeoffBottomPanelType.Favorites);
+      expect(component.takeoffToolbarMenuClicked.emit).toHaveBeenCalledWith(TakeoffContainerType.Favorites);
     });
 
-    it('should correctly map toolbar options to panel types', () => {
-      expect(component.mapToolbarOptionToPanelType(ToolbarOptions.Favorites)).toBe(TakeoffBottomPanelType.Favorites);
-      expect(component.mapToolbarOptionToPanelType(ToolbarOptions.AuditTrail)).toBe(TakeoffBottomPanelType.AuditTrail);
-      expect(component.mapToolbarOptionToPanelType(ToolbarOptions.CustomItem)).toBe(TakeoffBottomPanelType.CustomItem);
-      expect(component.mapToolbarOptionToPanelType(ToolbarOptions.Search)).toBe(TakeoffBottomPanelType.Library);
-      expect(component.mapToolbarOptionToPanelType(ToolbarOptions.Assemblies)).toBe(TakeoffBottomPanelType.Assemblies);
-      expect(component.mapToolbarOptionToPanelType(ToolbarOptions.EstimateAssemblies)).toBe(
-        TakeoffBottomPanelType.EstimateAssemblies
+    it('should correctly map toolbar options to container types', () => {
+      expect(component.mapToolbarOptionToContainerType(ToolbarOptions.Favorites)).toBe(TakeoffContainerType.Favorites);
+      expect(component.mapToolbarOptionToContainerType(ToolbarOptions.AuditTrail)).toBe(TakeoffContainerType.AuditTrail);
+      expect(component.mapToolbarOptionToContainerType(ToolbarOptions.CustomItem)).toBe(TakeoffContainerType.CustomItem);
+      expect(component.mapToolbarOptionToContainerType(ToolbarOptions.Search)).toBe(TakeoffContainerType.Library);
+      expect(component.mapToolbarOptionToContainerType(ToolbarOptions.Assemblies)).toBe(TakeoffContainerType.Assemblies);
+      expect(component.mapToolbarOptionToContainerType(ToolbarOptions.EstimateAssemblies)).toBe(
+        TakeoffContainerType.EstimateAssemblies
       );
-      expect(component.mapToolbarOptionToPanelType(ToolbarOptions.HVAC)).toBe(TakeoffBottomPanelType.HVAC);
-      expect(component.mapToolbarOptionToPanelType(ToolbarOptions.Recommended)).toBe(
-        TakeoffBottomPanelType.Recommended
+      expect(component.mapToolbarOptionToContainerType(ToolbarOptions.HVAC)).toBe(TakeoffContainerType.HVAC);
+      expect(component.mapToolbarOptionToContainerType(ToolbarOptions.Recommended)).toBe(
+        TakeoffContainerType.Recommended
       );
-      expect(component.mapToolbarOptionToPanelType(ToolbarOptions.Designations)).toBe(
-        TakeoffBottomPanelType.Designations
+      expect(component.mapToolbarOptionToContainerType(ToolbarOptions.Designations)).toBe(
+        TakeoffContainerType.Designations
       );
     });
 
-    it('should handle invalid toolbar options by returning Library panel type', () => {
+    it('should handle invalid toolbar options by returning Library container type', () => {
       const invalidOption = 'InvalidOption' as unknown as ToolbarOptions;
-      expect(component.mapToolbarOptionToPanelType(invalidOption)).toBe(TakeoffBottomPanelType.Library);
+      expect(component.mapToolbarOptionToContainerType(invalidOption)).toBe(TakeoffContainerType.Library);
     });
   });
 
@@ -179,7 +179,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
     it('should refresh audit trail when takeoff success event occurs', fakeAsync(() => {
       component.activeTakeoffLayoutMode = TakeoffLayoutMode.SplitAuditTrail;
-      component.activePanel = TakeoffBottomPanelType.AuditTrail;
+      component.activeContainer = TakeoffContainerType.AuditTrail;
       component.splitViewAuditTrail = new MockTakeoffAuditTrailComponent() as any;
 
       takeoffSuccessSubject.next({});
@@ -202,16 +202,14 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
   });
 
   describe('Utility methods', () => {
-    it('should return correct TakeoffBottomPanelType enum reference', () => {
-      expect(component.takeoffBottomPanelType).toBe(TakeoffBottomPanelType);
-    });
+   
 
-    it('should return correct active search panel based on active search toolbar item', () => {
+    it('should return correct active search container based on active search toolbar item', () => {
       component.activeSearchToolbarItem = ToolbarOptions.Favorites;
-      expect(component.activeSearchPanel).toBe(TakeoffBottomPanelType.Favorites);
+      expect(component.activeSearchContainer).toBe(TakeoffContainerType.Favorites);
 
       component.activeSearchToolbarItem = ToolbarOptions.AuditTrail;
-      expect(component.activeSearchPanel).toBe(TakeoffBottomPanelType.AuditTrail);
+      expect(component.activeSearchContainer).toBe(TakeoffContainerType.AuditTrail);
     });
   });
 });
