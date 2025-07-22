@@ -29,9 +29,10 @@ import {
   livecountUrls,
 } from '../../utils/studio-env';
 import { JsonTableComponent } from '../json-table.component';
+import { PaginatedRequestComponent } from '../paginated-request.component';
 
 @Component({
-  imports: [RouterModule, FormsModule, JsonTableComponent],
+  imports: [RouterModule, FormsModule, JsonTableComponent, PaginatedRequestComponent],
   selector: 'lcs-main',
   templateUrl: './main.component.html',
   styleUrl: './main.component.scss',
@@ -118,23 +119,17 @@ export class MainComponent {
       });
   }
 
-  readonly getJobsRequest = signal<RequestResult<any[]>>({ status: 'none' });
+  readonly jobsInitialRequest = (page: { index: number; size: number }) => {
+    return this.internalApi.getJobs(page).then(async (response) => {
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+      const jobs = await response.json();
+      return jobs;
+    });
+  };
 
-  getJobs() {
-    this.internalApi
-      .getJobs()
-      .then(async (response) => {
-        if (!response.ok) {
-          throw new Error(await response.text());
-        }
-        const jobs = await response.json();
-        this.getJobsRequest.set({ status: 'success', data: jobs });
-      })
-      .catch((error) => {
-        this.getJobsRequest.set({ status: 'error', message: error?.message || String(error) });
-      });
-
-    this.getJobsRequest.set({ status: 'pending' });
+  showJobsDialog() {
     this.jsonJobsDialog()?.nativeElement.showModal();
   }
 
