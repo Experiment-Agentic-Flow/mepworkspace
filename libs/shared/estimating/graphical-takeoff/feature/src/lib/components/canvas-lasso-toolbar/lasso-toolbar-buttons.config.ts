@@ -50,14 +50,10 @@ export class LassoToolbarButtonsConfig {
     },
     isActive$: of(true),
     isDisabled$: of(false),
-    tooltipText$: of(this.translocoService.translate(this.translatePath('lasso'))),
+    tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.aiSchedules.showHidePreviewPanel')),
     icon$: of({ svgSrc: this.assetPath('list-bulleted.svg') }),
     dataTestId: 'canvasToolShowHidePreviewPanel',
-    dataProductId: 'showHidePreviewPanelToolbarButton',
-    keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.fitToWindow.key)),
-      description: this.translocoService.translate(this.translatePath('lasso')),
-    },
+    dataProductId: 'showHidePreviewPanelToolbarButton',   
   };
 
   readonly lasso: ToolbarButtonData = {
@@ -66,16 +62,11 @@ export class LassoToolbarButtonsConfig {
     },
     isActive$: of(false),
     isDisabled$: this.canvasBackgroundNotReady$,
-    tooltipText$: of(this.translocoService.translate(this.translatePath('lasso'))),
+    tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lasso')),
     icon$: of({ svgSrc: this.assetPath('box-select.svg') }),
     dataTestId: 'canvasToolLasso',
-    dataProductId: 'lassoToolbarButton',
-    keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.fitToWindow.key)),
-      description: this.translocoService.translate(this.translatePath('lasso')),
-    },
+    dataProductId: 'lassoToolbarButton',   
   };
-
 
   readonly pan: ToolbarButtonData = {
     onClick: () => {

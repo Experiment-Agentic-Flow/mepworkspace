@@ -122,7 +122,8 @@
     "createDesignationsFromListTitle": "Créer des désignations à partir de plannings",
     "createDesignationsFromListDescription": "Naviguez dans les dessins précédemment sélectionnés et mettez en surbrillance les plannings à utiliser pour la création de désignations",
     "selectDrawingMessage": "Aucun dessin sélectionné",
-    "selectDrawingDescription": "Sélectionnez un dessin avec des nomenclatures pour créer automatiquement des désignations à partir de"
+    "selectDrawingDescription": "Sélectionnez un dessin avec des nomenclatures pour créer automatiquement des désignations à partir de",
+    "listPreview": "Aperçu de la liste"
   },
   "noDataText": "Il n'y a pas d'articles à afficher.",
   "deleteConfirmButtonText": "Supprimer",
