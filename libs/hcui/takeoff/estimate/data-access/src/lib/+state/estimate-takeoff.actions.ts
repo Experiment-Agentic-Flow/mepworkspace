@@ -114,15 +114,15 @@ export const updateLineItemQuantity = createAction(
   props<{ itemId: string; quantity: number }>()
 );
 
-export const updateLineItemQuantities = createAction(
-  '[EstimateTakeoff] Update Line Item Quantities',
-  props<{ itemId: string; count: number; length: number }>()
+export const updateLineItemsQuantities = createAction(
+  '[EstimateTakeoff] Update Line Items Quantities',
+  props<{ estimateLineItemsDataBatch: { itemId: string; count: number; length: number }[] }>()
 );
 
 export const updateLineItemQuantitySuccess = createAction('[EstimateTakeoff] Update Line Item Quantity Success');
 
-export const updateLineItemQuantitiesSuccess = createAction('[EstimateTakeoff] Update Line Item Quantities Success',
-  props<{ lineItemId: string }>()
+export const updateLineItemsQuantitiesSuccess = createAction('[EstimateTakeoff] Update Line Item Quantities Success',
+  props<{ lineItemId: string[] }>()
 );
 
 export const setAvailableLineItemSizes = createAction(
@@ -206,7 +206,7 @@ const estimateTakeoffActions = union({
   estimateTakeoffError,
   setSelectedLineItem,
   updateLineItemQuantity,
-  updateLineItemQuantitiesSuccess,
+  updateLineItemsQuantitiesSuccess,
   updateLineItemQuantitySuccess,
   setAvailableLineItemSizes,
   setSelectedLineItemSize,
@@ -217,7 +217,7 @@ const estimateTakeoffActions = union({
   replaceEstimateLineItem,
   replaceEstimateLineItemSuccess,
   setIsLineItemDescriptionUniqueError,
-  updateLineItemQuantities,
+  updateLineItemsQuantities,
   editAssembly,
   editAssemblySuccess,
   linkAnnotation,

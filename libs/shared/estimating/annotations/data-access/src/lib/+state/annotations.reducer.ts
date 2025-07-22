@@ -62,8 +62,8 @@ import {
   unlinkTakeoffsSuccess,
   updateAnnotationBaseFilters,
   updateAnnotationFilterCategories,
-  updateAnnotationGroup,
-  updateAnnotationGroupSuccess,
+  updateAnnotationGroups,
+  updateAnnotationGroupsSuccess,
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   updateAnnotationScale,
   updateAnnotationScaleFailure,
@@ -508,24 +508,39 @@ export function annotationsReducer(
         isAnnotationGroupDeleted: true,
       };
       break;
-    }
-    case updateAnnotationGroupSuccess.type: {
-      const group = action.payload;
+    }case updateAnnotationGroupsSuccess.type: {
+      const annotationGroups = action.payload ;
       const updatedList = [...state.annotationGroups];
-
       const replacedAnnotationGroups: AnnotationGroup[] = [];
-      const groupIndex = updatedList.findIndex((x) => x.id === group.id);
-      if (groupIndex > -1) {
-        const replaced = updatedList.splice(groupIndex, 1);
-        replacedAnnotationGroups.push(replaced[0]);
-      }
+      const updatedGroupIds: string[] = [];
+      let primaryDrawingId: string | undefined;
 
-      updateMultiPageGroups(updatedList, action.payload);
+      // Process each annotation group in the array
+      annotationGroups.forEach(group => {
+        // Store the first group's drawingId as reference (unless multi-page)
+        if (!primaryDrawingId && !group.multiPageId) {
+          primaryDrawingId = group.drawingId;
+        }
+        
+        // Find and remove the existing group
+        const groupIndex = updatedList.findIndex(x => x.id === group.id);
+        if (groupIndex > -1) {
+          const replaced = updatedList.splice(groupIndex, 1)[0];
+          replacedAnnotationGroups.push(replaced);
+        }
 
+        // Track the updated group ID
+        updatedGroupIds.push(group.id);
+        
+        // Update any related multi-page groups
+        updateMultiPageGroups(updatedList, group);
+      });
+
+      // Add all updated groups back to the list
       state = {
         ...state,
-        annotationGroups: [...updatedList, action.payload],
-        annotationsSaved: buildAnnotationsSaved([group.id], group.drawingId, replacedAnnotationGroups),
+        annotationGroups: [...updatedList, ...annotationGroups],
+        annotationsSaved: buildAnnotationsSaved(updatedGroupIds, primaryDrawingId, replacedAnnotationGroups),
         isAnnotationGroupUpdated: true,
         currentAnnotation: null,
       };
@@ -548,7 +563,7 @@ export function annotationsReducer(
       };
       break;
     }
-    case updateAnnotationGroup.type: {
+    case updateAnnotationGroups.type: {
       state = {
         ...state,
         isAnnotationGroupError: false,

@@ -259,7 +259,7 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.updateLineItemQuantities.type: {
+    case EstimateTakeoffActions.updateLineItemsQuantities.type: {
       state = {
         ...state,
         isLineItemQuantitiesUpdated: false,
@@ -267,23 +267,28 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.updateLineItemQuantitiesSuccess.type: {
+    case EstimateTakeoffActions.updateLineItemsQuantitiesSuccess.type: {
       const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
-      const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.lineItemId);
-      if (index > -1) {
-        const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
-        auditTrailExpandedDetails.splice(index,1,updatedAssemblyDetails);
-      }
-      else{
-        //Check if part of a typical
-        auditTrailExpandedDetails.forEach((item) => {
-          if (item.lineItems.some((lineItem) => lineItem.id === action.lineItemId)) {
-            const index = auditTrailExpandedDetails.findIndex((row) => row.lineItemId === item.lineItemId);
-            const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
-            auditTrailExpandedDetails.splice(index,1,updatedAssemblyDetails);
-          }
-        });
-      }
+
+      // Handle array of line item IDs
+      const lineItemIds = Array.isArray(action.lineItemId) ? action.lineItemId : [action.lineItemId];
+
+      lineItemIds.forEach((lineItemId) => {
+        const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === lineItemId);
+        if (index > -1) {
+          const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
+          auditTrailExpandedDetails.splice(index, 1, updatedAssemblyDetails);
+        } else {
+          // Check if part of a typical
+          auditTrailExpandedDetails.forEach((item, itemIndex) => {
+            if (item.lineItems.some((lineItem) => lineItem.id === lineItemId)) {
+              const updatedAssemblyDetails = { ...auditTrailExpandedDetails[itemIndex], rowUpdated: true };
+              auditTrailExpandedDetails.splice(itemIndex, 1, updatedAssemblyDetails);
+            }
+          });
+        }
+      });
+
       state = {
         ...state,
         isLineItemQuantitiesUpdated: true,

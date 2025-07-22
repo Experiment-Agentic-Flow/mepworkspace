@@ -22,29 +22,31 @@ export class GraphicalTakeoffFacade {
   saveAnnotationsSuccess$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsSuccess);
   saveAnnotationsFailure$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsFailure);
   updateTakeoffSuccess$: Observable<boolean> = this.actions$.pipe(ofType(GraphicalTakeoffActions.updateTakeoffSuccess));
-  updateTakeoffByScaleChangeSuccess$: Observable<boolean> = this.actions$.pipe(ofType(GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess));
+  updateTakeoffByScaleChangeSuccess$: Observable<boolean> = this.actions$.pipe(
+    ofType(GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess)
+  );
 
-  updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number) {
+  updateLineItemsAnnotationGroups(
+    updateLineItemsBatch: {
+      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+    }[]
+  ) {
     this.store.dispatch(
-      GraphicalTakeoffActions.updateAnnotationGroup({ annotationGroup: annotationGroup, quantity: quantity })
-    );
-  }
-
-  updateLineItemAnnotationGroup(annotationGroup: AnnotationGroup, count: number, length: number) {
-    this.store.dispatch(
-      GraphicalTakeoffActions.updateLineItemAnnotationGroup({
-        annotationGroup: annotationGroup,
-        count: count,
-        length: length,
+      GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
+        updateLineItemsBatch: updateLineItemsBatch,
       })
     );
   }
 
-  updateLineItemByChangingAnnotationGroup(itemIds: string[], annotationDetails: any) {
+  updateLineItemsByChangingAnnotationGroups(
+    batchToSend: {
+      itemIds: string[];
+      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+    }[]
+  ) {
     this.store.dispatch(
-      GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
-        itemIds: itemIds,
-        annotationDetails: annotationDetails,
+      GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups({
+        updateLineItemsBatch: batchToSend,
       })
     );
   }
