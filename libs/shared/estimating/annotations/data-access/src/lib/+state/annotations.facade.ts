@@ -222,8 +222,8 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.resetCurrentAnnotationGroup());
   }
 
-  updateAnnotationGroup(annotationGroup: AnnotationGroup) {
-    this.store.dispatch(AnnotationActions.updateAnnotationGroup(annotationGroup));
+  updateAnnotationsGroups(annotationGroups: AnnotationGroup[]) {
+    this.store.dispatch(AnnotationActions.updateAnnotationGroups(annotationGroups));
   }
 
   loadAnnotationsForDrawing(drawingId: string) {

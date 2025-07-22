@@ -97,8 +97,8 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.updateLineItemQuantity({ itemId, quantity }));
   }
 
-  updateLineItemQuantities(itemId: string, count: number, length: number) {
-    this.store.dispatch(EstimateTakeoffActions.updateLineItemQuantities({ itemId, count, length }));
+  updateLineItemsQuantities(estimateLineItemsDataBatch : { itemId: string, count: number, length: number}[]) {
+    this.store.dispatch(EstimateTakeoffActions.updateLineItemsQuantities({ estimateLineItemsDataBatch }));
   }
 
   setAvailableLineItemSizes(sizes: ContentItemSize[]) {

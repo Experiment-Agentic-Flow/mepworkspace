@@ -21,7 +21,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
-import { EMPTY, Subject, of } from 'rxjs';
+import { EMPTY, Subject, of, zip } from 'rxjs';
 import {
   catchError,
   concatMap,
@@ -117,24 +117,51 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  updateAnnotationGroup$ = createEffect(() =>
+  updateAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationActions.updateAnnotationGroup),
+      ofType(AnnotationActions.updateAnnotationGroups),
       withLatestFrom(this.stateService.userId$, this.stateService.userName$),
-      concatMap(([action, userId, userName]) => {
-        if (!action.payload.user) {
-          action.payload.user = {
-            id: userId,
-            name: userName,
-          };
-        }
+      switchMap(([action, userId, userName]) => {
+        // Map each annotation group to an observable that saves it individually
+        const saveObservables = action.payload.map((annotationGroup) => {
+          // Clone the annotation group to avoid modifying the original
+          const groupToSave = { ...annotationGroup };
 
-        return this.annotationsService.saveAnnotationGroup(action.payload).pipe(
-          map(() => {
+          // Add user information if not present
+          if (!groupToSave.user) {
+            groupToSave.user = {
+              id: userId,
+              name: userName,
+            };
+          }
+
+          // Return an observable for saving this specific annotation group
+          return this.annotationsService.saveAnnotationGroup(groupToSave).pipe(
+            map(() => groupToSave), // Return the saved group on success
+            catchError((error) => {
+              console.error(`Error saving annotation group ${groupToSave.id}:`, error);
+              // Return null to indicate failure but allow other saves to continue
+              return of(null);
+            })
+          );
+        });
+
+        // Use zip to process all saves in parallel but wait for all to complete
+        return zip(...saveObservables).pipe(
+          map((savedGroups) => {
+            // Filter out null values (failed saves)
+            const successfulGroups = savedGroups.filter((group) => group !== null);
+            const failedCount = savedGroups.length - successfulGroups.length;
+
             this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.updateAnnotationGroupSuccess(action.payload);
+
+            if (failedCount > 0) {
+              return AnnotationActions.annotationsError();
+            }
+
+            return AnnotationActions.updateAnnotationGroupsSuccess(successfulGroups);
           }),
-          catchError((_) => {
+          catchError(() => {
             return of(AnnotationActions.annotationsError());
           })
         );
@@ -233,7 +260,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
             crudOperation: CrudOperation.save,
           });
         });
-        
+
         if (annotationGroupSaveObjects.some((group) => group.annotationGroup.estimateLineItemId)) {
           const payload: AnnotationGroupPersistenceData = {
             groupsToCreate: annotationGroupSaveObjects.map((obj) => obj.annotationGroup),
@@ -615,7 +642,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           annotation.takeoffId = action.takeoffId;
         });
 
-        return of(AnnotationActions.updateAnnotationGroup(group));
+        return of(AnnotationActions.updateAnnotationGroups([group]));
       })
     )
   );
