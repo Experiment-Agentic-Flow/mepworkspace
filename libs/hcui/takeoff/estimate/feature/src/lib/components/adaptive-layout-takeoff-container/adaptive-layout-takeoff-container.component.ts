@@ -11,7 +11,7 @@ import {
   effect,
   ElementRef,
 } from '@angular/core';
-import { TakeoffBottomPanelType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
@@ -26,7 +26,7 @@ import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
-  @Input() activePanel: TakeoffBottomPanelType;
+  @Input() activeContainer: TakeoffContainerType;
   @Input() isPanelOpen = true;
   @Input() isQuantityReadOnly: boolean;
   @Input() showNextButton = false;
@@ -50,7 +50,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     return this._isSplitAuditTrailMode;
   }
 
-  @Output() takeoffToolbarMenuClicked = new EventEmitter<TakeoffBottomPanelType>();
+  @Output() takeoffToolbarMenuClicked = new EventEmitter<TakeoffContainerType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
 
   @ViewChild('splitViewAuditTrail') splitViewAuditTrail: TakeoffAuditTrailComponent;
@@ -71,13 +71,10 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     ],
   };
 
-  get activeSearchPanel(): TakeoffBottomPanelType {
-    return this.mapToolbarOptionToPanelType(this.activeSearchToolbarItem);
+  get activeSearchContainer(): TakeoffContainerType {
+    return this.mapToolbarOptionToContainerType(this.activeSearchToolbarItem);
   }
-  get takeoffBottomPanelType() {
-    return TakeoffBottomPanelType;
-  }
-
+ 
   private coreTakeoffFacade: CoreTakeoffFacade = inject(CoreTakeoffFacade);
   private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
   private destroyRef = inject(DestroyRef);
@@ -95,7 +92,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   constructor() {
     effect(() => {
       if (
-        this.activePanel === TakeoffBottomPanelType.AuditTrail &&
+        this.activeContainer === TakeoffContainerType.AuditTrail &&
         this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail
       ) {
         queueMicrotask(() => this.refreshAuditTrail());
@@ -131,37 +128,37 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   }
 
   onStandardToolbarItemChange(toolbarItem: ToolbarOptions): void {
-    const panelType = this.mapToolbarOptionToPanelType(toolbarItem);
-    this.takeoffToolbarMenuClicked.emit(panelType);
+    const containerType = this.mapToolbarOptionToContainerType(toolbarItem);
+    this.takeoffToolbarMenuClicked.emit(containerType);
   }
 
   onSplitViewSearchItemChange(toolbarItem: ToolbarOptions): void {
     this.activeSearchToolbarItem = toolbarItem;
-    this.takeoffToolbarMenuClicked.emit(this.activeSearchPanel);
+    this.takeoffToolbarMenuClicked.emit(this.activeSearchContainer);
   }
 
-  mapToolbarOptionToPanelType(toolbarItem: ToolbarOptions): TakeoffBottomPanelType {
+  mapToolbarOptionToContainerType(toolbarItem: ToolbarOptions): TakeoffContainerType {
     switch (toolbarItem) {
       case ToolbarOptions.Favorites:
-        return TakeoffBottomPanelType.Favorites;
+        return TakeoffContainerType.Favorites;
       case ToolbarOptions.AuditTrail:
-        return TakeoffBottomPanelType.AuditTrail;
+        return TakeoffContainerType.AuditTrail;
       case ToolbarOptions.CustomItem:
-        return TakeoffBottomPanelType.CustomItem;
+        return TakeoffContainerType.CustomItem;
       case ToolbarOptions.Search:
-        return TakeoffBottomPanelType.Library;
+        return TakeoffContainerType.Library;
       case ToolbarOptions.Assemblies:
-        return TakeoffBottomPanelType.Assemblies;
+        return TakeoffContainerType.Assemblies;
       case ToolbarOptions.EstimateAssemblies:
-        return TakeoffBottomPanelType.EstimateAssemblies;
+        return TakeoffContainerType.EstimateAssemblies;
       case ToolbarOptions.HVAC:
-        return TakeoffBottomPanelType.HVAC;
+        return TakeoffContainerType.HVAC;
       case ToolbarOptions.Recommended:
-        return TakeoffBottomPanelType.Recommended;
+        return TakeoffContainerType.Recommended;
       case ToolbarOptions.Designations:
-        return TakeoffBottomPanelType.Designations;
+        return TakeoffContainerType.Designations;
       default:
-        return TakeoffBottomPanelType.Library;
+        return TakeoffContainerType.Library;
     }
   }
 

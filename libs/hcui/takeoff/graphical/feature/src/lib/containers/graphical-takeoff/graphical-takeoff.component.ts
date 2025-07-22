@@ -27,7 +27,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffContainerComponent } from '@hcworkspace/takeoff/estimate/feature';
-import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
@@ -51,7 +51,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(SplitComponent) splitComponent: SplitComponent;
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
 
-  activeBottomPanel: TakeoffBottomPanelType;
+  activeContainer: TakeoffContainerType;
   activeDrawing: any = {}; //Needed here
   isBottomPanelOpen = false;
   isSplitDisabled = false;
@@ -128,7 +128,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         if (this.takeoffContainer.activeToolbarItem !== ToolbarOptions.AuditTrail) {
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
-          this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
+          this.setActiveContainer(TakeoffContainerType.AuditTrail);
         }
       });
 
@@ -295,7 +295,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
     });
 
-    this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
+    this.setActiveContainer(TakeoffContainerType.AuditTrail);
   }
 
   private splitPrimaryDrawingWindow() {
@@ -459,29 +459,29 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onTakeoffToolbarMenuClicked(panelType: TakeoffBottomPanelType) {
-    this.setActiveBottomPanel(panelType);
+  onTakeoffToolbarMenuClicked(panelType: TakeoffContainerType) {
+    this.setActiveContainer(panelType);
     this.sharedGraphicalTakeoffApi.cancelRun(true);
   }
 
-  setActiveBottomPanel(panel: TakeoffBottomPanelType) {
+  setActiveContainer(container: TakeoffContainerType) {
     if (!this.isBottomPanelOpen) {
       this.isBottomPanelOpen = true;
       this.expandBottomPanel();
-      this.activeBottomPanel = panel;
+      this.activeContainer = container;
       return;
     }
 
-    if (this.activeBottomPanel === panel) {
+    if (this.activeContainer === container) {
       this.isBottomPanelOpen = false;
-      this.activeBottomPanel = undefined;
+      this.activeContainer = undefined;
       this.takeoffContainer.activeToolbarItem = undefined;
       this.collapseBottomPanel();
       return;
     }
 
     this.isBottomPanelOpen = true;
-    this.activeBottomPanel = panel;
+    this.activeContainer = container;
   }
 
   private handleCancelRunSuccess() {
@@ -588,23 +588,23 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.expandBottomPanel();
 
     if (this.takeoffContainer) {
-      switch (this.activeBottomPanel) {
-        case TakeoffBottomPanelType.Library:
+      switch (this.activeContainer) {
+        case TakeoffContainerType.Library:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.Search;
           break;
-        case TakeoffBottomPanelType.Favorites:
+        case TakeoffContainerType.Favorites:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.Favorites;
           break;
-        case TakeoffBottomPanelType.CustomItem:
+        case TakeoffContainerType.CustomItem:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.CustomItem;
           break;
-        case TakeoffBottomPanelType.EstimateAssemblies:
+        case TakeoffContainerType.EstimateAssemblies:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.EstimateAssemblies;
           break;
-        case TakeoffBottomPanelType.AuditTrail:
+        case TakeoffContainerType.AuditTrail:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
           break;
-        case TakeoffBottomPanelType.Recommended:
+        case TakeoffContainerType.Recommended:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.Recommended;
           break;
       }

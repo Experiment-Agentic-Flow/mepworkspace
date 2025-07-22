@@ -1,10 +1,10 @@
 import { Component, EventEmitter, Input, Output, computed, inject, Signal } from '@angular/core';
-import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-takeoff-container-switcher',
@@ -13,7 +13,7 @@ import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
   standalone: false,
 })
 export class TakeoffContainerSwitcherComponent {
-  @Input() panelType: TakeoffBottomPanelType;
+  @Input() containerType: TakeoffContainerType;
   @Input() hasGraphicalTakeoff: boolean;
   @Output() itemSelected = new EventEmitter<string>();
 
@@ -35,7 +35,7 @@ export class TakeoffContainerSwitcherComponent {
     this.itemSelected.emit(id);
   }
 
-  get takeoffBottomPanelType() {
-    return TakeoffBottomPanelType;
+  get takeoffContainerType() {
+    return TakeoffContainerType;
   }
 }
