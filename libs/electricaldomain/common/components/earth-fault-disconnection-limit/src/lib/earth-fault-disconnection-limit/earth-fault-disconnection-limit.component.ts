@@ -9,7 +9,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { provideTranslocoScope, TranslocoDirective } from '@ngneat/transloco';
 import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from '../../../../../data-access/src/lib/common.models';
 import { loader } from '../transloco.scope';
-import { FormatDecimalNumberWithUnitPipe } from '../../../../../../common/pipes/FormatDecimalNumberWithUnit.pipe';
+import { FormatDecimalNumberWithUnitPipe } from '../../../../../../common/pipes/formatDecimalNumberWithUnit.pipe';
 
 @Component({
     selector: 'mep-earth-fault-disconnection-limit',

@@ -41,19 +41,6 @@ import { WebViewService } from '../../../../libs/electricaldomain/common/data-ac
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
-import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
-
-import { registerLocaleData } from '@angular/common'; 
-import localeEn from '@angular/common/locales/en';
-import localeDe from '@angular/common/locales/de';
-import localeNl from '@angular/common/locales/nl';
-
-// Registering locale data for different languages
-// This is necessary for Angular's i18n support
-registerLocaleData(localeEn, 'en-US');
-registerLocaleData(localeDe, 'de');
-registerLocaleData(localeNl, 'nl');
-
 
 @NgModule({
   declarations: [AppComponent],
@@ -97,29 +84,10 @@ registerLocaleData(localeNl, 'nl');
       useFactory: () => env.environment.region,
     },
     { provide: HTTP_INTERCEPTORS, useClass: ElectricalDomainAuthInterceptor, multi: true },
-    WebViewService,
-    {
-      provide: LOCALE_ID,
-      useFactory: () => getBrowserLanguage()
-    }
+    WebViewService
   ],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class AppModule {
-}
-
-export function getBrowserLanguage(): string {
-    // Map language codes to their corresponding locale
-  const localeMap: Record<string, string> = {
-    'en': 'en-US',
-    'en-US': 'en-US',
-    'nl': 'nl',
-    'de': 'de',
-    'de-DE': 'de'
-  };
-  
-  const lang = getBrowserCultureLang();
-  // Return the mapped locale or default to en-US
-  return localeMap[lang] || 'en-US';
 }

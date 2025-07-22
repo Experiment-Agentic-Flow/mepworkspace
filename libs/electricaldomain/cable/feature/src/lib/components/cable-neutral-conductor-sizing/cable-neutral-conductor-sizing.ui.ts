@@ -7,7 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoDirective } from '@ngneat/transloco';
-import { FormatDecimalNumberWithUnitPipe } from '../../../../../../common/pipes/FormatDecimalNumberWithUnit.pipe';
+import { FormatDecimalNumberWithUnitPipe } from '../../../../../../common/pipes/formatDecimalNumberWithUnit.pipe';
 
 @Component({
     selector: 'mep-cable-neutral-conductor-sizing-ui',

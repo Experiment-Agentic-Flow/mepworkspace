@@ -1,18 +1,21 @@
-import { Pipe, PipeTransform } from '@angular/core';
+import { Pipe, PipeTransform, LOCALE_ID, Inject } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 
 /**
- * Pipe that formats numbers with units
- * Takes a string input like "1.5 mm²" and formats only the numeric portion
- * with proper locale-specific decimal and thousand separators
- * while preserving the unit part.
+ * Formats numbers with units according to the LOCALE_ID, independent of Transloco language.
+ * This pipe handles both period and comma as decimal separators in the input
+ * and explicitly uses the Angular LOCALE_ID token for output formatting.
  */
 @Pipe({
   name: 'formatDecimalNumberWithUnit',
   standalone: true
 })
 export class FormatDecimalNumberWithUnitPipe implements PipeTransform {
-  private readonly decimalPipe = new DecimalPipe(navigator.language || 'en-US');
+  private readonly decimalPipe: DecimalPipe;
+
+  constructor(@Inject(LOCALE_ID) private locale: string) {
+    this.decimalPipe = new DecimalPipe(this.locale);
+  }
 
   transform(value: string | null | undefined): string {
     // Handle null/undefined/empty cases
@@ -21,22 +24,23 @@ export class FormatDecimalNumberWithUnitPipe implements PipeTransform {
     }
     
     try {
-      // Regular expression to extract number at the beginning of the string
-      const matches = value.match(/^(\d+\.?\d*)(.*)$/);
+        const matches = value.match(/^(-?\d[\d.,]*)(\s*.*)$/);
       
       if (!matches) {
         return value; // Return original if no number pattern found
       }
       
       const [_, numericPart, restOfString] = matches;
-      const numValue = parseFloat(numericPart);
+      
+      const normalizedNumericPart = numericPart.replace(',', '.'); 
+      const numValue = parseFloat(normalizedNumericPart);
       
       // Check if it's a valid number
       if (isNaN(numValue)) {
         return value; // Return original if not a valid number
       }
       
-      // Use Angular's DecimalPipe to format the number according to current locale
+      // Explicitly format with the injected locale
       const formattedNumber = this.decimalPipe.transform(numValue) || numValue.toString();
       
       // Return the formatted number followed by the rest of the string
