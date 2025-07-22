@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, output} from '@angular/core';
+import { Component, EventEmitter, Output} from '@angular/core';
 import { DxListModule } from 'devextreme-angular';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CommonModule } from '@angular/common';
@@ -26,8 +26,7 @@ export class DesignationsAutoCreateComponent {
 
   @Output() cancelButtonClicked = new EventEmitter<void>();
   
-
-  leftPanelTitle = '';
+  showLeftPanel = false;
 
   constructor(private assembliesFacade: AssembliesFacade) {
   }
@@ -45,12 +44,12 @@ export class DesignationsAutoCreateComponent {
 
   onImportMockDataButtonClicked(e: Event) {
     this.assembliesFacade.onDrawingThumbnailSelected(this.selectedDrawing?.id);
-    this.leftPanelTitle = 'List Previews';
+    this.showLeftPanel = true;
 
   }
 
   onCloseSchedulesPanel() {
-    this.leftPanelTitle = '';
+    this.showLeftPanel = false;
   }
 
 

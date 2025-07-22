@@ -6,32 +6,28 @@
          ></mep-designations-drawing-thumbnails-list>
         </div>
         <mep-canvas-layout
-          [leftPanelTitle]="leftPanelTitle"
+          [leftPanelTitle]="showLeftPanel ? t('listPreview') : ''"
           (leftPanelClose)="onCloseSchedulesPanel()"
           class="canvas-layout"
-         
-          >
-          <div style="height: 100%; width: 100%; position: relative;">
-          
+         >
+           <mep-canvas-navigation-toolbar  *ngIf="showLeftPanel" id="canvasNavigationToolbar"></mep-canvas-navigation-toolbar>
 
-          </div>
-           <mep-canvas-navigation-toolbar id="canvasNavigationToolbar"></mep-canvas-navigation-toolbar>
-        </mep-canvas-layout>
-        <div class="selected-drawing-view">
-
-        <ng-container *ngIf="!selectedDrawing">
-            <div id="noDrawingSelectedContainer">
-              <div id="noDrawingSelectedCard">
-                <div id="noDrawingSelectedMessage">
-                  {{ t('selectDrawingMessage') }}
-                </div>
-                <div id="noDrawingSelectedDescription">
-                 {{ t('selectDrawingDescription') }}
-                </div>
+            <div class="selected-drawing-view">
+              <ng-container *ngIf="!selectedDrawing">
+                  <div id="noDrawingSelectedContainer">
+                    <div id="noDrawingSelectedCard">
+                      <div id="noDrawingSelectedMessage">
+                        {{ t('selectDrawingMessage') }}
+                      </div>
+                      <div id="noDrawingSelectedDescription">
+                      {{ t('selectDrawingDescription') }}
+                      </div>
+                    </div>
+                  </div>
+                </ng-container>
               </div>
-            </div>
-          </ng-container>
-        </div>
+        </mep-canvas-layout>
+       
     </div>
     <div id="footer">
       <div id="buttonsContainer">
