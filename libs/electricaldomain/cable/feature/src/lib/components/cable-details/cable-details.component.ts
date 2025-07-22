@@ -12,6 +12,7 @@ import { CableComplianceRuleUi } from '../cable-compliance-rule/cable-compliance
 import { CableDepthOfLayUi } from '../cable-depth-of-lay/cable-depth-of-lay.ui';
 import { CableSoilThermalResistivityUi } from '../cable-soil-thermal-resistivity/cable-soil-thermal-resistivity.ui';
 import { CableDistanceUi } from '../cable-distance/cable-distance.ui';
+import { UiconfigDirective } from 'libs/electricaldomain/common/directives/src/lib/uiconfig/uiconfig.directive';
 
 @Component({
     selector: 'mep-cable-details',
@@ -29,7 +30,8 @@ import { CableDistanceUi } from '../cable-distance/cable-distance.ui';
         CableComplianceRuleUi,
         CableDepthOfLayUi,
         CableSoilThermalResistivityUi,
-        CableDistanceUi
+        CableDistanceUi,
+        UiconfigDirective,
     ],
     templateUrl: './cable-details.component.html',
     styleUrls: ['./cable-details.component.scss']
