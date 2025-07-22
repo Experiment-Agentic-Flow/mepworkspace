@@ -22,6 +22,7 @@ export class TakeoffContainerComponent implements OnInit {
 
   @Output() onTakeoffToolbarMenuClicked = new EventEmitter<TakeoffBottomPanelType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
+  showExpandCollapseButton = true;
 
   private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
 

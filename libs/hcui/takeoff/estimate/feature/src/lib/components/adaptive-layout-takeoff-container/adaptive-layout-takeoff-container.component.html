@@ -14,7 +14,9 @@
           [showNextButton]="showNextButton"
           [nextButtonText]="t('nextSummary')"
           [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing"
+          [showExpandCollapseButton]="showExpandCollapseButton"
           (activeToolbarItemChange)="onStandardToolbarItemChange($event)"
+          (isAreaCollapsedChanged)="onIsAreaCollapsedChanged($event)"
         ></mep-takeoff-toolbar>
       </div>
 
@@ -32,9 +34,12 @@
   @if (activeTakeoffLayoutMode === takeoffLayoutModes.SplitAuditTrail) {
     <div class="view-container">
       <div class="split-container h-100">
-        <as-split direction="vertical" gutterSize="10">
-          <!-- Top panel (Search) -->
-          <as-split-area>
+        <as-split direction="vertical" [gutterSize]="gutterSize" [useTransition]="true">
+          <as-split-area
+            id="takeoffCanvasSplitArea"
+            [size]="splitConfig.areas[0].size"
+
+          >
             <div class="search-panel h-100">
               <div class="search-toolbar">
                 <mep-takeoff-toolbar
@@ -47,8 +52,11 @@
                   [isAddTakeoffDisabled]="isAddTakeoffDisabled"
                   [activeToolbarItem]="activeSearchToolbarItem"
                   [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing"
+                  [showExpandCollapseButton]="showExpandCollapseButton"
                   (activeToolbarItemChange)="onSplitViewSearchItemChange($event)"
-                ></mep-takeoff-toolbar>
+                  (isAreaCollapsedChanged)="onIsAreaCollapsedChanged($event)"
+                >
+                </mep-takeoff-toolbar>
               </div>
               <div class="search-content h-100">
                 <mep-takeoff-container-switcher
@@ -58,15 +66,18 @@
               </div>
             </div>
           </as-split-area>
-          <!-- Bottom panel (Audit Trail) -->
-          <as-split-area>
+          <as-split-area
+            id="takeoffBottomPanelSplit"
+            [size]="splitConfig.areas[1].size"
+          >
             <div class="audit-trail-panel h-100">
               <div class="audit-trail-content h-100">
                 <mep-takeoff-audit-trail
                   #splitViewAuditTrail
                   (selectedItemId)="onSelectItemId($event)"
                   [hasGraphicalTakeoff]="hasGraphicalTakeoff"
-                ></mep-takeoff-audit-trail>
+                >
+                </mep-takeoff-audit-trail>
               </div>
             </div>
           </as-split-area>

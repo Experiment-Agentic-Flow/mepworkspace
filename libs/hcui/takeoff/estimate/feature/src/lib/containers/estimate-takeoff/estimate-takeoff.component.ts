@@ -30,14 +30,6 @@ export class EstimateTakeoffComponent {
   private readonly customItemTakeoffFacade = inject(CustomItemsTakeoffFacade);
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
-  private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
-
-  readonly showHvacTakeoff = this.takeoffToolbarItemsService.showHvacTakeoff();
-  readonly showAssembliesTakeoff = this.takeoffToolbarItemsService.showAssembliesTakeoff();
-  readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
-  readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
-  readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
-  
 
   private separateWindowsModeSubject = new BehaviorSubject<boolean>(false);
   private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(

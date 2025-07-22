@@ -2,10 +2,11 @@ import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/
 import { AdaptiveLayoutTakeoffContainerComponent } from './adaptive-layout-takeoff-container.component';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Subject } from 'rxjs';
-import { NO_ERRORS_SCHEMA, Component } from '@angular/core';
+import { NO_ERRORS_SCHEMA, Component, signal } from '@angular/core';
 import { TakeoffBottomPanelType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { MockService } from 'ng-mocks';
+import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
@@ -21,6 +22,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
   let fixture: ComponentFixture<AdaptiveLayoutTakeoffContainerComponent>;
   let coreTakeoffFacade: CoreTakeoffFacade;
   let takeoffSuccessSubject: Subject<any>;
+  let takeoffToolbarItemsServiceMock: Partial<TakeoffToolbarItemsService>;
 
   afterEach(() => {
     jest.clearAllMocks();
@@ -32,10 +34,21 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       takeoffSuccess$: takeoffSuccessSubject.asObservable(),
     });
 
+    takeoffToolbarItemsServiceMock = {
+      showHvacTakeoff: signal(true),
+      showAssembliesTakeoff: signal(false),
+      showEstimateAssembliesTakeoff: signal(true),
+      showRecommendedTakeoff: signal(false),
+      designationsEnabled: signal(true),
+    };
+
     TestBed.configureTestingModule({
       declarations: [AdaptiveLayoutTakeoffContainerComponent],
       imports: [MockTakeoffAuditTrailComponent],
-      providers: [{ provide: CoreTakeoffFacade, useValue: coreTakeoffFacade }],
+      providers: [
+        { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        { provide: TakeoffToolbarItemsService, useValue: takeoffToolbarItemsServiceMock },
+      ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
@@ -46,11 +59,6 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
     component.activePanel = TakeoffBottomPanelType.Library;
     component.isPanelOpen = true;
     component.isQuantityReadOnly = false;
-    component.showHvacTakeoff = true;
-    component.showAssembliesTakeoff = true;
-    component.showEstimateAssembliesTakeoff = true;
-    component.showRecommendedTakeoff = true;
-    component.designationsEnabled = true;
 
     fixture.detectChanges();
 
@@ -59,6 +67,27 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('TakeoffToolbarItemsService properties', () => {
+    it('should return showHvacTakeoff with correct value from takeoffToolbarItemsService ', () => {
+      expect(component.showHvacTakeoff).toBe(true);
+    });
+
+    it('should return showAssembliesTakeoff with correct value from takeoffToolbarItemsService ', () => {
+      expect(component.showAssembliesTakeoff).toBe(false);
+    });
+
+    it('should return showEstimateAssembliesTakeoff with correct value from takeoffToolbarItemsService ', () => {
+      expect(component.showEstimateAssembliesTakeoff).toBe(true);
+    });
+
+    it('should return showRecommendedTakeoff with correct value from takeoffToolbarItemsService ', () => {
+      expect(component.showRecommendedTakeoff).toBe(false);
+    });
+    it('should return designationsEnabled with correct value from takeoffToolbarItemsService ', () => {
+      expect(component.designationsEnabled).toBe(true);
+    });
   });
 
   describe('Layout mode management', () => {
