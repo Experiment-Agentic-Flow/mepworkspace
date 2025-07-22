@@ -85,6 +85,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ContentChild('actionBarTemplate') actionBarTemplate: TemplateRef<any>;
 
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
+  @Input() customAnnotationPropertiesPanelTitle: string;
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
 

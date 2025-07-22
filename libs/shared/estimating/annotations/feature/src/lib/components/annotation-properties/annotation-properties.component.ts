@@ -18,6 +18,7 @@ type AnnotationDetailsSection = {
   headerTitle: string;
   templateRef: TemplateRef<any>;
   collapsed: boolean;
+  isCustomSection: boolean;
 };
 
 type AnnotationDetailsSectionCollapsed = {
@@ -31,6 +32,7 @@ export const annotationDetailsSectionsOrder_settingsKey = 'annotationDetailsSect
 export const STYLE_SECTION_ID = 'annotation-details-style-section';
 export const LAYER_SECTION_ID = 'annotation-details-layer-section';
 export const ANNOTATION_PROPERTIES_SECTION_ID = 'annotation-details-properties-section';
+export const ANNOTATION_CUSTOM_SECTION_ID = 'annotation-details-custom-section';
 
 @Component({
   selector: 'mep-annotation-properties',
@@ -44,12 +46,14 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   @Input() showAddersElevation = false;
   @Input() isIsometric = false;
   @Input() customPanel: TemplateRef<any>;
+  @Input() customPanelTitle: string; // TODOSS
 
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
   @ViewChild('rightCanvasPanelHeaderTemplate') rightCanvasPanelHeaderTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsStyleTemplate') annotationDetailsStyleTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsLayerTemplate') annotationDetailsLayerTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsPropertiesTemplate') annotationDetailsPropertiesTemplate: TemplateRef<any>;
+  @ViewChild('annotationDetailsCustomTemplate') annotationDetailsCustomTemplate: TemplateRef<any>;
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -77,15 +81,33 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   ];
   private readonly annotationDetailsSectionsOrder = computed(() => {
     const userSettings = this.userSettingsApi.userSettings();
-    return signal<string[]>(
-      userSettings?.[annotationDetailsSectionsOrder_settingsKey] ?? this.defaultAnnotationDetailsSectionsOrder
-    );
+    console.log('AnnotationDetailsSectionsOrder:', userSettings?.[annotationDetailsSectionsOrder_settingsKey]);
+    console.log('this.customPanel', this.customPanel);
+    console.log('this.customPanelTitle', this.customPanelTitle);
+    if (!(userSettings?.[annotationDetailsSectionsOrder_settingsKey])) {
+      let sectionsOrder = [...this.defaultAnnotationDetailsSectionsOrder];
+      if (this.customPanel) {
+        sectionsOrder.push(ANNOTATION_CUSTOM_SECTION_ID);
+      }
+      return signal<string[]>(sectionsOrder);
+    }
+
+    // Backwards compatibility for old user settings which did not include the custom section
+    let sectionsOrder = userSettings[annotationDetailsSectionsOrder_settingsKey];
+    if (this.customPanel && !sectionsOrder.includes(ANNOTATION_CUSTOM_SECTION_ID)) {
+      sectionsOrder = [...sectionsOrder, ANNOTATION_CUSTOM_SECTION_ID];
+    } else if (!this.customPanel && sectionsOrder.includes(ANNOTATION_CUSTOM_SECTION_ID)) {
+      sectionsOrder = sectionsOrder.filter((sectionId) => sectionId !== ANNOTATION_CUSTOM_SECTION_ID);
+    }
+    return signal<string[]>(sectionsOrder);
   });
 
+  // TODOSS: are the settings saved per user or per user & application?
   private readonly annotationDetailsSectionsCollapsed = signal<AnnotationDetailsSectionCollapsed[]>([
     { id: STYLE_SECTION_ID, collapsed: false },
     { id: LAYER_SECTION_ID, collapsed: false },
     { id: ANNOTATION_PROPERTIES_SECTION_ID, collapsed: false },
+    { id: ANNOTATION_CUSTOM_SECTION_ID, collapsed: false },
   ]);
 
   readonly annotationDetailsSections = computed(() => {
@@ -99,6 +121,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
             headerTitle: 'style',
             templateRef: this.annotationDetailsStyleTemplate,
             collapsed: section.collapsed,
+            isCustomSection: false,
           };
         case LAYER_SECTION_ID:
           return {
@@ -106,6 +129,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
             headerTitle: 'layer',
             templateRef: this.annotationDetailsLayerTemplate,
             collapsed: section.collapsed,
+            isCustomSection: false,
           };
         case ANNOTATION_PROPERTIES_SECTION_ID:
           return {
@@ -113,6 +137,15 @@ export class AnnotationPropertiesComponent implements OnDestroy {
             headerTitle: 'annotationProperties',
             templateRef: this.annotationDetailsPropertiesTemplate,
             collapsed: section.collapsed,
+            isCustomSection: false,
+          };
+        case ANNOTATION_CUSTOM_SECTION_ID:
+          return {
+            id: sectionId,
+            headerTitle: this.customPanelTitle ?? 'Custom Panel',
+            templateRef: this.annotationDetailsCustomTemplate,
+            collapsed: section.collapsed,
+            isCustomSection: true,
           };
       }
     });

@@ -15,6 +15,7 @@ export class UserSettingsApiService implements UserSettingsApi {
     propertyValue: any,
     toastTranslationKeys?: { success?: string; error?: string }
   ) {
+    console.log('UserSettingsApiService: updateUserSettings called', propertyKey, propertyValue, toastTranslationKeys);
     this.sharedUserSettingsFacade.updateUserSettings(propertyKey, propertyValue, toastTranslationKeys);
   }
 }

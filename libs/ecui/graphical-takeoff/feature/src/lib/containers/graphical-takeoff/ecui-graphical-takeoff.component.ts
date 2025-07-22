@@ -31,6 +31,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
   selectedEstimateItem: EstimateItemModel;
+  customPanelTitle: string = 'My Custom Panel Title'; // TODOSS
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -133,6 +134,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    console.log('EcuiGraphicalTakeoffComponent: ngOnDestroy');
     this.stateService.clearSelectedAnnotationGroup();
     this.unsubscribe.next();
 

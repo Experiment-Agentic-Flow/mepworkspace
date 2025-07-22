@@ -53,7 +53,7 @@ export enum TakeoffCalculatorStatus {
 })
 export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, OnInit {
   readonly linkedValueDifferentErrorCode = "linkedValueDifferent";
-  showInputConsoleMessages = true;
+  showInputConsoleMessages = false;
   variablesList: TakeoffVariable[] = [];
   hideVariables = false;
   calculationResultLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
@@ -146,6 +146,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   calcHeightOfVariablesList() {
+    console.log('calcHeightOfVariablesList', this.containerHeight, this.titleHeight, this.heightWithoutVariables);
     if (!this.heightWithoutVariables) {
       return "auto";
     }
@@ -205,7 +206,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
                      || this.takeoffCalculatorEstimateItem?.takeoffUnit != estimateItem?.takeoffUnit);
                      
     if (this.showInputConsoleMessages)
-      console.log("Recieved item.  New: " + newOrChangedItem);
+      console.log("Received item.  New: " + newOrChangedItem);
 
     if (newOrChangedItem) {
       this.formulaSelectLogic.errorCode = "";
@@ -544,6 +545,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   ngOnInit() {
+    console.log('TakeoffCalculatorComponent: ngOnInit this.enableTakeoff2D', this.enableTakeoff2D);
     this.showTakeoff2DButton = this.enableTakeoff2D;
     this.updateShowLinkButtons();
     
@@ -552,6 +554,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    console.log('TakeoffCalculatorComponent: ngOnChanges', changes);
     const propName = "errorMessage";
     if (changes[propName] && changes[propName].currentValue) {
       this.takeoffCalculatorState.setErrorMessage(changes[propName].currentValue);
@@ -564,6 +567,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   ngOnDestroy() {
+    console.log('TakeoffCalculatorComponent: ngOnDestroy');
     this.translationLanguageChanged.destroy();
     if (this.formulaCalculationCompleteSubscription)
       this.formulaCalculationCompleteSubscription.unsubscribe();

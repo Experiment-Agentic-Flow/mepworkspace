@@ -30,13 +30,21 @@
           >
             <header *cdkDragPreview>
               <i class="modus-icons drag-indicator">drag_indicator</i>
-              <div>{{ t(annotationDetailsSection.headerTitle) }}</div>
+              @if (annotationDetailsSection.isCustomSection) {
+                <div>{{ annotationDetailsSection.headerTitle }}</div>
+              } @else {
+                <div>{{ t(annotationDetailsSection.headerTitle) }}</div>
+              }
               <i class="modus-icons collapse-icon"> expand_more </i>
             </header>
 
             <header>
               <i class="modus-icons drag-indicator" cdkDragHandle>drag_indicator</i>
-              <div>{{ t(annotationDetailsSection.headerTitle) }}</div>
+              @if (annotationDetailsSection.isCustomSection) {
+                <div>{{ annotationDetailsSection.headerTitle }}</div>
+              } @else {
+                <div>{{ t(annotationDetailsSection.headerTitle) }}</div>
+              }
               <i class="modus-icons collapse-icon" (click)="toggleCollapse(annotationDetailsSection.id)">
                 {{ annotationDetailsSection.collapsed ? 'expand_more' : 'expand_less' }}
               </i>
@@ -47,8 +55,7 @@
           </div>
         }
       </div>
-    }
-    <ng-container *ngTemplateOutlet="customPanel"></ng-container>
+    }   
   </ng-template>
 
   <ng-template #annotationDetailsStyleTemplate>
@@ -83,5 +90,8 @@
     @if (showAddersElevation && !isIsometric) {
       <mep-annotation-adder-elevation></mep-annotation-adder-elevation>
     }
+  </ng-template>
+  <ng-template #annotationDetailsCustomTemplate>
+    <ng-container *ngTemplateOutlet="customPanel"></ng-container>
   </ng-template>
 </ng-container>
