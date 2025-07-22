@@ -71,20 +71,17 @@ namespace liveCount_e2e.Helper
       _modelsPage.SelectRootFolderAddModelDialog();
       _waitHelper.PowerNap("large");
       _modelsPage.SelectAModelFileFromAddModelDialog(1);
-
       // Clicks the Continue button after selecting the model file
       _waitHelper.PowerNap("medium");
       _modelsPage.ClickAddModelConfirmButtonInAddModelDialog();
       _toastsPage.WaitForVisibilityOfToastMessage();
     }
-
     public void ClickModelsLink()
     {
       _leftHandNavigationPanelPage.ClickModelsLink();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
-
     public void EnsureProjectAndCreateJob(string unitOfMeasure)
     {
       var count = _projectsPage.ReturnNumberOfProjects();
@@ -96,15 +93,12 @@ namespace liveCount_e2e.Helper
       else
       {
         _projectHelper.OpenProject(ProjectName);
-
         // Delete all Jobs
         _jobsHelper.DeleteAllJobsFromProject();
-
         // Create a job
         _jobsHelper.CreateJob(unitOfMeasure);
       }
     }
-
     #endregion // Methods
   }
 }

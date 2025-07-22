@@ -67,20 +67,14 @@ namespace liveCount_e2e.Steps.Models
       _waitHelper.PowerNap("xlarge");
     }
 
-    [Then(@"the model is added to the Job")]
+    [Then(@"the model is added to the job and displayed in model overview grid")]
     public void ThenTheModelIsAddedToTheJob()
     {
       Assert.Equal(_modelFiles.RevitBasicSampleProject + "." + ModelFileExtension.ifc, _modelsPage.ReturnModelName(0));
     }
 
-    [Then(@"the toast message is displayed")]
-    public void ThenTheToastMessageIsDisplayed()
-    {
-      Assert.Equal(_toastMessages.TakeoffCompleted, _toastsPage.ReturnToastMessage());
-    }
-
     [Given(@"the estimator adds 3D model file from document manager to current job")]
-    [When(@"the estimator adds 3D model file from document manager to current job")]
+    [When(@"the estimator adds 3D model to the current job")]
     public void WhenSelectsAModelFileSelectsTheItemTypesPropertiesMapQuantitiesToiBuilderAndClicksTheContinueButtonInTheAddModelDialog()
     {
       _modelsSetupHelper.ClickModelsLink();
@@ -210,6 +204,5 @@ namespace liveCount_e2e.Steps.Models
     { 
       Assert.Equal(_modelsPage.GetSelectedValuesofSelectPropertiesCheckboxes(), _modelProperties.ModelProperties3);
     }
-
   }
 }
