@@ -9,7 +9,6 @@ export interface EstimateTakeoffState {
   isAuditTrailLoaded: boolean;
   selectedEstimateLineItem: EstimateLineItem; // it's used when an item is selected after search
   isEstimateItemCreated: boolean;
-  isEstimateItemQuantityUpdated: boolean;
   isEstimateItemDeleted: boolean;
   isDuplicatedSuccessfully: boolean;
   isEstimateItemError: boolean;
@@ -29,7 +28,6 @@ export const initialState: EstimateTakeoffState = {
   // set initial required properties
   selectedEstimateLineItem: undefined,
   isEstimateItemCreated: false,
-  isEstimateItemQuantityUpdated: false,
   isEstimateItemDeleted: false,
   isDuplicatedSuccessfully: false,
   isEstimateItemError: false,
@@ -122,13 +120,6 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isDuplicatedSuccessfully: false,
-      };
-      break;
-    }
-    case EstimateTakeoffActions.updateLineItemQuantitySuccess.type: {
-      state = {
-        ...state,
-        isEstimateItemQuantityUpdated: true,
       };
       break;
     }
