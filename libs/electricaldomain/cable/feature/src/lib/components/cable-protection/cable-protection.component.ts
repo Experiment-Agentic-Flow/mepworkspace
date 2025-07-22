@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { Component, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
@@ -27,6 +27,7 @@ export class CableProtectionComponent {
 
   deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined>;
   subscriptions: Subscription[] = []
+  isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute,
     private navigationService: ProtectivedeviceSelectorNavigationService, private saveService: ProtectivedeviceSaveService,
@@ -36,6 +37,7 @@ export class CableProtectionComponent {
     this.ownerId = this.navigationService.ownerId;
     this.locationId = this.navigationService.locationId;
     this.isConnectedUpstream = this.navigationService.isConnectedUpstream;
+    this.isInputEnabledSignal = protectivedeviceFacade.inputEnabledSignal;
 
     this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$;
 

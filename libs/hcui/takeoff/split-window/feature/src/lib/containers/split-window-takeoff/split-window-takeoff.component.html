@@ -6,16 +6,21 @@
   mepSpinnerPosition="centre"
 >
   <div id="split-window-takeoff-toolbar" class="col-12 takeoff-container">
-    <mep-takeoff-container
+    <mep-adaptive-layout-takeoff-container
       [allowCombinePrimaryDrawing]="true"
       [isAddTakeoffDisabled]="isTakeoffToolbarDisabled$ | async"
-      (onTakeoffToolbarMenuClicked)="onTakeoffToolbarMenuClicked($event)"
-      [isPanelOpen]="true"
       [activePanel]="activeBottomPanel"
       [hasGraphicalTakeoff]="true"
       [isTakeoffBottomPanelDisabled]="isTakeoffBottomPanelDisabled$ | async"
+      [showHvacTakeoff]="showHvacTakeoff"
+      [showAssembliesTakeoff]="showAssembliesTakeoff"
+      [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff"
+      [showRecommendedTakeoff]="showRecommendedTakeoff"
+      [designationsEnabled]="designationsEnabled"
+      [isSplitAuditTrailMode]="isSplitAuditTrailMode$ | async"
+      (takeoffToolbarMenuClicked)="onTakeoffToolbarMenuClicked($event)"
       (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
     >
-    </mep-takeoff-container>
+    </mep-adaptive-layout-takeoff-container>
   </div>
 </div>

@@ -1,5 +1,5 @@
-import { Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Component, DestroyRef, OnDestroy, OnInit, inject, Signal, computed } from '@angular/core';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
@@ -21,6 +21,9 @@ import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Guid } from 'guid-typescript';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/feature';
+
 @Component({
   selector: 'mep-split-window-takeoff',
   templateUrl: './split-window-takeoff.component.html',
@@ -30,20 +33,32 @@ import { Guid } from 'guid-typescript';
 export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly destroy: DestroyRef = inject(DestroyRef);
   private readonly splitWindowDrawingFacade = inject(SplitWindowDrawingFacade);
-  private readonly stateService = inject(PrimaryDrawingStateService);
+  public readonly stateService = inject(PrimaryDrawingStateService);
   private readonly router = inject(Router);
-  private readonly coreTakeoffFacade = inject(CoreTakeoffFacade);
+  public readonly coreTakeoffFacade = inject(CoreTakeoffFacade);
   private readonly estimateTakeoffApi = inject(EstimateTakeoffApi);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+  private readonly authenticateApi = inject(AuthenticateApi);
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
+  private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
   private readonly authenticateApi = inject(AuthenticateApi);
 
+  readonly showHvacTakeoff = this.takeoffToolbarItemsService.showHvacTakeoff();
+  readonly showAssembliesTakeoff = this.takeoffToolbarItemsService.showAssembliesTakeoff();
+  readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
+  readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
+  readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
+  
+
   activeBottomPanel: TakeoffBottomPanelType;
+  isPrimaryDrawingLoaded = false;
   private selectedEstimateId: string;
   private userId: string;
   private unsubscribe$ = new Subject<void>();
   private transactionId: string = Guid.create().toString();
   isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
+
   isSpinnerVisible = toSignal(
     merge(
       this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$.pipe(
@@ -53,6 +68,18 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     ).pipe(distinctUntilChanged()),
     { initialValue: true }
   );
+  
+  private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    'TruEst_DEV_ImproveAuditTrailVisibility'
+  );
+
+  // Always in separate windows mode in this component
+  private separateWindowsMode = toSignal(new BehaviorSubject<boolean>(true).asObservable(), { initialValue: true });
+
+  private readonly shouldUseSplitAuditTrailLayout = computed(
+    () => this.separateWindowsMode() && this.isSplitAuditTrailEnabled()
+  );
+  isSplitAuditTrailMode$: Observable<boolean> = toObservable(this.shouldUseSplitAuditTrailLayout);
 
   constructor() {
     this.activeBottomPanel = TakeoffBottomPanelType.AuditTrail;
@@ -98,6 +125,10 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       //On takeoff error reenable primary drawing nad toolbar
       this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(false);
       this.isTakeoffToolbarDisabled$.next(false);
+    });
+
+    this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$.pipe(take(1)).subscribe((action) => {
+      this.isPrimaryDrawingLoaded = action.isWindowDrawingLoaded;
     });
   }
 
