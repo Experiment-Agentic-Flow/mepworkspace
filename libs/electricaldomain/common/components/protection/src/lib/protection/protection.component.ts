@@ -22,6 +22,7 @@ import { loader } from '../transloco.scope';
 })
 export class ProtectionComponent {
   @Input({ required: true }) deviceCombinationEntity!: DeviceCombinationEntity;
+  @Input() isInputEnabledValue: boolean | undefined;
   @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   @Output() removeDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   CircuitProtectionDeviceType = CircuitProtectionDeviceType;
