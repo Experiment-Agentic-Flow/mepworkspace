@@ -53,6 +53,7 @@ export const initialState: AssembliesState = {
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
   showOrderedContent: false,
   assemblyOrchestrationRequest: undefined,
+  aiSchedules: [],
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -141,7 +142,7 @@ const assembliesReducer = createReducer(
    on(AssembliesActions.getAISchedulesSuccess, (state, action) => {
     return {
       ...state,
-      aiSchedules: action.aiSchedules,
+      aiSchedules: [...state.aiSchedules, ...action.aiSchedules],
     };
   }),
   on(AssembliesActions.resetError, (state) => ({
