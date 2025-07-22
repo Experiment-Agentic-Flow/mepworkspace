@@ -92,23 +92,6 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  updateEstimateLineItemQuantity$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.updateLineItemQuantity),
-      concatMap((action) =>
-        this.estimateItemService.updateEstimateLineItemQuantity(action.itemId, action.quantity).pipe(
-          map((item) => {
-            return EstimateTakeoffActions.updateLineItemQuantitySuccess();
-          }),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.updateItem.failedUpdate'));
-            return of(EstimateTakeoffActions.estimateTakeoffError());
-          })
-        )
-      )
-    )
-  );
-
   updateLineItemsQuantities$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.updateLineItemsQuantities),

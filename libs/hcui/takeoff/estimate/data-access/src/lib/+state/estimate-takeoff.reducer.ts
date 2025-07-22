@@ -125,14 +125,6 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.updateLineItemQuantity.type: {
-      state = {
-        ...state,
-        isEstimateItemQuantityUpdated: false,
-        isEstimateItemError: false,
-      };
-      break;
-    }
     case EstimateTakeoffActions.updateLineItemQuantitySuccess.type: {
       state = {
         ...state,
