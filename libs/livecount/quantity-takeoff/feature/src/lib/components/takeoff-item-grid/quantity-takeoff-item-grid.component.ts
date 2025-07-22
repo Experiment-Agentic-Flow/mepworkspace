@@ -781,15 +781,21 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   async exposeTakeoffData() {
     this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
 
+    const requiredTakeoffProperties = ['id', 'jobModelId', 'estimateId'];
+
     const exposeTakeoffDataRequest: ExposeTakeoffDataRequest = {
       estimateId: this.selectedEstimateId,
-      activeColumns: this.activeColumnsList
-        .filter(col => 
-          // Exclude documentName and rowSelector columns
-          col.id !== 'documentName' && 
-          col.id !== this.gridConfig.rowSelector
-        )
-        .map(col => col.id),
+      activeColumns: [
+        ...requiredTakeoffProperties,
+        ...this.activeColumnsList
+          .filter(col => 
+            // Exclude documentName and rowSelector columns
+            col.id !== 'documentName' && 
+            col.id !== 'origin' &&
+            col.id !== this.gridConfig.rowSelector
+          )
+          .map(col => col.id)
+      ],
     };
 
     this.quantityTakeoffManagerFacade.exposeTakeoffData(exposeTakeoffDataRequest);
