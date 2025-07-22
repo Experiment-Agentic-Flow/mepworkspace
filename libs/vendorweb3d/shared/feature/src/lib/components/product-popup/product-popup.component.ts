@@ -3,7 +3,6 @@ import { DownloadFilesService } from '../../services/download-files/download-fil
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
-  AltchaState,
   DownloadFilesData,
   DownloadOptions,
   DownloadScreenType,
@@ -21,10 +20,8 @@ import { ToastControlService } from '../../services/toast-control/toast-control.
 import {
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
-  ChallengeService,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
-import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
 
 @Component({
   selector: 'mep-product-popup',
@@ -33,7 +30,6 @@ import { AltchaVerificationService } from '../../services/altcha-verification/al
   standalone: false,
 })
 export class ProductPopupComponent implements OnInit, OnDestroy {
-  @ViewChild('altchaWidget') altchaWidget: ElementRef;
   @Input() isBasicTreeStucture: boolean;
   private readonly unsubscribe$ = new Subject<void>();
   productDetails: ProductDetails;
@@ -47,7 +43,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   downloadProgressPercent: number;
   isDownloadingSingleFile: boolean;
   hideRoutePopup: boolean;
-  challengeUrl: string;
 
   popupConfig = {
     class: 'popup',
@@ -70,9 +65,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     private toastControlService: ToastControlService,
     private guestTermsFacade: Vendorweb3dGuestTermsFacade,
     private guestTermsService: GuestTermsService,
-    private licenseFacade: LicenseFacade,
-    private challengeService: ChallengeService,
-    private altchaVerificationService: AltchaVerificationService
+    private licenseFacade: LicenseFacade
   ) {}
 
   ngOnInit(): void {
@@ -83,7 +76,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.subscribeToGuestTerms();
     this.subscribeToDownloading();
     this.subscribeToRoutePopupDoNotShow();
-    this.challengeUrl = this.challengeService.getChallengeUrl();
   }
 
   closePopup(): void {
@@ -134,19 +126,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   showToastNotificationChange(showToastNotification: boolean): void {
     this.showToastNotification = showToastNotification;
-  }
-
-  onAltchaComplete(event: CustomEvent): void {
-    this.altchaVerificationService.setStatus(event?.detail?.state);
-    const eventState = event?.detail?.state;
-    if (eventState === AltchaState.VERIFIED) {
-      this.fileDownloadService.challenge.next(event.detail.payload);
-    }
-
-    if (eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
-      const element = this.altchaWidget.nativeElement;
-      element.reset();
-    }
   }
 
   private checkUserAccess(): void {
@@ -292,7 +271,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
           this.fileDownloadService.initDownloadFiles(
             this.getFilesToDownload(),
             DownloadScreenType.ProductPopup,
-            this.altchaWidget,
             this.isBasicTreeStucture
           );
         }

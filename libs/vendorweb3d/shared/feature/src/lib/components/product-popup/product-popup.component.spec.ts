@@ -15,7 +15,7 @@ import {
   ProductDetails,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
-import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import {
   DownloadService,
   Vendorweb3dDownloadFilesFacade,
@@ -217,14 +217,6 @@ describe('ProductPopupComponent', () => {
         image: '' ,
         applicationVersion: null,
       }];
-      const mockElement = {
-        verify: jest.fn(),
-        reset: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
 
       component.ngOnInit();
       downloadFilesService.downloadFilesInit.next({
@@ -235,7 +227,6 @@ describe('ProductPopupComponent', () => {
       expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
         [component.productFilesList[0]],
         DownloadScreenType.ProductPopup,
-        component.altchaWidget,
         false
       );
     });
@@ -387,50 +378,6 @@ describe('ProductPopupComponent', () => {
     guestTermsService.guestTermsPopupType.next(PopupType.Product);
 
     expect(spy).toHaveBeenCalledWith(component.hideRoutePopup);
-  });
-
-  it('should set altcha status and challenge id when captcha verified', () => {
-    const mockElement = {
-      verify: jest.fn(),
-      reset: jest.fn(),
-    };
-
-    component.altchaWidget = {
-      nativeElement: mockElement,
-    } as unknown as ElementRef;
-
-    const mockEvent = new CustomEvent('altchaComplete', {
-      detail: {
-        state: 'verified',
-      },
-    });
-
-    component.initiateFileDownload('1itm');
-    component.onAltchaComplete(mockEvent);
-
-    expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
-  });
-
-  it('should reset capthca when captha unverified', () => {
-    const mockElement = {
-      verify: jest.fn(),
-      reset: jest.fn(),
-    };
-
-    component.altchaWidget = {
-      nativeElement: mockElement,
-    } as unknown as ElementRef;
-
-    const mockEvent = new CustomEvent('altchaComplete', {
-      detail: {
-        state: 'unverified',
-        payload: 'payload',
-      },
-    });
-
-    component.onAltchaComplete(mockEvent);
-
-    expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
   });
 
   it('should update showToastNotification to false', () => {

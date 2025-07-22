@@ -13,8 +13,7 @@ import {
 import { BehaviorSubject, filter, Observable, Subject, take } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
 import { PopupControlService } from '../popup/popup-control.service';
-import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { AltchaVerificationService } from '../altcha-verification/altcha-verification.service';
+import { ChallengeService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -47,7 +46,6 @@ export class DownloadFilesService {
   openHistoryTab = new BehaviorSubject<boolean>(false);
   cancelAllDownloadsWithExistingNames = false;
   confirmReplaceAll = false;
-  challenge = new Subject<string>();
   totalFilesCount: number = 0;
   processedFilesCount: number = 0;
   screenType: string = '';
@@ -55,13 +53,12 @@ export class DownloadFilesService {
   constructor(
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private popupControlService: PopupControlService,
-    private altchaVerificationService: AltchaVerificationService
+    private challengeService: ChallengeService,
   ) { }
 
   async initDownloadFiles(
     productDetailsFile: ProductDetailsFile[],
     screenType: string,
-    altchaWidget: ElementRef,
     isBasicTreeStucture: boolean
   ) {
     try {
@@ -85,8 +82,7 @@ export class DownloadFilesService {
 
           const batch = productDetailsFile.slice(i, i + this.prepareFilesDownloadBatchSize);
 
-          this.verifyCaptcha(altchaWidget, screenType, i === 0);
-          const challenge = await firstValueFrom(this.challenge);
+          const challenge = await this.challengeService.getAltchaChallenge();
 
           this.downloading.next({
             screenType,
@@ -397,12 +393,6 @@ export class DownloadFilesService {
         }
       });
     });
-  }
-
-  private verifyCaptcha(altchaWidget: ElementRef, screenType: string, isVisible: boolean): void {
-    const element = altchaWidget.nativeElement;
-    this.altchaVerificationService.setAltchaStatusVisibility(isVisible, screenType);
-    element.verify();
   }
 
   resetObservables(): void {

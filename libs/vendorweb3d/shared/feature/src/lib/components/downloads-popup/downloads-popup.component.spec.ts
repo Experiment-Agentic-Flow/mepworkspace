@@ -25,7 +25,7 @@ import {
   DxTabsModule,
   DxToastModule
 } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
 import {
@@ -49,7 +49,6 @@ describe('DownloadsPopupComponent', () => {
   let downloadHistoryListSubject: BehaviorSubject<Paginated<DownloadHistory>>;
   let downloadFilesService: DownloadFilesService;
   let toastControlService: ToastControlService;
-  let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
   let storeStub: Partial<jest.Mocked<Store>>;
 
   beforeEach(async () => {
@@ -57,10 +56,6 @@ describe('DownloadsPopupComponent', () => {
     downloadHistoryListSubject = new BehaviorSubject<Paginated<DownloadHistory>>(null);
     downloadCSVSubject = new BehaviorSubject<string>('');
     showPopupSubject = new BehaviorSubject<boolean>(false);
-    altchaVisibilitySubject = new BehaviorSubject<{ isVisible: boolean; screenType: string }>({
-      isVisible: false,
-      screenType: '',
-    });
 
     const popupControlServiceMock = {
       hideRoutePopup: new BehaviorSubject<boolean>(false),
@@ -79,8 +74,7 @@ describe('DownloadsPopupComponent', () => {
       openHistoryTab: new Subject<boolean>(),
       cancelDownload: jest.fn(),
       clearFilesSelection: new BehaviorSubject<boolean>(false),
-      saveCSV: jest.fn(),
-      challenge: new Subject<string>(),
+      saveCSV: jest.fn()
     };
 
     const mockToastControlService = {
@@ -316,52 +310,6 @@ describe('DownloadsPopupComponent', () => {
 
       expect(component.selectedFileId).toBe('test-file-id');
       expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
-    });
-  });
-
-  describe('Altcha Complete', () => {
-    it('should set altcha status and challenge id when captcha verified', () => {
-      const mockElement = {
-        verify: jest.fn(),
-        reset: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
-
-      const mockEvent = new CustomEvent('altchaComplete', {
-        detail: {
-          state: 'verified',
-        },
-      });
-
-      component.initiateFileDownload('1itm');
-      component.onAltchaComplete(mockEvent);
-
-      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
-    });
-
-    it('should reset capthca when captha unverified', () => {
-      const mockElement = {
-        verify: jest.fn(),
-        reset: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
-
-      const mockEvent = new CustomEvent('altchaComplete', {
-        detail: {
-          state: 'unverified',
-          payload: 'payload',
-        },
-      });
-
-      component.onAltchaComplete(mockEvent);
-
-      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
   });
 

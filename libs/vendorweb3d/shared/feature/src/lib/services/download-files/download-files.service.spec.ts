@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { TestBed } from '@angular/core/testing';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { DownloadFilesService } from './download-files.service';
 import {
   DownloadFile,
@@ -12,8 +12,7 @@ import {
   ReplaceFilesPopupDescription,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { PopupControlService } from '../popup/popup-control.service';
-import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { ElementRef } from '@angular/core';
+import { ChallengeService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 describe('DownloadFilesService', () => {
   describe('openDirectoryPicker', () => {
@@ -45,6 +44,9 @@ describe('DownloadFilesService', () => {
   });
   let service: DownloadFilesService;
   let mockDownloadFilesFacade: jest.Mocked<Vendorweb3dDownloadFilesFacade>;
+  const challengeServiceMock = {
+    getAltchaChallenge: jest.fn().mockResolvedValue('mock-challenge'),
+  };
   let downloadFiles$: BehaviorSubject<DownloadFile[]>;
   let popupControlService: PopupControlService;
 
@@ -69,6 +71,7 @@ describe('DownloadFilesService', () => {
         DownloadFilesService,
         { provide: Vendorweb3dDownloadFilesFacade, useValue: mockDownloadFilesFacade },
         { provide: PopupControlService, useValue: popupControlServiceMock },
+        { provide: ChallengeService, useValue: challengeServiceMock },
       ],
     });
 
@@ -90,25 +93,18 @@ describe('DownloadFilesService', () => {
       { productId: 2, fileType: 'rfa', image: '', fileName: 'test', applicationVersion: 2025 },
     ];
 
-    const mockElement = {
-      verify: jest.fn(),
-      reset: jest.fn(),
-    };
-
-    const altchaWidget = {
-      nativeElement: mockElement,
-    } as unknown as ElementRef;
-
     const mockDirectoryHandle = {};
     it('should download files', async () => {
       const spyOpenDirectoryPicker = jest
         .spyOn(service as any, 'openDirectoryPicker')
         .mockResolvedValue(mockDirectoryHandle as any);
+
       const spyHandleFileDownloads = jest.spyOn(service as any, 'handleFileDownloads').mockResolvedValue(undefined);
+
       const challengeValue = 'mock-challenge-payload';
+      challengeServiceMock.getAltchaChallenge = jest.fn().mockResolvedValue(challengeValue);
 
       setTimeout(() => {
-        service.challenge.next(challengeValue);
         downloadFiles$.next([
           {
             productId: 1,
@@ -122,10 +118,10 @@ describe('DownloadFilesService', () => {
         ]);
       }, 0);
 
-      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup, altchaWidget, false);
+      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup, false);
 
-      expect(mockElement.verify).toHaveBeenCalled();
       expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
+      expect(challengeServiceMock.getAltchaChallenge).toHaveBeenCalledTimes(1);
       expect(mockDownloadFilesFacade.clearDownloadFiles).toHaveBeenCalledTimes(1);
       expect(mockDownloadFilesFacade.downloadFiles).toHaveBeenCalledWith(
         [
@@ -137,17 +133,39 @@ describe('DownloadFilesService', () => {
       expect(spyHandleFileDownloads).toHaveBeenCalledTimes(1);
     });
 
+    it('should emit downloadFilesFailed if challengeService.getAltchaChallenge fails', async () => {
+      const spyOpenDirectoryPicker = jest
+        .spyOn(service as any, 'openDirectoryPicker')
+        .mockResolvedValue(mockDirectoryHandle as any);
+      const spyHandleFileDownloads = jest.spyOn(service as any, 'handleFileDownloads').mockResolvedValue(undefined);
+
+      // Properly mock challengeService.getAltchaChallenge to reject
+      challengeServiceMock.getAltchaChallenge = jest.fn().mockRejectedValue(new Error('fail'));
+
+      const failedSpy = jest.spyOn(service.downloadFilesFailed, 'next');
+
+      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup, false);
+
+      expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
+      expect(challengeServiceMock.getAltchaChallenge).toHaveBeenCalledTimes(1);
+      expect(failedSpy).toHaveBeenCalledWith({
+        screenType: DownloadScreenType.DownloadPopup,
+        filesIds: service.failedDownloadedFilesIds,
+        productsIds: service.failedDownloadedProductsIds,
+      });
+      expect(spyHandleFileDownloads).not.toHaveBeenCalled();
+    });
+
     it('should break and not process downloads if stopDownload is true', async () => {
       DownloadFilesService.isCancelingDownload[DownloadScreenType.DownloadPopup] = true;
       const mockFiles: ProductDetailsFile[] = [
         { productId: 1, fileType: 'itm', image: '', fileName: 'test', applicationVersion: null },
         { productId: 2, fileType: 'rfa', image: '', fileName: 'test', applicationVersion: 2025 },
       ];
-      const altchaWidget = { nativeElement: { verify: jest.fn(), reset: jest.fn() } } as unknown as ElementRef;
       const spyOpenDirectoryPicker = jest.spyOn(service as any, 'openDirectoryPicker').mockResolvedValue({} as any);
       const spyHandleFileDownloads = jest.spyOn(service as any, 'handleFileDownloads').mockResolvedValue(undefined);
 
-      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup, altchaWidget, false);
+      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup, false);
 
       // Should call openDirectoryPicker, but not handleFileDownloads due to stopDownload
       expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
