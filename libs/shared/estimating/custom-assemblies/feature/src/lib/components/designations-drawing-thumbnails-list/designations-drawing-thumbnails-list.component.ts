@@ -19,7 +19,7 @@ export class DesignationsDrawingThumbnailsListComponent implements OnInit {
 
   
   drawings: any[] = [];
-  drawings$: Observable<Drawing[]>;
+  drawings$: Observable<any[]>;
   constructor(
     private drawingsFacade: DrawingsFacade,
     private assembliesFacade: AssembliesFacade

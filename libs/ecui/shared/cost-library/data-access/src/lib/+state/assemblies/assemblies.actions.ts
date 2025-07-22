@@ -125,3 +125,7 @@ export const deleteImageSuccess = createAction(
 );
 
 export const deleteImageFailure = createAction(AssembliesActionTypes.DeleteImageFailure, props<{ error: any }>());
+
+export function showAISchedulesPreviewPanel() {
+  throw new Error('Function not implemented.');
+}
