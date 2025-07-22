@@ -116,18 +116,14 @@ export class SplitWindowDrawingFacade {
     );
   }
 
-  updateLineItemByChangingAnnotationGroup(
-    itemIds: string[],
-    annotationDetails: {
-      annotationGroup: AnnotationGroup;
-      countedCount: number;
-      countedLength: number;
-    },
-    actionType: ActionType
+  updateLineItemsByChangingAnnotationGroups(
+    batchToSend: {
+      itemIds: string[];
+      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+      actionType: ActionType;
+    }[]
   ) {
-    this.store.dispatch(
-      SplitWindowActions.updateLineItemByChangingAnnotationGroup({ itemIds, annotationDetails, actionType })
-    );
+    this.store.dispatch(SplitWindowActions.updateLineItemsByChangingAnnotationGroups({ batchToSend }));
   }
 
   commitTakeoff() {

@@ -18,13 +18,13 @@ export class SplitWindowUpdateOrchestratorEffects {
   updateAnnotationGroupSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(GraphicalTakeoffActions.updateAnnotationGroupSuccess),
+        ofType(GraphicalTakeoffActions.updateAnnotationGroupsSuccess),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action]) => {
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess({
-              annotationGroup: action.annotationGroup,
+            SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupsSuccess({
+              annotationGroups: action.annotationGroups,
             })
           );
         })
@@ -67,14 +67,14 @@ export class SplitWindowUpdateOrchestratorEffects {
       this.actions$.pipe(
         ofType(
           EstimateTakeoffActions.estimateTakeoffError,
-          GraphicalTakeoffActions.updateAnnotationGroupFailure,
+          GraphicalTakeoffActions.updateAnnotationGroupsFailure,
           GraphicalTakeoffActions.updateTakeoffFailed
         ),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => {
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure()
+            SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure()
           );
         })
       ),
