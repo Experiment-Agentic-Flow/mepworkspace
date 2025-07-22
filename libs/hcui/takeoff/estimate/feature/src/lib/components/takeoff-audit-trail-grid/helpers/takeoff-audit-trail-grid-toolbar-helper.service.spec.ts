@@ -1,0 +1,395 @@
+import { TestBed } from '@angular/core/testing';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffAuditTrailGridToolbarHelperService } from './takeoff-audit-trail-grid-toolbar-helper.service';
+import { featureScopeName } from '../../../transloco.scope';
+
+describe('TakeoffAuditTrailGridToolbarHelperService', () => {
+  let service: TakeoffAuditTrailGridToolbarHelperService;
+  let translocoService: TranslocoService;
+  
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: {
+            en: {}
+          },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en'
+          }
+        })
+      ],
+      providers: [TakeoffAuditTrailGridToolbarHelperService]
+    });
+    
+    service = TestBed.inject(TakeoffAuditTrailGridToolbarHelperService);
+    translocoService = TestBed.inject(TranslocoService);
+    jest.spyOn(translocoService, 'translate');
+  });
+
+  describe('isReplaceButtonDisabled', () => {
+    it('should return true when no rows are selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [];
+      
+      // Act
+      const result = service.isReplaceButtonDisabled(rows);
+      
+      // Assert
+      expect(result).toEqual(true);
+    });
+
+    it('should return true when multiple rows are selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1' } as EstimateLineItem,
+        { id: '2' } as EstimateLineItem
+      ];
+      
+      // Act
+      const result = service.isReplaceButtonDisabled(rows);
+      
+      // Assert
+      expect(result).toEqual(true);
+    });
+
+    it('should return true when a typical is selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Typical } as EstimateLineItem
+      ];
+      
+      // Act
+      const result = service.isReplaceButtonDisabled(rows);
+      
+      // Assert
+      expect(result).toEqual(true);
+    });
+
+    it('should return true when an assembly is selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', isAssembly: true } as EstimateLineItem
+      ];
+      
+      // Act
+      const result = service.isReplaceButtonDisabled(rows);
+      
+      // Assert
+      expect(result).toEqual(true);
+    });
+
+    it('should return false when a single replaceable item is selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', isAssembly: false, catalog: Catalog.TopazComponent } as EstimateLineItem
+      ];
+      
+      // Act
+      const result = service.isReplaceButtonDisabled(rows);
+      
+      // Assert
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getReplaceButtonTooltip', () => {
+    it('should provide a translated tooltip for the replace button when no rows are selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [];
+      
+      // Act
+      const result = service.getReplaceButtonTooltip(rows);
+      
+      // Assert
+      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledReplaceButtonTooltip`);
+      expect(result).toEqual(`${featureScopeName}.disabledReplaceButtonTooltip`);
+    });
+
+    it('should provide a translated tooltip for the replace button when multiple rows are selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1' } as EstimateLineItem,
+        { id: '2' } as EstimateLineItem
+      ];
+      
+      // Act
+      const result = service.getReplaceButtonTooltip(rows);
+      
+      // Assert
+      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledReplaceButtonTooltip`);
+      expect(result).toEqual(`${featureScopeName}.disabledReplaceButtonTooltip`);
+    });
+
+    it('should provide a translated tooltip when a typical is selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Typical } as EstimateLineItem
+      ];
+      
+      // Act
+      const result = service.getReplaceButtonTooltip(rows);
+      
+      // Assert
+      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledReplaceTypicalTooltip`);
+      expect(result).toEqual(`${featureScopeName}.disabledReplaceTypicalTooltip`);
+    });
+
+    it('should provide a translated tooltip when an assembly is selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', isAssembly: true } as EstimateLineItem
+      ];
+      
+      // Act
+      const result = service.getReplaceButtonTooltip(rows);
+      
+      // Assert
+      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledReplaceAssemblyTooltip`);
+      expect(result).toEqual(`${featureScopeName}.disabledReplaceAssemblyTooltip`);
+    });
+
+    it('should provide a translated tooltip when a designation assembly is selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', isAssembly: true, assemblyCategory: AssemblyCategory.Designation } as EstimateLineItem
+      ];
+      
+      // Act
+      const result = service.getReplaceButtonTooltip(rows);
+      
+      // Assert
+      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabeldReplaceDesignationTooltip`);
+      expect(result).toEqual(`${featureScopeName}.disabeldReplaceDesignationTooltip`);
+    });
+
+    it('should provide a translated tooltip when a replaceable item is selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', isAssembly: false, catalog: Catalog.TopazComponent} as EstimateLineItem
+      ];
+      
+      // Act
+      const result = service.getReplaceButtonTooltip(rows);
+      
+      // Assert
+      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.enabledReplaceButtonTooltip`);
+      expect(result).toEqual(`${featureScopeName}.enabledReplaceButtonTooltip`);
+    });
+  });
+
+  describe('isEditButtonDisabled', () => {
+    it('should return true when no rows are selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [];
+      
+      // Act
+      const result = service.isEditButtonDisabled(rows);
+      
+      // Assert
+      expect(result).toEqual(true);
+    });
+
+    it('should return true when multiple rows are selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1' } as EstimateLineItem,
+        { id: '2' } as EstimateLineItem
+      ];
+      
+      // Act
+      const result = service.isEditButtonDisabled(rows);
+      
+      // Assert
+      expect(result).toEqual(true);
+    });
+
+    it('should return false when a typical is selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Typical } as EstimateLineItem
+      ];
+      
+      // Act
+      const result = service.isEditButtonDisabled(rows);
+      
+      // Assert
+      expect(result).toEqual(false);
+    });
+
+    it('should return false when an assembly is selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', isAssembly: true } as EstimateLineItem
+      ];
+      
+      // Act
+      const result = service.isEditButtonDisabled(rows);
+      
+      // Assert
+      expect(result).toEqual(false);
+    });
+
+    it('should return true when a non-assembly, non-typical item is selected', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', isAssembly: false, catalog: Catalog.TopazComponent } as EstimateLineItem
+      ];
+      
+      // Act
+      const result = service.isEditButtonDisabled(rows);
+      
+      // Assert
+      expect(result).toEqual(true);
+    });
+  });
+
+  describe('getEditButtonTooltip', () => {
+    const isTypicalsEnabled = true;
+    const isDesignationsEnabled = true;
+    const isTypicalsGraphicalTakeoffEnabled = true;
+    const hasGraphicalTakeoff = false;
+
+    it('should provide a translated tooltip for editing a typical', () => {
+      // Arrange
+      const hasGraphicalTakeoff = true;
+      const rows: EstimateLineItem[] = [
+        { id: '1', catalog: Catalog.Typical } as EstimateLineItem
+      ];
+      
+      // Act
+      const result = service.getEditButtonTooltip(
+        rows,
+        isTypicalsEnabled,
+        isDesignationsEnabled,
+        hasGraphicalTakeoff,
+        isTypicalsGraphicalTakeoffEnabled
+      );
+      
+      // Assert
+      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.editTypicalButtonTooltip`);
+      expect(result).toEqual(`${featureScopeName}.editTypicalButtonTooltip`);
+    });
+
+    it('should provide a translated tooltip for editing a designation', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', isAssembly: true, assemblyCategory: AssemblyCategory.Designation } as EstimateLineItem
+      ];
+      
+      // Act
+      const result = service.getEditButtonTooltip(
+        rows,
+        isTypicalsEnabled,
+        isDesignationsEnabled,
+        hasGraphicalTakeoff,
+        isTypicalsGraphicalTakeoffEnabled
+      );
+      
+      // Assert
+      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.editDesignationButtonTooltip`);
+      expect(result).toEqual(`${featureScopeName}.editDesignationButtonTooltip`);
+    });
+
+    it('should provide a translated tooltip for editing an assembly', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [
+        { id: '1', isAssembly: true, } as EstimateLineItem
+      ];
+      
+      // Act
+      const result = service.getEditButtonTooltip(
+        rows,
+        isTypicalsEnabled,
+        isDesignationsEnabled,
+        hasGraphicalTakeoff,
+        isTypicalsGraphicalTakeoffEnabled
+      );
+      
+      // Assert
+      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.editAssemblyButtonTooltip`);
+      expect(result).toEqual(`${featureScopeName}.editAssemblyButtonTooltip`);
+    });
+
+    it('should provide a translated tooltip when no rows are selected and both typicals and designations are enabled', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [];
+      
+      // Act
+      const result = service.getEditButtonTooltip(
+        rows,
+        isTypicalsEnabled,
+        isDesignationsEnabled,
+        hasGraphicalTakeoff,
+        isTypicalsGraphicalTakeoffEnabled
+      );
+      
+      // Assert
+      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledEditAssemblyDesignationOrTypicalButtonTooltip`);
+      expect(result).toEqual(`${featureScopeName}.disabledEditAssemblyDesignationOrTypicalButtonTooltip`);
+    });
+
+    it('should provide a translated tooltip when no rows are selected and only typicals are enabled', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [];
+      const typicalsEnabled = true;
+      const designationsEnabled = false;
+      
+      // Act
+      const result = service.getEditButtonTooltip(
+        rows,
+        typicalsEnabled,
+        designationsEnabled,
+        hasGraphicalTakeoff,
+        isTypicalsGraphicalTakeoffEnabled
+      );
+      
+      // Assert
+      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledEditAssemblyOrTypicalButtonTooltip`);
+      expect(result).toEqual(`${featureScopeName}.disabledEditAssemblyOrTypicalButtonTooltip`);
+    });
+
+    it('should provide a translated tooltip when no rows are selected and only designations are enabled', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [];
+      const typicalsEnabled = false;
+      const designationsEnabled = true;
+      
+      // Act
+      const result = service.getEditButtonTooltip(
+        rows,
+        typicalsEnabled,
+        designationsEnabled,
+        hasGraphicalTakeoff,
+        isTypicalsGraphicalTakeoffEnabled
+      );
+      
+      // Assert
+      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledEditAssemblyOrDesignationButtonTooltip`);
+      expect(result).toEqual(`${featureScopeName}.disabledEditAssemblyOrDesignationButtonTooltip`);
+    });
+
+    it('should provide a translated tooltip when no rows are selected and neither typicals nor designations are enabled', () => {
+      // Arrange
+      const rows: EstimateLineItem[] = [];
+      const typicalsEnabled = false;
+      const designationsEnabled = false;
+      
+      // Act
+      const result = service.getEditButtonTooltip(
+        rows,
+        typicalsEnabled,
+        designationsEnabled,
+        hasGraphicalTakeoff,
+        isTypicalsGraphicalTakeoffEnabled
+      );
+      
+      // Assert
+      expect(translocoService.translate).toHaveBeenCalledWith(`${featureScopeName}.disabledEditAssemblyButtonTooltip`);
+      expect(result).toEqual(`${featureScopeName}.disabledEditAssemblyButtonTooltip`);
+    });
+  });
+});

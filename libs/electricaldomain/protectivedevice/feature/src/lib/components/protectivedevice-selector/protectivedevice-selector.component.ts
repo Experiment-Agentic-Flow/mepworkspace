@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -67,6 +67,8 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
   private returnPathQueryParams: Params;
 
+  isInputEnabledSignal: Signal<boolean>; 
+
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, private router: Router, route: ActivatedRoute, private translocoService: TranslocoService,
     private navigationService: ProtectivedeviceSelectorNavigationService) {
     let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
@@ -83,6 +85,8 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     this.navigationService.action = NavigationServiceAction.Cancel;
     this.deviceUseCase = this.navigationService.deviceUseCase;
     this.navigationService.deviceUseCase = null;
+
+    this.isInputEnabledSignal = protectivedeviceFacade.inputEnabledSignal;
   }
 
   initializeRegulation(regInt: number) {

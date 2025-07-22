@@ -57,6 +57,8 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   downloadOption: string;
   applicationVersion?: number;
   isDownloading: boolean;
+  downloadProgressPercent: number;
+  isDownloadingSingleFile: boolean;
   onlyITMOptionAvailable: boolean;
   onlyRFAOptionAvailable: boolean;
   isAllOptionAvailable: boolean;
@@ -257,6 +259,8 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
       )
       .subscribe((downloadState: DownloadState) => {
         this.isDownloading = downloadState.isDownloading;
+        this.isDownloadingSingleFile = downloadState.isSingleFile;
+        this.downloadProgressPercent = downloadState.progressPercent;
       });
   }
 
