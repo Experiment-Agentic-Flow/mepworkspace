@@ -109,7 +109,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     spyOnAllFunctions(takeoffOrchestratorFacade);
 
     const annotationsApiStub = MockService(AnnotationsApi, {
-      get isAnnotationGroupUpdated$() {
+      get isAnnotationGroupsUpdated$() {
         return of(false);
       },
 
@@ -643,22 +643,22 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     [
-      { updateScaleSuccess: true, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: false },
-      { updateScaleSuccess: false, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: false },
-      { updateScaleSuccess: false, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: true },
-      { updateScaleSuccess: true, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: false },
-      { updateScaleSuccess: false, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: true },
-      { updateScaleSuccess: true, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: true },
-      { updateScaleSuccess: true, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: true },
+      { updateScaleSuccess: true, isAnnotationGroupsUpdated: false, isAnnotationGroupDeleted: false },
+      { updateScaleSuccess: false, isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: false },
+      { updateScaleSuccess: false, isAnnotationGroupsUpdated: false, isAnnotationGroupDeleted: true },
+      { updateScaleSuccess: true, isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: false },
+      { updateScaleSuccess: false, isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: true },
+      { updateScaleSuccess: true, isAnnotationGroupsUpdated: false, isAnnotationGroupDeleted: true },
+      { updateScaleSuccess: true, isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: true },
     ].forEach((testCase) => {
-      it(`should refresh grid when ${testCase.updateScaleSuccess} or ${testCase.isAnnotationGroupUpdated} or ${testCase.isAnnotationGroupDeleted}`, () => {
+      it(`should refresh grid when ${testCase.updateScaleSuccess} or ${testCase.isAnnotationGroupsUpdated} or ${testCase.isAnnotationGroupDeleted}`, () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const annotationsApi = TestBed.inject(AnnotationsApi);
         const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
         takeoffOrchestratorApi.updateScaleInformation$ = of({ success: testCase.updateScaleSuccess });
         jest
-          .spyOn(annotationsApi, 'isAnnotationGroupUpdated$', 'get')
-          .mockReturnValue(of(testCase.isAnnotationGroupUpdated));
+          .spyOn(annotationsApi, 'isAnnotationGroupsUpdated$', 'get')
+          .mockReturnValue(of(testCase.isAnnotationGroupsUpdated));
         jest
           .spyOn(annotationsApi, 'isAnnotationGroupDeleted$', 'get')
           .mockReturnValue(of(testCase.isAnnotationGroupDeleted));
@@ -700,7 +700,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it(`should NOT refresh grid when annotation group was not updated`, () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const annotationsApi = TestBed.inject(AnnotationsApi);
-      jest.spyOn(annotationsApi, 'isAnnotationGroupUpdated$', 'get').mockReturnValue(of(false));
+      jest.spyOn(annotationsApi, 'isAnnotationGroupsUpdated$', 'get').mockReturnValue(of(false));
 
       const component = fixture.componentInstance;
       component.refreshGrid = jest.fn();

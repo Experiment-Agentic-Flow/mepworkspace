@@ -346,19 +346,6 @@ describe('EstimateLineItemService', () => {
     expect(request.request.method).toEqual('DELETE');
   });
 
-  it('should update the EstimateLineItem Quantity', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-    subject.updateEstimateLineItemQuantity('123456', 45.98).subscribe();
-
-    const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-    const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/records`);
-    expect(request.request.method).toEqual('PUT');
-    expect(request.request.body.get('key')).toEqual('123456');
-    expect(request.request.body.get('values')).toEqual(JSON.stringify({ quantity: 45.98 }));
-  });
-
   it('should update the EstimateLineItem Quantities', () => {
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
     const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);

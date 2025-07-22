@@ -253,10 +253,7 @@ export function estimatesTakeoffReducer(
     case EstimateTakeoffActions.updateLineItemsQuantitiesSuccess.type: {
       const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
 
-      // Handle array of line item IDs
-      const lineItemIds = Array.isArray(action.lineItemId) ? action.lineItemId : [action.lineItemId];
-
-      lineItemIds.forEach((lineItemId) => {
+      action.lineItemId.forEach((lineItemId) => {
         const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === lineItemId);
         if (index > -1) {
           const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
