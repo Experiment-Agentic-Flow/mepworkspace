@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild} from '@angular/core';
+import { Component, OnDestroy, OnInit} from '@angular/core';
 import {
   AuthorizationClaims,
   MepAuthenticateFacade,
@@ -22,7 +22,6 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   hasExtendedAccess: boolean;
   userEmail: string = '';
   emailToolTip: boolean;
-  @ViewChild('userEmailRef', { static: false }) userEmailElement: ElementRef;
 
   get userNameInitials(): string {
     if (this.userDetails) {
