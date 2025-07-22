@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
@@ -24,6 +24,7 @@ export class SupplyProtectionComponent implements OnInit, OnDestroy {
 
   deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined>;
   subscriptions: Subscription[] = []
+  isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute,
     private navigationService: ProtectivedeviceSelectorNavigationService, private saveService: ProtectivedeviceSaveService,
@@ -35,6 +36,8 @@ export class SupplyProtectionComponent implements OnInit, OnDestroy {
     navigationService.deviceCallerPath = `/supply/${this.projectId}/${this.supplyId}/protection`;
 
     this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$;
+
+    this.isInputEnabledSignal = protectivedeviceFacade.inputEnabledSignal;;
   }
 
   ngOnInit(): void {

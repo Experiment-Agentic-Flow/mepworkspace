@@ -9,7 +9,7 @@ describe('TakeoffOrchestrator Reducer', () => {
     it('should set takeoffResultInformation when takeoffCreated()', () => {
       const takeoffInformation = {
         estimateLineItems: [{ id: '1' } as EstimateLineItem],
-        annotationGroup: { id: '3' } as AnnotationGroup,
+        annotationGroups: [{ id: '3' } as AnnotationGroup],
       };
       const action = TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: takeoffInformation });
 
@@ -154,9 +154,11 @@ describe('TakeoffOrchestrator Reducer', () => {
     expect(result).toBeDefined();
     expect(result.updateScaleInformation).toEqual(undefined);
   });
-  
+
   it('should set updateScaleInformation true and the drawingId when updateTakeoffByScaleChangeSuccess()', () => {
-    const action = TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({ updateInformation: { drawingId: 'drawingId', newScale: <any>{} } });
+    const action = TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
+      updateInformation: { drawingId: 'drawingId', newScale: <any>{} },
+    });
 
     const result: TakeoffOrchestratorState = takeoffOrchestratorReducer(initialState, action);
 

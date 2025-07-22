@@ -9,6 +9,7 @@ import * as EstimateTakeoffBroadcastActions from './estimate-takeoff-broadcast.a
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
+import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 
 @Injectable({
   providedIn: 'root',
@@ -21,6 +22,7 @@ export class EstimateTakeoffFacade {
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
   isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
   isDuplicatedSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
+  isWbsUpdatedSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsWbsUpdatedSuccessfully);
   isLineItemError = this.store.selectSignal(estimateTakeoffQuery.getIsLineItemError);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
   auditTrailExpandedRowDetails$ = this.store.select(estimateTakeoffQuery.getAuditTrailExpandedRowDetails);
@@ -151,5 +153,13 @@ export class EstimateTakeoffFacade {
 
   loadTypicalItemsDialog(selectedItems: EstimateLineItem[]) {
     this.store.dispatch(EstimateTakeoffActions.loadItemsForTypicalDialog({ selectedItems: selectedItems }));
+  }
+
+  updateEstimateLineItemsWbs(wbsUpdateRequest: WbsUpdate) {
+    this.store.dispatch(EstimateTakeoffActions.updateEstimateLineItemsWbs({ wbsUpdateRequest }));
+  }
+
+  resetIsUpdatedWbsSuccessfully() {
+    this.store.dispatch(EstimateTakeoffActions.resetIsUpdatedWbsSuccessfully());
   }
 }

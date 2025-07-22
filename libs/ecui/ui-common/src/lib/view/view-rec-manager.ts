@@ -1,7 +1,7 @@
 import { ViewRec, ViewGroupRec, ViewRecGroupType } from './view-rec';
 import { ViewRow } from "./view-row";
 import { TrackableChange } from '@hcworkspace/ecui/utils-common';
-import { ChangeType, ChangeMethod, DataType, ValueToText } from '@hcworkspace/ecui/utils-common-model';
+import { ChangeType, ChangeMethod, DataType, ValueToText, UndoableChangeField, UndoableChangeAddRecord, UndoableChangeDeleteRecord } from '@hcworkspace/ecui/utils-common-model';
 import { AddSubtractZero } from "./view-table";
 
 export interface UpdateViewRecToService {
@@ -95,10 +95,19 @@ export interface ViewRecManager {
     recordDeleteCheckerAllowed: (dataItem: object, changeMethod: ChangeMethod) => boolean;
     orderOverride: (dataItem: object, fieldNme: string, dataType: DataType, value: any) => number;
     batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;    
-    batchChangeEnd: (type: ChangeType, completed?: (count: number) => void) => void;  
+    batchChangeEnd: (type: ChangeType, method: ChangeMethod, completed?: (count: number) => void) => void;  
     viewGroupRecTotalsComplete: (record: object) => void;
     viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;
     viewRowCreate: (record: object, index: number, records: object[]) => ViewRow;
     getViewRecs(): ViewRec[];
     //setViewRecs(viewRecs: ViewRec[]);
+}
+
+export interface UndoableViewRecManager extends ViewRecManager {
+  uiContext: { components: { component: object; data: any }[] };
+  uiContextActiveComponent: { component: object; data: any };
+  applyUiContext(uiContext: { components: { component: any; data: any }[] });
+  doUndoRedoFieldChange: (uc: UndoableChangeField, isRedo: boolean, uiContext: object) => boolean;
+  doUndoRedoAddChange: (uc: UndoableChangeAddRecord, isRedo: boolean, uiContext: object) => boolean;
+  doUndoRedoDeleteChange: (uc: UndoableChangeDeleteRecord, isRedo: boolean, uiContext: object) => boolean;
 }
