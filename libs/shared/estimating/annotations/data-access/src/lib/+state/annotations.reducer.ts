@@ -1056,10 +1056,10 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
     ? undefined // if multi-page, it saved or deleted groups on other drawings too
     : saveObjects[0].annotationGroup.drawingId;
 
-  let annotationsSaved = previousState.annotationsSaved;
-  if (savedGroupIds.length > 0) {
-    annotationsSaved = buildAnnotationsSaved(savedGroupIds, drawingId, replacedAnnotationGroups);
-  }
+  const annotationsSaved =
+    savedGroupIds.length > 0
+      ? buildAnnotationsSaved(savedGroupIds, drawingId, replacedAnnotationGroups)
+      : previousState.annotationsSaved;
 
   const annotationsDeleted =
     deletedGroupIds.length > 0
