@@ -15,7 +15,7 @@ export class SplitWindowUpdateOrchestratorEffects {
     private splitWindowDrawingFacade: SplitWindowDrawingFacade
   ) {}
 
-  updateAnnotationGroupSuccess$ = createEffect(
+  updateAnnotationGroupsSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(GraphicalTakeoffActions.updateAnnotationGroupsSuccess),
@@ -62,7 +62,7 @@ export class SplitWindowUpdateOrchestratorEffects {
     { dispatch: false }
   );
 
-  updateLineItemByChangingAnnotationGroupFailure$ = createEffect(
+  updateLineItemsByChangingAnnotationGroupsFailure$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(
