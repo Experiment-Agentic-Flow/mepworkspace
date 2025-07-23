@@ -516,7 +516,7 @@ export function annotationsReducer(
         replacedAnnotationGroups.push(replaced[0]);
       }
 
-      updateMultiPageGroupsCounts(updatedList, action.payload);
+      updateMultiPageGroups(updatedList, action.payload);
 
       state = {
         ...state,
@@ -937,7 +937,7 @@ function buildAnnotationsDeleted(
   };
 }
 
-function updateMultiPageGroupsCounts(annotationGroups: AnnotationGroup[], currentAnnotationGroup: AnnotationGroup) {
+function updateMultiPageGroups(annotationGroups: AnnotationGroup[], currentAnnotationGroup: AnnotationGroup) {
   if (currentAnnotationGroup.multiPageId) {
     const multiPageAnnotationGroups: AnnotationGroup[] = annotationGroups
       .filter(
@@ -1031,6 +1031,7 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
           savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
         }
         annotationGroups[existingIndex] = saveObject.annotationGroup;
+        updateMultiPageGroups(annotationGroups, saveObject.annotationGroup);
       }
     } else {
       if (saveObject.crudOperation === CrudOperation.delete) {
@@ -1041,6 +1042,7 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
           // only show annotations for the current drawing
           annotationGroups.push(saveObject.annotationGroup);
         }
+        updateMultiPageGroups(annotationGroups, saveObject.annotationGroup);
 
         savedGroupIds.push(saveObject.annotationGroup.id);
         if (saveObject.annotationGroup.estimateLineItemId) {
@@ -1057,7 +1059,6 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
   let annotationsSaved = previousState.annotationsSaved;
   if (savedGroupIds.length > 0) {
     annotationsSaved = buildAnnotationsSaved(savedGroupIds, drawingId, replacedAnnotationGroups);
-    updateMultiPageGroupsCounts(annotationGroups, saveObjects[saveObjects.length - 1].annotationGroup);
   }
 
   const annotationsDeleted =
@@ -1136,5 +1137,7 @@ function updateMultiPagePendingAnnotations(
         pendingAnnotationGroups[pendingGroupToUpdate.id] = pendingGroupToUpdate;
       });
     }
+    // Update the counts for the pending groups
+    updateMultiPageGroups(Object.values(pendingAnnotationGroups), currentGroup);
   });
 }
