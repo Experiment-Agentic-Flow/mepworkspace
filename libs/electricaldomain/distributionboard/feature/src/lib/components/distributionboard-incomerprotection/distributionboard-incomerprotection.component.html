@@ -2,6 +2,7 @@
     <div *ngIf="deviceCombinationEntity$ | async as deviceCombinationEntity">
         <div *ngIf="showPdc(deviceCombinationEntity)">
             <mep-electricaldomain-protection [deviceCombinationEntity]=deviceCombinationEntity
+                [isInputEnabledValue]="isInputEnabledSignal()"
                 (addDevice)="onAddDevice($event)" (removeDevice)="onRemoveDevice($event)">
             </mep-electricaldomain-protection>
         </div>
