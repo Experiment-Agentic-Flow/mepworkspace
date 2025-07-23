@@ -2,6 +2,7 @@
   "assembliesGrid": {
     "assemblyDescription": "Description de l'assemblage",
     "designationDescription": "Désignation Description",
+    "takeoffType": "Type de décollage",
     "creationDate": "Date de création",
     "modificationDate": "Date de modification",
     "selectList": "Sélectionnez une liste",
