@@ -118,11 +118,21 @@ export class DownloadFilesService {
           await this.handleFileDownloads(files, directoryHandle, isBasicTreeStucture);
         }
 
-        this.downloadFilesSuccess.next({
-          screenType,
-          filesIds: this.successedDownloadedFilesIds,
-          productsIds: this.successedDownloadedProductsIds,
-        });
+        // if all downloads failed then we send the failed. If any file download was with success then we return a success
+        // if this is not wanted then we will need an updated design that is able to show both success and errors in the same message
+        if (this.failedDownloadedFilesIds.length > 0 && this.successedDownloadedFilesIds.length === 0) {
+          this.downloadFilesFailed.next({
+            screenType,
+            filesIds: this.failedDownloadedFilesIds,
+            productsIds: this.failedDownloadedProductsIds,
+          });
+        } else {
+          this.downloadFilesSuccess.next({
+            screenType,
+            filesIds: this.successedDownloadedFilesIds,
+            productsIds: this.successedDownloadedProductsIds,
+          });
+        }
       }
     } catch (error) {
       console.error(error);
