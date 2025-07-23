@@ -158,12 +158,24 @@ export class AutoCountSidePanelComponent {
 
   private translateAutoDetectionCategory(category: AutocountAICategory): string {
     switch (category) {
-      case AutocountAICategory.ReceptacleRecognition:
+      case AutocountAICategory.OutletsAndReceptacles:
         return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.OutletsAndReceptacles`);
-      case AutocountAICategory.SwitchRecognition:
+      case AutocountAICategory.SwitchesAndSensors:
         return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.SwitchesAndSensors`);
       case AutocountAICategory.OldAutomatedSearch:
         return this.translocoService.translate(`${featureScopeName}.panel.AISymbolRecognition`);
+      case AutocountAICategory.Communications:
+        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.Communications`);
+      case AutocountAICategory.FireAlarm:
+        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.FireAlarm`);
+      case AutocountAICategory.LightingFixtures:
+        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.LightingFixtures`);
+      case AutocountAICategory.MotorizedAndHVACEquipment:
+        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.MotorizedAndHVACEquipment`);
+      case AutocountAICategory.MotorsAndControls:
+        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.MotorsAndControls`);
+      case AutocountAICategory.PowerDistributionEquipment:
+        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.PowerDistributionEquipment`);
       default:
         return '';
     }
