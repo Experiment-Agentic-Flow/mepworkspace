@@ -260,7 +260,6 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { provideStoreDevtools } from '@ngrx/store-devtools';
 
 
   const providers: (EnvironmentProviders | Provider) = [
