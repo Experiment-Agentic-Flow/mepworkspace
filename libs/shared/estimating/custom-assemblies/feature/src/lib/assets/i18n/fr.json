@@ -2,6 +2,7 @@
   "assembliesGrid": {
     "assemblyDescription": "Description de l'assemblage",
     "designationDescription": "Désignation Description",
+    "takeoffType": "Type de décollage",
     "creationDate": "Date de création",
     "modificationDate": "Date de modification",
     "selectList": "Sélectionnez une liste",
@@ -120,7 +121,9 @@
     "createDesignationsFromSchedules": "Créer une liste de désignation à partir des horaires",
     "cancel": "Annuler",
     "createDesignationsFromListTitle": "Créer des désignations à partir de plannings",
-    "createDesignationsFromListDescription": "Naviguez dans les dessins précédemment sélectionnés et mettez en surbrillance les plannings à utiliser pour la création de désignations"
+    "createDesignationsFromListDescription": "Naviguez dans les dessins précédemment sélectionnés et mettez en surbrillance les plannings à utiliser pour la création de désignations",
+    "selectDrawingMessage": "Aucun dessin sélectionné",
+    "selectDrawingDescription": "Sélectionnez un dessin avec des nomenclatures pour créer automatiquement des désignations à partir de"
   },
   "noDataText": "Il n'y a pas d'articles à afficher.",
   "deleteConfirmButtonText": "Supprimer",
