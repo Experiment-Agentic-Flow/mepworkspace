@@ -40,7 +40,7 @@ export const deleteLineItemsByAnnotations = createAction(
   '[GraphicalTakeoff] Delete Line Items By Annotations',
   props<{
     itemIds: string[];
-    annotationsDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number } [];
+    annotationsDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number }[];
   }>()
 );
 

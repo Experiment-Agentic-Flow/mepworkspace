@@ -12,7 +12,6 @@ import { SplitWindowBroadcastActions } from './split-window-drawing-broadcast.ac
 import { SplitWindowActions } from './split-window-drawing.actions';
 import { WindowDrawingPartialState } from './split-window-drawing.reducer';
 import { windowDrawingQuery } from './split-window-drawing.selector';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 

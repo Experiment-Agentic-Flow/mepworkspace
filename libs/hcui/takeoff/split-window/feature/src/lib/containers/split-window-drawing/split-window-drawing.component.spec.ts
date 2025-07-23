@@ -832,8 +832,8 @@ describe('SplitWindowDrawingComponent', () => {
                 countedLength: quantities2.countedLength,
               },
               actionType: actionType,
-            }
-          ]
+            },
+          ],
         ]);
         expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
         expect(annotationsApi.persistGroups).toHaveBeenCalledWith({

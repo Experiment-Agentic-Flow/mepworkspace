@@ -1,15 +1,11 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import {
-  AnnotationFilterState,
-  AnnotationGroup,
-  OrderDirection,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroup, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Actions, ofType } from '@ngrx/effects';
-import { map, Observable } from 'rxjs';
+import { map } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
-import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 /**
  * `AnnotationsApiService`
  * Implements the AnnotationsApi interface that provides access to annotations related state and operations
@@ -49,7 +45,7 @@ export class AnnotationsApiService implements AnnotationsApi {
   readonly isAnnotationGroupsUpdated$ = this.annotationsFacade.isAnnotationGroupsUpdated$;
 
   readonly isAnnotationGroupDeleted$ = this.annotationsFacade.isAnnotationGroupDeleted$;
-  
+
   readonly linkedAnnotationGroupsPersistenceRequiresHandling$ = this.actions$.pipe(
     ofType(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling),
     map((action) => action.data)
@@ -117,7 +113,7 @@ export class AnnotationsApiService implements AnnotationsApi {
   }
 
   setPendingAnnotationGroups(groups: AnnotationGroup[]): void {
-    groups.forEach(group => {
+    groups.forEach((group) => {
       this.annotationsFacade.setPendingAnnotationGroup(group);
     });
   }

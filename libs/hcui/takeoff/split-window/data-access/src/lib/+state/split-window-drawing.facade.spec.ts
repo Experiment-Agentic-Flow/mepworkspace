@@ -272,14 +272,14 @@ describe('WindowDrawingFacade', () => {
           countedLength: 15,
         },
         actionType: actionType,
-      }
+      },
     ];
 
     facade.updateLineItemsByChangingAnnotationGroups(batchToSend);
 
     expect(spy).toHaveBeenCalledWith(
       SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups({
-        batchToSend
+        batchToSend,
       })
     );
   });

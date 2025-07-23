@@ -1,7 +1,7 @@
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { AuditTrailExpandedRowDetails } from '../models/audit-trail-expanded-row-details';
+import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
@@ -82,12 +82,12 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.editAssemblySuccess.type:{
+    case EstimateTakeoffActions.editAssemblySuccess.type: {
       const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
       const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.assembly.id);
       if (index > -1) {
         const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
-        auditTrailExpandedDetails.splice(index,1,updatedAssemblyDetails);
+        auditTrailExpandedDetails.splice(index, 1, updatedAssemblyDetails);
       }
       state = {
         ...state,
@@ -161,7 +161,7 @@ export function estimatesTakeoffReducer(
       const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.lineItemId);
       if (index > -1) {
         const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
-        auditTrailExpandedDetails.splice(index,1,updatedAssemblyDetails);
+        auditTrailExpandedDetails.splice(index, 1, updatedAssemblyDetails);
       }
 
       state = {
@@ -179,7 +179,7 @@ export function estimatesTakeoffReducer(
     }
     case EstimateTakeoffActions.expandedRowItemDetailsLoaded.type: {
       const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
-      const lineItemDetails =  {} as AuditTrailExpandedRowDetails;
+      const lineItemDetails = {} as AuditTrailExpandedRowDetails;
       lineItemDetails.lineItemId = action.rowId;
       lineItemDetails.lineItems = action.items;
       lineItemDetails.rowUpdated = false;
@@ -187,9 +187,8 @@ export function estimatesTakeoffReducer(
       const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.rowId);
       if (index === -1) {
         auditTrailExpandedDetails.push(lineItemDetails);
-      }
-      else{
-        auditTrailExpandedDetails.splice(index,1,lineItemDetails);
+      } else {
+        auditTrailExpandedDetails.splice(index, 1, lineItemDetails);
       }
       state = {
         ...state,

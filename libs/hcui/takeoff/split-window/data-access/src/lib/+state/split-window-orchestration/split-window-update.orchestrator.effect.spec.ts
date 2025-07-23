@@ -1,24 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
-import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
-import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
-import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jest-marbles';
-import { MockService } from 'ng-mocks';
-import { BehaviorSubject } from 'rxjs';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
-import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
-import { SplitWindowUpdateOrchestratorEffects } from './split-window-update.orchestrator.effect';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
+import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { hot } from 'jest-marbles';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject } from 'rxjs';
+import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
+import { SplitWindowUpdateOrchestratorEffects } from './split-window-update.orchestrator.effect';
 
 describe('SplitWindowUpdateOrchestratorEffects', () => {
   let actions$;
@@ -77,21 +76,21 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       } as AnnotationGroup;
 
       const annotationDetails = [
-        { 
-          annotationGroup: annotationGroup1, 
-          countedCount: 5, 
-          countedLength: 10 
+        {
+          annotationGroup: annotationGroup1,
+          countedCount: 5,
+          countedLength: 10,
         },
-        { 
-          annotationGroup: annotationGroup2, 
-          countedCount: 8, 
-          countedLength: 15 
-        }
+        {
+          annotationGroup: annotationGroup2,
+          countedCount: 8,
+          countedLength: 15,
+        },
       ];
 
       actions$ = hot('a', {
         a: EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({
-          annotationDetails
+          annotationDetails,
         }),
       });
 
@@ -116,16 +115,16 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       } as AnnotationGroup;
 
       const annotationDetails = [
-        { 
-          annotationGroup, 
-          countedCount: 10, 
-          countedLength: 20 
-        }
+        {
+          annotationGroup,
+          countedCount: 10,
+          countedLength: 20,
+        },
       ];
 
       actions$ = hot('a', {
         a: EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({
-          annotationDetails
+          annotationDetails,
         }),
       });
       effects.deleteLineItemsByAnnotationsSuccess$.subscribe();
@@ -145,15 +144,15 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
         annotations: [],
         drawingId: 'test-drawing-id',
       } as AnnotationGroup;
-      
+
       const annotationGroup2 = {
         id: '5678',
         annotations: [],
         drawingId: 'test-drawing-id',
       } as AnnotationGroup;
-      
+
       const annotationGroups = [annotationGroup1, annotationGroup2];
-      
+
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateAnnotationGroupsSuccess({
           annotationGroups,
@@ -177,9 +176,9 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
         annotations: [],
         drawingId: 'test-drawing-id',
       } as AnnotationGroup;
-      
+
       const annotationGroups = [annotationGroup1];
-      
+
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateAnnotationGroupsSuccess({
           annotationGroups,
@@ -294,11 +293,11 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       });
     });
   });
-  
+
   describe('updateTakeoffByScaleChangeSuccess$', () => {
     const mockScale = <Scale>{
       id: '123',
-      name: 'Test Scale'
+      name: 'Test Scale',
     };
 
     it('should publish broadcastUpdateTakeoffByScaleChangeSuccess when isWindowDrawingDetached is true', () => {
