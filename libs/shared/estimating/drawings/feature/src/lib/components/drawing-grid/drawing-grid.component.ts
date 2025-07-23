@@ -512,7 +512,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       htmlTemplateRef: this.drawingConversionSummary,
     });
 
-    if (this.sharedGraphicalTakeoffFeatures.aiTakeoff()) {
+    if (this.sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles()) {
       this.gridOptions.toolbarOptions.items.splice(
         this.gridOptions.toolbarOptions.items.filter((x) => x.location !== 'before').length - 1,
         0,

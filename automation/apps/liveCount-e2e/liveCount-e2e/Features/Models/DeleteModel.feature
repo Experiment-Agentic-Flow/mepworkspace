@@ -1,4 +1,3 @@
-@ignore
 Feature: DeleteModel
 
 Delete model
@@ -7,10 +6,9 @@ Delete model
 Scenario: Delete model
   Given the estimator for <regionIndustry> has logged in
   And the estimator created a job within an existing project using <unitOfMeasure>
-  And the estimator clicks the Add Model button on the Models page
-  And added a model into a job
+  And the estimator adds 3D model file from document manager to current job
   When the estimator click on delete icon and click  Delete Model and Takeoff Items button in the prompt
-  Then the selected model is removed from the table and takeoff items are removed from the takeoff manager
+  Then the model is deleted from the job and not displayed in model overview grid
 
 Examples:
   | regionIndustry | unitOfMeasure           |
@@ -21,10 +19,9 @@ Examples:
 Scenario: Cancel delete Model
   Given the estimator for <regionIndustry> has logged in
   And the estimator created a job within an existing project using <unitOfMeasure>
-  And the estimator clicks the Add Model button on the Models page
-  And added a model into a job
+  And the estimator adds 3D model file from document manager to current job
   When the estimator click on delete icon and click Cancel button in the prompt
-  Then the selected model is not removed from the table and takeoff items are not removed from the takeoff manager
+  Then the model is not deleted and model details are displayed in model overview grid
 
 Examples:
   | regionIndustry | unitOfMeasure           |
