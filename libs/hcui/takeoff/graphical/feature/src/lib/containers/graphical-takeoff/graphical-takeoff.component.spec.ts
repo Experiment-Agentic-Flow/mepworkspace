@@ -839,9 +839,11 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should not cancel takeoff if multiPageRunInfo is not null', () => {
-      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(of({
-        multiPageId: 'multiPageId'
-      } as MultiPageRunInfo));
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(
+        of({
+          multiPageId: 'multiPageId',
+        } as MultiPageRunInfo)
+      );
 
       createComponent();
       component.isBottomPanelOpen = true;
@@ -1013,6 +1015,26 @@ describe('GraphicalTakeoffComponent', () => {
       expect(splitComponent.unit).toBe('pixel');
       expect(component.splitArea.last.size).toEqual(component.defaultCollapsedBottomPanelSplitPixel);
       expect(component.isSplitDisabled).toBeTruthy();
+    });
+
+    it('should not close bottom panel when same tab option clicked and isSplitAuditTrailEnabled is true', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          if (flag === FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility) {
+            return signal(true);
+          }
+          return signal(false);
+        });
+      createComponent();
+      component.isBottomPanelOpen = true;
+      component.activeContainer = TakeoffContainerType.AuditTrail;
+      fixture.detectChanges();
+
+      expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
+      expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.AuditTrail);
+      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
+      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.isSplitDisabled).toBeFalsy();
     });
   });
 
@@ -2226,6 +2248,30 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.activeContainer).toBe(testCase);
         expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
       });
+    });
+  });
+
+  describe('onIsAreaCollapsedChanged', () => {
+    it('should collapse the bottom panel when isCollapsed is true', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      component.onIsAreaCollapsedChanged(true);
+
+      // Assert
+      expect(component.isBottomPanelOpen).toBeFalsy();
+    });
+
+    it('should expand the bottom panel when isCollapsed is false', () => {
+      // Arrange
+      createComponent();
+
+      // Act
+      component.onIsAreaCollapsedChanged(false);
+
+      // Assert
+      expect(component.isBottomPanelOpen).toBeTruthy();
     });
   });
 });

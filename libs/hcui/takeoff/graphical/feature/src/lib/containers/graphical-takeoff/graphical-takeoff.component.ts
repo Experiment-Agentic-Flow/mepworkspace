@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, QueryList, Signal, ViewChild, ViewChildren } from '@angular/core';
+import { Component, OnDestroy, OnInit, QueryList, signal, Signal, ViewChild, ViewChildren } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -91,7 +91,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility
     );
   showExpandCollapseButton = this.isSplitAuditTrailEnabled();
-  isChevronUp = true;
+  // Signal-based approach for chevron state - default true for this component
+  isChevronUp = signal(true);
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -729,6 +730,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onIsAreaCollapsedChanged(isCollapsed: boolean): void {
+    // Update the chevron state based on collapsed state
+    this.isChevronUp.set(!isCollapsed);
+
     if (isCollapsed) {
       this.collapseBottomPanel();
       this.isBottomPanelOpen = false;
