@@ -1,9 +1,6 @@
 <div *ngIf="(areManufacturersLoading$ | async) || (areCategoriesLoading$ | async)" class="loading-spinner-container">
-  <div
-    [mepSpinner]="true"
-    mepSpinnerSize="large"
-  ></div>
-  <div class="loading-spinner-text">Loading results</div>
+  <div [mepSpinner]="true" mepSpinnerSize="large"></div>
+  <div class="loading-spinner-text">Loading...</div>
 </div>
 
 <div class="header-wrapper">

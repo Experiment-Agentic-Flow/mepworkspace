@@ -57,21 +57,6 @@
     }
   }
 
-  .no-results-text-container {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100%;
-    width: 100%;
-
-    .no-results-text {
-      font-size: $font-size-18;
-      color: $primary-prog-grey9;
-      margin-top: 100px;
-      text-align: center;
-    }
-  }
-
   .loading-spinner-container {
     display: flex;
     flex-direction: column;
@@ -91,6 +76,7 @@
       font-size: $font-size-18;
       color: $primary-prog-grey9;
       margin-top: 120px;
+      margin-left: 10px;
       position: static;
       display: block;
       text-align: center;
