@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, effect, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { DxListModule } from 'devextreme-angular';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -17,14 +17,23 @@ export class DesignationsDrawingThumbnailsListComponent implements OnInit {
 
   @Output() selectedDrawingChanged = new EventEmitter<Drawing | null>();
 
+  selectedDrawings: Drawing[] = [];
   
   drawings: any[] = [];
   drawings$: Observable<any[]>;
   constructor(
     private drawingsFacade: DrawingsFacade,
     private aiDesignationsFacade: AiDesignationsFacade
-
-  ) {}
+  ) {
+     effect(() => {
+      const selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing();
+     
+      //clear the selected drawings on close
+      if (!selectedDrawing) {
+        this.selectedDrawings = [];
+      }
+    });
+  }
 
   ngOnInit() {
     this.drawings$ = combineLatest([this.drawingsFacade.currentActiveDrawings$, this.aiDesignationsFacade.aiSchedules$]).pipe(

@@ -148,6 +148,7 @@ export class SharedGraphicalTakeoffFacade {
   showAddImageNoProjectPopup$ = this.store.select(SharedGraphicalTakeoffSelectors.getShowAddImageNoProjectPopup);
 
   canvasMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getCanvasMode));
+  canvasMode$ = this.store.select(SharedGraphicalTakeoffSelectors.getCanvasMode);
 
   loadedDrawing$ = this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawing);
   loadedDrawing = toSignal(this.loadedDrawing$);
