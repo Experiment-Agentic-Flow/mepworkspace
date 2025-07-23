@@ -20,56 +20,54 @@ describe('ItemManagerFacade', () => {
     });
   });
 
-  describe('updateAnnotationGroup', () => {
+  describe('updateLineItemsAnnotationGroups', () => {
     it('should dispatch an action to update annotations', () => {
-      const annotations = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
+      const annotationGroup = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
+      
+      const updateLineItemsBatch = [{
+        annotationDetails: {
+          annotationGroup: annotationGroup,
+          countedCount: 12.34,
+          countedLength: 56.78
+        }
+      }];
 
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(GraphicalTakeoffFacade);
-      subject.updateAnnotationGroup(annotations, 12.34);
+      
+      subject.updateLineItemsAnnotationGroups(updateLineItemsBatch);
+      
       expect(dispatchSpy.mock.calls[0][0]).toEqual(
-        GraphicalTakeoffActions.updateAnnotationGroup({ annotationGroup: annotations, quantity: 12.34 })
-      );
-    });
-  });
-
-  describe('updateLineItemAnnotationGroup', () => {
-    it('should dispatch an action to update annotations', () => {
-      const annotations = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
-
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
-      const subject = TestBed.inject(GraphicalTakeoffFacade);
-      subject.updateLineItemAnnotationGroup(annotations, 12.34, 56.78);
-      expect(dispatchSpy.mock.calls[0][0]).toEqual(
-        GraphicalTakeoffActions.updateLineItemAnnotationGroup({
-          annotationGroup: annotations,
-          count: 12.34,
-          length: 56.78,
+        GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
+          updateLineItemsBatch
         })
       );
     });
   });
 
-  describe('updateLineItemByChangingAnnotationGroup', () => {
+  describe('updateLineItemsByChangingAnnotationGroups', () => {
     it('should dispatch an action that updates or deletes line item after annotation is changed or deleted', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
       const subject = TestBed.inject(GraphicalTakeoffFacade);
 
-      const annotationDetails = {
-        annotationGroup: <any>{},
-        countedCount: 5,
-        countedLength: 2,
-      };
+      const annotationGroup = <AnnotationGroup>{ id: '1', annotations: [<Annotation>{ id: '123', type: 'circle' }] };
+      
+      const batchToSend = [{
+        itemIds: ['id1', 'id2'],
+        annotationDetails: {
+          annotationGroup: annotationGroup,
+          countedCount: 5,
+          countedLength: 2
+        }
+      }];
 
-      subject.updateLineItemByChangingAnnotationGroup(['id1', 'id2'], annotationDetails);
+      subject.updateLineItemsByChangingAnnotationGroups(batchToSend);
 
       expect(dispatchSpy.mock.calls[0][0]).toEqual(
-        GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
-          itemIds: ['id1', 'id2'],
-          annotationDetails: annotationDetails,
+        GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups({
+          updateLineItemsBatch: batchToSend
         })
       );
     });

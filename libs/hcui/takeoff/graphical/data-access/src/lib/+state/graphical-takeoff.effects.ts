@@ -114,7 +114,7 @@ export class GraphicalTakeoffEffects {
     { dispatch: false }
   );
 
-  updateLineItemByChangingAnnotationGroup$ = createEffect(() =>
+  updateLineItemsByChangingAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups),
       map((action) => {
