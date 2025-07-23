@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild, Signal, signal, inject, WritableSignal } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, signal, WritableSignal } from '@angular/core';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BaseModalData, BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
