@@ -26,7 +26,7 @@ export class LocaleService {
    */
   private registerAllLocales(): void {
     // Register locale data for different languages
-    registerLocaleData(localeEn, 'en-US');
+    registerLocaleData(localeEn, 'en-GB');
     registerLocaleData(localeDe, 'de');
     registerLocaleData(localeNl, 'nl');
     
