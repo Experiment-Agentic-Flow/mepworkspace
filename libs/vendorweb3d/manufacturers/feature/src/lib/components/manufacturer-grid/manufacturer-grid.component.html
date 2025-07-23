@@ -1,4 +1,4 @@
-<div class="manufacturer-grid" *ngIf="manufacturers && manufacturers.length">
+<div class="manufacturer-grid">
   <ng-container *ngFor="let manufacturer of manufacturers">
     <mep-manufacturer-tile [manufacturer]="manufacturer" [redirectLink]="redirectLink"> </mep-manufacturer-tile>
   </ng-container>
