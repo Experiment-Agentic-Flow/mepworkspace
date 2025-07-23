@@ -148,7 +148,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   private onRowUpdating(e): void {
     // display loading indicator while the row is being updated
-    this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
     this.elementGridUpdating.emit(e.key);
   }
 

@@ -12,7 +12,7 @@ import { of } from 'rxjs';
 import { getCovertedPropertyValue } from '../utils/quantity-conversion.util';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { ChangeSetDetails } from '../models/change-set-details';
-import { ModelProcessingDetails } from '../models/data-processor';
+import { ConnectFileProcessingRequest } from '../models/data-processor';
 
 describe('ConnectFileProcessor', () => {
   let processor: ConnectFileProcessor;
@@ -85,35 +85,41 @@ describe('ConnectFileProcessor', () => {
 
   describe('convertAndAggregateItemsByGroup', () => {
     it('should return empty array for empty input', () => {
-      const modelProcessingDetails: ModelProcessingDetails = {
+      const processingRequest: ConnectFileProcessingRequest = {
         Items: [],
         groupBy: ['Product Name,Product'],
         modelId: 'model-1',
         isMetricJob: true,
+        psetDefinitions: [],
+        changeSetDetails: [],
       };
-      const result = processor.convertAndAggregateItemsByGroup(modelProcessingDetails, [], []);
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
       expect(result).toEqual([]);
     });
 
     it('should return empty array for null input', () => {
-      const modelProcessingDetails: ModelProcessingDetails = {
+      const processingRequest: ConnectFileProcessingRequest = {
         Items: null,
         groupBy: ['Product Name,Product'],
         modelId: 'model-1',
         isMetricJob: true,
+        psetDefinitions: [],
+        changeSetDetails: [],
       };
-      const result = processor.convertAndAggregateItemsByGroup(modelProcessingDetails, [], []);
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
       expect(result).toEqual([]);
     });
 
     it('should group items by "Product Name,Product" property field', () => {
-      const modelProcessingDetails: ModelProcessingDetails = {
+      const processingRequest: ConnectFileProcessingRequest = {
         Items: mockConnectFileItems,
         groupBy: ['Product Name,Product'],
         modelId: 'model-1',
         isMetricJob: true,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
       };
-      const result = processor.convertAndAggregateItemsByGroup(modelProcessingDetails, mockPsetDefinitions, []);
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
       expect(result.length).toBe(5); // 2 groups + 3 original items
 
@@ -144,13 +150,15 @@ describe('ConnectFileProcessor', () => {
     });
 
     it('should group items by "Family Name,Trimble Connect Identity Data" property field', () => {
-      const modelProcessingDetails: ModelProcessingDetails = {
+      const processingRequest: ConnectFileProcessingRequest = {
         Items: mockConnectFileItems,
         groupBy: ['Family Name,Trimble Connect Identity Data'],
         modelId: 'model-1',
         isMetricJob: true,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
       };
-      const result = processor.convertAndAggregateItemsByGroup(modelProcessingDetails, mockPsetDefinitions, []);
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
       expect(result.length).toBe(5); // 2 groups + 3 original items
 
@@ -189,13 +197,15 @@ describe('ConnectFileProcessor', () => {
         'Product Name,Product': 'M_RPC Beetle',
         'Family Name,Trimble Connect Identity Data': 'Floor',
       });
-      const modelProcessingDetails: ModelProcessingDetails = {
+      const processingRequest: ConnectFileProcessingRequest = {
         Items: mockConnectFileItems,
         groupBy: ['Product Name,Product', 'Family Name,Trimble Connect Identity Data'],
         modelId: 'model-1',
         isMetricJob: true,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
       };
-      const result = processor.convertAndAggregateItemsByGroup(modelProcessingDetails, mockPsetDefinitions, []);
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
       // This should create 3 groups:
       // 1. M_RPC Beetle + M_RPC Beetle
@@ -254,13 +264,15 @@ describe('ConnectFileProcessor', () => {
           'Product Name,Product': 'M_RPC Beetle',
         },
       ];
-      const modelProcessingDetails: ModelProcessingDetails = {
+      const processingRequest: ConnectFileProcessingRequest = {
         Items: itemsWithStringCounts,
         groupBy: ['Product Name,Product'],
         modelId: 'model-1',
         isMetricJob: true,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
       };
-      const result = processor.convertAndAggregateItemsByGroup(modelProcessingDetails, mockPsetDefinitions, []);
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
       // Find header by ID
       const header = result.find((h) => h.id === 'model-1_M_RPC Beetle' && h.parentId === null);
@@ -289,13 +301,15 @@ describe('ConnectFileProcessor', () => {
         },
       ];
 
-      const modelProcessingDetails: ModelProcessingDetails = {
+      const processingRequest: ConnectFileProcessingRequest = {
         Items: itemsWithMissingProps,
         groupBy: ['Product Name,Product'],
         modelId: 'model-1',
         isMetricJob: true,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
       };
-      const result = processor.convertAndAggregateItemsByGroup(modelProcessingDetails, mockPsetDefinitions, []);
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
       // Should have 2 headers - one for undefined and one for M_RPC Beetle
       const headers = result.filter((item) => item.parentId === null);
@@ -331,13 +345,15 @@ describe('ConnectFileProcessor', () => {
           'Product Name,Product': 'TestProduct',
         },
       ];
-      const modelProcessingDetails: ModelProcessingDetails = {
+      const processingRequest: ConnectFileProcessingRequest = {
         Items: items,
         groupBy: ['Product Name,Product'],
         modelId: null,
         isMetricJob: false,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [], 
       };
-      const result = processor.convertAndAggregateItemsByGroup(modelProcessingDetails, mockPsetDefinitions, []);
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
       const header = result.find((h) => h.parentId === null);
       expect(header).toBeDefined();
       expect(header.id).toBe('TestProduct');
@@ -403,13 +419,15 @@ describe('ConnectFileProcessor', () => {
         },
       ];
 
-      const modelProcessingDetails: ModelProcessingDetails = {
+      const processingRequest: ConnectFileProcessingRequest = {
         Items: items,
         groupBy: ['Product Name,Product'],
         modelId: 'model-1',
         isMetricJob: false,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
       };
-      const result = processor.convertAndAggregateItemsByGroup(modelProcessingDetails, mockPsetDefinitions, []);
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
       const header = result.find((h) => h.parentId === null);
       expect(header).toBeDefined();
       expect(header.id).toBe('model-1_TestProduct');

@@ -7,7 +7,7 @@ import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import {
   AggregatedPropertyDetails,
-  ModelProcessingDetails,
+  ConnectFileProcessingRequest,
   PropertyValuesMap,
   SegregatedConnectFileItems,
 } from '../models/data-processor';
@@ -29,24 +29,27 @@ export class ConnectFileProcessor {
    * @param modelId ID of the model to assign to the jobModelId field
    * @returns Flat array of ConnectFileItems with parent-child relationships
    */
-  convertAndAggregateItemsByGroup(
-    modelProcessingDetails: ModelProcessingDetails,
-    psetDefinitions: PsetDefinition[],
-    changeSetDetails: ChangeSetDetails[]
-  ): ConnectFileItem[] {
+  convertAndAggregateItemsByGroup(processingRequest: ConnectFileProcessingRequest): ConnectFileItem[] {
     // Early return if no data
-    if (!modelProcessingDetails.Items?.length) {
+    if (!processingRequest.Items?.length) {
       return [];
     }
 
     // Prepare psetDefinitions for lookup
-    const psetDefMap = new Map(psetDefinitions.map((pset) => [`${pset.propertyName},${pset.pSetName}`, pset]));
+    const psetDefMap = new Map(
+      processingRequest.psetDefinitions.map((pset) => [`${pset.propertyName},${pset.pSetName}`, pset])
+    );
 
     // Group items by composite key
-    const groups = this.normalizeUnitsAndGroupItemsByProperties(modelProcessingDetails, psetDefMap);
+    const groups = this.normalizeUnitsAndGroupItemsByProperties(processingRequest, psetDefMap);
 
     // Create result array with headers and children
-    return this.createHeadersAndChildItems(groups, modelProcessingDetails.modelId, changeSetDetails, psetDefMap);
+    return this.createHeadersAndChildItems(
+      groups,
+      processingRequest.modelId,
+      processingRequest.changeSetDetails,
+      psetDefMap
+    );
   }
 
   /**
@@ -59,19 +62,14 @@ export class ConnectFileProcessor {
    * @returns Map of grouped items by composite key
    */
   private normalizeUnitsAndGroupItemsByProperties(
-    modelProcessingDetails: ModelProcessingDetails,
+    processingRequest: ConnectFileProcessingRequest,
     psetDefMap: Map<string, PsetDefinition>
   ): Map<string, ConnectFileItem[]> {
     let groups = new Map<string, ConnectFileItem[]>();
 
-    for (const item of modelProcessingDetails.Items) {
-      const convertedItem = this.convertItemPropertyValues(item, modelProcessingDetails.isMetricJob, psetDefMap);
-      groups = this.addItemToGroup(
-        convertedItem,
-        modelProcessingDetails.groupBy,
-        modelProcessingDetails.modelId,
-        groups
-      );
+    for (const item of processingRequest.Items) {
+      const convertedItem = this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
+      groups = this.addItemToGroup(convertedItem, processingRequest.groupBy, processingRequest.modelId, groups);
     }
 
     // Group converted items by composite key
@@ -170,30 +168,19 @@ export class ConnectFileProcessor {
     }
 
     // Create change set lookup map for O(1) access
-    const changeSetMap = new Map<string, ChangeSetDetails>();
-    if (changeSetDetails?.length) {
-      changeSetDetails.forEach((changeSet) => {
-        if (changeSet?.id) {
-          changeSetMap.set(changeSet.id, changeSet);
-        }
-      });
-    }
-
+    const changeSetMap = this.buildChangeSetMap(changeSetDetails);
     // Create result arrays for headers and children
     const result: ConnectFileItem[] = [];
     const headerRecords: ConnectFileItem[] = [];
 
     // Process each group once
     groups.forEach((items, groupKey) => {
-      const firstItem = items[0];
       const parentId = modelId ? `${modelId}_${groupKey}` : groupKey;
-
       // Process child items
       const childItems = items.map((item, index) => {
-        const childId = modelId ? `${modelId}_${item.id}` : item.id;
         const childItem = {
           ...item,
-          id: childId,
+          id: modelId ? `${modelId}_${item.id}` : item.id,
           parentId,
           itemDescription: `${groupKey} (${index + 1})`,
         };
@@ -202,25 +189,10 @@ export class ConnectFileProcessor {
         this.applyChangeSetToItem(childItem, changeSetMap.get(childItem.id), psetDefMap);
         return childItem;
       });
-
       // Add child items to result
       result.push(...childItems);
 
-      // Aggregate properties from the updated child items
-      const aggregatedProperties = this.aggregateItemProperties(childItems);
-      // Create header record
-      const headerRecord: ConnectFileItem = {
-        id: parentId,
-        parentId: null,
-        itemDescription: groupKey,
-        itemType: firstItem.itemType,
-        referenceId: firstItem.referenceId,
-        origin: firstItem.origin,
-        count: { value: aggregatedProperties.totalCountValue },
-        estimateId: firstItem.estimateId,
-        jobModelId: modelId || firstItem.jobModelId,
-        ...aggregatedProperties.otherAggregatedProperties,
-      };
+      const headerRecord = this.createHeaderRecord(childItems, groupKey, modelId);
       // Add header to headerRecords for later change set application
       headerRecords.push(headerRecord);
     });
@@ -233,6 +205,29 @@ export class ConnectFileProcessor {
     return result;
   }
 
+  
+  private createHeaderRecord(childItems: ConnectFileItem[], groupKey: string, modelId: string): ConnectFileItem {
+    const firstItem = childItems[0];
+    const aggregatedProperties = this.aggregateItemProperties(childItems);
+    return {
+      id: modelId ? `${modelId}_${groupKey}` : groupKey,
+      parentId: null,
+      itemDescription: groupKey,
+      itemType: firstItem.itemType,
+      referenceId: firstItem.referenceId,
+      origin: firstItem.origin,
+      count: { value: aggregatedProperties.totalCountValue },
+      estimateId: firstItem.estimateId,
+      jobModelId: modelId || firstItem.jobModelId,
+      ...aggregatedProperties.otherAggregatedProperties,
+    };
+  }
+
+  private buildChangeSetMap(changeSetDetails: ChangeSetDetails[]): Map<string, ChangeSetDetails> {
+    const map = new Map<string, ChangeSetDetails>();
+    changeSetDetails?.forEach((cs) => cs?.id && map.set(cs.id, cs));
+    return map;
+  }
   /**
    * Applies a change set to a single item (helper method to avoid redundant code)
    * @param item The item to update

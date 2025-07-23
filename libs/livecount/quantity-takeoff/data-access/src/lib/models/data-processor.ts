@@ -1,6 +1,6 @@
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ConnectFilePsetDefinition, PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ConnectFilePsetDefinition, PropertyDetail, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from './change-set-details';
 
 export enum DataProcessorMessageType {
@@ -93,12 +93,14 @@ export interface AggregatedPropertyDetails {
 }
 
 export interface PropertyValuesMap {
-   [key: string]: PropertyDetail[] 
+  [key: string]: PropertyDetail[];
 }
 
-export interface ModelProcessingDetails {
+export interface ConnectFileProcessingRequest {
   Items: ConnectFileItem[];
   groupBy: Array<keyof ConnectFileItem>;
   modelId: string;
   isMetricJob: boolean;
+  psetDefinitions: PsetDefinition[];
+  changeSetDetails: ChangeSetDetails[];
 }
