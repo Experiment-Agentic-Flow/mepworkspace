@@ -48,6 +48,7 @@ describe('DownloadFilesService', () => {
     getAltchaChallenge: jest.fn().mockResolvedValue('mock-challenge'),
   };
   let downloadFiles$: BehaviorSubject<DownloadFile[]>;
+  let downloadFilesFailure$: BehaviorSubject<any>;
   let popupControlService: PopupControlService;
 
   beforeEach(() => {
@@ -59,10 +60,12 @@ describe('DownloadFilesService', () => {
       setReplaceFilesPopupDescription: jest.fn(),
     };
     downloadFiles$ = new BehaviorSubject<DownloadFile[]>([]);
+    downloadFilesFailure$ = new BehaviorSubject<any>(undefined);
     mockDownloadFilesFacade = {
       clearDownloadFiles: jest.fn(),
       downloadFiles: jest.fn(),
       downloadFiles$: downloadFiles$,
+      downloadFilesFailure$: downloadFilesFailure$,
     } as any;
     URL.createObjectURL = jest.fn();
 
@@ -94,6 +97,7 @@ describe('DownloadFilesService', () => {
     ];
 
     const mockDirectoryHandle = {};
+
     it('should download files', async () => {
       const spyOpenDirectoryPicker = jest
         .spyOn(service as any, 'openDirectoryPicker')
@@ -104,19 +108,17 @@ describe('DownloadFilesService', () => {
       const challengeValue = 'mock-challenge-payload';
       challengeServiceMock.getAltchaChallenge = jest.fn().mockResolvedValue(challengeValue);
 
-      setTimeout(() => {
-        downloadFiles$.next([
-          {
-            productId: 1,
-            path: 'test-path',
-            downloadPath: {
-              advanced: 'test-path',
-              basic: 'test-path',
-            },
-            fileDownloads: [],
+      downloadFiles$.next([
+        {
+          productId: 1,
+          path: 'test-path',
+          downloadPath: {
+            advanced: 'test-path',
+            basic: 'test-path',
           },
-        ]);
-      }, 0);
+          fileDownloads: [],
+        },
+      ]);
 
       await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup, false);
 
@@ -148,6 +150,31 @@ describe('DownloadFilesService', () => {
 
       expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
       expect(challengeServiceMock.getAltchaChallenge).toHaveBeenCalledTimes(1);
+      expect(failedSpy).toHaveBeenCalledWith({
+        screenType: DownloadScreenType.DownloadPopup,
+        filesIds: service.failedDownloadedFilesIds,
+        productsIds: service.failedDownloadedProductsIds,
+      });
+      expect(spyHandleFileDownloads).not.toHaveBeenCalled();
+    });
+
+    it('should emit downloadFilesFailed if downloadFilesFailure$ emits an error', async () => {
+      const spyOpenDirectoryPicker = jest
+        .spyOn(service as any, 'openDirectoryPicker')
+        .mockResolvedValue(mockDirectoryHandle as any);
+      const spyHandleFileDownloads = jest.spyOn(service as any, 'handleFileDownloads').mockResolvedValue(undefined);
+
+      // downloadFilesFailure$ emits an error before downloadFiles$
+      const errorPayload = { errorMessage: { message: 'Server error' } };
+      setTimeout(() => {
+        downloadFilesFailure$.next(errorPayload);
+      }, 0);
+
+      const failedSpy = jest.spyOn(service.downloadFilesFailed, 'next');
+
+      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup, false);
+
+      expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
       expect(failedSpy).toHaveBeenCalledWith({
         screenType: DownloadScreenType.DownloadPopup,
         filesIds: service.failedDownloadedFilesIds,
@@ -454,23 +481,24 @@ describe('DownloadFilesService', () => {
       ];
     });
 
-    it('should build results array with correct paths and call checkExistingFiles, handleExistingFiles, and processFileDownloads', async () => {
-      const spyCheckExistingFiles = jest.spyOn(service as any, 'checkExistingFiles').mockResolvedValue([
-        { fileName: 'file1', exists: false },
-        { fileName: 'file2', exists: true }
-      ]);
-      const spyHandleExistingFiles = jest.spyOn(service as any, 'handleExistingFiles').mockResolvedValue(undefined);
-      const spyProcessFileDownloads = jest.spyOn(service as any, 'processFileDownloads').mockResolvedValue(undefined);
+    it('should build results array with correct paths and call checkExistingFiles, handleExistingFiles, and processFileDownloads',
+      async () => {
+        const spyCheckExistingFiles = jest.spyOn(service as any, 'checkExistingFiles').mockResolvedValue([
+          { fileName: 'file1', exists: false },
+          { fileName: 'file2', exists: true }
+        ]);
+        const spyHandleExistingFiles = jest.spyOn(service as any, 'handleExistingFiles').mockResolvedValue(undefined);
+        const spyProcessFileDownloads = jest.spyOn(service as any, 'processFileDownloads').mockResolvedValue(undefined);
 
-      await service['handleFileDownloads'](files, directoryHandle, false);
+        await service['handleFileDownloads'](files, directoryHandle, false);
 
-      expect(spyCheckExistingFiles).toHaveBeenCalledWith(directoryHandle, [
-        { path: 'advanced-path', fileName: 'file1', fileType: 'itm' },
-        { path: '.\\2025\\advanced-path', fileName: 'file2', fileType: 'rfa' }
-      ]);
-      expect(spyHandleExistingFiles).toHaveBeenCalledWith(1, 'file2');
-      expect(spyProcessFileDownloads).toHaveBeenCalled();
-    });
+        expect(spyCheckExistingFiles).toHaveBeenCalledWith(directoryHandle, [
+          { path: 'advanced-path', fileName: 'file1', fileType: 'itm' },
+          { path: '.\\2025\\advanced-path', fileName: 'file2', fileType: 'rfa' }
+        ]);
+        expect(spyHandleExistingFiles).toHaveBeenCalledWith(1, 'file2');
+        expect(spyProcessFileDownloads).toHaveBeenCalled();
+      });
 
     it('should use basic path if isBasicTreeStucture is true', async () => {
       jest.spyOn(service as any, 'checkExistingFiles').mockResolvedValue([

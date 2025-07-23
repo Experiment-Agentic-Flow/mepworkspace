@@ -1,4 +1,4 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { MockModule } from 'ng-mocks';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
@@ -31,7 +31,6 @@ describe('ChallengeService', () => {
 
   describe('getAltchaChallenge', () => {
     let originalCreateElement: typeof document.createElement;
-    let originalBodyAppend: typeof document.body.appendChild;
     let widget: any;
 
     beforeEach(() => {
@@ -43,7 +42,6 @@ describe('ChallengeService', () => {
       widget.remove = jest.fn();
 
       originalCreateElement = document.createElement;
-      originalBodyAppend = document.body.appendChild;
 
       jest.spyOn(document, 'createElement').mockImplementation((tag: string) => {
         if (tag === 'altcha-widget') {
@@ -60,102 +58,89 @@ describe('ChallengeService', () => {
       jest.useRealTimers();
     });
 
+    it('should set widget attributes and append to body', async () => {
+      challengeService.getAltchaChallenge();
+      expect(widget.setAttribute).toHaveBeenCalledWith('challengeurl', challengeService.getChallengeUrl());
+      expect(widget.setAttribute).toHaveBeenCalledWith('auto', 'onload');
+      expect(widget.setAttribute).toHaveBeenCalledWith('floating', '');
+      expect(widget.setAttribute).toHaveBeenCalledWith('hidelogo', '');
+      expect(widget.style.display).toBe('none');
+      expect(document.body.appendChild).toHaveBeenCalledWith(widget);
+      expect(widget.addEventListener).toHaveBeenCalledWith('statechange', expect.any(Function));
+    });
+
     it('should resolve with payload when verified', async () => {
       const promise = challengeService.getAltchaChallenge();
-      // Simulate event after widget is created
       const event = new CustomEvent('statechange', {
         detail: { state: 'verified', payload: 'token123' }
       });
-      // Find the handler and call it
-      setTimeout(() => {
-        // Find the handler attached to addEventListener
-        const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
-        handler(event);
-      }, 0);
+
+      const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
+      handler(event);
 
       await expect(promise).resolves.toBe('token123');
       expect(widget.removeEventListener).toHaveBeenCalled();
       expect(widget.remove).toHaveBeenCalled();
     });
 
-    it('should retry up to maxRetryAttempts and reject with error on state "error"', async () => {
-      jest.useFakeTimers();
-      const errorDetail = { state: 'error', error: 'Something went wrong' };
+    it('should reject with "Altcha unverified" when state is unverified', async () => {
       const promise = challengeService.getAltchaChallenge();
+      const event = new CustomEvent('statechange', {
+        detail: { state: 'unverified' }
+      });
 
-      // Simulate event after widget is created
-      for (let i = 0; i < 3; i++) {
-        const event = new CustomEvent('statechange', { detail: errorDetail });
-        // Find the handler attached to addEventListener
-        const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
-        setTimeout(() => handler(event), 0);
-        // Fast-forward timers to trigger setTimeout in retry
-        jest.runOnlyPendingTimers();
-      }
-
-      await expect(promise).rejects.toBe('Something went wrong');
-      expect(widget.removeEventListener).toHaveBeenCalledTimes(3);
-      expect(widget.remove).toHaveBeenCalledTimes(3);
-    });
-
-    it('should retry up to maxRetryAttempts and reject with "Altcha unverified" on state "unverified"', async () => {
-      jest.useFakeTimers();
-      const unverifiedDetail = { state: 'unverified' };
-      const promise = challengeService.getAltchaChallenge();
-
-      // Simulate event after widget is created
-      for (let i = 0; i < 3; i++) {
-        const event = new CustomEvent('statechange', { detail: unverifiedDetail });
-        const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
-        setTimeout(() => handler(event), 0);
-        jest.runOnlyPendingTimers();
-      }
+      const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
+      handler(event);
 
       await expect(promise).rejects.toBe('Altcha unverified');
-      expect(widget.removeEventListener).toHaveBeenCalledTimes(3);
-      expect(widget.remove).toHaveBeenCalledTimes(3);
-    });
-
-    it('should ignore unknown state and not resolve or reject', async () => {
-      jest.useFakeTimers();
-      const unverifiedDetail = { state: 'unkonwn' };
-      const promise = challengeService.getAltchaChallenge();
-
-      // Simulate event after widget is created
-      for (let i = 0; i < 3; i++) {
-        const event = new CustomEvent('statechange', { detail: unverifiedDetail });
-        const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
-        setTimeout(() => handler(event), 0);
-        jest.runOnlyPendingTimers();
-      }
-
-      await expect(promise).rejects.toBe('Altcha unexpected event: unkonwn');
-      expect(widget.removeEventListener).toHaveBeenCalledTimes(3);
-      expect(widget.remove).toHaveBeenCalledTimes(3);
-    });
-
-    it('should retry up to maxRetryAttempts and then resolve if state becomes "verified"', async () => {
-      jest.useFakeTimers();
-      const verifyingDetail = { state: 'verifying' };
-      const verifiedDetail = { state: 'verified', payload: 'token456' };
-      const promise = challengeService.getAltchaChallenge();
-
-      // Simulate "verifying" event 2 times
-      for (let i = 0; i < 2; i++) {
-      const event = new CustomEvent('statechange', { detail: verifyingDetail });
-      const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
-      setTimeout(() => handler(event), 0);
-      jest.runOnlyPendingTimers();
-      }
-
-      // On the 3rd attempt, simulate "verified"
-      const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
-      setTimeout(() => handler(new CustomEvent('statechange', { detail: verifiedDetail })), 0);
-      jest.runOnlyPendingTimers();
-
-      await expect(promise).resolves.toBe('token456');
       expect(widget.removeEventListener).toHaveBeenCalled();
       expect(widget.remove).toHaveBeenCalled();
+    });
+
+    it('should reject with error message when state is error', async () => {
+      const promise = challengeService.getAltchaChallenge();
+      const event = new CustomEvent('statechange', {
+        detail: { state: 'error', error: 'Something went wrong' }
+      });
+
+      const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
+      handler(event);
+
+      await expect(promise).rejects.toBe('Something went wrong');
+      expect(widget.removeEventListener).toHaveBeenCalled();
+      expect(widget.remove).toHaveBeenCalled();
+    });
+
+    it('should reject with unexpected event message for unknown state', async () => {
+      const promise = challengeService.getAltchaChallenge();
+      const event = new CustomEvent('statechange', {
+        detail: { state: 'unknown' }
+      });
+
+      const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
+      handler(event);
+
+      await expect(promise).rejects.toBe('Altcha unexpected event: unknown');
+      expect(widget.removeEventListener).toHaveBeenCalled();
+      expect(widget.remove).toHaveBeenCalled();
+    });
+
+    it('should not resolve or reject when state is verifying', async () => {
+      const promise = challengeService.getAltchaChallenge();
+      const event = new CustomEvent('statechange', {
+        detail: { state: 'verifying' }
+      });
+
+      const handler = (widget.addEventListener as jest.Mock).mock.calls[0][1];
+      handler(event);
+
+      let settled = false;
+      promise.finally(() => { settled = true; });
+
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      expect(settled).toBe(false);
+      expect(widget.removeEventListener).not.toHaveBeenCalled();
+      expect(widget.remove).not.toHaveBeenCalled();
     });
   });
 });
