@@ -66,3 +66,15 @@ export interface DownloadPath {
   basic: string;
   advanced: string;
 }
+
+export interface DownloadScreenState {
+  totalFilesCount: number;
+  processedFilesCount: number;
+  cancelAllDownloadsWithExistingNames: boolean;
+  confirmReplaceAll: boolean;
+  successedDownloadedFilesIds: string[];
+  successedDownloadedProductsIds: number[];
+  failedDownloadedFilesIds: string[];
+  failedDownloadedProductsIds: number[];
+  isCancelingDownload: boolean;
+}
