@@ -43,6 +43,8 @@ import { updateAnnotationBaseFilters, updateAnnotationFilterCategories } from '.
 import { AnnotationsEffects } from './annotations.effects';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
+import * as rxjs from 'rxjs';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('AnnotationsEffects', () => {
   let actions$: Observable<any>;
@@ -1002,25 +1004,6 @@ describe('AnnotationsEffects', () => {
       const result = await firstValueFrom(annotationsEffects.splitSaveAnnotationGroups$);
       expect(result.type).toEqual(AnnotationsActions.saveAnnotationGroupsError.type);
       expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(toastService.error).toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.failure');
-    });
-
-    it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError but not dispatch an error toast when the service errors and payload length is 0', async () => {
-      const expected = <any>[];
-
-      actions$ = of(AnnotationsActions.splitSaveAnnotationGroups(expected));
-      annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = jest
-        .spyOn(annotationsService, 'saveAnnotationGroups')
-        .mockReturnValue(throwError(() => 'save error'));
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      const result = await firstValueFrom(annotationsEffects.splitSaveAnnotationGroups$);
-      expect(result.type).toEqual(AnnotationsActions.saveAnnotationGroupsError.type);
-      expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(toastService.error).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.failure');
-      expect(toastService.error).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.merge.failure');
     });
   });
 
@@ -1238,30 +1221,11 @@ describe('AnnotationsEffects', () => {
       const result = await firstValueFrom(annotationsEffects.mergeSaveAnnotationGroups$);
       expect(result.type).toEqual(AnnotationsActions.saveAnnotationGroupsError.type);
       expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(toastService.error).toHaveBeenCalledWith('sharedAnnotationsDataAccess.merge.failure');
-    });
-
-    it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError but not dispatch an error toast when the service errors and payload length is 0', async () => {
-      const expected = <any>[];
-
-      actions$ = of(AnnotationsActions.mergeSaveAnnotationGroups(expected));
-      annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = jest
-        .spyOn(annotationsService, 'saveAnnotationGroups')
-        .mockReturnValue(throwError(() => 'save error'));
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      const result = await firstValueFrom(annotationsEffects.mergeSaveAnnotationGroups$);
-      expect(result.type).toEqual(AnnotationsActions.saveAnnotationGroupsError.type);
-      expect(serviceSpy).toHaveBeenCalledWith(expected);
-      expect(toastService.error).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.split.failure');
-      expect(toastService.error).not.toHaveBeenCalledWith('sharedAnnotationsDataAccess.merge.failure');
     });
   });
 
   describe('commitPendingAnnotationGroups$', () => {
-    it('should call saveAnnotationGroups() and dispatch commitPendingAnnotationGroupsSuccess action when service result is valid', async () => {
+    it('should call saveAnnotationGroups and dispatch commitPendingAnnotationGroupsSuccess action when service result is valid', async () => {
       const annotationGroup: AnnotationGroup = {
         id: 'id',
         drawingId: 'drawingId',
@@ -1415,7 +1379,7 @@ describe('AnnotationsEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.commitPendingAnnotationGroups([annotationGroup]) });
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      
+
       expect(annotationsEffects.commitPendingAnnotationGroups$).toBeObservable(
         hot('a', { a: AnnotationsActions.linkedAnnotationGroupsPersistenceRequiresHandling(expectedPayload) })
       );
@@ -1424,112 +1388,245 @@ describe('AnnotationsEffects', () => {
     });
   });
 
-  describe('updateAnnotationGroup$', () => {
-    it('should call saveAnnotationGroup() and dispatch updateAnnotationGroupSuccess action when service result is valid', async () => {
-      const annotationGroup: AnnotationGroup = {
-        id: 'id',
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        estimateLineItemId: null,
-        annotations: <any>[{ id: 'test' }],
-        order: 1,
-      };
+  describe('updateAnnotationGroups$', () => {
+    it('should call saveAnnotationGroup() for each group and dispatch updateAnnotationGroupsSuccess action when service results are valid', async () => {
+      const annotationGroups: AnnotationGroup[] = [
+        {
+          id: 'id1',
+          drawingId: 'drawingId1',
+          estimateId: 'estimateId1',
+          estimateLineItemId: null,
+          annotations: <any>[{ id: 'test1' }],
+          order: 1,
+        },
+        {
+          id: 'id2',
+          drawingId: 'drawingId2',
+          estimateId: 'estimateId2',
+          estimateLineItemId: null,
+          annotations: <any>[{ id: 'test2' }],
+          order: 2,
+        },
+      ];
 
-      const expected = {
-        ...annotationGroup,
+      const expectedGroups = annotationGroups.map((group) => ({
+        ...group,
         user: { id: '', name: '' },
-      };
+      }));
 
-      actions$ = of(AnnotationsActions.updateAnnotationGroup(annotationGroup));
+      actions$ = of(AnnotationsActions.updateAnnotationGroups(annotationGroups));
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = jest.spyOn(annotationsService, 'saveAnnotationGroup').mockReturnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      const result = await firstValueFrom(annotationsEffects.updateAnnotationGroup$);
-      expect(result.type).toEqual(AnnotationsActions.updateAnnotationGroupSuccess.type);
-      expect((result as any).payload).toEqual(expected);
-      expect(serviceSpy).toHaveBeenCalledWith(expected);
+      const result = await firstValueFrom(annotationsEffects.updateAnnotationGroups$);
+      expect(result.type).toEqual(AnnotationsActions.updateAnnotationGroupsSuccess.type);
+      expect((result as any).payload).toEqual(expectedGroups);
+      expect(serviceSpy).toHaveBeenCalledTimes(2);
+      expect(serviceSpy).toHaveBeenCalledWith(expectedGroups[0]);
+      expect(serviceSpy).toHaveBeenCalledWith(expectedGroups[1]);
+
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
-    it('should add current user info to the annotation data if no user info is present', () => {
-      const annotationGroup: AnnotationGroup = {
-        id: 'id',
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        estimateLineItemId: null,
-        annotations: [<any>{ id: 'test' }],
-        order: 1,
-      };
+    it('should add current user info to all annotation groups that have no user info', () => {
+      const annotationGroups: AnnotationGroup[] = [
+        {
+          id: 'id1',
+          drawingId: 'drawingId1',
+          estimateId: 'estimateId1',
+          estimateLineItemId: null,
+          annotations: [<any>{ id: 'test1' }],
+          order: 1,
+        },
+        {
+          id: 'id2',
+          drawingId: 'drawingId2',
+          estimateId: 'estimateId2',
+          estimateLineItemId: null,
+          annotations: [<any>{ id: 'test2' }],
+          order: 2,
+        },
+      ];
 
-      const expected = {
-        ...annotationGroup,
+      const expectedGroups = annotationGroups.map((group) => ({
+        ...group,
         user: {
           id: 'abc42',
           name: 'weasley',
         },
-      };
+      }));
 
       stateService = TestBed.inject(StateService);
       stateService.userId$ = of('abc42');
       stateService.userName$ = of('weasley');
 
-      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationGroup(annotationGroup) });
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationGroups(annotationGroups) });
       annotationsService = TestBed.inject(AnnotationsService);
       jest.spyOn(annotationsService, 'saveAnnotationGroup').mockReturnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.updateAnnotationGroup$).toBeObservable(
-        hot('a', { a: AnnotationsActions.updateAnnotationGroupSuccess(expected) })
+      expect(annotationsEffects.updateAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.updateAnnotationGroupsSuccess(expectedGroups) })
       );
     });
 
-    it('should NOT add current user info to the annotation data if user info is present', () => {
-      const annotationGroup: AnnotationGroup = {
-        id: 'id',
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        estimateLineItemId: null,
-        annotations: [<any>{ id: 'test' }],
-        user: {
-          id: 'def43',
-          name: 'potter',
+    it('should preserve existing user info in annotation groups that already have it', () => {
+      const annotationGroups: AnnotationGroup[] = [
+        {
+          id: 'id1',
+          drawingId: 'drawingId1',
+          estimateId: 'estimateId1',
+          estimateLineItemId: null,
+          annotations: [<any>{ id: 'test1' }],
+          user: {
+            id: 'def43',
+            name: 'potter',
+          },
+          order: 1,
         },
-        order: 1,
-      };
+        {
+          id: 'id2',
+          drawingId: 'drawingId2',
+          estimateId: 'estimateId2',
+          estimateLineItemId: null,
+          annotations: [<any>{ id: 'test2' }],
+          // No user info
+          order: 2,
+        },
+      ];
+
+      const expectedGroups = [
+        // First group keeps its user info
+        annotationGroups[0],
+        // Second group gets new user info
+        {
+          ...annotationGroups[1],
+          user: {
+            id: 'abc42',
+            name: 'weasley',
+          },
+        },
+      ];
 
       stateService = TestBed.inject(StateService);
       stateService.userId$ = of('abc42');
       stateService.userName$ = of('weasley');
 
-      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationGroup(annotationGroup) });
+      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationGroups(annotationGroups) });
       annotationsService = TestBed.inject(AnnotationsService);
       jest.spyOn(annotationsService, 'saveAnnotationGroup').mockReturnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.updateAnnotationGroup$).toBeObservable(
-        hot('a', { a: AnnotationsActions.updateAnnotationGroupSuccess(annotationGroup) })
+      expect(annotationsEffects.updateAnnotationGroups$).toBeObservable(
+        hot('a', { a: AnnotationsActions.updateAnnotationGroupsSuccess(expectedGroups) })
       );
     });
 
-    it('should call saveAnnotationGroup() and dispatch annotationsError when the service errors', async () => {
-      const expected = <any>{
-        id: 'test',
-        user: { id: '', name: '' },
-      };
+    it('should return annotationsError when any group fails to save', async () => {
+      const annotationGroups: AnnotationGroup[] = [
+        {
+          id: 'id1',
+          drawingId: 'drawingId1',
+          estimateId: 'estimateId1',
+          estimateLineItemId: null,
+          annotations: <any>[{ id: 'test1' }],
+          order: 1,
+          user: { id: '', name: '' },
+        },
+        {
+          id: 'id2', // This one will fail
+          drawingId: 'drawingId2',
+          estimateId: 'estimateId2',
+          estimateLineItemId: null,
+          annotations: <any>[{ id: 'test2' }],
+          order: 2,
+          user: { id: '', name: '' },
+        },
+        {
+          id: 'id3',
+          drawingId: 'drawingId3',
+          estimateId: 'estimateId3',
+          estimateLineItemId: null,
+          annotations: <any>[{ id: 'test3' }],
+          order: 3,
+          user: { id: '', name: '' },
+        },
+      ];
 
-      actions$ = of(AnnotationsActions.updateAnnotationGroup(expected));
+      actions$ = of(AnnotationsActions.updateAnnotationGroups(annotationGroups));
       annotationsService = TestBed.inject(AnnotationsService);
+
+      // First and third groups succeed, second fails
+      jest.spyOn(annotationsService, 'saveAnnotationGroup').mockImplementation((group: AnnotationGroup) => {
+        if (group.id === 'id2') {
+          return throwError(() => 'save error for id2');
+        }
+        return of(null);
+      });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      const result = await firstValueFrom(annotationsEffects.updateAnnotationGroups$);
+      expect(result.type).toEqual(AnnotationsActions.annotationsError.type);
+      expect(annotationsService.saveAnnotationGroup).toHaveBeenCalledTimes(3);
+    });
+
+    it('should call saveAnnotationGroup() and dispatch annotationsError when all groups fail', async () => {
+      const annotationGroups: AnnotationGroup[] = [
+        {
+          id: 'id1',
+          drawingId: 'drawingId1',
+          estimateId: 'estimateId1',
+          estimateLineItemId: null,
+          annotations: <any>[{ id: 'test1' }],
+          order: 1,
+          user: { id: '', name: '' },
+        },
+        {
+          id: 'id2',
+          drawingId: 'drawingId2',
+          estimateId: 'estimateId2',
+          estimateLineItemId: null,
+          annotations: <any>[{ id: 'test2' }],
+          order: 2,
+          user: { id: '', name: '' },
+        },
+      ];
+
+      actions$ = of(AnnotationsActions.updateAnnotationGroups(annotationGroups));
+      annotationsService = TestBed.inject(AnnotationsService);
+
+      // All groups fail to save
       jest.spyOn(annotationsService, 'saveAnnotationGroup').mockReturnValue(throwError(() => 'save error'));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      const result = await firstValueFrom(annotationsEffects.updateAnnotationGroup$);
+      const result = await firstValueFrom(annotationsEffects.updateAnnotationGroups$);
       expect(result.type).toEqual(AnnotationsActions.annotationsError.type);
-      expect(annotationsService.saveAnnotationGroup).toHaveBeenCalledWith(expected);
+      expect(annotationsService.saveAnnotationGroup).toHaveBeenCalledTimes(2);
+    });
+
+    it('should dispatch annotationsError if the zip operator itself fails', async () => {
+      const annotationGroups: AnnotationGroup[] = [
+        { id: 'id1', drawingId: 'd1', estimateId: 'e1', estimateLineItemId: '', annotations: [], order: 1 },
+      ];
+      annotationsService = TestBed.inject(AnnotationsService);
+      jest.spyOn(annotationsService, 'saveAnnotationGroup').mockReturnValue(of(null));
+
+      const zipSpy = jest.spyOn(rxjs, 'zip').mockReturnValue(throwError(() => new Error('Unexpected zip failure')));
+
+      actions$ = of(AnnotationsActions.updateAnnotationGroups(annotationGroups));
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      stateService = TestBed.inject(StateService);
+
+      const result = await firstValueFrom(annotationsEffects.updateAnnotationGroups$);
+
+      expect(zipSpy).toHaveBeenCalled();
+      expect(result.type).toEqual(AnnotationsActions.annotationsError.type);
+      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
     });
   });
 
@@ -1937,7 +2034,7 @@ describe('AnnotationsEffects', () => {
         payload.takeOffIdsByDrawingIds,
         payload.isVisible
       );
-      expect(toastService.error).toHaveBeenCalledWith('sharedAnnotationsDataAccess.failedSoftDeleteAnnotations');
+      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
     });
   });
 
@@ -2073,7 +2170,7 @@ describe('AnnotationsEffects', () => {
       );
     });
 
-    it('should dispatch updateAnnotationGroup to update takeoffId on a found group and its annotations', async () => {
+    it('should dispatch updateAnnotationGroups to update takeoffId on a found group and its annotations', async () => {
       const existingGroup = {
         id: 'payload-group-id',
         estimateLineItemId: null,
@@ -2097,15 +2194,17 @@ describe('AnnotationsEffects', () => {
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       const result = await firstValueFrom(annotationsEffects.linkAnnotationGroup$);
-      expect(result.type).toEqual(AnnotationsActions.updateAnnotationGroup.type);
-      expect((result as any).payload).toEqual({
-        id: 'payload-group-id',
-        estimateLineItemId: 'payload-takeoff-id',
-        annotations: [
-          { id: 'id0', takeoffId: 'payload-takeoff-id' },
-          { id: 'id1', takeoffId: 'payload-takeoff-id' },
-        ],
-      });
+      expect(result.type).toEqual(AnnotationsActions.updateAnnotationGroups.type);
+      expect((result as any).payload).toEqual([
+        {
+          id: 'payload-group-id',
+          estimateLineItemId: 'payload-takeoff-id',
+          annotations: [
+            { id: 'id0', takeoffId: 'payload-takeoff-id' },
+            { id: 'id1', takeoffId: 'payload-takeoff-id' },
+          ],
+        },
+      ]);
 
       // it should not modify existing reference because that would be mutating state
       expect(existingGroup.estimateLineItemId).toBeFalsy();

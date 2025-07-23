@@ -135,15 +135,17 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('updateAnnotationGroup', () => {
+  describe('updateAnnotationsGroups', () => {
     it('should dispatch an action to update an annotation group', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
-      subject.updateAnnotationGroup(<any>{ id: '12345' });
+      subject.updateAnnotationsGroups([{ id: '12345' }] as any[]);
 
-      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.updateAnnotationGroup(<any>{ id: '12345' }));
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(
+        annotationsActions.updateAnnotationGroups([{ id: '12345' }] as any[])
+      );
     });
   });
 
@@ -215,7 +217,7 @@ describe('AnnotationsFacade', () => {
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const patchFn = (group: AnnotationGroup) => { 
+      const patchFn = (group: AnnotationGroup) => {
         group.estimateId = 'updated-estimate-id';
       };
 
