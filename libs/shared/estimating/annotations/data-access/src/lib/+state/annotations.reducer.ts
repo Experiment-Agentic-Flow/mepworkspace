@@ -508,22 +508,23 @@ export function annotationsReducer(
         isAnnotationGroupDeleted: true,
       };
       break;
-    }case updateAnnotationGroupsSuccess.type: {
-      const annotationGroups = action.payload ;
+    }
+    case updateAnnotationGroupsSuccess.type: {
+      const annotationGroups = action.payload;
       const updatedList = [...state.annotationGroups];
       const replacedAnnotationGroups: AnnotationGroup[] = [];
       const updatedGroupIds: string[] = [];
       let primaryDrawingId: string | undefined;
 
       // Process each annotation group in the array
-      annotationGroups.forEach(group => {
+      annotationGroups.forEach((group) => {
         // Store the first group's drawingId as reference (unless multi-page)
         if (!primaryDrawingId && !group.multiPageId) {
           primaryDrawingId = group.drawingId;
         }
-        
+
         // Find and remove the existing group
-        const groupIndex = updatedList.findIndex(x => x.id === group.id);
+        const groupIndex = updatedList.findIndex((x) => x.id === group.id);
         if (groupIndex > -1) {
           const replaced = updatedList.splice(groupIndex, 1)[0];
           replacedAnnotationGroups.push(replaced);
@@ -531,7 +532,7 @@ export function annotationsReducer(
 
         // Track the updated group ID
         updatedGroupIds.push(group.id);
-        
+
         // Update any related multi-page groups
         updateMultiPageGroups(updatedList, group);
       });

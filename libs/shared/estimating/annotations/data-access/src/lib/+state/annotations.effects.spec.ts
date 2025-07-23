@@ -24,6 +24,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
+import * as rxjs from 'rxjs';
 import {
   BehaviorSubject,
   EMPTY,
@@ -43,8 +44,6 @@ import { updateAnnotationBaseFilters, updateAnnotationFilterCategories } from '.
 import { AnnotationsEffects } from './annotations.effects';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
-import * as rxjs from 'rxjs';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('AnnotationsEffects', () => {
   let actions$: Observable<any>;

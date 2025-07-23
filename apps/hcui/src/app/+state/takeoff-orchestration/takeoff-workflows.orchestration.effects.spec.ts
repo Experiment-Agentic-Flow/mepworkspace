@@ -90,13 +90,15 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
       expect(effect.updateLineItemsAnnotationGroups$).toBeObservable(
         cold('b', {
           b: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
-            updateLineItemsBatch: [{
-              annotationDetails: {
-                annotationGroup: annotationDetails.annotationGroup,
-                countedCount: annotationDetails.countedCount,
-                countedLength: annotationDetails.countedLength
-              }
-            }]
+            updateLineItemsBatch: [
+              {
+                annotationDetails: {
+                  annotationGroup: annotationDetails.annotationGroup,
+                  countedCount: annotationDetails.countedCount,
+                  countedLength: annotationDetails.countedLength,
+                },
+              },
+            ],
           }),
         })
       );

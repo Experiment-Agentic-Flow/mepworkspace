@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
+import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Actions, ofType } from '@ngrx/effects';
@@ -9,7 +10,6 @@ import * as EstimateTakeoffBroadcastActions from './estimate-takeoff-broadcast.a
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
-import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 
 @Injectable({
   providedIn: 'root',
@@ -92,7 +92,7 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.setSelectedLineItem({ item }));
   }
 
-  updateLineItemsQuantities(estimateLineItemsDataBatch : { itemId: string, count: number, length: number}[]) {
+  updateLineItemsQuantities(estimateLineItemsDataBatch: { itemId: string; count: number; length: number }[]) {
     this.store.dispatch(EstimateTakeoffActions.updateLineItemsQuantities({ estimateLineItemsDataBatch }));
   }
 

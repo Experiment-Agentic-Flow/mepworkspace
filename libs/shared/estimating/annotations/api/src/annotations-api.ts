@@ -1,10 +1,5 @@
 import { Signal } from '@angular/core';
-import {
-  ActionType,
-  AnnotationFilterState,
-  AnnotationGroup,
-  OrderDirection,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup, OrderDirection } from '@hcworkspace/shared/estimating/annotations/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';
 
@@ -71,7 +66,7 @@ export abstract class AnnotationsApi {
   readonly currentAnnotation$: Observable<AnnotationGroup>;
 
   readonly isAnnotationGroupsUpdated$: Observable<boolean>;
-  
+
   readonly isAnnotationGroupDeleted$: Observable<boolean>;
 
   /**

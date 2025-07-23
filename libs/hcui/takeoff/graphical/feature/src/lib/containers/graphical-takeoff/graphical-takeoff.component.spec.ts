@@ -20,7 +20,7 @@ import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/est
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -32,6 +32,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -48,10 +49,9 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -838,9 +838,11 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     it('should not cancel takeoff if multiPageRunInfo is not null', () => {
-      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(of({
-        multiPageId: 'multiPageId'
-      } as MultiPageRunInfo));
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(
+        of({
+          multiPageId: 'multiPageId',
+        } as MultiPageRunInfo)
+      );
 
       createComponent();
       component.isBottomPanelOpen = true;
@@ -1411,7 +1413,7 @@ describe('GraphicalTakeoffComponent', () => {
                 annotationGroup: linkedAnnotationGroupToCreate,
                 countedCount: quantities1.countedCount,
                 countedLength: quantities1.countedLength,
-              }
+              },
             },
             {
               itemIds: [],
@@ -1419,9 +1421,9 @@ describe('GraphicalTakeoffComponent', () => {
                 annotationGroup: linkedAnnotationGroupToUpdate,
                 countedCount: quantities2.countedCount,
                 countedLength: quantities2.countedLength,
-              }
-            }
-          ]
+              },
+            },
+          ],
         ]);
         expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
         expect(annotationsApi.persistGroups).toHaveBeenCalledWith({

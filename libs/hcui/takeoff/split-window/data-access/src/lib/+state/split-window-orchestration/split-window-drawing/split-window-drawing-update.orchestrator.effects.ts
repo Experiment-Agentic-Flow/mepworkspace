@@ -1,12 +1,12 @@
 import { Injectable, Signal } from '@angular/core';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
-import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { FeatureFlags } from '../../../../../../split-window-flags';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 
 /* This effects are used dispatch actions when broadcast actions are dispatched from split window drawing module in separate window scenario
  * in order to keep the state in sync between main application and split window drawing module

@@ -1,6 +1,8 @@
 import { Injectable, Signal } from '@angular/core';
 import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -10,9 +12,6 @@ import { combineLatest, concat, forkJoin, of } from 'rxjs';
 import { catchError, filter, map, mergeMap, switchMap, take, tap } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../takeoff-graphical-flags';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
-import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
-import { ActionType } from 'libs/shared/estimating/annotations/model/src/lib/legacy/annotation-group-save-object';
 
 @Injectable()
 export class GraphicalTakeoffEffects {
@@ -58,7 +57,10 @@ export class GraphicalTakeoffEffects {
           })
         );
 
-        const annotationGroupErrorOrSuccess$ = combineLatest([isAnnotationGroupError$, isAnnotationGroupsUpdated$]).pipe(
+        const annotationGroupErrorOrSuccess$ = combineLatest([
+          isAnnotationGroupError$,
+          isAnnotationGroupsUpdated$,
+        ]).pipe(
           filter(([error, success]) => error || success),
           take(1),
           tap(([error, success]) => {

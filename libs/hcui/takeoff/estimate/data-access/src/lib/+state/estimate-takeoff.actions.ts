@@ -1,8 +1,8 @@
-import { createAction, props, union } from '@ngrx/store';
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
+import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
+import { createAction, props, union } from '@ngrx/store';
 
 export const clearSelectedLineItem = createAction('[EstimateTakeoff] Clear Selected Line Item');
 
@@ -28,28 +28,28 @@ export const editAssemblySuccess = createAction(
   props<{ assembly: EstimateLineItem }>()
 );
 
-export const getAssemblyLineItemDetails  = createAction(
+export const getAssemblyLineItemDetails = createAction(
   '[EstimateTakeoff] Get Assembly Line Item Details',
   props<{ estimateId: string; assemblyLineItemId: string }>()
 );
 
-export const getTypicalLineItemDetails  = createAction(
+export const getTypicalLineItemDetails = createAction(
   '[EstimateTakeoff] Get Typical Line Item Details',
   props<{ estimateId: string; typicalLineItemId: string }>()
 );
 
-export const auditTrailRowUpdated  = createAction(
+export const auditTrailRowUpdated = createAction(
   '[EstimateTakeoff] Audit Trail Row Updated',
   props<{ lineItemId: string }>()
 );
 
-export const clearAuditTrailExpandedRowDetails  = createAction(
+export const clearAuditTrailExpandedRowDetails = createAction(
   '[EstimateTakeoff] Clear Audit Trail Expanded Row Details'
 );
 
-export const expandedRowItemDetailsLoaded  = createAction(
+export const expandedRowItemDetailsLoaded = createAction(
   '[EstimateTakeoff] Expanded Row Item Details Loaded',
-  props<{ items: EstimateLineItem[], rowId: string, selectedWbsCategoryName: string }>()
+  props<{ items: EstimateLineItem[]; rowId: string; selectedWbsCategoryName: string }>()
 );
 
 export const expandedRowItemDetailsError = createAction('[EstimateTakeoff] Expanded Row Item Details Error');
@@ -114,7 +114,8 @@ export const updateLineItemsQuantities = createAction(
   props<{ estimateLineItemsDataBatch: { itemId: string; count: number; length: number }[] }>()
 );
 
-export const updateLineItemsQuantitiesSuccess = createAction('[EstimateTakeoff] Update Line Item Quantities Success',
+export const updateLineItemsQuantitiesSuccess = createAction(
+  '[EstimateTakeoff] Update Line Item Quantities Success',
   props<{ lineItemId: string[] }>()
 );
 
@@ -167,12 +168,15 @@ export const linkAnnotation = createAction(
 );
 
 export const toggleTakeoff = createAction('[EstimateTakeoff] Toggle Takeoff', props<{ toggleTakeoff: boolean }>());
-export const loadItemsForTypicalDialog = createAction('[EstimateTakeoff] Load Items For Typical Dialog', props<{selectedItems: EstimateLineItem[]}>());
+export const loadItemsForTypicalDialog = createAction(
+  '[EstimateTakeoff] Load Items For Typical Dialog',
+  props<{ selectedItems: EstimateLineItem[] }>()
+);
 export const typicalItemsLoadedSuccess = createAction('[EstimateTakeoff] Typical Items Loaded Success');
 
 export const updateEstimateLineItemsWbs = createAction(
   '[EstimateTakeoff] Update Estimate Line Items Wbs',
-  props<{ wbsUpdateRequest: WbsUpdate}>()
+  props<{ wbsUpdateRequest: WbsUpdate }>()
 );
 
 export const updateEstimateLineItemsWbsSuccess = createAction(
@@ -223,7 +227,7 @@ const estimateTakeoffActions = union({
   getTypicalLineItemDetails,
   updateEstimateLineItemsWbs,
   updateEstimateLineItemsWbsSuccess,
-  resetIsUpdatedWbsSuccessfully
+  resetIsUpdatedWbsSuccessfully,
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

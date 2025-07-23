@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   ActionType,
@@ -8,6 +9,8 @@ import {
   AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -20,9 +23,6 @@ import { MockService } from 'ng-mocks';
 import { Observable, of, throwError } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 describe('GraphicalTakeoffEffects', () => {
   const featureFlagsApi = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
@@ -134,20 +134,20 @@ describe('GraphicalTakeoffEffects', () => {
             annotationGroup: annotationGroup1,
             countedCount: 12.3,
             countedLength: 45.6,
-          }
+          },
         },
         {
           annotationDetails: {
             annotationGroup: annotationGroup2,
             countedCount: 3.2,
             countedLength: 8.7,
-          }
-        }
+          },
+        },
       ];
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
-          updateLineItemsBatch: updateBatch
+          updateLineItemsBatch: updateBatch,
         }),
       });
 
@@ -155,15 +155,15 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(effects.updateLineItemsAnnotationGroups$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupsSuccess({ 
-            annotationGroups: [annotationGroup1, annotationGroup2]
+          a: GraphicalTakeoffActions.updateAnnotationGroupsSuccess({
+            annotationGroups: [annotationGroup1, annotationGroup2],
           }),
         })
       );
 
       expect(estimateTakeoffFacade.updateLineItemsQuantities).toHaveBeenCalledWith([
         { itemId: 'est12346', count: 12.3, length: 45.6 },
-        { itemId: 'est65432', count: 3.2, length: 8.7 }
+        { itemId: 'est65432', count: 3.2, length: 8.7 },
       ]);
     });
 
@@ -185,20 +185,20 @@ describe('GraphicalTakeoffEffects', () => {
             annotationGroup: annotationGroup1,
             countedCount: 12.3,
             countedLength: 45.6,
-          }
+          },
         },
         {
           annotationDetails: {
             annotationGroup: annotationGroup2,
             countedCount: 3.2,
             countedLength: 8.7,
-          }
-        }
+          },
+        },
       ];
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
-          updateLineItemsBatch: updateBatch
+          updateLineItemsBatch: updateBatch,
         }),
       });
 
@@ -206,16 +206,13 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(effects.updateLineItemsAnnotationGroups$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupsSuccess({ 
-            annotationGroups: [annotationGroup1, annotationGroup2]
+          a: GraphicalTakeoffActions.updateAnnotationGroupsSuccess({
+            annotationGroups: [annotationGroup1, annotationGroup2],
           }),
         })
       );
 
-      expect(annotationsFacade.updateAnnotationsGroups).toHaveBeenCalledWith([
-        annotationGroup1,
-        annotationGroup2
-      ]);
+      expect(annotationsFacade.updateAnnotationsGroups).toHaveBeenCalledWith([annotationGroup1, annotationGroup2]);
     });
 
     it('should not call updateAnnotationsGroups on the annotationsFacade if the EstimateItemQuantities update fails', () => {
@@ -236,20 +233,20 @@ describe('GraphicalTakeoffEffects', () => {
             annotationGroup: annotationGroup1,
             countedCount: 12.3,
             countedLength: 45.6,
-          }
+          },
         },
         {
           annotationDetails: {
             annotationGroup: annotationGroup2,
             countedCount: 3.2,
             countedLength: 8.7,
-          }
-        }
+          },
+        },
       ];
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
-          updateLineItemsBatch: updateBatch
+          updateLineItemsBatch: updateBatch,
         }),
       });
 
@@ -288,20 +285,20 @@ describe('GraphicalTakeoffEffects', () => {
             annotationGroup: annotationGroup1,
             countedCount: 12.3,
             countedLength: 45.6,
-          }
+          },
         },
         {
           annotationDetails: {
             annotationGroup: annotationGroup2,
             countedCount: 3.2,
             countedLength: 8.7,
-          }
-        }
+          },
+        },
       ];
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
-          updateLineItemsBatch: updateBatch
+          updateLineItemsBatch: updateBatch,
         }),
       });
 
@@ -309,8 +306,8 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(effects.updateLineItemsAnnotationGroups$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupsSuccess({ 
-            annotationGroups: [annotationGroup1, annotationGroup2]
+          a: GraphicalTakeoffActions.updateAnnotationGroupsSuccess({
+            annotationGroups: [annotationGroup1, annotationGroup2],
           }),
         })
       );
@@ -341,20 +338,20 @@ describe('GraphicalTakeoffEffects', () => {
             annotationGroup: annotationGroup1,
             countedCount: 12.3,
             countedLength: 45.6,
-          }
+          },
         },
         {
           annotationDetails: {
             annotationGroup: annotationGroup2,
             countedCount: 3.2,
             countedLength: 8.7,
-          }
-        }
+          },
+        },
       ];
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
-          updateLineItemsBatch: updateBatch
+          updateLineItemsBatch: updateBatch,
         }),
       });
 
@@ -394,20 +391,20 @@ describe('GraphicalTakeoffEffects', () => {
             annotationGroup: annotationGroup1,
             countedCount: 12.3,
             countedLength: 45.6,
-          }
+          },
         },
         {
           annotationDetails: {
             annotationGroup: annotationGroup2,
             countedCount: 3.2,
             countedLength: 8.7,
-          }
-        }
+          },
+        },
       ];
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
-          updateLineItemsBatch: updateBatch
+          updateLineItemsBatch: updateBatch,
         }),
       });
 
@@ -431,7 +428,7 @@ describe('GraphicalTakeoffEffects', () => {
       // Simulate an error in the forkJoin by making one of the dependent streams throw an error
       estimateTakeoffFacade.isLineItemsQuantitiesUpdated$ = throwError(() => new Error('Unexpected error'));
       estimateTakeoffFacade.isLineItemError$ = of(false);
-      
+
       jest.spyOn(toastService, 'error');
       jest.spyOn(toastService, 'success');
 
@@ -443,13 +440,13 @@ describe('GraphicalTakeoffEffects', () => {
             annotationGroup: annotationGroup1,
             countedCount: 12.3,
             countedLength: 45.6,
-          }
-        }
+          },
+        },
       ];
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
-          updateLineItemsBatch: updateBatch
+          updateLineItemsBatch: updateBatch,
         }),
       });
 
@@ -457,8 +454,8 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(effects.updateLineItemsAnnotationGroups$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupsFailure({ 
-            message: Error('Unexpected error') 
+          a: GraphicalTakeoffActions.updateAnnotationGroupsFailure({
+            message: Error('Unexpected error'),
           }),
         })
       );
@@ -525,23 +522,27 @@ describe('GraphicalTakeoffEffects', () => {
           countedLength: 2,
         };
 
-        const updateBatch = [{
-          itemIds: testCase.itemIds,
-          annotationDetails: annotationDetails
-        }];
+        const updateBatch = [
+          {
+            itemIds: testCase.itemIds,
+            annotationDetails: annotationDetails,
+          },
+        ];
 
         actions$ = hot('a', {
           a: GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups({
-            updateLineItemsBatch: updateBatch
+            updateLineItemsBatch: updateBatch,
           }),
         });
         const effects = TestBed.inject(GraphicalTakeoffEffects);
         expect(effects.updateLineItemsByChangingAnnotationGroups$).toBeObservable(
           hot('(a)', {
             a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
-              updateLineItemsBatch: [{
-                annotationDetails: annotationDetails
-              }]
+              updateLineItemsBatch: [
+                {
+                  annotationDetails: annotationDetails,
+                },
+              ],
             }),
           })
         );
@@ -562,14 +563,16 @@ describe('GraphicalTakeoffEffects', () => {
       };
       const itemIds = ['id1'];
 
-      const updateBatch = [{
-        itemIds,
-        annotationDetails
-      }];
+      const updateBatch = [
+        {
+          itemIds,
+          annotationDetails,
+        },
+      ];
 
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups({
-          updateLineItemsBatch: updateBatch
+          updateLineItemsBatch: updateBatch,
         }),
       });
       const effects = TestBed.inject(GraphicalTakeoffEffects);
@@ -577,7 +580,7 @@ describe('GraphicalTakeoffEffects', () => {
         hot('(a)', {
           a: GraphicalTakeoffActions.deleteLineItemsByAnnotations({
             itemIds: itemIds,
-            annotationsDetails: [annotationDetails]
+            annotationsDetails: [annotationDetails],
           }),
         })
       );

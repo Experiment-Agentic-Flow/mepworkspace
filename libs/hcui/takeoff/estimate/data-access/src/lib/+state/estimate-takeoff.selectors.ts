@@ -75,5 +75,5 @@ export const estimateTakeoffQuery = {
   getIsAuditTrailLoaded,
   getIsLineItemReplaced,
   getAuditTrailExpandedRowDetails,
-  getIsWbsUpdatedSuccessfully
+  getIsWbsUpdatedSuccessfully,
 };

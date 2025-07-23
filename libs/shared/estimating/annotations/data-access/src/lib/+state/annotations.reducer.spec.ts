@@ -2255,7 +2255,7 @@ describe('Annotations Reducer', () => {
             ...mockNewAnnotationGroup,
             annotations: [{ id: 'a1', type: 'triangle', groupType: 'triangle', groupId: 'g1', height: 42 }],
           },
-          { 
+          {
             id: 'g2',
             annotations: [{ id: 'old-b1', type: 'square', groupType: 'arrow', groupId: 'g2' }],
             drawingId: '222',
@@ -2271,15 +2271,15 @@ describe('Annotations Reducer', () => {
 
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(2);
-      
+
       // Verify both groups were updated
-      const updatedGroup1 = result.annotationGroups.find(g => g.id === 'g1');
-      const updatedGroup2 = result.annotationGroups.find(g => g.id === 'g2');
-      
+      const updatedGroup1 = result.annotationGroups.find((g) => g.id === 'g1');
+      const updatedGroup2 = result.annotationGroups.find((g) => g.id === 'g2');
+
       expect(updatedGroup1).toEqual(mockNewAnnotationGroup);
       expect(updatedGroup2).toEqual(mockNewAnnotationGroup2);
       expect(result.isAnnotationGroupsUpdated).toBe(true);
-      
+
       // Verify the annotationsSaved contains both group ids
       expect(result.annotationsSaved.annotationGroupIds).toContain('g1');
       expect(result.annotationsSaved.annotationGroupIds).toContain('g2');

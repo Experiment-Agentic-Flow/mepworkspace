@@ -1,11 +1,11 @@
-import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
-import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
+import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 
 @Injectable()
 export class SplitWindowUpdateOrchestratorEffects {
