@@ -57,7 +57,6 @@ export class SharedSettingsEffects {
     this.actions$.pipe(
       ofType(UserSettingsActions.UpdateUserSettings),
       switchMap((action) => {
-        console.log('UpdateUserSettings effect triggered', action);
         return this.userSettingsService.updateUserAppAndCustomerData(action.propertyKey, action.propertyValue).pipe(
           map((data) => {
             if (action.toastTranslationKeys?.success) {

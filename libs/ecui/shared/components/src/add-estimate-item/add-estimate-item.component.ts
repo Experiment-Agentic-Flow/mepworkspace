@@ -239,7 +239,6 @@ export class AddEstimateItemComponent implements OnInit, OnDestroy {
   }
 
   hideModalBackdrop() {
-    console.log('hideModalBackdrop');
     const modalBackdrops = document.getElementsByClassName('modal-backdrop show');
     if (modalBackdrops && modalBackdrops.length > 0) {
       for (let i = 0; i < modalBackdrops.length; i++) {

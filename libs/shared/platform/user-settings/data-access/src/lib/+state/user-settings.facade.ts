@@ -27,7 +27,6 @@ export class SharedUserSettingsFacade {
     propertyValue: any,
     toastTranslationKeys?: { success?: string; error?: string }
   ) {
-    console.log('UpdateUserSettings called', propertyKey, propertyValue, toastTranslationKeys);
     this.store.dispatch(sharedSettingsActions.UpdateUserSettings({ propertyKey, propertyValue, toastTranslationKeys }));
   }
 }

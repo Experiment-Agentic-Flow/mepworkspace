@@ -1,5 +1,5 @@
 import { CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, computed, effect, Input, OnDestroy, signal, TemplateRef, ViewChild } from '@angular/core';
+import { Component, computed, effect, Input, OnDestroy, signal, TemplateRef, ViewChild, input, Signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -15,10 +15,10 @@ import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 
 type AnnotationDetailsSection = {
   id: string;
-  headerTitle: string;
+  headerTitleKey: string;
+  headerTitle: Signal<string | undefined>;
   templateRef: TemplateRef<any>;
   collapsed: boolean;
-  isCustomSection: boolean;
 };
 
 type AnnotationDetailsSectionCollapsed = {
@@ -45,8 +45,8 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   @Input() showPointText = false;
   @Input() showAddersElevation = false;
   @Input() isIsometric = false;
-  @Input() customPanel: TemplateRef<any>;
-  @Input() customPanelTitle: string; // TODOSS
+  
+  readonly customPanel = input<{ template: TemplateRef<unknown>; title: Signal<string> } | undefined>(undefined);
 
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
   @ViewChild('rightCanvasPanelHeaderTemplate') rightCanvasPanelHeaderTemplate: TemplateRef<any>;
@@ -80,13 +80,18 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     ANNOTATION_PROPERTIES_SECTION_ID,
   ];
   private readonly annotationDetailsSectionsOrder = computed(() => {
+    // The user settings are saved per user and application, so there will be no overlap with other applications 
+    // (e.g. changing the order of panels in one application won't affect another).
     const userSettings = this.userSettingsApi.userSettings();
     console.log('AnnotationDetailsSectionsOrder:', userSettings?.[annotationDetailsSectionsOrder_settingsKey]);
     console.log('this.customPanel', this.customPanel);
-    console.log('this.customPanelTitle', this.customPanelTitle);
+    console.log('this.customPanel()', this.customPanel());
+    console.log('this.customPanelTemplate', this.customPanel()?.template);
+    console.log('this.customPanelTitle', this.customPanel()?.title());
     if (!(userSettings?.[annotationDetailsSectionsOrder_settingsKey])) {
+      // If the user settings are not available, use the default order
       let sectionsOrder = [...this.defaultAnnotationDetailsSectionsOrder];
-      if (this.customPanel) {
+      if (this.customPanel()) {
         sectionsOrder.push(ANNOTATION_CUSTOM_SECTION_ID);
       }
       return signal<string[]>(sectionsOrder);
@@ -94,9 +99,11 @@ export class AnnotationPropertiesComponent implements OnDestroy {
 
     // Backwards compatibility for old user settings which did not include the custom section
     let sectionsOrder = userSettings[annotationDetailsSectionsOrder_settingsKey];
-    if (this.customPanel && !sectionsOrder.includes(ANNOTATION_CUSTOM_SECTION_ID)) {
+    if (this.customPanel() && !sectionsOrder.includes(ANNOTATION_CUSTOM_SECTION_ID)) {
+      // If the custom panel order is not in the user settings, add the custom panel last
       sectionsOrder = [...sectionsOrder, ANNOTATION_CUSTOM_SECTION_ID];
-    } else if (!this.customPanel && sectionsOrder.includes(ANNOTATION_CUSTOM_SECTION_ID)) {
+    } else if (!this.customPanel() && sectionsOrder.includes(ANNOTATION_CUSTOM_SECTION_ID)) {
+      // If the custom panel is not provided, but available in the user settings, remove it. At the moment this doesn't happen.
       sectionsOrder = sectionsOrder.filter((sectionId) => sectionId !== ANNOTATION_CUSTOM_SECTION_ID);
     }
     return signal<string[]>(sectionsOrder);
@@ -118,34 +125,34 @@ export class AnnotationPropertiesComponent implements OnDestroy {
         case STYLE_SECTION_ID:
           return {
             id: sectionId,
-            headerTitle: 'style',
+            headerTitleKey: 'style',
+            headerTitle: signal(undefined),
             templateRef: this.annotationDetailsStyleTemplate,
             collapsed: section.collapsed,
-            isCustomSection: false,
           };
         case LAYER_SECTION_ID:
           return {
             id: sectionId,
-            headerTitle: 'layer',
+            headerTitleKey: 'layer',
+            headerTitle: signal(undefined),
             templateRef: this.annotationDetailsLayerTemplate,
             collapsed: section.collapsed,
-            isCustomSection: false,
           };
         case ANNOTATION_PROPERTIES_SECTION_ID:
           return {
             id: sectionId,
-            headerTitle: 'annotationProperties',
+            headerTitleKey: 'annotationProperties',
+            headerTitle: signal(undefined),
             templateRef: this.annotationDetailsPropertiesTemplate,
             collapsed: section.collapsed,
-            isCustomSection: false,
           };
         case ANNOTATION_CUSTOM_SECTION_ID:
           return {
             id: sectionId,
-            headerTitle: this.customPanelTitle ?? 'Custom Panel',
+            headerTitleKey: 'customPanel', // This isn't translated since if the custom panel is provided, it should have its own title
+            headerTitle: this.customPanel()?.title,
             templateRef: this.annotationDetailsCustomTemplate,
             collapsed: section.collapsed,
-            isCustomSection: true,
           };
       }
     });
