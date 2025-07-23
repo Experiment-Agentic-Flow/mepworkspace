@@ -18,19 +18,20 @@ class MultiWindowRelation
   childId: string = null; // The id of the child window
 }
 
-/// Wrapper over the ngx-multi-window MultiWindowService, which limits the communication to
-/// a two-way parent-child(ren) relationship. This was initially designed to support
-/// the graphical takeoff feature, where we have a parent window (the main estimate window)
-/// and child windows (the graphical takeoff windows). The parent window can send messages to
-/// the child windows, and the child windows can send messages to the parent window.
-/// The parent window can also have none or multiple child windows, and the child windows can have
-/// only one parent window.
+/*
+ * Wrapper over the ngx-multi-window MultiWindowService, which limits the communication to
+ * a two-way parent-child relationship. This was initially designed to support
+ * the graphical takeoff feature, where we have a parent window (the main estimate window)
+ * and the child window (the graphical takeoff window). The parent window can send messages only to
+ * the child window, and the child window can send messages only to the parent window.
+ * Other windows can register as listeners to the same estimate, but they will not be able to send messages to the parent or child window.
+ */
 @Injectable({
   providedIn: 'root'
 })
 export class MultiWindowManager implements OnDestroy {
-  private readonly parentSuffix = ';parent';
-  private readonly childSuffix = ';child';
+  private readonly parentSuffix = ';parent'; // If this suffix is present in the window name, it means this window is a parent for that respective estimate, whose id is also set in the name
+  private readonly childSuffix = ';child'; // If this suffix is present in the window name, it means this window is a child for that respective estimate, whose id is also set in the name
   private readonly isLoggingEnabled = false; // Set to true to enable logging
 
   private cachedRelation: MultiWindowRelation = new MultiWindowRelation(); // This is used to keep track of the cached relation between the parent and child window
@@ -39,6 +40,9 @@ export class MultiWindowManager implements OnDestroy {
 
   // Will publish messages received from other windows which are addressed to this window.
   public readonly multiWindowMessage$: Observable<Message> = this.messageSubject.asObservable();
+
+  // Will publish status changes for the current window, e.g if a child window was connected or disconnected or a parent window was disconnected.
+  // This is mostly used to highlight or not the drawings navigation side menu item 
   public readonly multiWindowRelationStatusChanged$: Observable<CommunicationStatusChangedPayload> = this.multiWindowRelationStatusSubject$.asObservable();
 
   constructor(
@@ -64,6 +68,10 @@ export class MultiWindowManager implements OnDestroy {
     this.multiWindowService.name = ''; // Clear the name of the window to avoid possible conflicts
   }
 
+  /*
+   * Registers this window as a listener for the given estimateId.
+   * A registered listener will receive notifications on multiWindowRelationStatusChanged$, regarding the parent-child relationship of the estimateId.
+   */
   public registerAsListener(estimateId: string): boolean {
     this.writeToConsole(`Starting to register as listener with estimate Id: ${estimateId} and window Id: ${this.multiWindowService.id}`);
 
@@ -96,11 +104,19 @@ export class MultiWindowManager implements OnDestroy {
     return true;
   }
 
+  /*
+   * Unregisters this window from being a listener on the estimateId.
+   * This should be called when the user navigates away from the estimate.
+   */
   public unregister(): void {
     this.writeToConsole(`Unregistering as listener with window Id: ${this.multiWindowService.id}`);
     this.multiWindowService.name = '';
   }
 
+  /*
+   * Promote this window to be the parent for the estimateId.
+   * This will allow this window to send messages to the child window. It is expected that the child window is not yet opened.
+   */
   public promoteToParent(): boolean {
     const estimateId = this.getEstimateId();
     if (!estimateId) {
@@ -126,6 +142,11 @@ export class MultiWindowManager implements OnDestroy {
     return true;
   }
 
+  /*
+   * Registers this window as a child for the estimateId.
+   * This will allow this window to send messages to the parent window.
+   * It is expected that the parent window is already opened and registered as a parent for the estimateId.
+   */
   public registerAsChild(estimateId: string): boolean {
     if (!estimateId) {
       console.error('MultiWindowManager: Cannot register child with empty estimate Id');
@@ -160,6 +181,10 @@ export class MultiWindowManager implements OnDestroy {
     return true;
   }
 
+  /*
+   * Will send a message to the parent window of the current estimateId.
+   * It is already known if the sending window is a parent or a child so the distinction is added for clarity.
+   */
   public sendMessageToParent(event: string, payload?: unknown): void {
     const estimateId = this.getEstimateId();
     if (!estimateId) {
@@ -181,6 +206,10 @@ export class MultiWindowManager implements OnDestroy {
     }
   }
 
+  /*
+   * Will send a message to the child window of the current estimateId.
+   * It is already known if the sending window is a parent or a child so the distinction is added for clarity.
+   */
   public sendMessageToChild(event: string, payload?: unknown): void {
     const estimateId = this.getEstimateId();
     if (!estimateId) {
@@ -204,6 +233,10 @@ export class MultiWindowManager implements OnDestroy {
     this.multiWindowService.sendMessage(childWindowId, event, payload);
   }
 
+  /*
+   * Checks if this window has registered a child for the current estimateId.
+   * This is used to determine if the graphical takeoff window is already opened for the current estimate.
+   */
   hasRegisteredChild() : boolean {
     const estimateId = this.getEstimateId();
     if (!estimateId) {

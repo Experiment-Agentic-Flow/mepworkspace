@@ -42,8 +42,6 @@ export class BsBaseModal {
   @Output() okClicked = new EventEmitter<any>();
 
   init(data: BaseModalData) {
-    console.log("BaseModal init called with data:", data);
-
     this.modalClass = data.modalClass;
     this.width = data.width;
     this.title = data.title;
