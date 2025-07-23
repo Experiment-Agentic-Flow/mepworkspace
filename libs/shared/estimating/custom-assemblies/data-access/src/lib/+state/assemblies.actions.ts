@@ -149,6 +149,3 @@ export const moveAssemblyToDifferentListSuccess = createAction('[Assemblies] Mov
 export const moveAssemblyFailure = createAction('[Assemblies] Move Assembly Failure');
 
 export const showOrderedContent = createAction('[Assemblies] Show ordered content');
-
-
-

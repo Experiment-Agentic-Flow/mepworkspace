@@ -127,5 +127,4 @@ export class AssembliesFacade {
   showOrderedContent() {
     this.store.dispatch(AssembliesActions.showOrderedContent());
   }
-  
 }
