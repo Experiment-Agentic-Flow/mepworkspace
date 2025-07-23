@@ -45,5 +45,5 @@ export const assembliesQuery = {
   getSplitterConfigurationForAssemblies,
   getSplitterConfigurationForAssemblyBuilder,
   getIsOrderedContentShown,
-  getAssemblyOrchestrationRequest,
+  getAssemblyOrchestrationRequest
 };
