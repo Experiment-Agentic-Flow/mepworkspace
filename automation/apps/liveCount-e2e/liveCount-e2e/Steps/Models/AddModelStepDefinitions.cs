@@ -67,19 +67,14 @@ namespace liveCount_e2e.Steps.Models
       _waitHelper.PowerNap("xlarge");
     }
 
-    [Then(@"the model is added to the Job")]
+    [Then(@"the model is added to the job and displayed in model overview grid")]
     public void ThenTheModelIsAddedToTheJob()
     {
       Assert.Equal(_modelFiles.RevitBasicSampleProject + "." + ModelFileExtension.ifc, _modelsPage.ReturnModelName(0));
     }
 
-    [Then(@"the toast message is displayed")]
-    public void ThenTheToastMessageIsDisplayed()
-    {
-      Assert.Equal(_toastMessages.TakeoffCompleted, _toastsPage.ReturnToastMessage());
-    }
-
-    [When(@"the estimator adds 3D model file from document manager to current job")]
+    [Given(@"the estimator adds 3D model file from document manager to current job")]
+    [When(@"the estimator adds 3D model to the current job")]
     public void WhenSelectsAModelFileSelectsTheItemTypesPropertiesMapQuantitiesToiBuilderAndClicksTheContinueButtonInTheAddModelDialog()
     {
       _modelsSetupHelper.ClickModelsLink();
@@ -91,7 +86,7 @@ namespace liveCount_e2e.Steps.Models
     [When(@"add Element test model file to a job and navigated to the added model")]
     public void AddElementtestModelFiletoaJobAndNavigatedToTheAddedModel()
     {
-      _modelsSetupHelper.AddElementTestModelToJob();
+      _modelsSetupHelper.AddAModelToJob();
       _modelsPage.ClickOnFirstModelThumbnail();
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -121,12 +116,7 @@ namespace liveCount_e2e.Steps.Models
     {
       _takeoffManagerTablePage.ClickCustomView();
     }
-    [When(@"selects a model file, chooses the Item Types, Properties, and clicks the back button")]
-    public void WhenSelectsAModelFileChoosesTheItemTypesPropertiesAndClicksTheBackButton()
-    {
-      _modelsSetupHelper.SelectItemTypeSelectPropertiesInAddModel();
-      _modelsPage.ClickBackButton();
-    }
+  
     [When(@"the estimator clicks the Next button")]
     public void WhenTheEstimatorClicksTheNextButton()
     {
@@ -214,6 +204,5 @@ namespace liveCount_e2e.Steps.Models
     { 
       Assert.Equal(_modelsPage.GetSelectedValuesofSelectPropertiesCheckboxes(), _modelProperties.ModelProperties3);
     }
-
   }
 }

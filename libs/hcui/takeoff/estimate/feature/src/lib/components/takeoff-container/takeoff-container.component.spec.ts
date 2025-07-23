@@ -126,6 +126,20 @@ describe('TakeoffContainerComponent', () => {
     });
   });
 
+  it('should emit selectItemIdFromAuditTrail event with the selected line item id on onSelectItemId', () => {
+    const expectedId = '123456';
+    fixture = TestBed.createComponent(TakeoffContainerComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const selectedItemIdSpy = jest.spyOn(component.selectItemIdFromAuditTrail, 'emit');
+    component.onSelectItemId(expectedId);
+
+    fixture.detectChanges();
+
+    expect(selectedItemIdSpy).toHaveBeenCalledWith(expectedId);
+  });
+
   describe('onActiveToolbarItemChange', () => {
     [
       { toolbar: ToolbarOptions.Favorites, bottomPanelType: TakeoffBottomPanelType.Favorites },
