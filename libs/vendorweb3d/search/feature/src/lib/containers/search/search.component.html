@@ -1,9 +1,8 @@
-<div *ngIf="areProductsLoading || (areProductDetailsLoading$ | async)" class="loading-spinner-container">
-  <div [mepSpinner]="true" mepSpinnerSize="large"></div>
-  <div class="loading-spinner-text">Loading...</div>
-</div>
-
 <div class="search-container">
+  <div *ngIf="areProductsLoading || (areProductDetailsLoading$ | async)" class="loading-spinner-container">
+    <div [mepSpinner]="true" mepSpinnerSize="large"></div>
+    <div class="loading-spinner-text">Loading...</div>
+  </div>
   <div class="header-wrapper">
     <mep-general-page-header>
       <mep-search-bar
@@ -67,7 +66,6 @@
               ></mep-multi-download-toolbar>
             </ng-container>
           </div>
-
           <div class="view-toggle-container">
             <div
               id="card-view-icon"

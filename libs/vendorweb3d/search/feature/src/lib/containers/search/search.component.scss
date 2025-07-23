@@ -16,7 +16,9 @@ $paginationControlMarginTop: 24px;
   align-items: center;
   height: 100%;
   width: 100%;
-  position: relative;
+  position: absolute;
+  top: 0;
+  left: 0;
 
   .mep-spinner {
     div {
