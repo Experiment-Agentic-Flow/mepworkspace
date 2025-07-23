@@ -1,168 +1,199 @@
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { LassoToolbarButtonsConfig } from './lasso-toolbar-buttons.config';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
+import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { StateService } from '../../application-services/state.service';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
+import { LeftCanvasPanelType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, firstValueFrom, of } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { LassoToolbarButtonsConfig } from './lasso-toolbar-buttons.config';
+import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 
 describe('LassoToolbarButtonsConfig', () => {
-  let lassoToolbarButtonsConfig: LassoToolbarButtonsConfig;
-  let mockSharedGraphicalTakeoffFacade: jasmine.SpyObj<SharedGraphicalTakeoffFacade>;
-  let mockStateService: jasmine.SpyObj<StateService>;
-  let mockCustomAssembliesApi: jasmine.SpyObj<CustomAssembliesApi>;
-  let mockTranslocoService: jasmine.SpyObj<TranslocoService>;
+  let annotationsApi: AnnotationsApi;
+  let drawingsApi: DrawingsApi;
+  let drawingCompareApi: DrawingCompareApi;
+  let drawingViewsApi: DrawingViewsApi;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let stateService: StateService;
+  let translocoService: TranslocoService;
+  let customAssembliesApi: CustomAssembliesApi
 
   beforeEach(() => {
-    mockSharedGraphicalTakeoffFacade = jasmine.createSpyObj('SharedGraphicalTakeoffFacade', [
-      'zoomCanvasToFitViewport',
-      'changeCanvasMode',
-      'zoomCanvasWithStep'
-    ]);
-    mockStateService = jasmine.createSpyObj('StateService', [], {
-      keyboardShortcuts$: { pipe: jasmine.createSpy().and.returnValue({ subscribe: () => {} }) }
+    annotationsApi = MockService(AnnotationsApi, {
+      get annotationGroups$() {
+        return of([]);
+      },
     });
-    mockCustomAssembliesApi = jasmine.createSpyObj('CustomAssembliesApi', ['onShowHideAISChedulesPreviewPanelClicked']);
-    mockTranslocoService = jasmine.createSpyObj('TranslocoService', ['translate']);
-    mockTranslocoService.translate.and.callFake(key => key);
+
+    customAssembliesApi = MockService(CustomAssembliesApi, {
+      onShowHideAISChedulesPreviewPanelClicked() {},
+    });
+
+    drawingsApi = MockService(DrawingsApi, {
+      rotateSelectedDrawing() {},
+    });
+    spyOnAllFunctions(drawingsApi);
+
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      isAlignmentInProgress: signal(false),
+    });
+
+    drawingViewsApi = MockService(DrawingViewsApi, {});
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      canvasMode: signal(MODES.select),
+      leftCanvasPanelContext: signal({ type: LeftCanvasPanelType.None }),
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    stateService = MockService(StateService, {
+      keyboardShortcuts$: EMPTY,
+    });
+
+    translocoService = MockService(TranslocoService);
+    jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => key as any);
 
     TestBed.configureTestingModule({
       providers: [
-        LassoToolbarButtonsConfig,
-        { provide: SharedGraphicalTakeoffFacade, useValue: mockSharedGraphicalTakeoffFacade },
-        { provide: StateService, useValue: mockStateService },
-        { provide: CustomAssembliesApi, useValue: mockCustomAssembliesApi },
-        { provide: TranslocoService, useValue: mockTranslocoService }
-      ]
-    });
-
-    lassoToolbarButtonsConfig = TestBed.inject(LassoToolbarButtonsConfig);
-  });
-
-  it('should be created', () => {
-    expect(lassoToolbarButtonsConfig).toBeTruthy();
-  });
-
-  it('should inject SharedGraphicalTakeoffFacade service', () => {
-    expect(mockSharedGraphicalTakeoffFacade).toBeTruthy();
-  });
-
-  it('should inject StateService service', () => {
-    expect(mockStateService).toBeTruthy();
-  });
-
-  it('should inject CustomAssembliesApi service', () => {
-    expect(mockCustomAssembliesApi).toBeTruthy();
-  });
-
-  it('should inject TranslocoService service', () => {
-    expect(mockTranslocoService).toBeTruthy();
-  });
-
-  describe('showHidePreviewPanel', () => {
-    it('should call onShowHideAISChedulesPreviewPanelClicked when clicked', () => {
-      lassoToolbarButtonsConfig.showHidePreviewPanel.onClick();
-      expect(mockCustomAssembliesApi.onShowHideAISChedulesPreviewPanelClicked).toHaveBeenCalled();
-    });
-
-    it('should have correct tooltip text', (done) => {
-      mockTranslocoService.translate.and.returnValue('Preview Panel');
-      lassoToolbarButtonsConfig.showHidePreviewPanel.tooltipText$.subscribe(text => {
-        expect(mockTranslocoService.translate).toHaveBeenCalledWith('sharedGraphicalTakeoffFeature.aiSchedules.showHidePreviewPanel');
-        expect(text).toBe('Preview Panel');
-        done();
-      });
-    });
-
-    it('should have correct icon path', (done) => {
-      lassoToolbarButtonsConfig.showHidePreviewPanel.icon$.subscribe(icon => {
-        expect(icon.svgSrc).toBe('/assets/estimation/images/list-bulleted.svg');
-        done();
-      });
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: StateService, useValue: stateService },
+        { provide: TranslocoService, useValue: translocoService },
+        { provide : CustomAssembliesApi, useValue: customAssembliesApi },
+      ],
     });
   });
 
-  describe('lasso', () => {
-    it('should call zoomCanvasToFitViewport when clicked', () => {
-      lassoToolbarButtonsConfig.lasso.onClick();
-      expect(mockSharedGraphicalTakeoffFacade.zoomCanvasToFitViewport).toHaveBeenCalled();
-    });
+  function config() {
+    return TestBed.inject(LassoToolbarButtonsConfig);
+  }
 
-    it('should be initially disabled', (done) => {
-      lassoToolbarButtonsConfig.lasso.isDisabled$.subscribe(disabled => {
-        expect(disabled).toBe(true);
-        done();
-      });
-    });
 
-    it('should have correct tooltip text', (done) => {
-      mockTranslocoService.translate.and.returnValue('Lasso Tool');
-      lassoToolbarButtonsConfig.lasso.tooltipText$.subscribe(text => {
-        expect(mockTranslocoService.translate).toHaveBeenCalledWith('sharedGraphicalTakeoffFeature.canvas.lasso');
-        expect(text).toBe('Lasso Tool');
-        done();
-      });
-    });
-  });
 
   describe('pan', () => {
-    it('should call changeCanvasMode with MODES.pan when clicked', () => {
-      lassoToolbarButtonsConfig.pan.onClick();
-      expect(mockSharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(jasmine.any(Object));
+    it('should change canvas mode to pan on click', () => {
+      const { pan } = config();
+      pan.onClick();
+      expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.pan);
     });
 
-    it('should have correct tooltip text using translatePath', (done) => {
-      mockTranslocoService.translate.and.returnValue('Pan Tool');
-      lassoToolbarButtonsConfig.pan.tooltipText$.subscribe(text => {
-        expect(mockTranslocoService.translate).toHaveBeenCalledWith('sharedGraphicalTakeoffFeature.takeoff.pan');
-        expect(text).toBe('Pan Tool');
-        done();
-      });
+    it('should be active when canvas mode is pan', async () => {
+      const canvasMode = signal(MODES.pan);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockImplementation(canvasMode);
+
+      const { pan } = config();
+      expect(await firstValueFrom(pan.isActive$)).toBe(true);
+
+      canvasMode.set(MODES.select);
+      await TestBed.inject(ApplicationRef).whenStable();
+
+      expect(await firstValueFrom(pan.isActive$)).toBe(false);
+    });
+
+    it('should be disabled', async () => {
+      const { pan } = config();
+      
+      expect(await firstValueFrom(pan.isDisabled$)).toBe(true);
     });
   });
 
   describe('zoomIn', () => {
-    it('should call zoomCanvasWithStep with positive value when clicked', () => {
-      lassoToolbarButtonsConfig.zoomIn.onClick();
-      expect(mockSharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(1.25);
+    it('should zoom canvas with positive step', () => {
+      const { zoomIn } = config();
+      zoomIn.onClick();
+      expect(sharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(1.25);
     });
 
-    it('should have correct tooltip text', (done) => {
-      mockTranslocoService.translate.and.returnValue('Zoom In');
-      lassoToolbarButtonsConfig.zoomIn.tooltipText$.subscribe(text => {
-        expect(mockTranslocoService.translate).toHaveBeenCalledWith('sharedGraphicalTakeoffFeature.takeoff.zoomIn');
-        expect(text).toBe('Zoom In');
-        done();
-      });
+     it('should be disabled', async () => {
+      const { zoomIn } = config();
+      
+      expect(await firstValueFrom(zoomIn.isDisabled$)).toBe(true);
     });
   });
 
   describe('zoomOut', () => {
-    it('should call zoomCanvasWithStep with negative value when clicked', () => {
-      lassoToolbarButtonsConfig.zoomOut.onClick();
-      expect(mockSharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(-1.25);
+    it('should zoom canvas with negative step', () => {
+      const { zoomOut } = config();
+      zoomOut.onClick();
+      expect(sharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(-1.25);
     });
 
-    it('should have correct tooltip text', (done) => {
-      mockTranslocoService.translate.and.returnValue('Zoom Out');
-      lassoToolbarButtonsConfig.zoomOut.tooltipText$.subscribe(text => {
-        expect(mockTranslocoService.translate).toHaveBeenCalledWith('sharedGraphicalTakeoffFeature.takeoff.zoomOut');
-        expect(text).toBe('Zoom Out');
-        done();
+    it('should be disabled', async () => {
+      const { zoomOut } = config();
+
+      expect(await firstValueFrom(zoomOut.isDisabled$)).toBe(true);
+    });
+
+    describe('lasso', () => {
+      it('should zoom canvas to fit viewport on click', () => {
+        const { lasso } = config();
+        lasso.onClick();
+        expect(sharedGraphicalTakeoffFacade.zoomCanvasToFitViewport).toHaveBeenCalled();
+      });
+
+      it('should be initially disabled', async () => {
+        const { lasso } = config();
+        expect(await firstValueFrom(lasso.isDisabled$)).toBe(true);
+      });
+
+      it('should have correct tooltip and icon', async () => {
+        const { lasso } = config();
+        expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lasso');
+        const icon = await firstValueFrom(lasso.icon$);
+        expect(icon.svgSrc).toBe('/assets/estimation/images/box-select.svg');
       });
     });
-  });
 
-  describe('utility methods', () => {
-    it('should generate correct asset path', () => {
-      // Access the private method using any type casting
-      const assetPath = (lassoToolbarButtonsConfig as any).assetPath('test-file.svg');
-      expect(assetPath).toBe('/assets/estimation/images/test-file.svg');
+    describe('showHidePreviewPanel', () => {
+      it('should call onShowHideAISChedulesPreviewPanelClicked on click', () => {
+        const spy = jest.spyOn(customAssembliesApi, 'onShowHideAISChedulesPreviewPanelClicked');
+        const { showHidePreviewPanel } = config();
+        showHidePreviewPanel.onClick();
+        expect(spy).toHaveBeenCalled();
+      });
+
+      it('should not be disabled', async () => {
+        const { showHidePreviewPanel } = config();
+        expect(await firstValueFrom(showHidePreviewPanel.isDisabled$)).toBe(false);
+      });
+
+      it('should not be active', async () => {
+        const { showHidePreviewPanel } = config();
+        expect(await firstValueFrom(showHidePreviewPanel.isActive$)).toBe(false);
+      });
+
+      it('should have correct tooltip and icon', async () => {
+        const { showHidePreviewPanel } = config();
+        expect(await firstValueFrom(showHidePreviewPanel.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.aiSchedules.showHidePreviewPanel');
+        const icon = await firstValueFrom(showHidePreviewPanel.icon$);
+        expect(icon.svgSrc).toBe('/assets/estimation/images/list-bulleted.svg');
+      });
     });
 
-    it('should generate correct translation path', () => {
-      // Access the private method using any type casting
-      const translatePath = (lassoToolbarButtonsConfig as any).translatePath('testKey');
-      expect(translatePath).toBe('sharedGraphicalTakeoffFeature.takeoff.testKey');
+    describe('assetPath', () => {
+      it('should return the correct asset path', () => {
+        const configInstance = config();
+        // @ts-ignore - accessing private method for testing
+        expect(configInstance.assetPath('test.svg')).toBe('/assets/estimation/images/test.svg');
+      });
     });
+
+    describe('translatePath', () => {
+      it('should return the correct translation path', () => {
+        const configInstance = config();
+        // @ts-ignore - accessing private method for testing
+        expect(configInstance.translatePath('testKey')).toBe('sharedGraphicalTakeoffFeature.takeoff.testKey');
+      });
+    });
+
+
   });
 });
