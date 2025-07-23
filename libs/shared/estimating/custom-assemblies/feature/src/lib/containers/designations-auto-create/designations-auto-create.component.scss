@@ -20,9 +20,54 @@
 }
 
 .selected-drawing-view{
-
+  height: 100%;
+  background: $col_white;
+  width: calc(100% - 210px);
 }
 
 ::ng-deep .dx-popup-content {
   padding: 0;
+}
+
+#noDrawingSelectedContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(100% - 50px);
+  width: 100%;
+}
+
+#noDrawingSelectedCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  //justify-content: center;
+  width: 400px;
+  height: 112px;
+  background-color: $col_gray_light;
+  border-radius: 32px;
+
+  background-repeat: no-repeat;
+  background-position: 50% 16%;
+}
+
+#noDrawingSelectedMessage {
+  display: inline-block;
+  width: 100%;
+  font-size: $font-size-18;
+  font-weight: $font-weight-semi-bold;
+  height: 30px;
+  text-align: center;
+  user-select: none;
+  margin-top: 20px;
+}
+
+#noDrawingSelectedDescription{
+  width: 390px;
+  text-align: center;
+  user-select: none;
+  margin-top: 12px;
+  font-size: $font-size-14;
+  font-weight: $font-weight-regular; 
+  line-height: 21px;
 }
