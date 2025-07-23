@@ -29,8 +29,13 @@
   background: $col_white;
 }
 
-::ng-deep .left-split-area aside > header {
+::ng-deep .left-split-area aside {
   background: $col_white !important;
+  border-right: 1px solid $col_neutral_gray_0;
+  & > header {
+    background: $col_white !important;
+    border-bottom: 1px solid $col_neutral_gray_0;
+  }
 }
 
 ::ng-deep as-split.horizontal-split > [role="separator"].as-split-gutter{
