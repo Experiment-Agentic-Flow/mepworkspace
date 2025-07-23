@@ -96,12 +96,24 @@ export class DownloadFilesService {
           this.downloadFilesFacade.clearDownloadFiles();
           this.downloadFilesFacade.downloadFiles(filesToDownload, challenge);
 
-          const files = await firstValueFrom(
-            this.downloadFilesFacade.downloadFiles$.pipe(
-              filter((files) => !!files.length),
-              take(1)
-            )
-          );
+          // Wait for either success or failure event, whichever comes first
+          const files = await Promise.race([
+            firstValueFrom(
+              this.downloadFilesFacade.downloadFiles$.pipe(
+                filter((files) => !!files.length),
+                take(1)
+              )
+            ),
+            firstValueFrom(
+              this.downloadFilesFacade.downloadFilesFailure$.pipe(
+                take(1)
+              )
+            ).then((errorObj) => {
+              const errorMessage =
+                (errorObj as { errorMessage?: { message?: string } })?.errorMessage?.message ?? 'Get download files failed';
+              throw new Error(errorMessage);
+            })
+          ]);
 
           await this.handleFileDownloads(files, directoryHandle, isBasicTreeStucture);
         }
@@ -112,7 +124,8 @@ export class DownloadFilesService {
           productsIds: this.successedDownloadedProductsIds,
         });
       }
-    } catch {
+    } catch (error) {
+      console.error(error);
       this.downloadFilesFailed.next({
         screenType,
         filesIds: this.failedDownloadedFilesIds,

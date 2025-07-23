@@ -14,8 +14,6 @@ export class ChallengeService {
   }
 
   getAltchaChallenge(): Promise<string> {
-    let retryAttempts = 0;
-
     return new Promise<string>((resolve, reject) => {
       const createWidget = () => {
         const widget = document.createElement('altcha-widget');
@@ -35,7 +33,7 @@ export class ChallengeService {
           // state can be: unverified, verifying, verified, error
           switch (eventState) {
             case 'verifying':
-              //this is a transient state
+              // this is a transient state
               break;
             case 'verified':
               resolve(event.detail.payload);
@@ -43,22 +41,12 @@ export class ChallengeService {
               break;
             case 'unverified':
             case 'error':
-              retryAttempts++;
               cleanup();
-              if (retryAttempts < this.maxRetryAttempts) {
-                setTimeout(() => createWidget(), 1000);
-              } else {
-                reject(eventState === 'error' ? event.detail.error : 'Altcha unverified');
-              }
+              reject(eventState === 'error' ? event.detail.error : 'Altcha unverified');
               break;
             default:
-              retryAttempts++;
               cleanup();
-              if (retryAttempts < this.maxRetryAttempts) {
-                setTimeout(() => createWidget(), 1000);
-              } else {
-                reject(`Altcha unexpected event: ${eventState}`);
-              }
+              reject(`Altcha unexpected event: ${eventState}`);
               break;
           }
         };
