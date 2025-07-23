@@ -243,7 +243,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       const mockEstimateItem = new EstimateItem('1', 'estimate-item-id');
       mockEstimateItem.takeoffId = 'takeoff-id';
       stateService.selectedEstimateItem$ = of(mockEstimateItem);
-      //(multiWindowService.onMessage as jasmine.Spy).and.returnValue(EMPTY); TODOSS
       const annotationsLoaded$ = new Subject<void>();
       spyOnProperty(sharedGraphicalTakeoffApi, 'annotationsLoaded$', 'get').and.returnValue(annotationsLoaded$);
 
