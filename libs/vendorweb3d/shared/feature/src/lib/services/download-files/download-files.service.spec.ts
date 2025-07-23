@@ -195,6 +195,58 @@ describe('DownloadFilesService', () => {
       expect(spyHandleFileDownloads).not.toHaveBeenCalled();
     });
 
+    it('should emit downloadFilesFailed if there are failedDownloadedFilesIds and no successedDownloadedFilesIds', async () => {
+      const spyOpenDirectoryPicker = jest.spyOn(service as any, 'openDirectoryPicker').mockImplementation(async () => {
+        // On openopenDirectoryPicker we want to update the state to simulate that we already have failed files
+        // and the user canceled the operation
+        service.downloadScreenState[DownloadScreenType.DownloadPopup].failedDownloadedFilesIds = ['file1', 'file2'];
+        service.downloadScreenState[DownloadScreenType.DownloadPopup].failedDownloadedProductsIds = [1, 2];
+        service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedFilesIds = [];
+        service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedProductsIds = [];
+        service.downloadScreenState[DownloadScreenType.DownloadPopup].isCancelingDownload = true;
+        return mockDirectoryHandle as any;
+      });
+
+      // Spy on downloadFilesFailed
+      const failedSpy = jest.spyOn(service.downloadFilesFailed, 'next');
+
+      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup, false);
+
+      expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
+      expect(failedSpy).toHaveBeenCalledWith({
+        screenType: DownloadScreenType.DownloadPopup,
+        filesIds: ['file1', 'file2'],
+        productsIds: [1, 2],
+      });
+      expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
+    });
+
+    it('should emit downloadFilesSuccess if there are failedDownloadedFilesIds and successedDownloadedFilesIds', async () => {
+      const spyOpenDirectoryPicker = jest.spyOn(service as any, 'openDirectoryPicker').mockImplementation(async () => {
+        // On openopenDirectoryPicker we want to update the state to simulate that we already have failed files
+        // and the user canceled the operation
+        service.downloadScreenState[DownloadScreenType.DownloadPopup].failedDownloadedFilesIds = ['file1', 'file2'];
+        service.downloadScreenState[DownloadScreenType.DownloadPopup].failedDownloadedProductsIds = [1, 2];
+        service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedFilesIds = ['file1', 'file2'];
+        service.downloadScreenState[DownloadScreenType.DownloadPopup].successedDownloadedProductsIds = [1, 2];
+        service.downloadScreenState[DownloadScreenType.DownloadPopup].isCancelingDownload = true;
+        return mockDirectoryHandle as any;
+      });
+
+      // Spy on downloadFilesSuccess
+      const successSpy = jest.spyOn(service.downloadFilesSuccess, 'next');
+
+      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup, false);
+
+      expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
+      expect(successSpy).toHaveBeenCalledWith({
+        screenType: DownloadScreenType.DownloadPopup,
+        filesIds: ['file1', 'file2'],
+        productsIds: [1, 2],
+      });
+      expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
+    });
+
     it('should break and not process downloads if stopDownload is true', async () => {
       service.downloadScreenState[DownloadScreenType.DownloadPopup].isCancelingDownload = true;
       const mockFiles: ProductDetailsFile[] = [
