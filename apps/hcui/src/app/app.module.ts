@@ -473,6 +473,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
             return undefined;
           }
         },
+        showSpinnerDuringScaleChange: isScaleChangeEnabled()
       };
     }),
   ];
