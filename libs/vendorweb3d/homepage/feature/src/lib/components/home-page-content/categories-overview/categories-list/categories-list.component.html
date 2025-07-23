@@ -7,16 +7,10 @@
     [linkRoute]="linkRoute"
     [showCategories]="true"
   >
-    <div class="categories-list" *ngIf="categories && categories.length; else noResultsText">
+    <div class="categories-list" *ngIf="categories && categories.length">
       <ng-container *ngFor="let category of categories">
         <mep-categories-item [category]="category" [redirectLink]="redirectLink"></mep-categories-item>
       </ng-container>
     </div>
-
-    <ng-template #noResultsText>
-      <div class="no-results-text-container">
-        <div class="no-results-text">No results matched your criteria.</div>
-      </div>
-    </ng-template>
   </mep-header-wrapper>
 </div>

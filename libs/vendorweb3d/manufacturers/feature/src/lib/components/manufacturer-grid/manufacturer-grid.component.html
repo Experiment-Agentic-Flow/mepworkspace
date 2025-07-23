@@ -1,11 +1,5 @@
-<div class="manufacturer-grid" *ngIf="manufacturers && manufacturers.length; else noResultsText">
+<div class="manufacturer-grid" *ngIf="manufacturers && manufacturers.length">
   <ng-container *ngFor="let manufacturer of manufacturers">
     <mep-manufacturer-tile [manufacturer]="manufacturer" [redirectLink]="redirectLink"> </mep-manufacturer-tile>
   </ng-container>
 </div>
-
-<ng-template #noResultsText>
-  <div class="no-results-text-container">
-    <div class="no-results-text">No results matched your criteria.</div>
-  </div>
-</ng-template>
