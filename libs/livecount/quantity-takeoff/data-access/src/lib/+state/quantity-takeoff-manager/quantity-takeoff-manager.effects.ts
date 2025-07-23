@@ -29,7 +29,7 @@ export class QuantityTakeoffManagerEffects {
       concatMap((action) =>
         this.quantityTakeoffService.updateTakeoffItem(action.deletedItem).pipe(
           map((result) => {
-            return QuantityTakeoffManagerAction.itemDeleteSuccess({ isDeleted: result });
+            return QuantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds : [action.deletedItem.id] });
           }),
           catchError(() => {
             this.toastService.error(

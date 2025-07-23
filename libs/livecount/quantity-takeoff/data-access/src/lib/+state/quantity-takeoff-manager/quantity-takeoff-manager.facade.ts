@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { map, Observable, shareReplay, Subject, takeUntil } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { updateChangeSetRequest } from '../../models/change-set-details';
+import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 /**
  * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only
@@ -54,7 +54,7 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted());
   }
 
-  deleteQuantityTakeoffItem(deletedItem: updateChangeSetRequest) {
+  deleteQuantityTakeoffItem(deletedItem: ChangeSetUpdateRequest) {
     this.store.dispatch(quantityTakeoffManagerAction.itemDelete({ deletedItem }));
   }
 
