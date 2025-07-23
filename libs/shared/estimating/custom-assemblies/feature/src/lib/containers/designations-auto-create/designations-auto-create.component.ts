@@ -4,8 +4,9 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CommonModule } from '@angular/common';
 import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
 import { TranslocoDirective } from '@ngneat/transloco';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AiDesignationsFacade, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { AiDesignationsEffects } from 'libs/shared/estimating/custom-assemblies/data-access/src/lib/+state/ai-designations/ai-designations.effects';
 
 @Component({
     selector: 'mep-designations-auto-create',
@@ -26,16 +27,15 @@ export class DesignationsAutoCreateComponent {
 
   @Output() cancelButtonClicked = new EventEmitter<void>();
   
-  readonly showPreviewPanel = this.assembliesFacade.showAISchedulesPreviewPanel;
+  readonly showPreviewPanel = this.aiDesignationsFacade.showAISchedulesPreviewPanel;
 
-  constructor(private assembliesFacade: AssembliesFacade) {
+  constructor(private aiDesignationsFacade: AiDesignationsFacade) {
   }
   
   selectedDrawing: Drawing | null = null;
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
     this.selectedDrawing = drawing;
-   
   }
 
   onCancelButtonClicked(e){
@@ -43,11 +43,11 @@ export class DesignationsAutoCreateComponent {
   }
 
   onImportMockDataButtonClicked(e: Event) {
-    this.assembliesFacade.onDrawingThumbnailSelected(this.selectedDrawing?.id);   
+    this.aiDesignationsFacade.onDrawingThumbnailSelected(this.selectedDrawing?.id);   
   }
 
   onCloseSchedulesPanel() {    
-    this.assembliesFacade.onShowHideAISChedulesPreviewPanelClicked();
+    this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
 
 
