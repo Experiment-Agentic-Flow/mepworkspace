@@ -50,7 +50,6 @@ import { GuestPopupComponent } from './components/guest-popup/guest-popup.compon
 import { GuestPopupTitleComponent } from './components/guest-popup/guest-popup-title/guest-popup-title.component';
 import { GuestPopupFormComponent } from './components/guest-popup/guest-popup-form/guest-popup-form.component';
 import { ImageFallbackDirective } from './directives/image-fallback.directive';
-import { CheckTruncatedTitleDirective } from './directives/check-truncated-title.directive';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SplitCamelCasePipe } from './pipes/split-camel-case.pipe';
 import { FileReplacementPopupComponent } from './components/file-replacement-popup/file-replacement-popup.component';
@@ -148,7 +147,6 @@ import { DownloadDropdownComponent } from './components/download-dropdown/downlo
     GuestPopupTitleComponent,
     GuestPopupFormComponent,
     ImageFallbackDirective,
-    CheckTruncatedTitleDirective,
     FileReplacementPopupComponent,
     FileReplacementPopupTitleComponent,
     FileReplacementPopupActionsComponent,
@@ -182,7 +180,6 @@ import { DownloadDropdownComponent } from './components/download-dropdown/downlo
     DisclaimerPopupComponent,
     GuestPopupComponent,
     ImageFallbackDirective,
-    CheckTruncatedTitleDirective,
     FileReplacementPopupComponent,
     HomeBreadcrumbComponent,
     SkeletonImageLoaderComponent,
