@@ -235,65 +235,12 @@ export function annotationsReducer(
 
     case setPendingAnnotationGroups.type: {
       const pendingAnnotationGroups = { ...state.pendingAnnotationGroupsById };
-
       action.groups.forEach((currentGroup) => {
         // Add the current annotation group to pendingAnnotationGroupsById
         pendingAnnotationGroups[currentGroup.id] = currentGroup;
       });
 
-      // Process each group in action.groups
-      action.groups.forEach((currentGroup) => {
-        // Handle multi-drawing groups
-        if (currentGroup.multiPageId) {
-          // 1. Find all continuation points (annotations with multiDrawingLink)
-          const continuationPoints = currentGroup.annotations.filter(
-            (annotation: Annotation) =>
-              'multiDrawingLink' in annotation &&
-              annotation.multiDrawingLink != null &&
-              annotation.multiDrawingLink.linkPointId !== 'PENDING'
-          );
-
-          continuationPoints.forEach((continuationPoint) => {
-            const pendingGroupToUpdate = cloneDeep(
-              Object.values(pendingAnnotationGroups).find(
-                (group) =>
-                  group.multiPageId === currentGroup.multiPageId &&
-                  group.id !== currentGroup.id &&
-                  'multiDrawingLink' in continuationPoint &&
-                  group.id === continuationPoint.multiDrawingLink.linkGroupId
-              )
-            );
-
-            if (!pendingGroupToUpdate) {
-              return;
-            }
-            //2. Check for pending links that need to be updated
-            pendingGroupToUpdate.annotations.forEach((annotation) => {
-              if (
-                'multiDrawingLink' in annotation &&
-                annotation.multiDrawingLink != null &&
-                annotation.multiDrawingLink.linkPointId === 'PENDING'
-              ) {
-                // Find matching continuation point
-                const matchingPoint = continuationPoints.find(
-                  (cp) =>
-                    'multiDrawingLink' in cp && cp.multiDrawingLink && cp.multiDrawingLink.linkPointId === annotation.id
-                );
-
-                if (matchingPoint && 'multiDrawingLink' in matchingPoint) {
-                  annotation.multiDrawingLink.linkPointId = matchingPoint.id;
-                  annotation.multiDrawingLink.linkGroupId = currentGroup.id;
-                  annotation.multiDrawingLink.linkRevisionId = matchingPoint.multiDrawingLink.thisRevisionId;
-                  annotation.multiDrawingLink.linkDrawingName = matchingPoint.multiDrawingLink.thisDrawingName;
-                }
-              }
-            });
-            //3. Update the pending group
-            pendingAnnotationGroups[pendingGroupToUpdate.id] = pendingGroupToUpdate;
-          });
-        }
-      });
-
+      updateMultiPagePendingAnnotations(action.groups, pendingAnnotationGroups);
       state = {
         ...state,
         pendingAnnotationGroupsById: pendingAnnotationGroups,
@@ -1000,6 +947,10 @@ function updateMultiPageGroupsCounts(annotationGroups: AnnotationGroup[], curren
       )
       .map((annotationGroup) => cloneDeep(annotationGroup));
 
+    if (multiPageAnnotationGroups?.length === 0) {
+      return;
+    }
+
     const drawingCounts = (
       currentAnnotationGroup.annotations.find(
         (annotation: Annotation) => 'multiDrawingLink' in annotation && annotation.multiDrawingLink
@@ -1129,4 +1080,61 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
     filterTakeoffIds,
   };
   return nextState;
+}
+
+function updateMultiPagePendingAnnotations(
+  currentGroups: AnnotationGroup[],
+  pendingAnnotationGroups: { [groupId: string]: AnnotationGroup }
+) {
+  currentGroups.forEach((currentGroup) => {
+    // Handle multi-page groups
+    if (currentGroup.multiPageId) {
+      // Find all continuation points (annotations with multiDrawingLink)
+      const continuationPoints = currentGroup.annotations.filter(
+        (annotation: Annotation) =>
+          'multiDrawingLink' in annotation &&
+          annotation.multiDrawingLink != null &&
+          annotation.multiDrawingLink.linkPointId !== 'PENDING'
+      );
+
+      continuationPoints.forEach((continuationPoint: any) => {
+        // Find the pending group with matching links to update
+        const pendingGroupToUpdate = cloneDeep(
+          Object.values(pendingAnnotationGroups).find(
+            (pendingGroup) =>
+              pendingGroup.id !== currentGroup.id &&
+              pendingGroup.id === continuationPoint.multiDrawingLink.linkGroupId &&
+              pendingGroup.multiPageId === currentGroup.multiPageId &&
+              pendingGroup.annotations.some(
+                (annotation) => annotation.id === continuationPoint.multiDrawingLink.linkPointId
+              ) &&
+              pendingGroup.annotations.some(
+                (annotation) =>
+                  'multiDrawingLink' in annotation && annotation.multiDrawingLink.linkPointId === 'PENDING'
+              )
+          )
+        );
+
+        if (!pendingGroupToUpdate) {
+          return;
+        }
+
+        // Update the pending links
+        pendingGroupToUpdate.annotations.forEach((annotation: any) => {
+          if (
+            'multiDrawingLink' in annotation &&
+            annotation.multiDrawingLink != null &&
+            annotation.multiDrawingLink.linkPointId === 'PENDING'
+          ) {
+            annotation.multiDrawingLink.linkPointId = continuationPoint.id;
+            annotation.multiDrawingLink.linkGroupId = currentGroup.id;
+            annotation.multiDrawingLink.linkRevisionId = continuationPoint.multiDrawingLink.thisRevisionId;
+            annotation.multiDrawingLink.linkDrawingName = continuationPoint.multiDrawingLink.thisDrawingName;
+          }
+        });
+        // Update the pending group in the pendingAnnotationGroups
+        pendingAnnotationGroups[pendingGroupToUpdate.id] = pendingGroupToUpdate;
+      });
+    }
+  });
 }
