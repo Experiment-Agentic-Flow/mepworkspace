@@ -83,11 +83,6 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     // The user settings are saved per user and application, so there will be no overlap with other applications 
     // (e.g. changing the order of panels in one application won't affect another).
     const userSettings = this.userSettingsApi.userSettings();
-    console.log('AnnotationDetailsSectionsOrder:', userSettings?.[annotationDetailsSectionsOrder_settingsKey]);
-    console.log('this.customPanel', this.customPanel);
-    console.log('this.customPanel()', this.customPanel());
-    console.log('this.customPanelTemplate', this.customPanel()?.template);
-    console.log('this.customPanelTitle', this.customPanel()?.title());
     if (!(userSettings?.[annotationDetailsSectionsOrder_settingsKey])) {
       // If the user settings are not available, use the default order
       let sectionsOrder = [...this.defaultAnnotationDetailsSectionsOrder];
@@ -109,7 +104,6 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     return signal<string[]>(sectionsOrder);
   });
 
-  // TODOSS: are the settings saved per user or per user & application?
   private readonly annotationDetailsSectionsCollapsed = signal<AnnotationDetailsSectionCollapsed[]>([
     { id: STYLE_SECTION_ID, collapsed: false },
     { id: LAYER_SECTION_ID, collapsed: false },

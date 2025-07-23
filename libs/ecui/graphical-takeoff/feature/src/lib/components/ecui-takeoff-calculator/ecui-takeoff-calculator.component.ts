@@ -99,7 +99,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    console.log('EcuiTakeoffCalculatorComponent: ngOnInit');
     this.stateService.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroup) => {
       //selected annotation is cleared(undefined) on updating annotation during linking process. Do not update the undefined annotation details
       if (!this.keepAnnotationSelected) {
