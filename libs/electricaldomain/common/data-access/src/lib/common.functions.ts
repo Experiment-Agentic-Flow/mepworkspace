@@ -230,7 +230,16 @@ export const numberValidationErrorShort = (propertyName: string, numberOptions: 
   var minComparison = numberOptions.minValueInclusive ? "≤" : "<";
   var maxComparison = numberOptions.maxValueInclusive ? "≤" : "<";
 
-  return `${decimalPlaceFormatter(numberOptions.minValue, decimalPlaces)} ${minComparison} ${propertyName} ${maxComparison} ${decimalPlaceFormatter(numberOptions.maxValue, decimalPlaces)}`;
+  // Format the values directly in the error message using decimalPlaceFormatter for precision
+  const minValueNumber = decimalPlaceFormatter(numberOptions.minValue, decimalPlaces);
+  const maxValueNumber = decimalPlaceFormatter(numberOptions.maxValue, decimalPlaces);
+  
+  // Convert to strings with proper locale formatting
+  // This will use the browser's locale by default, or a specific locale if provided
+  const minValueStr = minValueNumber.toLocaleString();
+  const maxValueStr = maxValueNumber.toLocaleString();
+  
+  return `${minValueStr} ${minComparison} ${propertyName} ${maxComparison} ${maxValueStr}`;
 };
 
 /**
