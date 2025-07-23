@@ -2571,6 +2571,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         state: 'disabled',
         selectedRowsData: [{ id: '1', annotationGroupId: null }],
       },
+       {
+        tooltip: 'estimateTakeoffFeature.disabledUnlinkButtonTooltip',
+        state: 'disabled',
+        selectedRowsData: [{ id: '1', annotationGroupId: '' }],
+      },
       {
         tooltip: 'estimateTakeoffFeature.disabledUnlinkButtonTooltip',
         state: 'disabled',
@@ -2963,6 +2968,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
         tooltip: 'estimateTakeoffFeature.linkButtonTooltip',
         state: 'enabled',
         selectedRowsData: [{ id: '1', annotationGroupId: null }],
+      },
+       {
+        tooltip: 'estimateTakeoffFeature.linkButtonTooltip',
+        state: 'enabled',
+        selectedRowsData: [{ id: '1', annotationGroupId: '' }],
       },
       {
         tooltip: 'estimateTakeoffFeature.disabledLinkButtonTooltip',
