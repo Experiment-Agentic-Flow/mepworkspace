@@ -4,7 +4,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { combineLatest, map, Observable } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AiDesignationsFacade, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Component({
   selector: 'mep-designations-drawing-thumbnails-list',
@@ -22,12 +22,12 @@ export class DesignationsDrawingThumbnailsListComponent implements OnInit {
   drawings$: Observable<any[]>;
   constructor(
     private drawingsFacade: DrawingsFacade,
-    private assembliesFacade: AssembliesFacade
+    private aiDesignationsFacade: AiDesignationsFacade
 
   ) {}
 
   ngOnInit() {
-    this.drawings$ = combineLatest([this.drawingsFacade.currentActiveDrawings$, this.assembliesFacade.aiSchedules$]).pipe(
+    this.drawings$ = combineLatest([this.drawingsFacade.currentActiveDrawings$, this.aiDesignationsFacade.aiSchedules$]).pipe(
       map(([activeDrawings, aiSchedules]) => {
         const filteredResults = [...activeDrawings.filter((d) => d.isDigitalDrawing)].sort((a, b) => {
           // If both have numberText, compare by numberText
