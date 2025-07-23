@@ -56,7 +56,6 @@ export class DesignationsAutoCreateComponent {
   }
 
   onCancelButtonClicked(e){
-    this.aiDesignationsFacade.aiDrawingSelected(null);
     this.cancelButtonClicked.emit();
   }
 
