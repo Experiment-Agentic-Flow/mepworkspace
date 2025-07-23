@@ -3,7 +3,7 @@ import { AngularSplitModule } from 'angular-split';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
 import { filter, take, takeUntil } from 'rxjs/operators';
-import { AssembliesFacade  } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AiDesignationsFacade, AssembliesFacade  } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ContentList, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
@@ -62,6 +62,7 @@ export class AssembliesComponent {
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
+    private aiDesignationsFacade: AiDesignationsFacade,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
       this.contentListManagementApi.showOrderedContent();
@@ -123,6 +124,7 @@ export class AssembliesComponent {
   }
 
   closePopUp() {
+    this.aiDesignationsFacade.aiDrawingSelected(null);
     this.showDesignationsAutoCreate = false;
   }
 }
