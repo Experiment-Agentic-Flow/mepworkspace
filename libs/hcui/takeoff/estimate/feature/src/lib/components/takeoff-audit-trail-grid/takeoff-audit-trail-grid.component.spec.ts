@@ -2571,7 +2571,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         state: 'disabled',
         selectedRowsData: [{ id: '1', annotationGroupId: null }],
       },
-       {
+      {
         tooltip: 'estimateTakeoffFeature.disabledUnlinkButtonTooltip',
         state: 'disabled',
         selectedRowsData: [{ id: '1', annotationGroupId: '' }],
@@ -2691,7 +2691,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       {
         message: 'item is linked and is not Typical',
-        selectedRowsData: [{ id: '1', catalog: Catalog.Custom }],
+        selectedRowsData: [{ id: '1', catalog: Catalog.Custom, annotationGroupId: 'groupId' }],
       },
     ].forEach((testcase) => {
       it(`should be enabled if ${testcase.message}`, () => {
@@ -2969,7 +2969,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         state: 'enabled',
         selectedRowsData: [{ id: '1', annotationGroupId: null }],
       },
-       {
+      {
         tooltip: 'estimateTakeoffFeature.linkButtonTooltip',
         state: 'enabled',
         selectedRowsData: [{ id: '1', annotationGroupId: '' }],
