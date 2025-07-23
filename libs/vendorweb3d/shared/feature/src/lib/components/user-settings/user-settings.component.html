@@ -19,8 +19,8 @@
 >
   <div class="user-profile-content">
     <div class="user-name">{{ userName }}</div>
-    <div mepCheckTruncatedTitle (isTruncated)="emailToolTip = $event" class="user-email" id="user-email">{{ userEmail }}</div>
-    <dx-tooltip *ngIf="emailToolTip" target="#user-email" showEvent="mouseenter" hideEvent="mouseleave">
+    <div class="user-email" id="user-email">{{ userEmail }}</div>
+    <dx-tooltip target="#user-email" showEvent="mouseenter" hideEvent="mouseleave">
       <div *dxTemplate="let data = data of 'content'">{{ userEmail }}</div>
     </dx-tooltip>
 
