@@ -803,9 +803,10 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToUploadASinglePageDrawingAndSetScale();
     }
 
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(string source, string catalogNumber, EstimateLineItemData content)
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(string source, string catalogNumber, EstimateLineItemData content, bool notNecessaryForCopyEstimate = true)
     {
-      CommonStepsTillTakeOffWithoutDrawings();
+      if (notNecessaryForCopyEstimate)
+        CommonStepsTillTakeOffWithoutDrawings();
       _tradeServiceHelper.SearchForContent(source, catalogNumber);
       Takeoff(content, quantity, true);
     }
