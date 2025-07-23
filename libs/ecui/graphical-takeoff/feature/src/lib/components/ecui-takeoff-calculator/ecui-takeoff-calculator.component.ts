@@ -150,8 +150,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   }  
 
   ngOnDestroy(): void {
-    console.log('EcuiTakeoffCalculatorComponent: ngOnDestroy');
-    //this.stateService.clearSelectedAnnotationGroup(); //TODOSS
     this.translationLanguageChanged.destroy();
     this.unsubscribe$.next();
   }

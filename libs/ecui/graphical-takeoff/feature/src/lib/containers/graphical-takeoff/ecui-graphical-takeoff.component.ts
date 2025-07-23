@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild, Signal, signal, inject, WritableSignal } from '@angular/core';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BaseModalData, BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
@@ -28,10 +28,9 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('noAddedItemVisible') noAddedItemVisible: BsSimpleModalComponent;
 
   // NOTE: No Inputs/Outputs - this component is invoked by the router
-
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
   selectedEstimateItem: EstimateItemModel;
-  customPanelTitle: string = 'My Custom Panel Title'; // TODOSS
+  customPanelTitle: WritableSignal<string> = signal('canvasSidePanel.itemCalculator'); // Will be translated in ngOnInit
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -90,6 +89,8 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
     });
 
+    this.customPanelTitle.set(this.translation.translate('canvasSidePanel.itemCalculator'));
+
     this.multiWindowService
       .onMessage()
       .pipe(takeUntil(this.unsubscribe))
@@ -134,7 +135,6 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    console.log('EcuiGraphicalTakeoffComponent: ngOnDestroy');
     this.stateService.clearSelectedAnnotationGroup();
     this.unsubscribe.next();
 
