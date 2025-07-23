@@ -3,7 +3,7 @@ import { toObservable } from '@angular/core/rxjs-interop';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { map, of } from 'rxjs';
+import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
@@ -37,7 +37,7 @@ export class LassoToolbarButtonsConfig {
     },
     //TODO: Logic for disabled and active states
     isActive$: of(false),
-    isDisabled$: of(true), // Initially disabled until canvas is ready
+    isDisabled$: this.customAssembliesApi.aiDesignationsSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lasso')),
     icon$: of({ svgSrc: this.assetPath('box-select.svg') }),
     dataTestId: 'canvasToolLasso',
@@ -48,9 +48,11 @@ export class LassoToolbarButtonsConfig {
     onClick: () => {
       this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.pan);
     },
-    isActive$: toObservable(computed(() => this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan)),
+    isActive$: combineLatest([this.sharedGraphicalTakeoffFacade.canvasMode$, this.customAssembliesApi.aiDesignationsSelectedDrawing$]).pipe(
+      map(([canvasMode, drawing]) => canvasMode === MODES.pan && !!drawing)
+    ),
     //TODO: Logic for disabled state
-    isDisabled$: of(true),
+    isDisabled$: this.customAssembliesApi.aiDesignationsSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('pan'))),
     icon$: of({ svgSrc: this.assetPath('pan.svg') }),
     dataTestId: 'canvasToolPan',
@@ -67,7 +69,7 @@ export class LassoToolbarButtonsConfig {
     },
     isActive$: of(false),
    //TODO: Logic for disabled state
-    isDisabled$: of(true),
+    isDisabled$: this.customAssembliesApi.aiDesignationsSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('zoomIn'))),
     icon$: of({ svgSrc: this.assetPath('zoom-in.svg') }),
     dataTestId: 'canvasToolZoomIn',
@@ -80,7 +82,7 @@ export class LassoToolbarButtonsConfig {
     },
     isActive$: of(false),
    //TODO: Logic for disabled state
-    isDisabled$: of(true),
+    isDisabled$: this.customAssembliesApi.aiDesignationsSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('zoomOut'))),
     icon$: of({ svgSrc: this.assetPath('zoom-out.svg') }),
     dataTestId: 'canvasToolZoomOut',
