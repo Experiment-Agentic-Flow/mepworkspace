@@ -3,13 +3,13 @@ import {
   Component,
   EventEmitter,
   inject,
-  Input,
   OnInit,
   Output,
   ViewChild,
   DestroyRef,
   effect,
   ElementRef,
+  input,
 } from '@angular/core';
 import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -26,28 +26,17 @@ import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
-  @Input() activeContainer: TakeoffContainerType;
-  @Input() isPanelOpen = true;
-  @Input() isQuantityReadOnly: boolean;
-  @Input() showNextButton = false;
-  @Input() isAddTakeoffDisabled = false;
-  @Input() allowCombinePrimaryDrawing = false;
-  @Input() isTakeoffBottomPanelDisabled = false;
-  @Input() hasGraphicalTakeoff = false;
-  @Input() isAutoFittingsEnabled: boolean;
-  @Input() showExpandCollapseButton = true;
+  activeContainer = input<TakeoffContainerType>();
+  isPanelOpen = input<boolean>(true);
+  isQuantityReadOnly = input<boolean>(false);
+  showNextButton = input<boolean>(false);
+  isAddTakeoffDisabled = input<boolean>(false);
+  allowCombinePrimaryDrawing = input<boolean>(false);
+  isTakeoffBottomPanelDisabled = input<boolean>(false);
+  hasGraphicalTakeoff = input<boolean>(false);
+  showExpandCollapseButton = input<boolean>(true);
 
-  @Input()
-  set isSplitAuditTrailMode(value: boolean) {
-    if (this._isSplitAuditTrailMode !== value) {
-      this._isSplitAuditTrailMode = value;
-      // Automatically update takeoff layout mode based on split audit trail mode
-      this.updateTakeoffLayoutMode();
-    }
-  }
-  get isSplitAuditTrailMode(): boolean {
-    return this._isSplitAuditTrailMode;
-  }
+  isSplitAuditTrailMode = input<boolean>(false);
 
   @Output() takeoffToolbarMenuClicked = new EventEmitter<TakeoffContainerType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
@@ -72,11 +61,10 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   get activeSearchContainer(): TakeoffContainerType {
     return this.mapToolbarOptionToContainerType(this.activeSearchToolbarItem);
   }
- 
+
   private coreTakeoffFacade: CoreTakeoffFacade = inject(CoreTakeoffFacade);
   private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
   private destroyRef = inject(DestroyRef);
-  private _isSplitAuditTrailMode = false;
 
   activeTakeoffLayoutMode: TakeoffLayoutMode = TakeoffLayoutMode.Standard;
   activeSearchToolbarItem: ToolbarOptions = ToolbarOptions.Favorites;
@@ -90,11 +78,17 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   constructor() {
     effect(() => {
       if (
-        this.activeContainer === TakeoffContainerType.AuditTrail &&
+        this.activeContainer() === TakeoffContainerType.AuditTrail &&
         this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail
       ) {
         queueMicrotask(() => this.refreshAuditTrail());
       }
+    });
+
+    effect(() => {
+      // This will run only when isSplitAuditTrailMode() changes
+      this.isSplitAuditTrailMode();
+      this.updateTakeoffLayoutMode();
     });
   }
 
@@ -102,12 +96,10 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     this.coreTakeoffFacade.takeoffSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.refreshAuditTrail();
     });
-
-    this.updateTakeoffLayoutMode();
   }
 
   private updateTakeoffLayoutMode(): void {
-    const takeoffLayoutMode = this.isSplitAuditTrailMode
+    const takeoffLayoutMode = this.isSplitAuditTrailMode()
       ? TakeoffLayoutMode.SplitAuditTrail
       : TakeoffLayoutMode.Standard;
     this.setActiveTakeoffLayoutMode(takeoffLayoutMode);
@@ -173,9 +165,12 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     const areas = this.splitConfig.areas;
     const takeoffIdx = AdaptiveLayoutTakeoffContainerComponent.TAKEOFF_CONTAINERS_AREA_INDEX;
     const auditIdx = AdaptiveLayoutTakeoffContainerComponent.AUDIT_TRAIL_AREA_INDEX;
-   
+
     if (toolbarElement && splitContainerElement) {
-      const percent = Math.min(100, Math.max(0, (toolbarElement.offsetHeight / splitContainerElement.offsetHeight) * 100));
+      const percent = Math.min(
+        100,
+        Math.max(0, (toolbarElement.offsetHeight / splitContainerElement.offsetHeight) * 100)
+      );
       areas[takeoffIdx].size = percent;
       areas[auditIdx].size = 100 - percent;
     } else {
@@ -187,7 +182,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
 
   expandArea(): void {
     // Restore each area's size to its value before collapse, defaulting to 50 if not set
-    this.splitConfig.areas.forEach(area => {
+    this.splitConfig.areas.forEach((area) => {
       area.size = area.sizeBeforeCollapse ?? 50;
     });
   }
