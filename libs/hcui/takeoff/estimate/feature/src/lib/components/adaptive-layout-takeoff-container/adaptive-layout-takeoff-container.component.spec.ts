@@ -52,17 +52,18 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
 
-    // Create component instance
     fixture = TestBed.createComponent(AdaptiveLayoutTakeoffContainerComponent);
     component = fixture.componentInstance;
 
-    component.activeContainer = TakeoffContainerType.Library;
-    component.isPanelOpen = true;
-    component.isQuantityReadOnly = false;
+    fixture.componentRef.setInput('activeContainer', TakeoffContainerType.Library);
+    fixture.componentRef.setInput('isPanelOpen', true);
+    fixture.componentRef.setInput('isQuantityReadOnly', false);
 
     fixture.detectChanges();
+  });
 
-    coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should create', () => {
@@ -92,29 +93,27 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
   describe('Layout mode management', () => {
     it('should initialize with Standard layout when isSplitAuditTrailMode is false', () => {
-      component.isSplitAuditTrailMode = false;
+      fixture.componentRef.setInput('isSplitAuditTrailMode', false);
       fixture.detectChanges();
-
       expect(component.activeTakeoffLayoutMode).toBe(TakeoffLayoutMode.Standard);
     });
 
     it('should set SplitAuditTrail layout when isSplitAuditTrailMode is true', () => {
-      component.isSplitAuditTrailMode = true;
+      fixture.componentRef.setInput('isSplitAuditTrailMode', true);
       fixture.detectChanges();
-
       expect(component.activeTakeoffLayoutMode).toBe(TakeoffLayoutMode.SplitAuditTrail);
     });
 
     it('should automatically update takeoff layout mode when isSplitAuditTrailMode changes', () => {
-      component.isSplitAuditTrailMode = false;
+      fixture.componentRef.setInput('isSplitAuditTrailMode', false);
       fixture.detectChanges();
       expect(component.activeTakeoffLayoutMode).toBe(TakeoffLayoutMode.Standard);
 
-      component.isSplitAuditTrailMode = true;
+      fixture.componentRef.setInput('isSplitAuditTrailMode', true);
       fixture.detectChanges();
       expect(component.activeTakeoffLayoutMode).toBe(TakeoffLayoutMode.SplitAuditTrail);
 
-      component.isSplitAuditTrailMode = false;
+      fixture.componentRef.setInput('isSplitAuditTrailMode', false);
       fixture.detectChanges();
       expect(component.activeTakeoffLayoutMode).toBe(TakeoffLayoutMode.Standard);
     });
@@ -145,10 +144,16 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
     it('should correctly map toolbar options to container types', () => {
       expect(component.mapToolbarOptionToContainerType(ToolbarOptions.Favorites)).toBe(TakeoffContainerType.Favorites);
-      expect(component.mapToolbarOptionToContainerType(ToolbarOptions.AuditTrail)).toBe(TakeoffContainerType.AuditTrail);
-      expect(component.mapToolbarOptionToContainerType(ToolbarOptions.CustomItem)).toBe(TakeoffContainerType.CustomItem);
+      expect(component.mapToolbarOptionToContainerType(ToolbarOptions.AuditTrail)).toBe(
+        TakeoffContainerType.AuditTrail
+      );
+      expect(component.mapToolbarOptionToContainerType(ToolbarOptions.CustomItem)).toBe(
+        TakeoffContainerType.CustomItem
+      );
       expect(component.mapToolbarOptionToContainerType(ToolbarOptions.Search)).toBe(TakeoffContainerType.Library);
-      expect(component.mapToolbarOptionToContainerType(ToolbarOptions.Assemblies)).toBe(TakeoffContainerType.Assemblies);
+      expect(component.mapToolbarOptionToContainerType(ToolbarOptions.Assemblies)).toBe(
+        TakeoffContainerType.Assemblies
+      );
       expect(component.mapToolbarOptionToContainerType(ToolbarOptions.EstimateAssemblies)).toBe(
         TakeoffContainerType.EstimateAssemblies
       );
@@ -179,7 +184,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
     it('should refresh audit trail when takeoff success event occurs', fakeAsync(() => {
       component.activeTakeoffLayoutMode = TakeoffLayoutMode.SplitAuditTrail;
-      component.activeContainer = TakeoffContainerType.AuditTrail;
+      fixture.componentRef.setInput('activeContainer', TakeoffContainerType.AuditTrail);
       component.splitViewAuditTrail = new MockTakeoffAuditTrailComponent() as any;
 
       takeoffSuccessSubject.next({});
@@ -191,6 +196,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
     it('should not refresh audit trail when not in split audit trail mode', fakeAsync(() => {
       component.activeTakeoffLayoutMode = TakeoffLayoutMode.Standard;
+      fixture.componentRef.setInput('activeContainer', TakeoffContainerType.AuditTrail);
       component.splitViewAuditTrail = new MockTakeoffAuditTrailComponent() as any;
 
       takeoffSuccessSubject.next({});
@@ -202,8 +208,6 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
   });
 
   describe('Utility methods', () => {
-   
-
     it('should return correct active search container based on active search toolbar item', () => {
       component.activeSearchToolbarItem = ToolbarOptions.Favorites;
       expect(component.activeSearchContainer).toBe(TakeoffContainerType.Favorites);
