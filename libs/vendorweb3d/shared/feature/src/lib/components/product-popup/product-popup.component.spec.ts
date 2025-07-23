@@ -285,11 +285,12 @@ describe('ProductPopupComponent', () => {
       expect(component.showToastNotification).toBe(true);
     });
 
-    it('should not display toast notification if no failed product IDs', () => {
+    it('should display toast notification on downloadFilesFailed even if no failed product IDs', () => {
       component.ngOnInit();
       downloadFilesService.downloadFilesFailed.next({ screenType: DownloadScreenType.ProductPopup, filesIds: [] });
-      expect(toastControlService.getFailedToastConfig).not.toHaveBeenCalled();
-      expect(component.toastConfig).toBeUndefined();
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(0, '560px');
+      expect(component.toastConfig).toEqual({});
+      expect(component.showToastNotification).toBe(true)
     });
 
     it('should handle browser not supported error', () => {
