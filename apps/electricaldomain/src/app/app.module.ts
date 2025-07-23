@@ -84,10 +84,9 @@ import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/
       useFactory: () => env.environment.region,
     },
     { provide: HTTP_INTERCEPTORS, useClass: ElectricalDomainAuthInterceptor, multi: true },
-    WebViewService
+    WebViewService,
   ],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class AppModule {
-}
+export class AppModule {}
