@@ -149,7 +149,7 @@ export class EstimateInfoComponent implements OnChanges, OnDestroy, AfterViewChe
         }
     }
 
-    public onKeyUp(event: KeyboardEvent) {
+    onKeyUpName(event: KeyboardEvent) {
         if (event.key === KeyboardEventKey.Escape) {
             this.nameLogic.revertToOriginal();
         }

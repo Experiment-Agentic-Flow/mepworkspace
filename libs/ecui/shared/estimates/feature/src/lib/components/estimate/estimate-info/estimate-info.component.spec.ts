@@ -8,7 +8,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EstimateInfoComponent } from './estimate-info.component';
 import { EstimateError, EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
-import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 
@@ -182,4 +182,15 @@ describe(EstimateInfoComponent.name, () => {
     component.setFocusToFieldByFieldName('test1');
     expect(spy).toHaveBeenCalledWith('estinfo-id:test1');
   });  
+
+  it('should handle onKeyUpName of Escape to revert the entered value', () => {
+    const event1 = { key: KeyboardEventKey.F2 } as KeyboardEvent
+    const event2 = { key: KeyboardEventKey.Escape } as KeyboardEvent
+
+    const spy = spyOn(component.nameLogic, 'revertToOriginal');
+    component.onKeyUpName(event1);
+    expect(spy).toHaveBeenCalledTimes(0);
+    component.onKeyUpName(event2);
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
 });

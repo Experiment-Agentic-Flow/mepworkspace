@@ -371,9 +371,6 @@ export class EstimateInfoData  {
 
         if (entry.isReadOnly) 
             logic.disabled = true;
-        
-        if (logic.textInputLogic)
-            logic.textInputLogic.completeEditAfterMillisecondDelay = 750;
 
         return logic;
     }
