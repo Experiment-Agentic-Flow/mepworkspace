@@ -5,7 +5,7 @@ import {
   input,
   Input,
   Output,
-  model,
+  output,
   signal,
   computed,
 } from '@angular/core';
@@ -20,7 +20,7 @@ import { ToolbarOptions } from '../models/toolbar-options';
 })
 export class TakeoffToolbarComponent {
   @Output() activeToolbarItemChange = new EventEmitter<ToolbarOptions>();
-  @Output() toggleCollapseButton = new EventEmitter<boolean>();
+  toggleCollapseButton = output<boolean>();
 
   @Input() showNextButton = false;
   @Input() nextButtonText: string;
@@ -82,10 +82,6 @@ export class TakeoffToolbarComponent {
     this.toggleCollapsedState(true);
   }
 
-  /**
-   * Toggles the collapsed state and emits the change event
-   * @param isCollapsed New collapsed state
-   */
   private toggleCollapsedState(isCollapsed: boolean): void {
     this.isCollapsed.set(isCollapsed);
     this.toggleCollapseButton.emit(isCollapsed);
