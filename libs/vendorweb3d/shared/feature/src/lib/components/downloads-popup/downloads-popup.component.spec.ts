@@ -67,6 +67,7 @@ describe('DownloadsPopupComponent', () => {
       downloading: of({ screen: '', isDownloading: false }),
       downloadFilesInit: new Subject<{ initDownload: boolean; screenType: DownloadScreenType }>(),
       initDownloadFiles: jest.fn(),
+      checkDownloadingProgress: jest.fn(),
       resetObservables: jest.fn(),
       downloadFilesSuccess: new Subject<DownloadFilesData>(),
       downloadFilesFailed: new Subject<DownloadFilesData>(),

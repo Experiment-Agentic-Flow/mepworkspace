@@ -77,6 +77,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     this.subscribeToHideRoutePopup();
     this.subscribeToRoutePopupDoNotShow();
     this.subscribeToDownloading();
+    this.fileDownloadService.checkDownloadingProgress(DownloadScreenType.ProductView);
   }
 
   async download(event: DownloadOptions): Promise<void> {

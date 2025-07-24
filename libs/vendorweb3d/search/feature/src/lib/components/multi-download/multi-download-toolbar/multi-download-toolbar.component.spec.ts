@@ -50,7 +50,8 @@ describe('MultiDownloadToolbarComponent', () => {
       cancelDownload: jest.fn(),
       downloading: new BehaviorSubject<DownloadState>({ screenType: '', isDownloading: false }),
       downloadFilesInit: new Subject<boolean>(),
-      initDownloadFiles: jest.fn()
+      initDownloadFiles: jest.fn(),
+      checkDownloadingProgress: jest.fn(),
     };
 
     await TestBed.configureTestingModule({

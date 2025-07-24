@@ -82,6 +82,7 @@ describe('DownloadFilesService', () => {
     service = TestBed.inject(DownloadFilesService);
 
     service.downloadScreenState[DownloadScreenType.DownloadPopup] = {
+      isDownloading: false,
       totalFilesCount: 0,
       processedFilesCount: 0,
       cancelAllDownloadsWithExistingNames: false,
@@ -262,6 +263,63 @@ describe('DownloadFilesService', () => {
       expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
       expect(spyHandleFileDownloads).not.toHaveBeenCalled();
       expect(service.downloadScreenState[DownloadScreenType.DownloadPopup].isCancelingDownload).toBe(false);
+    });
+  });
+
+  describe('checkDownloadingProgress', () => {
+    it('should emit downloading state when isDownloading is true', () => {
+      const spy = jest.spyOn(service.downloading, 'next');
+      service.downloadScreenState[DownloadScreenType.DownloadPopup] = {
+        isDownloading: true,
+        totalFilesCount: 5,
+        processedFilesCount: 2,
+        cancelAllDownloadsWithExistingNames: false,
+        confirmReplaceAll: false,
+        successedDownloadedFilesIds: [],
+        successedDownloadedProductsIds: [],
+        failedDownloadedFilesIds: [],
+        failedDownloadedProductsIds: [],
+        isCancelingDownload: true,
+      };
+
+      service.checkDownloadingProgress(DownloadScreenType.DownloadPopup);
+
+      expect(spy).toHaveBeenCalledWith({
+        screenType: DownloadScreenType.DownloadPopup,
+        isDownloading: true,
+        isCancelingDownload: true,
+        isDownloadingSingleFile: false,
+        progressPercent: 40,
+      });
+    });
+
+    it('should not emit if isDownloading is false', () => {
+      const spy = jest.spyOn(service.downloading, 'next');
+      service.downloadScreenState[DownloadScreenType.DownloadPopup] = {
+        isDownloading: false,
+        totalFilesCount: 3,
+        processedFilesCount: 1,
+        cancelAllDownloadsWithExistingNames: false,
+        confirmReplaceAll: false,
+        successedDownloadedFilesIds: [],
+        successedDownloadedProductsIds: [],
+        failedDownloadedFilesIds: [],
+        failedDownloadedProductsIds: [],
+        isCancelingDownload: false,
+      };
+
+      service.checkDownloadingProgress(DownloadScreenType.DownloadPopup);
+
+      expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('should not emit if downloadScreenState is null', () => {
+      const spy = jest.spyOn(service.downloading, 'next');
+      service.downloadScreenState[DownloadScreenType.DownloadPopup] = null;
+
+      service.checkDownloadingProgress(DownloadScreenType.DownloadPopup);
+
+      expect(spy).not.toHaveBeenCalled();
     });
   });
 

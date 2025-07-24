@@ -51,6 +51,7 @@ describe('ProductPopupComponent', () => {
       downloading: new Subject<DownloadState>(),
       downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
+      checkDownloadingProgress: jest.fn(),
       resetObservables: jest.fn(),
       downloadFilesSuccess: new Subject<DownloadFilesData>(),
       downloadFilesFailed: new Subject<DownloadFilesData>(),

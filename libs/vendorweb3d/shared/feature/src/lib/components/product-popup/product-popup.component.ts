@@ -76,6 +76,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.subscribeToGuestTerms();
     this.subscribeToDownloading();
     this.subscribeToRoutePopupDoNotShow();
+    this.fileDownloadService.checkDownloadingProgress(DownloadScreenType.ProductPopup);
   }
 
   closePopup(): void {
