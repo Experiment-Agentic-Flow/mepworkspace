@@ -1,6 +1,6 @@
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgModule, computed, inject } from '@angular/core';
+import { EnvironmentProviders, NgModule, Provider, computed, inject } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { CtuiContentProvidersFeatureModule } from '@hcworkspace/ctui/content-providers/feature';
 import { HcuiCloseoutDataAccessModule } from '@hcworkspace/hcui/closeout/data-access';
@@ -10,7 +10,6 @@ import { HcuiContentProvidersTopazComponentDataAccessModule } from '@hcworkspace
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
 import {
-  StateService as EstimatesStateServiceInterface,
   HcuiEstimatesFeatureModule,
 } from '@hcworkspace/hcui/estimates/feature';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
@@ -163,7 +162,6 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import {
-  StateService as EstimateTakeoffStateServiceInterface,
   HcuiTakeoffEstimateFeatureModule,
 } from '@hcworkspace/takeoff/estimate/feature';
 
@@ -184,7 +182,7 @@ import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { Store, StoreModule } from '@ngrx/store';
-import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { provideStoreDevtools, StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import LogRocket from 'logrocket';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -221,8 +219,6 @@ import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
-import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
-import { EstimatesStateService } from './module-services/estimates-state.service';
 import { FavoriteListsFeatureStateService } from './module-services/favorite-lists-feature-state.service';
 import { GraphicalTakeoffStateService } from './module-services/graphical-takeoff-state.service';
 import { BreadcrumbsApiStateService } from './module-services/hcui-shared-util-breadcrumbs-state.service';
@@ -264,9 +260,9 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-@NgModule({
-  declarations: [McaaUserSettingComponent, AppComponent],
-  providers: [
+
+
+  const providers: (EnvironmentProviders | Provider) = [
     {
       provide: ENVIRONMENT_TYPE,
       useFactory: () => env.environment.type,
@@ -305,13 +301,11 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
     { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
-    { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: TakeoffHvacFeatureStateServiceInterface, useExisting: TakeoffHvacFeatureStateService },
     { provide: AssemblyTakeoffDataAccessStateServiceInterface, useExisting: AssemblyTakeoffDataAccessStateService },
     { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
     { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
     { provide: HvacTakeoffDataAccessStateService, useExisting: HvacTakeoffStateService },
-    { provide: EstimateTakeoffStateServiceInterface, useExisting: EstimateTakeoffStateService },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
     { provide: LicenseStateServiceInterface, useExisting: LicenseStateService },
@@ -479,9 +473,24 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
             return undefined;
           }
         },
+        showSpinnerDuringScaleChange: isScaleChangeEnabled()
       };
     }),
-  ],
+  ];
+  if(env.environment.type === 'dev') {
+    providers.push(provideStoreDevtools({
+      stateSanitizer: stateSanitizer,
+      maxAge: 50, // Retains last 50 states / actions
+      logOnly: true, // Restrict extension to log-only mode i.e. no state changes such as rollback, commit, or manual dispatch
+      autoPause: true, // Pauses recording actions and state changes when the extension window is not open
+      trace: false, //  If set to true, will include stack trace for every dispatched action, so you can see it in trace tab jumping directly to that part of code
+      traceLimit: 75, // maximum stack trace frames to be stored (in case trace option was provided as true)
+      connectInZone: true // If set to true, the connection is established within the Angular zone
+    }));
+  }
+  @NgModule({
+  declarations: [McaaUserSettingComponent, AppComponent],
+  providers: providers,
   imports: [
     AppEndpointModule,
     SharedEstimatingContentProviderTopazComponentFeatureModule,
@@ -526,9 +535,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     StoreRouterConnectingModule.forRoot(),
-    !env.environment.production
-      ? StoreDevtoolsModule.instrument({ stateSanitizer: stateSanitizer, connectInZone: true })
-      : [],
     AppRoutingModule,
     TranslocoModule,
     TranslocoLocaleModule,

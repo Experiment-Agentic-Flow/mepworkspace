@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -25,6 +25,7 @@ export class DistributionBoardIncomerProtectionComponent implements OnInit, OnDe
 
   deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined>;
   subscriptions: Subscription[] = []
+  isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, 
     route: ActivatedRoute,
@@ -39,6 +40,8 @@ export class DistributionBoardIncomerProtectionComponent implements OnInit, OnDe
     navigationService.deviceCallerPath = `/db/${this.projectId}/${this.dbId}/incomerprotection`;
 
     this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$;
+
+   this.isInputEnabledSignal = protectivedeviceFacade.inputEnabledSignal
   }
 
   ngOnInit(): void {

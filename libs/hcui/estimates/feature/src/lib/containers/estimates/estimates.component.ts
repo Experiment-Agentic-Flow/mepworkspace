@@ -2,10 +2,10 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable } from 'rxjs';
-import { filter, take, takeWhile, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { filter, map, take, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-estimates',
@@ -26,11 +26,12 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
 
   constructor(
     private estimatesFacade: HcuiEstimatesFacade,
-    private estimateStateService: StateService,
     private route: ActivatedRoute,
-    private projectsApi: ProjectsApi
+    private projectsApi: ProjectsApi,
+    private authenticateApi: AuthenticateApi, 
+
   ) {
-    this.isAuthenticated$ = estimateStateService.isAuthenticated$;
+    this.isAuthenticated$ = authenticateApi.isAuthenticated$;
 
     this.route.url.pipe(take(1)).subscribe((urlSegments) => {
       if (urlSegments && urlSegments.length > 1) {
@@ -51,17 +52,17 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
 
   ngOnInit() {
     if (!this.projectId) {
-      this.estimateStateService.selectedProjectId$.pipe(takeWhile(() => this.alive)).subscribe((projectId) => {
+      this.projectsApi.selectedProjectId$.pipe(takeWhile(() => this.alive)).subscribe((projectId) => {
         this.projectId = projectId;
       });
     } else {
-      this.estimateStateService.allUserProjects$.pipe(takeWhile(() => this.alive)).subscribe((allUserProjects) => {
+      this.projectsApi.allProjects$.pipe(takeWhile(() => this.alive)).subscribe((allUserProjects) => {
         const selectedProject = allUserProjects.find((x) => x.id === this.projectId);
 
         if (!selectedProject) {
           this.projectsApi.setProjectWithoutAccess(this.projectId);
-        } else {
-          this.estimateStateService.setProjectId(this.projectId);
+          } else {
+          this.projectsApi.selectProject(this.projectId);
         }
       });
     }

@@ -1,5 +1,5 @@
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
-import { TextInputLogic, TextInputLogicMode } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
+import { TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 
 export class TakeoffVariable {
   static valueBelowMinWarnCode = "valueBelowMinWarn";

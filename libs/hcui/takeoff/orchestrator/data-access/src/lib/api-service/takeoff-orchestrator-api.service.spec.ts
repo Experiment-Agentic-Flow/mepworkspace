@@ -4,6 +4,8 @@ import { Store } from '@ngrx/store';
 import { TakeoffOrchestratorApiService } from './takeoff-orchestrator-api.service';
 import { ISignalRHub, createSignalRHub, stopSignalRHub, findHub } from 'ngrx-signalr-core';
 import { provideMockStore } from '@ngrx/store/testing';
+import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
+import { of } from 'rxjs';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -15,14 +17,63 @@ describe('TakeoffOrchestratorApiService', () => {
   const takeoffOrchestratorHubConfigStub = {
     takeoffSagaHubConfig: { hubName: undefined, url: 'undefined' },
   };
- 
+  const takeoffOrchestratorFacadeStub = {
+    updateTakeoffByScaleChange: jest.fn(),
+    startDeleteTakeoff: jest.fn(),
+    unlinkLineItemAnnotation: jest.fn(),
+    isChangeScaleInProgress$: of(false),
+  };
+
   beforeEach(() => {
+    TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
         TakeoffOrchestratorApiService,
         provideMockStore(),
         { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
+        { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacadeStub },
+
       ],
+    });
+  });
+
+  describe('isChangeScaleInProgress$', () => {
+    it('should expose isChangeScaleInProgress$ from the facade', () => {
+      const initialValue = false;
+      const mockObservable = of(initialValue);
+
+      takeoffOrchestratorFacadeStub.isChangeScaleInProgress$ = mockObservable;
+
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
+
+      let resultValues: boolean[] = [];
+      takeoffOrchestratorApi.isChangeScaleInProgress$.subscribe(value => {
+        resultValues.push(value);
+      });
+
+      expect(resultValues[0]).toBe(initialValue);
+    });
+
+    it('should update when facade observable changes', () => {
+      const changedValue = true;
+      const mockObservable = of(changedValue);
+      takeoffOrchestratorFacadeStub.isChangeScaleInProgress$ = mockObservable;
+
+      const updatedApi = TestBed.inject(TakeoffOrchestratorApiService);
+
+      let updatedValues: boolean[] = [];
+      updatedApi.isChangeScaleInProgress$.subscribe(value => {
+        updatedValues.push(value);
+      });
+
+      expect(updatedValues[0]).toBe(changedValue);
+    });
+
+    it('should reflect the same observable instance from the facade', () => {
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
+      const facade = TestBed.inject(TakeoffOrchestratorFacade);
+
+      expect(takeoffOrchestratorApi.isChangeScaleInProgress$).toBe(facade.isChangeScaleInProgress$);
     });
   });
 
@@ -75,6 +126,36 @@ describe('TakeoffOrchestratorApiService', () => {
         url: `${takeoffOrchestratorConfig.url}?estimateId=${estimateId}&userId=${userId}&transactionId=${transactionId}`,
       };
       expect(storeMock.dispatch).toHaveBeenCalledWith(ngrxSignalr.stopSignalRHub(expectedHubConnection));
+    });
+  });
+
+  describe('startDeleteTakeoff', () => {
+    it('should call startDeleteTakeoff() from the facade', () => {
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
+      const deleteItems = {
+        estimateLineItemIdList: ['item1', 'item2'],
+        annotationGroupIdList: ['group1'],
+        estimateId: 'estimateId',
+      };
+
+      takeoffOrchestratorApi.startDeleteTakeoff(deleteItems);
+
+      expect(takeoffOrchestratorFacadeStub.startDeleteTakeoff).toHaveBeenCalledWith(deleteItems);
+    });
+  });
+
+  describe('unlinkLineItemAnnotation', () => {
+    it('should call unlinkLineItemAnnotation() from the facade', () => {
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
+      const unlinkItem = {
+        estimateLineItemId: 'item1',
+        estimateId: 'estimateId',
+        annotationGroupId: 'group1',
+      };
+
+      takeoffOrchestratorApi.unlinkLineItemAnnotation(unlinkItem);
+
+      expect(takeoffOrchestratorFacadeStub.unlinkLineItemAnnotation).toHaveBeenCalledWith(unlinkItem);
     });
   });
 });

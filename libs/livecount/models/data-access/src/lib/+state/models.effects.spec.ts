@@ -35,7 +35,7 @@ describe(ModelsEffects.name, () => {
     connectFileId: 'connectFileId',
     groupingDefinition: [],
     itemTypes: [],
-    modelProperties: [],
+    activeProperties: [],
     versionId: '1',
   };
   let addModel: AddModelDetails = {
@@ -49,8 +49,8 @@ describe(ModelsEffects.name, () => {
     customerId: 'customerId',
     connectFileId: 'connectFileId',
     itemTypes: ['other', 'beam', 'column'],
-    modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
     groupingDefinition: ['Class,Tekla Common'],
+    activeProperties: [],
   };
   const applicationId = 'test-application-id';
   const customerId = 'customerId';
@@ -92,7 +92,7 @@ describe(ModelsEffects.name, () => {
           status: '',
           groupingDefinition: [],
           itemTypes: [],
-          modelProperties: [],
+          activeProperties: [],
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
@@ -186,61 +186,6 @@ describe(ModelsEffects.name, () => {
     });
   });
 
-  describe('loadModelProperties$', () => {
-    it('should dispatch modelsPropertiesLoaded', () => {
-      const serviceStub = TestBed.inject(ModelsService);
-      const response = {
-        items: [
-          {
-            idx: 0,
-            name: 'Trimble Connect Identity Data',
-            props: [
-              {
-                name: 'Family Name',
-                type: PropertyType.StringValue,
-                format: 'date-time',
-                nullable: false,
-              },
-              {
-                name: 'Family Type',
-                type: PropertyType.StringValue,
-                format: 'date-time',
-                nullable: false,
-              },
-            ],
-          },
-        ],
-        offset: 0,
-        offsetNext: 0,
-        total: 0,
-        count: 0,
-      };
-      const serviceSpy = jest.spyOn(serviceStub, 'loadModelProperties').mockReturnValue(of(response));
-      actions = hot('-a-|', {
-        a: ModelsActions.loadModelProperties({ modelId: model.connectFileId }),
-      });
-      const expected = hot('-a-|', {
-        a: ModelsActions.modelPropertiesLoaded({
-          properties: [
-            {
-              id: 'Family Name,Trimble Connect Identity Data',
-              name: 'Family Name',
-              setName: 'Trimble Connect Identity Data',
-              type: PropertyType.StringValue,
-            },
-            {
-              id: 'Family Type,Trimble Connect Identity Data',
-              name: 'Family Type',
-              setName: 'Trimble Connect Identity Data',
-              type: PropertyType.StringValue,
-            },
-          ],
-        }),
-      });
-      expect(effects.loadModelProperties$).toBeObservable(expected);
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-    });
-  });
 
   describe('saveTemplate$', () => {
     it('should dispatch saveTemplateSuccess', () => {
@@ -302,34 +247,34 @@ describe(ModelsEffects.name, () => {
   describe('updateModel$', () => {
     it('should dispatch updateModelSuccess when updateModel endPoint returns true ', () => {
       const serviceStub = TestBed.inject(ModelsService);
-      const serviceSpy = jest.spyOn(serviceStub, 'updateModel').mockReturnValue(of(true));
+      const serviceSpy = jest.spyOn(serviceStub, 'updateModels').mockReturnValue(of(true));
       actions = hot('-a-|', {
-        a: ModelsActions.updateModel({
-          update3DModelRequest: { id: '1', fieldName: 'name', updatedValue: 'updatedName' },
+        a: ModelsActions.updateModels({
+          update3DModelsRequest: [{ id: '1', fieldName: 'name', updatedValue: 'updatedName' }],
         }),
       });
       const expected = hot('-a-|', {
-        a: ModelsActions.updateModelSuccess({
-          update3DModelRequest: { id: '1', fieldName: 'name', updatedValue: 'updatedName' },
+        a: ModelsActions.updateModelsSuccess({
+          update3DModelsRequest: [{ id: '1', fieldName: 'name', updatedValue: 'updatedName' }],
         }),
       });
-      expect(effects.updateModel$).toBeObservable(expected);
+      expect(effects.updateModels$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should emit an error action when there has been error updating model', () => {
       actions = hot('a', {
-        a: ModelsActions.updateModel({
-          update3DModelRequest: { id: '1', fieldName: 'name', updatedValue: 'updatedName' },
+        a: ModelsActions.updateModels({
+          update3DModelsRequest: [{ id: '1', fieldName: 'name', updatedValue: 'updatedName' }],
         }),
       });
       const serviceStub = TestBed.inject(ModelsService);
-      jest.spyOn(serviceStub, 'updateModel').mockReturnValue(throwError('test-error'));
+      jest.spyOn(serviceStub, 'updateModels').mockReturnValue(throwError('test-error'));
 
       const subject: ModelsEffects = TestBed.inject(ModelsEffects);
 
-      subject.updateModel$.subscribe((result) => {
-        expect(result.type).toEqual(ModelsActions.updateModelError.type);
+      subject.updateModels$.subscribe((result) => {
+        expect(result.type).toEqual(ModelsActions.updateModelsError.type);
       });
     });
   });

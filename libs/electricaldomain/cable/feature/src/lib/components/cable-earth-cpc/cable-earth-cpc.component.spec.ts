@@ -4,6 +4,7 @@ import { CableEarthCpcComponent } from './cable-earth-cpc.component';
 import { GenericCpcConductor, GenericCpcConductorOptions, CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { signal } from '@angular/core';
 
 describe('CableEarthCpcComponent', () => {
   let component: CableEarthCpcComponent;
@@ -12,7 +13,8 @@ describe('CableEarthCpcComponent', () => {
   let earCpcOpts : GenericCpcConductorOptions = { isUsed: {available: true, notAvailableReason: ""} };
   let cableFacade : Partial<CableFacade> = {
     earthCpc$: of(earCpc),
-    earthCpcOpts$: of(earCpcOpts)
+    earthCpcOpts$: of(earCpcOpts),
+    inputEnabledSignal: signal(true),
   }
 
   beforeEach(() => {

@@ -130,6 +130,7 @@ import { environment } from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { OrchestrationEffects } from './+state/orchestration.effects';
+import { CompanySetupEffects } from './+state/company-setup/company-setup.effects';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -174,6 +175,7 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { TermsStateService } from './module-services/terms-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { COMPANY_SETUP_FEATURE_KEY, companySetupReducer, initialCompanySetupState } from './+state/company-setup/company-setup.reducer';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -330,6 +332,7 @@ const env = browserWindow['__environment'] || {};
         strictActionSerializability: false,
       },
     }),
+    StoreModule.forFeature(COMPANY_SETUP_FEATURE_KEY, companySetupReducer, { initialState: initialCompanySetupState }),
     StoreRouterConnectingModule.forRoot(),
     StoreDevtoolsModule.instrument({ connectInZone: true }), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     AppRoutingModule,
@@ -359,7 +362,7 @@ const env = browserWindow['__environment'] || {};
     WjGridModule,
     WjInputModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthConfig),
-    EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
+    EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects, CompanySetupEffects]),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedMepLicenseFeatureModule,
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
@@ -372,6 +375,7 @@ const env = browserWindow['__environment'] || {};
   ],
   bootstrap: [AppComponent],
 })
+
 export class AppModule {
   constructor(service: TranslocoService) {
     let cultureLanguage = getBrowserCultureLang();

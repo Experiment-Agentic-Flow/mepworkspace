@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import {
-  ApplyActivatedProperties,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
   RestoreTakeoffQuantity,
@@ -21,10 +20,12 @@ import { QuantityTakeoffManagerEffects } from './quantity-takeoff-manager.effect
 import { QuantityTakeoffManagerState } from './quantity-takeoff-manager.reducer';
 import * as quantityTakeoffQuery from './quantity-takeoff-manager.selectors';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
-import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
 import { OPFSService } from '../../services/opfs.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('QuantityTakeoffManagerEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -33,6 +34,7 @@ describe('QuantityTakeoffManagerEffects', () => {
   let estimatesApiMock: jest.Mocked<EstimatesApi>;
   let opfsServiceMock: jest.Mocked<OPFSService>;
   let quantityTakeoffOPFSServiceMock: jest.Mocked<QuantityTakeoffOPFSService>;
+  let featureFlagsApiMock: jest.Mocked<FeatureFlagsApi>;
 
   beforeEach(() => {
     featureState = cloneDeep({
@@ -63,6 +65,10 @@ describe('QuantityTakeoffManagerEffects', () => {
       ngOnDestroy: jest.fn()
     } as unknown as jest.Mocked<QuantityTakeoffOPFSService>;
 
+    featureFlagsApiMock = {
+      getFlagStatus: jest.fn(),
+    } as unknown as jest.Mocked<FeatureFlagsApi>;
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -86,6 +92,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         { provide: EstimatesApi, useValue: estimatesApiMock },
         { provide: OPFSService, useValue: opfsServiceMock },
         { provide: QuantityTakeoffOPFSService, useValue: quantityTakeoffOPFSServiceMock },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
       ],
     });
   });
@@ -304,81 +311,31 @@ describe('QuantityTakeoffManagerEffects', () => {
   });
 
   describe('drawingSelected$', () => {
-    it('should set drawing selected to true', () => {
+    it('should set drawing selected to true when feature flag is enabled', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      
+      // Mock the feature flag as enabled
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+      
+      effect.drawingSelected$.subscribe((action) => emits.push(action));
+      actions$.next(DrawingsEvents.drawingSelected);
+  
+      expect(emits[0]).toEqual(QuantityTakeoffAction.setDrawingSelected({ drawingSelected: true }));
+    });
+  
+    it('should not emit when feature flag is disabled', () => {
+      // Mock the feature flag as disabled
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
+  
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits = [];
       effect.drawingSelected$.subscribe((action) => emits.push(action));
       actions$.next(DrawingsEvents.drawingSelected);
-      expect(emits[0]).toEqual(QuantityTakeoffAction.setDrawingSelected({ drawingSelected: true }));
-    });
-  });
-
-  describe('applyActivatedProperties$', () => {
-    it('should call quantityTakeoffService.applyActivatedProperties with the correct parameters', () => {
-      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
-      let service = TestBed.inject(QuantityTakeoffService);
-      const applyActivatedPropertiesPayload: ApplyActivatedProperties = {
-        estimateId: '123',
-        activatedProperties: [
-          {
-            propertyName: 'Family Name',
-            pSetName: 'Trimble Connect Identity Data',
-            propertyType: PropertyType.StringValue
-          }
-        ]
-      }
-      
-      const serviceSpy = jest.spyOn(service, 'applyActivatedProperties').mockReturnValue(of(undefined));
-      
-      effect.applyActivatedProperties$.subscribe();
-      actions$.next(QuantityTakeoffAction.applyActivatedProperties({ applyActivatedProperties: applyActivatedPropertiesPayload }));
-      
-      expect(serviceSpy).toHaveBeenCalledWith(applyActivatedPropertiesPayload);
-    });
-
-    it('should dispatch loadActiveProperties on success', () => {
-      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
-      const emits = [];
-      const applyActivatedPropertiesPayload: ApplyActivatedProperties = {
-        estimateId: '123',
-        activatedProperties: [
-          {
-            propertyName: 'Family Name',
-            pSetName: 'Trimble Connect Identity Data',
-            propertyType: PropertyType.StringValue
-          }
-        ]
-      };
-      let service = TestBed.inject(QuantityTakeoffService);
-      jest.spyOn(service, 'applyActivatedProperties').mockReturnValue(of(undefined));
-      jest.spyOn(service, 'getActiveProperties').mockReturnValue(of([]));
-
-      effect.applyActivatedProperties$.subscribe((action) => emits.push(action));
-      actions$.next(QuantityTakeoffAction.applyActivatedProperties({ applyActivatedProperties: applyActivatedPropertiesPayload }));
-
-      expect(emits[0]).toEqual(QuantityTakeoffAction.loadActiveProperties({ estimateId: '123' }));
-    });
-
-    it('should dispatch loadActivePropertiesFailure on error', () => {
-      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
-      const emits = [];
-      const applyActivatedPropertiesPayload: ApplyActivatedProperties = {
-        estimateId: '123',
-        activatedProperties: [
-          {
-            propertyName: 'Family Name',
-            pSetName: 'Trimble Connect Identity Data',
-            propertyType: PropertyType.StringValue
-          }
-        ]
-      };
-      let service = TestBed.inject(QuantityTakeoffService);
-      jest.spyOn(service, 'applyActivatedProperties').mockReturnValue(throwError('error'));
-
-      effect.applyActivatedProperties$.subscribe((action) => emits.push(action));
-      actions$.next(QuantityTakeoffAction.applyActivatedProperties({ applyActivatedProperties: applyActivatedPropertiesPayload }));
-
-      expect(emits[0]).toEqual(QuantityTakeoffAction.loadActivePropertiesFailure({ error: 'error' }));
+  
+      expect(emits.length).toBe(0);
     });
   });
 
@@ -505,6 +462,7 @@ describe('QuantityTakeoffManagerEffects', () => {
           jobModelsList
         })
       );
+      actions$.next(QuantityTakeoffAction.processModelUpdates({ jobModelsList }));
 
       // Verify the result
       expect(quantityTakeoffOPFSService.processConnectFilesData).toHaveBeenCalledWith(jobModelsList);

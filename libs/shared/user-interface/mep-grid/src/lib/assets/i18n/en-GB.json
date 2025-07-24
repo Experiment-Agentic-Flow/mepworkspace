@@ -9,7 +9,8 @@
     "reorderItemsDisabledEmptyGrid": "There are no items to order",
     "reorderItemsDisabledAddingRow": "Add in-progress item first",
     "selectedItemsCount": "selected",
-    "totalItemsCount": "items"
+    "totalItemsCount": "items",
+    "clearSelection": "Clear"
   },
   "grouping": {
     "groupings": "Groupings",

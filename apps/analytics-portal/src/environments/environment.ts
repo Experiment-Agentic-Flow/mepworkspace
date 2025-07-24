@@ -59,14 +59,14 @@ export const environment = {
 
   // Web Service Urls (When running services on localhast)
   // reportServiceUrl: 'http://localhost:2502/',
-   notificationServiceUrl: 'http://localhost:19883/',
-  // userServiceUrl: 'http://localhost:42951/',
+  // notificationServiceUrl: 'https://localhost:19883/',
+  // userServiceUrl: 'https://localhost:15931/userservice/',
   // customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list'
 
   // Web Service Urls (Dev Environment)
   reportServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/ReportService/v1/',
-  //notificationServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/NotificationService/v1/',
   userServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/UserService/v1/',
+  notificationServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/NotificationService/v1/',
   customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
   profilesBaseUrl: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0',
 
@@ -132,7 +132,7 @@ export const environment = {
       fabShop: '3d22e6f2-0111-44a6-8fc7-d751927f1004',
       accubid: '3ee03f46-24de-4c67-b140-8ea9e349f72b',
       mepcontent: '443247a1-8107-41e6-91b7-4a9df494c4b7',
-      connect2fab: '3ee03f46-24de-4c67-b140-8ea9e349f72b'
+      connect2fab: 'a4af4423-2a04-4d53-89c7-bea669df7df8',
     },
     internal: {
       trimbleConstructionContent: '4027e2cf-d057-4274-b90f-1448c1e1453b',

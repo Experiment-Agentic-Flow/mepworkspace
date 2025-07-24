@@ -730,6 +730,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           countedSegments: 0,
         } as Quantities);
 
+        const continueRun = true;
         tool.onMouseUp({ e: new MouseEvent('test') });
 
         (objectFactory.buildCircle as jest.Mock).mockClear().mockImplementation((options, left, top) => {
@@ -772,7 +773,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
 
         tool.onMouseUp({ e: new MouseEvent('test') });
 
-        tool.endRun({ continueRun: true });
+        tool.endRun({ continueRun: continueRun });
 
         const allCounts = [
           {
@@ -855,7 +856,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           unCount: false,
           notify: true,
           context: null,
-          runEnded: true,
+          runEnded: !continueRun,
           actionType: ActionType.createGroup
         });
 
@@ -1208,23 +1209,6 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(runInfo.drawingCounts.length).toEqual(3);
         expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[0])).toEqual(true);
         expect(runInfo.drawingCounts.includes(existingFirstCircleAllCounts[1])).toEqual(true);
-      });
-
-      it('should invoke runContinuedSuccessfullyCallBack if ending continued run', () => {
-        const mockRunInfo = {
-          groupType: AnnotationGroupType.manualCountTakeoff,
-          revisionId: 'revisionId',
-          drawingName: 'drawingName',
-          linkPointId: 'linkPointId',
-        } as MultiPageRunInfo;
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockReturnValue(mockRunInfo);
-
-        tool.onMouseUp({ e: new MouseEvent('test') });
-        tool.onMouseUp({ e: new MouseEvent('test') });
-
-        tool.endRun({ continueRun: false });
-
-        expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).toHaveBeenCalled();
       });
     });
 

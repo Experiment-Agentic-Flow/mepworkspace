@@ -128,11 +128,12 @@ export class AssemblyLibrarySearchService {
     );
   }
 
-  private mapItemToAssembly(item: { id: string; description: string }): LengthCountAssemblyDetail {
+  private mapItemToAssembly(item: { id: string; description: string; assemblyType: string }): LengthCountAssemblyDetail {
     let mappedData = <LengthCountAssemblyDetail>{};
 
     mappedData.assemblyId = item.id;
     mappedData.name = item.description;
+    mappedData.assemblyType = item.assemblyType;
 
     return mappedData;
   }
@@ -145,10 +146,12 @@ export class AssemblyLibrarySearchService {
       switchMap(([assemblyDetail, assemblyItems]) => {
         const lengthCountAssemblyDetail = {
           assemblyId: assemblyDetail.id,
+          assemblyCategory: assemblyDetail.assemblyCategory,
+          assemblyType: assemblyDetail.assemblyType,
           name: assemblyDetail.description,
-          items: assemblyItems.items,
-          totalItems: assemblyItems.totalItems,
-          totalPages: assemblyItems.totalPages,
+          items: assemblyItems?.items || [],
+          totalItems: assemblyItems?.totalItems || 0,
+          totalPages: assemblyItems?.totalPages || 0,
         } as LengthCountAssemblyDetail;
 
         if (!assemblyItems || assemblyItems.totalItems == 0) {
@@ -225,6 +228,7 @@ export class AssemblyLibrarySearchService {
       //Overwrite calculationType with calculationBase retrived the assembly item
       lengthCountAssemblyComponent.calculationType = (component as any).calculationBase;
       lengthCountAssemblyComponent.catalog = Catalog.TopazComponent;
+      lengthCountAssemblyComponent.isQuotedItem = component.isQuotedItem;
       return lengthCountAssemblyComponent;
     });
   }
@@ -243,6 +247,7 @@ export class AssemblyLibrarySearchService {
       //HON-27770 - Temporary fix until assemblyItem is updated to use calculationBase
       //Overwrite calculationType with calculationBase retrived the assembly item
       lengthCountAssemblyComponent.calculationType = (component as any).calculationBase;
+      lengthCountAssemblyComponent.isQuotedItem = component.isQuotedItem;
 
       return lengthCountAssemblyComponent;
     });

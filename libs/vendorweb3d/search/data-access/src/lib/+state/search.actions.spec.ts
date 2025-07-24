@@ -89,6 +89,8 @@ describe('Search Actions', () => {
         materials: [],
         installTypes: [],
         productTypes: [],
+        materialSchedule: [],
+        pressureClass: [],
       },
     });
 

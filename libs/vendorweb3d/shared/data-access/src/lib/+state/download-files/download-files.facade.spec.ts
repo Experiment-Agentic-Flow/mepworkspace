@@ -111,5 +111,11 @@ describe('DownloadFilesFacade', () => {
       downloadFilesFacade.applicationVersion(applicationVersion);
       expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.applicationVersion({ applicationVersion }));
     });
+
+    it('should dispatch fetchLatestProductImage action', () => {
+      const productId = 1;
+      downloadFilesFacade.fetchLatestProductImage(productId);
+      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.fetchLatestProductImage({ productId }));
+    });
   });
 });

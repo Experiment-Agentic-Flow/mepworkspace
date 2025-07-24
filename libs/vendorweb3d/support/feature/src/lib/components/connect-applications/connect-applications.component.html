@@ -1,4 +1,9 @@
-<div class="connect-applications" [mepSpinner]="areApplicationLoading" mepSpinnerSize="large">
+<div *ngIf="areApplicationLoading" class="loading-spinner-container">
+  <div [mepSpinner]="true" mepSpinnerSize="large"></div>
+  <div class="loading-spinner-text">Loading...</div>
+</div>
+
+<div class="connect-applications" *ngIf="!areApplicationLoading">
   <h1>Connect Applications</h1>
   <p>Optimize your processes with our applications</p>
 
@@ -26,6 +31,7 @@
                   offset: '0 1',
                 },
                 width: 'max-content',
+                wrapperAttr: { class: 'connect-apptications-dropdown-box-overlay' },
               }"
               [ngClass]="{ active: appConnectors[item.id].isExpanded }"
               [(opened)]="appConnectors[item.id].isExpanded"
