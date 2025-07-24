@@ -318,7 +318,7 @@ export class TakeoffItemGridConfig {
     const newValue = this.extractNewValue(incomingPropertyChange);
 
     // Apply the update to the item
-    const prevValue = this.updateItemProperty(item, propertyUpdated, existingProperty, newValue, parentId);
+    const prevValue = this.updateItemProperty(item, propertyUpdated, existingProperty, newValue);
 
     // Handle parent item updates if needed
     const parentItem = this.handleParentItemUpdate(parentId, propertyUpdated, newValue, prevValue);
@@ -360,8 +360,7 @@ export class TakeoffItemGridConfig {
     item: ConnectFileItem,
     propertyName: string,
     existingProperty: any,
-    newValue: number | string,
-    parentId?: string
+    newValue: number | string
   ): number {
     let prevValue = 0;
 
@@ -369,10 +368,8 @@ export class TakeoffItemGridConfig {
     if (this.isPropertyDetail(existingProperty)) {
       prevValue = existingProperty.value;
       if (prevValue !== newValue) {
-        // Set originalValue if:
-        // 1) this is a parent item (no parentId) that hasn't been manually edited OR 
-        // 2) this is an element (has parentId)
-        if (!parentId && !existingProperty.isManuallyEdited || parentId) {
+        // Set originalValue if, it is not manually edited      
+        if (!existingProperty.isManuallyEdited) {
           existingProperty.originalValue = prevValue;
         }
         existingProperty.value = newValue;
@@ -470,7 +467,7 @@ export class TakeoffItemGridConfig {
       parentItem[prop].value = parentItem[prop].value + (newValue - prevValue);
     } else {
       //update Original value, if isManuallyEdited is true, So that the aggregated will be correct on reverting
-      parentItem[prop].originalValue = parentItem[prop].value + (newValue - prevValue);
+      parentItem[prop].originalValue = parentItem[prop].originalValue + (newValue - prevValue);
     }
   }
 

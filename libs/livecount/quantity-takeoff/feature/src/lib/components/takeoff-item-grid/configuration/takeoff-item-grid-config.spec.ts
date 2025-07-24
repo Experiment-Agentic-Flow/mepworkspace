@@ -949,7 +949,7 @@ describe('TakeoffItemGridConfig', () => {
       const values = { count: { value: 7 } };
       const result = await (config as any).applyItemUpdate(selectedEstimateId, parentId, key, values);
       expect(config.loadedElements[0].count.value).toBe(7);
-      expect(config.loadedItems[0].count.originalValue).toBe(10 + (7 - 1)); // prevValue = 1
+      expect(config.loadedItems[0].count.originalValue).toBe(5 + (7 - 1)); // original value + (newValue - prevValue)
       expect(result).toBe(true);
     });
 
