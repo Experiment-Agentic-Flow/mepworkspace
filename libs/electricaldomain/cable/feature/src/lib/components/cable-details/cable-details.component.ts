@@ -31,7 +31,6 @@ import { UiconfigDirective } from 'libs/electricaldomain/common/directives/src/l
         CableDepthOfLayUi,
         CableSoilThermalResistivityUi,
         CableDistanceUi,
-        UiconfigDirective,
     ],
     templateUrl: './cable-details.component.html',
     styleUrls: ['./cable-details.component.scss']
