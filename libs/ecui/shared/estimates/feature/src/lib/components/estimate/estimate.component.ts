@@ -372,9 +372,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
   private undoRedoActiveEntryChangedSubject: Subscription;
 
-  emptyRowSelected: boolean;
-  knownWindowsList: KnownAppWindow[];
-
   readonly fieldNameForAlternateIds = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("wbs") + "." + FieldPath.nameof<EstimateInfoSectionWbs>("alternateWbsTypeIds");
   readonly fieldNameForAttributeWbsTypeIds = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("wbs") + "." + FieldPath.nameof<EstimateInfoSectionWbs>("attributeWbsTypeIds");
   readonly fieldNameForProjectSize = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("estimate") + "." + FieldPath.nameof<EstimateInfoSectionEstimate>("projectSize");
