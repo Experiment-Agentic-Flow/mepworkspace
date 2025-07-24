@@ -182,6 +182,7 @@ import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { Store, StoreModule } from '@ngrx/store';
+import { provideStoreDevtools, StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import LogRocket from 'logrocket';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -259,7 +260,6 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { provideStoreDevtools } from '@ngrx/store-devtools';
 
 
   const providers: (EnvironmentProviders | Provider) = [
@@ -473,6 +473,7 @@ import { provideStoreDevtools } from '@ngrx/store-devtools';
             return undefined;
           }
         },
+        showSpinnerDuringScaleChange: isScaleChangeEnabled()
       };
     }),
   ];

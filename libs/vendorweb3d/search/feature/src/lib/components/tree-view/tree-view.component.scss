@@ -10,6 +10,35 @@ h1 {
   margin: 0;
 }
 
+.loading-spinner-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  z-index: 1001;
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  .mep-spinner {
+    div {
+      border-color: $primary-prog-grey7 transparent transparent transparent;
+    }
+  }
+
+  .loading-spinner-text {
+    font-size: $font-size-18;
+    color: $primary-prog-grey9;
+    margin-top: 150px;
+    margin-left: 10px;
+    position: static;
+    display: block;
+    text-align: center;
+  }
+}
+
 .tree-view-subtitle {
   font-size: $font-size-12;
   font-weight: $font-weight-bold;
