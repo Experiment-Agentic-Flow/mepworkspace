@@ -187,7 +187,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     });
   }
 
-  onIsAreaCollapsedChanged(isCollapsed: boolean): void {
+  onToggleCollapseButton(isCollapsed: boolean): void {
     if (isCollapsed) {
       this.collapseArea();
     } else {
