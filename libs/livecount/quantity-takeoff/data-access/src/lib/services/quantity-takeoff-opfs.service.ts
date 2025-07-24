@@ -365,6 +365,16 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     // 3. Save the updated array back to OPFS
     return await firstValueFrom(this.saveEstimateElements(estimateId, elements));
   }
+
+  async deleteQuantityTakeoffItem(itemId: string){
+    try {
+      // Call the OPFS service to delete the item
+      return await firstValueFrom(this.opfsService.deleteQuantityTakeoffItem(itemId));
+    } catch (error) {
+      console.error(`Failed to delete quantity takeoff item ${itemId}:`, error);
+      return false;
+    }
+  }
   /**
    * Download connect models from provided model list and save them to OPFS
    * First deletes the estimate subdirectory to ensure clean data

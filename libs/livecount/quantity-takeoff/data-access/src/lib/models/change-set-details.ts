@@ -8,6 +8,7 @@ export interface ChangeSetDetails {
   estimateId: string;
   parentId?: string;
   changesets: ChangeSet[];
+  isDeleted?: boolean;
 }
 
 export interface ChangeSetUpdateRequest {
