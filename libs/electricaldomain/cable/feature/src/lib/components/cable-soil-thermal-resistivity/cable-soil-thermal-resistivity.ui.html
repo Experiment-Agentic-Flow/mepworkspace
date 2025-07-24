@@ -43,8 +43,8 @@
                             inGroudProperties.opts.soilThermalResistivity
                         )"
                         class="sub-text error" style="line-height: normal">{{t('cable.details.errors.soilThermalRes',
-                        {min: inGroudProperties.opts.soilThermalResistivity.minValue,
-                        max:inGroudProperties.opts.soilThermalResistivity.maxValue})}}</label>
+                        {min: inGroudProperties.opts.soilThermalResistivity.minValue | number,
+                        max:inGroudProperties.opts.soilThermalResistivity.maxValue | number})}}</label>
                 </div>
 
                 <!---->
@@ -62,7 +62,7 @@
                             <mat-option class="dropdown-input-text dropdown-option-notick"
                                 *ngFor="let item of inGroudProperties.opts.soilThermalResistivitySelOptions.availableOptions"
                                 [value]="item.value">
-                                {{item.value}}
+                                {{item.value | number}}
                             </mat-option>
                         </mat-select>
                     </div>
@@ -109,8 +109,8 @@
                             <label
                                 *ngIf="!checkIfCsValid(csModel.value, inGroudProperties.opts.overrideCs, inGroudProperties.settings.shouldOverrideCs)"
                                 class="sub-text error" style="line-height: normal">
-                                {{t('cable.details.errors.overriddenDeratingFactor', {deratingFactor:'Cs', min: inGroudProperties.opts.overrideCs.minValue,
-                                max: inGroudProperties.opts.overrideCs.maxValue})}}</label>
+                                {{t('cable.details.errors.overriddenDeratingFactor', {deratingFactor:'Cs', min: inGroudProperties.opts.overrideCs.minValue | number,
+                                max: inGroudProperties.opts.overrideCs.maxValue | number})}}</label>
                         }
                         @else {
                             <div class="input-container medium">
