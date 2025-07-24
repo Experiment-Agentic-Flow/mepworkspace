@@ -119,9 +119,10 @@
   },
   "designationsAutoCreate": {
     "createDesignationsFromSchedules": "Créer une liste de désignation à partir des horaires",
+    "createDesignationsButton": "Créer des désignations",
     "cancel": "Annuler",
-    "createDesignationsFromListTitle": "Créer des désignations à partir de plannings",
-    "createDesignationsFromListDescription": "Naviguez dans les dessins précédemment sélectionnés et mettez en surbrillance les plannings à utiliser pour la création de désignations",
+    "createDesignationsFromListTitle": "Créer des désignations à partir de calendriers",
+    "createDesignationsFromListDescription": "Naviguez dans les dessins précédemment sélectionnés et mettez en évidence les nomenclatures à utiliser pour la création des désignations.",
     "selectDrawingMessage": "Aucun dessin sélectionné",
     "selectDrawingDescription": "Sélectionnez un dessin avec des nomenclatures pour créer automatiquement des désignations à partir de"
   },
