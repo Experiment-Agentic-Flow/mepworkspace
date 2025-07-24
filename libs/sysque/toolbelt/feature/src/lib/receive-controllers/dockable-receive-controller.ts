@@ -321,6 +321,6 @@ export class DockableReceiveController {
     state.releaseVersion = releaseVersion;
     state.isLicenseValid = isLicenseValid;    
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
-    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOCK_REVIT_VERSION, { releaseVersion, isLicenseValid });
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DOCK_RELEASE_VERSION_LICENSE_STATUS, { releaseVersion, isLicenseValid });
   }
 }
