@@ -28,7 +28,7 @@ export interface IFeatureToggle {
   TruEst_DEV_ScaleChange: boolean;
   DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
-
+  TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -67,8 +67,9 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_FaultToleranceUpdate: boolean;
   TruEst_DEV_FilterTopazResults: boolean;
   TruEst_DEV_ScaleChange: boolean;
-  DEV_TruEst_Quotes: boolean; 
+  DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
+  TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -109,4 +110,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_ScaleChange: false,
   DEV_TruEst_Quotes: false,
   TruEst_Designations_AutoCreate: false,
+  TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo: false,
 };
