@@ -940,16 +940,8 @@ function buildAnnotationsDeleted(
 function updateMultiPageGroups(annotationGroups: AnnotationGroup[], currentAnnotationGroup: AnnotationGroup) {
   if (currentAnnotationGroup.multiPageId) {
     const multiPageAnnotationGroups: AnnotationGroup[] = annotationGroups
-      .filter(
-        (annotationGroup) =>
-          annotationGroup.multiPageId === currentAnnotationGroup.multiPageId &&
-          annotationGroup.id !== currentAnnotationGroup.id
-      )
+      .filter((annotationGroup) => annotationGroup.multiPageId === currentAnnotationGroup.multiPageId)
       .map((annotationGroup) => cloneDeep(annotationGroup));
-
-    if (multiPageAnnotationGroups?.length === 0) {
-      return;
-    }
 
     const drawingCounts = (
       currentAnnotationGroup.annotations.find(
@@ -1030,8 +1022,9 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
         if (saveObject.annotationGroup.estimateLineItemId) {
           savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
         }
-        annotationGroups[existingIndex] = saveObject.annotationGroup;
+        // update first any multi-page groups associated with the saved group
         updateMultiPageGroups(annotationGroups, saveObject.annotationGroup);
+        annotationGroups[existingIndex] = saveObject.annotationGroup;
       }
     } else {
       if (saveObject.crudOperation === CrudOperation.delete) {
@@ -1039,10 +1032,11 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
       } else {
         // if save
         if (saveObject.annotationGroup.drawingId === previousState.drawingId) {
-          // only show annotations for the current drawing
+          // update first any multi-page groups associated with the current drawing and saved group
+          updateMultiPageGroups(annotationGroups, saveObject.annotationGroup);
+          // set the annotation groups only for the current drawing
           annotationGroups.push(saveObject.annotationGroup);
         }
-        updateMultiPageGroups(annotationGroups, saveObject.annotationGroup);
 
         savedGroupIds.push(saveObject.annotationGroup.id);
         if (saveObject.annotationGroup.estimateLineItemId) {
