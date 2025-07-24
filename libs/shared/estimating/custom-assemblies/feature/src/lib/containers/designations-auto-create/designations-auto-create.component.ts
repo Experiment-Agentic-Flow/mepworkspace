@@ -9,6 +9,7 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
 import { of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
+
 @Component({
     selector: 'mep-designations-auto-create',
     templateUrl: './designations-auto-create.component.html',
@@ -41,6 +42,8 @@ export class DesignationsAutoCreateComponent {
     userId: this.authenticateApi.userId(),
     userName: this.authenticateApi.userName(),
   }
+
+  createDesignationsButtonDisabled = true;
 
   constructor(
     private aiDesignationsFacade: AiDesignationsFacade,
