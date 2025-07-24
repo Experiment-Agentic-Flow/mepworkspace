@@ -2029,12 +2029,12 @@ describe('Annotations Reducer', () => {
           {
             actionType: 'test' as ActionType,
             crudOperation: CrudOperation.save,
-            annotationGroup: { id: 'test-groupId1', multiPageId: 'test-multiPageId1' },
+            annotationGroup: { id: 'test-groupId1', multiPageId: 'test-multiPageId1', annotations: [] },
           },
           {
             actionType: 'test' as ActionType,
             crudOperation: CrudOperation.delete,
-            annotationGroup: { id: 'test-groupId2', multiPageId: 'test-multiPageId2' },
+            annotationGroup: { id: 'test-groupId2', multiPageId: 'test-multiPageId2', annotations: [] },
           },
         ] as AnnotationGroupSaveObject[])
       );
