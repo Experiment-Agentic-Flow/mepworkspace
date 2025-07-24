@@ -97,6 +97,7 @@ export class RightClickMenuUpdater {
   }
 
   public dockableAddDefaultItems(item: Item, defaultCategory: string, selectedCategory: string): void {
+    console.log("dockableAddDefaultItems method start");
     if (!item.isSysQueConnectOn && item.shape !== GlobalConstants.Assemblies) {
       this.menuItems.push({ text: GlobalConstants.CopyMenu });
     }
@@ -110,6 +111,7 @@ export class RightClickMenuUpdater {
         this.dockableForSelectedShapes(item, defaultCategory, selectedCategory);
       }
       if(this.releaseVersion && !this.excludedVersions.includes(this.releaseVersion)) {
+        console.log("releaseVersion check");
         this.menuItems.push({ text: 'Report Issue' })
       }
     }
