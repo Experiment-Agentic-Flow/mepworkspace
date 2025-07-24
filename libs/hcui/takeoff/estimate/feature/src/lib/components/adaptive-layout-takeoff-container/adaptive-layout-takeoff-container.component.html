@@ -35,7 +35,10 @@
     <div class="view-container">
       <div class="split-container h-100">
         <as-split direction="vertical" [useTransition]="true">
-          <as-split-area id="takeoffCanvasSplitArea" [size]="splitConfig.areas[0].size">
+          <as-split-area
+            id="takeoffCanvasSplitArea"
+            [size]="splitConfig.isContainerVisible ? splitConfig.size : splitConfig.collapsedSize"
+          >
             <div class="search-panel h-100">
               <div class="search-toolbar">
                 <mep-takeoff-toolbar
@@ -62,7 +65,10 @@
               </div>
             </div>
           </as-split-area>
-          <as-split-area id="takeoffBottomPanelSplit" [size]="splitConfig.areas[1].size">
+          <as-split-area
+            id="takeoffBottomPanelSplit"
+            [size]="splitConfig.isContainerVisible ? 100 - splitConfig.size : 100 - splitConfig.collapsedSize"
+          >
             <div class="audit-trail-panel h-100">
               <div class="audit-trail-content h-100">
                 <mep-takeoff-audit-trail
