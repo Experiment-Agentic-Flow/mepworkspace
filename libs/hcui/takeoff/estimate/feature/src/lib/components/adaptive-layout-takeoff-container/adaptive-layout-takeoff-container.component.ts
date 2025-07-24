@@ -18,6 +18,15 @@ import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 
+const DEFAULT_AREA_SIZE = 50;
+const MIN_AREA_SIZE = 5;
+
+export type TakeoffContainersStorage = {
+  isContainerVisible: boolean;
+  size: number;
+  collapsedSize: number;
+};
+
 @Component({
   selector: 'mep-adaptive-layout-takeoff-container',
   templateUrl: './adaptive-layout-takeoff-container.component.html',
@@ -46,16 +55,10 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
 
   takeoffLayoutModes = TakeoffLayoutMode;
   ToolbarOptions = ToolbarOptions;
-
-  static readonly TAKEOFF_CONTAINERS_AREA_INDEX = 0;
-  static readonly AUDIT_TRAIL_AREA_INDEX = 1;
-  static readonly MAX_AREA_SIZE = 100;
-  static readonly MIN_AREA_SIZE = 0;
-  splitConfig = {
-    areas: [
-      { size: 50, sizeBeforeCollapse: 50 }, // Takeoff containers area
-      { size: 50, sizeBeforeCollapse: 50 }, // Audit trail area
-    ],
+  splitConfig: TakeoffContainersStorage = {
+    isContainerVisible: true,
+    size: DEFAULT_AREA_SIZE,
+    collapsedSize: MIN_AREA_SIZE,
   };
 
   get activeSearchContainer(): TakeoffContainerType {
@@ -162,29 +165,22 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     // Collapse takeoff containers area to the toolbar height (as % of split container), fallback to minimum if not available
     const toolbarElement = this.mepTakeoffToolbarRef?.nativeElement as HTMLElement | undefined;
     const splitContainerElement = toolbarElement?.closest('.split-container') as HTMLElement | undefined;
-    const areas = this.splitConfig.areas;
-    const takeoffIdx = AdaptiveLayoutTakeoffContainerComponent.TAKEOFF_CONTAINERS_AREA_INDEX;
-    const auditIdx = AdaptiveLayoutTakeoffContainerComponent.AUDIT_TRAIL_AREA_INDEX;
+
+    this.splitConfig.isContainerVisible = false;
 
     if (toolbarElement && splitContainerElement) {
       const percent = Math.min(
         100,
         Math.max(0, (toolbarElement.offsetHeight / splitContainerElement.offsetHeight) * 100)
       );
-      areas[takeoffIdx].size = percent;
-      areas[auditIdx].size = 100 - percent;
+      this.splitConfig.collapsedSize = percent;
     } else {
-      const MIN_VISIBLE_PERCENT = 5;
-      areas[takeoffIdx].size = MIN_VISIBLE_PERCENT;
-      areas[auditIdx].size = 100 - MIN_VISIBLE_PERCENT;
+      this.splitConfig.collapsedSize = MIN_AREA_SIZE;
     }
   }
 
   expandArea(): void {
-    // Restore each area's size to its value before collapse, defaulting to 50 if not set
-    this.splitConfig.areas.forEach((area) => {
-      area.size = area.sizeBeforeCollapse ?? 50;
-    });
+    this.splitConfig.isContainerVisible = true;
   }
 
   onIsAreaCollapsedChanged(isCollapsed: boolean): void {
