@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output, signal, input } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output, signal, input, output } from '@angular/core';
 
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
@@ -26,7 +26,7 @@ export class TakeoffContainerComponent implements OnInit {
 
   @Output() onTakeoffToolbarMenuClicked = new EventEmitter<TakeoffContainerType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
-  @Output() toggleCollapseButton = new EventEmitter<boolean>();
+  toggleCollapseButton = output<boolean>();
 
   private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
 
@@ -84,7 +84,6 @@ export class TakeoffContainerComponent implements OnInit {
   }
 
   onToggleCollapseButton(isCollapsed: boolean): void {
-    // Forward the event to parent components
     this.toggleCollapseButton.emit(isCollapsed);
   }
 }
