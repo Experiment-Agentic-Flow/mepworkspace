@@ -10,6 +10,7 @@ import { CanvasComponent, CanvasLassoToolbarComponent, CanvasLayoutComponent } f
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { CommonModule } from '@angular/common';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EventEmitter } from '@angular/core';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
@@ -205,4 +206,35 @@ describe('DesignationsAutoCreateComponent ', () => {
     });
   });
 
+  describe('Cancel button', () => {
+    it('should have cancelButtonClicked output defined', () => {
+      initComponent();
+
+      expect(component.cancelButtonClicked).toBeDefined();
+      expect(component.cancelButtonClicked instanceof EventEmitter).toBe(true);
+    });
+
+    it('should call method and emit event when cancel button is clicked', () => {
+      initComponent();
+      
+      const cancelSpy = jest.spyOn(component.cancelButtonClicked, 'emit');
+      const cancelMethodSpy = jest.spyOn(component, 'onCancelButtonClicked');
+      
+      const cancelButton = fixture.debugElement.query(By.css('#cancelButton'));
+      cancelButton.nativeElement.click();
+      
+      expect(cancelMethodSpy).toHaveBeenCalled();
+      expect(cancelSpy).toHaveBeenCalled();
+    });
+    
+    it('should emit from onCancelButtonClicked', () => {
+      initComponent();
+      
+      const cancelSpy = jest.spyOn(component.cancelButtonClicked, 'emit');
+      
+      component.onCancelButtonClicked({} as MouseEvent);
+      
+      expect(cancelSpy).toHaveBeenCalled();
+    });
+  });
 });
