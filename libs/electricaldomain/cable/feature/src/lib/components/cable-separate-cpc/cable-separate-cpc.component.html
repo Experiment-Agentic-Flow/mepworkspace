@@ -28,7 +28,7 @@
                         [ngClass]="{'disabled' : isDisable}" [disabled]="sepCpc.val.isAuto">
                         <mat-option class="dropdown-input-text dropdown-option-notick"
                             *ngFor="let item of sepCpc.opts.sizeId.availableOptions" [value]="item.value">
-                            {{item.displayValue | formatDecimalNumberWithUnit}}
+                            {{item.displayValue | numberWithUnits}}
                         </mat-option>
                     </mat-select>
                 </div>

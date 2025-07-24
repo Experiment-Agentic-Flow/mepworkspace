@@ -47,7 +47,7 @@
                                 [disabled]= isDisabled>
                                 <mat-option class="details-section-dropdown-input-text dropdown-option-notick"
                                     *ngFor="let item of nsc.opts.reducedNeutralSizeId.availableOptions"
-                                    [value]="item.value">{{item.displayValue | formatDecimalNumberWithUnit }}</mat-option>
+                                    [value]="item.value">{{item.displayValue | numberWithUnits }}</mat-option>
                             </mat-select>
                         </div>
                     </div>
