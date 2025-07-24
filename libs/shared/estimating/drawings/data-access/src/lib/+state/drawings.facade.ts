@@ -187,7 +187,7 @@ export class DrawingsFacade {
         documentId,
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: runScaleDetection,
-        RunTitleBlockInfoExtractionOption: this.runTitleBlockInfoExtraction(),
+        runTitleBlockInfoExtractionOption: this.runTitleBlockInfoExtraction(),
       });
     });
   }

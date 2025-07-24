@@ -442,6 +442,7 @@ describe('DrawingsFacade', () => {
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockInfoExtractionOption: false,
       });
     });
 
@@ -469,6 +470,7 @@ describe('DrawingsFacade', () => {
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.YesMetric,
+        runTitleBlockInfoExtractionOption: false,
       });
     });
 
@@ -496,6 +498,7 @@ describe('DrawingsFacade', () => {
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.YesImperial,
+        runTitleBlockInfoExtractionOption: false,
       });
     });
   });
@@ -512,6 +515,7 @@ describe('DrawingsFacade', () => {
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
         runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockInfoExtractionOption: false,
       };
       subject.saveDocumentToConvert('file-name', documentToConvert);
 
