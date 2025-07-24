@@ -391,6 +391,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
       case GlobalConstants.ReportIssue: {
+        if(!this.isReportIssueDisabled(GlobalConstants.ReportIssue))
         this.categoryFacade.showReportIssue(item.id).subscribe();
         break;
       }
