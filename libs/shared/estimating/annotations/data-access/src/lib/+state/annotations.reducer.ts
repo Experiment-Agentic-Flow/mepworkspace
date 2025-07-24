@@ -944,7 +944,7 @@ function updateMultiPageGroups(annotationGroups: AnnotationGroup[], currentAnnot
       .map((annotationGroup) => cloneDeep(annotationGroup));
 
     const drawingCounts = (
-      currentAnnotationGroup.annotations.find(
+      currentAnnotationGroup.annotations?.find(
         (annotation: Annotation) => 'multiDrawingLink' in annotation && annotation.multiDrawingLink
       ) as CommonContinuationPointProps
     )?.multiDrawingLink.allCounts;
@@ -1131,7 +1131,5 @@ function updateMultiPagePendingAnnotations(
         pendingAnnotationGroups[pendingGroupToUpdate.id] = pendingGroupToUpdate;
       });
     }
-    // Update the counts for the pending groups
-    updateMultiPageGroups(Object.values(pendingAnnotationGroups), currentGroup);
   });
 }
