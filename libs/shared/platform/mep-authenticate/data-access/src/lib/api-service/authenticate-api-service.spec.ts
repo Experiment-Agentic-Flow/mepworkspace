@@ -76,7 +76,7 @@ describe('AuthenticateApiService', () => {
   });
 
    describe('userName ', () => {
-    it('should provide the userName as observable', () => {
+    it('should provide the userName', () => {
       let expectedUserName = 'expectedUserName';
       const storeMock = TestBed.inject(MockStore);
       
