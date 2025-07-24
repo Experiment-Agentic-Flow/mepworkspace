@@ -111,6 +111,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         this.selectedTabIndex = DownloadsPopupContentType.DownloadHistory;
         this.currentContentType = DownloadsPopupContentType.DownloadHistory;
       });
+    this.fileDownloadService.checkDownloadingProgress(DownloadScreenType.DownloadPopup);
   }
 
   get showActions(): boolean {
