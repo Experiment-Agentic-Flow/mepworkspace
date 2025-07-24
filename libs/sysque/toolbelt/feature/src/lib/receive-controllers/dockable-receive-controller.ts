@@ -322,6 +322,7 @@ export class DockableReceiveController {
     let state: SysqueElectricalState = this.localStorageService.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     state.releaseVersion = releaseVersion;
     state.isLicenseValid = isLicenseValid;
+    localStorage.removeItem(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
     console.log("ReleaseVersionAndIsLicenseValid method end");
   }
