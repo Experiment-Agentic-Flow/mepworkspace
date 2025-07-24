@@ -4,7 +4,7 @@
 
 <div
   id="graphicalTakeoffContainer"
-  [mepSpinner]="isSpinnerVisible$ | async"
+  [mepSpinner]="(isSpinnerVisible$ | async) || (isChangeScaleInProgress$ | async)"
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
   class="hasBreadcrumbs"

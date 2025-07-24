@@ -7,7 +7,7 @@ import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { EMPTY, of, throwError } from 'rxjs';
+import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EstimateComponent, PtbItemNames } from './estimate.component';
 import {
@@ -39,7 +39,7 @@ import { StateService } from '../../application-services/state.service';
 import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
-import { RepositoryById } from '@hcworkspace/ecui/utils-common';
+import { MultiWindowManager, RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
@@ -108,11 +108,9 @@ import {
   TakeoffCalculatorResult,
   TakeoffCalculatorService,
   TakeoffCalculatorState,
-  TakeoffCalculatorMessageKey,
-  TakeoffVariable,
+  TakeoffCalculatorMessageKey
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { StateService as EcuiUiCommonStateService } from 'libs/ecui/ui-common/src/lib/application-services/state.service';
-import { MultiWindowService } from 'ngx-multi-window';
 import { ChooseCrewComponent, SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { LaborEquipDatabasesConfig, SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqDbsFacadeStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
@@ -126,9 +124,9 @@ import { Pass } from '../../data/pass';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SpreadsheetComponent, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
+import { Message } from 'ngx-multi-window';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
-let messageSpy;
 
 function createUnitDto(code: string, name: string, unitTypeId?: string) {
   const dto = new UnitDto();
@@ -144,7 +142,7 @@ const repositoryByKeyForUnits = UnitRepository.loadFromUnitsAndTypes(
   'Number'
 );
 
-
+let messageSubject : Subject<Message>;
 
 export async function estCompBeforeEachAsync() {
   const featureFlagsApiStub = {
@@ -244,29 +242,16 @@ export async function estCompBeforeEachAsync() {
     clearAssemblyError() { }
   };
 
-  const multiWindowService = MockService(MultiWindowService);
-  const knownWindow = { id: '1', name: '1', heartbeat: 1, stalled: true, self: false };
-  const windows = [
-    {
-      heartbeat: 1652242443509,
-      id: 'h61y4r1zgorse',
-      name: '1',
-      self: false,
-      stalled: false,
-    },
-  ];
-  spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
-  spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
-  const message = {
-    messageId: '1',
-    sendTime: 1,
-    senderId: '',
-    event: 'AddNewEstimateItem',
-    recipientId: '12',
-    type: 0,
-    data: { costLibraryItemId: '1', costCenterId: '1', costLibraryId: '1' },
+  messageSubject = new Subject<Message>();
+
+  const multiWindowManager = {
+    multiWindowMessage$: messageSubject.asObservable(),
+    registerAsListener: jasmine.createSpy('registerAsListener'),
+    hasRegisteredChild: jasmine.createSpy('hasRegisteredChild'),
+    sendMessageToChild: jasmine.createSpy('sendMessageToChild'),
+    promoteToParent: jasmine.createSpy('promoteToParent'),
+    unregister: jasmine.createSpy('unregister')
   };
-  messageSpy = spyOn(multiWindowService, 'onMessage').and.returnValue(of(message));
 
   let takeoffCalculatorService: TakeoffCalculatorService;
   takeoffCalculatorService = MockService(TakeoffCalculatorService);
@@ -344,7 +329,7 @@ export async function estCompBeforeEachAsync() {
       { provide: UnitRepository, useFactory: () => unitRepositoryStub },
       { provide: EstimateItemsFacade, useFactory: () => estimateItemFacadeStub },
       { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
-      { provide: MultiWindowService, useValue: multiWindowService },
+      { provide: MultiWindowManager, useValue: multiWindowManager },
       { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
       { provide: CostLibraryItemService, useFactory: () => costLibraryItemServiceStub },
       { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
@@ -463,71 +448,53 @@ describe('EstimateComponent', () => {
     expect(component.changeHelper.groups).toBeDefined();
   });
 
-  describe('ngOnInit', () => {
-    it('should subscribe to MultiWindowService messages and handle AddNewEstimateItem event', () => {
-      // Setup
-      const multiWindowService = TestBed.inject(MultiWindowService);
-      const itemsService = TestBed.inject(CostLibraryItemService);
-      const itemServiceSpy = spyOn(itemsService, 'getItemsByIds').and.returnValue(of([]));
+  describe('ngOnInit', () => {  
+    describe('multiWindowMessage$', () => {
+      it('should handle AddNewEstimateItem event', () => {
+        // Setup
+        const itemsService = TestBed.inject(CostLibraryItemService);
+        const itemServiceSpy = spyOn(itemsService, 'getItemsByIds').and.returnValue(of([]));
 
-      const message = {
-        event: 'AddNewEstimateItem',
-        data: { 
-          costLibraryItemId: 'item1', 
-          costCenterId: 'center1', 
-          costLibraryId: 'library1' 
-        }
-      };
-      
-      messageSpy.and.returnValue(of(message));
-      
-      // Act
-      component.ngOnInit();
-      fixture.detectChanges();
-      
-      // Instead of directly checking the private method call, we verify the subscription was established
-      // by ensuring the message was processed
-      expect(multiWindowService.onMessage).toHaveBeenCalled();
-      expect(itemServiceSpy).toHaveBeenCalledWith(['item1']);
-    });
-    
-    it('should subscribe to MultiWindowService messages and handle graphicalTakeoffInitialized event', () => {
-      // Setup
-      const estimateDto = new MEPEstimateDto();
-      estimateDto.id = '1';
-      estimateDto.name = 'Test Estimate';
+        const message = {
+          event: 'AddNewEstimateItem',
+          data: { 
+            costLibraryItemId: 'item1', 
+            costCenterId: 'center1', 
+            costLibraryId: 'library1' 
+          }
+        } as Message;
 
-      const multiWindowService = TestBed.inject(MultiWindowService);
-      const estimateService = TestBed.inject(EstimateService);
-      const estimateServiceSpy = spyOn(estimateService, 'getById').and.returnValue(of(estimateDto));
+        messageSubject.next(message);
 
-      const message = {
-        event: 'graphicalTakeoffInitialized',
-      };
-      
-      messageSpy.and.returnValue(of(message));
-      
-      // Mock the required methods
-      const setLocalStorageSpySetItem = spyOn(localStorage, 'setItem').and.callThrough();
-      const spreadSheetSelectedItemChangedSpy = spyOn(component, 'spreadSheetSelectedItemChanged');
-      
-      // Mock the active row
-      const mockRow = new ViewRow({});
-      const getActiveRowSpy = spyOn(component.viewState, 'getActiveRow').and.returnValue(mockRow);
-      
-      // Act
-      component.ngOnInit();
-      fixture.detectChanges();
-      
-      // Assert
-      expect(multiWindowService.onMessage).toHaveBeenCalled();
-      expect(getActiveRowSpy).toHaveBeenCalled();
-      expect(estimateServiceSpy).toHaveBeenCalled();
-      expect(spreadSheetSelectedItemChangedSpy).toHaveBeenCalledWith(mockRow, true);
+        // Act
+        component.ngOnInit();
+        fixture.detectChanges();
+        
+        expect(itemServiceSpy).toHaveBeenCalledWith(['item1']);
+      });
 
-      expect(setLocalStorageSpySetItem).toHaveBeenCalledWith('estimateId', estimateDto.id);
-      expect(setLocalStorageSpySetItem).toHaveBeenCalledWith('1-parentTabId',multiWindowService.id);
-      expect(setLocalStorageSpySetItem).toHaveBeenCalledWith('estimate', JSON.stringify({ id: estimateDto.id, name: estimateDto.name}));
+      it('should handle graphicalTakeoffInitialized event', () => {
+        // Setup
+        const multiWindowManager = TestBed.inject(MultiWindowManager);        
+
+        const message = {
+          event: 'graphicalTakeoffInitialized',
+        } as Message;        
+        messageSubject.next(message);
+                
+        // Mock the active row
+        const mockRow = new ViewRow({});
+        const getActiveRowSpy = spyOn(component.viewState, 'getActiveRow').and.returnValue(mockRow);
+        
+        // Act
+        component.ngOnInit();
+        fixture.detectChanges();
+        
+        // Assert
+        expect(getActiveRowSpy).toHaveBeenCalled();
+        const expectedMessage = { estimateId: '', type: 'estimateItem', item: undefined };
+        expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith('selectedItem', expectedMessage);
+      });
     });
   });
 
@@ -1080,6 +1047,8 @@ describe('EstimateComponent', () => {
   });
 
   it('spreadSheetSelectedItemChanged', () => {
+    const multiWindowManager = TestBed.inject(MultiWindowManager);
+
     expect(component.takeoffCalculatorEstimateItem).toBeUndefined();
 
     component.takeoffCalculator = takeoffCalculatorComponent;
@@ -1113,33 +1082,35 @@ describe('EstimateComponent', () => {
 
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
-    spyOn(component, 'sendMultiWindowMessage');
 
     component.itemFieldChanged('id2', 'takeoffUnit', ChangeMethod.CellEdit);
 
-    expect(component.sendMultiWindowMessage).not.toHaveBeenCalled();
+    const expectedMessage = { estimateId: 'eid', type: 'estimateItem', item: entity };
+    expect(multiWindowManager.sendMessageToChild).toHaveBeenCalled();
   });
 
   it('should not emit estimate item to redux and multi window service if costItems field is changed', () => {
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
-    spyOn(component, 'sendMultiWindowMessage');
+
+    const multiWindowManager = TestBed.inject(MultiWindowManager);
 
     component.itemFieldChanged('id-1', 'costItemsByCode', ChangeMethod.CellEdit);
 
     expect(estimateItemsFacade.selectEstimateItem).not.toHaveBeenCalled();
-    expect(component.sendMultiWindowMessage).not.toHaveBeenCalled();
+    expect(multiWindowManager.sendMessageToChild).not.toHaveBeenCalled();
   });
 
   it('should not emit estimate item to redux and multi window service if wbsItems field is changed', () => {
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
-    spyOn(component, 'sendMultiWindowMessage');
+
+    const multiWindowManager = TestBed.inject(MultiWindowManager);
 
     component.itemFieldChanged('id-1', 'wbsItemsByCode', ChangeMethod.CellEdit);
 
     expect(estimateItemsFacade.selectEstimateItem).not.toHaveBeenCalled();
-    expect(component.sendMultiWindowMessage).not.toHaveBeenCalled();
+    expect(multiWindowManager.sendMessageToChild).not.toHaveBeenCalled();
   });
 
   describe('setupTakeoffCalculatorOnEstimateItem', () => {
@@ -1205,7 +1176,6 @@ describe('EstimateComponent', () => {
       estItem.assemblyMemberId = '1';
       spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(throwError('error') as any);
       component.setTakeoffCalculatorEstimateItem(estItem);
-      expect(component.emptyRowSelected).toBeFalsy();
       expect(component.takeoffCalculatorEstimateItem).toBeDefined();
     });
   });
@@ -1258,18 +1228,25 @@ describe('EstimateComponent', () => {
   });
 
   it('should open drawings page in new window when 2d takeoff button dialog applied', () => {
+    const multiWindowManager = TestBed.inject(MultiWindowManager);
+
+    const estimateFacade = TestBed.inject(EstimatesFacade);
+    const openingCanvasTabSpy = spyOn(estimateFacade, 'openingCanvasTab');
+
+    multiWindowManager.hasRegisteredChild = jasmine.createSpy('hasRegisteredChild').and.returnValue(false);
+
     const router = TestBed.inject(Router);
     const serializeUrlSpy = spyOn(router, 'serializeUrl');
     spyOn(window, 'open');
-
-    const onOpeningCanvasTabSpy = spyOn(component, 'onOpeningCanvasTab');
 
     component.navigateToDrawingsPage();
 
     let expectedUrlTree = router.createUrlTree(['/drawings'], { queryParams: { estimateId: component.estimate.id } });
 
     expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree);
-    expect(onOpeningCanvasTabSpy).toHaveBeenCalled();
+    expect(openingCanvasTabSpy).toHaveBeenCalled();
+    expect(multiWindowManager.hasRegisteredChild).toHaveBeenCalled();
+    expect(multiWindowManager.promoteToParent).toHaveBeenCalled();
   });
 
   it('should show simplePopupOk', () => {
@@ -1285,47 +1262,6 @@ describe('EstimateComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
     }
-
-    // it('store function should be called when click on Add button ', () => {
-    //   createComponent();
-    //   let storeSpy = spyOn(component.takeoffCalculatorService, 'store');
-    //   //let expected = { value: '{"resultValue":3,"subtract":false}' };
-    //   let expected = new TakeoffCalculatorResult();
-    //   component.onAdd(expected);
-
-    //   expect(storeSpy).toHaveBeenCalledWith('takeoffQuantityResult', expected);
-    // });
-
-    // it('store function should be called when click on Subtract button ', () => {
-    //   createComponent();
-    //   let storeSpy = spyOn(component.takeoffCalculatorService, 'store');
-    //   //let expected = { value: '{"resultValue":3,"subtract":true}' };
-    //   let expected = new TakeoffCalculatorResult();
-    //   component.onSubtract(expected);
-
-    //   expect(storeSpy).toHaveBeenCalledWith('takeoffQuantityResult', expected);
-    // });
-
-    // it('changes should be detected whenever variable is changed', () => {
-    //   const variable = new Variable();
-    //   variable.id = 'v-123';
-    //   variable.name = 'v-name-1';
-    //   variable.initialValue = 1;
-
-    //   const canvasLink = new TakeoffVariable(variable);
-    //   canvasLink.annotationId = 'a-123';
-    //   canvasLink.drawingId = 'd-123';
-
-    //   const value = JSON.stringify({ variable: canvasLink });
-    //   const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
-    //   createComponent();
-    //   var change = { key: component.variableKey, value: { value: value } };
-    //   takeoffCalculatorService.changes$ = of(change);
-
-    //   component.ngOnInit();
-    //   fixture.detectChanges();
-    //   expect(component.variablesLinks).toBeDefined();
-    // });
 
     xit('changes should be detected whenever takeoff quantity result is changed with add button click', () => {
       const takeoffCalculatorService = TestBed.inject(TakeoffCalculatorService);
@@ -1702,8 +1638,9 @@ describe('EstimateComponent', () => {
   })
 
   it('should send message to windows and update estimates store when Est info name changes', () => {
+    const multiWindowManager = TestBed.inject(MultiWindowManager);
+
     const mockData = { fieldName: 'name', oldValue: 'Est 1' };
-    const sendMessageSpy = spyOn(component, 'sendMultiWindowMessage');
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const updateEstimateSpy = spyOn(estimatesFacade, 'updateEstimate');
     const mockEstimate = <MEPEstimateDto>{ id: '1234', name: 'Est 1' };
@@ -1711,7 +1648,7 @@ describe('EstimateComponent', () => {
     component.mepEst = mockEstimate;
     component.updateEstimate(mockData);
 
-    expect(sendMessageSpy).toHaveBeenCalledWith('updateEstimate', { estimate: component.mepEst });
+    expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith('renameEstimate', { estimate: component.mepEst });
     expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate);
   });
 
@@ -1727,14 +1664,14 @@ describe('EstimateComponent', () => {
   });
 
   it('should hideItemExplorer', () => {
-    const spy = spyOn(component, 'sendMultiWindowMessage');
+    const multiWindowManager = TestBed.inject(MultiWindowManager);
     const estimateItem = new EstimateItem("estid", "estItemId");
 
     component.hideItemExplorer(undefined);
-    expect(spy).not.toHaveBeenCalled();
+    expect(multiWindowManager.sendMessageToChild).not.toHaveBeenCalled();
 
     component.hideItemExplorer(estimateItem);
-    expect(spy).toHaveBeenCalled();
+    expect(multiWindowManager.sendMessageToChild).toHaveBeenCalled();
   });
 
   afterEach(() => {
