@@ -26,7 +26,9 @@
   }
   @if (panelType === takeoffBottomPanelType.CustomItem) {
     <div id="customItemsTakeoffContainer" class="h-100">
-      <mep-custom-items-takeoff-search [isAutoFittingsEnabled]="isAutoFittingsEnabled()"></mep-custom-items-takeoff-search>
+      <mep-custom-items-takeoff-search
+        [isAutoFittingsEnabled]="isAutoFittingsEnabled()"
+      ></mep-custom-items-takeoff-search>
     </div>
   }
   @if (panelType === takeoffBottomPanelType.EstimateAssemblies) {
@@ -41,7 +43,10 @@
   }
   @if (panelType === takeoffBottomPanelType.AuditTrail) {
     <div id="auditTrailContainer" class="h-100">
-      <mep-takeoff-audit-trail [hasGraphicalTakeoff]="hasGraphicalTakeoff"></mep-takeoff-audit-trail>
+      <mep-takeoff-audit-trail
+        (selectedItemId)="onSelectItemId($event)"
+        [hasGraphicalTakeoff]="hasGraphicalTakeoff"
+      ></mep-takeoff-audit-trail>
     </div>
   }
 </div>

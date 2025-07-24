@@ -55,6 +55,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   transactionId: string = Guid.create().toString();
 
   @Input() hasGraphicalTakeoff: boolean;
+  @Output() selectedItemId = new EventEmitter<string>();
 
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
@@ -66,8 +67,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private featureFlagsApi: FeatureFlagsApi,
     private estimatesApi: EstimatesApi,
     private hcuiEstimatesApi: HcuiEstimatesApi,
-    private authenticateApi: AuthenticateApi,
-
+    private authenticateApi: AuthenticateApi
   ) {}
 
   ngOnInit() {
@@ -115,6 +115,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           this.reloadAuditTrail();
         }
       });
+  }
+
+  onSelectItemId(id: string) {
+    this.selectedItemId.emit(id);
   }
 
   onAuditTrailGridReplaceRowClicked(item: EstimateLineItem) {
