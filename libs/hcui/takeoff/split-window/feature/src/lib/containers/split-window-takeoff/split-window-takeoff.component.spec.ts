@@ -77,6 +77,7 @@ describe('SplitWindowTakeoffComponent', () => {
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
       createTakeoffHubConnection() {},
       disconnectTakeoffHub() {},
+      isChangeScaleInProgress$: of(false),
     });
     spyOnAllFunctions(takeoffOrchestratorApi);
 
@@ -349,32 +350,41 @@ describe('SplitWindowTakeoffComponent', () => {
     });
   });
 
-  describe('broadcastedSetIsWindowDrawingLoaded$', () => {
-    [true, false].forEach((testCase) => {
-      it('should set isWindowDrawingLoaded based on the action payload', () => {
-        component.isPrimaryDrawingLoaded = !testCase;
-
-        (
-          splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ as Subject<{
-            isWindowDrawingLoaded: boolean;
-          }>
-        ).next({ isWindowDrawingLoaded: testCase });
-
-        expect(component.isPrimaryDrawingLoaded).toEqual(testCase);
-      });
-    });
-
-    it('should show the spinner when isPrimaryDrawingLoaded is false', () => {
-      component.isPrimaryDrawingLoaded = true;
-
+  describe('isSpinnerVisible', () => {
+    it('should show spinner when drawing is not loaded', () => {
       (
-        splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ as Subject<{ isWindowDrawingLoaded: boolean }>
+        splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ as Subject<{
+          isWindowDrawingLoaded: boolean;
+        }>
       ).next({ isWindowDrawingLoaded: false });
+      fixture.detectChanges();
 
       const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
       expect(spinner.mepSpinner).toEqual(true);
       expect(spinner.mepSpinnerSize).toEqual('large');
       expect(spinner.mepSpinnerPosition).toEqual('centre');
+    });
+
+    it('should hide spinner when drawing is loaded', () => {
+      (
+        splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ as Subject<{
+          isWindowDrawingLoaded: boolean;
+        }>
+      ).next({ isWindowDrawingLoaded: true });
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(false);
+    });
+
+    it('should show spinner when scale change is in progress', () => {
+      takeoffOrchestratorApi.isChangeScaleInProgress$ = of(true);
+      fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(true);
     });
   });
 

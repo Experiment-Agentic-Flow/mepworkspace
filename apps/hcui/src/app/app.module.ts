@@ -9,7 +9,9 @@ import { HcuiContentProvidersFeatureModule } from '@hcworkspace/hcui/content-pro
 import { HcuiContentProvidersTopazComponentDataAccessModule } from '@hcworkspace/hcui/content-providers/topaz-component/data-access';
 import { HcuiEstimateExportDataAccessModule } from '@hcworkspace/hcui/estimate-export/data-access';
 import { HcuiEstimatesDataAccessModule } from '@hcworkspace/hcui/estimates/data-access';
-import { HcuiEstimatesFeatureModule } from '@hcworkspace/hcui/estimates/feature';
+import {
+  HcuiEstimatesFeatureModule,
+} from '@hcworkspace/hcui/estimates/feature';
 import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import {
   HcuiMcaaFeatureModule,
@@ -159,7 +161,9 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
-import { HcuiTakeoffEstimateFeatureModule } from '@hcworkspace/takeoff/estimate/feature';
+import {
+  HcuiTakeoffEstimateFeatureModule,
+} from '@hcworkspace/takeoff/estimate/feature';
 
 import { DrawingsEffects, handleScaleChangeRequested } from '@hcworkspace/hcui/drawings/data-access';
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
@@ -178,7 +182,7 @@ import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { Store, StoreModule } from '@ngrx/store';
-import { provideStoreDevtools } from '@ngrx/store-devtools';
+import { provideStoreDevtools, StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import LogRocket from 'logrocket';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -257,234 +261,234 @@ import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 
-const providers: EnvironmentProviders | Provider = [
-  {
-    provide: ENVIRONMENT_TYPE,
-    useFactory: () => env.environment.type,
-  },
-  {
-    provide: ENVIRONMENT_REGION,
-    useFactory: () => env.environment.region,
-  },
-  {
-    provide: TERMS_CONFIG_COMMON_TAG,
-    useFactory: () => env.environment.termsCommonTag,
-  },
-  {
-    provide: LOGGER_CONFIG,
-    useFactory: () => ({
-      error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
-        try {
-          if (err instanceof Error) {
-            err.name = message;
-          } else if (err) {
-            err = new Error(JSON.stringify(err));
-            err.name = message;
-          } else {
-            err = new Error(message);
+
+  const providers: (EnvironmentProviders | Provider) = [
+    {
+      provide: ENVIRONMENT_TYPE,
+      useFactory: () => env.environment.type,
+    },
+    {
+      provide: ENVIRONMENT_REGION,
+      useFactory: () => env.environment.region,
+    },
+    {
+      provide: TERMS_CONFIG_COMMON_TAG,
+      useFactory: () => env.environment.termsCommonTag,
+    },
+    {
+      provide: LOGGER_CONFIG,
+      useFactory: () => ({
+        error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
+          try {
+            if (err instanceof Error) {
+              err.name = message;
+            } else if (err) {
+              err = new Error(JSON.stringify(err));
+              err.name = message;
+            } else {
+              err = new Error(message);
+            }
+
+            console.error(message, err, extra);
+
+            LogRocket.captureException(err, { extra });
+          } catch (e) {
+            console.error(e);
           }
-
-          console.error(message, err, extra);
-
-          LogRocket.captureException(err, { extra });
-        } catch (e) {
-          console.error(e);
-        }
-      },
+        },
+      }),
+    },
+    { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
+    { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
+    { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
+    { provide: TakeoffHvacFeatureStateServiceInterface, useExisting: TakeoffHvacFeatureStateService },
+    { provide: AssemblyTakeoffDataAccessStateServiceInterface, useExisting: AssemblyTakeoffDataAccessStateService },
+    { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
+    { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
+    { provide: HvacTakeoffDataAccessStateService, useExisting: HvacTakeoffStateService },
+    { provide: TermsStateServiceInterface, useExisting: TermsStateService },
+    { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
+    { provide: LicenseStateServiceInterface, useExisting: LicenseStateService },
+    { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
+    { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
+    { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
+    { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
+    { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
+    { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
+    { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
+    {
+      provide: DrawingsNavigationService,
+      useExisting: NavigationService,
+    },
+    provideTransloco({
+      config: getTranslocoConfig(),
+      loader: TranslocoHttpLoader,
     }),
-  },
-  { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
-  { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
-  { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
-  { provide: TakeoffHvacFeatureStateServiceInterface, useExisting: TakeoffHvacFeatureStateService },
-  { provide: AssemblyTakeoffDataAccessStateServiceInterface, useExisting: AssemblyTakeoffDataAccessStateService },
-  { provide: HcuiTakeoffLibraryFeatureStateService, useExisting: TakeoffLibraryStateService },
-  { provide: LibraryTakeoffDataAccessStateService, useExisting: LibraryTakeoffStateService },
-  { provide: HvacTakeoffDataAccessStateService, useExisting: HvacTakeoffStateService },
-  { provide: TermsStateServiceInterface, useExisting: TermsStateService },
-  { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
-  { provide: LicenseStateServiceInterface, useExisting: LicenseStateService },
-  { provide: GraphicalTakeoffStateServiceInterface, useExisting: GraphicalTakeoffStateService },
-  { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
-  { provide: SharedAnnonationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
-  { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
-  { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
-  { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
-  { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
-  {
-    provide: DrawingsNavigationService,
-    useExisting: NavigationService,
-  },
-  provideTransloco({
-    config: getTranslocoConfig(),
-    loader: TranslocoHttpLoader,
-  }),
-  provideTranslocoLocale(),
-  {
-    provide: HTTP_INTERCEPTORS,
-    useClass: HttpInterceptService,
-    multi: true,
-  },
-  provideIndustriesConfig(() => {
-    return {
-      industries: [Industry.Electrical, Industry.Mechanical],
-    };
-  }),
-  provideSharedGraphicalTakeoffConfig(() => {
-    const featureFlagsApi = inject(FeatureFlagsApi);
-    const licenseApi = inject(LicenseApi);
+    provideTranslocoLocale(),
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: HttpInterceptService,
+      multi: true,
+    },
+    provideIndustriesConfig(() => {
+      return {
+        industries: [Industry.Electrical, Industry.Mechanical],
+      };
+    }),
+    provideSharedGraphicalTakeoffConfig(() => {
+      const featureFlagsApi = inject(FeatureFlagsApi);
+      const licenseApi = inject(LicenseApi);
 
-    const disableAiFeatures = computed(() =>
-      ['SUB-ACEEST-D', 'SUB-TC1ACEEST-D', 'SUB-ACEEST-MIG-D', 'SUB-ACEST-EDU', 'BN-TRM-TC1EST-ACE'].includes(
-        licenseApi.productSku()
-      )
-    );
+      const disableAiFeatures = computed(() =>
+        ['SUB-ACEEST-D', 'SUB-TC1ACEEST-D', 'SUB-ACEEST-MIG-D', 'SUB-ACEST-EDU', 'BN-TRM-TC1EST-ACE'].includes(
+          licenseApi.productSku()
+        )
+      );
 
-    return {
-      feature_addersElevation: featureFlagsApi.getFlagStatus('TruEst_LC_AddersElevation'),
-      feature_areaTool: featureFlagsApi.getFlagStatus('TruEst_LC_AreaAnnotation'),
-      feature_mergeSplit: featureFlagsApi.getFlagStatus('TruEst_LC_MergeSplitAnnotations'),
-      feature_multiPage: featureFlagsApi.getFlagStatus('TruEst_LC_MultiPageRuns'),
-      feature_ai_takeoff_receptacles: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles'),
-      feature_ai_takeoff_all: computed(
-        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffAll')()
-      ),
-      feature_ai_scales: computed(
-        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales')()
-      ),
-      feature_ai_symbol_suggestion: computed(
-        () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
-      ),
-    };
-  }),
-  {
-    provide: McaaFeatureStateServiceInterface,
-    useExisting: McaaFeatureStateService,
-  },
-  {
-    provide: WbsStateServiceInterface,
-    useExisting: WbsStateApiService,
-  },
-  {
-    provide: ProjectsDataAccessStateServiceInterface,
-    useExisting: ProjectsDataAccessStateService,
-  },
-  {
-    provide: ProjectsHcuiFeatureStateServiceInterface,
-    useExisting: ProjectsFeatureStateService,
-  },
-  {
-    provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
-    useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
-  },
-  {
-    provide: HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
-    useExisting: HcuiSplitPrimaryDrawingFeatureStateService,
-  },
-  {
-    provide: SharedAutocountFeatureStateServiceInterface,
-    useExisting: SharedAutocountFeatureStateService,
-  },
-  {
-    provide: layersStateServiceInterface,
-    useExisting: LayersStateApiService,
-  },
-  {
-    provide: ProjectSharedFeatureStateServiceInterface,
-    useExisting: ProjectsSharedFeatureStateService,
-  },
-  {
-    provide: DistributorManagementFeatureStateServiceInterface,
-    useExisting: DistributorManagementFeatureStateService,
-  },
-  {
-    provide: ViewsDataAccessStateServiceInterface,
-    useExisting: ViewsDataAccessStateService,
-  },
-  {
-    provide: NAVIGATION_STATE_SERVICE,
-    useExisting: NavigationStateService,
-  },
-  {
-    provide: EstimatesConfig,
-    useValue: estimatesConfig,
-  },
-  {
-    provide: ProjectsConfig,
-    useValue: projectsConfig,
-  },
-  {
-    provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
-    useValue: sharedEstimatingDrawingsConfig,
-  },
-  {
-    provide: MepEmailConfig,
-    useValue: mepEmailConfig,
-  },
-  { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
-  OrchestrationFacade,
-  MenuConfigFactory,
-  { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
-  {
-    provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
-    useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
-  },
-  {
-    provide: TakeoffOrchestratorDataAccessStateServiceInterface,
-    useExisting: TakeoffOrchestratorDataAccessStateService,
-  },
-  {
-    provide: TakeoffCustomItemsDataAccessStateServiceInterface,
-    useExisting: TakeoffCustomItemsDataAccessStateService,
-  },
-  { provide: TakeoffRecommendedFeatureStateServiceInterface, useExisting: TakeoffRecommendedFeatureStateService },
-  { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
-  { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
-  { provide: FavoriteListsFeatureStateServiceInterface, useExisting: FavoriteListsFeatureStateService },
-  {
-    provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
-    useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
-  },
-  { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
-  provideDrawingsConfig(() => {
-    const featureFlagsApi = inject(FeatureFlagsApi);
-    const store = inject(Store);
-    const isScaleChangeEnabled = featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
+      return {
+        feature_addersElevation: featureFlagsApi.getFlagStatus('TruEst_LC_AddersElevation'),
+        feature_areaTool: featureFlagsApi.getFlagStatus('TruEst_LC_AreaAnnotation'),
+        feature_mergeSplit: featureFlagsApi.getFlagStatus('TruEst_LC_MergeSplitAnnotations'),
+        feature_multiPage: featureFlagsApi.getFlagStatus('TruEst_LC_MultiPageRuns'),
+        feature_ai_takeoff: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoff'),
+        feature_ai_switches: computed(
+          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSwitches')()
+        ),
+        feature_ai_scales: computed(
+          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales')()
+        ),
+        feature_ai_symbol_suggestion: computed(
+          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AISymbolSuggestion')()
+        ),
+      };
+    }),
+    {
+      provide: McaaFeatureStateServiceInterface,
+      useExisting: McaaFeatureStateService,
+    },
+    {
+      provide: WbsStateServiceInterface,
+      useExisting: WbsStateApiService,
+    },
+    {
+      provide: ProjectsDataAccessStateServiceInterface,
+      useExisting: ProjectsDataAccessStateService,
+    },
+    {
+      provide: ProjectsHcuiFeatureStateServiceInterface,
+      useExisting: ProjectsFeatureStateService,
+    },
+    {
+      provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
+      useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
+    },
+    {
+      provide: HcuiSplitPrimaryDrawingFeatureStateServiceInterface,
+      useExisting: HcuiSplitPrimaryDrawingFeatureStateService,
+    },
+    {
+      provide: SharedAutocountFeatureStateServiceInterface,
+      useExisting: SharedAutocountFeatureStateService,
+    },
+    {
+      provide: layersStateServiceInterface,
+      useExisting: LayersStateApiService,
+    },
+    {
+      provide: ProjectSharedFeatureStateServiceInterface,
+      useExisting: ProjectsSharedFeatureStateService,
+    },
+    {
+      provide: DistributorManagementFeatureStateServiceInterface,
+      useExisting: DistributorManagementFeatureStateService,
+    },
+    {
+      provide: ViewsDataAccessStateServiceInterface,
+      useExisting: ViewsDataAccessStateService,
+    },
+    {
+      provide: NAVIGATION_STATE_SERVICE,
+      useExisting: NavigationStateService,
+    },
+    {
+      provide: EstimatesConfig,
+      useValue: estimatesConfig,
+    },
+    {
+      provide: ProjectsConfig,
+      useValue: projectsConfig,
+    },
+    {
+      provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
+      useValue: sharedEstimatingDrawingsConfig,
+    },
+    {
+      provide: MepEmailConfig,
+      useValue: mepEmailConfig,
+    },
+    { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
+    OrchestrationFacade,
+    MenuConfigFactory,
+    { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
+    {
+      provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
+      useExisting: SharedEstimatingGraphicalTakeoffFeatureStateService,
+    },
+    {
+      provide: TakeoffOrchestratorDataAccessStateServiceInterface,
+      useExisting: TakeoffOrchestratorDataAccessStateService,
+    },
+    {
+      provide: TakeoffCustomItemsDataAccessStateServiceInterface,
+      useExisting: TakeoffCustomItemsDataAccessStateService,
+    },
+    { provide: TakeoffRecommendedFeatureStateServiceInterface, useExisting: TakeoffRecommendedFeatureStateService },
+    { provide: TakeoffCustomItemsStateServiceInterface, useExisting: TakeoffCustomItemsStateService },
+    { provide: BreadcrumbsStateServiceInterface, useExisting: BreadcrumbsApiStateService },
+    { provide: FavoriteListsFeatureStateServiceInterface, useExisting: FavoriteListsFeatureStateService },
+    {
+      provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
+      useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
+    },
+    { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
+    provideDrawingsConfig(() => {
+      const featureFlagsApi = inject(FeatureFlagsApi);
+      const store = inject(Store);
+      const isScaleChangeEnabled = featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
 
-    return {
-      get handleScaleChange() {
-        if (isScaleChangeEnabled()) {
-          return (scale, drawingId, estimateId, multiplier) => {
-            store.dispatch(
-              handleScaleChangeRequested({
-                newScale: scale,
-                drawingId: drawingId,
-                estimateId: estimateId,
-                scaleMultiplier: multiplier,
-              })
-            );
-          };
-        } else {
-          return undefined;
-        }
-      },
-    };
-  }),
-];
-if (env.environment.type === 'dev') {
-  providers.push(
-    provideStoreDevtools({
+      return {
+        get handleScaleChange() {
+          if (isScaleChangeEnabled()) {
+            return (scale, drawingId, estimateId, multiplier) => {
+              store.dispatch(
+                handleScaleChangeRequested({
+                  newScale: scale,
+                  drawingId: drawingId,
+                  estimateId: estimateId,
+                  scaleMultiplier: multiplier,
+                })
+              );
+            };
+          } else {
+            return undefined;
+          }
+        },
+        showSpinnerDuringScaleChange: isScaleChangeEnabled()
+      };
+    }),
+  ];
+  if(env.environment.type === 'dev') {
+    providers.push(provideStoreDevtools({
       stateSanitizer: stateSanitizer,
       maxAge: 50, // Retains last 50 states / actions
       logOnly: true, // Restrict extension to log-only mode i.e. no state changes such as rollback, commit, or manual dispatch
       autoPause: true, // Pauses recording actions and state changes when the extension window is not open
       trace: false, //  If set to true, will include stack trace for every dispatched action, so you can see it in trace tab jumping directly to that part of code
       traceLimit: 75, // maximum stack trace frames to be stored (in case trace option was provided as true)
-      connectInZone: true, // If set to true, the connection is established within the Angular zone
-    })
-  );
-}
-@NgModule({
+      connectInZone: true // If set to true, the connection is established within the Angular zone
+    }));
+  }
+  @NgModule({
   declarations: [McaaUserSettingComponent, AppComponent],
   providers: providers,
   imports: [
