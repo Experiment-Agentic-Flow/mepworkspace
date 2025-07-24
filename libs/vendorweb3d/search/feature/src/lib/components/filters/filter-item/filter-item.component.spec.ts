@@ -90,8 +90,8 @@ describe('FilterItemComponent', () => {
     expect(mockQueryParamsService.setFilterQuery).toHaveBeenCalledWith(component.filterType, 'newValue');
   });
 
-  it('should handle value change when event is null and isPathActive is true', () => {
-    component.isPathActive = true;
+  it('should handle value change when event is null and isManufProductLineActive is true', () => {
+    component.isManufProductLineActive = true;
     const mockEvent = {
       event: null,
       value: 'newValue',
