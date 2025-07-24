@@ -169,7 +169,7 @@ export const updateTakeoffByScaleChangeSuccess = createAction(
 
 export const updateTakeoffByScaleChangeFailed = createAction(
   '[TakeoffOrchestrator] Update Takeoff By Scale Change Failed',
-  props<{ errorMessage: any }>()
+  props<{ errorMessage: any; drawingId: string }>()
 );
 
 export const updateScaleCompleted = createAction('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
