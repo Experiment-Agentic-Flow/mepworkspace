@@ -251,7 +251,7 @@ export class TakeoffItemGridConfig {
 
     return lastValueFrom(this.quantityTakeoffService.updateTakeoffItem(updateRequest)).then(async (response) => {
       if (response) {
-        return await this.handleUpdate(selectedEstimateId, parentId, key, values);
+        return await this.applyItemUpdate(selectedEstimateId, parentId, key, values);
       } else {
         throw new Error('Update failed');
       }
@@ -296,7 +296,7 @@ export class TakeoffItemGridConfig {
    * @param values The new values to apply to the item
    * @returns Promise resolving to true if update was successful, false otherwise
    */
-  private async handleUpdate(
+  private async applyItemUpdate(
     selectedEstimateId: string,
     parentId: string,
     key: string,
@@ -318,7 +318,7 @@ export class TakeoffItemGridConfig {
     const newValue = this.extractNewValue(incomingPropertyChange);
 
     // Apply the update to the item
-    const prevValue = this.updateItemProperty(item, propertyUpdated, existingProperty, newValue, parentId);
+    const prevValue = this.updateItemProperty(item, propertyUpdated, existingProperty, newValue);
 
     // Handle parent item updates if needed
     const parentItem = this.handleParentItemUpdate(parentId, propertyUpdated, newValue, prevValue);
@@ -343,7 +343,7 @@ export class TakeoffItemGridConfig {
    * @param propertyChange The incoming property change object
    * @returns The extracted value
    */
-  private extractNewValue(propertyChange: { value: any } | any): any {
+  private extractNewValue(propertyChange: { value: number | string } | any): any {
     return propertyChange.value !== undefined ? propertyChange.value : propertyChange;
   }
 
@@ -360,8 +360,7 @@ export class TakeoffItemGridConfig {
     item: ConnectFileItem,
     propertyName: string,
     existingProperty: any,
-    newValue: any,
-    parentId?: string
+    newValue: number | string
   ): number {
     let prevValue = 0;
 
@@ -369,7 +368,8 @@ export class TakeoffItemGridConfig {
     if (this.isPropertyDetail(existingProperty)) {
       prevValue = existingProperty.value;
       if (prevValue !== newValue) {
-        if (!parentId || !existingProperty.isManuallyEdited) {
+        // Set originalValue if, it is not manually edited      
+        if (!existingProperty.isManuallyEdited) {
           existingProperty.originalValue = prevValue;
         }
         existingProperty.value = newValue;
@@ -394,14 +394,14 @@ export class TakeoffItemGridConfig {
     return property && typeof property === 'object' && property.hasOwnProperty('value');
   }
 
-    /**
-     * Checks if a field is one of the default fields
-     * @param fieldName The name of the field to check
-     * @returns True if the field is a default field
-     */
-    private isPrimitiveField(fieldName: string): boolean {
-      return PRIMITIVE_FIELDS.includes(fieldName);
-    }
+  /**
+   * Checks if a field is one of the default fields
+   * @param fieldName The name of the field to check
+   * @returns True if the field is a default field
+   */
+  private isPrimitiveField(fieldName: string): boolean {
+    return PRIMITIVE_FIELDS.includes(fieldName);
+  }
 
   /**
    * Creates a new PropertyDetail object
@@ -467,7 +467,7 @@ export class TakeoffItemGridConfig {
       parentItem[prop].value = parentItem[prop].value + (newValue - prevValue);
     } else {
       //update Original value, if isManuallyEdited is true, So that the aggregated will be correct on reverting
-      parentItem[prop].originalValue = parentItem[prop].value + (newValue - prevValue);
+      parentItem[prop].originalValue = parentItem[prop].originalValue + (newValue - prevValue);
     }
   }
 

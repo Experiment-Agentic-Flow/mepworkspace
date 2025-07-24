@@ -779,29 +779,29 @@ describe('TakeoffItemGridConfig', () => {
       jest.spyOn(console, 'error').mockImplementation(() => {});
     });
 
-    it('should call handleUpdate and return true for successful update', async () => {
-      jest.spyOn(config as any, 'handleUpdate').mockReturnValue(Promise.resolve(true));
+    it('should call applyItemUpdate and return true for successful update', async () => {
+      jest.spyOn(config as any, 'applyItemUpdate').mockReturnValue(Promise.resolve(true));
       const ds = config.getDataSourceConfiguration(selectedEstimateId, parentId) as any;
       const result = await ds.store().update(key, values);
-      expect((config as any).handleUpdate).toHaveBeenCalledWith(selectedEstimateId, parentId, key, values);
+      expect((config as any).applyItemUpdate).toHaveBeenCalledWith(selectedEstimateId, parentId, key, values);
       expect(result).toBe(true);
     });
 
-    it('should call handleUpdate with parent id undefined if parent id is not provided and return true for successful update', async () => {
+    it('should call applyItemUpdate with parent id undefined if parent id is not provided and return true for successful update', async () => {
       const value = {
         productName: { value: 'new' },
       };
-      jest.spyOn(config as any, 'handleUpdate').mockReturnValue(Promise.resolve(true));
+      jest.spyOn(config as any, 'applyItemUpdate').mockReturnValue(Promise.resolve(true));
       const ds = config.getDataSourceConfiguration(selectedEstimateId) as any;
       const result = await ds.store().update(key, value);
-      expect((config as any).handleUpdate).toHaveBeenCalledWith(selectedEstimateId, undefined, key, value);
+      expect((config as any).applyItemUpdate).toHaveBeenCalledWith(selectedEstimateId, undefined, key, value);
       expect(result).toBe(true);
     });
     
     it('should return false when values object has no keys', async () => {
       // Arrange
       jest.spyOn(console, 'warn').mockImplementation(() => {});
-      jest.spyOn(config as any, 'handleUpdate');
+      jest.spyOn(config as any, 'applyItemUpdate');
       
       // Empty object with no keys to test the if (!updatedProperty) branch
       const emptyValues = {};
@@ -812,7 +812,7 @@ describe('TakeoffItemGridConfig', () => {
       
       // Assert
       expect(console.warn).toHaveBeenCalledWith('No valid property to update');
-      expect((config as any).handleUpdate).not.toHaveBeenCalled();
+      expect((config as any).applyItemUpdate).not.toHaveBeenCalled();
       expect(result).toStrictEqual({});
     });
 
@@ -834,7 +834,7 @@ describe('TakeoffItemGridConfig', () => {
     });
   });
 
-  describe('handleUpdate', () => {
+  describe('applyItemUpdate', () => {
     let config: TakeoffItemGridConfig;
     let opfsService: QuantityTakeoffOPFSService;
     const selectedEstimateId = 'est-1';
@@ -876,7 +876,7 @@ describe('TakeoffItemGridConfig', () => {
     it('should update primitive property and persist for item', async () => {
       const values = { 'Height,Product': { value: '10' } };
       jest.spyOn(config as any, 'updateEstimateItemOrElementOnOPFS');
-      const result = await (config as any).handleUpdate(selectedEstimateId, undefined, key, values);
+      const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, values);
       expect(config.loadedItems[0]['Height,Product']).toStrictEqual({
         annotationId: null,
         hasAnnotation: false,
@@ -899,7 +899,7 @@ describe('TakeoffItemGridConfig', () => {
 
     it('should update PropertyDetail value and set isManuallyEdited for item', async () => {
       const values = { count: { value: 5 } };
-      const result = await (config as any).handleUpdate(selectedEstimateId, undefined, key, values);
+      const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, values);
       expect(config.loadedItems[0].count.value).toBe(5);
       expect(config.loadedItems[0].count.isManuallyEdited).toBe(true);
       expect(result).toBe(true);
@@ -914,7 +914,7 @@ describe('TakeoffItemGridConfig', () => {
         } as ConnectFileItem,
       ];
       const values = { count: { value: 7 } };
-      const result = await (config as any).handleUpdate(selectedEstimateId, parentId, key, values);
+      const result = await (config as any).applyItemUpdate(selectedEstimateId, parentId, key, values);
       expect(config.loadedElements[0].count.value).toBe(7);
       expect(config.loadedElements[0].count.isManuallyEdited).toBe(true);
       expect(config.loadedItems[0].count.value).toBe(10 + (7 - 1)); // prevValue = 1
@@ -930,7 +930,7 @@ describe('TakeoffItemGridConfig', () => {
         } as ConnectFileItem,
       ];
       const values = { 'height,Dimensions': { value: 20 } };
-      const result = await (config as any).handleUpdate(selectedEstimateId, parentId, key, values);
+      const result = await (config as any).applyItemUpdate(selectedEstimateId, parentId, key, values);
       expect(config.loadedElements[0]['height,Dimensions'].value).toBe(20);
       expect(config.loadedElements[0]['height,Dimensions'].isManuallyEdited).toBe(true);
       expect(config.loadedItems[0]['height,Dimensions']).toBeDefined();
@@ -947,22 +947,22 @@ describe('TakeoffItemGridConfig', () => {
         } as ConnectFileItem,
       ];
       const values = { count: { value: 7 } };
-      const result = await (config as any).handleUpdate(selectedEstimateId, parentId, key, values);
+      const result = await (config as any).applyItemUpdate(selectedEstimateId, parentId, key, values);
       expect(config.loadedElements[0].count.value).toBe(7);
-      expect(config.loadedItems[0].count.originalValue).toBe(10 + (7 - 1)); // prevValue = 1
+      expect(config.loadedItems[0].count.originalValue).toBe(5 + (7 - 1)); // original value + (newValue - prevValue)
       expect(result).toBe(true);
     });
 
     it('should not update if item not found', async () => {
       config.loadedItems = [];
       const values = { count: { value: 5 } };
-      const result = await (config as any).handleUpdate(selectedEstimateId, undefined, key, values);
+      const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, values);
       expect(result).toBeFalsy();
     });
 
     it('should not update primitive property if unchanged', async () => {
       const values = { 'Product Name,Product': { value: 'YinYin' } };
-      const result = await (config as any).handleUpdate(selectedEstimateId, undefined, key, values);
+      const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, values);
       expect(config.loadedItems[0]['Product Name,Product']).toStrictEqual({ value: 'YinYin' });
       expect(result).toBe(true);
     });
@@ -970,7 +970,7 @@ describe('TakeoffItemGridConfig', () => {
     it('should handle PropertyDetail with isManuallyEdited true', async () => {
       config.loadedItems[0].count = { value: 1, isManuallyEdited: true };
       const values = { count: { value: 3 } };
-      const result = await (config as any).handleUpdate(selectedEstimateId, undefined, key, values);
+      const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, values);
       expect(config.loadedItems[0].count.value).toBe(3);
       expect(config.loadedItems[0].count.isManuallyEdited).toBe(true);
       expect(result).toBe(true);
@@ -980,7 +980,7 @@ describe('TakeoffItemGridConfig', () => {
       // jest.spyOn(config as any, 'updateEstimateItemOrElementOnOPFS').mockResolvedValue(true);
       jest.spyOn(config as any, 'updateEstimateItemOrElementOnOPFS').mockRejectedValue(new Error('Persist error'));
       const values = { count: { value: 5 } };
-      await expect((config as any).handleUpdate(selectedEstimateId, undefined, key, values)).rejects.toThrow(
+      await expect((config as any).applyItemUpdate(selectedEstimateId, undefined, key, values)).rejects.toThrow(
         'Persist error'
       );
     });
@@ -994,7 +994,7 @@ describe('TakeoffItemGridConfig', () => {
         } as ConnectFileItem,
       ];
       const values = { count: { value: 7 } };
-      const result = await (config as any).handleUpdate(selectedEstimateId, parentId, key, values);
+      const result = await (config as any).applyItemUpdate(selectedEstimateId, parentId, key, values);
       expect(result).toBe(false);
       expect(console.error).toHaveBeenCalledWith(
         `Failed to update processed items or elements for estimate ${selectedEstimateId}`
