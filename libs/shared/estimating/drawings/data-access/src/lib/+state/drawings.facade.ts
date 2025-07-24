@@ -67,6 +67,7 @@ import {
   updateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -76,8 +77,12 @@ export class DrawingsFacade {
     private store: Store<any>,
     private trimbleConversionService: TrimbleConversionService,
     private estimatesApi: EstimatesApi,
-    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
+  private readonly runTitleBlockInfoExtraction = this.featureFlagsApi.getFlagStatus(
+    'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo'
+  );
 
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
@@ -182,6 +187,7 @@ export class DrawingsFacade {
         documentId,
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: runScaleDetection,
+        RunTitleBlockInfoExtractionOption: this.runTitleBlockInfoExtraction(),
       });
     });
   }
