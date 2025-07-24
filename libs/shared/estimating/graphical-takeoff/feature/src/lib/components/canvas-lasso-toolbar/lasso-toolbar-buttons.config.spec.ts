@@ -36,6 +36,7 @@ describe('LassoToolbarButtonsConfig', () => {
 
     customAssembliesApi = MockService(CustomAssembliesApi, {
       onShowHideAISChedulesPreviewPanelClicked() {},
+      aiDesignationsSelectedDrawing$: EMPTY,
     });
 
     drawingsApi = MockService(DrawingsApi, {
@@ -51,6 +52,7 @@ describe('LassoToolbarButtonsConfig', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canvasMode: signal(MODES.select),
+      canvasMode$: of(MODES.select),
       leftCanvasPanelContext: signal({ type: LeftCanvasPanelType.None }),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -85,22 +87,41 @@ describe('LassoToolbarButtonsConfig', () => {
       expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.pan);
     });
 
-    it('should be active when canvas mode is pan', async () => {
-      const canvasMode = signal(MODES.pan);
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockImplementation(canvasMode);
+    it('should be active when canvas mode is pan and aiDesignationsSelectedDrawing is not null', async () => {
+      customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+      sharedGraphicalTakeoffFacade.canvasMode$ = of(MODES.pan);
 
       const { pan } = config();
       expect(await firstValueFrom(pan.isActive$)).toBe(true);
+    });
 
-      canvasMode.set(MODES.select);
-      await TestBed.inject(ApplicationRef).whenStable();
+    it('should not be active when canvas mode is not pan', async () => {
+      customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+      sharedGraphicalTakeoffFacade.canvasMode$ = of(MODES.select);
 
+      const { pan } = config();
       expect(await firstValueFrom(pan.isActive$)).toBe(false);
     });
 
-    it('should be disabled', async () => {
+     it('should not be active when aiDesignationsSelectedDrawing is null', async () => {
+      customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+      sharedGraphicalTakeoffFacade.canvasMode$ = of(MODES.pan);
+
+      const { pan } = config();
+      expect(await firstValueFrom(pan.isActive$)).toBe(false);
+    });
+
+    it('should be enabled if aiDesignationsSelectedDrawing is not null', async () => {
+      customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
       const { pan } = config();
       
+      expect(await firstValueFrom(pan.isDisabled$)).toBe(false);
+    });
+
+    it('should be disabled if aiDesignationsSelectedDrawing is null', async () => {
+      customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+      const { pan } = config();
+
       expect(await firstValueFrom(pan.isDisabled$)).toBe(true);
     });
   });
@@ -112,9 +133,15 @@ describe('LassoToolbarButtonsConfig', () => {
       expect(sharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(1.25);
     });
 
-     it('should be disabled', async () => {
+    it('should be enabled if aiDesignationsSelectedDrawing is not null', async () => {
+      customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
       const { zoomIn } = config();
-      
+      expect(await firstValueFrom(zoomIn.isDisabled$)).toBe(false);
+    });
+
+    it('should be disabled if aiDesignationsSelectedDrawing is null', async () => {
+      customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);  
+      const { zoomIn } = config();
       expect(await firstValueFrom(zoomIn.isDisabled$)).toBe(true);
     });
   });
@@ -126,74 +153,87 @@ describe('LassoToolbarButtonsConfig', () => {
       expect(sharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(-1.25);
     });
 
-    it('should be disabled', async () => {
+    it('should be enabled if aiDesignationsSelectedDrawing is not null', async () => {
+      customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
       const { zoomOut } = config();
+      expect(await firstValueFrom(zoomOut.isDisabled$)).toBe(false);
+    });
 
+    it('should be disabled if aiDesignationsSelectedDrawing is null', async () => {
+      customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+      const { zoomOut } = config();
       expect(await firstValueFrom(zoomOut.isDisabled$)).toBe(true);
     });
+  });
 
-    describe('lasso', () => {
-      it('should zoom canvas to fit viewport on click', () => {
-        const { lasso } = config();
-        lasso.onClick();
-        expect(sharedGraphicalTakeoffFacade.zoomCanvasToFitViewport).toHaveBeenCalled();
-      });
-
-      it('should be initially disabled', async () => {
-        const { lasso } = config();
-        expect(await firstValueFrom(lasso.isDisabled$)).toBe(true);
-      });
-
-      it('should have correct tooltip and icon', async () => {
-        const { lasso } = config();
-        expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lasso');
-        const icon = await firstValueFrom(lasso.icon$);
-        expect(icon.svgSrc).toBe('/assets/estimation/images/box-select.svg');
-      });
+  describe('lasso', () => {
+    it('should zoom canvas to fit viewport on click', () => {
+      const { lasso } = config();
+      lasso.onClick();
+      expect(sharedGraphicalTakeoffFacade.zoomCanvasToFitViewport).toHaveBeenCalled();
     });
 
-    describe('showHidePreviewPanel', () => {
-      it('should call onShowHideAISChedulesPreviewPanelClicked on click', () => {
-        const spy = jest.spyOn(customAssembliesApi, 'onShowHideAISChedulesPreviewPanelClicked');
-        const { showHidePreviewPanel } = config();
-        showHidePreviewPanel.onClick();
-        expect(spy).toHaveBeenCalled();
-      });
-
-      it('should not be disabled', async () => {
-        const { showHidePreviewPanel } = config();
-        expect(await firstValueFrom(showHidePreviewPanel.isDisabled$)).toBe(false);
-      });
-
-      it('should not be active', async () => {
-        const { showHidePreviewPanel } = config();
-        expect(await firstValueFrom(showHidePreviewPanel.isActive$)).toBe(false);
-      });
-
-      it('should have correct tooltip and icon', async () => {
-        const { showHidePreviewPanel } = config();
-        expect(await firstValueFrom(showHidePreviewPanel.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.aiSchedules.showHidePreviewPanel');
-        const icon = await firstValueFrom(showHidePreviewPanel.icon$);
-        expect(icon.svgSrc).toBe('/assets/estimation/images/list-bulleted.svg');
-      });
+    it('should be disabled if the ai selected drawing is null', async () => {
+      customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+      const { lasso } = config();
+      expect(await firstValueFrom(lasso.isDisabled$)).toBe(true);
     });
 
-    describe('assetPath', () => {
-      it('should return the correct asset path', () => {
-        const configInstance = config();
-        // @ts-ignore - accessing private method for testing
-        expect(configInstance.assetPath('test.svg')).toBe('/assets/estimation/images/test.svg');
-      });
+    it('should be enabled if the ai selected drawing is not null', async () => {
+      customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+      
+      const { lasso } = config();
+
+      expect(await firstValueFrom(lasso.isDisabled$)).toBe(false);
     });
 
-    describe('translatePath', () => {
-      it('should return the correct translation path', () => {
-        const configInstance = config();
-        // @ts-ignore - accessing private method for testing
-        expect(configInstance.translatePath('testKey')).toBe('sharedGraphicalTakeoffFeature.takeoff.testKey');
-      });
+    it('should have correct tooltip and icon', async () => {
+      const { lasso } = config();
+      expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lasso');
+      const icon = await firstValueFrom(lasso.icon$);
+      expect(icon.svgSrc).toBe('/assets/estimation/images/box-select.svg');
+    });
+  });
+
+  describe('showHidePreviewPanel', () => {
+    it('should call onShowHideAISChedulesPreviewPanelClicked on click', () => {
+      const spy = jest.spyOn(customAssembliesApi, 'onShowHideAISChedulesPreviewPanelClicked');
+      const { showHidePreviewPanel } = config();
+      showHidePreviewPanel.onClick();
+      expect(spy).toHaveBeenCalled();
     });
 
+    it('should not be disabled', async () => {
+      const { showHidePreviewPanel } = config();
+      expect(await firstValueFrom(showHidePreviewPanel.isDisabled$)).toBe(false);
+    });
 
+    it('should not be active', async () => {
+      const { showHidePreviewPanel } = config();
+      expect(await firstValueFrom(showHidePreviewPanel.isActive$)).toBe(false);
+    });
+
+    it('should have correct tooltip and icon', async () => {
+      const { showHidePreviewPanel } = config();
+      expect(await firstValueFrom(showHidePreviewPanel.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.aiSchedules.showHidePreviewPanel');
+      const icon = await firstValueFrom(showHidePreviewPanel.icon$);
+      expect(icon.svgSrc).toBe('/assets/estimation/images/list-bulleted.svg');
+    });
+  });
+
+  describe('assetPath', () => {
+    it('should return the correct asset path', () => {
+      const configInstance = config();
+      // @ts-ignore - accessing private method for testing
+      expect(configInstance.assetPath('test.svg')).toBe('/assets/estimation/images/test.svg');
+    });
+  });
+
+  describe('translatePath', () => {
+    it('should return the correct translation path', () => {
+      const configInstance = config();
+      // @ts-ignore - accessing private method for testing
+      expect(configInstance.translatePath('testKey')).toBe('sharedGraphicalTakeoffFeature.takeoff.testKey');
+    });
   });
 });
