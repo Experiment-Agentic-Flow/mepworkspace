@@ -19,6 +19,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   isExpanded = false;
   isPathActive = false;
   activeValue: string;
+  previousValue: string;
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
   protected readonly DEFAULT_FILTER_VALUE = DEFAULT_FILTER_VALUE;
 
@@ -27,6 +28,10 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     private queryParamsService: QueryParamsService,
     private searchControlService: SearchControlService
   ) {}
+
+  getDisplayExpr(item: FilterItem | null): string  {
+    return item?.value;
+  };
 
   ngOnInit() {
     this.subscribeToFilterState();
@@ -42,6 +47,9 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   }
 
   onValueChanged(selectEvent: DxSelectBoxTypes.ValueChangedEvent) {
+    if (selectEvent.value === this.activeValue && selectEvent.value !== DEFAULT_FILTER_VALUE ) {
+      return;
+    }
     this.searchControlService.setIgnoreToggle(false);
     if (!this.isPathActive || selectEvent.event) {
       selectEvent.event?.stopPropagation();
@@ -54,10 +62,19 @@ export class FilterItemComponent implements OnInit, OnDestroy {
 
   onOpened(): void {
     this.isExpanded = true;
+
+    if (this.activeValue !== null) {
+      this.previousValue = this.activeValue;
+    }
+
+    this.activeValue = null;     
   }
 
   onClosed(): void {
     this.isExpanded = false;
+    if (!this.activeValue) {
+      this.activeValue = this.previousValue ?? DEFAULT_FILTER_VALUE;
+    }
   }
 
   ngOnDestroy(): void {
