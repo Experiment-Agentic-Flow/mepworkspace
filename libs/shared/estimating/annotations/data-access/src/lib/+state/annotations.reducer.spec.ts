@@ -993,6 +993,207 @@ describe('Annotations Reducer', () => {
           expect(result).toBeDefined();
           expect(result.filterTakeoffIds).toEqual([]);
         });
+
+        it('should synchronize multi page run groups', () => {
+          const mockNewAnnotationGroup1: AnnotationGroup = {
+            id: 'g1',
+            multiPageId: 'multiPageId',
+            annotations: <any>[
+              {
+                id: 'a1',
+                type: 'line',
+                groupType: 'arrow',
+                groupId: 'g1',
+              },
+              { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1' },
+              {
+                id: 'a3',
+                type: 'circle',
+                groupType: 'arrow',
+                groupId: 'g1',
+                multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
+              },
+            ],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: null,
+            order: 1,
+          };
+
+          const mockNewAnnotationGroup2: AnnotationGroup = {
+            id: 'g2',
+            multiPageId: 'multiPageId',
+            annotations: <any>[
+              {
+                id: 'a1',
+                type: 'line',
+                groupType: 'arrow',
+                groupId: 'g2',
+                multiDrawingLink: {
+                  allCounts: [
+                    { count: 1, length: 2, segment: 3 },
+                    { count: 4, length: 5, segment: 6 },
+                  ],
+                },
+              },
+              { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+              {
+                id: 'a3',
+                type: 'circle',
+                groupType: 'arrow',
+                groupId: 'g2',
+              },
+            ],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: null,
+            order: 2,
+          };
+
+          const state = <any>{
+            ...initialState,
+            drawingId: '222',
+            annotationGroups: [
+              {
+                ...mockNewAnnotationGroup1,
+              },
+            ],
+          };
+          const annotationGroups: AnnotationGroup[] = [mockNewAnnotationGroup2];
+
+          const action =
+            annotationAction.type === '[Annotations API] Sync Saved Annotation Groups'
+              ? AnnotationCommands.syncSavedAnnotationGroups(annotationGroups)
+              : annotationsActions.commitPendingAnnotationGroupsSuccess(annotationGroups);
+
+          const result: AnnotationsState = annotationsReducer(state, action);
+
+          expect(result).toBeDefined();
+          const found = result.annotationGroups.find((a) => a.id === 'g1');
+          expect(found.annotations.length).toEqual(3);
+          const countPoint = found.annotations[2] as AnnotationWith<'multiDrawingLink'>;
+          expect(countPoint.multiDrawingLink.allCounts.length).toEqual(2);
+          expect(countPoint.multiDrawingLink.allCounts).toEqual(
+            (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts
+          );
+        });
+
+        it('should synchronize multi page run groups with existing groups', () => {
+          const mockAnnotationGroup1: AnnotationGroup = {
+            id: 'g1',
+            multiPageId: 'multiPageId',
+            annotations: <any>[
+              {
+                id: 'a1',
+                type: 'line',
+                groupType: 'arrow',
+                groupId: 'g1',
+              },
+              { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1' },
+              {
+                id: 'a3',
+                type: 'circle',
+                groupType: 'arrow',
+                groupId: 'g1',
+                multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
+              },
+            ],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: null,
+            order: 1,
+          };
+
+          const mockAnnotationGroup2: AnnotationGroup = {
+            id: 'g2',
+            multiPageId: 'multiPageId',
+            annotations: <any>[
+              {
+                id: 'a1',
+                type: 'line',
+                groupType: 'arrow',
+                groupId: 'g2',
+                multiDrawingLink: {
+                  allCounts: [
+                    { count: 1, length: 2, segment: 3 },
+                    { count: 4, length: 5, segment: 6 },
+                  ],
+                },
+              },
+              { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+              {
+                id: 'a3',
+                type: 'circle',
+                groupType: 'arrow',
+                groupId: 'g2',
+              },
+            ],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: null,
+            order: 2,
+          };
+
+          const mockNewAnnotationGroup2: AnnotationGroup = {
+            id: 'g2',
+            multiPageId: 'multiPageId',
+            annotations: <any>[
+              {
+                id: 'a1',
+                type: 'line',
+                groupType: 'arrow',
+                groupId: 'g2',
+                multiDrawingLink: {
+                  allCounts: [
+                    { count: 1, length: 2, segment: 3 },
+                    { count: 12, length: 33, segment: 9 },
+                  ],
+                },
+              },
+              { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+              {
+                id: 'a3',
+                type: 'circle',
+                groupType: 'arrow',
+                groupId: 'g2',
+              },
+              { id: 'a4', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+              {
+                id: 'a5',
+                type: 'circle',
+                groupType: 'arrow',
+                groupId: 'g2',
+              },
+            ],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: null,
+            order: 2,
+          };
+          const state = <any>{
+            ...initialState,
+            drawingId: '222',
+            annotationGroups: [mockAnnotationGroup1, mockAnnotationGroup2],
+          };
+
+          const annotationGroups: AnnotationGroup[] = [mockNewAnnotationGroup2];
+
+          const action =
+            annotationAction.type === '[Annotations API] Sync Saved Annotation Groups'
+              ? AnnotationCommands.syncSavedAnnotationGroups(annotationGroups)
+              : annotationsActions.commitPendingAnnotationGroupsSuccess(annotationGroups);
+
+          const result: AnnotationsState = annotationsReducer(state, action);
+
+          expect(result).toBeDefined();
+          const foundGroup1 = result.annotationGroups.find((a) => a.id === 'g1');
+          expect(foundGroup1.annotations.length).toEqual(3);
+          const countPointGroup1 = foundGroup1.annotations[2] as AnnotationWith<'multiDrawingLink'>;
+          expect(countPointGroup1.multiDrawingLink.allCounts.length).toEqual(2);
+          expect(countPointGroup1.multiDrawingLink.allCounts).toEqual(
+            (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts
+          );
+        });
       }
     );
   });
@@ -1099,6 +1300,80 @@ describe('Annotations Reducer', () => {
       expect(link.linkGroupId).toBe('group-1');
       expect(link.linkRevisionId).toBe('revision-1');
       expect(link.linkDrawingName).toBe('Drawing 1');
+    });
+
+    it('should not update anything when no pending link is found', () => {
+      const group1: AnnotationGroup = {
+        id: 'group-1',
+        multiPageId: 'multi-page-id-1',
+        drawingId: 'drawing-1',
+        estimateId: 'estimate-1',
+        annotations: [
+          <Annotation>{
+            id: 'anno-1-1',
+            type: AnnotationType.line,
+            groupId: 'group-1',
+          },
+          <Annotation>{
+            id: 'anno-1-2',
+            type: AnnotationType.circle,
+            groupId: 'group-1',
+            multiDrawingLink: <any>{
+              linkPointId: 'anno-2-1',
+              linkGroupId: 'group-2',
+              thisRevisionId: 'revision-1',
+              thisDrawingName: 'drawing-1',
+              allCounts: [{ groupId: 'group-1', drawingId: 'drawing-1', count: 2, segment: 1, length: 10 }],
+            },
+          },
+        ],
+        estimateLineItemId: 'estimate-1',
+        order: 1,
+      };
+
+      const group2: AnnotationGroup = {
+        id: 'group-2',
+        multiPageId: 'multi-page-id-1',
+        drawingId: 'drawing-2',
+        estimateId: 'estimate-1',
+        annotations: [
+          <Annotation>{
+            id: 'anno-2-1',
+            type: AnnotationType.circle,
+            groupId: 'group-2',
+            multiDrawingLink: <any>{
+              linkPointId: 'anno-1-2',
+              linkGroupId: 'group-1',
+              thisRevisionId: 'revision-1',
+              thisDrawingName: 'drawing-1',
+              linkRevisionId: 'revision-1',
+              linkDrawingName: 'drawing-1',
+              allCounts: [{ groupId: 'group-1', drawingId: 'drawing-1', count: 2, segment: 1, length: 10 }],
+            },
+          },
+          <Annotation>{
+            id: 'anno-2-2',
+            type: AnnotationType.line,
+            groupId: 'group-2',
+          },
+        ],
+        estimateLineItemId: '12',
+        order: 1,
+      };
+
+      const action1 = annotationsActions.setPendingAnnotationGroups([group2]);
+      const initialStateWithGroup2 = annotationsReducer(initialState, action1);
+
+      const action2 = annotationsActions.setPendingAnnotationGroups([group1]);
+      const result = annotationsReducer(initialStateWithGroup2, action2);
+
+      const updatedGroup1 = result.pendingAnnotationGroupsById['group-1'];
+      expect('multiDrawingLink' in updatedGroup1.annotations[1]).toBe(true);
+      expect((updatedGroup1.annotations[1] as any).multiDrawingLink).toEqual((group1.annotations[1] as any).multiDrawingLink);
+
+      const updatedGroup2 = result.pendingAnnotationGroupsById['group-2'];
+      expect('multiDrawingLink' in updatedGroup2.annotations[0]).toBe(true);
+      expect((updatedGroup2.annotations[0] as any).multiDrawingLink).toEqual((group2.annotations[0] as any).multiDrawingLink);
     });
   });
 
@@ -1233,6 +1508,208 @@ describe('Annotations Reducer', () => {
         ] as AnnotationGroup[],
         correlationId: 'new-guid',
       });
+    });
+
+    it('should synchronize multi page run groups', () => {
+      const mockNewAnnotationGroup1: AnnotationGroup = {
+        id: 'g1',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g1',
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g1',
+            multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 1,
+      };
+
+      const mockNewAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                { count: 1, length: 2, segment: 3 },
+                { count: 4, length: 5, segment: 6 },
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 2,
+      };
+
+      const state = <any>{
+        ...initialState,
+        drawingId: '222',
+        annotationGroups: [
+          {
+            ...mockNewAnnotationGroup1,
+          },
+        ],
+      };
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: mockNewAnnotationGroup2,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.createGroup,
+        },
+      ];
+      const action = annotationsActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      const found = result.annotationGroups.find((a) => a.id === 'g1');
+      expect(found.annotations.length).toEqual(3);
+      const countPoint = found.annotations[2] as AnnotationWith<'multiDrawingLink'>;
+      expect(countPoint.multiDrawingLink.allCounts.length).toEqual(2);
+      expect(countPoint.multiDrawingLink.allCounts).toEqual(
+        (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts
+      );
+    });
+
+    it('should synchronize multi page run groups with existing groups', () => {
+      const mockAnnotationGroup1: AnnotationGroup = {
+        id: 'g1',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g1',
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g1',
+            multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 1,
+      };
+
+      const mockAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                { count: 1, length: 2, segment: 3 },
+                { count: 4, length: 5, segment: 6 },
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 2,
+      };
+
+      const mockNewAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                { count: 1, length: 2, segment: 3 },
+                { count: 12, length: 33, segment: 9 },
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+          { id: 'a4', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a5',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 2,
+      };
+      const state = <any>{
+        ...initialState,
+        drawingId: '222',
+        annotationGroups: [mockAnnotationGroup1, mockAnnotationGroup2],
+      };
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: mockNewAnnotationGroup2,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.createGroup,
+        },
+      ];
+      const action = annotationsActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      const foundGroup1 = result.annotationGroups.find((a) => a.id === 'g1');
+      expect(foundGroup1.annotations.length).toEqual(3);
+      const countPointGroup1 = foundGroup1.annotations[2] as AnnotationWith<'multiDrawingLink'>;
+      expect(countPointGroup1.multiDrawingLink.allCounts.length).toEqual(2);
+      expect(countPointGroup1.multiDrawingLink.allCounts).toEqual(
+        (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts
+      );
     });
   });
 
@@ -1679,6 +2156,208 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroupsBeingSaved.length).toBe(1);
       expect(result.annotationGroupsBeingSaved).toEqual([groupToRemain]);
     });
+
+    it('should synchronize multi page run groups', () => {
+      const mockNewAnnotationGroup1: AnnotationGroup = {
+        id: 'g1',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g1',
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g1',
+            multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 1,
+      };
+
+      const mockNewAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                { count: 1, length: 2, segment: 3 },
+                { count: 4, length: 5, segment: 6 },
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 2,
+      };
+
+      const state = <any>{
+        ...initialState,
+        drawingId: '222',
+        annotationGroups: [
+          {
+            ...mockNewAnnotationGroup1,
+          },
+        ],
+      };
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: mockNewAnnotationGroup2,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.createGroup,
+        },
+      ];
+      const action = annotationsActions.saveAnnotationGroupsSuccess(annotationGroupSaveObjects);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      const found = result.annotationGroups.find((a) => a.id === 'g1');
+      expect(found.annotations.length).toEqual(3);
+      const countPoint = found.annotations[2] as AnnotationWith<'multiDrawingLink'>;
+      expect(countPoint.multiDrawingLink.allCounts.length).toEqual(2);
+      expect(countPoint.multiDrawingLink.allCounts).toEqual(
+        (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts
+      );
+    });
+
+    it('should synchronize multi page run groups with existing groups', () => {
+      const mockAnnotationGroup1: AnnotationGroup = {
+        id: 'g1',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g1',
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g1',
+            multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 1,
+      };
+
+      const mockAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                { count: 1, length: 2, segment: 3 },
+                { count: 4, length: 5, segment: 6 },
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 2,
+      };
+
+      const mockNewAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                { count: 1, length: 2, segment: 3 },
+                { count: 12, length: 33, segment: 9 },
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+          { id: 'a4', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a5',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 2,
+      };
+      const state = <any>{
+        ...initialState,
+        drawingId: '222',
+        annotationGroups: [mockAnnotationGroup1, mockAnnotationGroup2],
+      };
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: mockNewAnnotationGroup2,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.createGroup,
+        },
+      ];
+      const action = annotationsActions.saveAnnotationGroupsSuccess(annotationGroupSaveObjects);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      const foundGroup1 = result.annotationGroups.find((a) => a.id === 'g1');
+      expect(foundGroup1.annotations.length).toEqual(3);
+      const countPointGroup1 = foundGroup1.annotations[2] as AnnotationWith<'multiDrawingLink'>;
+      expect(countPointGroup1.multiDrawingLink.allCounts.length).toEqual(2);
+      expect(countPointGroup1.multiDrawingLink.allCounts).toEqual(
+        (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts
+      );
+    });
   });
 
   describe('mergeSaveAnnotationGroupsSuccess', () => {
@@ -1985,6 +2664,208 @@ describe('Annotations Reducer', () => {
 
       expect(result.filterTakeoffIds).toEqual([]);
     });
+
+    it('should synchronize multi page run groups', () => {
+      const mockNewAnnotationGroup1: AnnotationGroup = {
+        id: 'g1',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g1',
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g1',
+            multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 1,
+      };
+
+      const mockNewAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                { count: 1, length: 2, segment: 3 },
+                { count: 4, length: 5, segment: 6 },
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 2,
+      };
+
+      const state = <any>{
+        ...initialState,
+        drawingId: '222',
+        annotationGroups: [
+          {
+            ...mockNewAnnotationGroup1,
+          },
+        ],
+      };
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: mockNewAnnotationGroup2,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.createGroup,
+        },
+      ];
+      const action = annotationsActions.mergeSaveAnnotationGroupsSuccess(annotationGroupSaveObjects);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      const found = result.annotationGroups.find((a) => a.id === 'g1');
+      expect(found.annotations.length).toEqual(3);
+      const countPoint = found.annotations[2] as AnnotationWith<'multiDrawingLink'>;
+      expect(countPoint.multiDrawingLink.allCounts.length).toEqual(2);
+      expect(countPoint.multiDrawingLink.allCounts).toEqual(
+        (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts
+      );
+    });
+
+    it('should synchronize multi page run groups with existing groups', () => {
+      const mockAnnotationGroup1: AnnotationGroup = {
+        id: 'g1',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g1',
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g1',
+            multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 1,
+      };
+
+      const mockAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                { count: 1, length: 2, segment: 3 },
+                { count: 4, length: 5, segment: 6 },
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 2,
+      };
+
+      const mockNewAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                { count: 1, length: 2, segment: 3 },
+                { count: 12, length: 33, segment: 9 },
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+          { id: 'a4', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a5',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 2,
+      };
+      const state = <any>{
+        ...initialState,
+        drawingId: '222',
+        annotationGroups: [mockAnnotationGroup1, mockAnnotationGroup2],
+      };
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: mockNewAnnotationGroup2,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.createGroup,
+        },
+      ];
+      const action = annotationsActions.mergeSaveAnnotationGroupsSuccess(annotationGroupSaveObjects);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      const foundGroup1 = result.annotationGroups.find((a) => a.id === 'g1');
+      expect(foundGroup1.annotations.length).toEqual(3);
+      const countPointGroup1 = foundGroup1.annotations[2] as AnnotationWith<'multiDrawingLink'>;
+      expect(countPointGroup1.multiDrawingLink.allCounts.length).toEqual(2);
+      expect(countPointGroup1.multiDrawingLink.allCounts).toEqual(
+        (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts
+      );
+    });
   });
 
   describe('splitSaveAnnotationGroupsSuccess', () => {
@@ -2290,6 +3171,208 @@ describe('Annotations Reducer', () => {
       );
 
       expect(result.filterTakeoffIds).toEqual([]);
+    });
+
+    it('should synchronize multi page run groups', () => {
+      const mockNewAnnotationGroup1: AnnotationGroup = {
+        id: 'g1',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g1',
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g1',
+            multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 1,
+      };
+
+      const mockNewAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                { count: 1, length: 2, segment: 3 },
+                { count: 4, length: 5, segment: 6 },
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 2,
+      };
+
+      const state = <any>{
+        ...initialState,
+        drawingId: '222',
+        annotationGroups: [
+          {
+            ...mockNewAnnotationGroup1,
+          },
+        ],
+      };
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: mockNewAnnotationGroup2,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.createGroup,
+        },
+      ];
+      const action = annotationsActions.splitSaveAnnotationGroupsSuccess(annotationGroupSaveObjects);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      const found = result.annotationGroups.find((a) => a.id === 'g1');
+      expect(found.annotations.length).toEqual(3);
+      const countPoint = found.annotations[2] as AnnotationWith<'multiDrawingLink'>;
+      expect(countPoint.multiDrawingLink.allCounts.length).toEqual(2);
+      expect(countPoint.multiDrawingLink.allCounts).toEqual(
+        (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts
+      );
+    });
+
+    it('should synchronize multi page run groups with existing groups', () => {
+      const mockAnnotationGroup1: AnnotationGroup = {
+        id: 'g1',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g1',
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g1',
+            multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 1,
+      };
+
+      const mockAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                { count: 1, length: 2, segment: 3 },
+                { count: 4, length: 5, segment: 6 },
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 2,
+      };
+
+      const mockNewAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                { count: 1, length: 2, segment: 3 },
+                { count: 12, length: 33, segment: 9 },
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+          { id: 'a4', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a5',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 2,
+      };
+      const state = <any>{
+        ...initialState,
+        drawingId: '222',
+        annotationGroups: [mockAnnotationGroup1, mockAnnotationGroup2],
+      };
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: mockNewAnnotationGroup2,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.createGroup,
+        },
+      ];
+      const action = annotationsActions.splitSaveAnnotationGroupsSuccess(annotationGroupSaveObjects);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      const foundGroup1 = result.annotationGroups.find((a) => a.id === 'g1');
+      expect(foundGroup1.annotations.length).toEqual(3);
+      const countPointGroup1 = foundGroup1.annotations[2] as AnnotationWith<'multiDrawingLink'>;
+      expect(countPointGroup1.multiDrawingLink.allCounts.length).toEqual(2);
+      expect(countPointGroup1.multiDrawingLink.allCounts).toEqual(
+        (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts
+      );
     });
   });
 
