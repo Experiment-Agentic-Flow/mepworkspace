@@ -251,6 +251,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       )
       .subscribe(([isTakeoffItemDeleted, quantityTakeoffIds]) => {
         this.hasQuantityTakeoffIds = quantityTakeoffIds.length > 0;
+        this.deleteRowFromGrid(quantityTakeoffIds);
         if (this.hasQuantityTakeoffIds) {
           this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffIds);
         }
@@ -631,7 +632,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  onElementGridUpdating(e: string){
+  onElementGridUpdating(e: string) {
     this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
   }
 
@@ -1135,11 +1136,25 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           id: deletedItem.id,
           estimateId: this.selectedEstimateId,
           parentId: deletedItem.parentId,
-          isDeleted: true
+          isDeleted: true,
         };
         this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteRequest);
       }
     });
+  }
+
+  deleteRowFromGrid(quantityTakeoffIds: string[]) {
+    const gridInstance = this.mepGrid.dxGrid.instance;
+    const dataSource = gridInstance.getDataSource();
+    const store = dataSource.store();
+    console.log('delete row from grid', quantityTakeoffIds, store);
+    const itemIndex = this.takeoffItems.items().findIndex((item) => item.id === this.selectedRow.id);
+    this.mepGrid.dxGrid.instance.deleteRow(itemIndex);
+
+    // Remove the selected row(s) from the DataSource
+    if (quantityTakeoffIds.length > 0) {
+      this.takeoffItems.removeItems(quantityTakeoffIds);
+    }
   }
 
   updateIsOnlyRemainingElement(event) {

@@ -187,6 +187,7 @@ export class TakeoffItemGridConfig {
       load: () => this.loadTakeoffData(selectedEstimateId, parentId),
       onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
       update: (key, values) => this.handleGridUpdate(selectedEstimateId, parentId, key, values),
+      remove: (key) => this.handleGridDelete(key),
     });
   }
 
@@ -258,6 +259,21 @@ export class TakeoffItemGridConfig {
     });
   }
 
+  private handleGridDelete(item: ConnectFileItem): Promise<boolean> {
+    if (item.parentId) {
+      // Handle deletion of child elements
+    } else {
+      // Handle deletion of parent items
+      // Use your existing service to handle deletion
+      return lastValueFrom(this.quantityTakeoffService.deleteQuantityTakeoffItem(item.id)).then((success) => {
+        if (success) {
+          return true;
+        } else {
+          throw new Error('Delete failed');
+        }
+      });
+    }
+  }
   /**
    * Creates a ChangeSetUpdateRequest from grid update parameters
    * @param itemId The ID of the item being updated
@@ -368,7 +384,7 @@ export class TakeoffItemGridConfig {
     if (this.isPropertyDetail(existingProperty)) {
       prevValue = existingProperty.value;
       if (prevValue !== newValue) {
-        // Set originalValue if, it is not manually edited      
+        // Set originalValue if, it is not manually edited
         if (!existingProperty.isManuallyEdited) {
           existingProperty.originalValue = prevValue;
         }

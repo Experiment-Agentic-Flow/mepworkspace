@@ -169,6 +169,9 @@ export class ConnectFileProcessor {
 
     // Create change set lookup map for O(1) access
     const changeSetMap = this.buildChangeSetMap(changeSetDetails);
+
+    const deletedItemsChangeSet = changeSetDetails.filter((cs) => cs.isDeleted);
+    const deletedItemsMap = this.buildChangeSetMap(deletedItemsChangeSet);
     // Create result arrays for headers and children
     const result: ConnectFileItem[] = [];
     const headerRecords: ConnectFileItem[] = [];
@@ -176,19 +179,28 @@ export class ConnectFileProcessor {
     // Process each group once
     groups.forEach((items, groupKey) => {
       const parentId = modelId ? `${modelId}_${groupKey}` : groupKey;
+      if (deletedItemsMap.has(parentId)) {
+        return; // Skip processing if this group is marked as deleted
+      }
       // Process child items
-      const childItems = items.map((item, index) => {
-        const childItem = {
-          ...item,
-          id: modelId ? `${modelId}_${item.id}` : item.id,
-          parentId,
-          itemDescription: `${groupKey} (${index + 1})`,
-        };
+      const childItems = items
+        .map((item, index) => {
+          const childId = modelId ? `${modelId}_${item.id}` : item.id;
+          if (deletedItemsMap.has(childId)) {
+            return null; // Skip processing if this child item is marked as deleted
+          }
+          const childItem = {
+            ...item,
+            id: childId,
+            parentId,
+            itemDescription: `${groupKey} (${index + 1})`,
+          };
 
-        // Apply change set to child item inline
-        this.applyChangeSetToItem(childItem, changeSetMap.get(childItem.id), psetDefMap);
-        return childItem;
-      });
+          // Apply change set to child item inline
+          this.applyChangeSetToItem(childItem, changeSetMap.get(childItem.id), psetDefMap);
+          return childItem;
+        })
+        .filter((item) => item !== null);
       // Add child items to result
       result.push(...childItems);
 
@@ -205,7 +217,6 @@ export class ConnectFileProcessor {
     return result;
   }
 
-  
   private createHeaderRecord(childItems: ConnectFileItem[], groupKey: string, modelId: string): ConnectFileItem {
     const firstItem = childItems[0];
     const aggregatedProperties = this.aggregateItemProperties(childItems);
