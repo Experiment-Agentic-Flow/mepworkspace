@@ -1139,25 +1139,11 @@ export class ViewState {
 
 
     private fieldChangeTimerExpired() {
-        //const updateStatusBarWithCurrent = this._fieldChangeOnCurrent;
         const updateTotals = this._fieldChangeInvalidatedTotals;
 
         this._fieldChangeTimer = 0;
         this._fieldChangeOnCurrent = false;
         this._fieldChangeInvalidatedTotals = false;
-        /*
-        if (updateStatusBarWithCurrent) {
-            const viewRecCurrent: ViewRec = this._grid ? this._grid.currentItem : undefined;
-            //const viewRecForStatus = this.getStatusBarEntriesItem(viewRecCurrent);
-            
-            this._messageService.sendMessage({
-                id: "",
-                type: StatusBarMessages.updateStatusEntryValues,
-                content: {
-                    viewRec: viewRecForStatus
-                }
-            });
-        }*/
 
         if (updateTotals) {
             setTimeout(() => {
