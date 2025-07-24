@@ -2,10 +2,7 @@
 <div class="tree-view-subtitle">Folder structure</div>
 
 <div class="tree-view-toggle-button">
-  <mep-toggle-button
-    [buttons]="buttons"
-    (selectedChange)="toggle($event)"
-  ></mep-toggle-button>
+  <mep-toggle-button [buttons]="buttons" (selectedChange)="toggle($event)"></mep-toggle-button>
 
   <div [mepSpinner]="isLoading" mepSpinnerSize="large"></div>
 </div>
@@ -21,6 +18,7 @@
   (onItemCollapsed)="onItemCollapsed($event)"
   (onItemRendered)="onItemRendered($event)"
   expandEvent="click"
+  selectionMode="single"
 >
   <div *dxTemplate="let row of 'item'" class="flat-template">
     <span [title]="row.text">{{ row.text }}</span>
