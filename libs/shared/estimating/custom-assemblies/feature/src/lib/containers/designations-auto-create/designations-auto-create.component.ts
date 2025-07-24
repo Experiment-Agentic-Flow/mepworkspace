@@ -32,10 +32,10 @@ export class DesignationsAutoCreateComponent {
   }
   
   selectedDrawing: Drawing | null = null;
+  createDesignationsButtonDisabled = true;
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
     this.selectedDrawing = drawing;
-   
   }
 
   onCancelButtonClicked(e){
@@ -49,6 +49,4 @@ export class DesignationsAutoCreateComponent {
   onCloseSchedulesPanel() {    
     this.assembliesFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
-
-
 }

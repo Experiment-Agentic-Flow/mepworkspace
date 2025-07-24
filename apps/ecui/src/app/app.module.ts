@@ -310,8 +310,8 @@ const env = browserWindow['__environment'] || {};
       keyPrefix: 'ngxmw_',
       heartbeat: 1000,
       newWindowScan: 5000,
-      messageTimeout: 10000,
-      windowTimeout: 15000,
+      messageTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the messages from being discarded
+      windowTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the window from being discarded
       windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
     UtilsCommonModule,
