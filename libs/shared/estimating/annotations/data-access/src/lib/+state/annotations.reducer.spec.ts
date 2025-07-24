@@ -1030,6 +1030,76 @@ describe('Annotations Reducer', () => {
         'test-groupId2': { id: 'test-groupId2', drawingId: 'test-drawingId3' } as AnnotationGroup,
       });
     });
+
+    it('should update pending links between related multi-page annotation groups', () => {
+      const group1: AnnotationGroup = {
+        id: 'group-1',
+        multiPageId: 'multi-page-id-1',
+        drawingId: 'drawing-1',
+        estimateId: 'estimate-1',
+        annotations: [
+          <Annotation>{
+            id: 'anno-1-1',
+            type: AnnotationType.line,
+            groupId: 'group-1',
+          },
+          <Annotation>{
+            id: 'anno-1-2',
+            type: AnnotationType.circle,
+            groupId: 'group-1',
+            multiDrawingLink: <any>{
+              linkPointId: 'anno-2-1',
+              linkGroupId: 'group-2',
+              thisRevisionId: 'revision-1',
+              thisDrawingName: 'Drawing 1',
+              allCounts: [{ groupId: 'group-1', drawingId: 'drawing-1', count: 2, segment: 1, length: 10 }],
+            },
+          },
+        ],
+        estimateLineItemId: 'estimate-1',
+        order: 1,
+      };
+
+      const group2: AnnotationGroup = {
+        id: 'group-2',
+        multiPageId: 'multi-page-id-1',
+        drawingId: 'drawing-2',
+        estimateId: 'estimate-1',
+        annotations: [
+          <Annotation>{
+            id: 'anno-2-1',
+            type: AnnotationType.circle,
+            groupId: 'group-2',
+            multiDrawingLink: <any>{
+              linkPointId: 'PENDING',
+              linkGroupId: null,
+              allCounts: [],
+            },
+          },
+          <Annotation>{
+            id: 'anno-2-2',
+            type: AnnotationType.line,
+            groupId: 'group-2',
+          },
+        ],
+        estimateLineItemId: '12',
+        order: 1,
+      };
+
+      const action1 = annotationsActions.setPendingAnnotationGroups([group2]);
+      const initialStateWithGroup2 = annotationsReducer(initialState, action1);
+
+      const action2 = annotationsActions.setPendingAnnotationGroups([group1]);
+      const result = annotationsReducer(initialStateWithGroup2, action2);
+
+      const updatedGroup2 = result.pendingAnnotationGroupsById['group-2'];
+      expect('multiDrawingLink' in updatedGroup2.annotations[0]).toBe(true);
+      const link = (updatedGroup2.annotations[0] as any).multiDrawingLink;
+      expect(link.linkPointId).toBe('anno-1-2');
+      expect(link.linkGroupId).toBe('group-1');
+      expect(link.linkRevisionId).toBe('revision-1');
+      expect(link.linkDrawingName).toBe('Drawing 1');
+    });
   });
 
   describe('commitPendingAnnotationGroups', () => {
