@@ -1,10 +1,9 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
-import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbsFacade, RateTableMembersLoaded, RateTableMembersLoadError } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { combineLatest, merge, Observable, throwError, zip } from 'rxjs';
 import { filter, mapTo, switchMap, switchMapTo, take, tap } from 'rxjs/operators';
-import * as LabEqActions from 'libs/ecui/shared/labor-equip-databases/data-access/src/lib/+state/labeqdb.actions';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({
@@ -43,7 +42,7 @@ export class RateTableMemberResolverService  {
 
     const success$ =
       this.actions$.pipe(
-        ofType(LabEqActions.RateTableMembersLoaded),
+        ofType(RateTableMembersLoaded),
         switchMapTo(this.labEqDbFacade.rateTableMembersLoaded$),
         filter((loaded) => loaded === true),
         mapTo(true)
@@ -51,7 +50,7 @@ export class RateTableMemberResolverService  {
 
     const error$ =
       this.actions$.pipe(
-        ofType(LabEqActions.RateTableMembersLoadError),
+        ofType(RateTableMembersLoadError),
         tap((action) => this.toastService.error('Unable to load RateTable Members')),
         switchMap((action) => throwError(action))
       );

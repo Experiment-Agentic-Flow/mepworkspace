@@ -12,9 +12,10 @@
                         <label *transloco="let t" class="details-section-dropdown-header-label-text">{{t('cable.details.type')}}</label>
                     </div>
                     <div class="details-section-dropdown-container">
-                        <div class="details-section-dropdown-input-container" style="width: 240px;">
+                        <div class="details-section-dropdown-input-container" style="width: 240px;" [class.disabled]="!isInputEnabledSignal()">
                             <mat-select id="cableConfig" class="details-section-dropdown-input-text dropdown-icon-16"
-                                [(ngModel)]="cfg.val" (selectionChange)="onUpdateConfig($event)">
+                                [(ngModel)]="cfg.val" (selectionChange)="onUpdateConfig($event)"
+                                [disabled]="!isInputEnabledSignal()">
                                 <mat-option class="details-section-dropdown-input-text dropdown-option-notick"
                                     *ngFor="let item of cfg.opts.availableOptions"
                                     [value]="item.value">{{item.displayValue}}</mat-option>

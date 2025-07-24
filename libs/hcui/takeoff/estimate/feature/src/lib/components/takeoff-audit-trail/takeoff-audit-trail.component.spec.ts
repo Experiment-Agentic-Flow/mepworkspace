@@ -6,7 +6,6 @@ import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { StateService } from '@hcworkspace/takeoff/estimate/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -16,22 +15,28 @@ import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace
 import { TakeoffDuplicateMultipleItemsComponent } from '../takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
 import { TakeoffChangeWorkBreakdownsComponent } from '../takeoff-change-work-breakdowns/takeoff-change-work-breakdowns.component';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
   let takeoffFacade: EstimateTakeoffFacade;
 
-  const estimateTakeoffStateServiceStub: StateService = <any>{
-    get currency$() {
-      return of();
-    },
+  const estimatesApiStub: EstimatesApi = <any>{
     get selectedEstimateId$() {
       return of('test');
     },
-    get estimateWbsTrees$() {
-      return of(<any>[]);
+  };
+
+  const hcuiEstimatesApiStub: HcuiEstimatesApi = <any>{
+    get currency$() {
+      return of();
     },
+  };
+
+  const authenticateApiStub: AuthenticateApi = <any>{
     get userId$() {
       return EMPTY;
     },
@@ -92,12 +97,14 @@ describe('TakeoffAuditTrailComponent', () => {
         MockComponent(TakeoffChangeWorkBreakdownsComponent),
       ],
       providers: [
-        { provide: StateService, useValue: estimateTakeoffStateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
         { provide: TakeoffOrchestratorApi, useFactory: () => takeoffOrchestratorApiStub },
         { provide: TypicalsApi, useFactory: () => typicalsApiStub },
         { provide: EstimateTakeoffFacade, useValue: takeoffFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
+        { provide: EstimatesApi, useValue: estimatesApiStub },
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiStub },
+        { provide: AuthenticateApi, useValue: authenticateApiStub },
       ],
     }).compileComponents();
   });
@@ -123,10 +130,10 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   it('should call getDataSourceConfiguration on ngOnInit() with specified filterOptions', () => {
-    const stateService: StateService = TestBed.inject(StateService);
+    const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
 
     const estimateId = '12231-544324';
-    jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of(estimateId));
+    jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of(estimateId));
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const getDataSourceConfigurationSpy = jest.spyOn(estimateLineItemService, 'getDataSourceConfiguration');
@@ -198,8 +205,9 @@ describe('TakeoffAuditTrailComponent', () => {
       fixture.detectChanges();
 
       // Replace with the actual dialog component if available, otherwise use a selector or debugElement
-      const dialog = fixture.debugElement.query(By.directive(TakeoffChangeWorkBreakdownsComponent)).
-        injector.get(TakeoffChangeWorkBreakdownsComponent);
+      const dialog = fixture.debugElement
+        .query(By.directive(TakeoffChangeWorkBreakdownsComponent))
+        .injector.get(TakeoffChangeWorkBreakdownsComponent);
       expect(dialog).toBeTruthy();
     });
 
@@ -211,7 +219,7 @@ describe('TakeoffAuditTrailComponent', () => {
       fixture.detectChanges();
 
       const dialogDebugElement = fixture.debugElement.query(By.directive(TakeoffChangeWorkBreakdownsComponent));
-      expect(dialogDebugElement).toBeTruthy(); 
+      expect(dialogDebugElement).toBeTruthy();
     });
   });
 
@@ -360,13 +368,14 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   it('should call createTakeoffHubConnection with the selectedEstimateI, userId and transactionId when is not a graphical takeoff', () => {
-    const stateService: StateService = TestBed.inject(StateService);
+    const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
+    const authenticateApi: AuthenticateApi = TestBed.inject(AuthenticateApi);
     const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
     const selectedEstimateId = 'estimate112';
     const userId = 'userId1';
     const transactionId = 'transactionId1';
-    jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of(selectedEstimateId));
-    jest.spyOn(stateService, 'userId$', 'get').mockReturnValue(of(userId));
+    jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of(selectedEstimateId));
+    jest.spyOn(authenticateApi, 'userId$', 'get').mockReturnValue(of(userId));
 
     const createTakeoffHubConnectionSpy = jest.spyOn(takeoffOrchestratorApi, 'createTakeoffHubConnection');
 
@@ -383,10 +392,11 @@ describe('TakeoffAuditTrailComponent', () => {
 
   it(`should not call createTakeoffHubConnection hasGraphicalTakeoff is true`, () => {
     jest.clearAllMocks();
-    const stateService: StateService = TestBed.inject(StateService);
+    const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
+    const authenticateApi: AuthenticateApi = TestBed.inject(AuthenticateApi);
     const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
-    jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of('estimate112'));
-    jest.spyOn(stateService, 'userId$', 'get').mockReturnValue(of('userId1'));
+    jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of('estimate112'));
+    jest.spyOn(authenticateApi, 'userId$', 'get').mockReturnValue(of('userId1'));
     const createTakeoffHubConnectionSpy = jest.spyOn(takeoffOrchestratorApi, 'createTakeoffHubConnection');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
@@ -399,13 +409,14 @@ describe('TakeoffAuditTrailComponent', () => {
 
   describe('onDestroy', () => {
     it('should call disconnectTakeoffHub with the selectedEstimateId, userId and transactionId when it is not a graphical takeoff', () => {
-      const stateService: StateService = TestBed.inject(StateService);
+      const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
+      const authenticateApi: AuthenticateApi = TestBed.inject(AuthenticateApi);
       const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       const selectedEstimateId = 'estimate112';
       const userId = 'userId1';
       const transactionId = 'transactionId1';
-      jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of(selectedEstimateId));
-      jest.spyOn(stateService, 'userId$', 'get').mockReturnValue(of(userId));
+      jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of(selectedEstimateId));
+      jest.spyOn(authenticateApi, 'userId$', 'get').mockReturnValue(of(userId));
       const disconnectTakeoffHubSpy = jest.spyOn(takeoffOrchestratorApi, 'disconnectTakeoffHub');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
@@ -422,10 +433,11 @@ describe('TakeoffAuditTrailComponent', () => {
 
     it(`should not call disconnectTakeoffHub when hasGraphicalTakeoff is true`, () => {
       jest.clearAllMocks();
-      const stateService: StateService = TestBed.inject(StateService);
+      const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
+      const authenticateApi: AuthenticateApi = TestBed.inject(AuthenticateApi);
       const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
-      jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of('estimate112'));
-      jest.spyOn(stateService, 'userId$', 'get').mockReturnValue(of('userId1'));
+      jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of('estimate112'));
+      jest.spyOn(authenticateApi, 'userId$', 'get').mockReturnValue(of('userId1'));
       const disconnectTakeoffHubSpy = jest.spyOn(takeoffOrchestratorApi, 'disconnectTakeoffHub');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
@@ -500,5 +512,30 @@ describe('TakeoffAuditTrailComponent', () => {
 
     expect(reloadGridSpy).toHaveBeenCalled();
     expect(typicalsApi.resetTypical).toHaveBeenCalled();
+  });
+
+  describe('onWbsUpdateSuccess', () => {
+    it('should reload audit trail grid when onWbsUpdateSuccess() is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      const reloadAuditTrailSpy = jest.spyOn(component, 'reloadAuditTrail');
+
+      fixture.detectChanges();
+      component.onWbsUpdateSuccess();
+
+      expect(reloadAuditTrailSpy).toHaveBeenCalled();
+    });
+
+    it('should reset the isUpdatedWbsSuccessfully flag in takeoffFacade when onWbsUpdateSuccess() is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      const takeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const resetIsUpdatedWbsSuccessfullySpy = jest.spyOn(takeoffFacade, 'resetIsUpdatedWbsSuccessfully');
+
+      fixture.detectChanges();
+      component.onWbsUpdateSuccess();
+
+      expect(resetIsUpdatedWbsSuccessfullySpy).toHaveBeenCalled();
+    });
   });
 });

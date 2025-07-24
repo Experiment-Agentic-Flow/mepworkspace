@@ -1,4 +1,4 @@
-import { Model3DIdentifier, QuantityValue } from "@hcworkspace/livecount/quantity-takeoff/model";
+import { Model3DIdentifier, PropertyDetail } from "@hcworkspace/livecount/quantity-takeoff/model";
 
 export interface ConnectFileItem {
   id: string | null;
@@ -8,7 +8,7 @@ export interface ConnectFileItem {
   referenceId?: string; // connectFileId
   jobModelId?: string; // modelId
   origin: string;
-  count?: QuantityValue;
+  count?: PropertyDetail;
   estimateId?: string;
   model3DItemIdIndex?: Model3DIdentifier;
   [key: string]: any; // To allow for additional dynamic properties

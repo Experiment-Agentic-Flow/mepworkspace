@@ -1,4 +1,4 @@
-import { ProductDetailsFile } from './product.model';
+import { ProductDetailsFile } from './product-details.model';
 
 export interface FileDownload {
   fileType: string;
@@ -39,6 +39,8 @@ export interface FileDownloadResult {
 export interface DownloadState {
   screenType: string;
   isDownloading: boolean;
+  isSingleFile: boolean;
+  progressPercent: number;
 }
 
 export interface DownloadFilesData {

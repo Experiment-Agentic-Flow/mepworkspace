@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { CableFacade, CableTypeOptions } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -23,9 +23,12 @@ export class CableTypeUi {
   cableTypeIdOpts$ : Observable<CableTypeOptions | undefined>;
   searchText: string = '';
 
+  isInputEnabledSignal: Signal<boolean>;
+
   constructor(private cableFacade: CableFacade) {
     this.cableTypeId$ = cableFacade.cableTypeId$;
     this.cableTypeIdOpts$ = cableFacade.fetchedCableTypeOptions$;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   getCableTypeIdText(cableTypeId: number, opts: CableTypeOptions) : string {

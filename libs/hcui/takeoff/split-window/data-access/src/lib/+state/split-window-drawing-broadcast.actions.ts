@@ -159,7 +159,7 @@ export const broadcastSetIsWindowDrawingLoaded = createAction(
 
 export const broadcastTakeoffCreated = createAction(
   '[Split Window Drawing Broadcast] Takeoff Created',
-  props<{ annotationGroup: AnnotationGroup }>()
+  props<{ annotationGroups: AnnotationGroup[] }>()
 );
 
 export const broadcastUnlinkLineItemAnnotationSuccess = createAction(
@@ -189,6 +189,11 @@ export const broadcastUpdateTakeoffByScaleChange = createAction(
 
 export const broadcastUpdateTakeoffByScaleChangeSuccess = createAction(
   '[Split Window Drawing Broadcast] Update Takeoff By Scale Change Success',
+  props<{ drawingId: string; newScale: Scale }>()
+);
+
+export const broadcastUpdateTakeoffByScaleChangeFailed = createAction(
+  '[Split Window Drawing Broadcast] Update Takeoff By Scale Change Failed',
   props<{ drawingId: string }>()
 );
 
@@ -230,4 +235,5 @@ export const SplitWindowBroadcastActions = {
   broadcastUpdateAnnotationGroupSuccess,
   broadcastUpdateTakeoffSuccess,
   broadcastUpdateTakeoffByScaleChangeSuccess,
+  broadcastUpdateTakeoffByScaleChangeFailed
 };

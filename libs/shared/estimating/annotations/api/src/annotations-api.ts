@@ -70,6 +70,10 @@ export abstract class AnnotationsApi {
 
   readonly currentAnnotation$: Observable<AnnotationGroup>;
 
+  readonly isAnnotationGroupUpdated$: Observable<boolean>;
+  
+  readonly isAnnotationGroupDeleted$: Observable<boolean>;
+
   /**
    * Emits annotation groups to save, update and/or delete if at least one of those groups is linked.
    *
@@ -165,4 +169,9 @@ export abstract class AnnotationsApi {
   abstract toggleAnnotationDetailsPanel(): void;
 
   abstract updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number): void;
+
+  abstract setPendingAnnotationGroups(groups: AnnotationGroup[]): void;
+
+  abstract commitPendingAnnotationGroupsByMultiPageId(multiPageId: string): void;
+  abstract discardPendingAnnotationGroupsByMultiPageId(multiPageId: string): void;
 }

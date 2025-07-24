@@ -1010,6 +1010,8 @@
     "marginPercent": "nl - Margin Percent"
   },
   "passes": {
+    "nothingtoAdd": "nl - There is nothing to Add.  Try entering one or more Variable Values.",
+    "nothingtoSubtract": "nl - There is nothing to Subtract.  Try entering one or more Variable Values.",    
     "conversionErrorSnackbar": "nl - Could not apply the change to the Takeoff Quantity because of a unit conversion error.",
     "linkedToCanvas": "nl - (2D Link)",
     "passPreviousButton": "nl - Previous Pass",
@@ -1379,9 +1381,11 @@
     },
     "snackbar": {
       "noAddedItemIsInView": "nl - Note: None of the Estimate Items added to this Estimate are visible in the current Estimate Item View.",
-      "estimateItemDeletedSuccess": "nl - {{value}} Item(s) successfully deleted",
-      "estimateItemAddedSuccess": "nl - {{value}} Item(s) successfully added",
+      "estimateItemDeletedSuccess": "nl - {{value}} Estimate Item(s) successfully deleted",
+      "estimateItemAddedSuccess": "nl - {{value}} Estimate Item(s) successfully added",
       "estimateItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} items have been updated",
+      "totalsPageItemDeletedSuccess": "nl - {{value}} Totals Page Item(s) successfully deleted",
+      "totalsPageItemAddedSuccess": "nl - {{value}} Totals Page Item(s) successfully added",      
       "costLibraryItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} costlibrary items have been updated",
       "costLibraryItemsBatchUpdateFirstRequestPartialFailure": "nl - Failed to update {{failedCount}} cost library items out of {{totalCount}}",
       "costLibraryItemsBatchUpdateSecondRequestFailure": "nl - Failed to completely update {{failedCount}} cost library items out of {{totalCount}}",

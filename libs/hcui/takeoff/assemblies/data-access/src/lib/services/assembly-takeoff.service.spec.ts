@@ -32,7 +32,7 @@ describe('AssemblyTakeoffService', () => {
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl =
         estimateLineItemURI +
-        '/assemblylineitem/records/get-assembly-contents?estimateId=estimate-id&assemblyLineItemId=item-id';
+        '/v2/assemblylineitem/records/get-assembly-contents?estimateId=estimate-id&assemblyLineItemId=item-id';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');
@@ -121,6 +121,19 @@ describe('AssemblyTakeoffService', () => {
       expect(resultResponse.totalPrice).toEqual(0);
     });
 
+    it('should handle empty assembly items by returning an overall assembly price and labor of zero', () => {
+      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      let resultResponse: AssemblyPriceLabor;
+      subject
+        .calculateLengthCountAssemblyPriceLabor(2, 3, [] as AssemblyItem[])
+        .subscribe((result) => (resultResponse = result));
+
+      expect(resultResponse.unitLabor).toEqual(0);
+      expect(resultResponse.unitPrice).toEqual(0);
+      expect(resultResponse.totalLabor).toEqual(0);
+      expect(resultResponse.totalPrice).toEqual(0);
+    });
+
     it('should default assembly item properties to 0', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
@@ -153,7 +166,11 @@ describe('AssemblyTakeoffService', () => {
       expect(request.request.method).toEqual('POST');
     });
 
-    [{inputValue: null, expected: 1}, {inputValue: 2, expected: 2}, {inputValue: undefined, expected: 1}].forEach(testCase => {
+    [
+      { inputValue: null, expected: 1 },
+      { inputValue: 2, expected: 2 },
+      { inputValue: undefined, expected: 1 },
+    ].forEach((testCase) => {
       it(`should set discountMultiplier to ${testCase.expected} if the value is ${testCase.inputValue}`, () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
         const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
@@ -171,14 +188,14 @@ describe('AssemblyTakeoffService', () => {
             },
           ] as AssemblyItem[])
           .subscribe((result) => (resultResponse = result));
-  
+
         const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
         const request = httpTestingController.expectOne(
           `${estimateLineItemURI}/v2/assemblylineitem/calculate-pricelabor`
         );
         const expectedResult = <AssemblyPriceLabor>{};
         request.flush(expectedResult);
-  
+
         expect(resultResponse).toBeDefined();
         expect(request.request.body.assemblyContents[0].discountMultiplier).toEqual(testCase.expected);
         expect(request.request.method).toEqual('POST');
@@ -197,7 +214,7 @@ describe('AssemblyTakeoffService', () => {
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl =
         estimateLineItemURI +
-        '/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description';
+        '/v2/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');
@@ -217,7 +234,7 @@ describe('AssemblyTakeoffService', () => {
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl =
         estimateLineItemURI +
-        '/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description&originalItemId=original-item-id';
+        '/v2/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description&originalItemId=original-item-id';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');
@@ -235,7 +252,7 @@ describe('AssemblyTakeoffService', () => {
       const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
       const expectedUrl =
         estimateLineItemURI +
-        '/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description';
+        '/v2/assemblylineitem/records/exists?estimateId=estimate-id&itemDescription=item-description';
 
       const request = httpTestingController.expectOne(expectedUrl);
       expect(request.request.method).toEqual('GET');

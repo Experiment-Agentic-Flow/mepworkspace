@@ -1,2 +1,2 @@
-export * from './lib/data-access/drawings.effects';
-export * from './lib/data-access/drawings.actions';
+export * from './lib/+state/drawings.effects';
+export * from './lib/+state/drawings.actions';

@@ -54,31 +54,29 @@ describe('ModelsService', () => {
         projectId: 'projectId',
         customerId: 'customerId',
         connectFileId: 'connectFileId',
-        itemTypes: ['other', 'beam', 'column'],
-        modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
+        selectedItemTypes: ['other', 'beam', 'column'],
         groupingDefinition: ['Class,Tekla Common'],
+        activeProperties: [],
       };
       subject.addModel(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
       const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel`);
       expect(request.request.method).toEqual('POST');
-      expect(request.request.body).toEqual(
-        Object({
-          referenceId: 'connectFileId',
-          modelVersionId: undefined,
-          estimateId: 'estimateId',
-          name: '3DModel1',
-          groupProperties: ['Class,Tekla Common'],
-          itemTypes: ['other', 'beam', 'column'],
-          modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
-          thumbnailPath: 'mode1.png',
-          createdDate: '21/06/23',
-          id: 'id1',
-          status: '1',
-          connectFileId: 'connectFileId',
-        })
-      );
+      expect(request.request.body).toMatchObject({
+        referenceId: 'connectFileId',
+        modelVersionId: undefined,
+        estimateId: 'estimateId',
+        name: '3DModel1',
+        groupProperties: ['Class,Tekla Common'],
+        selectedItemTypes: ['other', 'beam', 'column'],
+        thumbnailPath: 'mode1.png',
+        createdDate: '21/06/23',
+        id: 'id1',
+        status: '1',
+        connectFileId: 'connectFileId',
+        activeProperties: [],
+      });
     });
   });
 
@@ -127,7 +125,7 @@ describe('ModelsService', () => {
         status: '',
         groupingDefinition: [],
         itemTypes: [],
-        modelProperties: [],
+        activeProperties: [],
         customerId: 'CustomerId',
         projectId: 'ProjectId',
         versionId: '1',
@@ -157,8 +155,8 @@ describe('ModelsService', () => {
         customerId: 'customerId',
         connectFileId: 'connectFileId',
         itemTypes: ['other', 'beam', 'column'],
-        modelProperties: ['Class,Tekla Common', 'Frame Width,Construction'],
         groupingDefinition: ['Class,Tekla Common'],
+        activeProperties: [],
       };
       subject.addModel(model).subscribe();
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -168,32 +166,33 @@ describe('ModelsService', () => {
     });
   });
 
-  describe('loadModelProperties', () => {
-    it('should load models properties', () => {
-      const modelsServiceURI = TestBed.inject(TRIMBLE_MODEL_API_URI);
+  describe('updateModels', () => {
+    it('should call the update Models PATCH API with an UpdateModelRequestCollection object and Base Url should be appended with "/Connect3DModel/3DModel"', () => {
       const subject: ModelsService = TestBed.inject(ModelsService);
-      subject.loadModelProperties('connectFileId').subscribe();
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const request = httpTestingController.expectOne(
-        `${modelsServiceURI}/models/connectFileId/psetdefs?top=30000&offset=0`
-      );
-      expect(request.request.method).toEqual('GET');
-    });
-  });
+      const update3DModelRequests: Update3DModelRequest[] = [
+        {
+          id: '1',
+          fieldName: 'name',
+          updatedValue: 'updated Name',
+        },
+        {
+          id: '2',
+          fieldName: 'status',
+          updatedValue: 'active',
+        },
+      ];
 
-  describe('updateModel', () => {
-    it('should call the update Model PATCH API with updateRequest as param and Base Url should be appended with "/Connect3DModel/3DModel"', () => {
-      const subject: ModelsService = TestBed.inject(ModelsService);
-      let update3DModelRequest: Update3DModelRequest = {
-        id: '1',
-        fieldName: 'name',
-        updatedValue: ' updated Name',
-      };
-      subject.updateModel(update3DModelRequest).subscribe();
+      subject.updateModels(update3DModelRequests).subscribe();
+
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const model3DQuantityTakeoffURI = TestBed.inject(MODEL3D_QUANTITY_TAKEOFF_BASE_URI);
       const request = httpTestingController.expectOne(`${model3DQuantityTakeoffURI}/Connect3DModel/3DModel`);
+
       expect(request.request.method).toEqual('PATCH');
+      // Verify the request body is now wrapped in an UpdateModelRequestCollection object
+      expect(request.request.body).toEqual({
+        updates: update3DModelRequests
+      });
     });
   });
 });
@@ -204,8 +203,8 @@ describe(getPropertiesForAdditionalPSet.name, () => {
       id: `${name},${setName}`,
       name,
       setName,
-      type: PropertyType.StringValue
-    }
+      type: PropertyType.StringValue,
+    };
   };
 
   it('should return the expected properties when reference object is passed as setname', () => {
@@ -214,8 +213,8 @@ describe(getPropertiesForAdditionalPSet.name, () => {
       ReferenceObjectPsetProperties.FileFormat,
       ReferenceObjectPsetProperties.CommonType,
       ReferenceObjectPsetProperties.GuidIFC,
-      ReferenceObjectPsetProperties.GuidMS
-    ].map(name => mapFn(name, setName));
+      ReferenceObjectPsetProperties.GuidMS,
+    ].map((name) => mapFn(name, setName));
 
     const result = getPropertiesForAdditionalPSet(setName);
 
@@ -233,8 +232,8 @@ describe(getPropertiesForAdditionalPSet.name, () => {
       ProductPsetProperties.LastModifiedDate,
       ProductPsetProperties.ChangeAction,
       ProductPsetProperties.State,
-      ProductPsetProperties.Application
-    ].map(name => mapFn(name, setName));
+      ProductPsetProperties.Application,
+    ].map((name) => mapFn(name, setName));
 
     const result = getPropertiesForAdditionalPSet(setName);
 
@@ -243,9 +242,7 @@ describe(getPropertiesForAdditionalPSet.name, () => {
 
   it('should return the expected properties when PresentationLayer is passed as setname', () => {
     const setName = AdditionalPsets.PresentationLayers;
-    const expectedValue: PropertyInfo[] = [
-      PresentationLayersPsetProperties.Layer
-    ].map(name => mapFn(name, setName));
+    const expectedValue: PropertyInfo[] = [PresentationLayersPsetProperties.Layer].map((name) => mapFn(name, setName));
 
     const result = getPropertiesForAdditionalPSet(setName);
 

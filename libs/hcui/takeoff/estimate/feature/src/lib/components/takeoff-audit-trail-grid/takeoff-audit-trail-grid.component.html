@@ -1,11 +1,18 @@
-<div class="audit-trail-grid-container mep-grid mep-grid-compact action-items"
-  *transloco="let t; read: 'estimateTakeoffFeature'" [mepSpinner]="isSpinnerVisible$ | async" mepSpinnerSize="large"
-  mepSpinnerPosition="centre">
-  <mep-grid id="auditTrailGrid" [gridOptions]="gridOptions" [isLoadPanelDisabled]="true">
+<div
+  class="audit-trail-grid-container mep-grid mep-grid-compact action-items"
+  *transloco="let t; read: 'estimateTakeoffFeature'"
+  [mepSpinner]="isSpinnerVisible$ | async"
+  mepSpinnerSize="large"
+  mepSpinnerPosition="centre"
+>
+  <mep-grid
+    id="auditTrailGrid"
+    [gridOptions]="gridOptions"
+    [isLoadPanelDisabled]="isGridLoadPanelDisabled()"
+    (gridApiReady)="onGridApiReady($event)"
+  >
     <div *mepTemplate="let itemData of 'expandedRowTemplate'">
-      <mep-takeoff-audit-trail-master-detail-factory
-        [rowData]="itemData"
-      >
+      <mep-takeoff-audit-trail-master-detail-factory [rowData]="itemData">
       </mep-takeoff-audit-trail-master-detail-factory>
     </div>
   </mep-grid>
@@ -21,11 +28,14 @@
     <span>
       {{ t('auditTrailEmpty') }}
     </span>
-    <p [innerHtml]="'estimateTakeoffFeature.grid.noItemsDescription' | transloco">
-    </p>
+    <p [innerHtml]="'estimateTakeoffFeature.grid.noItemsDescription' | transloco"></p>
   </div>
 </ng-template>
 
 <ng-template #typicalDropDownTemplate>
-  <mep-typical-dropdown [disableButton$]="disableTypicalButton$" [itemIdsToAdd]="selectedItemIds" (isCreateNewTypical)="openCreateTypicalsDialog()"></mep-typical-dropdown>
+  <mep-typical-dropdown
+    [disableButton$]="disableTypicalButton$"
+    [itemIdsToAdd]="selectedItemIds"
+    (isCreateNewTypical)="openCreateTypicalsDialog()"
+  ></mep-typical-dropdown>
 </ng-template>

@@ -4,6 +4,7 @@ import { SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
 import { SelectionOptions, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { signal } from '@angular/core';
 
 
 describe('SupplySpecificPhaseComponent', () => {
@@ -17,6 +18,7 @@ describe('SupplySpecificPhaseComponent', () => {
   let supplyFacade: Partial<SupplyFacade> = {
     specificPhase$: of(SpecificPhase.SingleA),
     specificPhaseOptions$: of(specificPhaseOpts),
+    inputEnabledSignal: signal(true),
   }
 
   beforeEach(async () => {

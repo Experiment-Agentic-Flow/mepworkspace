@@ -1,5 +1,8 @@
 <div class="search-container">
-  <div [mepSpinner]="areProductsLoading || (areProductDetailsLoading$ | async)" mepSpinnerSize="large"></div>
+  <div *ngIf="areProductsLoading || (areProductDetailsLoading$ | async)" class="loading-spinner-container">
+    <div [mepSpinner]="true" mepSpinnerSize="large"></div>
+    <div class="loading-spinner-text">Loading...</div>
+  </div>
   <div class="header-wrapper">
     <mep-general-page-header>
       <mep-search-bar
@@ -46,7 +49,7 @@
                 class="check-box-container"
                 [selectionState]="productsPageSelectionState"
                 [isMaxSelectionReached]="isMaxSelectionReached"
-                (checkboxChanged)="toggleProductsSelectionPerPage($event)"
+                (checkboxChanged)="selectAllItems($event)"
               ></mep-multi-select-checkbox>
             </ng-container>
 
@@ -63,7 +66,6 @@
               ></mep-multi-download-toolbar>
             </ng-container>
           </div>
-
           <div class="view-toggle-container">
             <div
               id="card-view-icon"
@@ -191,7 +193,6 @@
 <mep-route-folder-popup
   *ngIf="routePopupData.visible"
   [screenType]="routePopupData.screenType"
-  [fileType]="routePopupData.fileType"
   [isBasicTreeStucture]="isBasicTreeStucture"
 ></mep-route-folder-popup>
 <mep-guest-popup *ngIf="isGuestPopupVisible$ | async"></mep-guest-popup>

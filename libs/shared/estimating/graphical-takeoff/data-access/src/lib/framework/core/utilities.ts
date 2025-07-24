@@ -227,6 +227,7 @@ export default class Utilities implements OnDestroy {
     }
 
     object.selectable = this.canObjectBeSelected(object);
+
     if (!object.selectable && object.canvas?.getActiveObjects().includes(object)) {
       object.canvas.discardActiveObject();
     }
@@ -242,8 +243,14 @@ export default class Utilities implements OnDestroy {
       return false;
     }
 
-    if (this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled() && object.takeoffId) {
-      return false;
+    if (object.takeoffId) {
+      if (this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled()) {
+        return false;
+      }
+
+      if (ActiveCanvas.detached) {
+        return false;
+      }
     }
 
     const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();

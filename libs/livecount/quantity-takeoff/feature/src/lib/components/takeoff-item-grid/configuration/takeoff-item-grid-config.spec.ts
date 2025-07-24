@@ -15,7 +15,7 @@ import {
   takeoffManagerLoadedSuccess,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { invisibleUnicodeText } from '../../../constants/constants';
-import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { ActivePropertiesInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
@@ -77,7 +77,7 @@ describe('TakeoffItemGridConfig', () => {
     jest.clearAllMocks();
   });
 
-  describe('activePropertiesList', () => {
+  describe('setActiveProperties', () => {
     it('should set active3DPropertiesList to the provided value', () => {
       // Arrange
       const service = TestBed.inject(TakeoffItemGridConfig);
@@ -91,9 +91,17 @@ describe('TakeoffItemGridConfig', () => {
         ],
       };
 
-      service.activePropertiesList(mockPropertyInfos as any);
+      service.setActiveProperties(mockPropertyInfos as any);
 
       expect((service as any).active3DPropertiesList).toEqual(mockPropertyInfos);
+    });
+
+    it('should pass empty array if no activeProperties are provided', () => {
+      // Arrange
+      const service = TestBed.inject(TakeoffItemGridConfig);
+      service.setActiveProperties(undefined);
+
+      expect((service as any).active3DPropertiesList).toEqual([]);
     });
 
     it('should not call getPropertiesColumnConfigurations when activeProperties is undefined or empty', () => {
@@ -113,33 +121,29 @@ describe('TakeoffItemGridConfig', () => {
         'getPropertiesColumnConfigurations'
       );
 
-      service.getGridColumns();
+      service.getAllApplicableColumns();
 
       expect(getPropertiesColumnConfigurationsSpy).not.toHaveBeenCalled();
     });
   });
 
-  it('should affect the output of getGridColumns() after setting active3DPropertiesList', () => {
-    // Arrange
-    const service = TestBed.inject(TakeoffItemGridConfig);
-    const mockPropertyInfos = [
-      {
-        activeProperties: [
-          {
-            propertyName: 'Width',
-            pSetName: 'Dimensions',
-            propertyType: PropertyType.Number,
-          },
-        ],
-      },
-    ];
+  describe('getActive3DPropertiesList', () => {
+    it('should return the active3DPropertiesList if set', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      const mockList: ActivePropertiesInfo[] = [
+        { jobModelId: '1', activeProperties: [{ id: 'a', propertyName: 'p', pSetName: 's', propertyType: PropertyType.Number }] }
+      ];
+      config.setActiveProperties(mockList);
+      expect(config.getActive3DPropertiesList()).toBe(mockList);
+    });
 
-    // Act
-    service.activePropertiesList(mockPropertyInfos as any);
+    it('should return an empty array if active3DPropertiesList is not set', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
 
-    const columns = service.getGridColumns();
+      config.setActiveProperties(undefined);
 
-    expect(columns.length).toBe(6);
+      expect(config.getActive3DPropertiesList()).toEqual([]);
+    });
   });
 
   it('should provide the columns to the grid', () => {
@@ -358,6 +362,29 @@ describe('TakeoffItemGridConfig', () => {
         });
       });
     });
+
+    it('should return the translated value for a 3D property column when value is "Varies"', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      const transloco = TestBed.inject(TranslocoService);
+      const spy = jest.spyOn(transloco, 'translate').mockReturnValue('TranslatedVaries');
+      const cell = {
+        column: { dataField: 'Length,Dimensions' },
+        value: 'Varies',
+      };
+      const result = config.getCustomCellDisplayValue(cell);
+      expect(spy).toHaveBeenCalledWith('quantityTakeoffFeature.varies');
+      expect(result).toBe('TranslatedVaries');
+    });
+
+    it('should return the value as-is for a 3D property column when value is not "Varies"', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+      const cell = {
+        column: { dataField: 'Length,Dimensions' },
+        value: 123.45,
+      };
+      const result = config.getCustomCellDisplayValue(cell);
+      expect(result).toBe(123.45);
+    });
   });
 
   describe('loadCellLookupData', () => {
@@ -507,13 +534,33 @@ describe('TakeoffItemGridConfig', () => {
   });
 
   describe('getAllApplicableColumns', () => {
-    it('should return all applicable columns excluding row selector', () => {
+    it('should return all applicable columns including 3D properties', () => {
       const service = TestBed.inject(TakeoffItemGridConfig);
-      service.quantityTakeoffItemDetailColumns = [service.rowSelector, 'item1', 'item2'];
-
+      
+      // Set up 3D properties
+      const mockPropertyInfos = [
+        {
+          activeProperties: [
+            {
+              propertyName: 'Width',
+              pSetName: 'Dimensions',
+              propertyType: PropertyType.Number,
+            },
+          ],
+        },
+      ];
+      service.setActiveProperties(mockPropertyInfos as any);
+      
+      // Mock the grid column definition methods
+      const columnSpy = jest.spyOn(service as any, 'getPropertiesColumnConfiguration')
+        .mockReturnValue({ name: 'Width,Dimensions' });
+      
       const result = service.getAllApplicableColumns();
-
-      expect(result).toEqual(['item1', 'item2']);
+      
+      // Should include the 5 default columns plus the 3D property column
+      expect(result.length).toBe(6);
+      expect(columnSpy).toHaveBeenCalledWith('Width,Dimensions');
+      expect(result).toContainEqual({ name: 'Width,Dimensions' });
     });
   });
 
@@ -570,7 +617,7 @@ describe('TakeoffItemGridConfig', () => {
       (opfsService.loadEstimateItems as jest.Mock).mockReturnValue(of(mockItems));
       const dataSource = config.getDataSourceConfiguration('estimate-123');
       const result = await dataSource.load();
-      expect(opfsService.loadEstimateItems).toHaveBeenCalledWith('estimate-123');
+      expect(opfsService.loadEstimateItems).toHaveBeenCalledWith('estimate-123', undefined);
       expect(opfsService.loadEstimateElements).not.toHaveBeenCalled();
       expect(result).toEqual(mockItems);
     });
@@ -599,7 +646,7 @@ describe('TakeoffItemGridConfig', () => {
       (opfsService.loadEstimateElements as jest.Mock).mockReturnValue(of(mockElements));
       const dataSource = config.getDataSourceConfiguration('estimate-123', 'parent-456');
       const result = await dataSource.load();
-      expect(opfsService.loadEstimateElements).toHaveBeenCalledWith('estimate-123', 'parent-456');
+      expect(opfsService.loadEstimateElements).toHaveBeenCalledWith('estimate-123', 'parent-456', undefined);
       expect(opfsService.loadEstimateItems).not.toHaveBeenCalled();
       expect(result).toEqual(mockElements);
     });
@@ -622,6 +669,44 @@ describe('TakeoffItemGridConfig', () => {
         (dataSource as any)._options.onChanged();
         expect(store.dispatch).toHaveBeenCalledWith(takeoffManagerLoadedSuccess());
       }
+    });
+
+    // Field projection tests integrated into the getDataSourceConfiguration describe block
+    it('should update and retrieve fieldsToProject', () => {
+      const fields: (keyof ConnectFileItem)[] = ['id', 'itemType', 'origin'];
+      
+      // Initially should return undefined if no fields set
+      expect(config.getFieldsToProject()).toBeUndefined();
+      
+      // After updating, should return the fields
+      config.updateFieldsToProject(fields);
+      expect(config.getFieldsToProject()).toEqual(fields);
+      
+      // Empty array should be converted to undefined
+      config.updateFieldsToProject([]);
+      expect(config.getFieldsToProject()).toBeUndefined();
+    });
+
+    it('should pass fieldsToProject to loadEstimateItems when available', async () => {
+      const fields: (keyof ConnectFileItem)[] = ['id', 'itemType', 'origin'];
+      config.updateFieldsToProject(fields);
+      
+      (opfsService.loadEstimateItems as jest.Mock).mockReturnValue(of([]));
+      const dataSource = config.getDataSourceConfiguration('estimate-123');
+      await dataSource.load();
+      
+      expect(opfsService.loadEstimateItems).toHaveBeenCalledWith('estimate-123', fields);
+    });
+
+    it('should pass fieldsToProject to loadEstimateElements when available', async () => {
+      const fields: (keyof ConnectFileItem)[] = ['id', 'itemType', 'parentId'];
+      config.updateFieldsToProject(fields);
+      
+      (opfsService.loadEstimateElements as jest.Mock).mockReturnValue(of([]));
+      const dataSource = config.getDataSourceConfiguration('estimate-123', 'parent-456');
+      await dataSource.load();
+      
+      expect(opfsService.loadEstimateElements).toHaveBeenCalledWith('estimate-123', 'parent-456', fields);
     });
   });
 

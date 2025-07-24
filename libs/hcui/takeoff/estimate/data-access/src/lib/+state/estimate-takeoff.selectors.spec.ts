@@ -92,3 +92,10 @@ describe('EstimateTakeoff Selectors', () => {
     expect(result).toBe(true);
   });
 });
+
+it("getIsWbsUpdatedSuccessfully() should return the value of 'isUpdatedWbsSuccessfully'", () => {
+  const storeState = { estimateTakeoff: { isUpdatedWbsSuccessfully: true } };
+  const result = estimateTakeoffQuery.getIsWbsUpdatedSuccessfully(storeState);
+
+  expect(result).toBe(true);
+});
