@@ -22,7 +22,7 @@ export const isExistingTypical = createAction(
 
 export const editTypical = createAction(
   '[Typicals] Edit Typical',
-  props<{ typicalData: TypicalDefinition; deletedLineItemIdsWithLinkedAnnotations: string[]; estimateId: string }>()
+  props<{ typicalData: TypicalDefinition; deletedLineItemIdsWithLinkedAnnotations: string[]; annotationGroupIdsToDelete: string[]; estimateId: string }>()
 );
 
 export const addItemsToTypical = createAction(

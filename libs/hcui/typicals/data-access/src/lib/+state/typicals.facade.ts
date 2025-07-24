@@ -27,8 +27,8 @@ export class TypicalsFacade {
     this.store.dispatch(TypicalsActions.createTypical({ typicalData }));
   }
 
-  editTypical(typicalData: TypicalDefinition, deletedLineItemIdsWithLinkedAnnotations: string[], estimateId: string) {
-    this.store.dispatch(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations, estimateId }));
+  editTypical(typicalData: TypicalDefinition, deletedLineItemIdsWithLinkedAnnotations: string[], annotationGroupIdsToDelete: string[], estimateId: string) {
+    this.store.dispatch(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations, annotationGroupIdsToDelete, estimateId }));
   }
 
   resetTypical() {
