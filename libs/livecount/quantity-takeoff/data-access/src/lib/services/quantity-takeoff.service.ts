@@ -19,9 +19,7 @@ import { ConnectFileItem } from '../models/connect-file-data.interface';
 export class QuantityTakeoffService {
   constructor(
     @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseURI: string,
-    private mepToastService: MepToastService,
     private stateService: StateService,
-    private store: Store<QuantityTakeoffPartialState>,
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
     private estimatesApi: EstimatesApi
@@ -34,10 +32,12 @@ export class QuantityTakeoffService {
   }
 
   exposeTakeoffData(connectFileItems: ConnectFileItem[]): Observable<boolean> {
+    const estimateId = this.estimatesApi.selectedEstimateId();
+    const params = new HttpParams().set('estimateId', estimateId);
     return this.httpClient.post<boolean>(
       `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/publishTakeoffData`,
       connectFileItems,
-      { headers: this.getHeaders() }
+      { headers: this.getHeaders(), params }
     );
   }
 
@@ -77,16 +77,13 @@ export class QuantityTakeoffService {
 
   getPsetDefinitions(connectIds: string[]) {
     let params = new HttpParams();
-    
+
     // Add each connectId as an indexed parameter (connectIds0, connectIds1, etc.)
     connectIds.forEach((id, index) => {
       params = params.append(`connectIds`, id);
     });
-    
-    return this.httpClient.get<any>(
-      `${this.quantityTakeoffBaseURI}/connect3DModel/Properties`,
-      { params }
-    );
+
+    return this.httpClient.get<any>(`${this.quantityTakeoffBaseURI}/connect3DModel/Properties`, { params });
   }
 
   getActiveProperties(estimateId: string): Observable<any> {
