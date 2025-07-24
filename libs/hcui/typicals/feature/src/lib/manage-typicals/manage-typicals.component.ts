@@ -20,31 +20,31 @@ import { cloneDeep, isEqual } from 'lodash';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 
 @Component({
-    selector: 'manage-typicals',
-    templateUrl: './manage-typicals.component.html',
-    styleUrl: './manage-typicals.component.scss',
-    imports: [
-        CommonModule,
-        DxPopupModule,
-        TranslocoDirective,
-        DxTooltipModule,
-        FormsModule,
-        ReactiveFormsModule,
-        SharedUserInterfaceMepDialogModule,
-        SharedUserInterfaceMepSpinnerModule,
-        NgxTrimDirectiveModule,
-        TypicalItemsGridComponent,
-        WorkBreakdownQuantityGridComponent,
-        HcuiTypicalsDataAccessModule,
-    ],
-    providers: [
-        {
-            provide: TRANSLOCO_SCOPE,
-            useFactory: featureScopeFactory,
-            multi: true,
-        },
-    ],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  selector: 'manage-typicals',
+  templateUrl: './manage-typicals.component.html',
+  styleUrl: './manage-typicals.component.scss',
+  imports: [
+    CommonModule,
+    DxPopupModule,
+    TranslocoDirective,
+    DxTooltipModule,
+    FormsModule,
+    ReactiveFormsModule,
+    SharedUserInterfaceMepDialogModule,
+    SharedUserInterfaceMepSpinnerModule,
+    NgxTrimDirectiveModule,
+    TypicalItemsGridComponent,
+    WorkBreakdownQuantityGridComponent,
+    HcuiTypicalsDataAccessModule,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ManageTypicalsComponent implements OnInit, OnDestroy {
   TYPICALS_OUTLET_NAME = 'aux';
@@ -241,6 +241,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   submitEditTypical() {
     this.isSpinnerVisible$ = of(true);
     let deletedLineItemIdsWithLinkedAnnotations: string[] = [];
+    let annotationGroupIdsToDelete: string[] = [];
 
     if (!isEqual(this.wbsTags, this.typicalDefinition.tags)) {
       this.editTypicalRequest.tags = this.wbsTags;
@@ -251,14 +252,17 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
         this.estimateLineItemIds.includes(item.id)
       );
 
-      deletedLineItemIdsWithLinkedAnnotations = this.typicalDefinition.items
+      this.typicalDefinition.items
         .filter(
           (item) =>
             item.isAutomaticFitting === null && !this.estimateLineItemIds.includes(item.id) && item.annotationGroupId
         )
-        .map((item) => item.id);
+        .map((item) => {
+          deletedLineItemIdsWithLinkedAnnotations.push(item.id);
+          annotationGroupIdsToDelete.push(item.annotationGroupId);
+        });
     }
-    this.typicalsFacade.editTypical(this.editTypicalRequest, deletedLineItemIdsWithLinkedAnnotations, this.estimateId);
+    this.typicalsFacade.editTypical(this.editTypicalRequest, deletedLineItemIdsWithLinkedAnnotations, annotationGroupIdsToDelete, this.estimateId);
   }
 
   onCategoryChanged(category: { id: string; name: string }) {

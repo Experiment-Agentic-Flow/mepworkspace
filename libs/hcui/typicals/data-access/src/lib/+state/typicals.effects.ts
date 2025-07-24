@@ -80,7 +80,7 @@ export class TypicalsEffects {
               editTypicalRequest: <EditTypicalRequest>{
                 estimateId: action.estimateId,
                 editTypicalData: action.typicalData,
-                deletedLineItemIdsWithLinkedAnnotations: action.deletedLineItemIdsWithLinkedAnnotations,
+                annotationGroupIdsToDelete: action.annotationGroupIdsToDelete,
               },
             })
           );
