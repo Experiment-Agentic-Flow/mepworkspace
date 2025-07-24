@@ -7,10 +7,10 @@ import { DecimalPipe } from '@angular/common';
  * and explicitly uses the Angular LOCALE_ID token for output formatting.
  */
 @Pipe({
-  name: 'formatDecimalNumberWithUnit',
+  name: 'numberWithUnits',
   standalone: true
 })
-export class FormatDecimalNumberWithUnitPipe implements PipeTransform {
+export class NumberWithUnitsPipe implements PipeTransform {
   private readonly decimalPipe: DecimalPipe;
 
   constructor(@Inject(LOCALE_ID) private locale: string) {
