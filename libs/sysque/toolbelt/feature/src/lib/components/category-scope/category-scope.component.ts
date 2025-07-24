@@ -266,7 +266,10 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.isLicenseValid = this.dockedState.isLicenseValid;
-    this.releaseVersion = this.dockedState.releaseVersion;
+    this.releaseVersion = this.dockedState.releaseVersion !='' ? this.dockedState.releaseVersion :
+     this.categoryFacade.getLocalStorage(GlobalConstants.DOCK_REVIT_VERSION);
+
+     
     if (this.dockedState.categoryList && this.dockedState.categoryList.length > 0) {
       this.defaultCategory = this.dockedState.categoryList[0].tabName;
     } 
