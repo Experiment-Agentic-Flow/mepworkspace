@@ -203,11 +203,12 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       const mode = params['mode'];
       const showCategories = params['showCategories'];
       const path = params['path'];
+      const manufProductLine = params['manufProductLine'];
 
       this.searchFacade.toggleTreeView(showCategories);
       this.searchControlService.ignoreToggle.pipe(takeUntil(this.unsubscribe), take(1)).subscribe((ignoreToggle) => {
         if (mode === SearchViewModes.TreeView && path && !ignoreToggle) {
-          this.searchFacade.selectSchedule(undefined, path as string);
+          this.searchFacade.selectSchedule(undefined, path as string, manufProductLine as number);
         }
         if (mode !== SearchViewModes.TreeView && !ignoreToggle) {
           this.searchFacade.clearSelectedSchedule();
@@ -228,8 +229,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       )
       .subscribe((selectedSchedule: Schedule) => {
         const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
-        this.queryParamsService.setTreeViewMode(valuesToRemove, selectedSchedule.schedulePath);
-        this.runScheduleFilter(selectedSchedule.schedulePath);
+        this.queryParamsService.setTreeViewMode(valuesToRemove, selectedSchedule.schedulePath, selectedSchedule.manufProductLine);
+        this.runScheduleFilter(selectedSchedule.manufProductLine);
       });
   }
 
@@ -281,12 +282,12 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     };
   }
 
-  runScheduleFilter(path: string): void {
+  runScheduleFilter(manufProductLine: number): void {
     this.searchKey = '';
     this.isActiveSchedule = true;
     this.searchFacade.setFiltersState({
       ...FILTER_INITIAL_STATE,
-      path: path,
+      manufProductLine: manufProductLine,
       touched: true,
     });
   }
@@ -339,10 +340,11 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
   transformToFilters(filters: FiltersState): FilterParam[] {
     return Object.keys(filters)
-      .filter((key) => filters[key] !== DEFAULT_FILTER_VALUE && filters[key] !== '' && key !== 'touched')
+      .filter((key) => filters[key] !== DEFAULT_FILTER_VALUE && filters[key] !== '' && 
+        filters[key] !== null && key !== 'touched')
       .map((key) => ({
         property: FILTERS_API_MAPPER_OBJ[key],
-        values: [filters[key]],
+        values: [String(filters[key])],
       }));
   }
 

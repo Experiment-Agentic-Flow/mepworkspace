@@ -312,24 +312,24 @@ describe('TreeViewComponent', () => {
 
   it('should call selectSchedule on item click if schedules exist', () => {
     const event: Partial<ItemClickEvent> = {
-      itemData: { schedulePath: 'testSchedulePath', id: 'id' },
+      itemData: { schedulePath: 'testSchedulePath', id: 'id', manufProductLine: 1 },
       itemElement: document.createElement('div'),
     };
     component.previousNodeSelected = null;
     component.onItemClick(event as ItemClickEvent);
-    expect(searchFacade.selectSchedule).toHaveBeenCalledWith('id', 'testSchedulePath');
+    expect(searchFacade.selectSchedule).toHaveBeenCalledWith('id', 'testSchedulePath', 1);
     expect(searchFacade.clearSelectedProductsWithFiles).toHaveBeenCalled();
   });
 
   it('should exist node previousNodeSelected', () => {
     const event: Partial<ItemClickEvent> = {
-      itemData: { schedulePath: 'testSchedulePath', id: 'id' },
+      itemData: { schedulePath: 'testSchedulePath', id: 'id', manufProductLine: 1 },
     };
     const mockPreviousNode = document.createElement('div');
     mockPreviousNode.classList.add('active');
     component.previousNodeSelected = mockPreviousNode;
     component.onItemClick(event as ItemClickEvent);
-    expect(searchFacade.selectSchedule).toHaveBeenCalledWith('id', 'testSchedulePath');
+    expect(searchFacade.selectSchedule).toHaveBeenCalledWith('id', 'testSchedulePath', 1);
     expect(mockPreviousNode.classList.contains('active')).toBe(false);
   });
 
