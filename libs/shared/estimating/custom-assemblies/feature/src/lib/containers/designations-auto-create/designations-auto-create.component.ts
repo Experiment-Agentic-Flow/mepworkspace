@@ -7,9 +7,7 @@ import { TranslocoDirective } from '@ngneat/transloco';
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { of } from 'rxjs';
-import { AuthenticateApi } from 'libs/shared/platform/mep-authenticate/api/src/authenticate-api';
-import { Share } from 'trimble-connect-sdk';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
     selector: 'mep-designations-auto-create',

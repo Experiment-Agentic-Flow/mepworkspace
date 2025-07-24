@@ -1,12 +1,12 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AiDesignationsFacade, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   Assembly,
   ReplaceAssemblyRequest,
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AssembliesComponent } from './assemblies.component';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
@@ -17,6 +17,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { DesignationsAutoCreateComponent } from '../designations-auto-create/designations-auto-create.component';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -25,6 +26,7 @@ describe('AssembliesComponent', () => {
   let assembliesFacade: AssembliesFacade;
   let estimatesApi: EstimatesApi;
   let featureFlagsApi: FeatureFlagsApi;
+  let aiDesignationsFacade: AiDesignationsFacade;
 
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -46,6 +48,8 @@ describe('AssembliesComponent', () => {
       selectedEstimate$: EMPTY,
       selectedEstimateId: signal<string>('123456'),
     });
+
+    aiDesignationsFacade = MockService(AiDesignationsFacade);
 
     const defaultAssembliesConfig: SplitterConfig = {
       name: 'Assemblies',
@@ -86,13 +90,24 @@ describe('AssembliesComponent', () => {
 
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [AssembliesComponent],
+      imports: [
+        AssembliesComponent,
+        MockComponent(DesignationsAutoCreateComponent)
+      ],
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: ContentListManagementApiService, useValue: contentListManagementApiMock },
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: featureScopeName,
+          },
+          multi: true,
+        },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -105,7 +120,7 @@ describe('AssembliesComponent', () => {
 
     TestBed.overrideComponent(AssembliesComponent, {
       set: {
-        imports: [TranslocoTestingModule],
+        imports: [TranslocoTestingModule, MockComponent(DesignationsAutoCreateComponent)],
         schemas: [CUSTOM_ELEMENTS_SCHEMA],
       },
     });
@@ -327,13 +342,15 @@ describe('AssembliesComponent', () => {
   });
 
   describe('closePopUp', () => {
-    it('should set showDesignationsAutoCreate to false', () => {
+    it('should set showDesignationsAutoCreate to false and the selected AI drawing to null', () => {
+      jest.spyOn(aiDesignationsFacade, 'aiDrawingSelected');
       initComponent();
-
       component.showDesignationsAutoCreate = true;
+
       component.closePopUp();
 
       expect(component.showDesignationsAutoCreate).toEqual(false);
+      expect(aiDesignationsFacade.aiDrawingSelected).toHaveBeenCalledWith(null);
     });
   });
 });
