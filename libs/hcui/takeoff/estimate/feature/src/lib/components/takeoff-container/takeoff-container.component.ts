@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output, signal } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output, signal, input } from '@angular/core';
 
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
@@ -21,22 +21,12 @@ export class TakeoffContainerComponent implements OnInit {
   @Input() hasGraphicalTakeoff = false;
   @Input() showExpandCollapseButton = true;
 
-  // Signal-based approach for chevron state
-  private _isChevronUp = signal(false);
-
-  // Maintain backward compatibility with existing API
-  @Input() set isChevronUp(value: boolean) {
-    this._isChevronUp.set(value);
-  }
-
-  // Expose the signal value as a getter
-  get isChevronUp(): boolean {
-    return this._isChevronUp();
-  }
+  // Use input() function from Angular 18+ instead of @Input decorator
+  isCollapseButton = input(false);
 
   @Output() onTakeoffToolbarMenuClicked = new EventEmitter<TakeoffContainerType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
-  @Output() isAreaCollapsedChanged = new EventEmitter<boolean>();
+  @Output() toggleCollapseButton = new EventEmitter<boolean>();
 
   private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
 
@@ -93,10 +83,8 @@ export class TakeoffContainerComponent implements OnInit {
     this.selectItemIdFromAuditTrail.emit(id);
   }
 
-  onIsAreaCollapsedChanged(isCollapsed: boolean): void {
-    // Update the chevron state based on collapsed state
-    this._isChevronUp.set(!isCollapsed);
+  onToggleCollapseButton(isCollapsed: boolean): void {
     // Forward the event to parent components
-    this.isAreaCollapsedChanged.emit(isCollapsed);
+    this.toggleCollapseButton.emit(isCollapsed);
   }
 }

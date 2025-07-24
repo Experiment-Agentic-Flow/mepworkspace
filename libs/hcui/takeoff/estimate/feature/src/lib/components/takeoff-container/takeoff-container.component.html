@@ -12,14 +12,17 @@
     [nextButtonRouterLink]="summaryRouterLink"
     [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing"
     [showExpandCollapseButton]="showExpandCollapseButton"
-    [isChevronUp]="isChevronUp"
+    [isCollapseButton]="isCollapseButton()"
     (activeToolbarItemChange)="onActiveToolbarItemChange($event)"
-    (isAreaCollapsedChanged)="onIsAreaCollapsedChanged($event)"
+    (toggleCollapseButton)="onToggleCollapseButton($event)"
   >
   </mep-takeoff-toolbar>
 </div>
 
-<div class="bottom-panel-container" [ngClass]="{ 'disabled-takeoff-panel': isTakeoffBottomPanelDisabled === true, 'h-0': isPanelOpen === false }">
+<div
+  class="bottom-panel-container"
+  [ngClass]="{ 'disabled-takeoff-panel': isTakeoffBottomPanelDisabled === true, 'h-0': isPanelOpen === false }"
+>
   <mep-takeoff-container-switcher
     [containerType]="activeContainer"
     [hasGraphicalTakeoff]="hasGraphicalTakeoff"

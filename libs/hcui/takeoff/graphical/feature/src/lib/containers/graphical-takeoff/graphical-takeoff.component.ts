@@ -62,6 +62,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   bottomPanelSplitSize: number;
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
   isScaleSet = false;
+  // Using signal for combined graphical state
+  readonly isCollapseButton = signal(true);
   selectedEstimateId = null;
   transactionId: string = Guid.create().toString();
   disableBottomPanel$ = new BehaviorSubject(false);
@@ -88,11 +90,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
   private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-      FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility
-    );
+    FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility
+  );
   showExpandCollapseButton = this.isSplitAuditTrailEnabled();
-  // Signal-based approach for chevron state - default true for this component
-  isChevronUp = signal(true);
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -117,7 +117,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     public drawingSnackbarService: DrawingCanvasSnackbarService,
     public stateService: StateService,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
-    private featureFlagsApi: FeatureFlagsApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -729,10 +729,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
   }
 
-  onIsAreaCollapsedChanged(isCollapsed: boolean): void {
-    // Update the chevron state based on collapsed state
-    this.isChevronUp.set(!isCollapsed);
-
+  onToggleCollapseButton(isCollapsed: boolean): void {
     if (isCollapsed) {
       this.collapseBottomPanel();
       this.isBottomPanelOpen = false;
@@ -741,7 +738,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isBottomPanelOpen = true;
     }
   }
-
 
   ngOnDestroy(): void {
     this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId, this.transactionId);
