@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableSizeRatingUi } from '../cable-size-and-rating/cable-size-rating.ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { CableFacade, CableSize, CableSizeOptions } from '@hcworkspace/electricaldomain/cable/data-access';
+import { CableFacade, CableSize, CableSizeOptions, CableSizeSelectionOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { signal } from '@angular/core';
 
@@ -49,4 +49,56 @@ describe('CableSizeRatingUi', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should return -1 if setting or opts is undefined', () => {
+    expect(component.getDisplayedSelectedSizeId(undefined, undefined)).toBe(-1);
+    expect(component.getDisplayedSelectedSizeId({} as CableSize, undefined)).toBe(-1);
+    expect(component.getDisplayedSelectedSizeId(undefined, {} as CableSizeOptions)).toBe(-1);
+  });
+
+    it('should return auto size option value when isAuto and calculatedPhaseSize match', () => {
+    const setting: CableSize = { id: 2, isAuto: true } as CableSize;
+    const opts: CableSizeOptions = {
+      id: {
+        availableOptions: [
+          { value: 1, size: 10, rating: 100, available: true },
+          { value: 2, size: 16, rating: 120, available: true },
+        ]
+      } as CableSizeSelectionOptions,
+      calculatedPhaseSize: 10
+    } as CableSizeOptions;
+
+    expect(component.getDisplayedSelectedSizeId(setting, opts)).toBe(1);
+  });
+
+    it('should return setting.id if no auto size option matches', () => {
+    const setting: CableSize = { id: 2, isAuto: true } as CableSize;
+    const opts: CableSizeOptions = {
+      id: {
+        availableOptions: [
+          { value: 1, size: 10, rating: 100, available: true },
+          { value: 2, size: 16, rating: 120, available: true },
+        ]
+      } as CableSizeSelectionOptions,
+      calculatedPhaseSize: 25
+    } as CableSizeOptions;
+
+    expect(component.getDisplayedSelectedSizeId(setting, opts)).toBe(2);
+  });
+
+  it('should return setting.id when not auto', () => {
+    const setting: CableSize = { id: 2, isAuto: false } as CableSize;
+    const opts: CableSizeOptions = {
+      id: {
+        availableOptions: [
+          { value: 1, size: 10, rating: 100, available: true },
+          { value: 2, size: 16, rating: 120, available: true },
+        ]
+      } as CableSizeSelectionOptions,
+      calculatedPhaseSize: 10
+    } as CableSizeOptions;
+
+    expect(component.getDisplayedSelectedSizeId(setting, opts)).toBe(2);
+  });
+  
 });

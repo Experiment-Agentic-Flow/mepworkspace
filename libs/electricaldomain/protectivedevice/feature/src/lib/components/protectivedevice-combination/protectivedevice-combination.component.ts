@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
@@ -36,6 +36,8 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
 
   deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined>;
 
+  isInputEnabledSignal: Signal<boolean>; 
+
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute, translocoService: TranslocoService,
     private navigationService: ProtectivedeviceSelectorNavigationService) {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
@@ -48,6 +50,8 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
     setupTransloco(translocoService, lang);
 
     this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$;
+
+    this.isInputEnabledSignal = protectivedeviceFacade.inputEnabledSignal
   }
 
   ngOnInit(): void {

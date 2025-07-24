@@ -332,6 +332,7 @@ export interface CableThermalInsulationOptions {
 export interface CableSizeOptions {
   id: CableSizeSelectionOptions;
   isAuto: BooleanOptions;
+  calculatedPhaseSize?: number | null;
 }
 
 export interface CableSizeSelectionOptions {
