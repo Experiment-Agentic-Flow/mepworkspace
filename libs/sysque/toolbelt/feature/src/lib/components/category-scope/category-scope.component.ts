@@ -267,9 +267,9 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
 
     if (!this.dockedState.releaseVersion) {
-        const revitVersion = this.categoryFacade.getLocalStorage(GlobalConstants.DOCK_REVIT_VERSION);        
-            this.releaseVersion = revitVersion.releaseVersion;
-            this.isLicenseValid = revitVersion.isLicenseValid;        
+        const releaseVersionLicenseStatus = this.categoryFacade.getLocalStorage(GlobalConstants.DOCK_RELEASE_VERSION_LICENSE_STATUS);
+            this.releaseVersion = releaseVersionLicenseStatus.releaseVersion;
+            this.isLicenseValid = releaseVersionLicenseStatus.isLicenseValid;
     } else {
         this.releaseVersion = this.dockedState.releaseVersion;
         this.isLicenseValid = this.dockedState.isLicenseValid;
