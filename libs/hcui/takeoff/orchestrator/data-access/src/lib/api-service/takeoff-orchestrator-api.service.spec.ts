@@ -5,8 +5,7 @@ import { TakeoffOrchestratorApiService } from './takeoff-orchestrator-api.servic
 import { ISignalRHub, createSignalRHub, stopSignalRHub, findHub } from 'ngrx-signalr-core';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
-import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
-import { startDeleteTakeoff, unlinkLineItemAnnotation } from '../+state/takeoff-orchestrator.actions';
+import { of } from 'rxjs';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -22,9 +21,11 @@ describe('TakeoffOrchestratorApiService', () => {
     updateTakeoffByScaleChange: jest.fn(),
     startDeleteTakeoff: jest.fn(),
     unlinkLineItemAnnotation: jest.fn(),
+    isChangeScaleInProgress$: of(false),
   };
 
   beforeEach(() => {
+    TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
         TakeoffOrchestratorApiService,
@@ -33,6 +34,46 @@ describe('TakeoffOrchestratorApiService', () => {
         { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacadeStub },
 
       ],
+    });
+  });
+
+  describe('isChangeScaleInProgress$', () => {
+    it('should expose isChangeScaleInProgress$ from the facade', () => {
+      const initialValue = false;
+      const mockObservable = of(initialValue);
+
+      takeoffOrchestratorFacadeStub.isChangeScaleInProgress$ = mockObservable;
+
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
+
+      let resultValues: boolean[] = [];
+      takeoffOrchestratorApi.isChangeScaleInProgress$.subscribe(value => {
+        resultValues.push(value);
+      });
+
+      expect(resultValues[0]).toBe(initialValue);
+    });
+
+    it('should update when facade observable changes', () => {
+      const changedValue = true;
+      const mockObservable = of(changedValue);
+      takeoffOrchestratorFacadeStub.isChangeScaleInProgress$ = mockObservable;
+
+      const updatedApi = TestBed.inject(TakeoffOrchestratorApiService);
+
+      let updatedValues: boolean[] = [];
+      updatedApi.isChangeScaleInProgress$.subscribe(value => {
+        updatedValues.push(value);
+      });
+
+      expect(updatedValues[0]).toBe(changedValue);
+    });
+
+    it('should reflect the same observable instance from the facade', () => {
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
+      const facade = TestBed.inject(TakeoffOrchestratorFacade);
+
+      expect(takeoffOrchestratorApi.isChangeScaleInProgress$).toBe(facade.isChangeScaleInProgress$);
     });
   });
 
