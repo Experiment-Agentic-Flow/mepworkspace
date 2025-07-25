@@ -9,6 +9,7 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
 import { of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Component({
     selector: 'mep-designations-auto-create',
@@ -67,6 +68,4 @@ export class DesignationsAutoCreateComponent {
   onCloseSchedulesPanel() {    
     this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
-
-
 }
