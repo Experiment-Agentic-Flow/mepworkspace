@@ -162,4 +162,22 @@ describe('TakeoffContainerComponent', () => {
       });
     });
   });
+
+  describe('onToggleCollapseButton', () => {
+    [true, false].forEach((isCollapsed) => {
+      it(`should emit toggleCollapseButton with ${isCollapsed} when called with ${isCollapsed}`, () => {
+        createComponent();
+
+        // Set up spy on the output
+        const toggleCollapseButtonSpy = jest.spyOn(component.toggleCollapseButton, 'emit');
+
+        // Call the method with the test value
+        component.onToggleCollapseButton(isCollapsed);
+
+        // Verify the output was emitted with the correct value
+        expect(toggleCollapseButtonSpy).toHaveBeenCalledWith(isCollapsed);
+        expect(toggleCollapseButtonSpy).toHaveBeenCalledTimes(1);
+      });
+    });
+  });
 });

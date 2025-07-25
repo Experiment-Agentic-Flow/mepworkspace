@@ -2257,7 +2257,7 @@ describe('GraphicalTakeoffComponent', () => {
       createComponent();
 
       // Act
-      component.onIsAreaCollapsedChanged(true);
+      component.onToggleCollapseButton(true);
 
       // Assert
       expect(component.isBottomPanelOpen).toBeFalsy();
@@ -2268,7 +2268,7 @@ describe('GraphicalTakeoffComponent', () => {
       createComponent();
 
       // Act
-      component.onIsAreaCollapsedChanged(false);
+      component.onToggleCollapseButton(false);
 
       // Assert
       expect(component.isBottomPanelOpen).toBeTruthy();
