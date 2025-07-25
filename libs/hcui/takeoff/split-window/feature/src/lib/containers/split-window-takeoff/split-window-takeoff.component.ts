@@ -39,6 +39,16 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
 
+  isSpinnerVisible = toSignal(
+    merge(
+      this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$.pipe(
+        map((action) => !action.isWindowDrawingLoaded)
+      ),
+      this.takeoffOrchestratorApi.isChangeScaleInProgress$
+    ).pipe(distinctUntilChanged()),
+    { initialValue: true }
+  );
+
   private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     'TruEst_DEV_ImproveAuditTrailVisibility'
   );

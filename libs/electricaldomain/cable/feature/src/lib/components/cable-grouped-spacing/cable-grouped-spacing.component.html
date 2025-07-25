@@ -20,7 +20,7 @@
                 </div>
                 <label *ngIf="!checkIfSpacingValid(spacingModel.value, spc.opts.rangeOptions)"
                     class="sub-text error">{{t('cable.grouping.errors.spacing',
-                    {min:spc.opts.rangeOptions.minValue, max: spc.opts.rangeOptions.maxValue})}}</label>
+                    {min:spc.opts.rangeOptions.minValue | number, max: spc.opts.rangeOptions.maxValue | number})}}</label>
             </div>
             <div class="dropdown-container" style="width: 276px; line-height: 32px;"
                 *ngIf="spc.opts.selectionOptions !== null">
@@ -33,7 +33,7 @@
                         <mat-option class="dropdown-input-text dropdown-option-notick"
                             *ngFor="let item of spc.opts.selectionOptions.availableOptions"
                             [value]="item.value">
-                            {{item.value}}
+                            {{item.value | number}}
                         </mat-option>
                     </mat-select>
                 </div>
