@@ -182,6 +182,12 @@ describe('GroupSortRowComponent', () => {
     expect(component.editingViewSortInfo.grouping).toBeTruthy();
   });
 
+  it('should onChangeSeparatorCount', () => {
+    const spy = jest.spyOn(component.onEditingViewSortInfoUpdate,'emit');
+    component.onChangeSeparatorCount();
+    expect(spy).toHaveBeenCalled();
+  });
+
   it('should Toggle Group on Keyup', () => {
     component.onToggleGroupKeyup({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent);
     expect(component.editingViewSortInfo.grouping).toBeFalsy();

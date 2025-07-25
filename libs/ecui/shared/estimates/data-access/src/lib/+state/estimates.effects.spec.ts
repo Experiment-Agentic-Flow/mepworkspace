@@ -97,7 +97,7 @@ describe('EstimatesEffects', () => {
     it('should work', () => {
       const serviceStub = TestBed.inject(EstimateService);
       const input = new CreateMEPEstimateDto('estimatorName', 'name');
-      input.initPayload(1000, 'unitId');
+      input.initPayload(1000, 'sqft');
       const data = new MEPEstimateDto();
       spyOn(serviceStub, 'add').and.callFake((createMEPEstimateDto) => {
         if (createMEPEstimateDto === input) {
