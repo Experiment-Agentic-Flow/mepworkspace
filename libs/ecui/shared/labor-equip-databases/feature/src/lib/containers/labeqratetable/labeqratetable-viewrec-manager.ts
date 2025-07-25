@@ -345,7 +345,7 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
   public fieldChangeCheckerAllowed: (dataItem: object, fieldName: string, changeMethod: ChangeMethod) => boolean;
   public recordTypeIdGetter: (dataItem: object) => string;
   public recordDeleteCheckerAllowed: (dataItem: object, changeMethod: ChangeMethod) => boolean;
-  public orderOverride: (dataItem: object, fieldNme: string, datType: DataType, value: any) => number;
+  public orderOverride: (dataItem: object, fieldName: string, dataType: DataType, value: any) => number;
   public viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;
   public batchChangeEnd: (type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void) => void;

@@ -4,7 +4,6 @@ import { HttpTestingController, HttpClientTestingModule } from '@angular/common/
 import { of } from 'rxjs';
 
 import { EstimateItemService } from './estimate-items.service';
-import { MEPAuditViewEstimateItemDto } from '../models/dto/estimate-item';
 import { EstimatesConfig } from '../config/estimate.config';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
@@ -15,24 +14,6 @@ const config: EstimatesConfig = <any>{
  };
 
 describe(EstimateItemService.name, () => {
-  const estimateItem = (
-    groupId: string,
-    groupOrder: number = 0,
-    itemId: string = '',
-    auditType: string = 'Takeoff',
-    primaryPayload: string = '[]',
-    secondaryPayload: string = '',
-    payload = null
-  ): MEPAuditViewEstimateItemDto => ({
-    groupId,
-    groupOrder,
-    itemId,
-    auditType,
-    primaryPayload,
-    secondaryPayload,
-    payload
-  });
-
   beforeEach(() => TestBed.configureTestingModule({
     imports: [HttpClientModule, HttpClientTestingModule],
     providers: [{ provide: EstimatesConfig, useFactory: () => config }]
