@@ -20,7 +20,7 @@ import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/est
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -33,6 +33,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -49,10 +50,9 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject, first } from 'rxjs';
+import { BehaviorSubject, EMPTY, first, firstValueFrom, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -227,7 +227,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     drawingsApi = MockService(DrawingsApi, {
       isChangeScaleInProgress$: of(false),
-      showSpinnerDuringScaleChange: true
+      showSpinnerDuringScaleChange: true,
     });
     spyOnAllFunctions(drawingsApi);
 
@@ -1028,12 +1028,12 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should not close bottom panel when same tab option clicked and isSplitAuditTrailEnabled is true', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          if (flag === FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility) {
-            return signal(true);
-          }
-          return signal(false);
-        });
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility) {
+          return signal(true);
+        }
+        return signal(false);
+      });
       createComponent();
       component.isBottomPanelOpen = true;
       component.activeContainer = TakeoffContainerType.AuditTrail;
@@ -1873,7 +1873,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledTimes(1);
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
-       });
+    });
     it('should not show annotation link snackbar when takeoff is progress, but linking is not progress', () => {
       const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
       jest
@@ -2304,14 +2304,14 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      component.isChangeScaleInProgress$.pipe(first()).subscribe(value => {
+      component.isChangeScaleInProgress$.pipe(first()).subscribe((value) => {
         expect(value).toBe(false);
       });
       tick();
 
       mockSubject.next(true);
 
-      component.isChangeScaleInProgress$.pipe(first()).subscribe(value => {
+      component.isChangeScaleInProgress$.pipe(first()).subscribe((value) => {
         expect(value).toBe(true);
       });
       tick();
@@ -2333,7 +2333,7 @@ describe('GraphicalTakeoffComponent', () => {
       createComponent();
       let visibilityValue: boolean | undefined;
 
-      component.isChangeScaleInProgress$.subscribe(val => {
+      component.isChangeScaleInProgress$.subscribe((val) => {
         visibilityValue = val;
       });
 
@@ -2357,7 +2357,7 @@ describe('GraphicalTakeoffComponent', () => {
       createComponent();
       let visibilityValue: boolean | undefined;
 
-      component.isChangeScaleInProgress$.subscribe(val => {
+      component.isChangeScaleInProgress$.subscribe((val) => {
         visibilityValue = val;
       });
 

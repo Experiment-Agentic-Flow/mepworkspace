@@ -1,9 +1,9 @@
-import { Component, EventEmitter, Input, Output, computed, inject, Signal } from '@angular/core';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { Component, computed, EventEmitter, inject, Input, Output, Signal } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({

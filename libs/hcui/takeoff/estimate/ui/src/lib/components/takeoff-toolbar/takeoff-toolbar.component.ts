@@ -1,13 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   EventEmitter,
   input,
   Input,
   Output,
   output,
   signal,
-  computed,
 } from '@angular/core';
 import { ToolbarOptions } from '../models/toolbar-options';
 

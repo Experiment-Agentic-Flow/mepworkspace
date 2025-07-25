@@ -1,28 +1,28 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssemblyTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { CustomItemsTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-import { FavoriteTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/favorites/feature';
-import { LibraryTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/library/feature';
-import { TakeoffAuditTrailComponent, TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/feature';
-import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import { CustomItemsTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import {
   EstimateAssembliesGridComponent,
   EstimateAssembliesTakeoffContainerComponent,
 } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
+import { FavoriteTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import { HvacTakeoffComponent } from '@hcworkspace/hcui/takeoff/hvac/feature';
+import { LibraryTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/library/feature';
 import { RecommendedTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/recommended/feature';
-import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TakeoffContainerComponent } from './takeoff-container.component';
-import { signal } from '@angular/core';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { TakeoffContainerSwitcherComponent } from '../takeoff-container-switcher/takeoff-container-switcher.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TakeoffAuditTrailComponent, TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/feature';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { TakeoffContainerSwitcherComponent } from '../takeoff-container-switcher/takeoff-container-switcher.component';
+import { TakeoffContainerComponent } from './takeoff-container.component';
 
 describe('TakeoffContainerComponent', () => {
   let component: TakeoffContainerComponent;
@@ -166,15 +166,14 @@ describe('TakeoffContainerComponent', () => {
   describe('onToggleCollapseButton', () => {
     [true, false].forEach((isCollapsed) => {
       it(`should emit toggleCollapseButton with ${isCollapsed} when called with ${isCollapsed}`, () => {
+        // Arrange
         createComponent();
-
-        // Set up spy on the output
         const toggleCollapseButtonSpy = jest.spyOn(component.toggleCollapseButton, 'emit');
 
-        // Call the method with the test value
+        // Act
         component.onToggleCollapseButton(isCollapsed);
 
-        // Verify the output was emitted with the correct value
+        // Assert
         expect(toggleCollapseButtonSpy).toHaveBeenCalledWith(isCollapsed);
         expect(toggleCollapseButtonSpy).toHaveBeenCalledTimes(1);
       });

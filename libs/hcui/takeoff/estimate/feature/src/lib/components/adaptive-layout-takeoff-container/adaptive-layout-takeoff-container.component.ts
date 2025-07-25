@@ -1,22 +1,22 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
-  inject,
-  OnInit,
-  Output,
-  ViewChild,
   DestroyRef,
   effect,
   ElementRef,
+  EventEmitter,
+  inject,
   input,
+  OnInit,
+  Output,
+  ViewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
+import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 
 const DEFAULT_AREA_SIZE = 50;
 const MIN_AREA_SIZE = 5;
@@ -162,7 +162,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   }
 
   collapseArea(): void {
-    // Collapse takeoff containers area to the toolbar height (as % of split container), fallback to minimum if not available
     const toolbarElement = this.mepTakeoffToolbarRef?.nativeElement as HTMLElement | undefined;
     const splitContainerElement = toolbarElement?.closest('.split-container') as HTMLElement | undefined;
 
