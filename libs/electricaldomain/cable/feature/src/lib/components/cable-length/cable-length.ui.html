@@ -24,7 +24,7 @@
                         class="sub-text error">{{t('cable.details.errors.cableLength', {min: cableLength.opts.length.minValue, max: cableLength.opts.length.maxValue} )}}</label>
                 </div>
             </div>
-            <div class="length-details-section">
+            <div *uiconfig="'cable.navigation.details.designAllowance'" class="length-details-section">
                 <div style="display: flex; flex-direction: row;">
                     <label class="length-section-designallowance-header-text"
                         style="display: flex; align-self: center; width: 120px;">{{t('cable.details.designAllowance')}}</label>
