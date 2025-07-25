@@ -1,5 +1,5 @@
 import { ReplaySubject } from 'rxjs';
-import { SearchAdapterResolverService } from '../../service/search-adapter-resolver.service';
+import { SearchAdapterRegistryService } from '../../service/search-adapter-registry.service';
 import { MockService } from 'ng-mocks';
 import { SearchProviderEffects } from './search-provider.effects';
 import { TestBed } from '@angular/core/testing';
@@ -13,13 +13,13 @@ describe('SearchProviderEffects', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     actions$ = new ReplaySubject(1);
-    const searchAdapterResolverService = MockService(SearchAdapterResolverService);
+    const searchAdapterRegistryService = MockService(SearchAdapterRegistryService);
 
     TestBed.configureTestingModule({
       providers: [
         SearchProviderEffects,
         provideMockActions(() => actions$),
-        { provide: SearchAdapterResolverService, useFactory: () => searchAdapterResolverService },
+        { provide: SearchAdapterRegistryService, useFactory: () => searchAdapterRegistryService },
       ],
     });
   });
@@ -27,9 +27,6 @@ describe('SearchProviderEffects', () => {
   describe('addSearchProvider$', () => {
     it('should register the content search adapter and return searchProviderAdded action', () => {
       const subject = TestBed.inject(SearchProviderEffects);
-      const searchAdapterResolverService = TestBed.inject(SearchAdapterResolverService);
-      jest.spyOn(searchAdapterResolverService, 'registerSearchAdapter');
-
       // Arrange
       const emits = [];
       subject.addSearchProvider$.subscribe((result) => emits.push(result));
@@ -53,18 +50,14 @@ describe('SearchProviderEffects', () => {
           provider: { id: searchProvider.id, name: searchProvider.name, key: searchProvider.key },
         })
       );
-      expect(searchAdapterResolverService.registerSearchAdapter).toHaveBeenCalledWith(
-        searchProvider.id,
-        searchProvider.searchAdapter
-      );
     });
   });
 
   describe('removeSearchProviders$', () => {
     it('should remove the content search adapters and return no action', () => {
       const subject = TestBed.inject(SearchProviderEffects);
-      const searchAdapterResolverService = TestBed.inject(SearchAdapterResolverService);
-      jest.spyOn(searchAdapterResolverService, 'removeSearchAdapters');
+      const searchAdapterRegistryService = TestBed.inject(SearchAdapterRegistryService);
+      jest.spyOn(searchAdapterRegistryService, 'removeSearchAdapters');
 
       // Arrange
       const emits = [];
@@ -75,7 +68,7 @@ describe('SearchProviderEffects', () => {
 
       // Assert
       expect(emits[0]).toEqual({ type: 'NO_ACTION' });
-      expect(searchAdapterResolverService.removeSearchAdapters).toHaveBeenCalled();
+      expect(searchAdapterRegistryService.removeSearchAdapters).toHaveBeenCalled();
     });
   });
 });

@@ -4,7 +4,7 @@ import { ContentSearchAdapter } from '../models/content-search-adapter';
 @Injectable({
   providedIn: 'root',
 })
-export class SearchAdapterResolverService {
+export class SearchAdapterRegistryService {
   private searchAdapterMap = new Map<string, ContentSearchAdapter>();
 
   registerSearchAdapter(providerId: string, searchAdapter: ContentSearchAdapter) {
