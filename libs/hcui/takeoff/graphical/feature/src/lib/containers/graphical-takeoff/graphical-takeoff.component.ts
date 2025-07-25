@@ -119,7 +119,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     public drawingSnackbarService: DrawingCanvasSnackbarService,
     public stateService: StateService,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
     private drawingsApi: DrawingsApi,
   ) {
     this.handleDrawingChanged();
