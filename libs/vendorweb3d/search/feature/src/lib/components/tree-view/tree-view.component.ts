@@ -19,7 +19,7 @@ import { SearchViewModes, ToggleButton, TreeViewType } from '@hcworkspace/vendor
   selector: 'mep-tree-view',
   templateUrl: './tree-view.component.html',
   styleUrl: './tree-view.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class TreeViewComponent implements OnInit, OnDestroy {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;
@@ -34,15 +34,16 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   itemClicked = false;
   treeData: TreeNode[] = [];
   isLoading: boolean = false;
+  switchingBetweenTreeViews: boolean = false;
   buttons: ToggleButton[] = [
     {
       label: TreeViewType.BASIC,
-      isSelected: false
+      isSelected: false,
     },
     {
       label: TreeViewType.ADVANCED,
-      isSelected: true
-    }
+      isSelected: true,
+    },
   ];
   readonly unitsIndex = 0;
   readonly manufacturerIndex = 2;
@@ -61,18 +62,16 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     this.loadTreeViewData();
   }
 
-  createTreeViewButtons(): void{
-    this.buttons.forEach(btn => {
-      btn.isSelected = (btn.label === (this.isBasicTreeStucture ? TreeViewType.BASIC : TreeViewType.ADVANCED));
+  createTreeViewButtons(): void {
+    this.buttons.forEach((btn) => {
+      btn.isSelected = btn.label === (this.isBasicTreeStucture ? TreeViewType.BASIC : TreeViewType.ADVANCED);
     });
   }
 
   loadTreeViewData(): void {
     this.isLoading = true;
 
-    this.searchFacade.treeData$
-    .pipe(takeUntil(this. unsubscribe$))
-    .subscribe(data => {
+    this.searchFacade.treeData$.pipe(takeUntil(this.unsubscribe$)).subscribe((data) => {
       this.treeData = data;
       this.isLoading = false;
       this.expandedNodes.clear();
@@ -104,10 +103,11 @@ export class TreeViewComponent implements OnInit, OnDestroy {
           if (selectedSchedule && selectedSchedule.schedulePath) {
             this.activeSchedulePath = selectedSchedule.schedulePath;
             const advancedPathSegments = selectedSchedule.schedulePath.replace('.\\', '').split('\\');
-            
+
             // get units, manufacturer and productline segments from advancedPathSegments
-            const basicPathSegments = advancedPathSegments.filter((_, idx) => 
-              [this.unitsIndex, this.manufacturerIndex, this.productlineIndex].includes(idx));
+            const basicPathSegments = advancedPathSegments.filter((_, idx) =>
+              [this.unitsIndex, this.manufacturerIndex, this.productlineIndex].includes(idx)
+            );
             this.initialPathSegments = this.isBasicTreeStucture ? basicPathSegments : advancedPathSegments;
           }
         })
@@ -117,14 +117,14 @@ export class TreeViewComponent implements OnInit, OnDestroy {
 
   loadScheduleByExistPath(children: TreeViewNode[]): void {
     const segment = this.initialPathSegments[0];
-    const childNode = children.find(node => node.text === segment);
-   
+    const childNode = children.find((node) => node.text === segment);
+
     if (childNode) {
       setTimeout(() => {
-        if(!this.expandedNodes.has(segment)) {
+        if (!this.expandedNodes.has(segment)) {
           this.initialPathSegments.shift();
         }
-        
+
         this.treeView.instance.expandItem(childNode);
 
         this.expandedNodes.add(segment);
@@ -149,6 +149,15 @@ export class TreeViewComponent implements OnInit, OnDestroy {
 
   onItemExpanded(event: ItemExpandedEvent): void {
     event.itemElement.classList.add('bold');
+
+    setTimeout(() => {
+      const selectedNode = event.node.children?.find((child) => child.selected);
+
+      if (selectedNode && this.switchingBetweenTreeViews) {
+        this.switchingBetweenTreeViews = false;
+        this.previousNodeSelected.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'smooth' });
+      }
+    });
   }
 
   onItemCollapsed(event: ItemCollapsedEvent): void {
@@ -188,8 +197,11 @@ export class TreeViewComponent implements OnInit, OnDestroy {
       event.itemElement?.classList.add('active');
       this.previousNodeSelected = event.itemElement;
       this.itemClicked = true;
+
+      this.treeView?.instance.selectItem(event.itemData);      
       // eslint-disable-next-line max-len
       this.searchFacade.selectSchedule(event.itemData.id as string, event.itemData.schedulePath as string, event.itemData.manufProductLine as number);
+
       this.searchFacade.clearSelectedProductsWithFiles();
     }
   }
@@ -198,12 +210,14 @@ export class TreeViewComponent implements OnInit, OnDestroy {
     if (event.itemData?.schedulePath === this.activeSchedulePath) {
       this.previousNodeSelected = event.itemElement;
       event.itemElement?.classList.add('active');
+      this.treeView?.instance.selectItem(event.itemData);
     }
   }
 
   toggle(event: ToggleButton): void {
     this.isBasicTreeStucture = event.label === TreeViewType.BASIC;
     this.isLoading = true;
+    this.switchingBetweenTreeViews = true;
 
     this.searchFacade.toggleTreeViewBasicStructure(this.isBasicTreeStucture);
     this.treeViewChanged.emit();

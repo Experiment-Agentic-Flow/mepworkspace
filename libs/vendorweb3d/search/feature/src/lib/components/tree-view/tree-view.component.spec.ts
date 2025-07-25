@@ -35,6 +35,12 @@ const EVENT_MOCK: Partial<ItemCollapsedEvent> = {
     ],
   } as DxTreeViewTypes.Node,
 };
+const DxTreeViewComponentMock = {
+  instance: {
+    selectItem: jest.fn(),
+    expandItem: jest.fn(),
+  },
+};
 
 describe('TreeViewComponent', () => {
   let component: TreeViewComponent;
@@ -47,7 +53,7 @@ describe('TreeViewComponent', () => {
 
   beforeEach(async () => {
     treeDataSubject = new Subject<any[]>();
-    
+
     const searchFacadeStub = {
       treeData$: treeDataSubject.asObservable(),
       toggleTreeViewBasicStructure: jest.fn(),
@@ -84,6 +90,9 @@ describe('TreeViewComponent', () => {
     fixture = TestBed.createComponent(TreeViewComponent);
     component = fixture.componentInstance;
 
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    component.treeView = DxTreeViewComponentMock as any;
+
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade) as jest.Mocked<Vendorweb3dSearchFacade>;
     searchService = TestBed.inject(SearchService) as jest.Mocked<SearchService>;
     route = TestBed.inject(ActivatedRoute);
@@ -99,9 +108,9 @@ describe('TreeViewComponent', () => {
       component.createTreeViewButtons();
 
       expect(component.isBasicTreeStucture).toBe(true);
-      expect(component.buttons.find(b => b.label === TreeViewType.BASIC)?.isSelected).toBe(true);
-      expect(component.buttons.find(b => b.label === TreeViewType.ADVANCED)?.isSelected).toBe(false);
-      expect(component.buttons.find(b => b.isSelected)?.label).toBe(TreeViewType.BASIC);
+      expect(component.buttons.find((b) => b.label === TreeViewType.BASIC)?.isSelected).toBe(true);
+      expect(component.buttons.find((b) => b.label === TreeViewType.ADVANCED)?.isSelected).toBe(false);
+      expect(component.buttons.find((b) => b.isSelected)?.label).toBe(TreeViewType.BASIC);
     });
 
     it('should update buttons when isBasicTreeStucture=false', () => {
@@ -109,9 +118,9 @@ describe('TreeViewComponent', () => {
       component.createTreeViewButtons();
 
       expect(component.isBasicTreeStucture).toBe(false);
-      expect(component.buttons.find(b => b.label === TreeViewType.BASIC)?.isSelected).toBe(false);
-      expect(component.buttons.find(b => b.label === TreeViewType.ADVANCED)?.isSelected).toBe(true);
-      expect(component.buttons.find(b => b.isSelected)?.label).toBe(TreeViewType.ADVANCED);
+      expect(component.buttons.find((b) => b.label === TreeViewType.BASIC)?.isSelected).toBe(false);
+      expect(component.buttons.find((b) => b.label === TreeViewType.ADVANCED)?.isSelected).toBe(true);
+      expect(component.buttons.find((b) => b.isSelected)?.label).toBe(TreeViewType.ADVANCED);
     });
   });
 
@@ -219,7 +228,10 @@ describe('TreeViewComponent', () => {
     it('should set activeSchedulePath and initialPathSegments - basicPath', () => {
       component.isBasicTreeStucture = true;
 
-      const expectedInitialPath = MOCKED_SCHEDULE.schedulePath.replace('.\\', '').split('\\').filter((_, idx) => [0, 2, 3].includes(idx));
+      const expectedInitialPath = MOCKED_SCHEDULE.schedulePath
+        .replace('.\\', '')
+        .split('\\')
+        .filter((_, idx) => [0, 2, 3].includes(idx));
       const params = { showCategories: true, mode: SearchViewModes.TreeView };
       route.queryParams = of(params);
       searchFacade.selectSchedule$ = of(MOCKED_SCHEDULE);
@@ -271,9 +283,81 @@ describe('TreeViewComponent', () => {
   it('should add bold class on item expanded', () => {
     const event: Partial<ItemExpandedEvent> = {
       itemElement: document.createElement('div'),
+      node: {
+        children: [],
+      } as DxTreeViewTypes.Node,
     };
     component.onItemExpanded(event as ItemExpandedEvent);
     expect(event.itemElement.classList.contains('bold')).toBe(true);
+  });
+
+  it('should scroll to previousNodeSelected ', async () => {
+    jest.useFakeTimers();
+    const event: Partial<ItemExpandedEvent> = {
+      itemElement: document.createElement('div'),
+      node: {
+        children: [{ selected: true }],
+      } as DxTreeViewTypes.Node,
+    };
+
+    component.previousNodeSelected = document.createElement('div');
+    component.previousNodeSelected.scrollIntoView = jest.fn();
+    const scrollIntoViewSpy = jest.spyOn(component.previousNodeSelected, 'scrollIntoView');
+
+    component.switchingBetweenTreeViews = true;
+
+    component.onItemExpanded(event as ItemExpandedEvent);
+
+    jest.runAllTimers();
+    expect(scrollIntoViewSpy).toHaveBeenCalledWith({ block: 'center', inline: 'nearest', behavior: 'smooth' });
+    expect(component.switchingBetweenTreeViews).toBe(false);
+    jest.useRealTimers();
+  });
+
+  it('should not scroll to previousNodeSelected if switchingBetweenTreeViews is false', async () => {
+    jest.useFakeTimers();
+    const event: Partial<ItemExpandedEvent> = {
+      itemElement: document.createElement('div'),
+      node: {
+        children: [{ selected: true }],
+      } as DxTreeViewTypes.Node,
+    };
+
+    component.previousNodeSelected = document.createElement('div');
+    component.previousNodeSelected.scrollIntoView = jest.fn();
+    const scrollIntoViewSpy = jest.spyOn(component.previousNodeSelected, 'scrollIntoView');
+
+    component.switchingBetweenTreeViews = false;
+
+    component.onItemExpanded(event as ItemExpandedEvent);
+
+    jest.runAllTimers();
+    expect(scrollIntoViewSpy).not.toHaveBeenCalledWith({ block: 'center', inline: 'nearest', behavior: 'smooth' });
+    expect(component.switchingBetweenTreeViews).toBe(false);
+    jest.useRealTimers();
+  });
+
+  it('should not scroll to previousNodeSelected if node is not selected', async () => {
+    jest.useFakeTimers();
+    const event: Partial<ItemExpandedEvent> = {
+      itemElement: document.createElement('div'),
+      node: {
+        children: [{ selected: false }],
+      } as DxTreeViewTypes.Node,
+    };
+
+    component.previousNodeSelected = document.createElement('div');
+    component.previousNodeSelected.scrollIntoView = jest.fn();
+    const scrollIntoViewSpy = jest.spyOn(component.previousNodeSelected, 'scrollIntoView');
+
+    component.switchingBetweenTreeViews = true;
+
+    component.onItemExpanded(event as ItemExpandedEvent);
+
+    jest.runAllTimers();
+    expect(scrollIntoViewSpy).not.toHaveBeenCalledWith({ block: 'center', inline: 'nearest', behavior: 'smooth' });
+    expect(component.switchingBetweenTreeViews).toBe(true);
+    jest.useRealTimers();
   });
 
   it('should remove bold class on item collapsed', () => {
@@ -333,6 +417,15 @@ describe('TreeViewComponent', () => {
     expect(mockPreviousNode.classList.contains('active')).toBe(false);
   });
 
+  it('should select item on click', () => {
+    const event: Partial<ItemClickEvent> = {
+      itemData: { schedulePath: 'testSchedulePath', id: 'id' },
+      itemElement: document.createElement('div'),
+    };
+    component.onItemClick(event as ItemClickEvent);
+    expect(component.treeView.instance.selectItem).toHaveBeenCalledWith(event.itemData);
+  });
+
   it('should add active class on item rendered if schedulePath matches activeSchedulePath', () => {
     const event: Partial<ItemRenderedEvent> = {
       itemElement: document.createElement('div'),
@@ -353,8 +446,28 @@ describe('TreeViewComponent', () => {
     expect(event.itemElement.classList.contains('active')).toBe(false);
   });
 
-   describe('handle toggle method', () => {
-    it('should set isBasicTreeStucture, isLoading and emit event for Basic', () => {
+  it('should select item on rendered if schedulePath matches activeSchedulePath', () => {
+    const event: Partial<ItemRenderedEvent> = {
+      itemElement: document.createElement('div'),
+      itemData: { schedulePath: 'testSchedulePath' },
+    };
+    component.activeSchedulePath = 'testSchedulePath';
+    component.onItemRendered(event as ItemRenderedEvent);
+    expect(component.treeView.instance.selectItem).toHaveBeenCalledWith(event.itemData);
+  });
+
+  it('should not select item on rendered if schedulePath matches activeSchedulePath', () => {
+    const event: Partial<ItemRenderedEvent> = {
+      itemElement: document.createElement('div'),
+      itemData: { schedulePath: 'differentSchedulePath' },
+    };
+    component.activeSchedulePath = 'testSchedulePath';
+    component.onItemRendered(event as ItemRenderedEvent);
+    expect(component.treeView.instance.selectItem).not.toHaveBeenCalledWith(event.itemData);
+  });
+
+  describe('handle toggle method', () => {
+    it('should set isBasicTreeStucture, isLoading, switchingBetweenTreeViews and emit event for Basic', () => {
       const emitSpy = jest.spyOn(component.treeViewChanged, 'emit');
       const event: ToggleButton = { label: 'Basic', isSelected: true };
 
@@ -362,20 +475,22 @@ describe('TreeViewComponent', () => {
 
       expect(component.isBasicTreeStucture).toBe(true);
       expect(component.isLoading).toBe(true);
+      expect(component.switchingBetweenTreeViews).toBe(true);
       expect(searchFacade.toggleTreeViewBasicStructure).toHaveBeenCalledWith(true);
       expect(emitSpy).toHaveBeenCalled();
     });
 
-    it('should set isBasicTreeStucture, isLoading and emit event for Advanced', () => {
+    it('should set isBasicTreeStucture, isLoading, switchingBetweenTreeViews and emit event for Advanced', () => {
       const emitSpy = jest.spyOn(component.treeViewChanged, 'emit');
       const event: ToggleButton = { label: 'Advanced', isSelected: true };
 
       component.toggle(event);
-  
+
       expect(component.isBasicTreeStucture).toBe(false);
       expect(component.isLoading).toBe(true);
+      expect(component.switchingBetweenTreeViews).toBe(true);
       expect(searchFacade.toggleTreeViewBasicStructure).toHaveBeenCalledWith(false);
       expect(emitSpy).toHaveBeenCalled();
     });
-   });
+  });
 });
