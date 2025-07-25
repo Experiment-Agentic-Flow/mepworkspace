@@ -72,6 +72,9 @@ describe('SplitWindowDrawingComponent', () => {
     splitWindowDrawingFacade.broadcastedSetIsWindowDrawingDisabled$ = new Subject<{
       isWindowDrawingDisabled: boolean;
     }>();
+    splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ = new Subject<{
+      isWindowDrawingLoaded: boolean;
+    }>();
     splitWindowDrawingFacade.takeoffQuantityCleared$ = new Subject<void>();
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
@@ -430,22 +433,82 @@ describe('SplitWindowDrawingComponent', () => {
           );
         });
       });
+
+      it('should call takeoffAutomaticFittingService.initFittingsGeneration when activeTakeoff$ emits with TakeoffMode.Add', () => {
+        initComponent();
+
+        const estimateLineItemId = '1';
+        const activeTakeOff = {
+          estimateLineItemId,
+          measureType: ItemMeasureType.Count,
+          itemDescription: 'test',
+          isAssembly: true,
+          mode: TakeoffMode.Add,
+        };
+
+        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+          id: '1',
+          isDigitalDrawing: true,
+        } as Drawing);
+
+        (
+          splitWindowDrawingFacade.activeTakeoff$ as Subject<{
+            estimateLineItemId: string;
+            measureType: ItemMeasureType;
+            itemDescription: string;
+            isAssembly: boolean;
+            mode: TakeoffMode;
+          }>
+        ).next(activeTakeOff);
+
+        expect(takeoffAutomaticFittingService.initFittingsGeneration).toHaveBeenCalledWith(
+          activeTakeOff.measureType,
+          true
+        );
+      });
+
+      it('should not call takeoffAutomaticFittingService.initFittingsGeneration when activeTakeoff$ emits with mode other than TakeoffMode.Add', () => {
+        initComponent();
+
+        const estimateLineItemId = '1';
+        const activeTakeOff = {
+          estimateLineItemId,
+          measureType: ItemMeasureType.Count,
+          itemDescription: 'test',
+          isAssembly: true,
+          mode: TakeoffMode.Edit,
+        };
+
+        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+          id: '1',
+          isDigitalDrawing: true,
+        } as Drawing);
+
+        (
+          splitWindowDrawingFacade.activeTakeoff$ as Subject<{
+            estimateLineItemId: string;
+            measureType: ItemMeasureType;
+            itemDescription: string;
+            isAssembly: boolean;
+            mode: TakeoffMode;
+          }>
+        ).next(activeTakeOff);
+
+        expect(takeoffAutomaticFittingService.initFittingsGeneration).not.toHaveBeenCalled();
+      });
     });
 
     describe('resetRunOnTakeoffFinished', () => {
-      it('should call canvasManager cancelRun and takeoffAutomaticFittingService finalizeFittingGeneration when takeoff was canceled', () => {
-        initComponent();
-        (splitWindowDrawingFacade.finishTakeoffFromSplitTakeoff$ as Subject<void>).next(null);
-
-        expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
-        expect(takeoffAutomaticFittingService.finalizeFittingGeneration).toHaveBeenCalled();
-      });
-
-      it('should not call canvasManager cancelRun and takeoffAutomaticFittingService finalizeFittingGeneration when cancel takeoff was not triggered', () => {
+      it('should call sharedGraphicalTakeoffApi.cancelRun and takeoffAutomaticFittingService.finalizeFittingGeneration when finishTakeoffFromSplitTakeoff$ emits', () => {
         initComponent();
 
         expect(sharedGraphicalTakeoffApi.cancelRun).not.toHaveBeenCalled();
         expect(takeoffAutomaticFittingService.finalizeFittingGeneration).not.toHaveBeenCalled();
+
+        (splitWindowDrawingFacade.finishTakeoffFromSplitTakeoff$ as Subject<void>).next(null);
+
+        expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
+        expect(takeoffAutomaticFittingService.finalizeFittingGeneration).toHaveBeenCalled();
       });
     });
 
@@ -1030,10 +1093,30 @@ describe('SplitWindowDrawingComponent', () => {
   });
 
   describe('ngAfterViewInit', () => {
-    it('should dispach SplitWindowDrawingFacade.setIsWindowDrawingLoaded with true', () => {
+    it('should call setIsWindowDrawingLoaded with true to notify the primary application', () => {
       initComponent();
 
+      component.ngAfterViewInit();
+
       expect(splitWindowDrawingFacade.setIsWindowDrawingLoaded).toHaveBeenCalledWith(true);
+    });
+
+    it('should not subscribe to broadcastedSetIsWindowDrawingLoaded$ anymore (removed code)', () => {
+      splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ = new Subject<{
+        isWindowDrawingLoaded: boolean;
+      }>();
+      const broadcastSpy = jest.spyOn(splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$, 'subscribe');
+
+      initComponent();
+
+      expect(broadcastSpy).not.toHaveBeenCalled();
+
+      component.isPrimaryDrawingDisabled = false;
+      (splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ as Subject<{
+        isWindowDrawingLoaded: boolean;
+      }>).next({ isWindowDrawingLoaded: true });
+
+      expect(component.isPrimaryDrawingDisabled).toBe(false);
     });
   });
 

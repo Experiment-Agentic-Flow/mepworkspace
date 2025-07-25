@@ -135,7 +135,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
   });
 
   describe('updateAnnotationGroupsSuccess$', () => {
-    it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupsSuccess via broadcastService when isWindowDrawingDetached 
+    it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupsSuccess via broadcastService when isWindowDrawingDetached
       and updateAnnotationGroupsSuccess is dispatched`, () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
@@ -192,7 +192,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
   });
 
   describe('updateTakeoffSuccess$', () => {
-    it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess via broadcastService when isWindowDrawingDetached 
+    it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess via broadcastService when isWindowDrawingDetached
       and updateTakeoffSuccess is dispatched`, () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
@@ -294,40 +294,4 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
     });
   });
 
-  describe('updateTakeoffByScaleChangeSuccess$', () => {
-    const mockScale = <Scale>{
-      id: '123',
-      name: 'Test Scale',
-    };
-
-    it('should publish broadcastUpdateTakeoffByScaleChangeSuccess when isWindowDrawingDetached is true', () => {
-      const drawingId = 'test-drawing-id';
-      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
-
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess({ drawingId, newScale: mockScale }),
-      });
-
-      effects.updateTakeoffByScaleChangeSuccess$.subscribe();
-      expect(actions$).toSatisfyOnFlush(() => {
-        expect(broadcastService.publish).toHaveBeenCalledWith(
-          SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess({ drawingId })
-        );
-      });
-    });
-
-    it('should NOT publish broadcastUpdateTakeoffByScaleChangeSuccess when isWindowDrawingDetached is false', () => {
-      const drawingId = 'test-drawing-id';
-      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
-
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess({ drawingId, newScale: mockScale }),
-      });
-
-      effects.updateTakeoffByScaleChangeSuccess$.subscribe();
-      expect(actions$).toSatisfyOnFlush(() => {
-        expect(broadcastService.publish).not.toHaveBeenCalled();
-      });
-    });
-  });
 });

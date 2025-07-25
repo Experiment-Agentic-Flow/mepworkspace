@@ -41,8 +41,8 @@
                         </div>
                         <label *ngIf="!checkIfCgValid(cgModel.value, cgSettings.overrideCgOpts)"
                             class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
-                            {deratingFactor:'Cg', min:cgSettings.overrideCgOpts.minValue,
-                            max:cgSettings.overrideCgOpts.maxValue})}}
+                            {deratingFactor:'Cg', min:cgSettings.overrideCgOpts.minValue | number,
+                            max:cgSettings.overrideCgOpts.maxValue | number})}}
                         </label>
                     }
                     @else {
