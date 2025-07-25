@@ -34,7 +34,7 @@
   @if (activeTakeoffLayoutMode === takeoffLayoutModes.SplitAuditTrail) {
     <div class="view-container">
       <div class="split-container h-100">
-        <as-split direction="vertical" [useTransition]="true">
+        <as-split direction="vertical" [useTransition]="true" (dragEnd)="onDragEnd($event)">
           <as-split-area
             id="takeoffCanvasSplitArea"
             [size]="splitConfig.isContainerVisible ? splitConfig.size : splitConfig.collapsedSize"
