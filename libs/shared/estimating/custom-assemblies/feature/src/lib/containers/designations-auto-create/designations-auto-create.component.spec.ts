@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, EventEmitter } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DesignationsAutoCreateComponent } from './designations-auto-create.component';
 import { By } from '@angular/platform-browser';
@@ -10,7 +10,6 @@ import { CanvasComponent, CanvasLassoToolbarComponent, CanvasLayoutComponent } f
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { CommonModule } from '@angular/common';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { EventEmitter } from '@angular/core';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
