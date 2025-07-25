@@ -171,19 +171,9 @@ describe('SearchProviderFacade', () => {
         .mockName('removeSearchAdapters');
 
       const subject = TestBed.inject(SearchProviderFacade);
-      subject.removeSearchProviders();
+      subject.ngOnDestroy();
 
       expect(searchAdapterRegistryService.removeSearchAdapters).toHaveBeenCalled();
-    });
-
-    it('should dispatch an action to remove all providers', () => {
-      const mockStore = TestBed.inject(ScopedStore);
-      mockStore.dispatch = jest.fn().mockName('dispatch');
-
-      const subject = TestBed.inject(SearchProviderFacade);
-      subject.removeSearchProviders();
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(SearchProviderActions.removeSearchProviders());
     });
   });
 });

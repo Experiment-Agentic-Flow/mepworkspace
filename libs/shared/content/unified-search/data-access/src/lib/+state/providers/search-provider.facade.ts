@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, OnDestroy } from '@angular/core';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
 import * as SearchProviderQuery from './search-provider.selectors';
 import * as SearchProviderActions from './search-provider.actions';
@@ -9,7 +9,7 @@ import { SearchAdapterRegistryService } from '../../service/search-adapter-regis
 import { ContentSearchAdapter } from '../../models/content-search-adapter';
 
 @Injectable()
-export class SearchProviderFacade {
+export class SearchProviderFacade implements OnDestroy {
   searchProviders$ = this.store
     .select(SearchProviderQuery.getSearchProviders)
     .pipe(
@@ -49,8 +49,7 @@ export class SearchProviderFacade {
     this.store.dispatch(SearchProviderActions.searchProviderSelected({ providerId }));
   }
 
-  removeSearchProviders() {
+  ngOnDestroy() {
     this.searchAdapterRegistryService.removeSearchAdapters();
-    this.store.dispatch(SearchProviderActions.removeSearchProviders());
   }
 }
