@@ -103,11 +103,14 @@ export class FormatParse {
     // detect which of the 3 available orders are used by the given locale
     static dateFormatShortOrderFromLocale(locale: string): string {
         const result = Intl.DateTimeFormat(locale, { dateStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date("3333-11-22T12:00:00"));
-        
-        if (result[0] == "1")
+        let indexYear = result.indexOf('3');
+        let indexDay = result.indexOf('2');
+        let indexMonth = result.indexOf('1');
+
+        if (indexMonth < indexDay && indexDay < indexYear)
             return FieldFormatDateOrder.MonthDayYear;
 
-        if (result[0] == "2")
+        if (indexDay < indexMonth && indexMonth < indexYear)
             return FieldFormatDateOrder.DayMonthYear;
 
         return FieldFormatDateOrder.YearMonthDay;
