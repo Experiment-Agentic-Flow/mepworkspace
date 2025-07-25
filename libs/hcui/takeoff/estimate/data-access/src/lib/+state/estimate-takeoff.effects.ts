@@ -28,7 +28,7 @@ export class EstimateTakeoffEffects {
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.createLineItem),
       concatMap((action) =>
-        this.estimateItemService.createEstimateLineItem(action.item).pipe(
+        this.estimateItemService.createComponentLineItem(action.item).pipe(
           map((item) => {
             const itemDescription = item.itemDescription;
             this.toastService.success(
@@ -38,9 +38,7 @@ export class EstimateTakeoffEffects {
           }),
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedInsert'));
-            if (action.item.isAssembly) {
-              return of(EstimateTakeoffActions.estimateTakeoffError());
-            }
+
             return err.status === 409
               ? of(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }))
               : of(EstimateTakeoffActions.estimateTakeoffError());
@@ -64,6 +62,28 @@ export class EstimateTakeoffEffects {
           catchError(() => {
             this.toastService.error(
               this.translocoService.translate('estimateTakeoffFeature.multipleDuplicateItems.duplicationFailure')
+            );
+            return of(EstimateTakeoffActions.estimateTakeoffError());
+          })
+        )
+      )
+    )
+  );
+
+  updateEstimateLineItemsWbs$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(EstimateTakeoffActions.updateEstimateLineItemsWbs),
+      concatMap((action) =>
+        this.estimateItemService.updateEstimateLineItemsWbs(action.wbsUpdateRequest).pipe(
+          map((_) => {
+            this.toastService.success(
+              this.translocoService.translate('estimateTakeoffFeature.updateEstimateLineItemsWbs.updateSuccess')
+            );
+            return EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess();
+          }),
+          catchError(() => {
+            this.toastService.error(
+              this.translocoService.translate('estimateTakeoffFeature.updateEstimateLineItemsWbs.updateFailure')
             );
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })

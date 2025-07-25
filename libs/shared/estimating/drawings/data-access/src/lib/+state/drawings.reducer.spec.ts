@@ -48,6 +48,7 @@ import {
   nextDrawingSuccess,
   previousDrawingSuccess,
   realignDrawingOverlay,
+  scaleChangeSuccess,
   realignDrawingOverlayError,
   realignDrawingOverlaySuccess,
   refreshDrawingsSuccess,
@@ -59,6 +60,8 @@ import {
   saveDocumentToConvertError,
   saveDrawingOverlaySuccess,
   saveLegend,
+  scaleChange,
+  scaleChangeFailed,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -73,6 +76,7 @@ import {
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
 import { DrawingsState, drawingsReducer, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('Drawings Reducer', () => {
   function createDrawings(id: string, name = '', scale = undefined) {
@@ -1053,7 +1057,7 @@ describe('Drawings Reducer', () => {
           { id: 'drawing-3', order: 3, rotation: 0 },
         ];
         const convertingList = [
-          <Drawing>{ id: 'drawing-id-2', name: 'drawing-2', estimateId: 'estimate-id', isConverting: true }
+          <Drawing>{ id: 'drawing-id-2', name: 'drawing-2', estimateId: 'estimate-id', isConverting: true },
         ];
         const state = {
           selectedDrawingScaleId: 'abc',
@@ -1079,7 +1083,7 @@ describe('Drawings Reducer', () => {
           { id: 'drawing-3', order: 3, rotation: 0 },
         ];
         const convertingList = [
-          <Drawing>{ id: 'drawing-id-2', name: 'drawing-2', estimateId: 'estimate-id', isConverting: true }
+          <Drawing>{ id: 'drawing-id-2', name: 'drawing-2', estimateId: 'estimate-id', isConverting: true },
         ];
         const state = {
           selectedDrawingScaleId: 'abc',
@@ -1710,6 +1714,91 @@ describe('Drawings Reducer', () => {
       const result: DrawingsState = drawingsReducer(state, action);
 
       expect(result.drawingsRealigned).toEqual(true);
+    });
+  });
+
+  describe('DrawingCommands.updateTakeoffByScaleChangeSuccess', () => {
+    it('should update both scale and scaleId properties via scaleChangeSuccess', () => {
+      const drawings = [
+        { id: 'drawing-1', scale: { id: 'oldScaleId', name: 'Old Scale' }, scaleId: 'oldScaleId' },
+        { id: 'drawing-2', scale: { id: 'otherScaleId', name: 'Other Scale' }, scaleId: 'otherScaleId' },
+      ] as Drawing[];
+
+      const newScale = { id: 'newScaleId', name: 'New Scale' } as Scale;
+      const state = { drawingsList: drawings } as DrawingsState;
+
+      const result = drawingsReducer(state, scaleChangeSuccess({ drawingId: 'drawing-1', newScale }));
+
+      expect(result.drawingsList[0].scaleId).toBe('newScaleId');
+      expect(result.drawingsList[0].scale).toEqual(newScale);
+
+      expect(result.drawingsList[1].scaleId).toBe('otherScaleId');
+      expect(result.drawingsList[1].scale).toEqual({ id: 'otherScaleId', name: 'Other Scale' });
+    });
+  });
+  describe('scaleChange', () => {
+    it('should update scale, scaleId and previousScale', () => {
+      const previousScale = { id: 'oldScaleId', name: 'Old Scale' } as Scale;
+      const activeDrawing = { id: 'drawing-1', scale: previousScale, scaleId: 'oldScaleId' } as Drawing;
+      const drawings = [
+        activeDrawing,
+        { id: 'drawing-2', scale: { id: 'otherScaleId', name: 'Other Scale' }, scaleId: 'otherScaleId' },
+      ] as Drawing[];
+
+      const scaleMultiplier = 2;
+      const newScale = { id: 'newScaleId', name: 'New Scale' } as Scale;
+      const state = { drawingsList: drawings } as DrawingsState;
+
+      const result = drawingsReducer(state, scaleChange({ newScale, drawing: activeDrawing, scaleMultiplier }));
+
+      expect(result.drawingsList[0].scaleId).toBe(newScale.id);
+      expect(result.drawingsList[0].scale).toEqual(newScale);
+      expect(result.previousScale).toEqual(previousScale);
+
+      expect(result.drawingsList[1].scaleId).toBe('otherScaleId');
+      expect(result.drawingsList[1].scale).toEqual({ id: 'otherScaleId', name: 'Other Scale' });
+    });
+  });
+
+  describe('scaleChangeFailed', () => {
+    it('should update scale, scaleId with the values from previous scale from state', () => {
+      const previousScale = { id: 'oldScaleId', name: 'Old Scale' } as Scale;
+      const activeDrawing = { id: 'drawing-1', scale: previousScale, scaleId: 'oldScaleId' } as Drawing;
+      const drawings = [
+        activeDrawing,
+        { id: 'drawing-2', scale: { id: 'otherScaleId', name: 'Other Scale' }, scaleId: 'otherScaleId' },
+      ] as Drawing[];
+
+      const state = { drawingsList: drawings, previousScale: previousScale } as DrawingsState;
+
+      const result = drawingsReducer(state, scaleChangeFailed({ drawingId: activeDrawing.id }));
+
+      expect(result.drawingsList[0].scaleId).toBe(previousScale.id);
+      expect(result.drawingsList[0].scale).toEqual(previousScale);
+      expect(result.previousScale).toEqual(null);
+
+      expect(result.drawingsList[1].scaleId).toBe('otherScaleId');
+      expect(result.drawingsList[1].scale).toEqual({ id: 'otherScaleId', name: 'Other Scale' });
+    });
+  });
+
+  describe('scaleChangeSuccess', () => {
+    it('should update both scale and scaleId properties directly', () => {
+      const drawings = [
+        { id: 'drawing-1', scale: { id: 'oldScaleId', name: 'Old Scale' }, scaleId: 'oldScaleId' },
+        { id: 'drawing-2', scale: { id: 'otherScaleId', name: 'Other Scale' }, scaleId: 'otherScaleId' },
+      ] as Drawing[];
+
+      const newScale = { id: 'newScaleId', name: 'New Scale' } as Scale;
+      const state = { drawingsList: drawings } as DrawingsState;
+
+      const result = drawingsReducer(state, scaleChangeSuccess({ drawingId: 'drawing-1', newScale }));
+
+      expect(result.drawingsList[0].scaleId).toBe('newScaleId');
+      expect(result.drawingsList[0].scale).toEqual(newScale);
+
+      expect(result.drawingsList[1].scaleId).toBe('otherScaleId');
+      expect(result.drawingsList[1].scale).toEqual({ id: 'otherScaleId', name: 'Other Scale' });
     });
   });
 });

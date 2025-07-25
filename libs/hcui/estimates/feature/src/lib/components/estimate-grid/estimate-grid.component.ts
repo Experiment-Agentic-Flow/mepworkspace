@@ -8,10 +8,10 @@ import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { cloneDeep } from 'lodash';
 import { combineLatest, timer } from 'rxjs';
-import { filter, take, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Component({
   selector: 'mep-hcui-estimate-grid',
@@ -51,7 +51,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   noValidGuidForQueryParamId = false;
   invalidMcaaSnackbarConfig = null;
   isBusy = computed(() => {
-    return this.estimatesFacade.isOnCopyEstimateWithTakeoff() && !this.estimatesFacade.isInvalidMcaaToken();
+    return this.estimatesFacade.isSpinnerVisible();
   });
 
   isInvalidMcaaSnackbarVisible = computed(() => {
@@ -60,17 +60,20 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
       //'isOnCopyEstimateWithTakeoff' prevents automatic navigation to selected estimate after 'copyEstimateWithTakeoff' action started.
       //Allow user to change page on invalid MCAA but delay flag change so it won't interfere with automatic navigation.
       timer(1000).subscribe(() => {
-        this.estimatesFacade.setIsOnCopyEstimateWithTakeoff(false);
+        this.estimatesFacade.setIsOnCopyEstimateWithTakeoff(false, this.duplicateEstimate?.name);
       });
     }
     return invalid;
   });
 
+  isCopyEstimatePopUpVisible: boolean = false;
+  duplicateEstimate: EstimateInfo;
+
   constructor(
     private gridConfig: EstimateGridConfig,
     private estimatesFacade: HcuiEstimatesFacade,
     private route: ActivatedRoute,
-    private stateService: StateService
+    private projectsApi: ProjectsApi,
   ) {
     this.gridOptions = this.gridConfig.options;
 
@@ -103,7 +106,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
 
     this.estimatesFacade.allEstimatesInfo$
       .pipe(
-        withLatestFrom(this.estimatesFacade.loaded$, this.stateService.selectedProjectId$),
+        withLatestFrom(this.estimatesFacade.loaded$, this.projectsApi.selectedProjectId$),
         filter(([, loaded, selectedProjectId]) => !!selectedProjectId && loaded),
         takeUntilDestroyed()
       )
@@ -131,6 +134,10 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
       okBtnText: this.translocoService.translate('mepEstimates.copyEstimateWithMcaa.addMcaaTokenBtn'),
       showCloseBtn: true,
     };
+
+    this.estimatesFacade.isValidMCAATokenSuccess$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.isCopyEstimatePopUpVisible = true;
+    });
   }
 
   isValidGuid(text: string) {
@@ -218,24 +225,33 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
     this.estimatesFacade.clearSelectedEstimate();
     this.estimatesFacade.setIsOnManageEstimate(false);
   }
+  onCloseCopyEstimatePopup() {
+    this.isCopyEstimatePopUpVisible = false;
+    this.resetIsOnCopyEstimateTakeoff();
+  }
 
   onCopyEstimateWithTakeoff(estimate: EstimateInfo) {
     this.estimatesFacade.loadAndSelectEstimate(estimate.id);
-    this.estimatesFacade.setIsOnCopyEstimateWithTakeoff(true);
+    this.estimatesFacade.validateMCAAToken();
+    this.duplicateEstimate = cloneDeep(estimate);
   }
 
   onSnackbarAddMcaaTokenClicked() {
-    this.estimatesFacade.setIsInvalidMcaaToken(false);
-    this.estimatesFacade.setIsOnCopyEstimateWithTakeoff(false);
+    this.resetIsOnCopyEstimateTakeoff();
     this.router.navigate(['/mcaaauthentication']);
   }
 
   onInvalidMcaaSnackbarCloseClicked() {
-    this.estimatesFacade.setIsInvalidMcaaToken(false);
-    this.estimatesFacade.setIsOnCopyEstimateWithTakeoff(false);
+    this.resetIsOnCopyEstimateTakeoff();
   }
 
   ngOnDestroy(): void {
+    this.estimatesFacade.setIsInvalidMcaaToken(false);
+  }
+
+  private resetIsOnCopyEstimateTakeoff() {
+    this.estimatesFacade.setIsOnCopyEstimateWithTakeoff(false, this.duplicateEstimate?.name);
+    this.estimatesFacade.clearSelectedEstimate();
     this.estimatesFacade.setIsInvalidMcaaToken(false);
   }
 }

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -11,12 +11,11 @@ import { Observable } from 'rxjs';
 defineCustomElements()
 
 @Component({
-  selector: 'mep-cable-support-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
-  templateUrl: './cable-support.ui.html',
-  styleUrls: ['./cable-support.ui.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    selector: 'mep-cable-support-ui',
+    imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective],
+    templateUrl: './cable-support.ui.html',
+    styleUrls: ['./cable-support.ui.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableSupportUi {
 
@@ -24,12 +23,14 @@ export class CableSupportUi {
   noOfSupportsOpts$: Observable<SelectionOptions<number> | undefined>;
   noInGroup$: Observable<number | undefined>;
   isNoOfSupportsValid: boolean;
+  isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private cableFacade: CableFacade, private tlService: TranslocoService) {
     this.noOfSupports$ = cableFacade.groupedNoOfSupports$;
     this.noOfSupportsOpts$ = cableFacade.groupedNoOfSupportsOpts$;
     this.noInGroup$ = cableFacade.groupedNoInGroup$;
     this.isNoOfSupportsValid = true;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   onUpdateNoOfSupports(event: MatSelectChange): void {

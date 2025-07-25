@@ -53,44 +53,54 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowFiltering: false,
+          allowEditing: true,
           width: '15%',
-          cssClass: 'read-only-cell',
         },
       },
       {
         propertyName: 'cost',
         expected: {
           dataField: 'cost',
+          dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
-          allowEditing: false,
-          cssClass: 'read-only-cell',      
+          allowEditing: true,
+          validationRules: [
+            { type: 'required', message: 'caption' },
+            { type: 'range', min: 0.00, message: 'caption' },
+          ] as ValidationRule[],     
         },
       },
       {
         propertyName: 'costAdjPercent',
         expected: {
           dataField: 'costAdjPercent',
+          dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
-          allowEditing: false,
-          cssClass: 'read-only-cell',      
+          allowEditing: true,
+          validationRules: [
+            { type: 'range', min: 0.00, message: 'caption' },
+          ] as ValidationRule[],     
         },
       },
       {
         propertyName: 'costAdjAmount',
         expected: {
           dataField: 'costAdjAmount',
+          dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
-          allowEditing: false,
-          cssClass: 'read-only-cell',      
+          allowEditing: true,
+          validationRules: [
+            { type: 'range', min: 0.00, message: 'caption' },
+          ] as ValidationRule[],       
         },
       },
       {
@@ -109,6 +119,7 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
         propertyName: 'tax',
         expected: {
           dataField: 'tax',
+          dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
@@ -123,6 +134,7 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
         propertyName: 'overhead',
         expected: {
           dataField: 'overhead',
+          dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
@@ -137,6 +149,7 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
         propertyName: 'markup',
         expected: {
           dataField: 'markup',
+          dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',

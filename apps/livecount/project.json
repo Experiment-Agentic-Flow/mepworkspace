@@ -68,7 +68,8 @@
         "buildOptimizer": false,
         "sourceMap": true,
         "optimization": false,
-        "namedChunks": true
+        "namedChunks": true,
+        "webWorkerTsConfig": "apps/livecount/tsconfig.worker.json"
       },
       "configurations": {
         "dev": {
@@ -220,7 +221,8 @@
         "lc-migration": {
           "buildTarget": "livecount:build:lc-migration"
         }
-      }
+      },
+      "continuous": true
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
@@ -233,14 +235,14 @@
       "options": {
         "main": "apps/livecount/src/test.ts",
         "polyfills": "apps/livecount/src/polyfills.ts",
-        "tsConfig": "apps/livecount/tsconfig.spec.json",
         "jestConfig": "apps/livecount/jest.config.ts",
         "styles": [],
         "scripts": ["node_modules/jquery/dist/jquery.js"],
         "stylePreprocessorOptions": {
           "includePaths": ["apps/livecount/src/styles"]
         },
-        "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"]
+        "assets": ["apps/livecount/src/favicon.ico", "apps/livecount/src/assets"],
+        "webWorkerTsConfig": "apps/livecount/tsconfig.worker.json"
       },
       "outputs": ["{workspaceRoot}/testreports/livecount"]
     },

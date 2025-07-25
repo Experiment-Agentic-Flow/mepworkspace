@@ -3,15 +3,14 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/utilities/sorting/src",
   "prefix": "mep",
-  "tags": ["scope:shared", "type:util"],
   "projectType": "library",
+  "tags": ["scope:shared", "type:util"],
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-sorting"],
       "options": {
-        "jestConfig": "libs/shared/utilities/sorting/jest.config.ts",
-        "tsConfig": "libs/shared/utilities/sorting/tsconfig.spec.json"
+        "jestConfig": "libs/shared/utilities/sorting/jest.config.ts"
       }
     }
   }

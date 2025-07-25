@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 import { WbsTypeClients, WbsHierarchyDto, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsCreateHierarchyLevel } from '../../wbs-model';
 import { PrimaryButtonComponent, TextInputComponent, PlusMinusTextInputComponent, InputLabelComponent, TextInputErrorComponent, SecondaryButtonComponent, TextInputLogic, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { ErrorMessagesComponent, FormatParse } from '@hcworkspace/ecui/utils-common';
+import { FormatParse } from '@hcworkspace/ecui/utils-common';
 import { WbsComponent } from '../wbs/wbs.component';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
@@ -46,7 +46,6 @@ describe('WbsCreateComponent', () => {
         PlusMinusTextInputComponent,
         InputLabelComponent,
         TextInputErrorComponent,
-        ErrorMessagesComponent,
         SecondaryButtonComponent
       ],
       providers: [

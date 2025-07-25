@@ -4,7 +4,7 @@ import { Subject } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../assemblies-flags';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-assembly-takeoff-panel',

@@ -1,6 +1,7 @@
 import {
   Assembly,
   AssemblyItemUi,
+  AssemblyOrchestrationRequest,
   ContentList,
   ListCategories,
   ListStatusMode,
@@ -9,6 +10,8 @@ import {
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
+import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
+import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
@@ -26,6 +29,7 @@ export interface AssembliesState {
   splitterConfigurations: SplitterConfig[];
   selectedList: ContentList;
   showOrderedContent: boolean;
+  assemblyOrchestrationRequest?: AssemblyOrchestrationRequest; 
 }
 
 export interface AssembliesPartialState {
@@ -46,6 +50,7 @@ export const initialState: AssembliesState = {
   assembliesLoaded: false,
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
   showOrderedContent: false,
+  assemblyOrchestrationRequest: undefined,
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -105,6 +110,26 @@ function removeAssemblyById(assemblies: Assembly[], id: string) {
 
 const assembliesReducer = createReducer(
   initialState,
+  on(AssembliesOrchestratorActions.startUpdateAssembly, 
+    AssembliesOrchestratorActions.startCreateAssembly,
+    (state, action) => {
+    return {
+      ...state,
+      assemblyOrchestrationRequest: {...action.assemblyRequest },
+      isSpinnerVisible: true,
+    };
+  }),
+
+  on(
+    AssembliesOrchestratorActions.updateAssemblyFailed,
+    AssembliesOrchestratorActions.createAssemblyFailed,
+    (state) => {
+      return {
+        ...state,
+        assemblyOrchestrationRequest: undefined,
+        isSpinnerVisible: false,
+      };
+  }),
   on(AssembliesActions.setSelectedCategories, (state, action) => {
     return {
       ...state,
@@ -250,7 +275,10 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.saveAssemblySuccess, (state, action) => {
+  on(AssembliesActions.saveAssemblySuccess, 
+    AssembliesOrchestratorActions.updateAssemblySuccess,
+    AssembliesOrchestratorActions.createAssemblySuccess,
+    (state, action) => {
     // Save both assembly and assembly items
     let currentAssemblies = [...state.assemblies];
     currentAssemblies = removeAssemblyById(currentAssemblies, action.assembly.id);
@@ -272,6 +300,7 @@ const assembliesReducer = createReducer(
       assemblyItems: currentAssemblyItems,
       trackingAssemblyItems: currentAssemblyItems, // Reset tracking assembly items
       isSpinnerVisible: false,
+      assemblyOrchestrationRequest: undefined, // Reset orchestration request after successful save
     };
   }),
   on(AssembliesActions.moveAssembly, (state) => ({

@@ -9,7 +9,8 @@
 .actions-container {
   padding: 16px 16px;
 
-  &.download-history, &.download-list {
+  &.download-history,
+  &.download-list {
     display: flex;
     justify-content: end;
     align-items: center;
@@ -77,6 +78,22 @@
       border: none;
     }
   }
+
+  .mep-spinner {
+    div {
+      border-color: $primary-prog-grey7 transparent transparent transparent;
+    }
+  }
+
+  .loading-results-text {
+    font-size: $font-size-18;
+    color: $primary-prog-grey9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 10%;
+    margin-left: 5px;
+  }
 }
 
 .selected-files {
@@ -130,7 +147,7 @@
   padding: 12px;
   border-radius: 4px;
   align-items: center;
-  background-color: $neutral-prog-grey0_5;
+  background-color: $secondary-prog-grey0_5;
   font-size: $font-size-14;
   line-height: 21px;
 

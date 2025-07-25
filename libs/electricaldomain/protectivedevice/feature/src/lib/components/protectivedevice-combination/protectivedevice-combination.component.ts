@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
@@ -13,22 +13,21 @@ import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+stat
 import { loader } from '../../transloco.scope';
 
 @Component({
-  selector: 'mep-protectivedevice-combination',
-  standalone: true,
-  imports: [CommonModule,
-    FormsModule,
-    MatToolbarModule,
-    ProtectionComponent,
-    TranslocoDirective
-  ],
-  templateUrl: './protectivedevice-combination.component.html',
-  styleUrl: './protectivedevice-combination.component.scss',
-  providers: [
-    provideTranslocoScope({
-      scope: 'pd',
-      loader: loader,
-}),
-  ]
+    selector: 'mep-protectivedevice-combination',
+    imports: [CommonModule,
+        FormsModule,
+        MatToolbarModule,
+        ProtectionComponent,
+        TranslocoDirective
+    ],
+    templateUrl: './protectivedevice-combination.component.html',
+    styleUrl: './protectivedevice-combination.component.scss',
+    providers: [
+        provideTranslocoScope({
+            scope: 'pd',
+            loader: loader,
+        }),
+    ]
 })
 export class ProtectivedeviceCombinationComponent implements OnInit {
   projectId: string;
@@ -36,6 +35,8 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
   locationId: string;
 
   deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined>;
+
+  isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute, translocoService: TranslocoService,
     private navigationService: ProtectivedeviceSelectorNavigationService) {
@@ -49,6 +50,8 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
     setupTransloco(translocoService, lang);
 
     this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$;
+
+    this.isInputEnabledSignal = protectivedeviceFacade.inputEnabledSignal
   }
 
   ngOnInit(): void {

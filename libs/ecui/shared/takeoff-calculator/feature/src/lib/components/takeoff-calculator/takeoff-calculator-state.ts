@@ -1,7 +1,7 @@
 import { TranslocoService } from "@ngneat/transloco";
 import { Formula, FormulaMetaData, FormulaResult, Variable, VariableValue} from "@hcworkspace/ecui/shared/formulas/model";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
-import { TwineException } from "@hcworkspace/ecui/utils-common";
+import { ErrorMessageUtils, TwineException } from "@hcworkspace/ecui/utils-common";
 import { FormulaEngineManager } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager";
 import { TakeoffCalculatorStatus } from "./takeoff-calculator.component";
 import { Subject } from "rxjs";
@@ -43,18 +43,14 @@ export class TakeoffCalculatorState {
       this._memberWarningMessages = [];
     }
 
-    // TODO: would be nice to generalize this for all services
     static getErrorMessageFromHttpErrorResponse(translation: TranslocoService, error: HttpErrorResponse): string {
-      if (error.status && typeof error.status === "number") {
-        const keyMessage = "httpStatus.message.errorFormulaService";
-        const keyCode = "httpStatus.code." + error.status.toString();
-        const errorMessage = translation.translate(keyMessage);
-        const errorCode = translation.translate(keyCode);
-        
-        return errorMessage + ": " + errorCode;
-      }
+        const status = ErrorMessageUtils.getStatusTextFromHttpErrorResponse(translation, error);
+        if (status) {
+            const errorMessage = translation.translate("errorMessageForServiceFailures.errorFormulaService");
+            return errorMessage + ": " + status;
+        }
 
-    return error.message;
+        return error.message;
     }
 
     clear() {
@@ -120,19 +116,6 @@ export class TakeoffCalculatorState {
             TwineException.logException(error);
         }
     }
-/*
-    canConvertUnits(fromUnit: string, toUnit: string): boolean {
-      let convertible = true;
-      if (fromUnit != toUnit) {
-        let unitWithCodeFrom = this.unitByCodeRepository.getByKey(fromUnit);
-        let unitWithCodeTo = this.unitByCodeRepository.getByKey(toUnit);
-
-        convertible = UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo);
-      }
-
-      return convertible;
-    }
-*/
 
     translate(key: string): string {
       let value = key;

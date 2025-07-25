@@ -4,25 +4,28 @@
         <span class="common-toolbar-spacer"></span>
     </mat-toolbar>
 
-    @if (haveProtectiveDeviceCombo()) {
-        <div class="common-item-content-area">
-            <mep-electricaldomain-device header=""
-                [device]="deviceCombinationEntity?.currentState?.rcd ?? null"
-                [deviceType]="pdType"
-                [isDeviceMandatory]="false" 
-                [ocpdHasRcd]="ocpdHasRcd()"
-                [useCase]="useCase"
-                [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
-                (addDevice)="onAddDevice($event)" 
-                (removeDevice)="onRemoveDevice($event)">
-            </mep-electricaldomain-device>
-        </div>
-    }
-    @else {
-            <!-- todo: If not errored then add a delayed spinner -->
-    }
+    <div class="addon-contentarea">
+        @if (haveProtectiveDeviceCombo()) {
+            <div class="common-item-content-area">
+                <mep-electricaldomain-device header=""
+                    [device]="deviceCombinationEntity?.currentState?.rcd ?? null"
+                    [deviceType]="pdType"
+                    [isDeviceMandatory]="false" 
+                    [ocpdHasRcd]="ocpdHasRcd()"
+                    [useCase]="useCase"
+                    [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
+                    [isInputEnabledValue]= "isInputEnabledSignal()"
+                    (addDevice)="onAddDevice($event)" 
+                    (removeDevice)="onRemoveDevice($event)">
+                </mep-electricaldomain-device>
+            </div>
+        }
+        @else {
+                <!-- todo: If not errored then add a delayed spinner -->
+        }
+    </div>
 
-    <div class="common-footer">
+    <div class="addon-footer">
         <div class="common-footer-button-container">
             @if (haveProtectiveDeviceCombo() && !ocpdHasRcd()) {
                 <button id="applyCableChanges" 

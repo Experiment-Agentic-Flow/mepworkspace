@@ -11,6 +11,7 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ASSEMBLIES_FEATURE_KEY, AssembliesPartialState, initialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('Assemblies Selectors', () => {
   let storeState: AssembliesPartialState;
@@ -163,6 +164,15 @@ describe('Assemblies Selectors', () => {
     const result = assembliesQuery.getSelectedAssembly(storeState);
 
     expect(result).toEqual(expectedItem);
+  });
+
+   it("getAssemblyOrchestrationRequest should return the assembly Orchestration Request", () => {
+    const expected = <any>{assemblyId: "12345"};
+    storeState.assemblies.assemblyOrchestrationRequest = expected;
+
+    const result = assembliesQuery.getAssemblyOrchestrationRequest(storeState);
+
+    expect(result).toEqual(expected);
   });
 
   it("getError should return the 'error'", () => {

@@ -18,6 +18,7 @@ import {
   AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('SplitWindowUpdateOrchestratorEffects', () => {
   let actions$;
@@ -90,7 +91,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
   });
 
   describe('updateAnnotationGroupSuccess$', () => {
-    it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess via broadcastService when isWindowDrawingDetached 
+    it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess via broadcastService when isWindowDrawingDetached
       and updateAnnotationGroupSuccess is dispatched`, () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
@@ -131,7 +132,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
   });
 
   describe('updateTakeoffSuccess$', () => {
-    it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess via broadcastService when isWindowDrawingDetached 
+    it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess via broadcastService when isWindowDrawingDetached
       and updateTakeoffSuccess is dispatched`, () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
@@ -154,7 +155,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       });
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateTakeoffSuccess({annotationGroupSaveObjects}),
+        a: GraphicalTakeoffActions.updateTakeoffSuccess({ annotationGroupSaveObjects }),
       });
 
       effects.updateTakeoffSuccess$.subscribe();
@@ -188,9 +189,9 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       });
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateTakeoffSuccess({annotationGroupSaveObjects}),
+        a: GraphicalTakeoffActions.updateTakeoffSuccess({ annotationGroupSaveObjects }),
       });
-      
+
       effects.updateTakeoffSuccess$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).not.toHaveBeenCalled();
@@ -233,19 +234,4 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
     });
   });
 
-  describe('broadcastUpdateScale$', () => {
-    it('should call TakeoffOrchestratorActions.updateScale when have featureSplitWindowDrawing', () => {
-      actions$ = hot('a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastUpdateScale({ drawingId: 'test', scaleMultiplier: 1.4 }),
-      });
-
-      const expected = hot('-a', {
-        a: TakeoffOrchestratorActions.updateScale({ drawingId: 'test', scaleMultiplierRatio: 1.4 }),
-      });
-
-      expect(effects.broadcastUpdateScale$).toSatisfyOnFlush(() => {
-        expect(effects.broadcastUpdateScale$).toBeObservable(expected);
-      });
-    });
-  });
 });

@@ -3,7 +3,7 @@
     <div *ngIf="inGroudProperties.settings && inGroudProperties.opts && inGroudProperties.opts.depthOfLay.available">
         <div class="correction-factor-container" *transloco="let t">
             <div class="correction-factor-sub-container">
-                <div class="modus-text-input correction-factor-label-inputtext-container">
+                <div class="modus-text-input correction-factor-label-inputtext-container" [class.disabled]="!isInputEnabledSignal()">
                     <div class="label-container">
                         <label class="correction-factor-label-text">{{t('cable.details.depthOfLay')}}</label>
                     </div>
@@ -25,20 +25,20 @@
 
                     </div>
                     <label *ngIf="!checkIfDepthOfLayValid(inGroudProperties.settings.depthOfLay, inGroudProperties.opts.depthOfLay)"
-                        class="sub-text error">{{t('cable.details.errors.depthOfLay', {min: inGroudProperties.opts.depthOfLay.minValue, max: inGroudProperties.opts.depthOfLay.maxValue})}}</label>
+                        class="sub-text error">{{t('cable.details.errors.depthOfLay', {min: inGroudProperties.opts.depthOfLay.minValue | number, max: inGroudProperties.opts.depthOfLay.maxValue | number})}}</label>
                 </div>
 
                 <div class="modus-text-input correction-factor-label-inputtext-container"  style="padding-top: 23px;">
                     <div class="label-container">
                         <label class="label-text-normal" style="width: 184px; line-height: 32px;">Cd</label>
                         <div class="correction-factor-override-button-container">
-                            <mep-electricaldomain-override-button [shouldOverride]="inGroudProperties.settings.shouldOverrideCd"
+                            <mep-electricaldomain-override-button [shouldOverride]="inGroudProperties.settings.shouldOverrideCd" [isInputEnabledValue]="isInputEnabledSignal()"
                                 (updateOverride)="onUpdateShouldOverrideCd($event)">
                             </mep-electricaldomain-override-button>
                         </div>
                     </div>
                     <div class="modus-text-input"
-                        [ngClass]="{'disabled' : inGroudProperties.settings.shouldOverrideCd === false}">
+                        [ngClass]="{'disabled' : inGroudProperties.settings.shouldOverrideCd === false|| !isInputEnabledSignal()}">
 
                         @if (inGroudProperties.settings.shouldOverrideCd) {
                             <div class="input-container medium correction-factor-input-text"
@@ -56,8 +56,8 @@
                                     />
                             </div>
                             <label *ngIf="!checkIfCdValid(cdModel.value, inGroudProperties.opts.overrideCd, inGroudProperties.settings.shouldOverrideCd)"
-                                class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor', {deratingFactor:'Cd', min: inGroudProperties.opts.overrideCd.minValue,
-                                max: inGroudProperties.opts.overrideCd.maxValue})}}</label>
+                                class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor', {deratingFactor:'Cd', min: inGroudProperties.opts.overrideCd.minValue | number,
+                                max: inGroudProperties.opts.overrideCd.maxValue | number})}}</label>
                         }
                         @else {
                             <div class="input-container medium cable-temp-input-text">

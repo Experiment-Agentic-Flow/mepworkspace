@@ -38,7 +38,7 @@ export class EstimatesApiService implements EstimatesApi {
   constructor(private store: Store) {
     this.selectedEstimateId$ = store.select(estimatesQuery.getSelectedId);
     this.selectedEstimateId = toSignal(this.selectedEstimateId$);
-    this.selectedEstimate$ = store.select(estimatesQuery.getSelectedEstimate);
+    this.selectedEstimate$ = this.store.select(estimatesQuery.getSelectedEstimate);
     this.selectedEstimate = toSignal(this.selectedEstimate$);
     this.selectedSubJob$ = store.select(estimatesQuery.getSelectedSubJob);
     this.selectedSubJob = toSignal(this.selectedSubJob$);
@@ -79,10 +79,6 @@ export class EstimatesApiService implements EstimatesApi {
 
   selectSubJob(subJob: SubJob) {
     this.store.dispatch(EstimateActions.selectSubJob({ subJob }));
-  }
-
-  updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.store.dispatch(EstimateActions.updateEstimateItemsScale({ drawingId, scaleMultiplierRatio }));
   }
 
   updateSelectedEstimate(estimate: Estimate) {

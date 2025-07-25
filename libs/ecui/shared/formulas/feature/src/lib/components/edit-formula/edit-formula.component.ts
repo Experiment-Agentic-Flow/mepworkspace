@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, AfterViewChecked, AfterViewInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, AfterViewChecked, AfterViewInit, ViewChild, ElementRef, signal } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -37,6 +37,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   @ViewChild("formulaUnitsCombo") formulaUnitsCombo: AutoCompleteComponent;
   @ViewChild('formulaVariableDeleteConfirmModal') formulaVariableDeleteConfirmModal: BsConfirmModalComponent;
   @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;
+  @ViewChild("rightPanelContainer", { static: false }) rightPanelContainer: ElementRef;
 
   focusHelper: FocusHelper;
   formulaId: string;
@@ -70,6 +71,8 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   showTitleInTitleBar = true;
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>("code");
   private testCalculationLabel = "";  
+
+  private rightPanelHeight = signal(800);
   
   constructor(
     private readonly unitRepository: UnitRepository,
@@ -231,12 +234,13 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   }
 
   ngAfterViewInit()  {
-      // using focusHelper is the safest way to do focus correctly
-      this.focusHelper.requestFocusAndSelectOnElement(this.nameInput?.input?.nativeElement);
+    // using focusHelper is the safest way to do focus correctly
+    this.focusHelper.requestFocusAndSelectOnElement(this.nameInput?.input?.nativeElement);
   }
 
   ngAfterViewChecked() {
     this.focusHelper.setFocus();
+    this.rightPanelHeight.set(this.rightPanelContainer?.nativeElement?.offsetHeight ?? 100);
   }
 
   ngOnDestroy() {

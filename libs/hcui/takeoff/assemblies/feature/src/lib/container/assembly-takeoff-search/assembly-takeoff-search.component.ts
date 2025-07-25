@@ -4,7 +4,7 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { Observable, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { AssembliesTakeoffSearchConfigFactoryService } from '../../services/assemblies-takeoff-search-config-factory.service';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 @Component({
   selector: 'mep-assembly-takeoff',
   templateUrl: './assembly-takeoff-search.component.html',
@@ -16,6 +16,7 @@ export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
   unsubscribe$ = new Subject<void>();
   assemblyCategory = AssemblyCategory.Assembly;
+  providerIdentifier = 'assembly';
 
   constructor(
     private assembliesTakeoffSearchConfigFactoryService: AssembliesTakeoffSearchConfigFactoryService,

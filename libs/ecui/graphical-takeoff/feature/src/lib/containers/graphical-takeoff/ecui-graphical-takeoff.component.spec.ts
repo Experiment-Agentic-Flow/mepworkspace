@@ -12,24 +12,22 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { Message, MultiWindowService } from 'ngx-multi-window';
+import { Message } from 'ngx-multi-window';
 import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EcuiTakeoffCalculatorComponent } from '../../components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
 import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { MultiWindowManager } from '@hcworkspace/ecui/utils-common';
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 
 describe('EcuiGraphicalTakeoffComponent', () => {
   let component: EcuiGraphicalTakeoffComponent;
   let fixture: ComponentFixture<EcuiGraphicalTakeoffComponent>;
-  let multiWindowService: MultiWindowService;
+  let messageSubject : Subject<Message>;
   let canvasManager: CanvasManager;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let titleBarService: TitleBarService;
   let annotationsApi: AnnotationsApi;
-  let drawingsApi: DrawingsApi;
 
   const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -57,19 +55,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       },
       selectAnnotationsByTakeoffIds: jasmine.createSpy('selectAnnotationsByTakeoffIds'),
     });
-
-    multiWindowService = MockService(MultiWindowService);
-    const estimateItem = { estimateId: '1', type: 'takeoffEstimateItem', item: { estimateId: '1', id: '2', description: 'estimate item'}};
-    const message = {
-      messageId: '1',
-      sendTime: 1,
-      senderId: '',
-      event: 'selectedItem',
-      recipientId: '12',
-      type: 0,
-      data: estimateItem,
-    };
-    spyOn(multiWindowService, 'onMessage').and.returnValue(of(message));
 
     const navigationFacadeStub = MockService(NavigationFacade);
     const toastServiceStub = MockService(ToastService);
@@ -107,10 +92,11 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       persistGroups: jasmine.createSpy('persistGroups'),
     });
 
-    drawingsApi = MockService(DrawingsApi, {
-      scaleChangeRequested$: new Subject<({ changeScaleRequest: { scale: Scale, drawing: Drawing, scaleMultiplier: number } })>(),
-      setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing'),
-    });
+    messageSubject = new Subject<Message>();
+    const multiWindowManager = {
+      multiWindowMessage$: messageSubject.asObservable(),
+      sendMessageToParent: jasmine.createSpy('sendMessageToParent')
+    };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -134,12 +120,11 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: NavigationFacade, useFactory: () => navigationFacadeStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        { provide: MultiWindowService, useValue: multiWindowService },
+        { provide: MultiWindowManager, useValue: multiWindowManager },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: TitleBarService, useValue: titleBarService },
         { provide: AnnotationsApi, useValue: annotationsApi },
-        { provide: DrawingsApi, useValue: drawingsApi },
       ],
     }).compileComponents();
   });
@@ -154,21 +139,78 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should receive message from multiwindow service', () => {
-    component.selectedEstimateItem = undefined;
-    const estimateItem = new EstimateItem('1', '');
-    component.ngOnInit();
+  describe('ngOnInit', () => {
+    describe('multiWindowMessage$', () => {
+      it('should set the selected item on a selectedItem event, takeoffEstimateItem type', () => {
+        component.selectedEstimateItem = undefined;
+        const estimateItem = new EstimateItem('1', '');
 
-    expect(component.selectedEstimateItem.estimateId).toEqual('1');
+        messageSubject.next({ event: 'selectedItem', data: { estimateId: '1', type: "takeoffEstimateItem", item: estimateItem } } as Message);
 
-    component.multiWindowServiceMessageHandler({ event: 'estimateItemAddedNotVisible' } as Message);
+        component.ngOnInit();
 
-    component.multiWindowServiceMessageHandler({ event: 'selectedItem', data: { estimateId: '1', type: "estimateItem" } } as Message);
-    expect(component.selectedEstimateItem).toBeUndefined();
-    component.multiWindowServiceMessageHandler({ event: 'selectedItem', data: { estimateId: '1', type: "estimateItem", item: {} } } as Message);
-    expect(component.selectedEstimateItem).toBeUndefined();
-    component.multiWindowServiceMessageHandler({ event: 'selectedItem', data: { estimateId: '1', type: "wbsItem", item: {} } } as Message);
-    expect(component.selectedEstimateItem).toBeUndefined();
+        expect(component.selectedEstimateItem.estimateId).toEqual('1');
+      });
+
+      it('should unset the selected item on a selectedItem event, estimateItem type', () => {
+        component.selectedEstimateItem = {id: '1'} as EstimateItemModel;
+
+        const estimateItem = new EstimateItem('2', '');
+
+        messageSubject.next({ event: 'selectedItem', data: { estimateId: '1', type: "estimateItem", item: estimateItem } } as Message);
+
+        component.ngOnInit();
+
+        expect(component.selectedEstimateItem).toBeUndefined();
+      });
+
+      it('should unset the selected item on a selectedItem event with no item', () => {
+        component.selectedEstimateItem = {id: '1'} as EstimateItemModel;
+
+        messageSubject.next({ event: 'selectedItem', data: { estimateId: '1', type: "takeoffEstimateItem", item: undefined } } as Message);
+
+        component.ngOnInit();
+
+        expect(component.selectedEstimateItem).toBeUndefined();
+      });
+
+      it('should unset the selected item on a selectedItem event with an unknown type', () => {
+        component.selectedEstimateItem = {id: '1'} as EstimateItemModel;
+
+        const estimateItem = new EstimateItem('2', '');
+
+        messageSubject.next({ event: 'selectedItem', data: { estimateId: '1', type: "unknownType", item: estimateItem } } as Message);
+
+        component.ngOnInit();
+
+        expect(component.selectedEstimateItem).toBeUndefined();
+      });
+
+      it('should showNoAddedItemVisibleModal', () => {
+        component.selectedEstimateItem = {id: '1'} as EstimateItemModel;
+
+        const mockModal = {
+          init: jasmine.createSpy('init'),
+          show: jasmine.createSpy('show'),
+        };
+        component.noAddedItemVisible = mockModal as unknown as BsSimpleModalComponent;
+
+        component.ngOnInit();
+
+        messageSubject.next({ event: 'estimateItemAddedNotVisible', data: {} } as Message);
+
+        expect(mockModal.init).toHaveBeenCalled();
+        expect(mockModal.show).toHaveBeenCalled();
+      });
+    });
+
+    it('should send a multiWindow graphicalTakeoffInitialized message', () => {
+      const multiWindowManager = TestBed.inject(MultiWindowManager);
+
+      component.ngOnInit();
+
+      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith('graphicalTakeoffInitialized', {});
+    });
   });
 
   describe('linkedAnnotationGroupsPersistenceRequiresHandling()', () => {
@@ -195,35 +237,12 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onToggleSpinner()', () => {
-    it('should show the spinner', () => {
-      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      component.isSpinnerVisible = false;
-
-      component.onToggleSpinner(true);
-
-      expect(component.isSpinnerVisible).toBe(true);
-    });
-
-    it('should hide the spinner', () => {
-      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      component.isSpinnerVisible = true;
-
-      component.onToggleSpinner(false);
-
-      expect(component.isSpinnerVisible).toBe(false);
-    });
-  });
-
   describe('annotationsLoaded$', () => {
     it('should select all objects by takeoffIds when selected estimate item defined and loaded', () => {
       const stateService = TestBed.inject(StateService);
       const mockEstimateItem = new EstimateItem('1', 'estimate-item-id');
       mockEstimateItem.takeoffId = 'takeoff-id';
       stateService.selectedEstimateItem$ = of(mockEstimateItem);
-      (multiWindowService.onMessage as jasmine.Spy).and.returnValue(EMPTY);
       const annotationsLoaded$ = new Subject<void>();
       spyOnProperty(sharedGraphicalTakeoffApi, 'annotationsLoaded$', 'get').and.returnValue(annotationsLoaded$);
 
@@ -263,19 +282,6 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     const initSpy = spyOn(mockModal, 'init');
     const showSpy = spyOn(mockModal, 'show');
     component.showAnnotationCantLinkModal(mockModal, "", "");
-
-    expect(initSpy).toHaveBeenCalled();
-    expect(showSpy).toHaveBeenCalled();
-  });
-
-  it('should init and show notvisibleitem modal', () => {
-    fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-    component = fixture.componentInstance;
-
-    const mockModal = new BsSimpleModalComponent();
-    const initSpy = spyOn(mockModal, 'init');
-    const showSpy = spyOn(mockModal, 'show');
-    component.showNoAddedItemVisibleModal(mockModal);
 
     expect(initSpy).toHaveBeenCalled();
     expect(showSpy).toHaveBeenCalled();
@@ -324,33 +330,5 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     fixture.detectChanges();
 
     expect(titleBarService.setTitleBarItem).toHaveBeenCalledWith({ id: '', name: estimate.name });
-  });
-
-  describe('scaleChangeRequested$', () => {
-    it('should call setScaleOnDrawing() method from drawingsApi', () => {
-      const scaleChangeRequestData = {
-        changeScaleRequest: {
-          scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
-          drawing: { id: 'drawingId', name: 'Drawing 1' } as Drawing,
-          scaleMultiplier: 2,
-        } as { scale: Scale; drawing: Drawing; scaleMultiplier: number },
-      };
-
-      const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
-        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
-      }>;
-
-      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      scaleChangeRequested$.next(scaleChangeRequestData);
-
-      expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalledWith(
-        scaleChangeRequestData.changeScaleRequest.scale,
-        scaleChangeRequestData.changeScaleRequest.drawing,
-        scaleChangeRequestData.changeScaleRequest.scaleMultiplier
-      );
-    });
   });
 });

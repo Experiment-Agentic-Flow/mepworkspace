@@ -12,23 +12,22 @@ import { UiConfigReaderService } from '../../../../../directives/src/lib/service
 import { UiconfigDirective } from '../../../../../directives/src/lib/uiconfig/uiconfig.directive';
 
 @Component({
-  selector: 'mep-electricaldomain-device',
-  standalone: true,
-  imports: [CommonModule,
-    FormsModule,
-    TranslocoDirective,
-    UiconfigDirective
-  ],
-  templateUrl: './device.component.html',
-  styleUrl: './device.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [
-    provideTranslocoScope({
-      scope: 'common',
-      loader: componentSpecificLoader,
-    }),
-    provideUiConfig(...providerUiConfig)
-  ]
+    selector: 'mep-electricaldomain-device',
+    imports: [CommonModule,
+        FormsModule,
+        TranslocoDirective,
+        UiconfigDirective
+    ],
+    templateUrl: './device.component.html',
+    styleUrl: './device.component.scss',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    providers: [
+        provideTranslocoScope({
+            scope: 'common',
+            loader: componentSpecificLoader,
+        }),
+        provideUiConfig(...providerUiConfig)
+    ]
 })
 export class DeviceComponent implements OnInit {
   @Input({ required: true }) header: string = "<SPECIFYHEADER>";
@@ -39,6 +38,7 @@ export class DeviceComponent implements OnInit {
   @Input({ required: false }) ocpdHasRcd: boolean | undefined;
   @Input({ required: false }) ocpdHasAfdd: boolean | undefined;
   @Input({ required: false }) regulation: Regulation | undefined;
+  @Input() isInputEnabledValue: boolean | undefined;
 
   @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   @Output() removeDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
@@ -153,5 +153,9 @@ export class DeviceComponent implements OnInit {
       return !uiconfig.visible && !this.showDeviceDetails() && !this.rcdCannotBeSelected() && !this.afddCannotBeSelected();
     }
     return false;
+  }
+
+  get isInputEnabled(): boolean {
+    return this.isInputEnabledValue !== undefined ? this.isInputEnabledValue : true;
   }
 }

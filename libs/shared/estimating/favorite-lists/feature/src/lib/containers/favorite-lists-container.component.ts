@@ -6,8 +6,7 @@ import { map, switchMap } from 'rxjs/operators';
 import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { FavoriteItemsGridColumnDefinition } from '../grid-config/favorite-list-items-grid-column-definition';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../favorite-lists-flags';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-favorite-lists-container',
@@ -21,7 +20,7 @@ export class FavoriteListsContainerComponent {
   constructor(
     private stateService: StateService,
     private favoriteItemsGridColumnDefinition: FavoriteItemsGridColumnDefinition,
-    private featureFlagsApi: FeatureFlagsApi,
+    private authenticateApi: AuthenticateApi,
   ) {
     this.contentListOptions$ = this.stateService.applicationSettings$.pipe(
       takeUntilDestroyed(),
@@ -36,7 +35,7 @@ export class FavoriteListsContainerComponent {
                 isAddItemEnabled: signal(true),
                 columnOptions: this.favoriteItemsGridColumnDefinition.getColumns(),
                 searchConfigs: searchConfigs,
-                isReorderingEnabled: this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_UserDefinedOrder),
+                storageKey: `favorite-lists-content-search-grid-user-state-${this.authenticateApi.userId()}`,
               },
             });
             return options;

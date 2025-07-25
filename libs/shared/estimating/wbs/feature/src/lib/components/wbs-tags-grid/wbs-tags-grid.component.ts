@@ -18,11 +18,10 @@ import {
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 @Component({
-  selector: 'mep-wbs-tags-grid',
-  templateUrl: './wbs-tags-grid.component.html',
-  styleUrls: ['./wbs-tags-grid.component.scss'],
-  standalone: true,
-  imports: [CommonModule, SharedUserInterfaceMepGridModule],
+    selector: 'mep-wbs-tags-grid',
+    templateUrl: './wbs-tags-grid.component.html',
+    styleUrls: ['./wbs-tags-grid.component.scss'],
+    imports: [CommonModule, SharedUserInterfaceMepGridModule]
 })
 export class WbsTagsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -122,6 +121,7 @@ export class WbsTagsGridComponent implements OnInit, OnDestroy {
         {
           ...defaultCreateToolbarItem,
           id: 'createWbsTag',
+          dataProductId: 'addTagFromMyContent',
           text: this.translocoService.translate('wbs.grid.toolbar.createTag'),
           disableItem$: this.createTagDisabled$,
           itemClicked: (action: MEPToolbarItem) => {

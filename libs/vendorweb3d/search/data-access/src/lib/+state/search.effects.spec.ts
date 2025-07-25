@@ -91,7 +91,7 @@ describe('SearchEffects', () => {
       let result;
       effects.loadTreeData$.subscribe((action) => (result = action));
 
-      actions$.next(SearchActions.loadTreeData());
+      actions$.next(SearchActions.loadTreeData({ isBasicTreeStucture : false }));
 
       expect(service.getTree).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SearchActions.loadTreeDataSuccess({ nodes: MOCK_TREE_DATA_RESPONSE }));
@@ -103,7 +103,7 @@ describe('SearchEffects', () => {
       let result;
       effects.loadTreeData$.subscribe((action) => (result = action));
 
-      actions$.next(SearchActions.loadTreeData());
+      actions$.next(SearchActions.loadTreeData({ isBasicTreeStucture : false }));
 
       expect(service.getTree).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SearchActions.loadTreeDataSuccess({ nodes: MOCK_TREE_DATA_RESPONSE }));
@@ -114,7 +114,7 @@ describe('SearchEffects', () => {
       let result;
       effects.loadTreeData$.subscribe((action) => (result = action));
 
-      actions$.next(SearchActions.loadTreeData());
+      actions$.next(SearchActions.loadTreeData({ isBasicTreeStucture : false }));
 
       expect(service.getTree).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SearchActions.loadTreeDataFailure({ errorMessage: 'error' }));
@@ -125,7 +125,7 @@ describe('SearchEffects', () => {
       let result;
       effects.loadTreeData$.subscribe((action) => (result = action));
 
-      actions$.next(SearchActions.loadTreeData());
+      actions$.next(SearchActions.loadTreeData({ isBasicTreeStucture : false }));
 
       expect(service.getTree).toHaveBeenCalledTimes(1);
       expect(result).toEqual(SearchActions.loadTreeDataSuccess({ nodes: [] }));
@@ -158,6 +158,8 @@ describe('SearchEffects', () => {
             materials: [],
             installTypes: [],
             productTypes: [],
+            materialSchedule: [],
+            pressureClass: [],
           },
         })
       );
@@ -208,6 +210,8 @@ describe('SearchEffects', () => {
             materials: [],
             installTypes: [],
             productTypes: [],
+            materialSchedule: [],
+            pressureClass: [],
           },
         })
       );

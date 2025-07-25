@@ -4,7 +4,6 @@ using OpenQA.Selenium.Chrome;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Linq;
 using TechTalk.SpecFlow.Infrastructure;
 
 namespace MEP.automation.core
@@ -55,82 +54,61 @@ namespace MEP.automation.core
 
       if (!WebDriversCache.ContainsKey(featureDriverKey))
       {
-        ChromeDriver webDriver = null;
-        try
+        bool cicd;
+        bool.TryParse(Environment.GetEnvironmentVariable("CICD"), out cicd);
+        ChromeDriver webDriver;
+        // if cicd variable is true set the chrome options for running inside a docker container
+        if (cicd)
         {
-          bool cicd;
-          bool.TryParse(Environment.GetEnvironmentVariable("CICD"), out cicd);
+          ChromeOptions options = new ChromeOptions();
 
-          if (cicd)
-          {
-            ChromeOptions options = new ChromeOptions();
-            options.AddArguments(
-                "--headless=new",
-                "--lang=en-US",
-                "--no-sandbox",
-                "--whitelisted-ips",
-                "--disable-extensions",
-                "--disable-infobars",
-                "--disable-dev-shm-usage",
-                "--disable-browser-side-navigation",
-                "--disable-gpu",
-                "--disable-setuid-sandbox",
-                "--ignore-certificate-errors",
-                "--remote-debugging-port=9222",
-                "--disable-crash-reporter",
-                "--disable-background-networking",
-                "--disable-software-rasterizer",
-                "--enable-logging",
-                "--v=3",// Increase this number for even more verbose logs
-                "--log-level=0"
+          options.AddArguments(
+            "--headless=new",
+             "--lang=en-US",// to set the region to US for ci-cd
+            "--no-sandbox",
+            "--whitelisted-ips",
+            "--disable-extensions",
+            "--disable-infobars",
+            "--disable-dev-shm-usage",
+            "--disable-browser-side-navigation",
+            "--disable-gpu",
+            "--disable-setuid-sandbox",
+            "--ignore-certificate-errors",
+            "--remote-debugging-port=9222",
+            "--disable-crash-reporter",
+            "--disable-background-networking",
+            "--disable-software-rasterizer",
+            "--enable-logging",
+            "--v=1",
+            "--log-level=0"
             );
-            options.BinaryLocation = "/opt/chrome/chrome";
-            string driverPath = "/opt/selenium";
-            string driverExecutableFileName = "chromedriver";
-            ChromeDriverService service = ChromeDriverService.CreateDefaultService(driverPath, driverExecutableFileName);
 
-            webDriver = new ChromeDriver(service, options);
-          }
-          else
-          {
-            ChromeOptions co = new ChromeOptions();
-            co.AddArguments("--lang=en-US");
-            webDriver = new ChromeDriver(co);
-          }
+          options.BinaryLocation = "/opt/chrome/chrome";
 
-          chromeDriver = webDriver;
-          webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
+          string driverPath = "/opt/selenium";
+          string driverExecutableFileName = "chromedriver";
+          ChromeDriverService service = ChromeDriverService.CreateDefaultService(driverPath, driverExecutableFileName);
 
-          // Set a page load timeout to avoid indefinite hangs
-          webDriver.Manage().Timeouts().PageLoad = TimeSpan.FromSeconds(60);
-
-          WebDriversCache.TryAdd(featureDriverKey, webDriver);
-
-          webDriver.Navigate().GoToUrl(env.BaseUrl + "/login?automation=true");
+          webDriver = new ChromeDriver(service, options);
         }
-        catch (Exception ex)
+        else
         {
-          _specFlowOutputHelper?.WriteLine($"[WebDriverManager] Failed to start WebDriver for key '{featureDriverKey}': {ex}");
-          try
-          {
-            webDriver?.Quit();
-            _specFlowOutputHelper?.WriteLine($"[WebDriverManager] Called Quit() for key '{featureDriverKey}' after failure.");
-          }
-          catch (Exception quitEx)
-          {
-            _specFlowOutputHelper?.WriteLine($"[WebDriverManager][Error] Exception during Quit() after failure: {quitEx}");
-          }
-          try
-          {
-            webDriver?.Dispose();
-            _specFlowOutputHelper?.WriteLine($"[WebDriverManager] Called Dispose() for key '{featureDriverKey}' after failure.");
-          }
-          catch (Exception disposeEx)
-          {
-            _specFlowOutputHelper?.WriteLine($"[WebDriverManager][Error] Exception during Dispose() after failure: {disposeEx}");
-          }
-          throw;
+          ChromeOptions co = new ChromeOptions();
+
+          co.AddArguments(
+            "--lang=en-US" // to set the region to US region for dev/stg run
+          );
+          webDriver = new ChromeDriver(co);
         }
+
+        // setting this to a private gloabl variable to be used outside this method to log API calls
+        chromeDriver = webDriver;
+
+        webDriver.Manage().Window.Size = new System.Drawing.Size(horizontalSize, verticalSize);
+
+        WebDriversCache.TryAdd(featureDriverKey, webDriver);
+
+        webDriver.Navigate().GoToUrl(env.BaseUrl + "/login?automation=true");
       }
 
       ActiveDriverKey = featureDriverKey;
@@ -165,61 +143,20 @@ namespace MEP.automation.core
 
     public void ReleaseWebDrivers()
     {
-      // Log the number of drivers before cleanup
-      _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Starting cleanup. Drivers in cache: {WebDriversCache.Count}");
-
-      // Snapshot keys to avoid issues with concurrent modification
-      var driverKeys = WebDriversCache.Keys.ToList();
-      foreach (var key in driverKeys)
+      foreach (var key in WebDriversCache.Keys)
       {
         if (WebDriversCache.Remove(key, out IWebDriver webDriver))
         {
-          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Releasing WebDriver for key: '{key}'");
-          try
-          {
-            webDriver.Quit();
-            _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Successfully called Quit() for key: '{key}'");
-          }
-          catch (Exception ex)
-          {
-            _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Error] Exception during WebDriver.Quit() for key '{key}': {ex.Message}");
-          }
-          try
-          {
-            webDriver.Dispose();
-            _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Successfully called Dispose() for key: '{key}'");
-          }
-          catch (Exception ex)
-          {
-            _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Error] Exception during WebDriver.Dispose() for key '{key}': {ex.Message}");
-          }
-        }
-        else
-        {
-          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Warning] WebDriver for key '{key}' was not found in cache during removal.");
+          webDriver.Quit();
+          webDriver.Dispose();
         }
       }
 
-      // Log the number of login statuses before cleanup
-      _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Cleaning up login status. Entries: {WebDriverLoginStatus.Count}");
-
-      // Snapshot keys for login status as well
-      var loginKeys = WebDriverLoginStatus.Keys.ToList();
-      foreach (var key in loginKeys)
+      foreach (var key in WebDriverLoginStatus.Keys)
       {
         bool isLoggedIn;
-        if (WebDriverLoginStatus.Remove(key, out isLoggedIn))
-        {
-          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Removed login status for key: '{key}' (wasLoggedIn: {isLoggedIn})");
-        }
-        else
-        {
-          _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers][Warning] Login status for key '{key}' was not found during removal.");
-        }
+        WebDriverLoginStatus.Remove(key, out isLoggedIn);
       }
-
-      // Log the number of drivers after cleanup
-      _specFlowOutputHelper?.WriteLine($"[ReleaseWebDrivers] Cleanup complete. Drivers in cache: {WebDriversCache.Count}, Login statuses: {WebDriverLoginStatus.Count}");
     }
   }
 }

@@ -88,7 +88,9 @@ namespace liveCount_e2e.Helper
       _headerPage.ClickGoBackLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _graphicalTakeoffAnnotationPage.ClickPolarModeButton();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("Dimension", xyPointCoords);
+      _graphicalTakeoffAnnotationPage.ClickPolarModeButton();
     }
 
     public void UpdateDimensionStyleProperties()

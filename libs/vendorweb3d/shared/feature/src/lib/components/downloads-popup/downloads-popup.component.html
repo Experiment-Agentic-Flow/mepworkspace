@@ -43,35 +43,41 @@
       </ng-container>
 
       <ng-container *ngIf="selectedTabIndex === 1">
-        <div *ngIf="historyLoading$ | async" [mepSpinner]="historyLoading$ | async" mepSpinnerSize="large"></div>
-        <div
-          class="tab-content"
-          *ngIf="(historyLoading$ | async) === false && historyFiles.length; else emptyDownloadHistory"
-        >
-          <div class="download-csv-container" (click)="downloadCSV()">
-            Get product information
-            <div class="download-csv">
-              Download .CSV <img [src]="'/assets/images/icons/download-indigo.svg'" alt="Download Icon" />
+        <div *ngIf="(historyLoading$ | async) === false; else loadingSpinner">
+          <div class="tab-content" *ngIf="historyFiles.length; else emptyDownloadHistory">
+            <div class="download-csv-container" (click)="downloadCSV()">
+              Get product information
+              <div class="download-csv">
+                Download .CSV <img [src]="'/assets/images/icons/download-indigo.svg'" alt="Download Icon" />
+              </div>
             </div>
+            <mep-history-files
+              [files]="historyFiles"
+              (selectFile)="setSelectedFiles($event)"
+              (addFile)="addFilesToDownloadList($event)"
+              (reportFittingIssues)="openReportFittingIssuesPopup($event)"
+            ></mep-history-files>
           </div>
-          <mep-history-files
-            [files]="historyFiles"
-            (selectFile)="setSelectedFiles($event)"
-            (addFile)="addFilesToDownloadList($event)"
-            (reportFittingIssues)="openReportFittingIssuesPopup($event)"
-          ></mep-history-files>
+
+          <ng-template #emptyDownloadHistory>
+            <div class="empty-download-container">
+              <img [src]="'/assets/images/icons/delete-history.svg'" alt="Empty Download History Icon" />
+              <div class="empty-download-text">
+                Downloaded files will be saved here. If updates are available they will be flagged.
+              </div>
+            </div>
+          </ng-template>
         </div>
-
-        <ng-template #emptyDownloadHistory>
-          <div class="empty-download-container">
-            <img [src]="'/assets/images/icons/delete-history.svg'" alt="Empty Download History Icon" />
-            <div class="empty-download-text">
-              Once downloaded files are saved here so that you can check most recent updates on files.
-            </div>
-          </div>
-        </ng-template>
       </ng-container>
-
+      <ng-template #loadingSpinner>
+        <div
+          *ngIf="historyLoading$ | async"
+          [mepSpinner]="historyLoading$ | async"
+          mepSpinnerSize="large"
+          mepSpinnerPosition="centre"
+        ></div>
+        <div class="loading-results-text">Loading...</div>
+      </ng-template>
       <div>
         <div
           *ngIf="showActions"
@@ -88,8 +94,10 @@
           <mep-downloads-popup-actions
             class="actions"
             [downloadsPopupContentType]="currentContentType"
-            [downloading]="downloading"
-            [hasSelectedFiles]="selectedFiles.length"
+            [isDownloading]="isDownloading"
+            [downloadProgressPercent]="downloadProgressPercent"
+            [isDownloadingSingleFile]="isDownloadingSingleFile"
+            [hasSelectedFiles]="selectedFiles.length > 0"
             [isAltchaStatusVisible]="(isAltchaStatusVisible$ | async) && !selectedFileId"
             (add)="addSelectedFilesToDownloadList()"
             (clear)="clearDownloads()"

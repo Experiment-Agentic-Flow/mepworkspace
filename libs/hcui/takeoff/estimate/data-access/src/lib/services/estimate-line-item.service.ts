@@ -18,6 +18,7 @@ import { Observable } from 'rxjs';
 import { AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api'; //accessToken?
+import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 @Injectable({
   providedIn: 'root',
 })
@@ -43,13 +44,9 @@ export class EstimateLineItemService {
     return this.httpClient.post<EstimateLineItem>(`${this.estimateLineItemBaseURI}/v2/assemblylineitem/replace`, assembly);
   }
 
-  createEstimateLineItem(estimateLineItem: EstimateLineItem) {
-    if (this.isNewCustomItem(estimateLineItem)) {
-      return this.httpClient.post<EstimateLineItem>(`${this.estimateLineItemBaseURI}/customlineitem`, estimateLineItem);
-    }
-
+  createComponentLineItem(estimateLineItem: EstimateLineItem) {
     return this.httpClient.post<EstimateLineItem>(
-      `${this.estimateLineItemBaseURI}/v2/estimatelineitem`,
+      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/createcomponentlineitem`,
       estimateLineItem
     );
   }
@@ -217,11 +214,18 @@ export class EstimateLineItemService {
     return this.httpClient.delete(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`, httpOptions);
   }
 
-  private isNewCustomItem(estimateLineItem: EstimateLineItem) {
-    return (
-      estimateLineItem.catalog.toLowerCase() === 'custom' &&
-      !estimateLineItem.isAssembly &&
-      (estimateLineItem.itemId == null || estimateLineItem.itemId === '')
+  updateEstimateLineItemsWbs(wbsUpdaterequest: WbsUpdate): Observable<boolean> {
+
+    return this.httpClient.post<boolean>(
+      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/wbsupdate`,
+      {
+        EstimateId: wbsUpdaterequest.estimateId,
+        LineIds: wbsUpdaterequest.lineIds,
+        WorkBreakdown1: wbsUpdaterequest.workBreakdown1,
+        WorkBreakdown2: wbsUpdaterequest.workBreakdown2,
+        WorkBreakdown3: wbsUpdaterequest.workBreakdown3,
+        WorkBreakdown4: wbsUpdaterequest.workBreakdown4
+      }
     );
   }
 

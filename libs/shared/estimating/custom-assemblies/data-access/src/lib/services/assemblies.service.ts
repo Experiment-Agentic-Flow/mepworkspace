@@ -14,6 +14,9 @@ import {
   ReplaceAssemblyResponse,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { Guid } from 'guid-typescript';
+import { UpdateAssemblyRequest } from '../models/update-assembly-request';
+import { CreateAssemblyAndItemsRequest } from '../models/create-assembly-and-items-request';
 
 @Injectable({
   providedIn: 'root',
@@ -69,6 +72,14 @@ export class AssembliesService {
 
   private getItems(assemblyId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<AssemblyItemUi>> {
     return this.httpClient.get<PageResponse<AssemblyItemUi>>(`${this.assemblyBaseURI}/items?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  }
+
+  orchestrateUpdateAssembly(request: UpdateAssemblyRequest) {
+    return this.httpClient.post<any>(`${this.assemblyBaseURI}/assemblyorchestrator/UpdateAssembly`, request);
+  }
+
+  orchestrateCreateAssembly(request: CreateAssemblyAndItemsRequest) {
+    return this.httpClient.post<any>(`${this.assemblyBaseURI}/assemblyorchestrator/CreateAssembly`, request);
   }
 
   getAllItems(assemblyId: string): Observable<AssemblyItemUi[]> {

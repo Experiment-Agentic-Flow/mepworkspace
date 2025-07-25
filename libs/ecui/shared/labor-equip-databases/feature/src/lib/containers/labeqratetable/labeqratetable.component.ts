@@ -77,7 +77,6 @@ import {
   FindCommandExecuter,
   SpreadsheetColumnCommandNames,
 } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { DataEntryLogic, DataEntryInfo } from '@hcworkspace/ecui/shared/components';
 import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 import { HostListener } from '@angular/core';
@@ -266,19 +265,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     }
   };
 
-  tablesDataEntryInfo = new DataEntryInfo(
-    DataEntryMode.ComboBox,
-    FieldPath.nameof<LabEqRateTableDto>('id'),
-    DataType.String,
-    'Rate Tables'
-  );
-  tableListlogic = new DataEntryLogic(
-    'list-of-tables',
-    this.labEqRateTable.id,
-    this.tablesDataEntryInfo,
-    this.rateTablesDropListChanged
-  );
-
   toolbarItems = [
     //new ToolbarItem('refresh', 'refresh', SpreadsheetRowCellCommandNames.Refresh),
     //new ToolbarItem('undo', 'undo', SpreadsheetRowCellCommandNames.Undo),
@@ -332,7 +318,7 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
-          this.featureEnableRateTables = data.Twine_LaborRate ?? false;
+          this.featureEnableRateTables = data.Twine_LaborRateTables ?? false;
         }
       });
     });
@@ -1051,9 +1037,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.titleBarService.setTitleBarItem(this.labEqRateTable);
 
     this.tradeCheckboxes = this.allLabEqTradeDtos.map((trade) => new TradePieceListCheckBox(trade));
-
-    this.tableListlogic.comboBoxSource = this.allLabEqRateTableDtos;
-    this.tableListlogic.comboBoxSelectedId = rateTableDto.id;
 
     if (!this.labEqRateTable.labEqRateTableDto.baseRateColumns) {
       this.labEqRateTable.labEqRateTableDto.baseRateColumns = [new BaseRateColumn()];

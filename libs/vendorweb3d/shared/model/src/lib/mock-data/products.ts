@@ -1,27 +1,3 @@
-import { Product } from '../models/product.model';
-
-export const MOCK_PRODUCTS: Product[] = Array.from({ length: 60 }, (_, index) => ({
-  id: index,
-  manufacturer: `manufacturer ${index + 1}`,
-  description: '',
-  productLine: '',
-  image: '',
-  path: '',
-  isFergusonApproved: false,
-  fileTypes: ['itm'],
-}));
-
-export const PRODUCT_MOCK: Product = {
-  id: 1,
-  manufacturer: 'Material',
-  description: 'ABB',
-  productLine: 'Line',
-  image: '',
-  path: '',
-  isFergusonApproved: false,
-  fileTypes: ['itm'],
-};
-
 export const PRODUCT_DETAILS_MOCK = {
   description: 'Test product',
   files: [
@@ -46,11 +22,15 @@ export const PRODUCT_DETAILS_MOCK = {
   material: 'Test material',
   manufacturer: 'Test manufacturer',
   path: '/test/path',
+  downloadPath: {
+    advanced: '/test/path',
+    basic: '/test',
+  },
   productLine: 'Test product line',
 };
 
 export const PRODUCTS_OBJECT = {
-  items: MOCK_PRODUCTS,
+  items: PRODUCT_DETAILS_MOCK,
   searchWords: 'mock-search-key',
   startIndex: 0,
   recordCount: 100,
@@ -71,11 +51,13 @@ export const PRODUCTS_EMPTY_STATE = {
     materials: [],
     installTypes: [],
     productTypes: [],
+    materialSchedule: [],
+    pressureClass: [],
   },
 };
 
 export const PRODUCTS_PAGINATED_OBJECT = {
-  items: MOCK_PRODUCTS,
+  items: [PRODUCT_DETAILS_MOCK],
   itemCount: 100,
   totalPages: 2,
   totalItems: 100,
@@ -87,6 +69,8 @@ export const PRODUCTS_PAGINATED_OBJECT = {
     materials: [],
     installTypes: [],
     productTypes: [],
+    materialSchedule: [],
+    pressureClass: [],
   },
 };
 

@@ -50,32 +50,44 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     this.isSpinnerVisible$ = this.modelsFacade.model3DTakeoffItemsAdding$;
-
-    this.estimatesApi.selectedEstimateId$.subscribe((selectedEstimateId) => {
+  
+    // Get the selected estimate ID
+    this.estimatesApi.selectedEstimateId$.pipe(
+      takeUntil(this.unsubscribe$)
+    ).subscribe(selectedEstimateId => {
       this.selectedEstimateId = selectedEstimateId;
     });
-    this.modelsFacade.models$.subscribe((models) => {
-      this.models = models.map((model) => {
-        model = { ...model };
-        return model;
-      });
+  
+    // Handle models data with proper memory management
+    this.modelsFacade.models$.pipe(
+      takeUntil(this.unsubscribe$)
+    ).subscribe(models => {
+      // Create a new array reference with immutable copies of each model
+      this.models = models?.map(model => ({ ...model })) ?? [];
+      
+      // Update grid data source
       this.gridOptions.dataSource = this.models;
     });
-    this.modelsFacade.model3DTakeoffItemsAdded$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((model3DTakeoffItemsAdded) => model3DTakeoffItemsAdded !== undefined)
-      )
-      .subscribe((model3DTakeoffItemsAdded) => {
-        model3DTakeoffItemsAdded
-          ? this.toastService.success(
-              this.translocoService.translate(`${featureScopeName}.newModelList.addModelSuccessMessage`)
-            )
-          : this.toastService.error(
-              this.translocoService.translate(`${featureScopeName}.newModelList.addModelFailureMessage`)
-            );
-        this.modelsFacade.resetModel3DTakeoffItemsAdded();
-      });
+  
+    // Handle model takeoff items added status
+    this.modelsFacade.model3DTakeoffItemsAdded$.pipe(
+      takeUntil(this.unsubscribe$),
+      filter(status => status !== undefined)
+    ).subscribe(success => {
+      // Show appropriate toast message
+      if (success) {
+        this.toastService.success(
+          this.translocoService.translate(`${featureScopeName}.newModelList.addModelSuccessMessage`)
+        );
+      } else {
+        this.toastService.error(
+          this.translocoService.translate(`${featureScopeName}.newModelList.addModelFailureMessage`)
+        );
+      }
+      
+      // Reset status
+      this.modelsFacade.resetModel3DTakeoffItemsAdded();
+    });
   }
 
   ngAfterViewInit(): void {}
@@ -138,12 +150,14 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
 
   onRowUpdating = (event) => {
     const updatePropertyName = Object.keys(event.newData)[0];
-    let updateModelRequest: Update3DModelRequest = {
-      id: event.key,
-      fieldName: updatePropertyName,
-      updatedValue: event.newData[updatePropertyName],
-    };
-    this.modelsFacade.updateModel(updateModelRequest);
+    let updateModelRequest: Update3DModelRequest[] = [
+      {
+        id: event.key,
+        fieldName: updatePropertyName,
+        updatedValue: event.newData[updatePropertyName],
+      }
+    ];
+    this.modelsFacade.updateModels(updateModelRequest);
   };
 
   //Emits when the header checkbox's value is changed.

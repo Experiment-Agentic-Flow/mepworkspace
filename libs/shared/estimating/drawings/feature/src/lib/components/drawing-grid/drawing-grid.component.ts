@@ -1,15 +1,11 @@
-import { AfterViewInit, Component, Inject, OnDestroy, OnInit, Signal, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
-import {
-  DrawingsFacade,
-  VersionDrawingsFacade,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
+import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   ConvertedDrawingStatus,
   Drawing,
@@ -21,8 +17,10 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
@@ -43,7 +41,6 @@ import ScrollView from 'devextreme/ui/scroll_view';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
-import { FeatureFlags } from '../../../../../drawings-flags';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
@@ -128,8 +125,15 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   noDigitalDrawingsSelected$ = new BehaviorSubject(true);
 
   private isExportInProgress$ = new BehaviorSubject(false);
-  isBusy$ = combineLatest([this.drawingsFacade.busy$, this.isExportInProgress$]).pipe(
-    map(([drawingsBusy, isExportInProgress]) => drawingsBusy || isExportInProgress)
+  isBusy$ = combineLatest([
+    this.drawingsFacade.busy$,
+    this.isExportInProgress$,
+    this.drawingsFacade.isScaleChangeInProgress$,
+  ]).pipe(
+    map(
+      ([drawingsBusy, isExportInProgress, isChangeScaleInProgress]) =>
+        drawingsBusy || isExportInProgress || (isChangeScaleInProgress && this.drawingsFacade.showSpinnerDuringScaleChange)
+    )
   );
 
   isDialogVisible = false;
@@ -148,10 +152,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   isRunAIForSelectedDrawingsShowPopup = false;
   private reloadAIDetectionsTimeoutId = -1;
 
-  enableAutomateTakeoff: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoff
-  );
-
   constructor(
     private autocountApi: AutocountApi,
     private drawingsFacade: DrawingsFacade,
@@ -164,9 +164,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private router: Router,
     private versionDrawingsFacade: VersionDrawingsFacade,
     private authenticateApi: AuthenticateApi,
-    private featureFlagsApi: FeatureFlagsApi,
     private readonly projectsApi: ProjectsApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config
   ) {
     this.estimatesApi.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
@@ -512,7 +512,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       htmlTemplateRef: this.drawingConversionSummary,
     });
 
-    if (this.enableAutomateTakeoff()) {
+    if (this.sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles()) {
       this.gridOptions.toolbarOptions.items.splice(
         this.gridOptions.toolbarOptions.items.filter((x) => x.location !== 'before').length - 1,
         0,

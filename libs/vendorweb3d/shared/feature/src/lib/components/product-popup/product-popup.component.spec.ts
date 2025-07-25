@@ -9,6 +9,7 @@ import {
   DownloadFilesData,
   DownloadScreenType,
   DownloadState,
+  MultiDownloadOptions,
   PopupType,
   PRODUCT_DETAILS_MOCK,
   ProductDetails,
@@ -67,6 +68,7 @@ describe('ProductPopupComponent', () => {
     };
     const mockDownloadFilesFacade = {
       addDownloads: jest.fn(),
+      routePopupDoNotShow$: of(true),
     };
     const mockAuthFacade = {
       validAuthentication$: of(true),
@@ -182,26 +184,16 @@ describe('ProductPopupComponent', () => {
   describe('File Download', () => {
     it('should add files to download list when user is authenticated', () => {
       component.hasExtendedAccess = true;
-      component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
-      component.addFilesToDownloadList('1itm');
-      expect(component.selectedFileId).toBe('1itm');
-      expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
-        [component.productFilesList[0]],
-        DownloadScreenType.ProductPopup
-      );
-      expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
-        ActionType.AddToDownload,
-        1,
-        '560px',
-        true
-      );
-      expect(component.showToastNotification).toBe(true);
-    });
-
-    it('should add files to download list when no selected', () => {
-      component.hasExtendedAccess = true;
-      component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
-      component.addFilesToDownloadList();
+      component.productFilesList = [{
+        fileType: 'itm',
+        fileName: 'file1',
+        id: '1itm',
+        productId: 1,
+        image: '',
+        applicationVersion: null,
+      }];
+      component.addFilesToDownloadList({downloadOption: MultiDownloadOptions.ITM});
+      expect(component.selectedDownloadOptions).toStrictEqual({downloadOption: MultiDownloadOptions.ITM});
       expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
         [component.productFilesList[0]],
         DownloadScreenType.ProductPopup
@@ -217,12 +209,20 @@ describe('ProductPopupComponent', () => {
 
     it('should prompt user to authenticate when not authenticated', () => {
       component.hasExtendedAccess = false;
-      component.addFilesToDownloadList('1itm');
+      component.addFilesToDownloadList(null);
       expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.SignIn);
     });
 
     it('should call initDownloadFiles with files when downloadFilesInit emits true', () => {
-      component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
+      component.isBasicTreeStucture = false;
+      component.productFilesList = [{
+        fileType: 'itm',
+        fileName: 'file1',
+        id: '1itm',
+        productId: 1,
+        image: '' ,
+        applicationVersion: null,
+      }];
       const mockElement = {
         verify: jest.fn(),
         reset: jest.fn(),
@@ -241,7 +241,8 @@ describe('ProductPopupComponent', () => {
       expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
         [component.productFilesList[0]],
         DownloadScreenType.ProductPopup,
-        component.altchaWidget
+        component.altchaWidget,
+        false
       );
     });
 
@@ -249,7 +250,7 @@ describe('ProductPopupComponent', () => {
       const acceptedGuestTerms$ = new Subject<boolean>();
       guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
       component.hasExtendedAccess = false;
-      component.initiateFileDownload();
+      component.initiateFileDownload('1itm');
       acceptedGuestTerms$.next(false);
       expect(guestTermsService.setTermsPopupType).toHaveBeenCalledWith(PopupType.Product);
       expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Guest);
@@ -262,7 +263,7 @@ describe('ProductPopupComponent', () => {
       const acceptedGuestTerms$ = new Subject<boolean>();
       guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
 
-      component.initiateFileDownload();
+      component.initiateFileDownload('1itm');
       acceptedGuestTerms$.next(false);
 
       expect(spy).toHaveBeenCalled();
@@ -410,7 +411,7 @@ describe('ProductPopupComponent', () => {
       },
     });
 
-    component.initiateFileDownload();
+    component.initiateFileDownload('1itm');
     component.onAltchaComplete(mockEvent);
 
     expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
@@ -454,14 +455,14 @@ describe('ProductPopupComponent', () => {
       isDownloading: true,
     });
 
-    expect(component.downloading).toBe(true);
+    expect(component.isDownloading).toBe(true);
 
     downloadFilesService.downloading.next({
       screenType: DownloadScreenType.ProductPopup,
       isDownloading: false,
     });
 
-    expect(component.downloading).toBe(false);
+    expect(component.isDownloading).toBe(false);
   });
 
   describe('isAltchaStatusVisible$', () => {
@@ -484,6 +485,144 @@ describe('ProductPopupComponent', () => {
       component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
         expect(value).toBe(false);
       });
+    });
+  });
+
+  describe('calculateDownloadFilesCount', () => {
+    it('should return the correct count of files to download', () => {
+      component.productFilesList = [
+        {
+          fileType: MultiDownloadOptions.ITM,
+          fileName: 'itm-file',
+          id: 'itm1',
+          productId: 1,
+          image: '',
+          applicationVersion: null,
+        },
+        {
+          fileType: MultiDownloadOptions.RFA,
+          fileName: 'rfa-file',
+          id: 'rfa1',
+          productId: 1,
+          image: '',
+          applicationVersion: null,
+        },
+      ];
+      component.selectedDownloadOptions = {
+        downloadOption: MultiDownloadOptions.ALL,
+        applicationVersion: 2024,
+      };
+
+      // @ts-expect-error testing private method
+      const count = component.calculateDownloadFilesCount();
+
+      expect(count).toBe(2);
+    });
+  });
+
+  describe('getFilesToDownload', () => {
+    beforeEach(() => {
+      component.productFilesList = [
+        {
+          fileType: MultiDownloadOptions.ITM,
+          fileName: 'itm-file',
+          id: 'itm1',
+          productId: 1,
+          image: '',
+          applicationVersion: null,
+        },
+        {
+          fileType: MultiDownloadOptions.RFA,
+          fileName: 'rfa-file',
+          id: 'rfa1',
+          productId: 1,
+          image: '',
+          applicationVersion: null,
+        },
+      ];
+    });
+
+    it('should return all productFilesList if selectedDownloadOptions is not set', () => {
+      component.selectedDownloadOptions = undefined;
+      // @ts-expect-error testing private method
+      const result = component.getFilesToDownload();
+      expect(result).toEqual(component.productFilesList);
+    });
+
+    it('should return all files, updating RFA files with applicationVersion, when downloadOption is ALL', () => {
+      component.selectedDownloadOptions = {
+        downloadOption: MultiDownloadOptions.ALL,
+        applicationVersion: 2024,
+      };
+      // @ts-expect-error testing private method
+      const result = component.getFilesToDownload();
+      expect(result.length).toBe(2);
+      // ITM remains unchanged
+      expect(result[0]).toEqual(component.productFilesList[0]);
+      // RFA file updated
+      expect(result[1]).toEqual({
+        ...component.productFilesList[1],
+        id: 'rfa12024',
+        applicationVersion: 2024,
+      });
+    });
+
+    it('should return only ITM files when downloadOption is ITM', () => {
+      component.selectedDownloadOptions = {
+        downloadOption: MultiDownloadOptions.ITM,
+      };
+      // @ts-expect-error testing private method
+      const result = component.getFilesToDownload();
+      expect(result).toEqual([
+        {
+          fileType: MultiDownloadOptions.ITM,
+          fileName: 'itm-file',
+          id: 'itm1',
+          productId: 1,
+          image: '',
+          applicationVersion: null,
+        },
+      ]);
+    });
+
+    it('should return only RFA files with updated id and applicationVersion when downloadOption is RFA', () => {
+      component.selectedDownloadOptions = {
+        downloadOption: MultiDownloadOptions.RFA,
+        applicationVersion: 2025,
+      };
+      // @ts-expect-error testing private method
+      const result = component.getFilesToDownload();
+      expect(result).toEqual([
+        {
+          ...component.productFilesList[1],
+          id: 'rfa12025',
+          applicationVersion: 2025,
+        },
+      ]);
+    });
+
+    it('should set applicationVersion to null if not provided for RFA', () => {
+      component.selectedDownloadOptions = {
+        downloadOption: MultiDownloadOptions.RFA,
+      };
+      // @ts-expect-error testing private method
+      const result = component.getFilesToDownload();
+      expect(result).toEqual([
+        {
+          ...component.productFilesList[1],
+          id: 'rfa1',
+          applicationVersion: null,
+        },
+      ]);
+    });
+
+    it('should return empty array for unknown downloadOption', () => {
+      component.selectedDownloadOptions = {
+        downloadOption: 'UNKNOWN_OPTION' as MultiDownloadOptions,
+      };
+      // @ts-expect-error testing private method
+      const result = component.getFilesToDownload();
+      expect(result).toEqual([]);
     });
   });
 });

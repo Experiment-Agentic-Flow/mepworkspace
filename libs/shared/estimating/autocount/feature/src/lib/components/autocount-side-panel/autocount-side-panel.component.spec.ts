@@ -4,6 +4,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { AutocountAICategory, Match, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
   DxAccordionTestDoubleComponent,
@@ -15,11 +16,11 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockDirective, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
-import { SearchResultService } from '../../application-services/search-result.service';
 import { featureScopeName } from '../../transloco.scope';
+import { AutoCountEditableNameComponent } from '../autocount-editable-name/autocount-editable-name.component';
 import { AutoCountSidePanelComponent } from './autocount-side-panel.component';
 
 describe('AutocountSidePanelComponent', () => {
@@ -29,8 +30,8 @@ describe('AutocountSidePanelComponent', () => {
   let autocountFacade: AutocountFacade;
   let autocountImageService: AutocountImageService;
   let drawingsApi: DrawingsApi;
-  let searchResultService: SearchResultService;
   let featureFlagsApi: FeatureFlagsApi;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
 
   let searchResult: SearchResult;
 
@@ -154,8 +155,9 @@ describe('AutocountSidePanelComponent', () => {
     jest.spyOn(autocountImageService, 'getCroppedImageDataURLs').mockReturnValue(Promise.resolve(['__test__']));
     jest.spyOn(autocountImageService, 'generatePatternDataUrl');
 
-    searchResultService = MockService(SearchResultService);
-    spyOnAllFunctions(searchResultService);
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      aiSymbolSuggestion: signal(false),
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -169,6 +171,7 @@ describe('AutocountSidePanelComponent', () => {
       ],
       declarations: [
         AutoCountSidePanelComponent,
+        MockComponent(AutoCountEditableNameComponent),
         SliderPanelTestDoubleComponent,
         DxAccordionTestDoubleComponent,
         DxTemplateTestDoubleDirective,
@@ -181,7 +184,7 @@ describe('AutocountSidePanelComponent', () => {
         { provide: AutocountImageService, useValue: autocountImageService },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: SearchResultService, useValue: searchResultService },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
       ],
     }).compileComponents();
   });
@@ -221,13 +224,13 @@ describe('AutocountSidePanelComponent', () => {
         ...automatedSearchResultA,
         searchId: '_automated_searchId_B',
         name: 'B',
-        autoDetectionCategory: AutocountAICategory.ReceptacleRecognition,
+        autoDetectionCategory: AutocountAICategory.OutletsAndReceptacles,
       };
       const automatedSearchResultNoName = {
         ...automatedSearchResultA,
         searchId: '_automated_searchId_C',
         name: undefined,
-        autoDetectionCategory: AutocountAICategory.SwitchRecognition,
+        autoDetectionCategory: AutocountAICategory.SwitchesAndSensors,
       };
 
       const automatedSearchResultUndefined = {
@@ -237,18 +240,61 @@ describe('AutocountSidePanelComponent', () => {
         autoDetectionCategory: AutocountAICategory.Undefined,
       };
 
+      const automatedSearch_Communications_Category = {
+        ...automatedSearchResultA,
+        searchId: '_automated_searchId_E',
+        name: 'E',
+        autoDetectionCategory: AutocountAICategory.Communications,
+      };
+      const automatedSearch_FireAlarm_Category = {
+        ...automatedSearchResultA,
+        searchId: '_automated_searchId_F',
+        name: 'F',
+        autoDetectionCategory: AutocountAICategory.FireAlarm,
+      };
+      const automatedSearch_LightingFixtures_Category = {
+        ...automatedSearchResultA,
+        searchId: '_automated_searchId_G',
+        name: 'G',
+        autoDetectionCategory: AutocountAICategory.LightingFixtures,
+      };
+      const automatedSearch_MotorizedAndHVACEquipment_Category = {
+        ...automatedSearchResultA,
+        searchId: '_automated_searchId_H',
+        name: 'H',
+        autoDetectionCategory: AutocountAICategory.MotorizedAndHVACEquipment,
+      };
+      const automatedSearch_MotorsAndControls_Category = {
+        ...automatedSearchResultA,
+        searchId: '_automated_searchId_I',
+        name: 'I',
+        autoDetectionCategory: AutocountAICategory.MotorsAndControls,
+      };
+      const automatedSearch_PowerDistributionEquipment_Category = {
+        ...automatedSearchResultA,
+        searchId: '_automated_searchId_J',
+        name: 'J',
+        autoDetectionCategory: AutocountAICategory.PowerDistributionEquipment,
+      };
+
       autocountFacade.activeDrawingSearches = signal([
         searchResult,
         automatedSearchResultB,
         automatedSearchResultNoName,
         automatedSearchResultA,
         automatedSearchResultUndefined,
+        automatedSearch_Communications_Category,
+        automatedSearch_FireAlarm_Category,
+        automatedSearch_LightingFixtures_Category,
+        automatedSearch_MotorizedAndHVACEquipment_Category,
+        automatedSearch_MotorsAndControls_Category,
+        automatedSearch_PowerDistributionEquipment_Category,
       ]);
       createComponent();
 
       expect(component.automatedSearchResults()).toEqual([
         {
-          category: AutocountAICategory.SwitchRecognition,
+          category: AutocountAICategory.SwitchesAndSensors,
           categoryLabel: `${featureScopeName}.aiSymbolRequest.SwitchesAndSensors`,
           searches: [automatedSearchResultNoName],
         },
@@ -258,9 +304,39 @@ describe('AutocountSidePanelComponent', () => {
           searches: [automatedSearchResultA],
         },
         {
-          category: AutocountAICategory.ReceptacleRecognition,
+          category: AutocountAICategory.OutletsAndReceptacles,
           categoryLabel: `${featureScopeName}.aiSymbolRequest.OutletsAndReceptacles`,
           searches: [automatedSearchResultB],
+        },
+        {
+          category: AutocountAICategory.Communications,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.Communications`,
+          searches: [automatedSearch_Communications_Category],
+        },
+        {
+          category: AutocountAICategory.FireAlarm,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.FireAlarm`,
+          searches: [automatedSearch_FireAlarm_Category],
+        },
+        {
+          category: AutocountAICategory.LightingFixtures,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.LightingFixtures`,
+          searches: [automatedSearch_LightingFixtures_Category],
+        },
+        {
+          category: AutocountAICategory.MotorizedAndHVACEquipment,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.MotorizedAndHVACEquipment`,
+          searches: [automatedSearch_MotorizedAndHVACEquipment_Category],
+        },
+        {
+          category: AutocountAICategory.MotorsAndControls,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.MotorsAndControls`,
+          searches: [automatedSearch_MotorsAndControls_Category],
+        },
+        {
+          category: AutocountAICategory.PowerDistributionEquipment,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.PowerDistributionEquipment`,
+          searches: [automatedSearch_PowerDistributionEquipment_Category],
         },
         {
           category: AutocountAICategory.Undefined,
@@ -289,9 +365,36 @@ describe('AutocountSidePanelComponent', () => {
       expect(component.automatedSearchResults()).toEqual([]);
       expect(component.customSearchResults()).toEqual([]);
     });
+
+    it('should not initialize lists when active drawing searches is undefined', async () => {
+      autocountFacade.activeDrawingSearches = signal(undefined);
+      createComponent();
+
+      const generatePatternDataUrlSpy = jest.spyOn(autocountImageService, 'generatePatternDataUrl');
+
+      await fixture.whenStable();
+
+      expect(generatePatternDataUrlSpy).not.toHaveBeenCalled();
+      expect(component.automatedSearchResults()).toEqual([]);
+      expect(component.customSearchResults()).toEqual([]);
+    });
   });
 
   describe('init', () => {
+    it('should render the suggest symbol UI when enableAISymbolSuggestion is true', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolSuggestion').mockImplementation(signal(true));
+      createComponent();
+
+      const suggestSymbol = fixture.nativeElement.querySelector('.suggest-symbol-container');
+      expect(component.enableAISymbolSuggestion).toBe(true);
+    });
+
+    it('should NOT render the suggest symbol UI when enableAISymbolSuggestion is false', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSymbolSuggestion').mockImplementation(signal(false));
+      createComponent();
+
+      expect(component.enableAISymbolSuggestion).toBe(false);
+    });
     it('should not generate image paths if are no loaded active searches', fakeAsync(() => {
       autocountFacade.activeDrawingSearches = signal(null);
 
@@ -621,22 +724,24 @@ describe('AutocountSidePanelComponent', () => {
     }));
   });
 
-  describe('getSearchTitle()', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('should call SearchResultService to get title of search result', () => {
-      component.getSearchTitle({} as SearchResult);
-      expect(searchResultService.getSearchTitle).toHaveBeenCalledExactlyOnceWith({} as SearchResult);
-    });
-  });
-
   describe('onSuggestSymbolClicked', () => {
     it('should call autocountFacade.drawAISymbolRequest', () => {
       createComponent();
       component.onSuggestSymbolClicked();
       expect(autocountFacade.drawAISymbolRequest).toHaveBeenCalled();
+    });
+  });
+
+  describe('onToggleEditingSearchName', () => {
+    [
+      { isEditing: true, searchId: 'currently-editing-search-id', edited: 'editing' },
+      { isEditing: false, searchId: undefined, edited: 'not editing' },
+    ].forEach(({ isEditing, searchId, edited }) => {
+      it(`should set the currently editing search id with ${searchId} when the user is ${edited} the search name`, () => {
+        createComponent();
+        component.onToggleEditingSearchName(isEditing, searchId);
+        expect(component.currentlyEditingSearchId()).toBe(searchId);
+      });
     });
   });
 });

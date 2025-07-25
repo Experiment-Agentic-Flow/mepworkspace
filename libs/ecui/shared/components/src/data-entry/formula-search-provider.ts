@@ -1,9 +1,8 @@
-import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { ISearchType, SearchProvider, SuggestionSelection } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 export class FormulaSearchType implements ISearchType {
-    constructor(public readonly namedValue: Formula, public readonly text: string) {
+    constructor(public readonly namedValue: { id: string, name: string}, public readonly text: string) {
         this.namedValue = namedValue;
     }
 
@@ -24,7 +23,7 @@ export class FormulaSearchProvider extends SearchProvider {
 
     get hasItems() { return this.items.length > 0; }
 
-    setItems(value: Array<Formula>, sortItems: boolean = true) {
+    setItems(value: Array<{ id: string, name: string}>, sortItems: boolean = true) {
         this.items.clear();
         this.suggestions.clear();
 

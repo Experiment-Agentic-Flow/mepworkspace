@@ -10,16 +10,21 @@
   "duplicateButtonTooltipInvalidSelection": "Votre sélection contient des typiques. Les typiques ne peuvent pas être dupliqués",
   "enabledReplaceButtonTooltip": "Remplacer l'article",
   "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez une ligne",
-  "disabledReplaceAssemblyTooltip": "Impossible de remplacer les assemblages",
+  "disabledReplaceAssemblyTooltip": "Les assemblages ne peuvent pas être remplacés",
+  "disabledReplaceTypicalTooltip": "Les documents typiques ne peuvent pas être remplacés",
+  "disabeldReplaceDesignationTooltip": "Les désignations ne peuvent pas être remplacées",
   "unlinkButtonTooltip": "Dissocier un article d'une annotation",
   "disabledUnlinkButtonTooltip": "Pour dissocier un article d'une annotation, sélectionnez un article associé",
   "linkButtonTooltip": "Associer un article à une annotation",
   "automaticBendUnlinkButtonToolTip": "Pour dissocier cet article, sélectionnez l'article de longueur correspondant",
   "disabledLinkButtonTooltip": "Pour associer un article à une annotation, sélectionnez un article non associé",
-  "editAssemblyButtonTooltip": "Modifier le assemblage",
-  "disabledEditAssemblyButtonTooltip": "Pour modifier un assemblage, sélectionnez une ligne",
-  "editAssemblyOrTypicalButtonTooltip": "Modifier l'assemblage ou le typique",
-  "disabledEditAssemblyOrTypicalButtonTooltip": "Pour modifier un assemblage ou un typique, sélectionnez un assemblage ou un typique",
+  "disabledEditAssemblyDesignationOrTypicalButtonTooltip": "Pour modifier un assemblage, un type ou une désignation, sélectionnez l'un des éléments suivants",
+  "disabledEditAssemblyOrDesignationButtonTooltip": "Pour modifier un assemblage ou une désignation, sélectionnez l'un des éléments suivants",
+  "disabledEditAssemblyOrTypicalButtonTooltip": "Pour modifier un assemblage ou un type, sélectionnez l'un des éléments suivants",
+  "disabledEditAssemblyButtonTooltip": "Pour modifier un assemblage, sélectionnez l'un des éléments suivants",
+  "editTypicalButtonTooltip": "Édition typique",
+  "editAssemblyButtonTooltip": "Modifier l'assemblage",
+  "editDesignationButtonTooltip": "Modifier la désignation",
   "typicalsButtonTooltip": "Créer ou ajouter à un typique",
   "disabledTypicalsButtonTooltip": "Pour créer ou ajouter un typique, ne sélectionnez que les articles et les assemblages de la liste d'articles",
   "deleteButtonTooltip": "Supprimer le article",
@@ -27,7 +32,10 @@
   "deleteMultipleButtonTooltip": "Supprimer le(s) article(s)",
   "disabledMultipleDeleteButtonTooltip": "Pour supprimer un ou plusieurs articles, sélectionnez une ou plusieurs lignes",
   "createNewTypicals": "Créer un nouveau type",
-  "takeoff": "Saisie",
+  "takeoff": "Prélèvement",
+  "search": "Recherche",
+  "auditTrail": "Historique d'audit",
+  "maximizeAuditTrail": "Maximiser la piste d'audit",
   "grid": {
     "source": "Source",
     "catalogueNumber": "Référence catalogue",
@@ -65,7 +73,7 @@
     "drawing": "Dessin",
     "noDrawing": "Aucun dessin",
     "origin": "Origine",
-    "blank" : "(Vide)"
+    "blank": "(Vide)"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",
@@ -128,7 +136,7 @@
     "cancel": "Annuler",
     "successDuplicate": "Articles dupliqués avec succès",
     "drawing": "Drawing",
-    "explanationText" : "Spécifiez les nouvelles valeurs ou ne faites aucun changement pour conserver les valeurs d'origine.",
+    "explanationText": "Spécifiez les nouvelles valeurs ou ne faites aucun changement pour conserver les valeurs d'origine.",
     "duplicationFailure": "Erreur lors de la duplication d'articles"
   },
   "changeWorkBreakdowns": {
@@ -143,5 +151,9 @@
   "typicalItemsGrid": {
     "noDataTitle": "Pas d'articles typiques",
     "noDataDescription": "Pour ajouter des articles et des assemblages à ce typique, sélectionnez-les dans la liste d'articles et choisissez <b>Ajouter au typique existant</b>."
+  },
+  "updateEstimateLineItemsWbs": {
+    "updateSuccess": "Mise à jour de la liste d'articles réussie",
+    "updateFailure": "Erreur lors de la mise à jour de la liste d'articles"
   }
 }

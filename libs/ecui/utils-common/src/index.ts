@@ -1,6 +1,7 @@
 export * from './lib/utils-common.module';
 export * from './lib/directives/busy.directive';
 export * from './lib/services/modal-url/modal-url-service';
+export * from './lib/services/multi-window/multi-window-manager';
 export * from './lib/components/common/nameof';
 
 export * from './lib/components/common/twineexception';
@@ -19,8 +20,7 @@ export * from './lib/components/directives/blur-branch.directive';
 export * from './lib/components/directives/jquery-event-to-dom-event.directive';
 export * from './lib/components/directives/size-to-parent.directive';
 export * from './lib/components/directives/twine-common-directives.module';
-export * from './lib/components/errormessages/error-messages.component';
-export * from './lib/components/errormessages/error-string-from-template';
+export * from './lib/components/errormessages/error-message-utils';
 export * from './lib/components/extensions/extensions.module';
 export * from './lib/components/change/change-history';
 export * from './lib/components/change/trackable-change';

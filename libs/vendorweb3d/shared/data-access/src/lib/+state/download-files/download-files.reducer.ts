@@ -1,9 +1,12 @@
 import { createReducer, on } from '@ngrx/store';
 import * as downloadFilesActions from './download-files.actions';
 import {
+  DEFAULT_APPLICATION_VERSION,
   DownloadFile,
   DownloadHistory,
   Paginated,
+  ProductDetails,
+  ProductDetailsFile,
   ScreenDownloads,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { uniqBy } from 'lodash';
@@ -15,6 +18,8 @@ export interface Vendorweb3dDownloadFilesState {
   downloadHistory: Paginated<DownloadHistory>;
   downloadFiles: DownloadFile[];
   downloadCSV: string;
+  routePopupDoNotShow: boolean;
+  applicationVersion: number;
 }
 
 export interface DownloadFilesPartialState {
@@ -39,6 +44,8 @@ export const downloadFilesInitialState: Vendorweb3dDownloadFilesState = {
   },
   downloadFiles: [],
   downloadCSV: null,
+  routePopupDoNotShow: false,
+  applicationVersion: DEFAULT_APPLICATION_VERSION,
 };
 
 const emptyStateCopy: Vendorweb3dDownloadFilesState = {
@@ -59,6 +66,17 @@ const emptyStateCopy: Vendorweb3dDownloadFilesState = {
   },
   downloadFiles: [],
   downloadCSV: null,
+  routePopupDoNotShow: false,
+  applicationVersion: DEFAULT_APPLICATION_VERSION,
+};
+
+const updateProductFiles = (item: ProductDetailsFile, productDetails: ProductDetails) => {
+  if (item.productId === productDetails.id) {
+    const image = productDetails.files.find((file) => file.fileType === item.fileType)?.image || item.image;
+    return { ...item, image };
+  }
+
+  return item;
 };
 
 export const downloadFilesReducer = createReducer(
@@ -142,5 +160,23 @@ export const downloadFilesReducer = createReducer(
   }),
   on(downloadFilesActions.resetState, () => {
     return emptyStateCopy;
-  })
+  }),
+  on(downloadFilesActions.routePopupDoNotShow, (state, { routePopupDoNotShow }) => ({
+    ...state,
+    routePopupDoNotShow,
+  })),
+  on(downloadFilesActions.applicationVersion, (state, { applicationVersion }) => ({
+    ...state,
+    applicationVersion,
+  })),
+  on(downloadFilesActions.fetchLatestProductImageSuccess, (state, { productDetails }) => ({
+    ...state,
+    downloadsList: {
+      ...state.downloadsList,
+      items: state.downloadsList.items.map((item) => updateProductFiles(item, productDetails)),
+    },
+  })),
+  on(downloadFilesActions.fetchLatestProductImageFailure, (state) => ({
+    ...state,
+  }))
 );

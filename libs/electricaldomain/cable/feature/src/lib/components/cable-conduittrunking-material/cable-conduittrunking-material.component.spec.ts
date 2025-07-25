@@ -4,6 +4,7 @@ import { CableConduittrunkingMaterialComponent } from './cable-conduittrunking-m
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CableFacade, ConduitTrunkingMaterial, ConduitTrunkingMaterialOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
+import { signal } from '@angular/core';
 
 describe('CableConduittrunkingMaterialComponent', () => {
   let component: CableConduittrunkingMaterialComponent;
@@ -16,7 +17,8 @@ describe('CableConduittrunkingMaterialComponent', () => {
   }
   let cableFacade : Partial<CableFacade> = {
     conduitTrunkingMaterial$ : of(ConduitTrunkingMaterial.Metal),
-    conduitTrunkingMaterialOpts$ : of(cndTrnkMatOpts)
+    conduitTrunkingMaterialOpts$ : of(cndTrnkMatOpts),
+    inputEnabledSignal: signal(true),
   }
 
   beforeEach(async () => {

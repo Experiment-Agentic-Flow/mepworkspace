@@ -21,31 +21,30 @@ import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib
 
 defineCustomElements();
 @Component({
-  selector: 'mep-load',
-  standalone: true,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [
-    CommonModule,
-    MatToolbarModule,
-    MatSidenavModule,
-    MatListModule,
-    RouterModule,
-    MatDividerModule,
-    TranslocoDirective,
-  ],
-  templateUrl: './load.component.html',
-  styleUrls: ['./load.component.scss', '../../../../../../common/styles/common.styles.scss'],
-  providers: [
-    provideTranslocoScope({
-      scope: 'load',
-      loader: loader,
-    }),
-    provideTranslocoScope({
-      scope: 'common',
-      loader: loader,
-    }),
-    { provide: LoadFacade },
-  ],
+    selector: 'mep-load',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [
+        CommonModule,
+        MatToolbarModule,
+        MatSidenavModule,
+        MatListModule,
+        RouterModule,
+        MatDividerModule,
+        TranslocoDirective,
+    ],
+    templateUrl: './load.component.html',
+    styleUrls: ['./load.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    providers: [
+        provideTranslocoScope({
+            scope: 'load',
+            loader: loader,
+        }),
+        provideTranslocoScope({
+            scope: 'common',
+            loader: loader,
+        }),
+        { provide: LoadFacade },
+    ]
 })
 export class LoadComponent implements OnInit {
   public loadId: string;
@@ -59,7 +58,8 @@ export class LoadComponent implements OnInit {
   hasConnectionValidationErrorsSignal: Signal<boolean>;
   hasVoltageDropValidationErrorsSignal: Signal<boolean>;
 
-  isApplyEnabledSignal: Signal<Boolean>;
+   isApplyEnabledSignal: Signal<boolean>;
+   isApplying$: Observable<boolean>;
 
   constructor(
     private loadFacade: LoadFacade,
@@ -78,6 +78,7 @@ export class LoadComponent implements OnInit {
     this.hasVoltageDropValidationErrorsSignal = loadFacade.hasVoltageDropValidationErrorsSignal;
 
     this.isApplyEnabledSignal = loadFacade.applyEnabledSignal;
+    this.isApplying$ = loadFacade.applying$; 
 
     let lang = route.snapshot.queryParamMap.get('lang') ?? "";
     setupTransloco(translocoService, lang);

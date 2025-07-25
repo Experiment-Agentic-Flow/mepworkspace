@@ -2,7 +2,7 @@ import { createReducer, on } from '@ngrx/store';
 import * as searchActions from './search.actions';
 import { PaginatedProduct, TreeNode } from '@hcworkspace/vendorweb3d/search/model';
 import { Schedule } from '@hcworkspace/vendorweb3d/search/model';
-import { Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 import { FILTER_INITIAL_STATE, Filters, FiltersState, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import { uniqBy } from 'lodash';
 
@@ -10,12 +10,13 @@ export const SEARCH_FEATURE_KEY = 'search';
 
 export interface Vendorweb3dSearchState {
   treeData: TreeNode[];
+  isBasicTreeStucture: boolean,
   selectedSchedule: Schedule;
   toggleTreeView: boolean;
   products: PaginatedProduct;
   filtersState: FiltersState;
   filtersData: Filters;
-  selectedProductsWithFiles: Product[];
+  selectedProductsWithFiles: ProductDetails[];
 }
 
 export interface SearchPartialState {
@@ -26,6 +27,7 @@ export const initialState: Vendorweb3dSearchState = {
   treeData: [],
   selectedSchedule: { path: '', schedulePath: '' },
   toggleTreeView: false,
+  isBasicTreeStucture: false,
   products: {
     facets: {
       categories: [],
@@ -33,6 +35,8 @@ export const initialState: Vendorweb3dSearchState = {
       materials: [],
       installTypes: [],
       productTypes: [],
+      materialSchedule: [],
+      pressureClass: [],
     },
     items: [],
     itemCount: null,
@@ -51,6 +55,7 @@ const emptyStateCopy: Vendorweb3dSearchState = {
   treeData: [],
   selectedSchedule: { path: '', schedulePath: '' },
   toggleTreeView: false,
+  isBasicTreeStucture: false,
   products: {
     facets: {
       categories: [],
@@ -58,6 +63,8 @@ const emptyStateCopy: Vendorweb3dSearchState = {
       materials: [],
       installTypes: [],
       productTypes: [],
+      materialSchedule: [],
+      pressureClass: [],
     },
     items: [],
     itemCount: null,
@@ -73,6 +80,8 @@ const emptyStateCopy: Vendorweb3dSearchState = {
     materials: 'all',
     installTypes: 'all',
     productTypes: 'all',
+    materialSchedule: 'all',
+    pressureClass: 'all',
     path: '',
     touched: false,
   },
@@ -93,6 +102,10 @@ export const searchReducer = createReducer(
   on(searchActions.toggleTreeView, (state, { toggleTreeView }) => ({
     ...state,
     toggleTreeView,
+  })),
+  on(searchActions.toggleTreeViewBasicStructure, (state, { isBasicTreeStucture }) => ({
+    ...state,
+    isBasicTreeStucture,
   })),
   on(searchActions.resetToggleTreeView, (state) => ({
     ...state,

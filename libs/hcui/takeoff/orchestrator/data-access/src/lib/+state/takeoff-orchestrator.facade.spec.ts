@@ -1,37 +1,33 @@
 import { TakeoffOrchestratorFacade } from './takeoff-orchestrator.facade';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
+import { Actions } from '@ngrx/effects';
+import { ActionsSubject, ScannedActionsSubject } from '@ngrx/store';
 import { EMPTY, of } from 'rxjs';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors';
-import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
+import { ofType } from '@ngrx/effects';
+
+const MockTakeoffOrchestratorEvents = {
+  updateTakeoffByScaleChangeSuccess: '[TakeoffOrchestrator] Update Takeoff By Scale Change Success',
+  updateTakeoffByScaleChangeFailed: '[TakeoffOrchestrator] Update Takeoff By Scale Change Failed'
+};
 
 describe('Service: TakeoffOrchestrator', () => {
+  let actionsSubject: any;
+
   beforeEach(() => {
+    const { ActionsSubject } = require('@ngrx/store');
+    actionsSubject = new ActionsSubject();
     TestBed.configureTestingModule({
-      providers: [TakeoffOrchestratorFacade, provideMockStore()],
+      providers: [
+        TakeoffOrchestratorFacade,
+        provideMockStore(),
+        { provide: Actions, useValue: actionsSubject },
+        { provide: ScannedActionsSubject, useValue: new ScannedActionsSubject() }
+      ],
     });
-  });
-
-  it('createLineItemsAnnotations() should dispatch an createLineItemsAnnotations() action with the line items and annotation group', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn();
-    const subject = TestBed.inject(TakeoffOrchestratorFacade);
-    const lineItems = [{ id: '123' } as EstimateLineItem];
-    const annotation = {
-      drawingId: 'drawingId',
-      estimateId: 'estimateId',
-      annotations: [],
-    } as AnnotationGroup;
-
-    subject.createLineItemsAnnotations(lineItems, annotation);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.createLineItemsAnnotations({ lineItems: lineItems, annotationGroup: annotation })
-    );
   });
 
   it('unlinkAnnotation() should dispatch an unlinkAnnotation() action with the line item id, estimate id and annotation group id', () => {
@@ -166,20 +162,6 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(emits[0]).toEqual({ deleteErrorInformation: deleteErrorInformation });
   });
 
-  it('updateScale() should dispatch an updateScale() action with the drawing id and scale multiplier ratio', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn();
-    const subject = TestBed.inject(TakeoffOrchestratorFacade);
-    const drawingId = 'id';
-    const scaleMultiplierRatio = 1;
-
-    subject.updateScale(drawingId, scaleMultiplierRatio);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.updateScale({ drawingId, scaleMultiplierRatio })
-    );
-  });
-
   it('updateScaleInformation$ should return the update scale success value from state', () => {
     const storeMock = TestBed.inject(Store);
 
@@ -197,23 +179,124 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(emits[0]).toEqual(true);
   });
 
-  it('updateTakeoffByScaleChange() should dispatch an updateTakeoffByScaleChange() action', () => {
-    const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn();
-    const subject = TestBed.inject(TakeoffOrchestratorFacade);
-    const drawingId = 'drawingId';
-    const scaleMultiplierRatio = 1;
-    const newScale = <Scale>{
-      id: 'scaleId',
-    };
-    const estimateId = 'estimateId';
+  describe('isChangeScaleInProgress$', () => {
+    let facade: TakeoffOrchestratorFacade;
 
-    const updateByScale = { estimateId, newScale, drawingId, scaleMultiplierRatio };
+    beforeEach(() => {
+      facade = TestBed.inject(TakeoffOrchestratorFacade);
+    });
 
-    subject.updateTakeoffByScaleChange(updateByScale);
+    it('should emit true when updateTakeoffByScaleChange action is dispatched', (done) => {
+      jest.useFakeTimers();
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.updateTakeoffByScaleChange({ updateByScaleChange: updateByScale })
-    );
+      const emittedValues: boolean[] = [];
+      const subscription = facade.isChangeScaleInProgress$.subscribe(value => {
+        emittedValues.push(value);
+        if (value === true) {
+          expect(emittedValues).toEqual([true]);
+          subscription.unsubscribe();
+          done();
+        }
+      });
+
+      actionsSubject.next(
+        TakeoffOrchestratorActions.updateTakeoffByScaleChange({
+          updateByScaleChange: {
+            estimateId: 'test-estimate',
+            newScale: { id: 'scale-id' } as any,
+            drawingId: 'drawing-123',
+            scaleMultiplierRatio: 1.5
+          }
+        })
+      );
+
+      jest.advanceTimersByTime(200);
+      jest.useRealTimers();
+    });
+
+    it('should emit false when updateTakeoffByScaleChangeSuccess action is dispatched', (done) => {
+      const isInProgress = jest.fn();
+      const subscription = facade.isChangeScaleInProgress$.subscribe(isInProgress);
+
+      actionsSubject.next(
+        TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
+          updateInformation: {
+            drawingId: 'drawing-123',
+            newScale: { id: 'scale-id' } as any
+          }
+        })
+      );
+
+      setTimeout(() => {
+        expect(isInProgress).toHaveBeenCalledWith(false);
+        subscription.unsubscribe();
+        done();
+      }, 0);
+    });
+
+    it('should emit false when updateTakeoffByScaleChangeFailed action is dispatched', (done) => {
+      const subscription = facade.isChangeScaleInProgress$.subscribe(value => {
+        if (value === false) {
+          expect(value).toBe(false);
+          subscription.unsubscribe();
+          done();
+        }
+      });
+
+      actionsSubject.next(
+        TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
+          errorMessage: 'Scale change failed',
+          drawingId: 'drawing-123'
+        })
+      );
+    });
+
+    it('should emit updateTakeoffByScaleChangeSuccess event when updateTakeoffByScaleChangeSuccess action is dispatched', (done) => {
+      const actionsSubject = TestBed.inject(ActionsSubject);
+      const eventAction = {
+        drawingId: 'drawing-123',
+        newScale: { id: 'scale-id' } as any
+      };
+
+      const effectOutput = {
+        type: MockTakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess,
+        drawingId: eventAction.drawingId,
+        newScale: eventAction.newScale
+      };
+
+      const subscription = actionsSubject.pipe(
+        ofType(MockTakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess)
+      ).subscribe((action) => {
+        expect(action.drawingId).toBe(eventAction.drawingId);
+        expect(action.newScale).toEqual(eventAction.newScale);
+        subscription.unsubscribe();
+        done();
+      });
+
+      actionsSubject.next(effectOutput);
+    });
+
+    it('should emit updateTakeoffByScaleChangeFailed event when updateTakeoffByScaleChangeFailed action is dispatched', (done) => {
+      const actionsSubject = TestBed.inject(ActionsSubject);
+      const eventAction = {
+        drawingId: 'drawing-123'
+      };
+
+      const effectOutput = {
+        type: MockTakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed,
+        drawingId: eventAction.drawingId
+      };
+
+      const subscription = actionsSubject.pipe(
+        ofType(MockTakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed)
+      ).subscribe((action) => {
+        expect(action.drawingId).toBe(eventAction.drawingId);
+        subscription.unsubscribe();
+        done();
+      });
+
+      actionsSubject.next(effectOutput);
+    });
   });
+
 });

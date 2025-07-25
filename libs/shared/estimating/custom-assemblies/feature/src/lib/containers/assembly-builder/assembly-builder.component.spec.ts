@@ -9,7 +9,6 @@ import {
   ItemSourceType,
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 
@@ -24,7 +23,9 @@ import { StoreModule } from '@ngrx/store';
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { AssemblyBuilderComponent } from './assembly-builder.component';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Guid } from 'guid-typescript';
 
 describe('AssemblyBuilderComponent', () => {
   let component: AssemblyBuilderComponent;
@@ -32,6 +33,7 @@ describe('AssemblyBuilderComponent', () => {
   let assembliesFacade: AssembliesFacade;
   let mepDialogService: MepDialogService;
   let contentListManagementApiMock: ContentListManagementApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   const router: Router = <any>{
     navigate() {},
@@ -43,6 +45,10 @@ describe('AssemblyBuilderComponent', () => {
   const MIN_AREA_SIZE = 0;
 
   beforeEach(async () => {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+
     const defaultAssemblyBuilderConfig: SplitterConfig = {
       name: 'AssemblyBuilder',
       columns: [
@@ -78,10 +84,10 @@ describe('AssemblyBuilderComponent', () => {
     });
 
     const customerApiStub = {
-      get selectedCustomerId(){
+      get selectedCustomerId() {
         return signal(null);
-      }
-    }
+      },
+    };
 
     const translocoServiceStub: TranslocoService = <any>{
       selectTranslate(key) {
@@ -123,6 +129,7 @@ describe('AssemblyBuilderComponent', () => {
         { provide: MepDialogService, useValue: mepDialogService },
         { provide: ToastService, useFactory: () => MockService(ToastService) },
         { provide: ContentListManagementApiService, useValue: contentListManagementApiMock },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssemblyBuilderComponent, {
@@ -179,30 +186,28 @@ describe('AssemblyBuilderComponent', () => {
 
   it(`should set isAssemblyValid to false when onValidateAssembly is triggered and assembly is a designation 
       and assembly assembly type is not set`, () => {
-      initComponent();
-      component.assemblyCategory = AssemblyCategory.Designation;
-      component.assemblyName = 'test';
-      const assemblyItems = [
-        {
-          id: '1',
-          source: ItemSourceType.Topaz,
-          sourceId: '23',
-          labor: 1,
-          price: 3,
-          size: '1/2',
-          itemDescription: 'description',
-          calculationBase: CalculationBaseType.Count,
-          quantity: 2,
-        } as AssemblyItemUi,
-      ];
-      component.assemblyItems = assemblyItems;      
-      component.hasItems = true;
-      component.onValidateAssembly(true);
+    initComponent();
+    component.assemblyCategory = AssemblyCategory.Designation;
+    component.assemblyName = 'test';
+    const assemblyItems = [
+      {
+        id: '1',
+        source: ItemSourceType.Topaz,
+        sourceId: '23',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Count,
+        quantity: 2,
+      } as AssemblyItemUi,
+    ];
+    component.assemblyItems = assemblyItems;
+    component.hasItems = true;
+    component.onValidateAssembly(true);
 
-      expect(component.isAssemblyValid).toEqual(false);
-    })
-
- 
+    expect(component.isAssemblyValid).toEqual(false);
+  });
 
   describe('ngOnInit', () => {
     it('selectedCustomerId', () => {
@@ -245,7 +250,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.isAssemblyValid).toBeTruthy();
     });
 
-     it('should set hasItems to true and calculate the takeofftype and then set the assembly type to the calculated takeofftype if items array is greater than 0', () => {
+    it('should set hasItems to true and calculate the takeofftype and then set the assembly type to the calculated takeofftype if items array is greater than 0', () => {
       const expectedSelectedAssembly = {
         id: '123456',
         description: 'name',
@@ -274,7 +279,7 @@ describe('AssemblyBuilderComponent', () => {
       expect(component.assemblyType).toEqual(AssemblyType.Count);
     });
 
-     it('should set hasItems to false and takeofftype to the assembly assemblyType if items array is 0', () => {
+    it('should set hasItems to false and takeofftype to the assembly assemblyType if items array is 0', () => {
       const expectedSelectedAssembly = {
         id: '123456',
         description: 'name',
@@ -288,12 +293,12 @@ describe('AssemblyBuilderComponent', () => {
       component.hasItems = true;
 
       component.ngOnInit();
-     
+
       expect(component.hasItems).toEqual(false);
       expect(component.takeoffType).toEqual(AssemblyType.LengthAndCount);
     });
 
-      it('should set the items array to an empty array if null', () => {
+    it('should set the items array to an empty array if null', () => {
       const expectedSelectedAssembly = {
         id: '123456',
         description: 'name',
@@ -307,7 +312,7 @@ describe('AssemblyBuilderComponent', () => {
       component.hasItems = true;
 
       component.ngOnInit();
-     
+
       expect(component.hasItems).toEqual(false);
       expect(component.assemblyItems).toEqual([]);
     });
@@ -463,8 +468,8 @@ describe('AssemblyBuilderComponent', () => {
 
   describe('getTakeoffTypeFromAssemblyItems', () => {
     it('should return undefined if there are not items in the assembly', () => {
-      const assemblyItems = [ ];
-     
+      const assemblyItems = [];
+
       initComponent();
 
       const result = component.getTakeoffTypeFromAssemblyItems(assemblyItems);
@@ -474,7 +479,7 @@ describe('AssemblyBuilderComponent', () => {
 
     it('should return undefined if the items array is null', () => {
       const assemblyItems = null;
-     
+
       initComponent();
 
       const result = component.getTakeoffTypeFromAssemblyItems(assemblyItems);
@@ -493,7 +498,7 @@ describe('AssemblyBuilderComponent', () => {
           calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
       ];
-     
+
       initComponent();
 
       const result = component.getTakeoffTypeFromAssemblyItems(assemblyItems);
@@ -501,8 +506,8 @@ describe('AssemblyBuilderComponent', () => {
       expect(result).toEqual(AssemblyType.Count);
     });
 
-   it('should return Length if all the items in the Assembly have a calculationbase type of length', () => {
-       const assemblyItems = [
+    it('should return Length if all the items in the Assembly have a calculationbase type of length', () => {
+      const assemblyItems = [
         {
           id: '1',
           calculationBase: CalculationBaseType.Length,
@@ -512,7 +517,7 @@ describe('AssemblyBuilderComponent', () => {
           calculationBase: CalculationBaseType.Length,
         } as AssemblyItemUi,
       ];
-     
+
       initComponent();
 
       const result = component.getTakeoffTypeFromAssemblyItems(assemblyItems);
@@ -520,8 +525,8 @@ describe('AssemblyBuilderComponent', () => {
       expect(result).toEqual(AssemblyType.Length);
     });
 
-      it('should return LengthAndCount if the items in the Assembly have calculationbase types of both length and count', () => {
-       const assemblyItems = [
+    it('should return LengthAndCount if the items in the Assembly have calculationbase types of both length and count', () => {
+      const assemblyItems = [
         {
           id: '1',
           calculationBase: CalculationBaseType.Length,
@@ -531,7 +536,7 @@ describe('AssemblyBuilderComponent', () => {
           calculationBase: CalculationBaseType.Count,
         } as AssemblyItemUi,
       ];
-     
+
       initComponent();
 
       const result = component.getTakeoffTypeFromAssemblyItems(assemblyItems);
@@ -660,7 +665,11 @@ describe('AssemblyBuilderComponent', () => {
     it('should set isAssemblyValid on true if name is valid', () => {
       const assemblyName = 'name';
 
-      component.onChangeAssemblyDetails({assemblyName: assemblyName, takeoffTypeCount: true, takeoffTypeLength: false});
+      component.onChangeAssemblyDetails({
+        assemblyName: assemblyName,
+        takeoffTypeCount: true,
+        takeoffTypeLength: false,
+      });
 
       expect(component.isAssemblyValid).toBeTruthy();
       expect(component.assemblyName).toEqual(assemblyName);
@@ -669,24 +678,24 @@ describe('AssemblyBuilderComponent', () => {
     it('should not update the assembly name if the assembly name was null and is passed undefined', () => {
       component.assemblyName = null;
 
-      component.onChangeAssemblyDetails({assemblyName: undefined, takeoffTypeCount: true, takeoffTypeLength: false});
-      
+      component.onChangeAssemblyDetails({ assemblyName: undefined, takeoffTypeCount: true, takeoffTypeLength: false });
+
       expect(component.assemblyName).toEqual(null);
     });
 
-     it('should not update the assembly name if the assembly name was undefined and is passed null', () => {
+    it('should not update the assembly name if the assembly name was undefined and is passed null', () => {
       component.assemblyName = undefined;
 
-      component.onChangeAssemblyDetails({assemblyName: null, takeoffTypeCount: true, takeoffTypeLength: false});
+      component.onChangeAssemblyDetails({ assemblyName: null, takeoffTypeCount: true, takeoffTypeLength: false });
 
       expect(component.assemblyName).toEqual(undefined);
     });
 
     [null, undefined, '', '  '].forEach((name) => {
       it(`should set isAssemblyValid on false if name is ${JSON.stringify(name)}`, () => {
-        component.assemblyName = "test";
-         const assemblyName = name;
-        component.onChangeAssemblyDetails({assemblyName: assemblyName});
+        component.assemblyName = 'test';
+        const assemblyName = name;
+        component.onChangeAssemblyDetails({ assemblyName: assemblyName });
 
         expect(component.isAssemblyValid).toBeFalsy();
         expect(component.assemblyName).toEqual(assemblyName);
@@ -695,7 +704,12 @@ describe('AssemblyBuilderComponent', () => {
   });
 
   describe('onSaveAssembly', () => {
-    it('should call saveAssembly with pending data', async () => {
+    it(`should call saveAssembly with pending data if isTruEst_Designations is false `, async () => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_Designations') {
+          return signal(false);
+        }
+      });
       const assembly = { description: 'AssemblyName' } as Assembly;
       const assemblyItems = [
         {
@@ -728,7 +742,7 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
 
       component.assemblyCategory = AssemblyCategory.Designation;
-      component.assemblyType = AssemblyType.LengthAndCount
+      component.assemblyType = AssemblyType.LengthAndCount;
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
         assemblyDetailsGrid: {
@@ -745,8 +759,153 @@ describe('AssemblyBuilderComponent', () => {
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(dataGrid.saveEditData).toHaveBeenCalled();
       expect(toastService.error).toBeCalledTimes(0);
-      expect(saveAssemblySpy).toHaveBeenCalledWith(assembly.description, assemblyItems, AssemblyCategory.Designation, AssemblyType.LengthAndCount);
+      expect(saveAssemblySpy).toHaveBeenCalledWith(
+        assembly.description,
+        assemblyItems,
+        AssemblyCategory.Designation,
+        AssemblyType.LengthAndCount
+      );
     });
+
+    it(`should call updateAssembly with pending data if isTruEst_Designations is true `, async () => {
+      const guid = Guid.create();
+      jest.spyOn(Guid, 'create').mockReturnValue(guid);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_Designations') {
+          return signal(true);
+        }
+      });
+
+      const assembly = { description: 'AssemblyName', id: '1234567' } as Assembly;
+      const assemblyItems = [
+        {
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
+
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      const saveAssemblySpy = jest.spyOn(assembliesFacade, 'updateAssembly');
+
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jest.fn();
+
+      //configure datagrid mock
+      const dataGrid = {
+        hasEditData: jest.fn().mockReturnValueOnce(true).mockReturnValueOnce(false),
+        saveEditData: jest.fn().mockResolvedValue(undefined),
+      } as any;
+
+      initComponent();
+
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.assemblyType = AssemblyType.LengthAndCount;
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
+
+      const expectedAssembly = {
+        name: assembly.description,
+        assemblyItems: assemblyItems,
+        assemblyCategory: AssemblyCategory.Designation,
+        assemblyType: AssemblyType.LengthAndCount,
+        transactionId: guid.toString(),
+        assemblyId: '1234567',
+      };
+
+      await component.onSaveAssembly();
+
+      expect(dataGrid.hasEditData).toHaveBeenCalled();
+      expect(dataGrid.saveEditData).toHaveBeenCalled();
+      expect(toastService.error).toBeCalledTimes(0);
+      expect(saveAssemblySpy).toHaveBeenCalledWith(expectedAssembly);
+    });
+
+    it(`should call createAssemblyUsingOrchestration with pending data if isTruEst_Designations is true and is a new assembly`, async () => {
+       const guid = Guid.create()
+      jest.spyOn(Guid, 'create').mockReturnValue(guid);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_Designations') {
+          return signal(true);
+        }
+      });
+
+      const assembly = null;
+      const assemblyItems = [
+        {
+          id: '1',
+          quantity: 2,
+          source: ItemSourceType.Topaz,
+          sourceId: '23',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+        } as AssemblyItemUi,
+      ];
+
+      assembliesFacade.selectedAssembly$ = of(assembly);
+      assembliesFacade.assemblyItems$ = of(assemblyItems);
+
+      const saveAssemblySpy = jest.spyOn(assembliesFacade, 'createAssemblyUsingOrchestration');
+
+      const toastService: ToastService = TestBed.inject(ToastService);
+      toastService.error = jest.fn();
+
+      //configure datagrid mock
+      const dataGrid = {
+        hasEditData: jest.fn().mockReturnValueOnce(true).mockReturnValueOnce(false),
+        saveEditData: jest.fn().mockResolvedValue(undefined),
+      } as any;
+
+      initComponent();
+      component.assemblyName = 'Dummy name';
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.assemblyType = AssemblyType.LengthAndCount
+      component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
+      component.assemblyDetails = <any>{
+        assemblyDetailsGrid: {
+          mepGrid: {
+            dxGrid: {
+              instance: dataGrid,
+            },
+          },
+        },
+      };
+
+      const expectedAssembly = {
+        name: 'Dummy name',
+        assemblyItems: assemblyItems,
+        assemblyCategory: AssemblyCategory.Designation,
+        assemblyType: AssemblyType.LengthAndCount,
+        transactionId: guid.toString(),       
+      }
+
+      await component.onSaveAssembly();
+
+      expect(dataGrid.hasEditData).toHaveBeenCalled();
+      expect(dataGrid.saveEditData).toHaveBeenCalled();
+      expect(toastService.error).toBeCalledTimes(0);
+      expect(saveAssemblySpy).toHaveBeenCalledWith(expectedAssembly);
+    });
+
 
     it('should call saveAssembly with pending data', async () => {
       const assembly = { description: 'AssemblyName' } as Assembly;
@@ -781,7 +940,7 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
 
       component.assemblyCategory = AssemblyCategory.Assembly;
-      component.assemblyType = AssemblyType.LengthAndCount
+      component.assemblyType = AssemblyType.LengthAndCount;
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
         assemblyDetailsGrid: {
@@ -798,7 +957,12 @@ describe('AssemblyBuilderComponent', () => {
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(dataGrid.saveEditData).toHaveBeenCalled();
       expect(toastService.error).toBeCalledTimes(0);
-      expect(saveAssemblySpy).toHaveBeenCalledWith(assembly.description, assemblyItems, AssemblyCategory.Assembly, AssemblyType.LengthAndCount);
+      expect(saveAssemblySpy).toHaveBeenCalledWith(
+        assembly.description,
+        assemblyItems,
+        AssemblyCategory.Assembly,
+        AssemblyType.LengthAndCount
+      );
     });
 
     it('should call saveNewAssembly with pending data', async () => {
@@ -832,8 +996,8 @@ describe('AssemblyBuilderComponent', () => {
       } as any;
 
       initComponent();
-      component.assemblyCategory = 'designation';
-      component.assemblyType = AssemblyType.LengthAndCount
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.assemblyType = AssemblyType.LengthAndCount;
       component.assemblyName = 'Dummy name';
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
@@ -851,7 +1015,12 @@ describe('AssemblyBuilderComponent', () => {
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(dataGrid.saveEditData).toHaveBeenCalled();
       expect(toastService.error).toBeCalledTimes(0);
-      expect(saveNewAssemblySpy).toHaveBeenCalledWith('Dummy name', 'designation', assemblyItems, AssemblyType.LengthAndCount);
+      expect(saveNewAssemblySpy).toHaveBeenCalledWith(
+        'Dummy name',
+        AssemblyCategory.Designation,
+        assemblyItems,
+        AssemblyType.LengthAndCount
+      );
     });
 
     it('should not call saveAssembly with INVALID pending data', async () => {
@@ -937,7 +1106,7 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
 
       component.assemblyCategory = AssemblyCategory.Assembly;
-      component.assemblyType = AssemblyType.LengthAndCount
+      component.assemblyType = AssemblyType.LengthAndCount;
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
         assemblyDetailsGrid: {
@@ -953,7 +1122,12 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(toastService.error).toBeCalledTimes(0);
-      expect(saveAssemblySpy).toHaveBeenCalledWith(assembly.description, assemblyItems, AssemblyCategory.Assembly, AssemblyType.LengthAndCount);
+      expect(saveAssemblySpy).toHaveBeenCalledWith(
+        assembly.description,
+        assemblyItems,
+        AssemblyCategory.Assembly,
+        AssemblyType.LengthAndCount
+      );
     });
 
     it('should call saveAssembly with NO pending data', async () => {
@@ -986,8 +1160,8 @@ describe('AssemblyBuilderComponent', () => {
       } as any;
 
       initComponent();
-      component.assemblyCategory = 'designation';
-      component.assemblyType = AssemblyType.LengthAndCount
+      component.assemblyCategory = AssemblyCategory.Designation;
+      component.assemblyType = AssemblyType.LengthAndCount;
       component.assemblyDetails = TestBed.createComponent(AssemblyDetailsComponent).componentInstance;
       component.assemblyDetails = <any>{
         assemblyDetailsGrid: {
@@ -1004,7 +1178,12 @@ describe('AssemblyBuilderComponent', () => {
 
       expect(dataGrid.hasEditData).toHaveBeenCalled();
       expect(toastService.error).toBeCalledTimes(0);
-      expect(saveNewAssemblySpy).toHaveBeenCalledWith(undefined, 'designation', assemblyItems, AssemblyType.LengthAndCount);
+      expect(saveNewAssemblySpy).toHaveBeenCalledWith(
+        undefined,
+        AssemblyCategory.Designation,
+        assemblyItems,
+        AssemblyType.LengthAndCount
+      );
     });
   });
 
@@ -1056,7 +1235,7 @@ describe('AssemblyBuilderComponent', () => {
       assembliesFacade.selectedAssembly$ = of(assembly);
 
       initComponent();
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = AssemblyCategory.Designation;
 
       const dataGrid = {
         hasEditData: jest.fn().mockReturnValue(false),
@@ -1079,7 +1258,6 @@ describe('AssemblyBuilderComponent', () => {
       expect(canDeactivate).toBe(true);
       expect(routerSpy).toHaveBeenCalledWith([ROUTE_PATHS.DESIGNATIONS]);
     });
-
 
     it('should show dialog and navigate to ASSEMBLIES when there are unsaved changes and user chooses to leave', fakeAsync((
       done
@@ -1272,16 +1450,17 @@ describe('AssemblyBuilderComponent', () => {
       });
     });
 
-    
     it('should set disabled designation save button tooltip when assembly type is not set and is a designation', () => {
       initComponent();
       component.assemblyCategory = AssemblyCategory.Designation;
-      component.assemblyItems = [<any>{id: '1234'}];
+      component.assemblyItems = [<any>{ id: '1234' }];
       component.hasItems = true;
       component.assemblyName = 'Test';
       component.assemblyType = null;
       component.onValidateAssembly(true);
-      expect(component.saveButtonTooltipEntries).toEqual([{ key: 'disabledDesignationSaveButtonTooltip', value: undefined }]);
+      expect(component.saveButtonTooltipEntries).toEqual([
+        { key: 'disabledDesignationSaveButtonTooltip', value: undefined },
+      ]);
     });
 
     it('should return disabledSaveButtonLimitTooltip when assemblyItems length is greater than itemsLimit', () => {
@@ -1341,7 +1520,7 @@ describe('AssemblyBuilderComponent', () => {
       initComponent();
       component.assemblyItems = new Array(102).fill({}).map(() => ({ ...assemblyItem }));
       component.assemblyName = '   ';
-      component.hasItems = true
+      component.hasItems = true;
       component.onValidateAssembly(true);
       expect(component.saveButtonTooltipEntries).toEqual([
         { key: 'disabledSaveButtonAbsoluteTooltip', value: undefined },
@@ -1456,7 +1635,9 @@ describe('AssemblyBuilderComponent', () => {
 
       component.expandArea();
 
-      expect(component.config.columns[CONTENT_DETAIL_AREA_INDEX].sizeBeforeCollapse).toEqual(previousAssemblyDetailSize);
+      expect(component.config.columns[CONTENT_DETAIL_AREA_INDEX].sizeBeforeCollapse).toEqual(
+        previousAssemblyDetailSize
+      );
       expect(component.config.columns[CONTENT_SEARCH_AREA_INDEX].sizeBeforeCollapse).toEqual(previousContentSearchSize);
     });
 

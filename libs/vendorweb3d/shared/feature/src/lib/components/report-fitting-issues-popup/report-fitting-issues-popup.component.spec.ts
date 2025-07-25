@@ -9,7 +9,6 @@ import { PopupControlService } from '../../services/popup/popup-control.service'
 describe('ReportFittingIssuesPopupComponent', () => {
   let component: ReportFittingIssuesPopupComponent;
   let fixture: ComponentFixture<ReportFittingIssuesPopupComponent>;
-  let fittingIssuesFacade: Vendorweb3dFittingIssuesFacade;
   let reportFittingIssueProductInfoSubject: BehaviorSubject<ReportFittingIssueProductInfo>;
   let popupControlService: PopupControlService;
 
@@ -18,14 +17,22 @@ describe('ReportFittingIssuesPopupComponent', () => {
       setPopupResponse: jest.fn(),
       switchPopup: jest.fn(),
     };
-    reportFittingIssueProductInfoSubject = new BehaviorSubject<ReportFittingIssueProductInfo>(null);
+   
+    reportFittingIssueProductInfoSubject = new BehaviorSubject<ReportFittingIssueProductInfo>({
+      fileType: 'itm',
+      applicationVersion: 2024,
+      fileName: 'test',
+      productId: 1
+    });
+
     const fittingIssuesFacadeStub = {
       reportFittingIssueProductInfo$: reportFittingIssueProductInfoSubject.asObservable(),
     };
+
     await TestBed.configureTestingModule({
       declarations: [ReportFittingIssuesPopupComponent],
       providers: [
-        { provide: Vendorweb3dFittingIssuesFacade, useFactory: () => fittingIssuesFacadeStub },
+        { provide: Vendorweb3dFittingIssuesFacade, useValue: fittingIssuesFacadeStub },
         { provide: PopupControlService, useValue: popupControlServiceMock },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -33,7 +40,6 @@ describe('ReportFittingIssuesPopupComponent', () => {
 
     fixture = TestBed.createComponent(ReportFittingIssuesPopupComponent);
     component = fixture.componentInstance;
-    fittingIssuesFacade = TestBed.inject(Vendorweb3dFittingIssuesFacade);
     popupControlService = TestBed.inject(PopupControlService);
     fixture.detectChanges();
   });
@@ -46,5 +52,33 @@ describe('ReportFittingIssuesPopupComponent', () => {
     component.close();
     expect(popupControlService.switchPopup).toHaveBeenCalledWith(false, PopupType.ReportFittingIssues);
     expect(popupControlService.setPopupResponse).toHaveBeenCalledWith(PopupResponse.Cancel);
+  });
+
+  it('should set reportFittingIssueProductInfo and fileDetails on ngOnInit', () => {
+    const expectedInfo: ReportFittingIssueProductInfo = {
+      fileType: 'itm',
+      applicationVersion: 2024,
+      fileName: 'test',
+      productId: 1
+    };
+    expect(component.reportFittingIssueProductInfo).toEqual(expectedInfo);
+    expect(component.fileDetails).toBe('ITM, 2024');
+  });
+
+  it('should update fileDetails when applicationVersion is missing', () => {
+    reportFittingIssueProductInfoSubject.next({
+      fileType: 'dwg',
+      applicationVersion: undefined,
+      fileName: 'test2',
+      productId: 2
+    });
+    fixture.detectChanges();
+    expect(component.fileDetails).toBe('DWG');
+  });
+
+  it('should unsubscribe on ngOnDestroy', () => {
+    const unsubscribeSpy = jest.spyOn((component as any).unsubscribe$, 'next');
+    component.ngOnDestroy();
+    expect(unsubscribeSpy).toHaveBeenCalled();
   });
 });

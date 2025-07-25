@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, Signal } from '@angular/core';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import {
@@ -24,6 +24,7 @@ import { CountLengthCellTemplateComponent } from '../../templates/count-length-c
 import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition {
@@ -47,24 +48,9 @@ export class TakeoffAuditTrailGridColumnDefinition {
   ) {
     this.workBreakdownExtendedColumns = computed(() => {
       const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
-      const wbsTags = this.hcuiWbsApi.wbsNodesList();
+
       if (wbsTrees?.length) {
         return wbsTrees.map((tree) => {
-          const tags = wbsTags.filter((node) => node.treeId === tree.id);
-
-          const blankTag = {
-            nodeKey: -1, //(Blank) value
-            nodeValue: this.translocoService.translate('estimateTakeoffFeature.grid.blank'),
-          };
-
-          const filtersTags = [
-            blankTag,
-            ...tags.map((tag) => ({
-              nodeKey: tag.nodeName,
-              nodeValue: tag.nodeName,
-            })),
-          ];
-
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
             caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
@@ -74,18 +60,18 @@ export class TakeoffAuditTrailGridColumnDefinition {
             },
             customEditCellTemplate: this.isTruEst_DEV_ImproveWBS_TakeoffPanel()
               ? {
-                templateName: 'wbsTagSelectCellTemplate',
-                component: WbsTagSelectCellTemplateComponent,
-              }
+                  templateName: 'wbsTagSelectCellTemplate',
+                  component: WbsTagSelectCellTemplateComponent,
+                }
               : {
-                templateName: 'wbsExtendedEditCellTemplate',
-                component: WbsExtendedEditCellTemplateComponent,
-              },
+                  templateName: 'wbsExtendedEditCellTemplate',
+                  component: WbsExtendedEditCellTemplateComponent,
+                },
             allowEditing: true,
             minWidth: 100,
             allowFiltering: true,
             lookup: {
-              dataSource: filtersTags,
+              dataSource: this.getFilterTagsForTree(tree),
               valueExpr: 'nodeKey',
               displayExpr: 'nodeValue',
             },
@@ -110,9 +96,9 @@ export class TakeoffAuditTrailGridColumnDefinition {
         lookup: {
           dataSource: this.drawings,
           valueExpr: 'id',
-          displayExpr: function(item) {
-              return item.numberText ? `${item.numberText} - ${item.name}` : item.name;
-          }
+          displayExpr: function (item) {
+            return item.numberText ? `${item.numberText} - ${item.name}` : item.name;
+          },
         },
       });
     })();
@@ -374,6 +360,12 @@ export class TakeoffAuditTrailGridColumnDefinition {
   catalogFilterExpression(value) {
     if (value === Catalog.CustomAssembly || value === Catalog.Custom) {
       return [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]];
+    } else if (value === Catalog.AssemblyLibrary || value === AssemblyCategory.Designation) {
+      return [
+        ['Catalog', '=', Catalog.AssemblyLibrary],
+        'and',
+        ['AssemblyCategory', value === AssemblyCategory.Designation ? '=' : '<>', AssemblyCategory.Designation],
+      ];
     } else if (value === Catalog.Luckins) {
       return [['Catalog', '=', Catalog.Luckins], 'or', ['Catalog', '=', Catalog.TopazComponent]];
     } else if (value === Catalog.TopazNaElectrical) {
@@ -402,7 +394,44 @@ export class TakeoffAuditTrailGridColumnDefinition {
       ? this.selectedEstimatePhysicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
       : drawing == null
         ? this.translocoService.translate('estimateTakeoffFeature.grid.noDrawing')
-        : drawing.numberText ? `${drawing.numberText} - ${drawing.name}` : drawing.name;
+        : drawing.numberText
+          ? `${drawing.numberText} - ${drawing.name}`
+          : drawing.name;
+  }
+
+  updateWbsFilterDataSource(treeId: string) {
+    const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
+    if (!wbsTrees?.length) {
+      return null;
+    }
+
+    const matchedTree = wbsTrees.find((tree) => tree.id === treeId);
+    if (!matchedTree) {
+      return null;
+    }
+
+    const dataField = this.formatWbsField(matchedTree.name);
+    const dataSource = [...this.getFilterTagsForTree(matchedTree)];
+
+    return { dataField, dataSource };
+  }
+
+  private getFilterTagsForTree(tree: WorkBreakdownTree): { nodeKey: string | number; nodeValue: string }[] {
+    const wbsTags = this.hcuiWbsApi.wbsNodesList();
+    const tags = wbsTags.filter((node) => node.treeId === tree.id);
+
+    const blankTag = {
+      nodeKey: -1, //(Blank) value
+      nodeValue: this.translocoService.translate('estimateTakeoffFeature.grid.blank'),
+    };
+
+    return [
+      blankTag,
+      ...tags.map((tag) => ({
+        nodeKey: tag.nodeName,
+        nodeValue: tag.nodeName,
+      })),
+    ];
   }
 
   countFilterExpression(filterValue, selectedFilterOperation) {

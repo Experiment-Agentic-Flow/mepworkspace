@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
 import { CableConfig, CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -9,21 +9,22 @@ import { TranslocoDirective } from '@ngneat/transloco';
 import { CableConduittrunkingMaterialComponent } from '../cable-conduittrunking-material/cable-conduittrunking-material.component';
 
 @Component({
-  selector: 'mep-cable-configuration-ui',
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective, CableConduittrunkingMaterialComponent],
-  templateUrl: './cable-configuration.ui.html',
-  styleUrls: ['./cable-configuration.ui.scss'],
+    selector: 'mep-cable-configuration-ui',
+    imports: [CommonModule, FormsModule, MatSelectModule, TranslocoDirective, CableConduittrunkingMaterialComponent],
+    templateUrl: './cable-configuration.ui.html',
+    styleUrls: ['./cable-configuration.ui.scss']
 })
-export class CableConfigurationUi {
+export class CableConfigurationUi { 
 
   cableConfig$ : Observable<CableConfig | undefined>;
   cableConfigOpts$ : Observable<SelectionOptions<CableConfig> | undefined>;
 
+  isInputEnabledSignal: Signal<boolean>;
+
   constructor(private cableFacade: CableFacade) {
     this.cableConfig$ = cableFacade.cableConfig$;
     this.cableConfigOpts$ = cableFacade.fetchedConfigurationOptions$;
-    
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   onUpdateConfig(event: MatSelectChange): void {

@@ -2,11 +2,10 @@ import { Action } from '@ngrx/store';
 import { initialState, searchReducer, Vendorweb3dSearchState } from './search.reducer';
 import * as SearchActions from './search.actions';
 import {
-  MOCK_PRODUCTS,
   PRODUCTS_EMPTY_STATE,
   PRODUCTS_PAGINATED_OBJECT,
-  PRODUCT_MOCK,
-  Product,
+  PRODUCT_DETAILS_MOCK,
+  ProductDetails,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   MOCK_TREE_DATA_RESPONSE,
@@ -21,6 +20,7 @@ describe('Search Reducer', () => {
     const result = searchReducer(
       {
         treeData: [],
+        isBasicTreeStucture: false,
         selectedSchedule: { path: '', schedulePath: '' },
         toggleTreeView: false,
         products: PRODUCTS_EMPTY_STATE,
@@ -123,6 +123,22 @@ describe('Search Reducer', () => {
     });
   });
 
+  describe('Toggle Tree View Basic Structure', () => {
+    it('should update the state with the new toggleTreeViewBasicStructure value', () => {
+      const action = SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture: true });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.isBasicTreeStucture).toEqual(true);
+    });
+
+    it('should handle toggleTreeViewBasicStructure being set to its initial value', () => {
+      const action = SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture: false });
+
+      const newState = searchReducer(initialState, action);
+      expect(newState.isBasicTreeStucture).toEqual(false);
+    });
+  });
+
   describe('Load Products Success', () => {
     it('should update the state with the loaded products using new mode', () => {
       const action = SearchActions.loadProductsSuccess({
@@ -138,14 +154,14 @@ describe('Search Reducer', () => {
       });
 
       const newState = searchReducer(initialState, action);
-      expect(newState.products.items).toEqual(MOCK_PRODUCTS);
+      expect(newState.products.items).toEqual([PRODUCT_DETAILS_MOCK]);
     });
 
     it('should update the state with the loaded products using next mode', () => {
       const initialStateNew: Vendorweb3dSearchState = {
         ...initialState,
         products: {
-          items: [PRODUCT_MOCK],
+          items: [PRODUCT_DETAILS_MOCK],
           itemCount: null,
           totalPages: null,
           totalItems: null,
@@ -168,7 +184,7 @@ describe('Search Reducer', () => {
       });
 
       const newState = searchReducer(initialStateNew, action);
-      expect(newState.products.items).toEqual([PRODUCT_MOCK, ...MOCK_PRODUCTS]);
+      expect(newState.products.items).toEqual([PRODUCT_DETAILS_MOCK, ...[PRODUCT_DETAILS_MOCK]]);
     });
 
     it('should handle empty array value using new mode', () => {
@@ -307,15 +323,15 @@ describe('Search Reducer', () => {
 
   describe('Select Products With Files', () => {
     it('should add selected products to selectedProductsWithFiles list', () => {
-      const action = SearchActions.selectProductsWithFiles({ productFiles: MOCK_PRODUCTS });
+      const action = SearchActions.selectProductsWithFiles({ productFiles: [PRODUCT_DETAILS_MOCK] });
 
       const result = searchReducer(initialState, action);
 
-      expect(result.selectedProductsWithFiles).toEqual(MOCK_PRODUCTS);
+      expect(result.selectedProductsWithFiles).toEqual([PRODUCT_DETAILS_MOCK]);
     });
 
     it('should remove product from selectedProductsWithFiles list', () => {
-      const selectedProductsWithFiles: Product[] = [
+      const selectedProductsWithFiles: ProductDetails[] = [
         {
           id: 1,
           manufacturer: `manufacturer1`,
@@ -323,8 +339,20 @@ describe('Search Reducer', () => {
           productLine: '',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
-          fileTypes: ['itm'],
+          material: 'Test material',
+          files: [
+             {
+              fileName: 'file1',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+            },
+          ],
         },
         {
           id: 2,
@@ -333,10 +361,23 @@ describe('Search Reducer', () => {
           productLine: '',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
-          fileTypes: ['itm'],
+          material: 'Test material',
+          files: [
+             {
+              fileName: 'file1',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+            }
+          ],
         },
       ];
+
       const stateWithDownloads = {
         ...initialState,
         selectedProductsWithFiles,
@@ -354,8 +395,20 @@ describe('Search Reducer', () => {
           productLine: '',
           image: '',
           path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
           isFergusonApproved: false,
-          fileTypes: ['itm'],
+          material: 'Test material',
+          files: [
+             {
+              fileName: 'file1',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+            }
+          ],
         },
       ]);
     });

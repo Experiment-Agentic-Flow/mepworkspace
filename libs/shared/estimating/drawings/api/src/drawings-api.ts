@@ -54,12 +54,15 @@ export abstract class DrawingsApi {
    */
   activeDrawingScale$: Observable<Scale>;
 
+  isChangeScaleInProgress$: Observable<boolean>;
+
   isLoadDrawingsWithAnnotationsSuccess$: Observable<boolean>;
 
   /**
    * Emits true if currently handling page reviews. Use this to know when the PDF renderer is busy.
    */
   readonly isReviewingPages$: Observable<boolean>;
+  showSpinnerDuringScaleChange: boolean;
 
   /**
    * Set the rename drawing context to show/hide manual/auto rename options.
@@ -127,9 +130,5 @@ export abstract class DrawingsApi {
 
   abstract refreshDrawings(estimateId: string);
 
-  abstract requestScaleChange(scale: Scale, drawing: Drawing, scaleMultiplier: number): void;
-
-  readonly scaleChangeRequested$: Observable<{
-    changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
-  }>;
+  abstract scaleChange(scale: Scale, drawing: Drawing, scaleMultiplier: number): void;
 }

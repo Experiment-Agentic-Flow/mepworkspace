@@ -215,11 +215,19 @@
     "selectFirstDrawing": "Sélectionnez d'abord les dessins sur lesquels vous souhaitez exécuter les processus d'IA",
     "runAIProcesses": "Exécuter des processus d'IA",
     "chooseWhichAIProcesses": "Choisissez les processus d'IA à exécuter sur le(s) dessin(s) sélectionné(s).",
-    "receptacleRecognition": "Prises et réceptacles",
-    "switchRecognition": "Interrupteurs et capteurs",
     "automateTakeoffInProgress": "Décollage automatisé en cours",
     "automateTakeoffProcessCompleted": "Processus de décollage automatisé terminé",
-    "beta": "Bêta"
+    "beta": "Bêta",
+    "categories": {
+      "outletsAndReceptacles": "Prises et réceptacles",
+      "switchesAndSensors": "Interrupteurs et capteurs",
+      "communications": "Communications",
+      "fireAlarm": "Alarme incendie",
+      "lightingFixtures": "Luminaires",
+      "motorizedAndHVACEquipment": "Équipements motorisés et CVC",
+      "motorsAndControls": "Moteurs et commandes",
+      "powerDistributionEquipment": "Équipement de distribution d'énergie"
+    }
   },
   "drawingAiScale": {
     "scaleHeader": "Échelle détectée",

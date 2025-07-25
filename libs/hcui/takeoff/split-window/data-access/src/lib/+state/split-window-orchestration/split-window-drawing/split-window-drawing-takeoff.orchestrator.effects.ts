@@ -52,7 +52,7 @@ export class SplitWindowDrawingTakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(SplitWindowBroadcastActions.broadcastTakeoffCreated),
       map((action) => {
-        return AnnotationCommands.syncSavedAnnotationGroup(action.annotationGroup);
+        return AnnotationCommands.syncSavedAnnotationGroups(action.annotationGroups);
       })
     )
   );

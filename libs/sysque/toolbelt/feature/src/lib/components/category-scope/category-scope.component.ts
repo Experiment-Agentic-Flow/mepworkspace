@@ -265,8 +265,16 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     }
     
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    this.isLicenseValid = this.dockedState.isLicenseValid;
-    this.releaseVersion = this.dockedState.releaseVersion;
+
+    if (!this.dockedState.releaseVersion) {
+        const releaseVersionLicenseStatus = this.categoryFacade.getLocalStorage(GlobalConstants.DOCK_RELEASE_VERSION_LICENSE_STATUS);
+            this.releaseVersion = releaseVersionLicenseStatus.releaseVersion;
+            this.isLicenseValid = releaseVersionLicenseStatus.isLicenseValid;
+    } else {
+        this.releaseVersion = this.dockedState.releaseVersion;
+        this.isLicenseValid = this.dockedState.isLicenseValid;
+    }
+    
     if (this.dockedState.categoryList && this.dockedState.categoryList.length > 0) {
       this.defaultCategory = this.dockedState.categoryList[0].tabName;
     } 
@@ -383,6 +391,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
       case GlobalConstants.ReportIssue: {
+        if(!this.isReportIssueDisabled(GlobalConstants.ReportIssue))
         this.categoryFacade.showReportIssue(item.id).subscribe();
         break;
       }
@@ -576,6 +585,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
     }
+
+    this.cdr.markForCheck();
   }
 
   public casesEnableOrDisable(): void {

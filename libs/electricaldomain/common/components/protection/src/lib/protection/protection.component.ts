@@ -6,23 +6,23 @@ import { DeviceComponent } from '../../../../device/src/lib/device/device.compon
 import { loader } from '../transloco.scope';
 
 @Component({
-  selector: 'mep-electricaldomain-protection',
-  standalone: true,
-  imports: [CommonModule,
-    DeviceComponent,
-    TranslocoDirective
-  ],
-  templateUrl: './protection.component.html',
-  styleUrl: './protection.component.scss',
-  providers: [
-    provideTranslocoScope({
-      scope: 'common',
-      loader: loader,
-    }),
-  ]
+    selector: 'mep-electricaldomain-protection',
+    imports: [CommonModule,
+        DeviceComponent,
+        TranslocoDirective
+    ],
+    templateUrl: './protection.component.html',
+    styleUrl: './protection.component.scss',
+    providers: [
+        provideTranslocoScope({
+            scope: 'common',
+            loader: loader,
+        }),
+    ]
 })
 export class ProtectionComponent {
   @Input({ required: true }) deviceCombinationEntity!: DeviceCombinationEntity;
+  @Input() isInputEnabledValue: boolean | undefined;
   @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   @Output() removeDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   CircuitProtectionDeviceType = CircuitProtectionDeviceType;

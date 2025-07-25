@@ -1,13 +1,11 @@
-import { Component, computed, effect, EventEmitter, Output } from '@angular/core';
+import { Component, computed, effect, EventEmitter, Output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountAICategory, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoService } from '@ngneat/transloco';
-import { AutocountFeatureFlags } from '../../../../../autocount-feature-flags';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
-import { SearchResultService } from '../../application-services/search-result.service';
 import { featureScopeName } from '../../transloco.scope';
 
 @Component({
@@ -21,6 +19,8 @@ export class AutoCountSidePanelComponent {
   @Output() showAutoCountSearchResult = new EventEmitter<{ searchId: string; subSearchId?: string }>();
   @Output() newSearchClicked = new EventEmitter();
   @Output() repeatSearchClicked = new EventEmitter();
+
+  readonly currentlyEditingSearchId = signal<string>(undefined);
 
   patternDataUrls = [];
 
@@ -79,17 +79,14 @@ export class AutoCountSidePanelComponent {
     return this.allActiveDrawings().filter((d) => d.isDigitalDrawing && d.id !== selectedDrawingId);
   });
 
-  readonly enableAISymbolSuggestion = this.featureFlagsApi.getFlagStatus(
-    AutocountFeatureFlags.TruEst_LC_2DCanvas_AISymbolSuggestion
-  )();
+  readonly enableAISymbolSuggestion = this.sharedGraphicalTakeoffFeatures.aiSymbolSuggestion();
 
   constructor(
     private autocountFacade: AutocountFacade,
     private autoCountImageService: AutocountImageService,
     private drawingsApi: DrawingsApi,
-    private featureFlagsApi: FeatureFlagsApi,
-    private searchResultService: SearchResultService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
   ) {
     effect(() => {
       const searches = this.searches();
@@ -151,22 +148,34 @@ export class AutoCountSidePanelComponent {
     );
   }
 
-  getSearchTitle(searchResult: SearchResult) {
-    return this.searchResultService.getSearchTitle(searchResult);
-  }
-
   onSuggestSymbolClicked() {
     this.autocountFacade.drawAISymbolRequest();
   }
 
+  onToggleEditingSearchName(isEditing: boolean, searchId: string) {
+    this.currentlyEditingSearchId.set(isEditing ? searchId : undefined);
+  }
+
   private translateAutoDetectionCategory(category: AutocountAICategory): string {
     switch (category) {
-      case AutocountAICategory.ReceptacleRecognition:
+      case AutocountAICategory.OutletsAndReceptacles:
         return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.OutletsAndReceptacles`);
-      case AutocountAICategory.SwitchRecognition:
+      case AutocountAICategory.SwitchesAndSensors:
         return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.SwitchesAndSensors`);
       case AutocountAICategory.OldAutomatedSearch:
         return this.translocoService.translate(`${featureScopeName}.panel.AISymbolRecognition`);
+      case AutocountAICategory.Communications:
+        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.Communications`);
+      case AutocountAICategory.FireAlarm:
+        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.FireAlarm`);
+      case AutocountAICategory.LightingFixtures:
+        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.LightingFixtures`);
+      case AutocountAICategory.MotorizedAndHVACEquipment:
+        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.MotorizedAndHVACEquipment`);
+      case AutocountAICategory.MotorsAndControls:
+        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.MotorsAndControls`);
+      case AutocountAICategory.PowerDistributionEquipment:
+        return this.translocoService.translate(`${featureScopeName}.aiSymbolRequest.PowerDistributionEquipment`);
       default:
         return '';
     }

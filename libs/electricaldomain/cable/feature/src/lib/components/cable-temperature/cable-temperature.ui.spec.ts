@@ -54,6 +54,7 @@ describe('CableTemperatureUi', () => {
     fetchedCableThermalSettingsOptions$ : of(opts),
     fetchedDefaultTemperature$:of(opts.defaultTemperature),
     fetchedCalculatedCa$: of(1.5),
+    inputEnabledSignal: signal(true),
     updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
     temperatureWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
     overrideCaWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),

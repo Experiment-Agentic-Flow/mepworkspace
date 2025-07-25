@@ -6,27 +6,31 @@ import { TranslocoDirective, provideTranslocoScope } from '@ngneat/transloco';
 import { componentSpecificLoader } from '../../../../transloco.scope';
 
 @Component({
-  selector: 'mep-electricaldomain-connection-type',
-  standalone: true,
-  imports: [CommonModule, MatChipsModule, TranslocoDirective],
-  templateUrl: './connection-type.component.html',
-  styleUrl: './connection-type.component.scss',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  providers: [
-    provideTranslocoScope({
-      scope: 'common',
-      loader: componentSpecificLoader,
-}),
-  ]
+    selector: 'mep-electricaldomain-connection-type',
+    imports: [CommonModule, MatChipsModule, TranslocoDirective],
+    templateUrl: './connection-type.component.html',
+    styleUrl: './connection-type.component.scss',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    providers: [
+        provideTranslocoScope({
+            scope: 'common',
+            loader: componentSpecificLoader,
+        }),
+    ]
 })
 export class ConnectionTypeComponent {
 
   @Input({ required: true }) connectionType!: ElectricalConnectionType;
   @Input({ required: true }) connectionTypeOptions!: Array<SelectionOption<ElectricalConnectionType>>;
+  @Input() isInputEnabledValue: boolean | undefined;
 
   @Output() outConnectionType: EventEmitter<ElectricalConnectionType> = new EventEmitter<ElectricalConnectionType>();
 
   onClickConnectionType(connectionType: ElectricalConnectionType): void {
     this.outConnectionType.emit(connectionType);
+  }
+  
+  get isInputEnabled(): boolean {
+    return this.isInputEnabledValue !== undefined ? this.isInputEnabledValue : true;
   }
 }

@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import {
-  ApplyActivatedProperties,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
   RestoreTakeoffQuantity,
@@ -21,12 +20,21 @@ import { QuantityTakeoffManagerEffects } from './quantity-takeoff-manager.effect
 import { QuantityTakeoffManagerState } from './quantity-takeoff-manager.reducer';
 import * as quantityTakeoffQuery from './quantity-takeoff-manager.selectors';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
-import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { Model3D } from '@hcworkspace/livecount/models/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
+import { OPFSService } from '../../services/opfs.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('QuantityTakeoffManagerEffects', () => {
   let actions$: ReplaySubject<Action>;
   let featureState: QuantityTakeoffManagerState;
   let mepToastService: MepToastService;
+  let estimatesApiMock: jest.Mocked<EstimatesApi>;
+  let opfsServiceMock: jest.Mocked<OPFSService>;
+  let quantityTakeoffOPFSServiceMock: jest.Mocked<QuantityTakeoffOPFSService>;
+  let featureFlagsApiMock: jest.Mocked<FeatureFlagsApi>;
 
   beforeEach(() => {
     featureState = cloneDeep({
@@ -38,8 +46,28 @@ describe('QuantityTakeoffManagerEffects', () => {
     actions$ = new ReplaySubject(1);
 
     const quantityTakeoffServiceStub = MockService(QuantityTakeoffService);
-
     mepToastService = MockService(MepToastService);
+    
+    estimatesApiMock = {
+      selectedEstimateId: jest.fn().mockReturnValue('test-estimate-id'),
+    } as unknown as jest.Mocked<EstimatesApi>;
+    
+    opfsServiceMock = {
+      initialize: jest.fn().mockResolvedValue(true),
+      saveConnectFileData: jest.fn().mockResolvedValue(true),
+      loadConnectFileData: jest.fn().mockResolvedValue([]),
+      connectFileExists: jest.fn().mockResolvedValue(true),
+    } as unknown as jest.Mocked<OPFSService>;
+    
+    quantityTakeoffOPFSServiceMock = {
+      downloadConnectModels: jest.fn(),
+      processConnectFilesData: jest.fn(),
+      ngOnDestroy: jest.fn()
+    } as unknown as jest.Mocked<QuantityTakeoffOPFSService>;
+
+    featureFlagsApiMock = {
+      getFlagStatus: jest.fn(),
+    } as unknown as jest.Mocked<FeatureFlagsApi>;
 
     TestBed.configureTestingModule({
       imports: [
@@ -61,6 +89,10 @@ describe('QuantityTakeoffManagerEffects', () => {
         }),
         { provide: QuantityTakeoffService, useValue: quantityTakeoffServiceStub },
         { provide: MepToastService, useValue: mepToastService },
+        { provide: EstimatesApi, useValue: estimatesApiMock },
+        { provide: OPFSService, useValue: opfsServiceMock },
+        { provide: QuantityTakeoffOPFSService, useValue: quantityTakeoffOPFSServiceMock },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
       ],
     });
   });
@@ -279,81 +311,31 @@ describe('QuantityTakeoffManagerEffects', () => {
   });
 
   describe('drawingSelected$', () => {
-    it('should set drawing selected to true', () => {
+    it('should set drawing selected to true when feature flag is enabled', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      
+      // Mock the feature flag as enabled
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+      
+      effect.drawingSelected$.subscribe((action) => emits.push(action));
+      actions$.next(DrawingsEvents.drawingSelected);
+  
+      expect(emits[0]).toEqual(QuantityTakeoffAction.setDrawingSelected({ drawingSelected: true }));
+    });
+  
+    it('should not emit when feature flag is disabled', () => {
+      // Mock the feature flag as disabled
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
+  
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits = [];
       effect.drawingSelected$.subscribe((action) => emits.push(action));
       actions$.next(DrawingsEvents.drawingSelected);
-      expect(emits[0]).toEqual(QuantityTakeoffAction.setDrawingSelected({ drawingSelected: true }));
-    });
-  });
-
-  describe('applyActivatedProperties$', () => {
-    it('should call quantityTakeoffService.applyActivatedProperties with the correct parameters', () => {
-      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
-      let service = TestBed.inject(QuantityTakeoffService);
-      const applyActivatedPropertiesPayload: ApplyActivatedProperties = {
-        estimateId: '123',
-        activatedProperties: [
-          {
-            propertyName: 'Family Name',
-            pSetName: 'Trimble Connect Identity Data',
-            propertyType: PropertyType.StringValue
-          }
-        ]
-      }
-      
-      const serviceSpy = jest.spyOn(service, 'applyActivatedProperties').mockReturnValue(of(undefined));
-      
-      effect.applyActivatedProperties$.subscribe();
-      actions$.next(QuantityTakeoffAction.applyActivatedProperties({ applyActivatedProperties: applyActivatedPropertiesPayload }));
-      
-      expect(serviceSpy).toHaveBeenCalledWith(applyActivatedPropertiesPayload);
-    });
-
-    it('should dispatch loadActiveProperties on success', () => {
-      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
-      const emits = [];
-      const applyActivatedPropertiesPayload: ApplyActivatedProperties = {
-        estimateId: '123',
-        activatedProperties: [
-          {
-            propertyName: 'Family Name',
-            pSetName: 'Trimble Connect Identity Data',
-            propertyType: PropertyType.StringValue
-          }
-        ]
-      };
-      let service = TestBed.inject(QuantityTakeoffService);
-      jest.spyOn(service, 'applyActivatedProperties').mockReturnValue(of(undefined));
-      jest.spyOn(service, 'getActiveProperties').mockReturnValue(of([]));
-
-      effect.applyActivatedProperties$.subscribe((action) => emits.push(action));
-      actions$.next(QuantityTakeoffAction.applyActivatedProperties({ applyActivatedProperties: applyActivatedPropertiesPayload }));
-
-      expect(emits[0]).toEqual(QuantityTakeoffAction.loadActiveProperties({ estimateId: '123' }));
-    });
-
-    it('should dispatch loadActivePropertiesFailure on error', () => {
-      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
-      const emits = [];
-      const applyActivatedPropertiesPayload: ApplyActivatedProperties = {
-        estimateId: '123',
-        activatedProperties: [
-          {
-            propertyName: 'Family Name',
-            pSetName: 'Trimble Connect Identity Data',
-            propertyType: PropertyType.StringValue
-          }
-        ]
-      };
-      let service = TestBed.inject(QuantityTakeoffService);
-      jest.spyOn(service, 'applyActivatedProperties').mockReturnValue(throwError('error'));
-
-      effect.applyActivatedProperties$.subscribe((action) => emits.push(action));
-      actions$.next(QuantityTakeoffAction.applyActivatedProperties({ applyActivatedProperties: applyActivatedPropertiesPayload }));
-
-      expect(emits[0]).toEqual(QuantityTakeoffAction.loadActivePropertiesFailure({ error: 'error' }));
+  
+      expect(emits.length).toBe(0);
     });
   });
 
@@ -383,6 +365,179 @@ describe('QuantityTakeoffManagerEffects', () => {
       actions$.next(QuantityTakeoffAction.loadActiveProperties({ estimateId }));
 
       expect(emits[0]).toEqual(QuantityTakeoffAction.loadActivePropertiesFailure({ error: 'error' }));
+    });
+  });
+
+  describe('downloadConnectModelsData$', () => {
+    it('should download connect models successfully', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const jobModelsList: Model3D[] = [
+        {
+          id: 'model1',
+          connectFileId: 'connect1',
+          fileDownloadUrl: 'url1',
+        } as Model3D,
+        {
+          id: 'model2',
+          connectFileId: 'connect2',
+          fileDownloadUrl: 'url2',
+        } as Model3D
+      ] 
+      
+      // Mock the OPFS service
+      const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+      jest.spyOn(quantityTakeoffOPFSService, 'downloadConnectModels').mockReturnValue(of(true));
+
+      // Subscribe to the effect and trigger the action
+      effect.downloadConnectModelsData$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.downloadConnectModels({ jobModelsList }));
+
+      // Verify the result
+      expect(quantityTakeoffOPFSService.downloadConnectModels).toHaveBeenCalledWith(jobModelsList);
+      expect(emits[0]).toEqual(
+        QuantityTakeoffAction.downloadConnectModelsSuccess({
+          result: true,
+          jobModelsList
+        })
+      );
+    });
+
+    it('should handle download failure', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const jobModelsList: Model3D[] = [
+        {
+          id: 'model1',
+          connectFileId: 'connect1',
+          fileDownloadUrl: 'url1',
+        } as Model3D,
+      ]
+      const error = new Error('Download failed');
+      
+      // Mock the OPFS service to return an error
+      const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+      jest.spyOn(quantityTakeoffOPFSService, 'downloadConnectModels').mockReturnValue(throwError(error));
+
+      // Subscribe to the effect and trigger the action
+      effect.downloadConnectModelsData$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.downloadConnectModels({ jobModelsList }));
+
+      // Verify the error action is dispatched
+      expect(quantityTakeoffOPFSService.downloadConnectModels).toHaveBeenCalledWith(jobModelsList);
+      expect(emits[0]).toEqual(
+        QuantityTakeoffAction.downloadConnectModelsFailure({ error })
+      );
+    });
+  });
+
+  describe('processConnectModelsData$', () => {
+    it('should process connect models data successfully', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const jobModelsList: Model3D[] = [
+        {
+          id: 'model1',
+          connectFileId: 'connect1',
+          fileDownloadUrl: 'url1',
+          groupingDefinition: ['Product Name,Product'],
+        } as Model3D,
+        {
+          id: 'model2',
+          connectFileId: 'connect2',
+          fileDownloadUrl: 'url2',
+          groupingDefinition: ['Product Name,Product'],
+        } as Model3D
+      ]
+      
+      // Mock the OPFS service
+      const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+      jest.spyOn(quantityTakeoffOPFSService, 'processConnectFilesData').mockReturnValue(of(true));
+
+      // Subscribe to the effect and trigger the action
+      effect.processConnectModelsData$.subscribe((action) => emits.push(action));
+      actions$.next(
+        QuantityTakeoffAction.downloadConnectModelsSuccess({
+          result: true,
+          jobModelsList
+        })
+      );
+      actions$.next(QuantityTakeoffAction.processModelUpdates({ jobModelsList }));
+
+      // Verify the result
+      expect(quantityTakeoffOPFSService.processConnectFilesData).toHaveBeenCalledWith(jobModelsList);
+      expect(emits[0]).toEqual(
+        QuantityTakeoffAction.processConnectModelsDataSuccess({
+          result: true
+        })
+      );
+    });
+
+    it('should handle processing failure', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const jobModelsList: Model3D[] = [
+        {
+          id: 'model1',
+          connectFileId: 'connect1',
+          fileDownloadUrl: 'url1',
+          groupingDefinition: ['Product Name,Product'],
+        } as Model3D,
+      ]
+      const error = new Error('Processing failed');
+      
+      // Mock the OPFS service to return an error
+      const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+      jest.spyOn(quantityTakeoffOPFSService, 'processConnectFilesData').mockReturnValue(throwError(error));
+
+      // Subscribe to the effect and trigger the action
+      effect.processConnectModelsData$.subscribe((action) => emits.push(action));
+      actions$.next(
+        QuantityTakeoffAction.downloadConnectModelsSuccess({
+          result: true,
+          jobModelsList
+        })
+      );
+
+      // Verify the error action is dispatched
+      expect(quantityTakeoffOPFSService.processConnectFilesData).toHaveBeenCalledWith(jobModelsList);
+      expect(emits[0]).toEqual(
+        QuantityTakeoffAction.processConnectModelsDataFailure({ error })
+      );
+    });
+
+    it('should handle case when processing returns false', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const jobModelsList: Model3D[] = [
+        {
+          id: 'model1',
+          connectFileId: 'connect1',
+          fileDownloadUrl: 'url1',
+          groupingDefinition: ['Product Name,Product'],
+        } as Model3D,
+      ]
+      
+      // Mock the OPFS service to return false (processing failed but no error)
+      const quantityTakeoffOPFSService = TestBed.inject(QuantityTakeoffOPFSService);
+      jest.spyOn(quantityTakeoffOPFSService, 'processConnectFilesData').mockReturnValue(of(false));
+
+      // Subscribe to the effect and trigger the action
+      effect.processConnectModelsData$.subscribe((action) => emits.push(action));
+      actions$.next(
+        QuantityTakeoffAction.downloadConnectModelsSuccess({
+          result: true,
+          jobModelsList
+        })
+      );
+
+      // Verify the failure action is dispatched for false result
+      expect(quantityTakeoffOPFSService.processConnectFilesData).toHaveBeenCalledWith(jobModelsList);
+      expect(emits[0]).toEqual(
+        QuantityTakeoffAction.processConnectModelsDataFailure({ 
+          error: new Error('Connect files processing failed') 
+        })
+      );
     });
   });
 

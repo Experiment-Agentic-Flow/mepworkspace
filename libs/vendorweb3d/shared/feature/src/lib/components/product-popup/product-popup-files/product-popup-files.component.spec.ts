@@ -2,16 +2,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupFilesComponent } from './product-popup-files.component';
 import { DxDataGridModule } from 'devextreme-angular';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
-import { ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { MultiDownloadOptions, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { of } from 'rxjs';
 import { ImageFallbackDirective } from '../../../directives/image-fallback.directive';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Column, RowClickEvent } from 'devextreme/ui/data_grid';
 
 const MOCK_FILES: ProductDetailsFile[] = [
-  { fileName: 'file1', fileType: 'itm', sizeInBytes: 60, image: 'test' },
-  { fileName: 'file2', fileType: 'rfa', sizeInBytes: 160, image: 'test2' },
-  { fileName: 'file3', fileType: 'rfa', sizeInBytes: 1234567, image: 'test3' },
+  { fileName: 'file1', fileType: 'itm', applicationVersion: null, image: 'test' },
+  { fileName: 'file2', fileType: 'rfa', applicationVersion: 2024, image: 'test2' },
 ];
 
 describe('ProductPopupFilesComponent', () => {
@@ -54,13 +53,13 @@ describe('ProductPopupFilesComponent', () => {
     expect(component.icon).toBe('/assets/images/icons/download-list-no-access-icon.svg');
   });
 
-  it('should emit download event on onLoad', () => {
+  it('should emit download event on onDownload', () => {
     const downloadSpy = jest.spyOn(component.download, 'emit');
     const rowClickEvent: RowClickEvent = {
       component: {} as RowClickEvent['component'],
       element: document.createElement('div'),
       model: {},
-      data: { id: 1 },
+      data: { id: 1, fileType: 'rfa', applicationVersion: 2024 },
       key: '1',
       values: [],
       rowIndex: 0,
@@ -70,17 +69,20 @@ describe('ProductPopupFilesComponent', () => {
       handled: false,
     };
 
-    component.onLoad(rowClickEvent);
-    expect(downloadSpy).toHaveBeenCalledWith(1);
+    component.onDownload(rowClickEvent);
+    expect(downloadSpy).toHaveBeenCalledWith({
+      downloadOptions: { downloadOption: 'rfa', applicationVersion: 2024 },
+      fileId: 1,
+    });
   });
 
-  it('should emit add event on onAdd', () => {
+  it('should emit add event on onAddDownload', () => {
     const addSpy = jest.spyOn(component.add, 'emit');
     const rowClickEvent: RowClickEvent = {
       component: {} as RowClickEvent['component'],
       element: document.createElement('div'),
       model: {},
-      data: { id: 1 },
+      data: { id: 1, fileType: 'itm', applicationVersion: null },
       key: '1',
       values: [],
       rowIndex: 0,
@@ -90,8 +92,8 @@ describe('ProductPopupFilesComponent', () => {
       handled: false,
     };
 
-    component.onAdd(rowClickEvent);
-    expect(addSpy).toHaveBeenCalledWith(1);
+    component.onAddDownload(rowClickEvent);
+    expect(addSpy).toHaveBeenCalledWith({ downloadOption: 'itm', applicationVersion: null });
   });
 
   it('should set product file image loaded state', () => {
@@ -139,6 +141,34 @@ describe('ProductPopupFilesComponent', () => {
       component.ngOnChanges({});
 
       expect(component.selectedFileId).toBe(null);
+    });
+  });
+
+  describe('onAddDownloadOption', () => {
+    it('should set isAddDownloadExpanded to false and emit add event with given DownloadOptions', () => {
+      component.isAddDownloadExpanded = true;
+      const addSpy = jest.spyOn(component.add, 'emit');
+      const downloadOptions = { downloadOption: MultiDownloadOptions.RFA, applicationVersion: 2024 };
+
+      component.onAddDownloadOption(downloadOptions);
+
+      expect(component.isAddDownloadExpanded).toBe(false);
+      expect(addSpy).toHaveBeenCalledWith(downloadOptions);
+    });
+  });
+
+  describe('onDownloadOption', () => {
+    it('should set selectedFileId, set isDownloadExpanded to false, and emit download event', () => {
+      component.isDownloadExpanded = true;
+      const downloadSpy = jest.spyOn(component.download, 'emit');
+      const downloadOptions = { downloadOption: MultiDownloadOptions.ITM, applicationVersion: null };
+      const fileId = 123;
+
+      component.onDownloadOption(downloadOptions, fileId);
+
+      expect(component.selectedFileId).toBe(fileId);
+      expect(component.isDownloadExpanded).toBe(false);
+      expect(downloadSpy).toHaveBeenCalledWith({ downloadOptions, fileId });
     });
   });
 });

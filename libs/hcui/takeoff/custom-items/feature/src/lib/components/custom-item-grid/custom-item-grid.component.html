@@ -1,3 +1,7 @@
 <div class="custom-item-grid-container mep-grid mep-grid-compact">
   <mep-grid id="customItemTakeoffGrid" [gridOptions]="gridOptions"></mep-grid>
+  <ng-template #noDataTextTemplate *transloco="let t; read: 'takeoffCustomItemsFeature.customItem'">
+    <mep-no-data-placeholder [title]="t('noEstimateCustomItemsInfoTitle')" [message]="t('noEstimateCustomItemsInfo')">
+    </mep-no-data-placeholder>
+  </ng-template>
 </div>
