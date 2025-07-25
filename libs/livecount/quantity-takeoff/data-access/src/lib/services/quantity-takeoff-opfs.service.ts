@@ -333,7 +333,12 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @param updatedItem The updated item data
    * @returns Observable of boolean indicating whether the update was successful
    */
-  async updateEstimateItem(estimateId: string, itemId: string, propertyName: string, propertyValue: any): Promise<boolean> {
+  async updateEstimateItem(
+    estimateId: string,
+    itemId: string,
+    propertyName: string,
+    propertyValue: any
+  ): Promise<boolean> {
     // 1. Load all items
     const items = await firstValueFrom(this.getAllEstimateItems(estimateId));
     // 2. Find and update the item
@@ -353,7 +358,12 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @param parentId The parent ID to which this element belongs
    * @returns Observable of boolean indicating whether the update was successful
    */
-  async updateEstimateElement(estimateId: string, elementId: string, propertyName: string, propertyValue: any): Promise<boolean> {
+  async updateEstimateElement(
+    estimateId: string,
+    elementId: string,
+    propertyName: string,
+    propertyValue: any
+  ): Promise<boolean> {
     // 1. Load all elements
     const elements = await firstValueFrom(this.getAllEstimateElements(estimateId));
     // 2. Find and update the element
@@ -366,12 +376,44 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     return await firstValueFrom(this.saveEstimateElements(estimateId, elements));
   }
 
-  async deleteQuantityTakeoffItem(itemId: string){
+  async deleteQuantityTakeoffItem(itemId: string) {
     try {
+      const estimateId = this.estimatesApi.selectedEstimateId();
       // Call the OPFS service to delete the item
-      return await firstValueFrom(this.opfsService.deleteQuantityTakeoffItem(itemId));
+      return await firstValueFrom(from(this.opfsService.deleteQuantityTakeoffEntry(estimateId, itemId, 'items.json')));
     } catch (error) {
       console.error(`Failed to delete quantity takeoff item ${itemId}:`, error);
+      return false;
+    }
+  }
+
+  async deleteQuantityTakeoffElement(elementId: string) {
+    try {
+      const estimateId = this.estimatesApi.selectedEstimateId();
+      // Call the OPFS service to delete the element
+      return await firstValueFrom(
+        from(this.opfsService.deleteQuantityTakeoffEntry(estimateId, elementId, 'elements.json'))
+      );
+    } catch (error) {
+      console.error(`Failed to delete quantity takeoff element ${elementId}:`, error);
+      return false;
+    }
+  }
+  /**
+   * Project specific fields of connect file items using the data processor worker
+   * @param items The items to project
+   * @param projectFields The fields to include in the result
+   * @returns Observable of projected items
+   */
+  async deleteQuantityTakeoffElementByParentId(ParentId: string) {
+    try {
+      const estimateId = this.estimatesApi.selectedEstimateId();
+      // Call the OPFS service to delete the element
+      return await firstValueFrom(
+        from(this.opfsService.deleteQuantityTakeoffEntryByParentId(estimateId, ParentId, 'elements.json'))
+      );
+    } catch (error) {
+      console.error(`Failed to delete quantity takeoff element ${ParentId}:`, error);
       return false;
     }
   }

@@ -59,7 +59,7 @@ export class QuantityTakeoffManagerEffects {
           );
         }
 
-        return of(QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value: [row.model3DItemIdIndex.idx] }));
+        return of(QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value: [row.model3DItemIdIndex?.idx] }));
       })
     )
   );
