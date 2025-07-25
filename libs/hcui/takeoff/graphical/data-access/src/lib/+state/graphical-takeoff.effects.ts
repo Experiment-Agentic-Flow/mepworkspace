@@ -191,10 +191,7 @@ export class GraphicalTakeoffEffects {
   reloadAnnotationsOnScaleChangeSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess),
-      mergeMap((action) => [
-        DrawingCommands.scaleChangeSuccess({ drawingId: action.drawingId, newScale: action.newScale }),
-        AnnotationCommands.reloadAnnotationGroups(),
-      ])
+      map(() => AnnotationCommands.reloadAnnotationGroups(),)
     )
   );
 }

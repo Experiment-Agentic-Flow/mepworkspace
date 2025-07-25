@@ -633,7 +633,7 @@ describe('DataSerializer', () => {
       });
     });
 
-    it('should call setPendingAnnotationGroups when multiPageRunInfo exists', () => {
+    it('should call setPendingAnnotationGroups when multiPageRunInfo exists with groupsToCreate', () => {
       const multiPageInfo = { multiPageId: 'test-multipage-id' } as MultiPageRunInfo;
       jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(multiPageInfo));
 
@@ -664,6 +664,42 @@ describe('DataSerializer', () => {
       dataSerializer.saveAnnotationGroups(annotationGroupSaveData, saveOptions);
 
       expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith(groupsToCreate);
+      expect(annotationsApi.commitPendingAnnotationGroupsByMultiPageId).not.toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).not.toHaveBeenCalled();
+      expect(annotationsApi.handleGroupPersistence).not.toHaveBeenCalled();
+    });
+
+    it('should call setPendingAnnotationGroups when multiPageRunInfo exists with groupsToUpdate', () => {
+      const multiPageInfo = { multiPageId: 'test-multipage-id' } as MultiPageRunInfo;
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(multiPageInfo));
+
+      const groupsToUpdate = [
+        { id: 'group1', annotations: [] } as AnnotationGroup,
+        { id: 'group2', annotations: [] } as AnnotationGroup,
+      ];
+
+      jest.spyOn(dataSerializer as any, 'parseAnnotationGroupSaveData').mockReturnValue({
+        groupsToCreate: [],
+        groupsToUpdate: groupsToUpdate,
+        groupIdsToDelete: [],
+      });
+
+      const annotationGroupSaveData = [
+        {
+          group: [{ groupId: 'test1' }] as FabricObjectWith<'groupId'>[],
+          crudOperation: CrudOperation.save,
+        },
+      ];
+
+      const saveOptions = {
+        isNew: false,
+        runEnded: false,
+        actionType: ActionType.addToRun,
+      };
+
+      dataSerializer.saveAnnotationGroups(annotationGroupSaveData, saveOptions);
+
+      expect(annotationsApi.setPendingAnnotationGroups).toHaveBeenCalledWith(groupsToUpdate);
       expect(annotationsApi.commitPendingAnnotationGroupsByMultiPageId).not.toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.clearMultiPageRunInfo).not.toHaveBeenCalled();
       expect(annotationsApi.handleGroupPersistence).not.toHaveBeenCalled();

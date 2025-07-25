@@ -28,6 +28,19 @@ export class AssembliesGridColumnDefinition {
     });
   }
 
+  get assemblyTakeoffType() {
+    return createColumnOptions({
+      caption: this.translocoService.translate('assemblies.assembliesGrid.takeoffType'),
+      dataField: 'assemblyType',
+      calculateDisplayValue: (rowData) =>
+        this.translocoService.translate(`assemblies.assemblyDetails.takeoffType_${rowData.assemblyType}`),
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      width: '33%',
+    });
+  }
+
   get creationDate() {
     return createColumnOptions({
       dataField: 'created',

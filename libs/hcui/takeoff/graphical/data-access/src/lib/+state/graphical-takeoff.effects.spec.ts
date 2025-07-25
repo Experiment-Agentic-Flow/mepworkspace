@@ -709,7 +709,7 @@ describe('GraphicalTakeoffEffects', () => {
     });
 
     describe('reloadAnnotationsOnScaleChangeSuccess$', () => {
-      it('should dispatch multiple actions when scale change is successful', () => {
+      it('should dispatch AnnotationCommands.reloadAnnotationGroups when scale change is successful', () => {
         const drawingId = 'test-drawing-id';
         const newScale = <Scale>{ id: 'scale-1', name: 'Test Scale' };
 
@@ -722,9 +722,8 @@ describe('GraphicalTakeoffEffects', () => {
 
         const effects = TestBed.inject(GraphicalTakeoffEffects);
         expect(effects.reloadAnnotationsOnScaleChangeSuccess$).toBeObservable(
-          hot('(ab)', {
-            a: DrawingCommands.scaleChangeSuccess({ drawingId, newScale }),
-            b: AnnotationCommands.reloadAnnotationGroups(),
+          hot('a', {
+            a: AnnotationCommands.reloadAnnotationGroups(),
           })
         );
       });
