@@ -17,6 +17,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -55,13 +56,15 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   activeDrawing: any = {}; //Needed here
   isBottomPanelOpen = false;
   isSplitDisabled = false;
-  defaultCanvasSplit = 70;
-  defaultBottomPanelSplit = 30;
+  defaultCanvasSplit = 60;
+  defaultBottomPanelSplit = 40;
   defaultCollapsedBottomPanelSplitPixel = 46;
   canvasSplitSize: number;
   bottomPanelSplitSize: number;
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
   isScaleSet = false;
+  // Using signal for combined graphical state
+  readonly isCollapseButton = signal(true);
   selectedEstimateId = null;
   transactionId: string = Guid.create().toString();
   disableBottomPanel$ = new BehaviorSubject(false);
@@ -88,11 +91,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
   private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-      FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility
-    );
+    FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility
+  );
   showExpandCollapseButton = this.isSplitAuditTrailEnabled();
-  // Signal-based approach for chevron state - default true for this component
-  isChevronUp = signal(true);
+
+  readonly isChangeScaleInProgress$ = this.drawingsApi.isChangeScaleInProgress$.pipe(
+    map((isChangeScaleInProgress) => isChangeScaleInProgress && this.drawingsApi.showSpinnerDuringScaleChange)
+  );
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -118,6 +123,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private featureFlagsApi: FeatureFlagsApi,
+    private drawingsApi: DrawingsApi
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -729,10 +735,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
   }
 
-  onIsAreaCollapsedChanged(isCollapsed: boolean): void {
-    // Update the chevron state based on collapsed state
-    this.isChevronUp.set(!isCollapsed);
-
+  onToggleCollapseButton(isCollapsed: boolean): void {
     if (isCollapsed) {
       this.collapseBottomPanel();
       this.isBottomPanelOpen = false;
@@ -741,7 +744,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.isBottomPanelOpen = true;
     }
   }
-
 
   ngOnDestroy(): void {
     this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId, this.transactionId);

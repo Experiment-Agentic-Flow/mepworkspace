@@ -130,7 +130,8 @@ export default class DataSerializer {
 
       this.annotationsApi.updateLinkedViewAnnotation(groupsToUpdate[0] as AnnotationGroup, linkedViewViewport);
     } else if (this.sharedGraphicalTakeoffFacade.multiPageRunInfo()) {
-      this.annotationsApi.setPendingAnnotationGroups(groupsToCreate);
+      const pendingGroups = groupsToCreate.length > 0 ? groupsToCreate : groupsToUpdate;
+      this.annotationsApi.setPendingAnnotationGroups(pendingGroups);
       if (options.runEnded) {
         this.annotationsApi.commitPendingAnnotationGroupsByMultiPageId(
           this.sharedGraphicalTakeoffFacade.multiPageRunInfo().multiPageId

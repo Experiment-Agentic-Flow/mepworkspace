@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, input, Input, Output, model, signal, computed } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  EventEmitter,
+  input,
+  Input,
+  Output,
+  output,
+  signal,
+} from '@angular/core';
 import { ToolbarOptions } from '../models/toolbar-options';
 
 @Component({
@@ -6,11 +16,11 @@ import { ToolbarOptions } from '../models/toolbar-options';
   templateUrl: './takeoff-toolbar.component.html',
   styleUrls: ['./takeoff-toolbar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class TakeoffToolbarComponent {
   @Output() activeToolbarItemChange = new EventEmitter<ToolbarOptions>();
-  @Output() isAreaCollapsedChanged = new EventEmitter<boolean>();
+  toggleCollapseButton = output<boolean>();
 
   @Input() showNextButton = false;
   @Input() nextButtonText: string;
@@ -25,20 +35,24 @@ export class TakeoffToolbarComponent {
   @Input() isAddTakeoffDisabled = false;
   @Input() allowCombinePrimaryDrawing = false;
   @Input() showExpandCollapseButton = false;
-  
-  // Signal-based implementation of isCollapsed
+  isCollapseButton = input(false);
+
   isCollapsed = signal(false);
-  // Input for initial collapsed state
-  @Input() set isChevronUp(value: boolean) {
-    // isChevronUp is the inverse of isCollapsed
-    this.isCollapsed.set(!value);
-  }
+  // Computed value for the chevron direction, inverted when isCollapseButton is true
+  chevronDirection = computed(() => {
+    const invertDirection = this.isCollapseButton();
+    const isCurrentlyCollapsed = this.isCollapsed();
+
+    // If inverted, reverse the chevron direction logic
+    if (invertDirection) {
+      return isCurrentlyCollapsed ? 'chevron_double_up' : 'chevron_double_down';
+    }
+
+    // Default behavior
+    return isCurrentlyCollapsed ? 'chevron_double_down' : 'chevron_double_up';
+  });
 
   private _activeToolbarItem: ToolbarOptions;
-  
-  // Computed value for the chevron direction
-  chevronDirection = computed(() => this.isCollapsed() ? 'chevron_double_up' : 'chevron_double_down');
-
   get activeToolbarItem() {
     return this._activeToolbarItem;
   }
@@ -60,20 +74,16 @@ export class TakeoffToolbarComponent {
     return ToolbarOptions;
   }
 
-  expandArea(){
+  expandArea() {
     this.toggleCollapsedState(false);
   }
 
-  collapseArea(){
+  collapseArea() {
     this.toggleCollapsedState(true);
   }
-  
-  /**
-   * Toggles the collapsed state and emits the change event
-   * @param isCollapsed New collapsed state
-   */
+
   private toggleCollapsedState(isCollapsed: boolean): void {
     this.isCollapsed.set(isCollapsed);
-    this.isAreaCollapsedChanged.emit(isCollapsed);
+    this.toggleCollapseButton.emit(isCollapsed);
   }
 }

@@ -17,6 +17,7 @@ import { takeoffOrchestratorQuery } from '../+state/takeoff-orchestrator.selecto
 })
 export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   transactionIdSignal: Signal<string>;
+  isChangeScaleInProgress$ = this.takeoffOrchestratorFacade.isChangeScaleInProgress$;
 
   constructor(
     @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub,
@@ -30,6 +31,7 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
   updateScaleInformation$ = this.store.select(takeoffOrchestratorQuery.getUpdateScaleInformation);
   isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);  
+
   createTakeoffHubConnection(estimateId: string, userId: string, transactionId: string) {
     const hub = {
       url: `${this.takeoffSagaHub.url}?estimateId=${estimateId}&userId=${userId}&transactionId=${transactionId}`,

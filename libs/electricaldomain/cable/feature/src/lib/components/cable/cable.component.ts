@@ -1,6 +1,6 @@
 
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, LOCALE_ID } from '@angular/core';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -18,6 +18,7 @@ import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
 
 defineCustomElements();
 
@@ -43,7 +44,13 @@ defineCustomElements();
             scope: 'common',
             loader: loader,
         }),
-        provideUiConfig(...providerUiConfig)
+        provideUiConfig(...providerUiConfig),
+        LocaleService,
+        {
+            provide: LOCALE_ID,
+            useFactory: (localeService: LocaleService) => localeService.getLocale(),
+            deps: [LocaleService]
+        }
     ]
 })
 
