@@ -292,6 +292,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           column.width,
           column.align,
           column.format + formatExtras,
+          undefined, 
           column.rules
         );
         
@@ -398,9 +399,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
             logic.setUpFormulas(formulas);
           } else if (entry.fieldName === nameof<Item>('takeoffUnit')) {
-            logic.setUpUnits(this.itemRow.collections.units);
+            logic.setUpUnitAutoComplete(this.itemRow.collections.units);
           } else if (entry.fieldName === nameof<Item>('keyQuantityType')) {
-            logic.setUpKeyQuantityTypes(this.itemRow.collections.keyQuantityTypes);
+            logic.setupByNameAutoComplete(this.itemRow.collections.keyQuantityTypes);
           } else if (entry.dataType == DataType.Boolean) {
             logic.setUpBooleanFieldComboBox(this.booleanComboBoxEntries);
           }
