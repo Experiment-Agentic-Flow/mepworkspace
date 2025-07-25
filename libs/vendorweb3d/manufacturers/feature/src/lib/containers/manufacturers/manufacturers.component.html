@@ -1,9 +1,11 @@
-<div [mepSpinner]="areManufacturersLoading$ | async" mepSpinnerSize="large"></div>
+<div *ngIf="areManufacturersLoading$ | async" class="loading-spinner-container">
+  <div [mepSpinner]="true" mepSpinnerSize="large"></div>
+  <div class="loading-spinner-text">Loading...</div>
+</div>
+
 <div class="header-wrapper">
   <mep-general-page-header>
-    <mep-search-bar
-      [placeHolder]="defaultSearchPlaceholder"
-      (startSearch)="startSearchProcess($event)">
+    <mep-search-bar [placeHolder]="defaultSearchPlaceholder" (startSearch)="startSearchProcess($event)">
     </mep-search-bar>
   </mep-general-page-header>
 </div>
@@ -11,14 +13,13 @@
 <div class="manufacturers-view-container">
   <div class="manufacturers-container">
     <div class="toolbar-container">
-      <mep-home-breadcrumb [isHideCategoriesBtnAvailable]=false></mep-home-breadcrumb>
+      <mep-home-breadcrumb [isHideCategoriesBtnAvailable]="false"></mep-home-breadcrumb>
     </div>
     <div>
-      <div class="page-title">
-        Manufacturers
-      </div>
+      <div class="page-title">Manufacturers</div>
 
-      <mep-manufacturer-grid *ngIf="(areManufacturersLoading$ | async) === false"
+      <mep-manufacturer-grid
+        *ngIf="(areManufacturersLoading$ | async) === false"
         [manufacturers]="manufacturersItems$ | async"
         [redirectLink]="redirectLink"
       ></mep-manufacturer-grid>

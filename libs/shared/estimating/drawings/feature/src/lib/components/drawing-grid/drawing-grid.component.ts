@@ -125,8 +125,15 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   noDigitalDrawingsSelected$ = new BehaviorSubject(true);
 
   private isExportInProgress$ = new BehaviorSubject(false);
-  isBusy$ = combineLatest([this.drawingsFacade.busy$, this.isExportInProgress$]).pipe(
-    map(([drawingsBusy, isExportInProgress]) => drawingsBusy || isExportInProgress)
+  isBusy$ = combineLatest([
+    this.drawingsFacade.busy$,
+    this.isExportInProgress$,
+    this.drawingsFacade.isScaleChangeInProgress$,
+  ]).pipe(
+    map(
+      ([drawingsBusy, isExportInProgress, isChangeScaleInProgress]) =>
+        drawingsBusy || isExportInProgress || (isChangeScaleInProgress && this.drawingsFacade.showSpinnerDuringScaleChange)
+    )
   );
 
   isDialogVisible = false;

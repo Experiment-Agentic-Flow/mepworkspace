@@ -22,6 +22,26 @@
         </div>
     </div>
     <div id="footer">
+        <div id="buttonsContainer">
+            <button
+                id="cancelButton"
+                type="button"
+                class="theme-button-outline"
+                (click)="onCancelButtonClicked($event)"
+            >
+                {{ t('cancel') }}
+            </button>
+            <button
+                id="createDesignationsButton"
+                data-test-button="commit"
+                type="submit"
+                class="theme-button-primary submit-button"        
+                form="takeoffPanelForm"
+                data-product-id="commitButton"
+                [disabled]="createDesignationsButtonDisabled"
+            >
+                {{ t('createDesignationsButton') }}
+            </button>
+        </div>
     </div>
-       
 </div>
