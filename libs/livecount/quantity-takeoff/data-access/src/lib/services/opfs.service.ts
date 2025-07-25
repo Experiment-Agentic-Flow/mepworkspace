@@ -77,10 +77,10 @@ export class OPFSService {
   async saveConnectFileData(connectFileId: string, data: ConnectFileItem[]): Promise<boolean> {
     try {
       const connectFilesDirHandle = await this.getConnectFilesDirectory();
-      
+
       // Create or get a file with the connectFileId as name
       const fileHandle = await connectFilesDirHandle.getFileHandle(`${connectFileId}.json`, { create: true });
-      
+
       // Use the common file writing helper
       return this.writeJsonToFile(fileHandle, data, `connect file ${connectFileId}`);
     } catch (err) {
@@ -95,16 +95,12 @@ export class OPFSService {
   async loadConnectFileData(connectFileId: string): Promise<ConnectFileItem[]> {
     try {
       const connectFilesDirHandle = await this.getConnectFilesDirectory();
-      
+
       // Get the file handle
       const fileHandle = await connectFilesDirHandle.getFileHandle(`${connectFileId}.json`);
-      
+
       // Use the common file reading helper
-      return await this.readJsonFromFile<ConnectFileItem[]>(
-        fileHandle, 
-        `connect file ${connectFileId}`,
-        []
-      );
+      return await this.readJsonFromFile<ConnectFileItem[]>(fileHandle, `connect file ${connectFileId}`, []);
     } catch (err) {
       throw new Error(`Connect file ${connectFileId} not found or corrupted: ${err.message}`);
     }
@@ -178,7 +174,78 @@ export class OPFSService {
       return false;
     }
   }
+  /**
+   * Delete a quantity takeoff item from the OPFS
+   * This method deletes the item from the estimate's items.json file
+   * @param estimateId The ID of the estimate
+   * @param itemId The ID of the item to delete
+   * @returns Promise<boolean> indicating whether the deletion was successful
+   */
+  async deleteQuantityTakeoffEntry(estimateId: string, itemId: string, filename: string): Promise<boolean> {
+    const estimatesDirHandle = await this.getEstimatesDirectory();
+    try {
+      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
 
+      // Get the file handle
+      const fileHandle = await estimateSubDirHandle.getFileHandle(filename);
+      // Iterate through all estimates to find the item
+      const items: ConnectFileItem[] = await this.loadEstimateFile(estimateId, filename);
+
+      // Find and remove the item
+      const deleteItems = items.filter((it) => it.id == itemId);
+      if (deleteItems.length > 0) {
+        for (const item of deleteItems) {
+          const itemIndex = items.findIndex((it) => it.id === item.id);
+          if (itemIndex !== -1) {
+            items.splice(itemIndex, 1);
+          }
+        }
+        // Write back the updated items
+        await this.writeJsonToFile(fileHandle, items, `updated items for estimate ${estimateId}`);
+        return true; // Item deleted successfully
+      }
+      return false; // Item not found
+    } catch (err) {
+      console.error(`Failed to delete item ${itemId}:`, err);
+      return false; // Operation failed
+    }
+  }
+
+  /**
+   * Delete a quantity takeoff item from the OPFS
+   * This method deletes the item from the estimate's items.json file
+   * @param estimateId The ID of the estimate
+   * @param itemId The ID of the item to delete
+   * @returns Promise<boolean> indicating whether the deletion was successful
+   */
+  async deleteQuantityTakeoffEntryByParentId(estimateId: string, parentId: string, filename: string): Promise<boolean> {
+    const estimatesDirHandle = await this.getEstimatesDirectory();
+    try {
+      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
+
+      // Get the file handle
+      const fileHandle = await estimateSubDirHandle.getFileHandle(filename);
+      // Iterate through all estimates to find the item
+      const items: ConnectFileItem[] = await this.loadEstimateFile(estimateId, filename);
+
+      // Find and remove the item
+      const childElements = items.filter((it) => it.parentId == parentId);
+      if (childElements.length === 0) {
+        return false; // No items found with the given parentId
+      }
+      for (const item of childElements) {
+        const itemIndex = items.findIndex((it) => it.id === item.id);
+        if (itemIndex !== -1) {
+          items.splice(itemIndex, 1);
+        }
+      }
+      await this.writeJsonToFile(fileHandle, items, `updated items for estimate ${estimateId}`);
+      return true; // Item deleted successfully
+    } catch (err) {
+      console.error(`Failed to delete item ${parentId}:`, err);
+      return false; // Operation failed
+    }
+  }
   /**
    * Save cumulative items data for an estimate
    * This stores consolidated data from multiple connect files associated with an estimate
@@ -230,21 +297,17 @@ export class OPFSService {
    * @param errorContext Context information for error messages
    * @returns Promise<boolean> indicating whether the write operation was successful
    */
-  private async writeJsonToFile<T>(
-    fileHandle: FileSystemFileHandle,
-    data: T,
-    errorContext: string
-  ): Promise<boolean> {
+  private async writeJsonToFile<T>(fileHandle: FileSystemFileHandle, data: T, errorContext: string): Promise<boolean> {
     try {
       const writableStream = await fileHandle.createWritable();
-      
+
       // Convert data to JSON
       const jsonString = JSON.stringify(data);
 
       // Write data to file
       await writableStream.write(jsonString);
       await writableStream.close(); // Ensure data is written to disk
-      
+
       return true; // Return true to indicate success
     } catch (err) {
       console.error(`Failed to write ${errorContext}:`, err);
@@ -267,15 +330,15 @@ export class OPFSService {
     try {
       // Get the file
       const file = await fileHandle.getFile();
-      
+
       // Read the file contents as text
       const fileContent = await file.text();
-      
+
       // Return default value if file is empty
       if (!fileContent) {
         return defaultValue;
       }
-      
+
       // Parse and return the data
       return JSON.parse(fileContent);
     } catch (err) {
@@ -312,11 +375,7 @@ export class OPFSService {
       const fileHandle = await estimateSubDirHandle.getFileHandle(filename);
 
       // Use our common file reading helper
-      return await this.readJsonFromFile<T[]>(
-        fileHandle,
-        `file ${filename} for estimate ${estimateId}`,
-        []
-      );
+      return await this.readJsonFromFile<T[]>(fileHandle, `file ${filename} for estimate ${estimateId}`, []);
     } catch (err) {
       // If file doesn't exist yet or can't be read, return empty array
       console.warn(`File ${filename} for estimate ${estimateId} not found: ${err.message}`);
@@ -342,4 +401,3 @@ export class OPFSService {
     return estimates;
   }
 }
-

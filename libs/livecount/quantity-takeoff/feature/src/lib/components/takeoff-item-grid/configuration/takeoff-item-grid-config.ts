@@ -24,8 +24,9 @@ import {
   ConnectFileItem,
   ChangeSetUpdateRequest,
   PRIMITIVE_FIELDS,
+  QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { filter, firstValueFrom, forkJoin, tap, lastValueFrom } from 'rxjs';
+import { filter, firstValueFrom, forkJoin, tap, lastValueFrom, from } from 'rxjs';
 import { ActivePropertiesInfo } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
 import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -33,6 +34,7 @@ import { UnitTypes, UnitDefinitions } from '../../../assets/default-data/unit-de
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyTypeToUnitTypeMap } from '../../../assets/default-data/property-type-to-unit-type-map';
 import { invisibleUnicodeText } from '../../../constants/constants';
+import CustomStore from 'devextreme/data/custom_store';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -73,7 +75,8 @@ export class TakeoffItemGridConfig {
     private translocoService: TranslocoService,
     private quantityTakeoffService: QuantityTakeoffService,
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
-    private store: Store<QuantityTakeoffPartialState>
+    private store: Store<QuantityTakeoffPartialState>,
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
   ) {
     this.takeoffItemGridColumnDefinition.origin.lookup = {
       dataSource: (options) => {
@@ -183,11 +186,16 @@ export class TakeoffItemGridConfig {
    */
   private createDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
     return new DataSource({
-      key: 'id',
-      load: () => this.loadTakeoffData(selectedEstimateId, parentId),
-      onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
-      update: (key, values) => this.handleGridUpdate(selectedEstimateId, parentId, key, values),
-      remove: (key) => this.handleGridDelete(key),
+      store: new CustomStore({
+        key: 'id',
+        load: () => this.loadTakeoffData(selectedEstimateId, parentId),
+        onLoading: () => this.store.dispatch(loadTakeoffManager()),
+        onLoaded: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
+        update: (key, values) => this.handleGridUpdate(selectedEstimateId, parentId, key, values),
+        remove: (key) => this.handleGridDelete(key, selectedEstimateId),
+        onRemoving: () => this.store.dispatch(loadTakeoffManager()), // Show loading indicator during deletion
+        onRemoved: () => this.store.dispatch(takeoffManagerLoadedSuccess()), // Hide loading indicator when deletion completes
+      }),
     });
   }
 
@@ -259,19 +267,74 @@ export class TakeoffItemGridConfig {
     });
   }
 
-  private handleGridDelete(item: ConnectFileItem): Promise<boolean> {
-    if (item.parentId) {
-      // Handle deletion of child elements
-    } else {
-      // Handle deletion of parent items
-      // Use your existing service to handle deletion
-      return lastValueFrom(this.quantityTakeoffService.deleteQuantityTakeoffItem(item.id)).then((success) => {
-        if (success) {
-          return true;
-        } else {
-          throw new Error('Delete failed');
+  /**
+   * Handles grid item deletion by removing from OPFS and updating local state
+   * @param key The ID of the item to delete
+   * @param selectedEstimateId The ID of the currently selected estimate
+   * @returns Promise that resolves when deletion is complete
+   */
+  private async handleGridDelete(key: string, selectedEstimateId: string): Promise<void> {
+    try {
+      const item = this.loadedItems.find((i) => i.id === key) || this.loadedElements.find((i) => i.id === key);
+      if (!item) {
+        console.warn(`Item with key ${key} not found for deletion`);
+        return;
+      }
+
+      let deleteSuccessful = false;
+
+      if (item.parentId) {
+        // Handle deletion of child elements (elements with a parent)
+        console.log(`Deleting element with ID: ${item.id}`);
+        deleteSuccessful = await lastValueFrom(
+          from(this.quantityTakeoffOPFSService.deleteQuantityTakeoffElement(item.id))
+        );
+        if (deleteSuccessful) {
+          // Update local cache by filtering out the deleted element
+          this.loadedElements = this.loadedElements.filter((i) => i.id !== key);
         }
-      });
+      } else {
+        // Handle deletion of parent items (and their child elements)
+        console.log(`Deleting item with ID: ${item.id} and its elements`);
+        const deleteItemResponse = await lastValueFrom(
+          from(this.quantityTakeoffOPFSService.deleteQuantityTakeoffItem(item.id))
+        );
+
+        if (deleteItemResponse) {
+          // Delete all child elements associated with this item
+          const deleteElementsResponse = await lastValueFrom(
+            from(this.quantityTakeoffOPFSService.deleteQuantityTakeoffElementByParentId(item.id))
+          );
+
+          if (!deleteElementsResponse) {
+            throw new Error(`Failed to delete child elements for item ${item.id}`);
+          }
+
+          // Update local cache by filtering out the deleted item and its elements
+          this.loadedItems = this.loadedItems.filter((i) => i.id !== key);
+          this.loadedElements = this.loadedElements.filter((i) => i.parentId !== key);
+          deleteSuccessful = true;
+        }
+      }
+
+      if (deleteSuccessful) {
+        // Notify the facade about successful deletion
+        const deleteRequest: ChangeSetUpdateRequest = {
+          id: item.id,
+          estimateId: selectedEstimateId,
+          parentId: item.parentId,
+          isDeleted: true,
+        };
+        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteRequest);
+        console.log(`Successfully deleted item/element with ID: ${item.id}`);
+      } else {
+        console.error(`Failed to delete item/element with ID: ${item.id}`);
+      }
+
+      return;
+    } catch (error) {
+      console.error('Error during grid item deletion:', error);
+      throw error; // Re-throw to allow the CustomStore to handle the error
     }
   }
   /**
