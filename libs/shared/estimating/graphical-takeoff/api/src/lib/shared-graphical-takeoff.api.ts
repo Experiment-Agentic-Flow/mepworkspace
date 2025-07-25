@@ -224,6 +224,8 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract cancelRun(isExternal: boolean): void;
 
+  abstract endRun(continueRun: boolean): void;
+
   /**
    * Enable takeoff editing.p
    */

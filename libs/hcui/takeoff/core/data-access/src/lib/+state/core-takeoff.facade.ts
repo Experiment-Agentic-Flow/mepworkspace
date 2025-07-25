@@ -28,6 +28,7 @@ export class CoreTakeoffFacade {
   takeoffQuantityCleared$: Observable<void>;
   takeoffStarted$: Observable<ActiveTakeoff>;
   takeoffFinished$: Observable<void>;
+  takeoffCommitted$: Observable<void>;
   takeoffSuccess$: Observable<void>;
   takeoffError$: Observable<void>;
   contentLoadFailed$: Observable<boolean>;
@@ -49,12 +50,14 @@ export class CoreTakeoffFacade {
 
     this.takeoffFinished$ = this.actions$.pipe(
       ofType(
-        TakeoffPanelAction.panelCancelled,
+        TakeoffPanelAction.panelCancelled, //
         TakeoffPanelAction.panelClosed,
         CoreTakeoffAction.takeoffCommitSuccess,
         CoreTakeoffAction.takeoffEditSuccess
       )
     );
+
+    this.takeoffCommitted$ = this.actions$.pipe(ofType(TakeoffPanelAction.panelCommitted));
 
     this.takeoffSuccess$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitSuccess));
 
