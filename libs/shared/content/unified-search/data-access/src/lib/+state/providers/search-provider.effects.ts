@@ -21,14 +21,4 @@ export class SearchProviderEffects {
       })
     )
   );
-
-  removeSearchProviders$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SearchProviderActions.removeSearchProviders),
-      map(() => {
-        this.searchAdapterRegistryService.removeSearchAdapters();
-        return { type: 'NO_ACTION' };
-      })
-    )
-  );
 }

@@ -11,8 +11,8 @@ export class SearchAdapterRegistryService {
     this.searchAdapterMap.set(providerId, searchAdapter);
   }
 
-  getSearchAdapter(searchAdapterId: string): ContentSearchAdapter | undefined {
-    return this.searchAdapterMap.get(searchAdapterId);
+  getSearchAdapter(providerId: string): ContentSearchAdapter | undefined {
+    return this.searchAdapterMap.get(providerId);
   }
 
   removeSearchAdapters() {
