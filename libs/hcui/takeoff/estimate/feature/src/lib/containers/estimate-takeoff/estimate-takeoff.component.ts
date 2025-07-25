@@ -1,15 +1,15 @@
-import { Component, ViewChild, Signal, computed, inject } from '@angular/core';
+import { Component, Signal, ViewChild, computed, inject } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { NavigationSkipped, Router } from '@angular/router';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { distinctUntilChanged, filter } from 'rxjs/operators';
-import { AdaptiveLayoutTakeoffContainerComponent } from '../../components/adaptive-layout-takeoff-container/adaptive-layout-takeoff-container.component';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../takeoff-flags';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { AdaptiveLayoutTakeoffContainerComponent } from '../../components/adaptive-layout-takeoff-container/adaptive-layout-takeoff-container.component';
 
 @Component({
   selector: 'mep-estimate-takeoff',

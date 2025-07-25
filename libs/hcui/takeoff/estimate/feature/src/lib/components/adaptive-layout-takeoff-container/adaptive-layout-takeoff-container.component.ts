@@ -1,23 +1,23 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  EventEmitter,
-  inject,
-  OnInit,
-  Output,
-  ViewChild,
   DestroyRef,
   effect,
   ElementRef,
+  EventEmitter,
+  inject,
   input,
+  OnInit,
+  Output,
+  ViewChild,
 } from '@angular/core';
+import { takeUntilDestroyed, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffToolbarItemsService, TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
-import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 
 const TAKEOFF_CONTAINERS_STORAGE_KEY = 'takeoffItemsContainersStorageKey';
 
@@ -166,7 +166,6 @@ private readonly localStorageService = inject(LocalStorageService);
   }
 
   collapseArea(): void {
-    // Collapse takeoff containers area to the toolbar height (as % of split container), fallback to minimum if not available
     const toolbarElement = this.mepTakeoffToolbarRef?.nativeElement as HTMLElement | undefined;
     const splitContainerElement = toolbarElement?.closest('.split-container') as HTMLElement | undefined;
 
@@ -187,7 +186,7 @@ private readonly localStorageService = inject(LocalStorageService);
     this.splitConfig.isContainerVisible = true;
   }
 
-  onIsAreaCollapsedChanged(isCollapsed: boolean): void {
+  onToggleCollapseButton(isCollapsed: boolean): void {
     if (isCollapsed) {
       this.collapseArea();
     } else {

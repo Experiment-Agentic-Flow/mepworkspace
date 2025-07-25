@@ -20,8 +20,9 @@ import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/est
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
@@ -32,6 +33,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -48,10 +50,9 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, first, firstValueFrom, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -76,6 +77,7 @@ describe('GraphicalTakeoffComponent', () => {
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let takeoffPanelFacade: TakeoffPanelFacade;
   let featureFlagsApi: FeatureFlagsApi;
+  let drawingsApi: DrawingsApi;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -223,6 +225,12 @@ describe('GraphicalTakeoffComponent', () => {
       getFlagStatus: () => signal(false),
     });
 
+    drawingsApi = MockService(DrawingsApi, {
+      isChangeScaleInProgress$: of(false),
+      showSpinnerDuringScaleChange: true,
+    });
+    spyOnAllFunctions(drawingsApi);
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -267,6 +275,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: DrawingsApi, useValue: drawingsApi },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -1019,12 +1028,12 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should not close bottom panel when same tab option clicked and isSplitAuditTrailEnabled is true', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          if (flag === FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility) {
-            return signal(true);
-          }
-          return signal(false);
-        });
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility) {
+          return signal(true);
+        }
+        return signal(false);
+      });
       createComponent();
       component.isBottomPanelOpen = true;
       component.activeContainer = TakeoffContainerType.AuditTrail;
@@ -1415,7 +1424,7 @@ describe('GraphicalTakeoffComponent', () => {
         });
 
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceRequiresHandling>;
 
         createComponent();
 
@@ -1480,7 +1489,7 @@ describe('GraphicalTakeoffComponent', () => {
         });
 
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceRequiresHandling>;
 
         createComponent();
 
@@ -1865,7 +1874,6 @@ describe('GraphicalTakeoffComponent', () => {
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledTimes(1);
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
     });
-
     it('should not show annotation link snackbar when takeoff is progress, but linking is not progress', () => {
       const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
       jest
@@ -2257,7 +2265,7 @@ describe('GraphicalTakeoffComponent', () => {
       createComponent();
 
       // Act
-      component.onIsAreaCollapsedChanged(true);
+      component.onToggleCollapseButton(true);
 
       // Assert
       expect(component.isBottomPanelOpen).toBeFalsy();
@@ -2268,10 +2276,95 @@ describe('GraphicalTakeoffComponent', () => {
       createComponent();
 
       // Act
-      component.onIsAreaCollapsedChanged(false);
+      component.onToggleCollapseButton(false);
 
       // Assert
       expect(component.isBottomPanelOpen).toBeTruthy();
     });
+  });
+
+  describe('DrawingsApi Integration', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should inject the DrawingsApi dependency', () => {
+      expect(drawingsApi).toBeTruthy();
+    });
+
+    it('should expose isChangeScaleInProgress$ from DrawingsApi', () => {
+      expect(component.isChangeScaleInProgress$).toBeDefined();
+    });
+
+    it('should update when isChangeScaleInProgress$ changes', fakeAsync(() => {
+      const mockSubject = new BehaviorSubject<boolean>(false);
+      drawingsApi.isChangeScaleInProgress$ = mockSubject.asObservable();
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isChangeScaleInProgress$.pipe(first()).subscribe((value) => {
+        expect(value).toBe(false);
+      });
+      tick();
+
+      mockSubject.next(true);
+
+      component.isChangeScaleInProgress$.pipe(first()).subscribe((value) => {
+        expect(value).toBe(true);
+      });
+      tick();
+    }));
+  });
+
+  describe('Spinner visibility based on isChangeScaleInProgress$', () => {
+    let isChangeScaleInProgressSubject: Subject<boolean>;
+    let showSpinnerDuringScaleChangeSubject: Subject<boolean>;
+
+    beforeEach(() => {
+      isChangeScaleInProgressSubject = new Subject<boolean>();
+
+      drawingsApi.isChangeScaleInProgress$ = isChangeScaleInProgressSubject.asObservable();
+      drawingsApi.showSpinnerDuringScaleChange = true;
+    });
+
+    it('should update spinner visibility when isChangeScaleInProgress$ changes', fakeAsync(() => {
+      createComponent();
+      let visibilityValue: boolean | undefined;
+
+      component.isChangeScaleInProgress$.subscribe((val) => {
+        visibilityValue = val;
+      });
+
+      expect(visibilityValue).toBe(undefined);
+
+      isChangeScaleInProgressSubject.next(true);
+      tick();
+      expect(visibilityValue).toBe(true);
+
+      isChangeScaleInProgressSubject.next(false);
+      tick();
+      expect(visibilityValue).toBe(false);
+
+      isChangeScaleInProgressSubject.next(false);
+      drawingsApi.showSpinnerDuringScaleChange = false;
+      tick();
+      expect(visibilityValue).toBe(false);
+    }));
+
+    it('should return true if either source emits true', fakeAsync(() => {
+      createComponent();
+      let visibilityValue: boolean | undefined;
+
+      component.isChangeScaleInProgress$.subscribe((val) => {
+        visibilityValue = val;
+      });
+
+      isChangeScaleInProgressSubject.next(true);
+      drawingsApi.showSpinnerDuringScaleChange = true;
+      tick();
+      expect(visibilityValue).toBe(true);
+    }));
   });
 });

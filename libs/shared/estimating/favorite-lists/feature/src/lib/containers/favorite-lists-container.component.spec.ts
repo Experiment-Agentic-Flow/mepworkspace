@@ -10,17 +10,25 @@ import { FavoriteItemsGridColumnDefinition } from '../grid-config/favorite-list-
 import { FavoriteListsContainerComponent } from './favorite-lists-container.component';
 import { signal } from '@angular/core';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('FavoriteListsContainerComponent', () => {
   let component: FavoriteListsContainerComponent;
   let fixture: ComponentFixture<FavoriteListsContainerComponent>;
   let featureFlagsApi: FeatureFlagsApi;
-
+  let authenticateApi: AuthenticateApi;
+  
   beforeEach(waitForAsync(() => {
     jest.clearAllMocks();
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
+    });
+
+    authenticateApi = MockService(AuthenticateApi, {
+      get userId() {
+        return signal(null);
+      },
     });
 
     const stateService = MockService(StateService, {
@@ -52,6 +60,10 @@ describe('FavoriteListsContainerComponent', () => {
         {
           provide: FeatureFlagsApi,
           useValue: featureFlagsApi,
+        },
+        {
+          provide: AuthenticateApi,
+          useValue: authenticateApi,
         },
       ],
     }).compileComponents();
@@ -117,6 +129,17 @@ describe('FavoriteListsContainerComponent', () => {
       expect(contentListContainer.options.listItemOptions.columnOptions).toEqual([
         { caption: 'caption', dataField: 'dataField' },
       ]);
+    });
+
+    it('should provide a storage key for the grid state', () => {
+      jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
+      initComponent();
+
+      const contentListContainer = contentListContainerQuery();
+
+      expect(contentListContainer.options.listItemOptions.storageKey).toBe(
+        'favorite-lists-content-search-grid-user-state-user_123'
+      );
     });
   });
 });

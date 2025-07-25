@@ -16,7 +16,7 @@
           [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing()"
           [showExpandCollapseButton]="showExpandCollapseButton()"
           (activeToolbarItemChange)="onStandardToolbarItemChange($event)"
-          (isAreaCollapsedChanged)="onIsAreaCollapsedChanged($event)"
+          (toggleCollapseButton)="onToggleCollapseButton($event)"
         ></mep-takeoff-toolbar>
       </div>
 
@@ -53,7 +53,7 @@
                   [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing()"
                   [showExpandCollapseButton]="showExpandCollapseButton()"
                   (activeToolbarItemChange)="onSplitViewSearchItemChange($event)"
-                  (isAreaCollapsedChanged)="onIsAreaCollapsedChanged($event)"
+                  (toggleCollapseButton)="onToggleCollapseButton($event)"
                 >
                 </mep-takeoff-toolbar>
               </div>

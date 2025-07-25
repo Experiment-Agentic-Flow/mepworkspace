@@ -1,12 +1,12 @@
+import { Component, ElementRef, NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
-import { AdaptiveLayoutTakeoffContainerComponent } from './adaptive-layout-takeoff-container.component';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { Subject } from 'rxjs';
-import { NO_ERRORS_SCHEMA, Component, signal } from '@angular/core';
 import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { MockService } from 'ng-mocks';
+import { Subject } from 'rxjs';
 import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
+import { AdaptiveLayoutTakeoffContainerComponent } from './adaptive-layout-takeoff-container.component';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
@@ -214,6 +214,76 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
       component.activeSearchToolbarItem = ToolbarOptions.AuditTrail;
       expect(component.activeSearchContainer).toBe(TakeoffContainerType.AuditTrail);
+    });
+  });
+
+  describe('Area collapse and expand functionality', () => {
+    it('should set collapsedSize to MIN_AREA_SIZE when toolbar reference is not available', () => {
+      // Arrange
+      const expectedSize = 5;
+      component.splitConfig.isContainerVisible = true;
+      component.mepTakeoffToolbarRef = undefined;
+
+      // Act
+      component.collapseArea();
+
+      // Assert
+      expect(component.splitConfig.collapsedSize).toBe(expectedSize);
+      expect(component.splitConfig.isContainerVisible).toBe(false);
+    });
+
+    it('should calculate collapsedSize based on toolbar height when references are available', () => {
+      // Arrange
+      const expectedSize = 10;
+      component.splitConfig.isContainerVisible = true;
+      const mockToolbarElement = {
+        offsetHeight: 50,
+        closest: () => ({
+          offsetHeight: 500,
+        }),
+      } as unknown as HTMLElement;
+
+      component.mepTakeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
+
+      // Act
+      component.collapseArea();
+
+      // Assert
+      expect(component.splitConfig.collapsedSize).toBe(expectedSize);
+      expect(component.splitConfig.isContainerVisible).toBe(false);
+    });
+
+    it('should set isContainerVisible to true when expandArea is called', () => {
+      // Arrange
+      component.splitConfig.isContainerVisible = false;
+
+      // Act
+      component.expandArea();
+
+      // Assert
+      expect(component.splitConfig.isContainerVisible).toBe(true);
+    });
+
+    it('should call collapseArea when onToggleCollapseButton is called with true', () => {
+      // Arrange
+      const spy = jest.spyOn(component, 'collapseArea');
+
+      // Act
+      component.onToggleCollapseButton(true);
+
+      // Assert
+      expect(spy).toHaveBeenCalled();
+    });
+
+    it('should call expandArea when onToggleCollapseButton is called with false', () => {
+      // Arrange
+      const spy = jest.spyOn(component, 'expandArea');
+
+      // Act
+      component.onToggleCollapseButton(false);
+
+      // Assert
+      expect(spy).toHaveBeenCalled();
     });
   });
 });

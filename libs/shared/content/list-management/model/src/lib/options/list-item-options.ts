@@ -22,4 +22,7 @@ export interface ListItemOptions {
   canComponentDeactivate?: () => boolean | Observable<boolean>;
 
   isReorderingEnabled: Signal<boolean>;
+
+  /** Storage key for saving grid state */
+  storageKey: string;
 }
