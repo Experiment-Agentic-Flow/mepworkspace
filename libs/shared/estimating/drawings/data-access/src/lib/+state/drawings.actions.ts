@@ -442,3 +442,8 @@ export const scaleChangeFailed = createAction(
   '[Drawings] Scale Change Failed',
   props<{ drawingId: any }>()
 );
+
+export const scaleChangeSuccess = createAction(
+  '[Drawings] Scale Change Success',
+  props<{ drawingId: any, newScale: Scale }>()
+);

@@ -946,7 +946,7 @@ describe('DiscoverySearchAdapter', () => {
     describe('loadFilterCategories', () => {
       [
         { key: ProductClassification.manufacturerName, heading: 'Manufacturer' },
-        { key: ProductClassification.componentGroup, heading: 'Component Group' },
+        { key: ProductClassification.componentGroup, heading: 'Item Categories' },
       ].forEach((testCase) => {
         it(`should provide the top level category: ${testCase.key}`, () => {
           const subject = TestBed.inject(DiscoverySearchAdapter);
