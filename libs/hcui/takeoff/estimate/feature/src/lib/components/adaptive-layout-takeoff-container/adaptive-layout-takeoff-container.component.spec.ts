@@ -1,12 +1,12 @@
+import { Component, ElementRef, NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks } from '@angular/core/testing';
-import { AdaptiveLayoutTakeoffContainerComponent } from './adaptive-layout-takeoff-container.component';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { Subject } from 'rxjs';
-import { NO_ERRORS_SCHEMA, Component, signal, ElementRef } from '@angular/core';
 import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { MockService } from 'ng-mocks';
+import { Subject } from 'rxjs';
 import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
+import { AdaptiveLayoutTakeoffContainerComponent } from './adaptive-layout-takeoff-container.component';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',

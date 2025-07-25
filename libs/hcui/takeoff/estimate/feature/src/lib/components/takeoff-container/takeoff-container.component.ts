@@ -1,8 +1,8 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output, signal, input, output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, input, OnInit, Output, output } from '@angular/core';
 
+import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
-import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 
 @Component({
   selector: 'mep-takeoff-container',

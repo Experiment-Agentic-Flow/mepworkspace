@@ -386,39 +386,33 @@ describe('TakeoffToolbarComponent', () => {
     });
 
     it('should expand area when toolbar item is clicked while isCollapsed is true', () => {
+      // Arrange
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       const component = fixture.componentInstance;
-
-      // Set component to collapsed state
       component['toggleCollapsedState'](true);
       expect(component.isCollapsed()).toBe(true);
-
-      // Spy on toggleCollapsedState
       const toggleSpy = jest.spyOn(component as any, 'toggleCollapsedState');
 
-      // Click toolbar item
+      // Act
       component.onTakeoffToolbarItemClick(ToolbarOptions.AuditTrail);
 
-      // Expect toggleCollapsedState to be called with false
+      // Assert
       expect(toggleSpy).toHaveBeenCalledWith(false);
       expect(component.isCollapsed()).toBe(false);
     });
 
     it('should not modify collapse state when toolbar item is clicked while isCollapsed is false', () => {
+      // Arrange
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       const component = fixture.componentInstance;
-
-      // Set component to expanded state
       component['toggleCollapsedState'](false);
       expect(component.isCollapsed()).toBe(false);
-
-      // Spy on toggleCollapsedState
       const toggleSpy = jest.spyOn(component as any, 'toggleCollapsedState');
 
-      // Click toolbar item
+      // Act
       component.onTakeoffToolbarItemClick(ToolbarOptions.AuditTrail);
 
-      // Expect toggleCollapsedState not to be called to change collapse state
+      // Assert
       expect(toggleSpy).not.toHaveBeenCalledWith(false);
       expect(component.isCollapsed()).toBe(false);
     });
@@ -426,60 +420,56 @@ describe('TakeoffToolbarComponent', () => {
 
   describe('Expand and Collapse Area Methods', () => {
     it('should set isCollapsed to false when expandArea is called', () => {
+      // Arrange
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       const component = fixture.componentInstance;
-
-      // Set initial state to collapsed
       component['toggleCollapsedState'](true);
       expect(component.isCollapsed()).toBe(true);
 
-      // Call expandArea method
+      // Act
       component.expandArea();
 
-      // Verify isCollapsed is set to false
+      // Assert
       expect(component.isCollapsed()).toBe(false);
     });
 
     it('should set isCollapsed to true when collapseArea is called', () => {
+      // Arrange
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       const component = fixture.componentInstance;
-
-      // Set initial state to expanded
       component['toggleCollapsedState'](false);
       expect(component.isCollapsed()).toBe(false);
 
-      // Call collapseArea method
+      // Act
       component.collapseArea();
 
-      // Verify isCollapsed is set to true
+      // Assert
       expect(component.isCollapsed()).toBe(true);
     });
 
     it('should emit toggleCollapseButton with false when expandArea is called', () => {
+      // Arrange
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       const component = fixture.componentInstance;
-
-      // Spy on the output emitter
       jest.spyOn(component.toggleCollapseButton, 'emit');
 
-      // Call expandArea method
+      // Act
       component.expandArea();
 
-      // Verify emit was called with false
+      // Assert
       expect(component.toggleCollapseButton.emit).toHaveBeenCalledWith(false);
     });
 
     it('should emit toggleCollapseButton with true when collapseArea is called', () => {
+      // Arrange
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       const component = fixture.componentInstance;
-
-      // Spy on the output emitter
       jest.spyOn(component.toggleCollapseButton, 'emit');
 
-      // Call collapseArea method
+      // Act
       component.collapseArea();
 
-      // Verify emit was called with true
+      // Assert
       expect(component.toggleCollapseButton.emit).toHaveBeenCalledWith(true);
     });
   });
@@ -487,83 +477,69 @@ describe('TakeoffToolbarComponent', () => {
   describe('chevronDirection computed property', () => {
     describe('when isCollapseButton is false (default)', () => {
       it('should return chevron_double_up when isCollapsed is false', () => {
+        // Arrange
         const fixture = TestBed.createComponent(TakeoffToolbarComponent);
         const component = fixture.componentInstance;
 
-        // Ensure isCollapsed is false
+        // Act
         component['toggleCollapsedState'](false);
 
-        // Check chevron direction
+        // Assert
         expect(component.chevronDirection()).toBe('chevron_double_up');
       });
 
       it('should return chevron_double_down when isCollapsed is true', () => {
+        // Arrange
         const fixture = TestBed.createComponent(TakeoffToolbarComponent);
         const component = fixture.componentInstance;
 
-        // Set isCollapsed to true
+        // Act
         component['toggleCollapsedState'](true);
 
-        // Check chevron direction
+        // Assert
         expect(component.chevronDirection()).toBe('chevron_double_down');
       });
     });
 
     describe('when isCollapseButton is true (inverted direction)', () => {
       it('should return chevron_double_down when isCollapsed is false', () => {
+        // Arrange
         const fixture = TestBed.createComponent(TakeoffToolbarComponent);
         const component = fixture.componentInstance;
         fixture.componentRef.setInput('isCollapseButton', true);
 
-        // Ensure isCollapsed is false
+        // Act
         component['toggleCollapsedState'](false);
 
-        // Check chevron direction - should be inverted
+        // Assert
         expect(component.chevronDirection()).toBe('chevron_double_down');
       });
 
       it('should return chevron_double_up when isCollapsed is true', () => {
+        // Arrange
         const fixture = TestBed.createComponent(TakeoffToolbarComponent);
         const component = fixture.componentInstance;
         fixture.componentRef.setInput('isCollapseButton', true);
 
-        // Set isCollapsed to true
+        // Act
         component['toggleCollapsedState'](true);
 
-        // Check chevron direction - should be inverted
+        // Assert
         expect(component.chevronDirection()).toBe('chevron_double_up');
       });
     });
     it('should react to changes in isCollapsed signal', () => {
+      // Arrange
       const fixture = TestBed.createComponent(TakeoffToolbarComponent);
       const component = fixture.componentInstance;
-
-      // Initial state
       component['toggleCollapsedState'](false);
       expect(component.chevronDirection()).toBe('chevron_double_up');
 
-      // Change isCollapsed
+      // Act
       component['toggleCollapsedState'](true);
+
+      // Assert
       expect(component.chevronDirection()).toBe('chevron_double_down');
-    });
-
-    // Since we can't easily mock input signals in tests, let's skip this test
-    // and test the specific chevron logic directly
-    it('should invert chevron direction when isCollapseButton is true', () => {
-      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
-      const component = fixture.componentInstance;
-
-      // Set isCollapsed to true
-      component['toggleCollapsedState'](true);
-
-      // We can't directly set the input signal, so instead let's test the logic of the computed property
-      // If isCollapseButton is true and isCollapsed is true, it should return 'chevron_double_up'
-      const invertedOutput = component.isCollapsed() && true ? 'chevron_double_up' : 'chevron_double_down';
-      expect(invertedOutput).toBe('chevron_double_up');
-
-      // If isCollapseButton is false and isCollapsed is true, it should return 'chevron_double_down'
-      const normalOutput = component.isCollapsed() && false ? 'chevron_double_up' : 'chevron_double_down';
-      expect(normalOutput).toBe('chevron_double_down');
     });
   });
 
