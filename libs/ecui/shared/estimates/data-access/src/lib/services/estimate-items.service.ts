@@ -1,9 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { MEPAuditViewEstimateItemDto } from '../models/dto/estimate-item';
-import { EstimateItemBatchDeleteRequest, EstimateItemDeleteRequest } from '../+state/estimate-items/estimate-items.actions';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { EstimatesConfig } from '../config/estimate.config';
 
 @Injectable({
@@ -16,6 +13,9 @@ export class EstimateItemService {
     this.apiUriItem = env.estimateItemURI;
   }
 
+  // This method "addEstimateItems" is terribly named.  It is used to submit trackablechanges
+  // to the estimateItem service which will handle updating history for any type of record,
+  // but it also parseds the trackable changes for estimateItem records and actually does the work of adding, updating, and deleting them  
   addEstimateItems(value: string[]): Observable<any> {
     return this.client.post<string[]>(`${this.apiUriItem}/History`, value, { headers: this.getHeaders });
   }
