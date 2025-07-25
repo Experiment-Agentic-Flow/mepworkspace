@@ -89,11 +89,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
-  readonly isChangeScaleInProgress$ =
-    this.drawingsApi.isChangeScaleInProgress$.pipe(
-      map(isChangeScaleInProgress =>
-        isChangeScaleInProgress && this.drawingsApi.showSpinnerDuringScaleChange
-      )
+  readonly isChangeScaleInProgress$ = this.drawingsApi.isChangeScaleInProgress$.pipe(
+    map((isChangeScaleInProgress) => isChangeScaleInProgress && this.drawingsApi.showSpinnerDuringScaleChange)
   );
 
   constructor(
@@ -120,7 +117,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private featureFlagsApi: FeatureFlagsApi,
-    private drawingsApi: DrawingsApi,
+    private drawingsApi: DrawingsApi
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -155,12 +152,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((data) => {
-        if (
-          data.groupsToCreate.length === 1 &&
-          data.groupsToUpdate.length === 0 &&
-          data.groupIdsToDelete.length === 0
-        ) {
-          this.coreTakeoffFacade.commitTakeoff();
+        if (data.groupsToCreate.length >= 1 && data.groupsToUpdate.length === 0 && data.groupIdsToDelete.length === 0) {
+          this.coreTakeoffFacade.commitTakeoff(); //
         } else {
           this.saveAnnotationGroups(data);
         }
@@ -178,6 +171,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.resetRunOnTakeoffMeasureChanged();
     this.resetRunOnTakeoffQuantityCleared();
     this.resetOnTakeoffFinished();
+    this.endRun();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
 
@@ -360,9 +354,19 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.disableGraphicalTakeoff = false;
       this.openAndEnableBottomPanel();
-      this.sharedGraphicalTakeoffApi.cancelRun(true);
+      this.sharedGraphicalTakeoffApi.cancelRun(true); //
       this.takeoffAutomaticFittingService.finalizeFittingGeneration();
     });
+  }
+
+  private endRun() {
+    this.coreTakeoffFacade.takeoffCommitted$
+      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.coreTakeoffFacade.activeTakeoff$))
+      .subscribe(([_, activeTakeoff]) => {
+        if (activeTakeoff.isLinked && activeTakeoff.mode === TakeoffMode.Add)
+          this.sharedGraphicalTakeoffApi.endRun(false);
+        else this.coreTakeoffFacade.commitTakeoff();
+      });
   }
 
   private resetRunOnTakeoffMeasureChanged() {
