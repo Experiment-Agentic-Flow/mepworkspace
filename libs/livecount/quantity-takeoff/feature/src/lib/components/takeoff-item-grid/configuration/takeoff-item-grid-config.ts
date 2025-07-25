@@ -10,14 +10,22 @@ import { ItemType, OriginType, OriginTypeTranslated } from '@hcworkspace/livecou
 import { StateService } from '../../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
-import { QuantityTakeoffService, RequestOptions } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  QuantityTakeoffService,
+  QuantityTakeoffOPFSService,
+  loadTakeoffManager,
+  takeoffManagerLoadedSuccess,
+  QuantityTakeoffPartialState,
+  ConnectFileItem,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { firstValueFrom } from 'rxjs';
-import { invisibleUnicodeText } from '../../../constants/constants';
-import { ActivePropertiesInfo, PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { ActivePropertiesInfo } from '@hcworkspace/livecount/models/model';
+import { Store } from '@ngrx/store';
 import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { UnitTypes, UnitDefinitions } from '../../../assets/default-data/unit-definitions';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyTypeToUnitTypeMap } from '../../../assets/default-data/property-type-to-unit-type-map';
+import { invisibleUnicodeText } from '../../../constants/constants';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -26,6 +34,7 @@ export class TakeoffItemGridConfig {
   quantityTakeoffItemDetailColumns: string[];
   rowSelector: string = 'rowSelector';
   detailExpand: string = 'detailExpand';
+  varies: string = 'Varies';
   jobModelProperties: string[];
   selectedEstimateMeasurementSystem: MeasurementSystem;
   validEditOperations = [
@@ -39,15 +48,23 @@ export class TakeoffItemGridConfig {
   );
   private active3DPropertiesList: ActivePropertiesInfo[] = [];
 
-  activePropertiesList(value: ActivePropertiesInfo[]) {
+  setActiveProperties(value: ActivePropertiesInfo[]) {
     this.active3DPropertiesList = value || [];
   }
+
+  getActive3DPropertiesList(): ActivePropertiesInfo[] { 
+    return this.active3DPropertiesList;
+  }
+
+  private fieldsToProject: (keyof ConnectFileItem)[] = [];
 
   constructor(
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
     private stateService: StateService,
     private translocoService: TranslocoService,
-    private quantityTakeoffService: QuantityTakeoffService
+    private quantityTakeoffService: QuantityTakeoffService,
+    private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
+    private store: Store<QuantityTakeoffPartialState>
   ) {
     this.takeoffItemGridColumnDefinition.origin.lookup = {
       dataSource: (options) => {
@@ -88,26 +105,12 @@ export class TakeoffItemGridConfig {
   }
 
   getGridColumns(): MEPColumnOptions[] {
-    const active3DProperties = this.active3DPropertiesList?.reduce((result, propItem) => {
-      if (propItem?.activeProperties?.length) {
-        return [
-          ...result,
-          ...propItem.activeProperties.map((prop) =>
-            this.getPropertiesColumnConfiguration(
-              `${prop.propertyName},${prop.pSetName}`
-            )
-          ),
-        ];
-      }
-      return result;
-    }, []);
     return [
       this.takeoffItemGridColumnDefinition.itemDescription,
       this.takeoffItemGridColumnDefinition.itemType,
       this.takeoffItemGridColumnDefinition.origin,
       this.takeoffItemGridColumnDefinition.documentName,
       this.takeoffItemGridColumnDefinition.count,
-      ...active3DProperties,
     ];
   }
 
@@ -125,18 +128,57 @@ export class TakeoffItemGridConfig {
     return originValues;
   };
 
-  getDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
-    let filter = {
-      estimateId: selectedEstimateId,
-    };
-    if (parentId) {
-      filter['parentId'] = parentId;
-    }
-    let requestOptions: RequestOptions = {
-      filterOptions: filter,
-    };
+  updateFieldsToProject = (fields: (keyof ConnectFileItem)[]) => {
+    this.fieldsToProject = fields || [];
+  };
 
-    return this.quantityTakeoffService.getDataSourceConfiguration(requestOptions);
+  getFieldsToProject(): (keyof ConnectFileItem)[] | undefined {
+    // If fieldsToProject is empty, return undefined
+    return this.fieldsToProject.length > 0 ? this.fieldsToProject : undefined;
+  }
+
+  /**
+   * Creates a DevExtreme DataSource configured to load quantity takeoff items from OPFS
+   * @param selectedEstimateId The ID of the currently selected estimate
+   * @param parentId Optional ID to load child elements instead of parent items
+   * @returns Configured DevExtreme DataSource
+   */
+  getDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
+    this.store.dispatch(loadTakeoffManager());
+    // Validate input to prevent unnecessary API calls
+    if (!selectedEstimateId) {
+      console.warn('getDataSourceConfiguration called without a valid estimate ID');
+      return new DataSource({
+        key: 'id',
+        load: () => Promise.resolve({ data: [], totalCount: 0 }),
+      });
+    }
+
+    return new DataSource({
+      key: 'id',
+      load: () => {
+        // Get fields to project from loadOptions.select if available
+        const fieldsToLoad = this.getFieldsToProject();
+
+        // Select the appropriate data source based on whether we're loading
+        // parent items or child elements
+        const dataObservable = parentId
+          ? this.quantityTakeoffOPFSService.loadEstimateElements(selectedEstimateId, parentId, fieldsToLoad)
+          : this.quantityTakeoffOPFSService.loadEstimateItems(selectedEstimateId, fieldsToLoad);
+
+        // Convert observable to promise and handle results
+        return firstValueFrom(dataObservable)
+          .then((items) => ({
+            data: items,
+            totalCount: items.length,
+          }))
+          .catch((error) => {
+            console.error(`Failed to load takeoff items for estimate ${selectedEstimateId}:`, error);
+            return { data: [], totalCount: 0 }; // Return properly structured empty result
+          });
+      },
+      onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
+    });
   }
 
   loadItemTypeCellLookupData = (cell) => {
@@ -165,6 +207,11 @@ export class TakeoffItemGridConfig {
       case this.takeoffItemGridColumnDefinition.itemDescription.dataField:
         return (cell.value as string)?.replace(invisibleUnicodeText, this.itemDescriptionForUnassigned);
       default:
+        if (cell.column.dataField.includes(',')) {
+          if (cell.value && cell.value === this.varies) {
+            return this.translocoService.translate(`quantityTakeoffFeature.varies`);
+          }
+        }
         return cell.value;
     }
   };
@@ -219,9 +266,26 @@ export class TakeoffItemGridConfig {
     }
   }
 
-  getAllApplicableColumns() {
-    //All Applicable Columns other than Row selector
-    return [...this.quantityTakeoffItemDetailColumns.filter((column) => column !== this.rowSelector)];
+  getAllApplicableColumns(): MEPColumnOptions[] {
+    const active3DProperties = this.active3DPropertiesList?.reduce((result, propItem) => {
+      if (propItem?.activeProperties?.length) {
+        return [
+          ...result,
+          ...propItem.activeProperties.map((prop) =>
+            this.getPropertiesColumnConfiguration(`${prop.propertyName},${prop.pSetName}`)
+          ),
+        ];
+      }
+      return result;
+    }, []);
+    return [
+      this.takeoffItemGridColumnDefinition.itemDescription,
+      this.takeoffItemGridColumnDefinition.itemType,
+      this.takeoffItemGridColumnDefinition.origin,
+      this.takeoffItemGridColumnDefinition.documentName,
+      this.takeoffItemGridColumnDefinition.count,
+      ...active3DProperties,
+    ];
   }
 }
 

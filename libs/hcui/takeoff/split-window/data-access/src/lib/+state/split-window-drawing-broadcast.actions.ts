@@ -39,11 +39,6 @@ export const broadcastUnlinkAnnotationFailed = createAction(
   '[Split Window Drawing Broadcast] Unlink Annotation Failed'
 );
 
-export const broadcastUpdateScale = createAction(
-  '[Split Window Drawing Broadcast] Update Scale',
-  (payload: { drawingId: string; scaleMultiplier: number }) => ({ payload })
-);
-
 export const broadcastSetActiveTakeoff = createAction(
   '[Split Window Drawing Broadcast] Set Active Takeoff',
   (payload: {
@@ -164,7 +159,7 @@ export const broadcastSetIsWindowDrawingLoaded = createAction(
 
 export const broadcastTakeoffCreated = createAction(
   '[Split Window Drawing Broadcast] Takeoff Created',
-  props<{ annotationGroup: AnnotationGroup }>()
+  props<{ annotationGroups: AnnotationGroup[] }>()
 );
 
 export const broadcastUnlinkLineItemAnnotationSuccess = createAction(
@@ -192,13 +187,22 @@ export const broadcastUpdateTakeoffByScaleChange = createAction(
   props<{ estimateId: string; scale: Scale; drawingId: string; scaleMultiplier: number }>()
 );
 
+export const broadcastUpdateTakeoffByScaleChangeSuccess = createAction(
+  '[Split Window Drawing Broadcast] Update Takeoff By Scale Change Success',
+  props<{ drawingId: string; newScale: Scale }>()
+);
+
+export const broadcastUpdateTakeoffByScaleChangeFailed = createAction(
+  '[Split Window Drawing Broadcast] Update Takeoff By Scale Change Failed',
+  props<{ drawingId: string }>()
+);
+
 export const SplitWindowBroadcastActions = {
   broadcastCombineWindowDrawing,
   broadcastLinkAnnotation,
   broadcastLinkLineItemAnnotation,
   broadcastLinkLineItemAnnotationFailed,
   broadcastUnlinkAnnotationFailed,
-  broadcastUpdateScale,
   broadcastSetActiveTakeoff,
   broadcastChangeMeasureType,
   broadcastStartDeleteTakeoff,
@@ -230,4 +234,6 @@ export const SplitWindowBroadcastActions = {
   broadcastUpdateTakeoffByScaleChange,
   broadcastUpdateAnnotationGroupSuccess,
   broadcastUpdateTakeoffSuccess,
+  broadcastUpdateTakeoffByScaleChangeSuccess,
+  broadcastUpdateTakeoffByScaleChangeFailed
 };

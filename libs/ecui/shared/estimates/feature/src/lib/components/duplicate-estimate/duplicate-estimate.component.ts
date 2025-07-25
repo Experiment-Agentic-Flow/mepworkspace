@@ -2,8 +2,8 @@
 import { Component, Output, EventEmitter, ViewChild } from '@angular/core';
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateValidator } from '../create/create-estimate.component';
-import { DropdownItem } from 'libs/ecui/ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown';
-import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
+import { DropdownItem } from "@hcworkspace/ecui/ui-common";
+import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
 import { FieldPath, FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { TranslocoService } from "@ngneat/transloco";
 

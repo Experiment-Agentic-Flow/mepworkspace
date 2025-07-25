@@ -1,11 +1,10 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Store } from '@ngrx/store';
 import { TakeoffOrchestratorPartialState } from './takeoff-orchestrator.reducer';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { takeoffOrchestratorQuery } from './takeoff-orchestrator.selectors';
-import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
+import { Actions, ofType } from '@ngrx/effects';
+import { delay, map, merge } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -19,14 +18,27 @@ export class TakeoffOrchestratorFacade {
   unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
   deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
   updateScaleInformation$ = this.store.select(takeoffOrchestratorQuery.getUpdateScaleInformation);
+  //use this observable to determine if the scale change is in progress in split window takeoff because drawing api is available only in split window drawing
+  isChangeScaleInProgress$ = merge(
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChange),
+      map(() => true),
+      delay(200)
+    ),
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess),
+      map(() => false)
+    ),
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed),
+      map(() => false)
+    )
+  );
 
-  constructor(private store: Store<TakeoffOrchestratorPartialState>) {}
-
-  createLineItemsAnnotations(lineItems: EstimateLineItem[], annotationGroup: AnnotationGroup) {
-    this.store.dispatch(
-      TakeoffOrchestratorActions.createLineItemsAnnotations({ lineItems: lineItems, annotationGroup: annotationGroup })
-    );
-  }
+  constructor(
+    private store: Store<TakeoffOrchestratorPartialState>,
+    private actions$: Actions
+  ) {}
 
   unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string }) {
     this.store.dispatch(TakeoffOrchestratorActions.unlinkLineItemAnnotation({ unlinkItem }));
@@ -50,20 +62,5 @@ export class TakeoffOrchestratorFacade {
     estimateId: string;
   }) {
     this.store.dispatch(TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItems: deleteItems }));
-  }
-
-  updateScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.store.dispatch(
-      TakeoffOrchestratorActions.updateScale({ drawingId: drawingId, scaleMultiplierRatio: scaleMultiplierRatio })
-    );
-  }
-
-  updateTakeoffByScaleChange(updateByScale: {
-    estimateId: string;
-    newScale: Scale;
-    drawingId: string;
-    scaleMultiplierRatio: number;
-  }) {
-    this.store.dispatch(TakeoffOrchestratorActions.updateTakeoffByScaleChange({ updateByScaleChange: updateByScale }));
   }
 }

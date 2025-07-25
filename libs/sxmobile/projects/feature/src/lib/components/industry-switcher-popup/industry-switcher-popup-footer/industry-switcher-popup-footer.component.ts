@@ -3,9 +3,10 @@ import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-acce
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'mep-industry-switcher-popup-footer',
-  templateUrl: './industry-switcher-popup-footer.component.html',
-  styleUrl: './industry-switcher-popup-footer.component.scss',
+    selector: 'mep-industry-switcher-popup-footer',
+    templateUrl: './industry-switcher-popup-footer.component.html',
+    styleUrl: './industry-switcher-popup-footer.component.scss',
+    standalone: false
 })
 export class IndustrySwitcherPopupFooterComponent {
   @Output() resultsShown = new EventEmitter<void>();

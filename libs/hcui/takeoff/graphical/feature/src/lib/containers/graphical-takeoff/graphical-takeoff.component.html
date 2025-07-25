@@ -4,7 +4,7 @@
 
 <div
   id="graphicalTakeoffContainer"
-  [mepSpinner]="isSpinnerVisible$ | async"
+  [mepSpinner]="(isSpinnerVisible$ | async) || (isChangeScaleInProgress$ | async)"
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
   class="hasBreadcrumbs"
@@ -22,7 +22,6 @@
           [class.disabled]="disableGraphicalTakeoff"
           [hasBottomPanel]="true"
           [takeoffIdToSelect]="selectedItemIdFromAuditTrail$"
-          (scaleChanged)="onScaleChanged($event)"
           (activateDrawingCompareMode)="onActivateDrawingCompareMode()"
         >
         </mep-main-graphical-takeoff>

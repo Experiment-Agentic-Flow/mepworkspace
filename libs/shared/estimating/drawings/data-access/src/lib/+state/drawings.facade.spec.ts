@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
-import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   ConnectFileOrFolderItem,
   DocumentToConvert,
@@ -8,18 +9,28 @@ import {
   DrawingOverlay,
   DrawingsSelectionOptions,
   Legend,
+  RenameDrawingContext,
   RunScaleDetectionOption,
   StatusType,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { Store, StoreModule } from '@ngrx/store';
+import { Store, StoreModule, createAction, props } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { Actions } from '@ngrx/effects';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { Observable, of, Subject } from 'rxjs';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
+import { scaleChangeFailed } from './drawings.actions';
+
+const MockTakeoffOrchestratorEvents = {
+  updateTakeoffByScaleChangeSuccess: {
+    type: '[TakeoffOrchestrator API] Update Takeoff By Scale Change Success'
+  }
+};
 import {
   clearSelectedDrawing,
   clearSelectedDrawingIds,
@@ -37,6 +48,8 @@ import {
   editDrawingStatus,
   editDrawingVersionText,
   editMultipleDrawingsScale,
+  scaleChange,
+  scaleChangeSuccess,
   getDrawingOverlays,
   getDrawingsWithAnnotations,
   loadDrawings,
@@ -53,7 +66,6 @@ import {
   saveDocumentToConvert,
   saveDrawingOverlay,
   saveLegend,
-  scaleChange,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -67,14 +79,30 @@ import {
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
 import { drawingsQuery } from './drawings.selectors';
-import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api'
 
 describe('DrawingsFacade', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let trimbleConversionService: TrimbleConversionService;
   let estimatesApi: EstimatesApi;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
+  let actions$: Subject<any>;
+  let drawingsConfigService: Partial<DrawingsConfigService>;
 
   beforeEach(() => {
+    actions$ = new Subject<any>();
+    const actionsObservable = new Observable(subscriber => {
+      actions$.subscribe({
+        next: (action) => subscriber.next(action),
+        error: (err) => subscriber.error(err),
+        complete: () => subscriber.complete()
+      });
+    });
+    Object.defineProperty(actionsObservable, 'pipe', {
+      value: (...operators: any[]) => {
+        return actions$.pipe(...operators);
+      }
+    });
+
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
     });
@@ -85,6 +113,14 @@ describe('DrawingsFacade', () => {
 
     trimbleConversionService = MockService(TrimbleConversionService);
 
+    drawingsConfigService = {
+      showSpinnerDuringScaleChange: true
+    };
+
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      aiScales: signal(false),
+    });
+
     TestBed.configureTestingModule({
       imports: [StoreModule.forRoot({})],
       providers: [
@@ -92,6 +128,9 @@ describe('DrawingsFacade', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: TrimbleConversionService, useValue: trimbleConversionService },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
+        { provide: Actions, useValue: actionsObservable },
+        { provide: DrawingsConfigService, useValue: drawingsConfigService }
       ],
     });
   });
@@ -411,8 +450,8 @@ describe('DrawingsFacade', () => {
       expect(trimbleConversionService.uploadFiles).toHaveBeenCalledWith(files, expect.anything());
     });
 
-    it('should save document to convert by file uploaded callback (runScaleDetectionOption false if no ff)', async () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(false));
+    it('should save document to convert by file uploaded callback (runScaleDetectionOption false)', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
 
       estimatesApi.selectedEstimate$ = of({
         id: '1111',
@@ -438,10 +477,8 @@ describe('DrawingsFacade', () => {
       });
     });
 
-    it('should save document to convert by file uploaded callback (runScaleDetectionOption true for metric if ff and estimate measurement system is metric)', async () => {
-      jest
-        .spyOn(featureFlagsApi, 'getFlagStatus')
-        .mockImplementationOnce((flag) => signal(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false));
+    it('should save document to convert by file uploaded callback (runScaleDetectionOption true for metric if feature is enabled and estimate measurement system is metric)', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(true));
 
       estimatesApi.selectedEstimate$ = of({
         id: '1111',
@@ -467,10 +504,8 @@ describe('DrawingsFacade', () => {
       });
     });
 
-    it('should save document to convert by file uploaded callback (runScaleDetectionOption true for imperial if ff and estimate measurement system is imperial)', async () => {
-      jest
-        .spyOn(featureFlagsApi, 'getFlagStatus')
-        .mockImplementation((flag) => signal(flag === 'TruEst_LC_2DCanvas_AutomateTakeoffScales' ? true : false));
+    it('should save document to convert by file uploaded callback (runScaleDetectionOption true for imperial if feature is enabled and estimate measurement system is imperial)', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(true));
 
       estimatesApi.selectedEstimate$ = of({
         id: '1111',
@@ -1148,7 +1183,7 @@ describe('DrawingsFacade', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
-      
+
       const testEstimateId = 'est-init-123';
 
       subject.drawingsPageInitialized(testEstimateId);
@@ -1173,6 +1208,338 @@ describe('DrawingsFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         DrawingsEvents.drawingsPageDestroyed({ estimateId: testEstimateId })
       );
+    });
+  });
+
+  describe('isScaleChangeInProgress$', () => {
+    it('should emit true with a 200ms delay when scaleChange action is dispatched', fakeAsync(() => {
+      const actions$ = new Subject<any>();
+      const actionsObservable = new Observable(subscriber => {
+        actions$.subscribe({
+          next: (action) => subscriber.next(action),
+          error: (err) => subscriber.error(err),
+          complete: () => subscriber.complete()
+        });
+      });
+      Object.defineProperty(actionsObservable, 'pipe', {
+        value: (...operators: any[]) => {
+          return actions$.pipe(...operators);
+        }
+      });
+      TestBed.overrideProvider(Actions, { useValue: actionsObservable });
+      TestBed.overrideProvider(DrawingsConfigService, {
+        useValue: { showSpinnerDuringScaleChange: true }
+      });
+
+      const facade = TestBed.inject(DrawingsFacade);
+
+      const emittedValues: boolean[] = [];
+      const subscription = facade.isScaleChangeInProgress$.subscribe((value) => emittedValues.push(value));
+
+      expect(emittedValues.length).toBe(0);
+
+      actions$.next(scaleChange({
+        newScale: {} as Scale,
+        drawing: {} as Drawing,
+        scaleMultiplier: 1
+      }));
+
+      tick(100);
+      expect(emittedValues.length).toBe(0);
+
+      tick(101);
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toBe(true);
+
+      subscription.unsubscribe();
+      flush();
+    }));
+
+    it('should emit false when scaleChangeSuccess action is dispatched', () => {
+      const actions$ = new Subject<any>();
+      const actionsObservable = new Observable(subscriber => {
+        actions$.subscribe({
+          next: (action) => subscriber.next(action),
+          error: (err) => subscriber.error(err),
+          complete: () => subscriber.complete()
+        });
+      });
+      Object.defineProperty(actionsObservable, 'pipe', {
+        value: (...operators: any[]) => {
+          return actions$.pipe(...operators);
+        }
+      });
+      TestBed.overrideProvider(Actions, { useValue: actionsObservable });
+      TestBed.overrideProvider(DrawingsConfigService, {
+        useValue: { showSpinnerDuringScaleChange: true }
+      });
+
+      const facade = TestBed.inject(DrawingsFacade);
+
+      const emittedValues: boolean[] = [];
+      const subscription = facade.isScaleChangeInProgress$.subscribe((value) => emittedValues.push(value));
+
+      expect(emittedValues.length).toBe(0);
+
+      actions$.next(scaleChangeSuccess({
+        drawingId: 'drawing-1',
+        newScale: {} as Scale
+      }));
+
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toBe(false);
+
+      subscription.unsubscribe();
+    });
+
+    it('should emit false when scaleChangeFailed action is dispatched', () => {
+      const actions$ = new Subject<any>();
+      const actionsObservable = new Observable(subscriber => {
+        actions$.subscribe({
+          next: (action) => subscriber.next(action),
+          error: (err) => subscriber.error(err),
+          complete: () => subscriber.complete()
+        });
+      });
+      Object.defineProperty(actionsObservable, 'pipe', {
+        value: (...operators: any[]) => {
+          return actions$.pipe(...operators);
+        }
+      });
+      TestBed.overrideProvider(Actions, { useValue: actionsObservable });
+      TestBed.overrideProvider(DrawingsConfigService, {
+        useValue: { showSpinnerDuringScaleChange: true }
+      });
+
+      const facade = TestBed.inject(DrawingsFacade);
+
+      const emittedValues: boolean[] = [];
+      const subscription = facade.isScaleChangeInProgress$.subscribe((value) => emittedValues.push(value));
+
+      expect(emittedValues.length).toBe(0);
+
+      actions$.next(scaleChangeFailed({
+        drawingId: 'drawing-1'
+      }));
+
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toBe(false);
+
+      subscription.unsubscribe();
+    });
+
+    it('should emit true when scaleChange action occurs and then false after scaleChangeSuccess', fakeAsync(() => {
+      const facade = TestBed.inject(DrawingsFacade);
+      const emittedValues: boolean[] = [];
+      const subscription = facade.isScaleChangeInProgress$.subscribe((value) => emittedValues.push(value));
+
+      actions$.next(scaleChange({
+        newScale: { id: 'scale-id' } as Scale,
+        drawing: { id: 'test-drawing-id' } as Drawing,
+        scaleMultiplier: 1
+      }));
+
+      tick(200);
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toBe(true);
+
+      actions$.next(scaleChangeSuccess({
+        drawingId: 'test-drawing-id',
+        newScale: { id: 'scale-id' } as Scale
+      }));
+
+      tick(0);
+      expect(emittedValues.length).toBe(2);
+      expect(emittedValues[1]).toBe(false);
+
+      subscription.unsubscribe();
+      flush();
+    }));
+
+    it('should correctly handle the sequence of scale change start and failure', fakeAsync(() => {
+      const facade = TestBed.inject(DrawingsFacade);
+      const emittedValues: boolean[] = [];
+      const subscription = facade.isScaleChangeInProgress$.subscribe((value) => emittedValues.push(value));
+
+      actions$.next(scaleChange({
+        newScale: { id: 'scale-id' } as Scale,
+        drawing: { id: 'test-drawing-id' } as Drawing,
+        scaleMultiplier: 1
+      }));
+
+      tick(200);
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toBe(true);
+
+      actions$.next(scaleChangeFailed({
+        drawingId: 'test-drawing-id'
+      }));
+
+      tick(0);
+      expect(emittedValues.length).toBe(2);
+      expect(emittedValues[1]).toBe(false);
+
+      subscription.unsubscribe();
+      flush();
+    }));
+
+    it('should handle multiple scale change operations correctly', fakeAsync(() => {
+      const facade = TestBed.inject(DrawingsFacade);
+      const emittedValues: boolean[] = [];
+      const subscription = facade.isScaleChangeInProgress$.subscribe((value) => emittedValues.push(value));
+
+      actions$.next(scaleChange({
+        newScale: { id: 'scale-1' } as Scale,
+        drawing: { id: 'drawing-1' } as Drawing,
+        scaleMultiplier: 1
+      }));
+      tick(200);
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toBe(true);
+
+      actions$.next(scaleChangeSuccess({
+        drawingId: 'drawing-1',
+        newScale: { id: 'scale-1' } as Scale
+      }));
+      tick(0);
+      expect(emittedValues.length).toBe(2);
+      expect(emittedValues[1]).toBe(false);
+
+      actions$.next(scaleChange({
+        newScale: { id: 'scale-2' } as Scale,
+        drawing: { id: 'drawing-2' } as Drawing,
+        scaleMultiplier: 1
+      }));
+      tick(200);
+      expect(emittedValues.length).toBe(3);
+      expect(emittedValues[2]).toBe(true);
+
+      actions$.next(scaleChangeFailed({
+        drawingId: 'drawing-2'
+      }));
+      tick(0);
+      expect(emittedValues.length).toBe(4);
+      expect(emittedValues).toEqual([true, false, true, false]);
+
+      subscription.unsubscribe();
+      flush();
+    }));
+
+    it('should apply exactly 200ms delay to true emissions and no delay to false emissions', fakeAsync(() => {
+      const facade = TestBed.inject(DrawingsFacade);
+      const emittedValues: { value: boolean, timestamp: number }[] = [];
+      let timeNow = 0;
+
+      const mockDateNow = jest.spyOn(Date, 'now').mockImplementation(() => timeNow);
+
+      const subscription = facade.isScaleChangeInProgress$.subscribe((value) => {
+        emittedValues.push({ value, timestamp: Date.now() });
+      });
+
+      actions$.next(scaleChange({
+        newScale: { id: 'scale-id' } as Scale,
+        drawing: { id: 'test-drawing-id' } as Drawing,
+        scaleMultiplier: 1
+      }));
+
+      timeNow += 100;
+      tick(100);
+      expect(emittedValues.length).toBe(0);
+
+      timeNow += 100;
+      tick(100);
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0].value).toBe(true);
+      expect(emittedValues[0].timestamp).toBe(200);
+
+      actions$.next(scaleChange({
+        newScale: { id: 'scale-id-2' } as Scale,
+        drawing: { id: 'test-drawing-id-2' } as Drawing,
+        scaleMultiplier: 1
+      }));
+      timeNow += 200;
+      tick(200);
+
+      actions$.next(scaleChangeSuccess({
+        drawingId: 'test-drawing-id',
+        newScale: { id: 'scale-id' } as Scale
+      }));
+      tick(0);
+
+      expect(emittedValues.length).toBe(3);
+      expect(emittedValues[2].value).toBe(false);
+      expect(emittedValues[2].timestamp).toBe(timeNow);
+
+      mockDateNow.mockRestore();
+      subscription.unsubscribe();
+      flush();
+    }));
+
+    it('should handle concurrent scale change operations correctly', fakeAsync(() => {
+      const facade = TestBed.inject(DrawingsFacade);
+      const emittedValues: boolean[] = [];
+      const subscription = facade.isScaleChangeInProgress$.subscribe((value) => {
+        emittedValues.push(value);
+      });
+
+      actions$.next(scaleChange({
+        newScale: { id: 'scale-1' } as Scale,
+        drawing: { id: 'drawing-1' } as Drawing,
+        scaleMultiplier: 1
+      }));
+      tick(100);
+
+      actions$.next(scaleChange({
+        newScale: { id: 'scale-2' } as Scale,
+        drawing: { id: 'drawing-2' } as Drawing,
+        scaleMultiplier: 1
+      }));
+      tick(100);
+
+      expect(emittedValues.length).toBe(1);
+      expect(emittedValues[0]).toBe(true);
+
+      tick(100);
+      expect(emittedValues.length).toBe(2);
+      expect(emittedValues[1]).toBe(true);
+
+      actions$.next(scaleChangeSuccess({
+        drawingId: 'drawing-1',
+        newScale: { id: 'scale-1' } as Scale
+      }));
+      tick(0);
+
+      expect(emittedValues.length).toBe(3);
+      expect(emittedValues[2]).toBe(false);
+
+      actions$.next(scaleChange({
+        newScale: { id: 'scale-3' } as Scale,
+        drawing: { id: 'drawing-3' } as Drawing,
+        scaleMultiplier: 1
+      }));
+      tick(200);
+
+      expect(emittedValues.length).toBe(4);
+      expect(emittedValues[3]).toBe(true);
+
+      subscription.unsubscribe();
+      flush();
+    }));
+  });
+
+  describe('showSpinnerDuringScaleChange', () => {
+    it('should reflect the value of drawingsConfigService.showSpinnerDuringScaleChange', () => {
+      const mockDrawingsConfigService = { showSpinnerDuringScaleChange: true };
+      TestBed.overrideProvider(DrawingsConfigService, {
+        useValue: mockDrawingsConfigService
+      });
+
+      const subject = TestBed.inject(DrawingsFacade);
+
+      expect(subject.showSpinnerDuringScaleChange).toBe(mockDrawingsConfigService.showSpinnerDuringScaleChange);
+
+      mockDrawingsConfigService.showSpinnerDuringScaleChange = false;
+      expect(subject.showSpinnerDuringScaleChange).toBe(false);
     });
   });
 });

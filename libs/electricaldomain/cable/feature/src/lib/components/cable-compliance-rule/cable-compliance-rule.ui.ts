@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatChipsModule } from '@angular/material/chips';
 import { CableFacade, ComplianceRule, ComplianceRuleOptions } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -10,21 +10,22 @@ import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 defineCustomElements();
 
 @Component({
-  selector: 'mep-cable-compliance-rule-ui',
-  standalone: true,
-  imports: [CommonModule, MatChipsModule, MatIconModule, TranslocoDirective],
-  templateUrl: './cable-compliance-rule.ui.html',
-  styleUrls: ['./cable-compliance-rule.ui.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-cable-compliance-rule-ui',
+    imports: [CommonModule, MatChipsModule, MatIconModule, TranslocoDirective],
+    templateUrl: './cable-compliance-rule.ui.html',
+    styleUrls: ['./cable-compliance-rule.ui.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableComplianceRuleUi {
 
   complianceRules$: Observable<ComplianceRule | undefined>;
   complianceRulesOptions$: Observable<ComplianceRuleOptions | undefined>;
+  isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private cableFacade: CableFacade, private tlService: TranslocoService) {
     this.complianceRulesOptions$ = cableFacade.fetchedComplianceRulesOptions$;
     this.complianceRules$ = cableFacade.complianceRules$;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   isCompliant(cmpRule: ComplianceRule, opts: ComplianceRuleOptions): boolean {

@@ -25,7 +25,6 @@
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-graphical-takeoff-settings-data-access"],
       "options": {
         "jestConfig": "libs/shared/estimating/graphical-takeoff-settings/data-access/jest.config.ts",
-        "tsConfig": "libs/shared/estimating/graphical-takeoff-settings/data-access/tsconfig.spec.json",
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]
         }

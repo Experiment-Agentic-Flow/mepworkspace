@@ -22,6 +22,7 @@ export class FileReplacementPopupComponent implements OnInit, OnDestroy {
     },
   };
   description: string;
+  isDownloadingSingleFile: boolean;
 
   constructor(private popupControlService: PopupControlService) {}
 
@@ -47,9 +48,10 @@ export class FileReplacementPopupComponent implements OnInit, OnDestroy {
 
   private setDescription(description: ReplaceFilesPopupDescription): void {
     const { filesCount, fileName } = description;
+    this.isDownloadingSingleFile = filesCount === 1;
     this.description =
-      filesCount === 1
-        ? `“${fileName}” already exists. Replacing it will overwrite its existing contents.`
-        : `${filesCount} files including “${fileName}” already exist. Replacing them will overwrite their existing contents.`;
+      this.isDownloadingSingleFile
+      ? `“${fileName}” already exists. Replacing it will overwrite its content.`
+      : `Multiple files, including “${fileName}”, already exist. Replacing them will overwrite their content.`;
   }
 }

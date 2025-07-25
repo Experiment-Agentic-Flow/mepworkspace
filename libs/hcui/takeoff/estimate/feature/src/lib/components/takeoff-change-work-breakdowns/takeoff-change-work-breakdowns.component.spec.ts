@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
-import { WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNodeExtended, WbsUpdate, WbsUpdateAction, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import {
   DrawingSelectionComponent,
   SharedDrawingsFeatureModule,
@@ -16,6 +16,7 @@ import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data
 import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { TakeoffChangeWorkBreakdownsComponent } from './takeoff-change-work-breakdowns.component';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 
 describe('TakeoffChangeWorkBreakdownsComponent', () => {
   let component: TakeoffChangeWorkBreakdownsComponent;
@@ -31,6 +32,9 @@ describe('TakeoffChangeWorkBreakdownsComponent', () => {
     estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
       get isLineItemError() {
         return signal(null);
+      },
+      get isWbsUpdatedSuccessfully() {
+        return signal(false);
       },
     });
     spyOnAllFunctions(estimateTakeoffFacade);
@@ -118,15 +122,61 @@ describe('TakeoffChangeWorkBreakdownsComponent', () => {
   });
 
   describe('onSubmit', () => {
-    it('should close the popup', () => {
+    it('should call updateEstimateLineItemsWbs when onSubmit is called', () => {
+      const estimateId = '123';
+      const selectedTags = [
+        {
+          id: '1234',
+          nodeName: 'node1',
+          treeName: 'WorkBreakdown2',
+          forestId: 'forest1',
+          treeId: 'treeId1',
+        } as WbsNodeExtended,
+        {
+          id: '1111',
+          nodeName: 'node2',
+          isSelected: true,
+          treeName: 'WorkBreakdown3',
+          forestId: 'forest1',
+          treeId: 'treeId2',
+        } as WbsNodeExtended,
+        {
+          id: '1115',
+          nodeName: 'node2',
+          isSelected: true,
+          treeName: 'WorkBreakdown4',
+          forestId: 'forest1',
+          treeId: 'treeId3',
+        } as WbsNodeExtended,
+      ];
+      const selectedItems = [
+        { id: '1', quantity: 10 } as EstimateLineItem,
+        { id: '2', quantity: 20 } as EstimateLineItem,
+      ];
+
+      const wbsUpdateRequest: WbsUpdate = {
+        estimateId: estimateId,
+        lineIds: ['line1', 'line2', 'line3'],
+        workBreakdown1: { value: 'WBS1', action: WbsUpdateAction.Set },
+        workBreakdown2: { value: 'WBS2', action: WbsUpdateAction.Set },
+        workBreakdown3: { value: 'WBS3', action: WbsUpdateAction.Set },
+        workBreakdown4: { value: 'WBS4', action: WbsUpdateAction.Set },
+      };
+
+      jest.spyOn(estimateApi, 'selectedEstimateId').mockReturnValue(estimateId);
+      jest.spyOn(selectedItemsSignalService, 'getSelectedItems').mockReturnValue(selectedItems);
+      jest.spyOn(hcuiWbsApi, 'selectedTags').mockReturnValue(selectedTags);
+
+      jest.spyOn(takeoffWbsService, 'setWbsDataForUpdate').mockReturnValue(wbsUpdateRequest);
+
       createComponent();
-      jest.spyOn(component.isPopUpOpen, 'emit');
       component.onSubmit();
-      expect(component.isPopUpOpen.emit).toHaveBeenCalledWith(false);
+
+      expect(takeoffWbsService.setWbsDataForUpdate).toHaveBeenCalledWith(estimateId, selectedItems, selectedTags);
+      expect(estimateTakeoffFacade.updateEstimateLineItemsWbs).toHaveBeenCalledWith(wbsUpdateRequest);
+      expect(component.isBusy).toBeTruthy();
     });
   });
-
-
 
   describe('constructor', () => {
     it('should reset correctly after failure', () => {
@@ -214,5 +264,66 @@ describe('TakeoffChangeWorkBreakdownsComponent', () => {
 
       expect(hcuiWbsApi.setSelectedTags).not.toHaveBeenCalled();
     });
-  })
+
+    it('should disable save button every time the change wbs dialog is opened', () => {
+      createComponent({ visible: false });
+      component.hasWbsChanges.set(true);
+      expect(component.hasWbsChanges()).toBeTruthy();
+
+      fixture.componentRef.setInput('visible', true);
+      fixture.detectChanges();
+
+      expect(component.hasWbsChanges()).toBeFalsy();
+    });
+
+    it('should update hasWbsChanges when the user changes a value and the form is marked as dirty', () => {
+      createComponent();
+
+      // Create a mock form with a valueChanges observable
+      const valueChangesSpy = jest.fn();
+      const mockForm = {
+        valueChanges: {
+          pipe: jest.fn().mockReturnValue({
+            subscribe: (fn) => {
+              valueChangesSpy.mockImplementation(fn);
+              return { unsubscribe: jest.fn() };
+            },
+          }),
+        },
+        dirty: true,
+      };
+
+      component.wbsSelectComponent = {
+        form: jest.fn().mockReturnValue(mockForm),
+      } as any;
+
+      component.hasWbsChanges.set(false);
+      component['trackFormWbsChanges']();
+      fixture.componentRef.setInput('visible', true);
+      expect(mockForm.valueChanges.pipe).toHaveBeenCalled();
+
+      // Simulate form value change
+      valueChangesSpy();
+
+      expect(component.hasWbsChanges()).toBe(true);
+    });
+  });
+
+  it('should emit wbsUpdateSuccess and close popup when isWbsUpdatedSuccessfully becomes true', () => {
+    const isWbsUpdatedSuccessfully = signal(false);
+    jest.spyOn(estimateTakeoffFacade, 'isWbsUpdatedSuccessfully').mockImplementation(isWbsUpdatedSuccessfully);
+
+    createComponent();
+    jest.spyOn(component.wbsUpdateSuccess, 'emit');
+    jest.spyOn(component.isPopUpOpen, 'emit');
+
+    expect(component.isBusy).toBeFalsy();
+    component.isBusy = true;
+    isWbsUpdatedSuccessfully.set(true);
+    fixture.detectChanges();
+
+    expect(component.wbsUpdateSuccess.emit).toHaveBeenCalledWith(true);
+    expect(component.isPopUpOpen.emit).toHaveBeenCalledWith(false);
+    expect(component.isBusy).toBeFalsy();
+  });
 });

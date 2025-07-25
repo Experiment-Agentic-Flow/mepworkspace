@@ -1,63 +1,86 @@
-<div class="connect-applications" [mepSpinner]="areApplicationLoading" mepSpinnerSize="large">
+<div *ngIf="areApplicationLoading" class="loading-spinner-container">
+  <div [mepSpinner]="true" mepSpinnerSize="large"></div>
+  <div class="loading-spinner-text">Loading...</div>
+</div>
+
+<div class="connect-applications" *ngIf="!areApplicationLoading">
   <h1>Connect Applications</h1>
   <p>Optimize your processes with our applications</p>
 
   <div class="connect-applications-main">
     <img src="/assets/images/icons/connect.svg" />
     <p class="connect-applications-main-header">Download Ferguson Connector App</p>
-    <p class="connect-applications-main-subheader">Create Bills of Materials from your VDC application for procurement in Ferguson Xchange.</p>
+    <p class="connect-applications-main-subheader">
+      Create Bills of Materials from your VDC application for procurement in Ferguson Xchange.
+    </p>
 
     <div class="download-section">
       <ng-container *ngFor="let item of connectApplications">
         <ng-container *ngIf="item.files.length > 1; else oneFile">
-          <dx-drop-down-box
-            fieldTemplate="field"
-            labelMode="floating"
-            class="connect-app-drop-box"
-            [ngClass]="{'active': item.id === ConnectAppTypesEnum.Fabrication && isFabricationExpanded || item.id === ConnectAppTypesEnum.Revit && isRevitExpanded}"
-            (onOpened)="onOpened(item.id)"
-            (onClosed)="onClosed(item.id)"
-          >
-            <div *dxTemplate="let data of 'field'">
-              <div class="drop-down-custom-field">
-                <img [src]="'/assets/images/icons/download-white.svg'" alt="Download icon" />
-                <div>
-                  {{appConnectors[item.id]}}
+          <div>
+            <h4>{{ appConnectors[item.id].title }}</h4>
+            <dx-drop-down-box
+              fieldTemplate="field"
+              labelMode="floating"
+              class="connect-app-drop-box"
+              [dropDownOptions]="{
+                position: {
+                  my: 'left top',
+                  at: 'left bottom',
+                  of: '.connect-app-drop-box',
+                  offset: '0 1',
+                },
+                width: 'max-content',
+                wrapperAttr: { class: 'connect-apptications-dropdown-box-overlay' },
+              }"
+              [ngClass]="{ active: appConnectors[item.id].isExpanded }"
+              [(opened)]="appConnectors[item.id].isExpanded"
+            >
+              <div *dxTemplate="let data of 'field'">
+                <div class="drop-down-custom-field">
+                  <img [src]="'/assets/images/icons/download-white.svg'" alt="Download icon" />
+                  <div>
+                    {{ appConnectors[item.id].button }}
+                  </div>
+                  <dx-text-box [value]="" [width]="0" [readOnly]="true"> </dx-text-box>
                 </div>
-                <dx-text-box
-                  [value]=""
-                  [width]="0"
-                  [readOnly]="true"
-                >
-                </dx-text-box>
               </div>
-            </div>
-            <ng-container *ngFor="let file of item.files">
-              <dxi-item>
-                <mep-connect-applications-item
-                  [type]="ConnectItemTypesEnum.Child"
-                  [title]="file.fileName"
-                  [id]="file.fileId"
-                  [appType]="item.id"
-                  (loadingStateChange)="onLoadingStateChange($event)"
-                ></mep-connect-applications-item>
-              </dxi-item>
-            </ng-container>
-            <div *dxTemplate="let data of 'dropDownButton'">
-              <img [src]="item.id === ConnectAppTypesEnum.Fabrication && isFabricationExpanded || item.id === ConnectAppTypesEnum.Revit && isRevitExpanded ?
-               '/assets/images/icons/expand-less-white.svg' : '/assets/images/icons/expand-more-white.svg'" alt="Expand icon" />
-            </div>
-          </dx-drop-down-box>
+              <ng-container *ngFor="let file of item.files">
+                <dxi-item>
+                  <mep-connect-applications-item
+                    [type]="ConnectItemTypesEnum.Child"
+                    [title]="file.fileName"
+                    [id]="file.fileId"
+                    [appType]="item.id"
+                    (loadingStateChange)="onLoadingStateChange($event)"
+                  ></mep-connect-applications-item>
+                </dxi-item>
+              </ng-container>
+              <div *dxTemplate="let data of 'dropDownButton'">
+                <img
+                  [src]="
+                    appConnectors[item.id].isExpanded
+                      ? '/assets/images/icons/expand-less-white.svg'
+                      : '/assets/images/icons/expand-more-white.svg'
+                  "
+                  alt="Expand icon"
+                />
+              </div>
+            </dx-drop-down-box>
+          </div>
         </ng-container>
 
         <ng-template #oneFile>
-          <mep-connect-applications-item
-            [type]="ConnectItemTypesEnum.Parent"
-            [title]="appConnectors[item.id]"
-            [id]="item.files[0].fileId"
-            [appType]="item.id"
-            (loadingStateChange)="onLoadingStateChange($event)"
-          ></mep-connect-applications-item>
+          <div>
+            <h4>{{ appConnectors[item.id].title }}</h4>
+            <mep-connect-applications-item
+              [type]="ConnectItemTypesEnum.Parent"
+              [title]="appConnectors[item.id].button"
+              [id]="item.files[0].fileId"
+              [appType]="item.id"
+              (loadingStateChange)="onLoadingStateChange($event)"
+            ></mep-connect-applications-item>
+          </div>
         </ng-template>
       </ng-container>
     </div>

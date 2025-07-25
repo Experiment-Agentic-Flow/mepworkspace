@@ -9,9 +9,11 @@ import {
   EventEmitter,
   AfterViewChecked,
   AfterViewInit,
+  signal,
+  inject
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
+import { VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { CosttypeService, CostTypeDto, CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import {
   EstimateItemService,
@@ -19,7 +21,6 @@ import {
   EstimateService,
   AddEstimateTakeoffItem,
   SharedEstimateService,
-  EstimateTotalsService,
   EstimatesFacade,
   EstimateItemHistoryService,
   EstimateItemsFacade,
@@ -57,6 +58,7 @@ import {
   TrackableChange,
   FieldUtils,
   UndoRedoStack,
+  MultiWindowManager,
 } from '@hcworkspace/ecui/utils-common';
 import {
   ConditionCriteria,
@@ -183,7 +185,6 @@ import {
   TakeoffCalculatorMessageKey,
   AddEstimateItemFromTakeoffCalculator
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
 import {
   LabEqTradeDto,
   LabEqCrewDto,
@@ -191,10 +192,10 @@ import {
   LabEqType,
   LabEqDbDto,
   LabEqRateTableMemberDto,
+  ChooseCrewResult,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import {
   ChooseCrewComponent,
-  ChooseCrewResult,
   LabEqDataLoader,
   LabEqAllData,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
@@ -203,7 +204,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 import { EstimateWbsItemsChange } from './estimate-wbsitems-change';
-import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -230,6 +230,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private _selectedItemChangedSubscription: Subscription;
   private _itemFieldChangedSubscription: Subscription;
   private changeSubject: Subscription;
+  private sidePanelHeight = signal(800);
 
   public customAutoCompleteEditor: EstimateAutoCompleteCustomEditor;
 
@@ -267,9 +268,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
   showAddItemScreen: boolean;
 
-  featureEnableTakeoff2D: boolean = false;
-  featureEnableWbsQuantities: boolean = false;
-  featureEnableKeyQuantityTypes: boolean = false;
+  // This flag should be replaced with an actual license check or removed when MEPTW-5613 is handled.
+  readonly featureEnableTakeoff2D: boolean = true; // Harcoded until this can be configured behind a license
   featureEnableRateTables: boolean = false;
 
   includeWbsTableInViewManager: boolean = false;
@@ -311,6 +311,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild("chooseWbsItemDialog") chooseWbsItemDialog: BsComponentModalComponent;
   @ViewChild("chooseWbsItemComponent") chooseWbsItemComponent: ChooseWbsItemComponent;
   @ViewChild("sidePanel") sidePanel: SidePanelComponent;
+  @ViewChild("sidePanelContainer", { static: false }) sidePanelContainer: ElementRef;
   @ViewChild("viewModal") viewModal: BsComponentModalComponent;
   @ViewChild("viewPopup") viewPopup: ViewPopupComponent;
   @ViewChild("gridDiv") gridDiv: ElementRef;
@@ -336,7 +337,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild("tablePopup") tablePopup: TablePopupComponent;
   @ViewChild("takeoffCalculator") takeoffCalculator: TakeoffCalculatorComponent;
   @ViewChild("simpleModal", { static: true }) simpleModal: BsSimpleModalComponent;
-
+  
   private destroying = false;
   attributeWbsTypeIds: string[] = [];
 
@@ -366,9 +367,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
   private undoRedoActiveEntryChangedSubject: Subscription;
   private estimateItemsDeletedSubscription: Subscription;
-
-  emptyRowSelected: boolean;
-  knownWindowsList: KnownAppWindow[];
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
@@ -420,6 +418,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   estimateCommands: EstimateCommands;
   estimateWbsItemsChange: EstimateWbsItemsChange;
 
+  private multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
+
   constructor(
     public router: Router,
     private navigationFacade: NavigationFacade,
@@ -446,7 +446,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     public readonly unitService: UnitService,
     public projectViewService: ProjectViewService,
     private formulaEngineService: FormulaEngineService,
-    private estimateTotalsService: EstimateTotalsService,
     private commandRouter: CommandRouter,
     private readonly estimatesFacade: EstimatesFacade,
     private itemService: CostLibraryItemService,
@@ -455,25 +454,19 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private stateService: StateService,
     private readonly estimateItemFacade: EstimateItemsFacade,
     public takeoffCalculatorService: TakeoffCalculatorService,
-    private multiWindowService: MultiWindowService,
     private unitsFacade: UnitsFacade,
     private featureFlagsApi: FeatureFlagsApi
   ) {
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
       this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
         if (flagLoaded && data != undefined) {
-          this.panelToolbarItemAlternate.visible = data.TWINE_Alternates ?? false;
-          this.featureEnableTakeoff2D = data.Twine_2DTO ?? false;
-          this.featureEnableWbsQuantities = data.Twine_WBSQuantities ?? false;
-          this.featureEnableKeyQuantityTypes = data.Twine_KeyQuantities ?? false;
-          this.featureEnableRateTables = data.Twine_LaborRate ?? false; // TODO: is "Twine_LaborRate" the right name?  How about "Twine_RateTables"?
-          this.includeWbsTableInViewManager = false; //this.featureEnableWbsQuantities;
-          this.includeTotalsByWbsInViewManager = this.featureEnableWbsQuantities;
+          this.panelToolbarItemAlternate.visible = true;
+          this.featureEnableRateTables = data.Twine_LaborRateTables ?? false; // TODO: is "Twine_LaborRateTables" the right name?  How about "Twine_RateTables"?
+          this.includeWbsTableInViewManager = false;
+          this.includeTotalsByWbsInViewManager = true;
 
           if (this.estimate) {
-            this.estimate.enableWbsQuantities = data.Twine_WBSQuantities;
-            this.estimate.enableKeyQuantityTypes =
-              this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
+            this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
           }
         }
       });
@@ -604,23 +597,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.customUnitEditor.unitSearchProvider.setItems(units);
         this.customUnitEditor.unitSearchProvider.reloadSuggestions();
 
-        this.resyncFormulaUnitsIfNeeded(this.unitByCodeRepository);
-
         this.customAutoCompleteEditor.setUnitByCodeRepository(this.unitByCodeRepository);        
       } /*, Commented out for coverage, or write its UT
       error => {
         console.log("error: this.unitRepository.getUnits().subscribe: " + JSON.stringify(error));
       }*/
     );
-
-    this.formulaEngineService.getHealth().subscribe((health) => {
-      console.log(`formulaEngineService health: v${health.buildVersion}`);
-    });
-
-    this.unitService.getHealth().subscribe((health) => {
-      console.log(`unitService health: v${health.buildVersion}`);
-    });
-
+    
     this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
 
     this.formulaEngineManager = new FormulaEngineManager(
@@ -829,17 +812,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  private resyncFormulaUnitsIfNeeded(units: RepositoryByKey<UnitWithCode>): void {
-    this.formulaEngineService.getUnitOfMeasures().subscribe((formulaUoms) => {
-      let formulaRep = UnitRepository.createUnitRepositoryByKey(formulaUoms);
-      let unitsOutOfSync = FormulaTools.formulaEngineUnitsNotInSync(formulaRep, units);
-      if (unitsOutOfSync)
-        this.unitService.resetKafkaListeners().subscribe(() => {
-          // this will cause the formula units to get reloaded
-        });
-    });
-  }
-
   static getIsActiveCondition(): ViewConditionInfo {
     const cond = new ViewConditionInfo(
       EstimateItem.typeId,
@@ -914,7 +886,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   sendMultiWindowSelectedItemMessage(estimateId: string, type: string, item?: object) {
     const data = { estimateId: estimateId, type: type, item: item };
-    this.sendMultiWindowMessage("selectedItem", data);
+    this.multiWindowManager.sendMessageToChild("selectedItem", data);
   }
 
   spreadSheetSelectedItemChanged(row: ViewRow, forceRefresh = false) {
@@ -1184,32 +1156,20 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     // Clear undo/redo stack
     this.undoRedoStack.clear();
 
-    this.knownWindowsList = this.multiWindowService
-      .getKnownWindows()
-      .filter((window) => window.id !== this.multiWindowService.id);
-
-    this.multiWindowService.onWindows().subscribe((knownWindows) => {
-      this.knownWindowsList = knownWindows.filter((window) => window.id !== this.multiWindowService.id);
+    this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value) => {
+      if (value.event === "AddNewEstimateItem") {
+        const result = value.data as AddEstimateItemFromTakeoffCalculator;
+        this.addSingleItemToEstimate(
+          "multiWindowService",
+          result.costLibraryId,
+          result.costLibraryItemId,
+          result.costCenterId
+        );
+      } else if (value.event === "graphicalTakeoffInitialized") {
+        const row = this.viewState.getActiveRow();
+        this.spreadSheetSelectedItemChanged(row, true);
+      }
     });
-
-    this.multiWindowService
-      .onMessage()
-      .pipe()
-      .subscribe((value: Message) => {
-        if (value.event === "AddNewEstimateItem") {
-          const result = value.data as AddEstimateItemFromTakeoffCalculator;
-          this.addSingleItemToEstimate(
-            "multiWindowService",
-            result.costLibraryId,
-            result.costLibraryItemId,
-            result.costCenterId
-          );
-        } else if (value.event === "graphicalTakeoffInitialized") {
-          const row = this.viewState.getActiveRow();
-          this.spreadSheetSelectedItemChanged(row, true);
-        }
-
-      });
 
     this.estimatesFacade.isCanvasTabOpening$
       .pipe(
@@ -1294,6 +1254,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   getEstimateData() {
     const eid = this.parseEstimateIdFromRouter();
+    this.multiWindowManager.registerAsListener(eid);
+
     this.estimateIsLoading = true;
     this.viewState.clearGridRows();
     this.resetForEstimate();
@@ -1445,8 +1407,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       labEqAllData.rateTableMembers
     );
 
-    this.estimate.enableWbsQuantities = this.featureEnableWbsQuantities;
-    this.estimate.enableKeyQuantityTypes = this.featureEnableKeyQuantityTypes && this.keyQuantityTypes.length > 0;
+    this.estimate.enableKeyQuantityTypes = this.keyQuantityTypes.length > 0;
     this.estimate.enableRateTables = this.featureEnableRateTables;
 
     this.estimateStatusBar.estimate = this.estimate;
@@ -1785,7 +1746,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   ngAfterViewChecked() {
     this.calculateHeight();
-    this.changeDetectionRef.detectChanges();
+    this.changeDetectionRef.detectChanges(); //Is this needed? This should not be called here. It can lead to issues, primarily the "ExpressionChangedAfterItHasBeenCheckedError." This error occurs because ngAfterViewChecked is triggered after Angular has already completed a change detection cycle and verified that the view is stable
+    
+    this.sidePanelHeight.set(this.sidePanelContainer?.nativeElement?.offsetHeight ?? 100);
   }
 
   calculateHeight() {
@@ -1853,6 +1816,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.undoRedoActiveEntryChangedSubject.unsubscribe();
       this.undoRedoActiveEntryChangedSubject = undefined;
     }
+
+    this.multiWindowManager.unregister();
   }
 
   ngAfterViewInit(): void {
@@ -2115,7 +2080,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
         this.estimateIsLoading = false;
         if (multiWindowServiceAdd) {
-          this.sendMultiWindowMessage("estimateItemAddedSuccessfully");
+          this.multiWindowManager.sendMessageToChild("estimateItemAddedSuccessfully");
         }
       }, 1000);
     }
@@ -2130,7 +2095,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         );
       }
     } else if (rowIndex < 0) {
-      this.sendMultiWindowMessage("estimateItemAddedNotVisible");
+      this.multiWindowManager.sendMessageToChild("estimateItemAddedNotVisible");
     }
   }
 
@@ -3022,7 +2987,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.mepEst.name = this.estimate.name;
 
       // For 2D takeoff pages
-      this.sendMultiWindowMessage("updateEstimate", { estimate: this.mepEst });
+      this.multiWindowManager.sendMessageToChild('renameEstimate', { estimate: this.mepEst });
 
       this.sharedEstimateService.updateEstimateName(this.mepEst.id, this.mepEst.name);
       this.transition.updateEstimate();
@@ -3282,7 +3247,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       if (estimateItem) {
           modalAdapter.confirmClicked(estimateItem);
           const estimateItemJson = this.getEstimateItemJsonWithChildItems(estimateItem);
-          this.sendMultiWindowMessage("estimateItemSelected", estimateItemJson);
+          this.multiWindowManager.sendMessageToChild("estimateItemSelected", estimateItemJson);
       } else {
         modalAdapter.cancelClicked();
       }
@@ -3301,7 +3266,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  closeChooseBoxDialog(confirmClicked: boolean = false) {
+  onCloseChooseBoxDialog(confirmClicked: boolean = false) {
     const modalAdapter = this.modalAdapters.firstOrDefault(ma => ma.id == "chooseBox");
 
     if (modalAdapter) {
@@ -3323,7 +3288,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  closeChooseCrewDialog(confirmClickedData?: ChooseCrewResult) {
+  onCloseChooseCrewDialog(confirmClickedData?: ChooseCrewResult) {
     const modalAdapter = this.modalAdapters.firstOrDefault(ma => ma.id == "chooseCrew");
 
     if (modalAdapter) {
@@ -3479,17 +3444,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   findTextInputEscaped() {
     this.findState.findIsExpanded = false;
     this.setFocusOnItem();
-  }
+  } 
 
   navigateToDrawingsPage() {
-    this.onOpeningCanvasTab();
+    const estimateHasChildWindow = this.multiWindowManager.hasRegisteredChild();
 
-    let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimate.id);
+    if (!estimateHasChildWindow) {
+      this.estimatesFacade.openingCanvasTab(true);
 
-    if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
-      localStorage.setItem("estimate", JSON.stringify({ id: this.estimate.id, name: this.estimate.name}));
-      localStorage.setItem("estimateId", this.estimate.id);
-      localStorage.setItem(this.estimate.id + "-parentTabId", this.multiWindowService.id);
+      this.multiWindowManager.promoteToParent();
+
       const url = this.router.serializeUrl(
         this.router.createUrlTree(["/drawings"], { queryParams: { estimateId: this.estimate.id } })
       );
@@ -3508,12 +3472,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  sendMultiWindowMessage(event: string, data?: any) {
-    this.knownWindowsList.forEach((tab) => {
-      this.multiWindowService.sendMessage(tab.id, event, data);
-    });
-  }
-
   getCopyOfViewName(name: string): string {
     return FieldUtils.getCopyOfName(
       name,
@@ -3522,17 +3480,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.translation.translate("copyOf"),
       this.translation.translate("copyCountOf")
     );
-  }
-
-  estimateHasChildWindow(estimateId: string): boolean {
-    let childWindow = this.multiWindowService.getKnownWindows().find((window) => window.name === estimateId);
-    return !!childWindow;
-  }
-
-  onOpeningCanvasTab() {
-    if (!this.estimateHasChildWindow(this.estimate.id)) {
-      this.estimatesFacade.openingCanvasTab(true);
-    }
   }
 
   queryWbsItemsInUse = (ids: string[]) => {

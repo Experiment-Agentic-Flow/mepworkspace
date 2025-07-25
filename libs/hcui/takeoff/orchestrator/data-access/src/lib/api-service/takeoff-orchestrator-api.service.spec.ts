@@ -5,7 +5,7 @@ import { TakeoffOrchestratorApiService } from './takeoff-orchestrator-api.servic
 import { ISignalRHub, createSignalRHub, stopSignalRHub, findHub } from 'ngrx-signalr-core';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
-import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
+import { of } from 'rxjs';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -19,16 +19,61 @@ describe('TakeoffOrchestratorApiService', () => {
   };
   const takeoffOrchestratorFacadeStub = {
     updateTakeoffByScaleChange: jest.fn(),
+    startDeleteTakeoff: jest.fn(),
+    unlinkLineItemAnnotation: jest.fn(),
+    isChangeScaleInProgress$: of(false),
   };
 
   beforeEach(() => {
+    TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
         TakeoffOrchestratorApiService,
         provideMockStore(),
         { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
         { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacadeStub },
+
       ],
+    });
+  });
+
+  describe('isChangeScaleInProgress$', () => {
+    it('should expose isChangeScaleInProgress$ from the facade', () => {
+      const initialValue = false;
+      const mockObservable = of(initialValue);
+
+      takeoffOrchestratorFacadeStub.isChangeScaleInProgress$ = mockObservable;
+
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
+
+      let resultValues: boolean[] = [];
+      takeoffOrchestratorApi.isChangeScaleInProgress$.subscribe(value => {
+        resultValues.push(value);
+      });
+
+      expect(resultValues[0]).toBe(initialValue);
+    });
+
+    it('should update when facade observable changes', () => {
+      const changedValue = true;
+      const mockObservable = of(changedValue);
+      takeoffOrchestratorFacadeStub.isChangeScaleInProgress$ = mockObservable;
+
+      const updatedApi = TestBed.inject(TakeoffOrchestratorApiService);
+
+      let updatedValues: boolean[] = [];
+      updatedApi.isChangeScaleInProgress$.subscribe(value => {
+        updatedValues.push(value);
+      });
+
+      expect(updatedValues[0]).toBe(changedValue);
+    });
+
+    it('should reflect the same observable instance from the facade', () => {
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
+      const facade = TestBed.inject(TakeoffOrchestratorFacade);
+
+      expect(takeoffOrchestratorApi.isChangeScaleInProgress$).toBe(facade.isChangeScaleInProgress$);
     });
   });
 
@@ -84,24 +129,33 @@ describe('TakeoffOrchestratorApiService', () => {
     });
   });
 
-  describe('updateTakeoffByScaleChange', () => {
-    it('should call updateTakeoffByScaleChange() from the facade', () => {
+  describe('startDeleteTakeoff', () => {
+    it('should call startDeleteTakeoff() from the facade', () => {
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
-      const drawingId = 'drawingId';
-      const scaleMultiplierRatio = 1;
-      const newScale = <Scale>{
-        id: 'scaleId',
+      const deleteItems = {
+        estimateLineItemIdList: ['item1', 'item2'],
+        annotationGroupIdList: ['group1'],
+        estimateId: 'estimateId',
       };
-      const estimateId = 'estimateId';
 
-      takeoffOrchestratorApi.updateTakeoffByScaleChange(estimateId, newScale, drawingId, scaleMultiplierRatio);
+      takeoffOrchestratorApi.startDeleteTakeoff(deleteItems);
 
-      expect(takeoffOrchestratorFacadeStub.updateTakeoffByScaleChange).toHaveBeenCalledWith({
-        estimateId,
-        newScale,
-        drawingId,
-        scaleMultiplierRatio,
-      });
+      expect(takeoffOrchestratorFacadeStub.startDeleteTakeoff).toHaveBeenCalledWith(deleteItems);
+    });
+  });
+
+  describe('unlinkLineItemAnnotation', () => {
+    it('should call unlinkLineItemAnnotation() from the facade', () => {
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
+      const unlinkItem = {
+        estimateLineItemId: 'item1',
+        estimateId: 'estimateId',
+        annotationGroupId: 'group1',
+      };
+
+      takeoffOrchestratorApi.unlinkLineItemAnnotation(unlinkItem);
+
+      expect(takeoffOrchestratorFacadeStub.unlinkLineItemAnnotation).toHaveBeenCalledWith(unlinkItem);
     });
   });
 });

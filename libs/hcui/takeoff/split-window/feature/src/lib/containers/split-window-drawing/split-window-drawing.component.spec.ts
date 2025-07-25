@@ -29,10 +29,6 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
-import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-
 describe('SplitWindowDrawingComponent', () => {
   let component: SplitWindowDrawingComponent;
   let fixture: ComponentFixture<SplitWindowDrawingComponent>;
@@ -46,8 +42,6 @@ describe('SplitWindowDrawingComponent', () => {
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
   let takeoffAutomaticFittingService: TakeoffAutomaticFittingService;
-  let drawingsApi: DrawingsApi;
-  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
@@ -77,6 +71,9 @@ describe('SplitWindowDrawingComponent', () => {
     }>();
     splitWindowDrawingFacade.broadcastedSetIsWindowDrawingDisabled$ = new Subject<{
       isWindowDrawingDisabled: boolean;
+    }>();
+    splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ = new Subject<{
+      isWindowDrawingLoaded: boolean;
     }>();
     splitWindowDrawingFacade.takeoffQuantityCleared$ = new Subject<void>();
 
@@ -122,17 +119,6 @@ describe('SplitWindowDrawingComponent', () => {
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
     });
 
-    drawingsApi = MockService(DrawingsApi, {
-      scaleChangeRequested$: new Subject<{
-        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
-      }>(),
-      setScaleOnDrawing: jest.fn(),
-    });
-
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
-    });
-
     TestBed.configureTestingModule({
       declarations: [
         SplitWindowDrawingComponent,
@@ -149,8 +135,6 @@ describe('SplitWindowDrawingComponent', () => {
         { provide: PrimaryDrawingStateService, useValue: primaryDrawingStateService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
-        { provide: DrawingsApi, useValue: drawingsApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     })
       .overrideComponent(SplitWindowDrawingComponent, {
@@ -449,22 +433,82 @@ describe('SplitWindowDrawingComponent', () => {
           );
         });
       });
+
+      it('should call takeoffAutomaticFittingService.initFittingsGeneration when activeTakeoff$ emits with TakeoffMode.Add', () => {
+        initComponent();
+
+        const estimateLineItemId = '1';
+        const activeTakeOff = {
+          estimateLineItemId,
+          measureType: ItemMeasureType.Count,
+          itemDescription: 'test',
+          isAssembly: true,
+          mode: TakeoffMode.Add,
+        };
+
+        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+          id: '1',
+          isDigitalDrawing: true,
+        } as Drawing);
+
+        (
+          splitWindowDrawingFacade.activeTakeoff$ as Subject<{
+            estimateLineItemId: string;
+            measureType: ItemMeasureType;
+            itemDescription: string;
+            isAssembly: boolean;
+            mode: TakeoffMode;
+          }>
+        ).next(activeTakeOff);
+
+        expect(takeoffAutomaticFittingService.initFittingsGeneration).toHaveBeenCalledWith(
+          activeTakeOff.measureType,
+          true
+        );
+      });
+
+      it('should not call takeoffAutomaticFittingService.initFittingsGeneration when activeTakeoff$ emits with mode other than TakeoffMode.Add', () => {
+        initComponent();
+
+        const estimateLineItemId = '1';
+        const activeTakeOff = {
+          estimateLineItemId,
+          measureType: ItemMeasureType.Count,
+          itemDescription: 'test',
+          isAssembly: true,
+          mode: TakeoffMode.Edit,
+        };
+
+        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+          id: '1',
+          isDigitalDrawing: true,
+        } as Drawing);
+
+        (
+          splitWindowDrawingFacade.activeTakeoff$ as Subject<{
+            estimateLineItemId: string;
+            measureType: ItemMeasureType;
+            itemDescription: string;
+            isAssembly: boolean;
+            mode: TakeoffMode;
+          }>
+        ).next(activeTakeOff);
+
+        expect(takeoffAutomaticFittingService.initFittingsGeneration).not.toHaveBeenCalled();
+      });
     });
 
     describe('resetRunOnTakeoffFinished', () => {
-      it('should call canvasManager cancelRun and takeoffAutomaticFittingService finalizeFittingGeneration when takeoff was canceled', () => {
-        initComponent();
-        (splitWindowDrawingFacade.finishTakeoffFromSplitTakeoff$ as Subject<void>).next(null);
-
-        expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
-        expect(takeoffAutomaticFittingService.finalizeFittingGeneration).toHaveBeenCalled();
-      });
-
-      it('should not call canvasManager cancelRun and takeoffAutomaticFittingService finalizeFittingGeneration when cancel takeoff was not triggered', () => {
+      it('should call sharedGraphicalTakeoffApi.cancelRun and takeoffAutomaticFittingService.finalizeFittingGeneration when finishTakeoffFromSplitTakeoff$ emits', () => {
         initComponent();
 
         expect(sharedGraphicalTakeoffApi.cancelRun).not.toHaveBeenCalled();
         expect(takeoffAutomaticFittingService.finalizeFittingGeneration).not.toHaveBeenCalled();
+
+        (splitWindowDrawingFacade.finishTakeoffFromSplitTakeoff$ as Subject<void>).next(null);
+
+        expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
+        expect(takeoffAutomaticFittingService.finalizeFittingGeneration).toHaveBeenCalled();
       });
     });
 
@@ -1016,26 +1060,6 @@ describe('SplitWindowDrawingComponent', () => {
     });
   });
 
-  describe('onScaleChanged', () => {
-    it('should call windowDrawingFacade.updateScale  when scaleMultiplier !== 1', () => {
-      initComponent();
-      const scale = { activeDrawing: { id: '1' }, scaleMultiplier: 1.4 };
-      component.onScaleChanged(scale);
-
-      expect(splitWindowDrawingFacade.updateScale).toHaveBeenCalled();
-    });
-  });
-
-  [{ scaleMultiplier: 1 }, { scaleMultiplier: Infinity }].forEach((testCase) => {
-    it('should not call windowDrawingFacade.updateScale  when scaleMultiplier is 1 or Infinity', () => {
-      initComponent();
-      const scale = { activeDrawing: { id: '1' }, scaleMultiplier: testCase.scaleMultiplier };
-      component.onScaleChanged(scale);
-
-      expect(splitWindowDrawingFacade.updateScale).not.toHaveBeenCalled();
-    });
-  });
-
   describe('broadcastedSetIsWindowDrawingDisabled$', () => {
     [true, false].forEach((testCase) => {
       it('should set isWindowDrawingVisible based on the action payload', () => {
@@ -1065,10 +1089,30 @@ describe('SplitWindowDrawingComponent', () => {
   });
 
   describe('ngAfterViewInit', () => {
-    it('should dispach SplitWindowDrawingFacade.setIsWindowDrawingLoaded with true', () => {
+    it('should call setIsWindowDrawingLoaded with true to notify the primary application', () => {
       initComponent();
 
+      component.ngAfterViewInit();
+
       expect(splitWindowDrawingFacade.setIsWindowDrawingLoaded).toHaveBeenCalledWith(true);
+    });
+
+    it('should not subscribe to broadcastedSetIsWindowDrawingLoaded$ anymore (removed code)', () => {
+      splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ = new Subject<{
+        isWindowDrawingLoaded: boolean;
+      }>();
+      const broadcastSpy = jest.spyOn(splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$, 'subscribe');
+
+      initComponent();
+
+      expect(broadcastSpy).not.toHaveBeenCalled();
+
+      component.isPrimaryDrawingDisabled = false;
+      (splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ as Subject<{
+        isWindowDrawingLoaded: boolean;
+      }>).next({ isWindowDrawingLoaded: true });
+
+      expect(component.isPrimaryDrawingDisabled).toBe(false);
     });
   });
 
@@ -1128,73 +1172,6 @@ describe('SplitWindowDrawingComponent', () => {
 
         expect(mepSnackbar).toBeNull();
       });
-    });
-  });
-
-  describe('scaleChangeRequested$', () => {
-    it('should call updateTakeoffByScaleChange() method method from splitWindowDrawingFacade when TruEst_DEV_ScaleChange is true', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_ScaleChange') {
-          return signal(true);
-        }
-      });
-
-      const scaleChangeRequestData = {
-        changeScaleRequest: {
-          scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
-          drawing: { id: 'drawingId', estimateId: 'estimateId', name: 'Drawing 1' } as Drawing,
-          scaleMultiplier: 2,
-        },
-      };
-
-      const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
-        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
-      }>;
-
-      jest.spyOn(splitWindowDrawingFacade, 'updateTakeoffByScaleChange');
-
-      initComponent();
-
-      scaleChangeRequested$.next(scaleChangeRequestData);
-
-      expect(splitWindowDrawingFacade.updateTakeoffByScaleChange).toHaveBeenCalledWith(
-        scaleChangeRequestData.changeScaleRequest.drawing.estimateId,
-        scaleChangeRequestData.changeScaleRequest.scale,
-        scaleChangeRequestData.changeScaleRequest.drawing.id,
-        scaleChangeRequestData.changeScaleRequest.scaleMultiplier
-      );
-    });
-
-    it('should call setScaleOnDrawing() method method from drawingsApi when TruEst_DEV_ScaleChange is false', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_ScaleChange') {
-          return signal(false);
-        }
-      });
-
-      const scaleChangeRequestData = {
-        changeScaleRequest: {
-          scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
-          drawing: { id: 'drawingId', estimateId: 'estimateId', name: 'Drawing 1' } as Drawing,
-          scaleMultiplier: 2,
-        },
-      };
-
-      const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
-        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
-      }>;
-
-      initComponent();
-
-      scaleChangeRequested$.next(scaleChangeRequestData);
-
-      expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalledWith(
-        scaleChangeRequestData.changeScaleRequest.scale,
-        scaleChangeRequestData.changeScaleRequest.drawing,
-        scaleChangeRequestData.changeScaleRequest.scaleMultiplier
-      );
     });
   });
 });

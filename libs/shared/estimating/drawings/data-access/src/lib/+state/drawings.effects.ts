@@ -4,7 +4,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { NEVER, of } from 'rxjs';
+import { EMPTY, NEVER, of } from 'rxjs';
 import {
   catchError,
   concatMap,
@@ -118,7 +118,7 @@ import {
 import { DrawingsFacade } from './drawings.facade';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
-import { DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
@@ -767,32 +767,35 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
-  scaleChange$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(scaleChange),
-        map((action) => {
-          const { newScale, drawing, scaleMultiplier } = action;
-          if (!newScale || !drawing) {
-            return;
-          }
-          if (this.drawingsConfigService.handleScaleChange) {
-            this.drawingsConfigService.handleScaleChange(newScale, drawing.id, drawing.estimateId, scaleMultiplier);
-            return;
-          }
-          this.drawingsFacade.editDrawingScale(drawing.id, newScale, drawing.scaleId);
-          const isUpdateAnnotationValid =
-            newScale?.scaleType !== ScaleType.NoScale &&
-            drawing?.scale?.scaleType !== ScaleType.NoScale &&
-            scaleMultiplier !== 1 &&
-            scaleMultiplier !== Infinity;
-          if (isUpdateAnnotationValid) {
-            this.annotationsApi.updateAnnotationsScale(drawing.id, scaleMultiplier);
-            this.estimatesApi.updateEstimateItemsScale(drawing.id, scaleMultiplier);
-          }
-        })
-      ),
-    { dispatch: false }
+  scaleChange$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(scaleChange),
+      mergeMap((action) => {
+        const { newScale, drawing, scaleMultiplier } = action;
+        if (!newScale || !drawing) {
+          return EMPTY;
+        }
+        if (this.drawingsConfigService.handleScaleChange) {
+          this.drawingsConfigService.handleScaleChange(newScale, drawing.id, drawing.estimateId, scaleMultiplier);
+          return EMPTY;
+        }
+        this.drawingsFacade.editDrawingScale(drawing.id, newScale, drawing.scaleId);
+        const isUpdateAnnotationValid =
+          newScale?.scaleType !== ScaleType.NoScale &&
+          drawing?.scale?.scaleType !== ScaleType.NoScale &&
+          scaleMultiplier !== 1 &&
+          scaleMultiplier !== Infinity;
+        if (isUpdateAnnotationValid) {
+          this.annotationsApi.updateAnnotationsScale(drawing.id, scaleMultiplier);
+
+          // TO DO:
+          // After TruEst_DEV_ScaleChange is deleted, the DrawingsEvents.scaleChanged action need to be removed.
+          return of(DrawingsEvents.scaleChanged({ drawingId: drawing.id, scaleMultiplierRatio: scaleMultiplier }));
+        } else {
+          return EMPTY;
+        }
+      })
+    )
   );
 
   ngrxOnInitEffects() {

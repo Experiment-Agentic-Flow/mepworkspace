@@ -15,6 +15,7 @@ import { SelectedItemsSignalService } from '../services/selected-items-signal.se
 import { Router } from '@angular/router';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
+import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -70,7 +71,7 @@ describe('EstimateTakeoffEffects', () => {
       },
       getItemsByAnnotationGroupIds() {
         return EMPTY;
-      }
+      },
     });
 
     const estimateTakeoffFacadeStub = MockService(EstimateTakeoffFacade, {
@@ -78,12 +79,12 @@ describe('EstimateTakeoffEffects', () => {
     });
 
     const assembliesTakeoffApi = {
-      getAssemblyContents() {}
+      getAssemblyContents() {},
     };
 
     const typicalApiStub = {
-      getTypicalRowDetails(){}
-    }
+      getTypicalRowDetails() {},
+    };
 
     const toastServiceStub: ToastService = <any>{
       success(): any {},
@@ -130,7 +131,6 @@ describe('EstimateTakeoffEffects', () => {
     const effect = TestBed.inject(EstimateTakeoffEffects);
     expect(effect).toBeTruthy();
   });
-
 
   describe('duplicateEstimateLineItems$', () => {
     it('should call duplicateEstimateLineItems() method and dispatch duplicateEstimateLineItemsSuccess() action when service result is valid', () => {
@@ -181,10 +181,10 @@ describe('EstimateTakeoffEffects', () => {
   });
 
   describe('createEstimateLineItem$', () => {
-    it('should call createEstimateLineItem() method and dispatch createLineItemSuccess() action when service result is valid', () => {
+    it('should dispatch createLineItemSuccess() action when service result is valid', () => {
       const estimateItem: EstimateLineItem = mockLineItem;
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = jest.spyOn(estimateItemService, 'createEstimateLineItem').mockReturnValue(of(estimateItem));
+      const serviceSpy = jest.spyOn(estimateItemService, 'createComponentLineItem').mockReturnValue(of(estimateItem));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = jest.spyOn(toastServiceStub, 'success');
@@ -200,12 +200,12 @@ describe('EstimateTakeoffEffects', () => {
       expect(createToastSpy).toHaveBeenCalledTimes(1);
     });
 
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createEstimateLineItem()', () => {
+    it('should dispatch estimateTakeoffError action when there is an error thrown', () => {
       actions$.next(EstimateTakeoffActions.createLineItem({ item: mockLineItem }));
       const estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: 'Server error', status: 500 };
-      jest.spyOn(estimateItemService, 'createEstimateLineItem').mockReturnValue(throwError(errorMessage));
+      jest.spyOn(estimateItemService, 'createComponentLineItem').mockReturnValue(throwError(errorMessage));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = jest.spyOn(toastServiceStub, 'error');
@@ -218,12 +218,12 @@ describe('EstimateTakeoffEffects', () => {
       });
     });
 
-    it('should dispatch setLineItemDescriptionAlreadyExists action when there is an error thrown by estimateItemService.createEstimateLineItem()', () => {
+    it('should dispatch setLineItemDescriptionAlreadyExists action when there is an error with status code 409 thrown', () => {
       actions$.next(EstimateTakeoffActions.createLineItem({ item: mockLineItem }));
       const estimateItemService = TestBed.inject(EstimateLineItemService);
 
       const errorMessage = { message: 'Server error', status: 409 };
-      jest.spyOn(estimateItemService, 'createEstimateLineItem').mockReturnValue(throwError(errorMessage));
+      jest.spyOn(estimateItemService, 'createComponentLineItem').mockReturnValue(throwError(errorMessage));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const createToastSpy = jest.spyOn(toastServiceStub, 'error');
@@ -235,24 +235,6 @@ describe('EstimateTakeoffEffects', () => {
         expect(result).toEqual(EstimateTakeoffActions.setIsLineItemDescriptionUniqueError({ isError: true }));
       });
     });
-
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.createEstimateLineItem() and is an asssembly', () => {
-      actions$.next(EstimateTakeoffActions.createLineItem({ item: { ...mockLineItem, isAssembly: true } }));
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-
-      const errorMessage = { message: 'Server error', status: 500 };
-      jest.spyOn(estimateItemService, 'createEstimateLineItem').mockReturnValue(throwError(errorMessage));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      effect.createEstimateLineItem$.subscribe((result) => {
-        expect(createToastSpy).toHaveBeenCalledTimes(1);
-        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      });
-    });
   });
 
   describe('getTypicalLineItemDetails$', () => {
@@ -260,18 +242,24 @@ describe('EstimateTakeoffEffects', () => {
       const typicalDefinition = {
         items: [mockLineItem],
         categoryName: 'test category',
-      }
+      };
       const typicalsApi = TestBed.inject(TypicalsApi);
       const serviceSpy = jest.spyOn(typicalsApi, 'getTypicalRowDetails').mockReturnValue(of(<any>typicalDefinition));
 
-      actions$.next(EstimateTakeoffActions.getTypicalLineItemDetails({ estimateId: "12345", typicalLineItemId: "5678" }));
+      actions$.next(
+        EstimateTakeoffActions.getTypicalLineItemDetails({ estimateId: '12345', typicalLineItemId: '5678' })
+      );
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emits = [];
       effect.getTypicalLineItemDetails$.subscribe((action) => emits.push(action));
-      expect(
-        emits[0]).toEqual(EstimateTakeoffActions.expandedRowItemDetailsLoaded(
-          { items:typicalDefinition.items, rowId: "5678", selectedWbsCategoryName: 'test category' }));
+      expect(emits[0]).toEqual(
+        EstimateTakeoffActions.expandedRowItemDetailsLoaded({
+          items: typicalDefinition.items,
+          rowId: '5678',
+          selectedWbsCategoryName: 'test category',
+        })
+      );
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
@@ -281,7 +269,9 @@ describe('EstimateTakeoffEffects', () => {
       const errorMessage = { message: 'Server error', status: 500 };
       const serviceSpy = jest.spyOn(typicalsApi, 'getTypicalRowDetails').mockReturnValue(throwError(errorMessage));
 
-      actions$.next(EstimateTakeoffActions.getTypicalLineItemDetails({ estimateId: "12345", typicalLineItemId: "5678" }));
+      actions$.next(
+        EstimateTakeoffActions.getTypicalLineItemDetails({ estimateId: '12345', typicalLineItemId: '5678' })
+      );
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       effect.getTypicalLineItemDetails$.subscribe((result) => {
@@ -296,13 +286,20 @@ describe('EstimateTakeoffEffects', () => {
       const assembliesTakeoffApi = TestBed.inject(AssembliesTakeoffApi);
       const serviceSpy = jest.spyOn(assembliesTakeoffApi, 'getAssemblyContents').mockReturnValue(of(assemblyContents));
 
-
-      actions$.next(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId: "12345",assemblyLineItemId: "5678" }));
+      actions$.next(
+        EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId: '12345', assemblyLineItemId: '5678' })
+      );
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emits = [];
       effect.getAssemblyLineItemDetails$.subscribe((action) => emits.push(action));
-      expect(emits[0]).toEqual(EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items:assemblyContents, rowId: "5678", selectedWbsCategoryName: '' }));
+      expect(emits[0]).toEqual(
+        EstimateTakeoffActions.expandedRowItemDetailsLoaded({
+          items: assemblyContents,
+          rowId: '5678',
+          selectedWbsCategoryName: '',
+        })
+      );
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
@@ -312,7 +309,9 @@ describe('EstimateTakeoffEffects', () => {
       const errorMessage = { message: 'Server error', status: 500 };
       jest.spyOn(assembliesTakeoffApi, 'getAssemblyContents').mockReturnValue(throwError(errorMessage));
 
-      actions$.next(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId: "12345",assemblyLineItemId: "5678" }));
+      actions$.next(
+        EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId: '12345', assemblyLineItemId: '5678' })
+      );
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       effect.getAssemblyLineItemDetails$.subscribe((result) => {
@@ -466,7 +465,7 @@ describe('EstimateTakeoffEffects', () => {
         () => {}
       );
 
-      expect(emits[0]).toEqual(EstimateTakeoffActions.updateLineItemQuantitiesSuccess({lineItemId: '12345'}));
+      expect(emits[0]).toEqual(EstimateTakeoffActions.updateLineItemQuantitiesSuccess({ lineItemId: '12345' }));
       expect(serviceSpy).toHaveBeenCalledWith('12345', 7, 3);
     });
 
@@ -497,7 +496,6 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('deleteLineItemsByAnnotations$', () => {
     it('should call deleteEstimateLineItems() method and dispatch deleteLineItemsSuccess when the service result is valid', () => {
-
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = jest.spyOn(estimateItemService, 'deleteEstimateLineItems').mockReturnValue(of(true));
 
@@ -661,14 +659,14 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('getItemsByAnnotationGroupIds$', () => {
     it('should call getItemsByAnnotationGroupIds() method and dispatch itemsLoadedSuccess() action when there are no errors', () => {
-      const lineItemsServerResponse: EstimateLineItem[] = [<any>
-        { id: '12345', itemDescription: 'item1', estimateId: '1', annotationGroupId:'annotationGroup1' },
-        { id: '67890', itemDescription: 'bend1', estimateId: '1', annotationGroupId:'annotationGroup1' },
-        { id: '6580', itemDescription: 'bend2', estimateId: '1', annotationGroupId:'annotationGroup1' },
+      const lineItemsServerResponse: EstimateLineItem[] = [
+        <any>{ id: '12345', itemDescription: 'item1', estimateId: '1', annotationGroupId: 'annotationGroup1' },
+        { id: '67890', itemDescription: 'bend1', estimateId: '1', annotationGroupId: 'annotationGroup1' },
+        { id: '6580', itemDescription: 'bend2', estimateId: '1', annotationGroupId: 'annotationGroup1' },
       ];
       const annotationGroupIds = ['annotationGroup1'];
       const selectedItems = [{ id: '485', itemDescription: 'item2', estimateId: '1' }];
-      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({annotationGroupIds}));
+      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds }));
 
       const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
       selectedItemsSignalService.getSelectedItems = jest.fn().mockReturnValue(selectedItems);
@@ -682,23 +680,23 @@ describe('EstimateTakeoffEffects', () => {
       effect.getItemsByAnnotationGroupIds$.subscribe((action) => emits.push(action));
 
       expect(selectedItemsSignalService.getSelectedItems).toHaveBeenCalled();
-      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([<any>
-        { id: '485', itemDescription: 'item2', estimateId: '1' },
-        { id: '12345', itemDescription: 'item1', estimateId: '1', annotationGroupId:'annotationGroup1' },
-        { id: '67890', itemDescription: 'bend1', estimateId: '1', annotationGroupId:'annotationGroup1' },
-        { id: '6580', itemDescription: 'bend2', estimateId: '1', annotationGroupId:'annotationGroup1'},
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
+        <any>{ id: '485', itemDescription: 'item2', estimateId: '1' },
+        { id: '12345', itemDescription: 'item1', estimateId: '1', annotationGroupId: 'annotationGroup1' },
+        { id: '67890', itemDescription: 'bend1', estimateId: '1', annotationGroupId: 'annotationGroup1' },
+        { id: '6580', itemDescription: 'bend2', estimateId: '1', annotationGroupId: 'annotationGroup1' },
       ]);
       expect(emits[0]).toEqual(EstimateTakeoffActions.typicalItemsLoadedSuccess());
     });
 
     it('should dispatch estimateTakeoffError action and show error message on getItemsByAnnotationGroupIds when there is an error thrown by estimateItemService.getItemsByAnnotationGroupIds()', () => {
       const annotationGroupIds = ['annotationGroup1'];
-      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({annotationGroupIds}));
+      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds }));
 
       const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
       selectedItemsSignalService.getSelectedItems = jest.fn().mockReturnValue([]);
 
-      const errorMessage =  { message: '500 Server error', status: 500 };
+      const errorMessage = { message: '500 Server error', status: 500 };
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       jest.spyOn(estimateItemService, 'getItemsByAnnotationGroupIds').mockReturnValue(throwError(() => errorMessage));
 
@@ -765,17 +763,21 @@ describe('EstimateTakeoffEffects', () => {
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
         <any>{ id: '12345', itemDescription: 'item1', estimateId: '1' },
       ]);
-      expect(emits[0]).toEqual(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: ['annotationGroup1'] }));
+      expect(emits[0]).toEqual(
+        EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: ['annotationGroup1'] })
+      );
     });
   });
 
   describe('loadItemsForTypicalDialog$', () => {
     it('should dispatch estimateTakeoffError action and show error message when error occurs', () => {
-      const selectedItems = [{
-        ...mockLineItem,
-        id: '12345',
-        itemDescription: 'test item'
-      }];
+      const selectedItems = [
+        {
+          ...mockLineItem,
+          id: '12345',
+          itemDescription: 'test item',
+        },
+      ];
 
       actions$.next(EstimateTakeoffActions.loadItemsForTypicalDialog({ selectedItems }));
 
@@ -788,7 +790,7 @@ describe('EstimateTakeoffEffects', () => {
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
-      const errorMessage =  { message: 'Internal error', status: 500 };
+      const errorMessage = { message: 'Internal error', status: 500 };
       const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
       jest.spyOn(selectedItemsSignalService, 'setSelectedItems').mockImplementation(() => {
         throw errorMessage;
@@ -819,6 +821,62 @@ describe('EstimateTakeoffEffects', () => {
 
       expect(routerSpy).toHaveBeenCalledWith([{ outlets: { aux: 'takeoff-typicals' } }]);
       expect(routerSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('updateEstimateLineItemsWbs$', () => {
+    it('should call updateEstimateLineItemsWbs() method and dispatch updateEstimateLineItemsWbsSuccess() action when service result is valid', () => {
+      const wbsUpdateRequest: WbsUpdate = {
+        estimateId: 'test-estimate-id',
+        lineIds: ['line1', 'line2', 'line3'],
+        workBreakdown1: { value: 'WBS1', action: WbsUpdateAction.Set },
+        workBreakdown2: { value: 'WBS2', action: WbsUpdateAction.Set },
+        workBreakdown3: { value: 'WBS3', action: WbsUpdateAction.Set },
+        workBreakdown4: { value: 'WBS4', action: WbsUpdateAction.Set },
+      };
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const serviceSpy = jest.spyOn(estimateItemService, 'updateEstimateLineItemsWbs').mockReturnValue(of(true));
+      const toastServiceStub = TestBed.inject(ToastService);
+      const updateToastSpy = jest.spyOn(toastServiceStub, 'success');
+
+      actions$.next(EstimateTakeoffActions.updateEstimateLineItemsWbs({ wbsUpdateRequest }));
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.updateEstimateLineItemsWbs$.subscribe((action) => emits.push(action));
+      expect(emits[0]).toEqual(EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess());
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledWith(wbsUpdateRequest);
+      expect(updateToastSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.updateEstimateLineItemsWbs()', () => {
+      const wbsUpdateRequest: WbsUpdate = {
+        estimateId: 'test-estimate-id',
+        lineIds: ['line1', 'line2', 'line3'],
+        workBreakdown1: { value: 'WBS1', action: WbsUpdateAction.Set },
+        workBreakdown2: { value: 'WBS2', action: WbsUpdateAction.Set },
+        workBreakdown3: { value: 'WBS3', action: WbsUpdateAction.Set },
+        workBreakdown4: { value: 'WBS4', action: WbsUpdateAction.Set },
+      };
+
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const errorMessage = { message: 'Server error', status: 500 };
+      jest.spyOn(estimateItemService, 'updateEstimateLineItemsWbs').mockReturnValue(throwError(errorMessage));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const errorToastSpy = jest.spyOn(toastServiceStub, 'error');
+
+      actions$.next(EstimateTakeoffActions.updateEstimateLineItemsWbs({ wbsUpdateRequest }));
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.updateEstimateLineItemsWbs$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      expect(errorToastSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

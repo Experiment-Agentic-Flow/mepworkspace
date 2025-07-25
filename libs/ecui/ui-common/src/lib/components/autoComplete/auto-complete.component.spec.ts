@@ -11,7 +11,6 @@ import { TextInputErrorComponent } from "../textinput/text-input-error/textinput
 import { TextInputComponent } from "../textinput/textinput.component";
 import { AutoCompleteComponent } from "./auto-complete.component";
 import { ISearchType, UnitSearchProvider } from "./search-providers";
-import { ErrorMessagesComponent } from "@hcworkspace/ecui/utils-common";
 import { TestHelper } from '../../test-helper';
 
 class UnitDto {
@@ -27,7 +26,7 @@ describe(AutoCompleteComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent, ErrorMessagesComponent],
+      declarations: [AutoCompleteComponent, TextInputComponent, InputLabelComponent, TextInputErrorComponent],
       imports: [FormsModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -101,7 +100,7 @@ describe(AutoCompleteComponent.name, () => {
   it('on textinput KeyUp', () => {
     component.textInput.value = "";
     component.shouldGetSuggestions = false;
-    const gotSuggestionsSpy = jest.spyOn(component,'gotSuggestions' as any); // TODOSS
+    const gotSuggestionsSpy = jest.spyOn(component,'gotSuggestions' as any);
     component.onKeyUp({key: KeyboardEventKey.ArrowLeft} as KeyboardEvent);
     expect(gotSuggestionsSpy).toHaveBeenCalled();
     component.id = "ac";
@@ -203,7 +202,7 @@ describe(AutoCompleteComponent.name, () => {
     expect(component.keyIndex).toBe(1);
 
     component.tabPressed = false;
-    const enterSuggestionSpy= jest.spyOn(component, 'enterSuggestion' as any); // TODOSS
+    const enterSuggestionSpy= jest.spyOn(component, 'enterSuggestion' as any);
     component.onKeyDown({key: KeyboardEventKey.Tab} as KeyboardEvent)
     expect(enterSuggestionSpy).toHaveBeenCalled();
     expect(component.textInput.value).toBe(component.searchProvider.suggestions[0].text);

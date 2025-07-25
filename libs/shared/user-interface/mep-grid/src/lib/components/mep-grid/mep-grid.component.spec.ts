@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Input, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -118,6 +118,7 @@ describe('MEPGridComponent', () => {
         MockComponent(ToolbarTemplatesComponent),
         MockComponent(MepInfographicComponent),
       ],
+      schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
     TestBed.overrideProvider(MepGridRowEditingService, { useValue: rowEditingService });
     TestBed.overrideProvider(CustomCellTemplateLoaderService, { useValue: customCellTemplateLoaderService });
@@ -2805,6 +2806,25 @@ describe('MEPGridComponent', () => {
       );
 
       expect(component.selectedItemsCount()).toBe(0);
+    });
+
+    it('should clear selection when onClearGridSelection is called', () => {
+      fixture.detectChanges();
+      component.selectedItemsCount.set(5);
+      component.isRowSelected = true;
+      component.dxGrid = {
+        instance: {
+          clearSelection: jest.fn().mockImplementation(() => {
+            component.onSelectionChanged({} as any);
+          })
+        }
+      } as any;
+      jest.spyOn(component.dxGrid.instance, 'clearSelection');
+      component.onClearGridSelection();
+
+      expect(component.selectedItemsCount()).toBeUndefined();
+      expect(component.isRowSelected).toBeFalse();
+      expect(component.dxGrid.instance.clearSelection).toHaveBeenCalledTimes(1);
     });
   });
 });

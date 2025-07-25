@@ -12,7 +12,6 @@ import { DrawingsApiService } from './drawings-api.service';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Actions } from '@ngrx/effects';
-import * as DrawingActions from '../+state/drawings.actions';
 
 describe('DrawingsApiService', () => {
   let drawingsService: DrawingsService;
@@ -27,6 +26,8 @@ describe('DrawingsApiService', () => {
 
     drawingsFacade = MockService(DrawingsFacade, {
       selectedDrawing: signal(undefined),
+      scaleChange: jest.fn(() => of({})),
+      isScaleChangeInProgress$: of(false),
     });
     spyOnAllFunctions(drawingsFacade);
 
@@ -416,21 +417,37 @@ describe('DrawingsApiService', () => {
       expect(drawingsFacade.selectPreviouslySelectedDrawing).toHaveBeenCalled();
     });
   });
-
-  describe('requestScaleChange', () => {
-    it('should emit a scale change request', () => {
+  describe('scaleChange', () => {
+    it('should call the facade and emit the request when provided with valid data', () => {
       const subject = TestBed.inject(DrawingsApiService);
-      const scale = (<any>{ scale: 1, drawingId: 'testDrawingId' }) as Scale;
-      const drawing = (<any>{ id: 'testDrawingId', estimateId: 'testEstimateId', scale }) as Drawing;
-      const scaleMultiplier = 1;
+      const newScale = { id: 'new-scale-id', scaleType: ScaleType.Imperial } as Scale;
+      const drawing = { id: 'testDrawingId', estimateId: 'testEstimateId' } as Drawing;
+      const scaleMultiplier = 2;
 
-      const scaleChangeRequestedSpy = jest.spyOn((subject as any).scaleChangeRequestedSubject, 'next');
+      subject.scaleChange(newScale, drawing, scaleMultiplier);
 
-      subject.requestScaleChange(scale, drawing, scaleMultiplier);
+      expect(drawingsFacade.scaleChange).toHaveBeenCalledWith(newScale, drawing, scaleMultiplier);
+    });
+  });
+  describe('isChangeScaleInProgress$', () => {
+    it('should expose isChangeScaleInProgress$ from the drawings facade ', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      (drawingsFacade as any).isScaleChangeInProgress$ = of(true);
+      const subject = TestBed.inject(DrawingsApiService);
+      let emits = [];
 
-      expect(scaleChangeRequestedSpy).toHaveBeenCalledWith({
-        changeScaleRequest: { scale, drawing, scaleMultiplier },
-      });
+      subject.isChangeScaleInProgress$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(true);
+    });
+  });
+
+  describe('showSpinnerDuringScaleChange', () => {
+    it('should expose showSpinnerDuringScaleChange from the drawings facade', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      (drawingsFacade as any).showSpinnerDuringScaleChange = true;
+      const subject = TestBed.inject(DrawingsApiService);
+      expect(subject.showSpinnerDuringScaleChange).toBe(true);
     });
   });
 });

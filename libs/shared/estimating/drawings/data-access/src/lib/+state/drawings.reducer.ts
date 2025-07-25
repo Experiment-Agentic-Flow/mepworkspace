@@ -8,6 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { isEqual } from 'lodash';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   beginConversionError,
   clearDrawings,
@@ -72,8 +73,10 @@ import {
   updateDrawingOverlaySuccess,
   resetDrawingsConverted,
   resetTotalDrawingsToConvert,
+  scaleChange,
+  scaleChangeFailed,
+  scaleChangeSuccess,
 } from './drawings.actions';
-
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
 export const DRAWINGS_LOCAL_STORAGE_SYNC_KEYS: {
@@ -111,6 +114,8 @@ export interface DrawingsState {
   //Overlays
   drawingOverlayList: DrawingOverlay[];
   drawingsRealigned: boolean;
+
+  previousScale: Scale;
 }
 
 export const initialState: DrawingsState = {
@@ -136,6 +141,7 @@ export const initialState: DrawingsState = {
 
   drawingOverlayList: [],
   drawingsRealigned: false,
+  previousScale: null,
 };
 
 const reducer = createReducer(
@@ -493,7 +499,7 @@ const reducer = createReducer(
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'rotation', action.oldRotation),
   })),
-  on(editDrawingScale, (state, action) => {
+  on(editDrawingScale, scaleChangeSuccess, (state, action) => {
     const changes = [
       {
         drawingId: action.drawingId,
@@ -731,6 +737,38 @@ const reducer = createReducer(
       drawingsRealigned: true,
     };
     return state;
+  }),
+ on(scaleChange, (state, action) => {
+    const changes = [
+      {
+        drawingId: action.drawing.id,
+        changes: [
+          { property: <keyof Drawing>'scale', value: action.newScale },
+          { property: <keyof Drawing>'scaleId', value: action.newScale.id },
+        ],
+      },
+    ];
+    return {
+      ...state,
+      drawingsList: setProperties(state.drawingsList, changes),
+      previousScale: action.drawing.scale,
+    };
+  }),
+  on(scaleChangeFailed, (state, action) => {
+    const changes = [
+      {
+        drawingId: action.drawingId,
+        changes: [
+          { property: <keyof Drawing>'scale', value: state.previousScale },
+          { property: <keyof Drawing>'scaleId', value: state.previousScale.id },
+        ],
+      },
+    ];
+    return {
+      ...state,
+      drawingsList: setProperties(state.drawingsList, changes),
+      previousScale: null,
+    };
   })
 );
 

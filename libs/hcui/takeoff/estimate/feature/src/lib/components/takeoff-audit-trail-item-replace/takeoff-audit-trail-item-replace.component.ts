@@ -5,12 +5,17 @@ import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { ContentSearchOptions, ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { BehaviorSubject, EMPTY, Observable, Subject } from 'rxjs';
 import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { LibraryTakeoffSearchConfigFactory } from '../../services/library-takeoff-search-config.factory';
+import { ContentProviderFactory } from '../../services/content-provider.factory';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { FavoriteListsSearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/feature';
 
 @Component({
   selector: 'mep-takeoff-replace-item',
@@ -40,29 +45,39 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   private showMepBusyForSelection = new BehaviorSubject<boolean>(false);
   isMepBusyShownForSelection$ = this.showMepBusyForSelection.asObservable();
   private readonly unsubscribe$ = new Subject<void>();
+  assemblyFavoritesContentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
+  contentProviders$: Observable<ContentProvider[]>;
+  contentProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
   isTooltipVisible = false;
   isReplaceAllEnabled = false;
   estimateId = '';
 
   constructor(
-    private stateService: StateService,
     private estimateItemService: EstimateLineItemService,
     private changeDetectorRef: ChangeDetectorRef,
     private contentService: TakeoffContentService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private customItemsTakeoffFacade: CustomItemsTakeoffFacade,
     private toastService: MepToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private authenticateApi: AuthenticateApi,
+    private libraryTakeoffSearchConfigFactory: LibraryTakeoffSearchConfigFactory,
+    private estimatesApi: EstimatesApi,
+    private favoriteListsSearchConfigFactory: FavoriteListsSearchConfigFactory,
+
   ) {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
+    this.contentSearchOptions.search.rememberLastUsedProvider = true;
+    this.contentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-replace-item-${this.authenticateApi.userId()}`;
     this.configureSearchProviders();
 
-    this.stateService.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
+    this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedEstimateId) => {
       this.estimateId = selectedEstimateId;
     });
-  }
 
+  }
+  
   ngOnInit() {
     this.estimateTakeoffFacade.clearSelectedLineItem();
 
@@ -77,23 +92,24 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
           selectedLineItem.sizeString ||
             selectedLineItem.sizeString === '' ||
             (selectedLineItem.sizeString === null && selectedLineItem.sizes?.length === 0)
-        );
-      }
-      this.enableReplaceItemButton.next(canReplaceItem);
-    });
-
-    this.numberOfLineItems$ = this.estimateItemService
+          );
+        }
+        this.enableReplaceItemButton.next(canReplaceItem);
+      });
+      
+      this.numberOfLineItems$ = this.estimateItemService
       .getItemsCount(this.estimateId, this.itemToReplace?.itemId, this.itemToReplace?.sizeString)
       .pipe(
         map((numberOfLineItems) => numberOfLineItems - 1),
         filter((numberOfLineItems) => numberOfLineItems > 0)
       );
-
-    this.customItemsTakeoffFacade.replaceItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((lineItem) => {
-      this.itemToReplace = lineItem;
-      this.isReplaceOnCustomItem = true;
-      this.isOpen = true;
-    });
+      
+      this.customItemsTakeoffFacade.replaceItem$.pipe(takeUntil(this.unsubscribe$)).subscribe((lineItem) => {
+        this.itemToReplace = lineItem;
+        this.isReplaceOnCustomItem = true;
+        this.isOpen = true;
+      });
+      
   }
 
   get toolbarOptions() {
@@ -180,6 +196,19 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
   }
 
   private configureSearchProviders() {
+    this.contentProviderConfigs$ = this.libraryTakeoffSearchConfigFactory.getSearchConfigs();
+
+      this.assemblyFavoritesContentProviderConfigs$ = this.estimatesApi.selectedEstimate$.pipe(
+        switchMap((selectedEstimate) => {
+          return this.favoriteListsSearchConfigFactory
+            .getSearchConfig(
+              selectedEstimate.region,
+              Object.values(Catalog).filter((value) => value !== Catalog.Assemblies && value !== Catalog.AssemblyLibrary)
+            )
+            .pipe(map((searchConfig) => [searchConfig]));
+        })
+      );
+
     this.activeToolbarItem$
       .pipe(
         switchMap((activeToolbarItem) => {
@@ -187,13 +216,12 @@ export class TakeoffReplaceItemComponent implements OnInit, OnDestroy {
 
           switch (activeToolbarItem) {
             case ToolbarOptions.Favorites:
-              contentSearchProviderConfigs = this.stateService.assemblyFavoritesContentProviderConfigs$;
+              contentSearchProviderConfigs = this.assemblyFavoritesContentProviderConfigs$;
               break;
             case ToolbarOptions.Search:
-              contentSearchProviderConfigs = this.stateService.contentProviderConfigs$;
+              contentSearchProviderConfigs = this.contentProviderConfigs$;
               break;
           }
-
           return contentSearchProviderConfigs;
         })
       )

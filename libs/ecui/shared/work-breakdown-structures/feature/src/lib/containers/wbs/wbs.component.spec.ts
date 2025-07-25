@@ -32,7 +32,7 @@ import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 const featureFlagsApiStub = {
-  get featureFlagData$() { return of({ Twine_KeyQuantityTypes: true, Twine_WBSQuantities: true }) },
+  get featureFlagData$() { return of() },
   get flagsLoaded$() { return of(true) }
 };
 

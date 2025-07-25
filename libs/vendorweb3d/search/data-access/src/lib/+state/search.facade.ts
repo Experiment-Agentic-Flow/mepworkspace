@@ -5,12 +5,13 @@ import * as SearchActions from './search.actions';
 import * as fromSearch from './search.reducer';
 import { searchQuery } from './search.selectors';
 import { FilterParam, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
-import { Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable()
 export class Vendorweb3dSearchFacade {
   treeData$ = this.store.select(searchQuery.getTreeData);
   toggleTreeView$ = this.store.select(searchQuery.getToggleTreeView);
+  toggleTreeViewBasicStructure$ = this.store.select(searchQuery.getIsBasicTreeViewStucture);
   selectSchedule$ = this.store.select(searchQuery.getSelectSchedule);
   allProducts$ = this.store.select(searchQuery.getAllProducts);
   filtersState$ = this.store.select(searchQuery.getFiltersState);
@@ -22,12 +23,16 @@ export class Vendorweb3dSearchFacade {
     protected actions$: Actions
   ) {}
 
-  loadTreeData(): void {
-    this.store.dispatch(SearchActions.loadTreeData());
+  loadTreeData(isBasicTreeStucture: boolean): void {
+    this.store.dispatch(SearchActions.loadTreeData({ isBasicTreeStucture }));
   }
 
   toggleTreeView(toggleTreeView: boolean): void {
     this.store.dispatch(SearchActions.toggleTreeView({ toggleTreeView }));
+  }
+
+  toggleTreeViewBasicStructure(isBasicTreeStucture: boolean): void {
+    this.store.dispatch(SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture }));
   }
 
   resetToggleTreeView() {
@@ -54,7 +59,7 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.setFiltersState({ filtersState }));
   }
 
-  selectProductsWithFiles(productFiles: Product[]): void {
+  selectProductsWithFiles(productFiles: ProductDetails[]): void {
     this.store.dispatch(SearchActions.selectProductsWithFiles({ productFiles }));
   }
 

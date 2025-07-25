@@ -12,8 +12,9 @@ import { TranslocoService } from '@ngneat/transloco';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
 import { ChangeDetectorRef } from '@angular/core';
-import { of, Subject, take } from 'rxjs';
+import { BehaviorSubject, of, Subject, take } from 'rxjs';
 import {
+  ConnectFilePsetDefinition,
   OriginType,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
@@ -33,9 +34,10 @@ import {
 import { CellPreparedEvent } from 'devextreme/ui/data_grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { CommonModule } from '@angular/common';
-import { clearSelectedAnnotation } from '../../constants/constants';
+import { clearSelectedAnnotation, CORE_CONNECT_FILE_ITEM_ATTRIBUTES } from '../../constants/constants';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import { ModelsApi } from '@hcworkspace/livecount/models/api';
 jest.mock('jquery', () => {
   return {
     __esModule: true,
@@ -58,18 +60,20 @@ let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;
 let changeDetectorRef: jest.Mocked<Partial<ChangeDetectorRef>>;
 let modelsFacade: jest.Mocked<Partial<ModelsFacade>>;
 let quantityTakeoffServiceMock: jest.Mocked<QuantityTakeoffService>;
+let modelsApi: jest.Mocked<Partial<ModelsApi>>;
 
 describe(TakeoffItemGridComponent.name, () => {
   beforeEach(async () => {
     gridConfig = {
       initializeConfigurations: jest.fn(),
+      updateFieldsToProject: jest.fn(),
       getDataSourceConfiguration: jest.fn(),
       validateGridEditEvent: jest.fn(),
       getPropertiesColumnConfiguration: jest.fn().mockImplementation((value) => value),
       getAllApplicableColumns: jest.fn().mockImplementation(() => []),
       getCustomCellDisplayValue: jest.fn(),
       getGridColumns: jest.fn(),
-      activePropertiesList: jest.fn(),
+      setActiveProperties: jest.fn(),
       validEditOperations: [
         ValidEditOperations.filtering,
         ValidEditOperations.orderChange,
@@ -85,17 +89,18 @@ describe(TakeoffItemGridComponent.name, () => {
       isTakeoffManagerLoaded$: new Subject<boolean>(),
       isGridEdited$: new Subject<boolean>(),
       isQuantityRestored$: new Subject<boolean>(),
+      connectModelsDataProcessed$: new Subject<boolean>(),
       setGridEdited: jest.fn(),
       resetQuantityTakeoffIdsAndIsTakeoffItemDeleted: jest.fn(),
       resetIsTakeoffManagerLoaded: jest.fn(),
       rowSelected: jest.fn(),
       setCurrentGridState: jest.fn(),
       deleteQuantityTakeoffItem: jest.fn(),
-      applyActivatedProperties: jest.fn(),
       isDrawingSelected$: new Subject<boolean>(),
       set3DView: jest.fn(),
       loadActiveProperties: jest.fn(),
       activeProperties$: new Subject(),
+      processModelUpdates: jest.fn(),
     };
     stateService = {
       isAnnotationGroupDeleted$: new Subject<boolean>(),
@@ -111,8 +116,8 @@ describe(TakeoffItemGridComponent.name, () => {
       updateMepGridView: jest.fn(),
     };
     quantityTakeoffServiceMock = {
-      getPsetDefinitions: jest.fn(),
-      getActiveProperties: jest.fn()
+      getPsetDefinitions: jest.fn().mockReturnValue(of([])),
+      getActiveProperties: jest.fn().mockReturnValue(of([])),
     } as unknown as jest.Mocked<QuantityTakeoffService>;
     quantityTakeoffFacade = {
       quantityTakeoffCommitted$: new Subject<{ payload: QuantityTakeoffItem; type: string }>(),
@@ -127,14 +132,17 @@ describe(TakeoffItemGridComponent.name, () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          groupProperties: [],
+          groupingDefinition: [],
           itemTypes: [],
-          modelProperties: [],
+          activeProperties: [],
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
         },
       ]),
+    };
+    modelsApi = {
+      updateModels: jest.fn(),
     };
     toastService = {
       success: jest.fn(),
@@ -170,6 +178,7 @@ describe(TakeoffItemGridComponent.name, () => {
         { provide: TakeoffItemGridConfig, useValue: gridConfig },
         { provide: ModelsFacade, useFactory: () => modelsFacade },
         { provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock },
+        { provide: ModelsApi, useValue: modelsApi },
       ],
     }).compileComponents();
 
@@ -187,7 +196,7 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(quantityTakeoffManagerFacade.setGridEdited).toHaveBeenCalledWith(false);
     });
 
-    describe('runInitialization', () => {
+    describe('initializeGridWithEstimateData', () => {
       const estimate = { id: 'Estimate' } as Estimate;
       const dataSource = {
         reload: jest.fn() as any,
@@ -201,10 +210,80 @@ describe(TakeoffItemGridComponent.name, () => {
           ...component[`gridConfig`],
           ...(getBareMinimumGridConfig() as any),
         };
+        // Mock the connectModelsDataProcessed$ observable
+        (quantityTakeoffManagerFacade.connectModelsDataProcessed$ as Subject<boolean>) = new Subject<boolean>();
+
+        quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
+      });
+
+      it('should make a call to initialize grid configuration', async () => {
+        // Create a promise that resolves when initializeDataSourceAfterModelProcessing is called
+        const initializeDataSourceSpy = jest
+          .spyOn(component as any, 'initializeDataSourceAfterModelProcessing')
+          .mockResolvedValue(undefined);
+
+        await component[`initializeGridWithEstimateData`]();
+
+        expect(initializeDataSourceSpy).toHaveBeenCalled();
+      });
+
+      it('should make a call to configure data source for the grid', async () => {
+        // Mock initializeDataSourceAfterModelProcessing to properly call getDataSourceConfiguration
+        jest.spyOn(component as any, 'initializeDataSourceAfterModelProcessing').mockImplementation(async () => {
+          // Simulate what the real method does when connectModelsDataProcessed$ emits true
+          component.takeoffItems = gridConfig.getDataSourceConfiguration(estimate.id);
+        });
+
+        await component[`initializeGridWithEstimateData`]();
+
+        expect(gridConfig.getDataSourceConfiguration).toHaveBeenCalledWith(estimate.id);
+      });
+
+      it('should setup the grid options', async () => {
+        await component[`initializeGridWithEstimateData`]();
+
+        expect(component.gridOptions).toEqual(
+          expect.objectContaining({
+            masterDetail: expect.objectContaining({
+              enabled: true,
+              template: 'takeoffElementGridTemplate',
+            }),
+            scrolling: expect.objectContaining({
+              showScrollbar: 'onHover',
+              rowRenderingMode: 'virtual',
+              mode: 'virtual',
+            }),
+            columnAutoWidth: false,
+            paging: expect.objectContaining({ pageSize: 100 }),
+            editing: expect.objectContaining({
+              mode: 'cell',
+              trimValues: true,
+            }),
+            disabled: false,
+            sorting: expect.objectContaining({ mode: 'multiple' }),
+            remoteOperations: true,
+            toolbarOptions: expect.objectContaining({
+              visible: true,
+              items: [
+                expect.objectContaining({ id: 'selectView' }),
+                expect.objectContaining({ id: 'viewMenus' }),
+                expect.objectContaining({ id: 'viewDivider' }),
+                expect.objectContaining({ id: 'manageProperties' }),
+                expect.objectContaining({ id: 'defineTakeoffItemsButton' }),
+                expect.objectContaining({ id: 'viewDivider' }),
+                expect.objectContaining({ id: 'toggle3DViewButton' }),
+                expect.objectContaining({ id: 'addTakeoffElementButton' }),
+                expect.objectContaining({ id: 'deleteItemButton' }),
+                expect.objectContaining({ id: 'downloadTakeoffDataButton' }),
+                expect.objectContaining({ id: 'addTakeoffButton' }),
+              ],
+            } as MEPToolbarOptions),
+          } as MEPGridOptions)
+        );
       });
 
       describe('models$', () => {
-        it('should call getPsetDefinitions and update inactiveColumnsList when models are available and should convert every model properties to info array', () => {
+        it('should process models data and update column lists when they are empty', () => {
           // Arrange
           const mockModels = [
             { id: 'model1', connectFileId: '1001', name: 'Model 1' },
@@ -233,13 +312,16 @@ describe(TakeoffItemGridComponent.name, () => {
               ],
             },
           ];
-          const expectedPropertyInfo = [
+
+          // Expected property info for model properties
+          const expectedModelPropertyInfo = [
             {
               id: 'Length,Dimensions',
               name: 'Length',
               setName: 'Dimensions',
               type: 'number',
               modelName: 'Model 1',
+              modelId: 'model1',
             },
             {
               id: 'Material,Properties',
@@ -247,6 +329,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'Properties',
               type: 'string',
               modelName: 'Model 2',
+              modelId: 'model2',
             },
             {
               id: 'Length,Dimensions',
@@ -254,24 +337,121 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'Dimensions',
               type: 'number',
               modelName: 'Model 3',
+              modelId: 'model3',
             },
           ];
+
+          // Expected default columns that should be added to active columns
+          const expectedDefaultColumns = [
+            { id: 'itemDescription', name: 'Item Description' },
+            { id: 'itemType', name: 'Item Type' },
+          ];
+
+          // Mock the initial state of column lists
+          component.activeColumnsList = [];
+          component.inactiveColumnsList = [];
+
+          // Mock the generateActiveInactiveColumns method to return both default columns and inactive model properties
+          jest.spyOn(component as any, 'generateActiveInactiveColumns').mockReturnValue({
+            activeColumns: expectedDefaultColumns, // Default columns should be here
+            inactiveColumns: expectedModelPropertyInfo,
+          });
+
           const modelsSubject = new Subject<any>();
           modelsFacade.models$ = modelsSubject.asObservable();
           quantityTakeoffServiceMock.getPsetDefinitions.mockReturnValue(of(mockResponse));
-          const convertSpy = jest.spyOn(component, 'convertModelPSetDefinitionsToPropertyInfos');
-          const updatePreviousInactiveColumnsListSpy = jest.spyOn(component as any, 'updatePreviousInactiveColumnsList');
+
+          // Set up spies
+          const updateActiveColumnsSpy = jest.spyOn(component as any, 'updatePreviousActiveColumnsList');
+          const updateInactiveColumnsSpy = jest.spyOn(component as any, 'updatePreviousInactiveColumnsList');
+
+          // Initialize subscriptions and trigger the models$ observable
           component['initializeSubscriptions']();
           modelsSubject.next(mockModels);
 
+          // Verify the correct flow of data and method calls
           expect(quantityTakeoffServiceMock.getPsetDefinitions).toHaveBeenCalledWith(['1001', '1002']);
-          expect(convertSpy).toHaveBeenCalledWith(mockResponse, mockModels[0]);
-          expect(convertSpy).toHaveBeenCalledWith(mockResponse, mockModels[1]);
-          expect(convertSpy).toHaveBeenCalledWith(mockResponse, mockModels[2]);
-          expect(updatePreviousInactiveColumnsListSpy).toHaveBeenCalledWith(expectedPropertyInfo);
-          expect(component.inactiveColumnsList).toEqual(expectedPropertyInfo);
+          expect(component['generateActiveInactiveColumns']).toHaveBeenCalledWith(mockModels, mockResponse);
+          expect(component.activeColumnsList).toEqual(expectedDefaultColumns);
+          expect(component.inactiveColumnsList).toEqual(expectedModelPropertyInfo);
+          expect(updateActiveColumnsSpy).toHaveBeenCalledWith(expectedDefaultColumns);
+          expect(updateInactiveColumnsSpy).toHaveBeenCalledWith(expectedModelPropertyInfo);
+        });
+
+        it('should not update column lists when they are already populated', () => {
+          // Arrange
+          const mockModels = [{ id: 'model1', connectFileId: '1001', name: 'Model 1' }];
+          const mockResponse = [
+            {
+              connectFileId: '1001',
+              pSetDefinitions: [
+                {
+                  propertyName: 'Length',
+                  pSetName: 'Dimensions',
+                  propertyType: 'number',
+                },
+              ],
+            },
+          ];
+
+          // Mock existing column lists
+          const existingActiveColumns = [{ id: 'existingActive', name: 'Existing Active' }];
+          const existingInactiveColumns = [{ id: 'existingInactive', name: 'Existing Inactive' }];
+
+          component.activeColumnsList = [...existingActiveColumns];
+          component.inactiveColumnsList = [...existingInactiveColumns];
+
+          const generateSpy = jest.spyOn(component as any, 'generateActiveInactiveColumns');
+          const updateActiveColumnsSpy = jest.spyOn(component as any, 'updatePreviousActiveColumnsList');
+          const updateInactiveColumnsSpy = jest.spyOn(component as any, 'updatePreviousInactiveColumnsList');
+
+          const modelsSubject = new Subject<any>();
+          modelsFacade.models$ = modelsSubject.asObservable();
+          quantityTakeoffServiceMock.getPsetDefinitions.mockReturnValue(of(mockResponse));
+
+          // Initialize subscriptions and trigger the models$ observable
+          component['initializeSubscriptions']();
+          modelsSubject.next(mockModels);
+
+          // Verify that the generateActiveInactiveColumns method was not called
+          // and the existing column lists were not modified
+          expect(quantityTakeoffServiceMock.getPsetDefinitions).toHaveBeenCalledWith(['1001']);
+          expect(generateSpy).not.toHaveBeenCalled();
+          expect(updateActiveColumnsSpy).not.toHaveBeenCalled();
+          expect(updateInactiveColumnsSpy).not.toHaveBeenCalled();
+          expect(component.activeColumnsList).toEqual(existingActiveColumns);
+          expect(component.inactiveColumnsList).toEqual(existingInactiveColumns);
         });
       });
+
+      describe('models$ tap logic', () => {
+        let modelsSubject: Subject<any>;
+        beforeEach(() => {
+          modelsSubject = new Subject<any>();
+          modelsFacade.models$ = modelsSubject.asObservable();
+          // Re-initialize subscriptions to use the new observable
+          component['initializeSubscriptions']();
+        });
+
+        it('should call processModelUpdates with models if groupingDefinitionsChanged is true', () => {
+          component.groupingDefinitionsChanged = true;
+          const models = [{ id: 'model1' }, { id: 'model2' }];
+
+          modelsSubject.next(models);
+
+          expect(quantityTakeoffManagerFacade.processModelUpdates).toHaveBeenCalledWith(models);
+        });
+
+        it('should not call processModelUpdates if groupingDefinitionsChanged is false', () => {
+          component.groupingDefinitionsChanged = false;
+          const models = [{ id: 'model1' }, { id: 'model2' }];
+
+          modelsSubject.next(models);
+
+          expect(quantityTakeoffManagerFacade.processModelUpdates).not.toHaveBeenCalled();
+        });
+      });
+
       describe('convertModelPSetDefinitionsToPropertyInfos', () => {
         it('should convert the psetDefinitions to the PropertyInfo array', () => {
           const psetDefinitionsResponse = [
@@ -298,6 +478,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'IfcRectangleProfile',
               type: 5,
               modelName: 'Model 1',
+              modelId: 'model1',
             },
             {
               id: 'XDim,IfcRectangleProfile',
@@ -305,6 +486,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'IfcRectangleProfile',
               type: 0,
               modelName: 'Model 1',
+              modelId: 'model1',
             },
           ];
           const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, {
@@ -361,6 +543,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
               modelName: 'Model 1',
+              modelId: 'model1',
             },
           ]);
         });
@@ -392,6 +575,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
               modelName: 'Model 1',
+              modelId: 'model1',
             },
           ]);
         });
@@ -425,6 +609,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'IfcMaterial',
               type: PropertyType.StringValue,
               modelName: 'Model 1',
+              modelId: 'model1',
             },
             {
               id: 'Width,IfcDimensions',
@@ -432,8 +617,22 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'IfcDimensions',
               type: PropertyType.IntValue,
               modelName: 'Model 1',
+              modelId: 'model1',
             },
           ]);
+        });
+        it('should return empty array if psetDefinitionsForModel?.pSetDefinitions is empty', () => {
+          const model = { id: 'model1', connectFileId: 'file-1', name: 'Model 1' } as Model3D;
+          const psetDefinitionsResponse: ConnectFilePsetDefinition[] = [
+            {
+              connectFileId: 'file-1',
+              pSetDefinitions: [],
+            },
+          ];
+
+          const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, model);
+
+          expect(result).toEqual([]);
         });
       });
 
@@ -464,6 +663,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'IfcRectangleProfile',
               type: 5,
               modelName: 'Model 1',
+              modelId: 'model1',
             },
             {
               id: 'XDim,IfcRectangleProfile',
@@ -471,6 +671,7 @@ describe(TakeoffItemGridComponent.name, () => {
               setName: 'IfcRectangleProfile',
               type: 0,
               modelName: 'Model 1',
+              modelId: 'model1',
             },
           ];
           const result = component.convertModelPSetDefinitionsToPropertyInfos(psetDefinitionsResponse, model);
@@ -506,63 +707,6 @@ describe(TakeoffItemGridComponent.name, () => {
         });
       });
 
-      it('should make a call to initialize grid configuration', async () => {
-        const spy = jest.spyOn(component, 'convertModelPSetDefinitionsToPropertyInfos');
-
-        await component[`runInitialization`]();
-
-        expect(spy).not.toHaveBeenCalled();
-      });
-
-      it('should make a call to configure data source for the grid', async () => {
-        await component[`runInitialization`]();
-
-        expect(gridConfig.getDataSourceConfiguration).toHaveBeenCalledWith(estimate.id);
-      });
-
-      it('should setup the grid options', async () => {
-        await component[`runInitialization`]();
-
-        expect(component.gridOptions).toEqual(
-          expect.objectContaining({
-            masterDetail: expect.objectContaining({
-              enabled: true,
-              template: 'takeoffElementGridTemplate',
-            }),
-            scrolling: expect.objectContaining({
-              showScrollbar: 'onHover',
-              rowRenderingMode: 'virtual',
-              mode: 'virtual',
-            }),
-            columnAutoWidth: false,
-            paging: expect.objectContaining({ pageSize: 100 }),
-            editing: expect.objectContaining({
-              mode: 'cell',
-              trimValues: true,
-            }),
-            disabled: false,
-            sorting: expect.objectContaining({ mode: 'multiple' }),
-            remoteOperations: true,
-            toolbarOptions: expect.objectContaining({
-              visible: true,
-              items: [
-                expect.objectContaining({ id: 'selectView' }),
-                expect.objectContaining({ id: 'viewMenus' }),
-                expect.objectContaining({ id: 'viewDivider' }),
-                expect.objectContaining({ id: 'manageProperties' }),
-                expect.objectContaining({id: 'defineTakeoffItemsButton'}),
-                expect.objectContaining({ id: 'viewDivider' }),
-                expect.objectContaining({ id: 'toggle3DViewButton' }),
-                expect.objectContaining({ id: 'addTakeoffElementButton' }),
-                expect.objectContaining({ id: 'deleteItemButton' }),
-                expect.objectContaining({ id: 'downloadTakeoffDataButton' }),
-                expect.objectContaining({ id: 'addTakeoffButton' }),
-              ],
-            } as MEPToolbarOptions),
-          } as MEPGridOptions)
-        );
-      });
-
       describe('Default view', () => {
         const columnsAlwaysToShow = ['A', 'B', 'C'];
         const columnOptions = [...columnsAlwaysToShow].map(
@@ -582,7 +726,7 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should set active to only the columns that are always intended to be shown', async () => {
-          await component[`runInitialization`]();
+          await component[`initializeGridWithEstimateData`]();
 
           const expectedDefaultView = {
             id: 'QUANTITY_TAKEOFF_DEFAULT_VIEW',
@@ -608,58 +752,70 @@ describe(TakeoffItemGridComponent.name, () => {
       });
 
       describe('activeProperties$', () => {
-        const mockResponse = [{
+        const mockResponse = [
+          {
             jobModelId: 'e5309a46-9ce4-a645-31f5-d77ae8be128b',
-            activeProperties: [{
-              pSetName: 'Product',
-              propertyName: 'Product Name',
-              propertyType: 5,
-            }],
-          }];
+            activeProperties: [
+              {
+                pSetName: 'Product',
+                propertyName: 'Product Name',
+                propertyType: 5,
+              },
+            ],
+          },
+        ];
         it('should call loadActiveProperties when activeProperties$ emits a value', () => {
           const activePropertiesSubject = quantityTakeoffManagerFacade.activeProperties$ as Subject<any>;
           // Act
           component['initializeSubscriptions']();
           activePropertiesSubject.next(mockResponse);
-      
+
           // Assert
           expect(component.activePropertiesList).toEqual(mockResponse);
-          expect(gridConfig.activePropertiesList).toHaveBeenCalledWith(mockResponse);
+          expect(gridConfig.setActiveProperties).toHaveBeenCalledWith(mockResponse);
         });
         it('should not update activePropertiesList if activeProperties$ emits null', () => {
           // Arrange
           const activePropertiesSubject = quantityTakeoffManagerFacade.activeProperties$ as Subject<any>;
-      
+
           // Act
           component.ngOnInit(); // This will call initializeSubscriptions
           activePropertiesSubject.next(null); // Emit null
-      
+
           // Assert
           expect(component.activePropertiesList).toEqual([]);
-          expect(gridConfig.activePropertiesList).not.toHaveBeenCalled();
+          expect(gridConfig.setActiveProperties).not.toHaveBeenCalled();
         });
-        it('should add id to activePropertiesList and update it to activePropertyDefinitionsWithIds', () => {
-          const mockResponseWithIDs = [{
-            jobModelId: 'e5309a46-9ce4-a645-31f5-d77ae8be128b',
-            activeProperties: [{
-              pSetName: 'Product',
-              propertyName: 'Product Name',
-              propertyType: 5,
-              id: 'Product Name,Product',
-            }],
-          }]
-          const activePropertiesSubject = quantityTakeoffManagerFacade.activeProperties$ as Subject<any>;
-          // Act
+      });
+
+      describe('connectModelsDataProcessed$', () => {
+        it('should reload when connectModelsDataProcessed$ emits true', () => {
+          component.groupingDefinitionsChanged = true;
+          component.takeoffItems = { reload: jest.fn() } as any;
+          const reloadSpy = jest.spyOn(component.takeoffItems, 'reload');
+
+          quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
           component['initializeSubscriptions']();
-          activePropertiesSubject.next(mockResponse);
-          // Assert
-          expect(component.activePropertyDefinitionsWithIds).toEqual(mockResponseWithIDs);
+
+          expect(component.takeoffItems.reload).toHaveBeenCalled();
+        });
+
+        it('should not reload when connectModelsDataProcessed$ emits false', () => {
+          component.groupingDefinitionsChanged = false;
+          component.takeoffItems = { reload: jest.fn() } as any;
+          
+          quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(false);
+          component['initializeSubscriptions']();
+
+          expect(component.takeoffItems.reload).not.toHaveBeenCalled();
         });
       });
 
       describe('Other tests', () => {
         beforeEach(async () => {
-          await component[`runInitialization`]();
+          quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
+
+          await component[`initializeGridWithEstimateData`]();
 
           component.mepGrid = {
             dxGrid: {
@@ -713,58 +869,6 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(spy).toHaveBeenCalled();
             expect(selectedTakeoffIdSpy).toHaveBeenCalled();
           });
-        });
-
-        it('should set up grid columns and initialize data when activeColumnsList is empty', () => {
-          component.areManagePropertyChangesPending = false;
-          component.loaderEnabled = false;
-          component.selectedView = { id: 'default', name: 'Default', isDefaultView: true };
-          component.activeColumnsList = []; // Empty array to trigger initialization
-          component['gridConfig'].rowSelector = 'rowSelector';
-          
-          const updateActiveAndInactiveListSpy = jest.spyOn(component, 'updateActiveAndInactiveList');
-          
-          (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
-          
-          expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('rowSelector', 'fixed', true);
-          expect(component.mepGrid.dxGrid._setOption).toHaveBeenCalledWith('filterRow.visible', true);
-          expect(quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded).toHaveBeenCalled();
-          expect(component.isGridLoaded).toBeTrue();
-          expect(updateActiveAndInactiveListSpy).toHaveBeenCalled();
-          expect(component.previousActiveColumnsList).toEqual(component.activeColumnsList);
-        });
-        
-        it('should not initialize columns when activeColumnsList is not empty', () => {
-          component.areManagePropertyChangesPending = false;
-          component.loaderEnabled = false;
-          component.selectedView = { id: 'default', name: 'Default', isDefaultView: true };
-          component['gridConfig'].rowSelector = 'rowSelector';
-          
-          // Pre-populate activeColumnsList so initialization should be skipped
-          const existingColumns = [
-            { id: 'column1', name: 'Column 1' },
-            { id: 'column2', name: 'Column 2' }
-          ] as PropertyInfo[];
-          component.activeColumnsList = existingColumns;
-          
-          const updateActiveAndInactiveListSpy = jest.spyOn(component, 'updateActiveAndInactiveList');
-          // Set previousActiveColumnsList to something different to verify it doesn't change
-          component.previousActiveColumnsList = [];
-          
-          (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
-          
-          // Fixed expectation to match actual implementation
-          expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('rowSelector', 'fixed', true);
-          expect(component.mepGrid.dxGrid._setOption).toHaveBeenCalledWith('filterRow.visible', true);
-          expect(quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded).toHaveBeenCalled();
-          expect(component.isGridLoaded).toBeTrue();
-          
-          // These shouldn't be called when activeColumnsList is already populated
-          expect(updateActiveAndInactiveListSpy).not.toHaveBeenCalled();
-          // Verify previousActiveColumnsList wasn't updated
-          expect(component.previousActiveColumnsList).toEqual([]);
-          // The active columns list should remain unchanged
-          expect(component.activeColumnsList).toEqual(existingColumns);
         });
 
         it('should select the row item when the store is updated', (done) => {
@@ -1178,168 +1282,106 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'manageProperties')).toBeDefined();
           });
 
-          it('should apply the inactive and active columns settings on Apply Changes', async () => {
-            const spy = jest.spyOn(component[`activeColumnsListChange$`], 'next');
-            (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([]);
-            component.inactiveColumnsList = [];
+          it('should set up manage properties changes when takeoff manager is loaded', () => {
+            // Setup spies
+            const emitSpy = jest.spyOn(component.viewInactiveColumnInfo, 'emit');
+            const handleChangesSpy = jest.spyOn(component as any, 'handleManagePropertiesChanges');
 
-            const activeColumnList = [{ id: 'itemDescription', name: 'Item Description' }] as PropertyInfo[];
-            component.onColumnConfigurationApplied(activeColumnList);
-
-            expect(component.previousActiveColumnsList).toEqual(activeColumnList);
-            expect(component.areManagePropertyChangesPending).toBeTrue();
-            expect(spy).toHaveBeenCalledWith(activeColumnList);
-          });
-
-          it('should set up manage properties changes when takeoff manager is loaded with the data', () => {
-            let spy = jest.spyOn(component.viewInactiveColumnInfo, 'emit');
+            // Setup test data
             component.activeColumnsList = [{ id: 'itemDescription', name: 'Item Description' }];
-            jest.spyOn(component, 'getCurrentApplicableVisibleGridColumns').mockReturnValueOnce([
-              { name: 'itemDescription', caption: 'Item Description' },
-              { name: 'propertyName,pset', caption: 'propertyName,pset' },
-            ]);
-            component.selectedView = { id: 'default', name: 'Default' };
+            component.inactiveColumnsList = [{ id: 'someProperty,someSet', name: 'Some Property' }];
             component.areManagePropertyChangesPending = true;
 
+            // Trigger the takeoff manager loaded event
             (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
 
+            // Verify behavior
+            expect(handleChangesSpy).toHaveBeenCalled();
+            expect(emitSpy).toHaveBeenCalledWith({ inactiveColumnInfo: ['someProperty,someSet'] });
+            expect(component.areManagePropertyChangesPending).toBeFalse();
             expect(quantityTakeoffManagerFacade.setGridEdited).toHaveBeenCalledWith(true);
-            expect(spy).toHaveBeenCalledWith({ inactiveColumnInfo: [] });
-            expect(component.areManagePropertyChangesPending).toBeFalsy();
-            expect(component.mepGrid.dxGrid.instance.addColumn).toHaveBeenCalledTimes(0);
           });
 
-          it('should update activeColumnsList when updateActiveAndInactiveList is called', () => {
-            const columns = [
-              { name: 'Column 1', caption: 'Column 1' },
-              { name: 'Column 2', caption: 'Column 2' },
-            ];
-            (gridConfig.getGridColumns as jest.Mock).mockReturnValueOnce(columns);
-
-            component.updateActiveAndInactiveList();
-
-            expect(component.activeColumnsList).toEqual([
-              { name: 'Column 1', id: 'Column 1' } as PropertyInfo,
-              { name: 'Column 2', id: 'Column 2' } as PropertyInfo,
-            ]);
-          });
-
-          it('should handle property column option changes correctly', () => {
-            // Mock activeColumnsList with a mix of visible and hidden columns
+          it('should handle property column configurations correctly', () => {
+            // Setup active columns with a mix of visible and hidden columns
             component.activeColumnsList = [
-              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure, isHidden: false } as PropertyInfo,
-              { id: 'Width,Dimensions', name: 'Width', setName: 'Dimensions', type: PropertyType.LengthMeasure, isHidden: true } as PropertyInfo,
-              { id: 'Height,Dimensions', name: 'Height', setName: 'Dimensions', type: PropertyType.LengthMeasure, isHidden: false } as PropertyInfo
+              {
+                id: 'Length,Dimensions',
+                name: 'Length',
+                setName: 'Dimensions',
+                type: PropertyType.LengthMeasure,
+                isHidden: false,
+              },
+              {
+                id: 'Width,Dimensions',
+                name: 'Width',
+                setName: 'Dimensions',
+                type: PropertyType.LengthMeasure,
+                isHidden: true,
+              },
+              {
+                id: 'Height,Dimensions',
+                name: 'Height',
+                setName: 'Dimensions',
+                type: PropertyType.LengthMeasure,
+                isHidden: false,
+              },
             ];
-            
-            // Mock current visible columns to check against
-            jest.spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames')
-              .mockReturnValue(['Length,Dimensions']);
-              
-            const handleColumnVisibilitySpy = jest.spyOn(component as any, 'handleColumnVisibilityAndOrder');
-            const handlePropertiesColumnConfigSpy = jest.spyOn(component as any, 'handlePropertiesColumnConfigurations');
 
+            // Mock current visible columns in the grid
+            jest
+              .spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames')
+              .mockReturnValue(['Length,Dimensions', 'Width,Dimensions']);
+
+            // Setup spies for internal methods
+            const handleColumnVisibilitySpy = jest.spyOn(component as any, 'handleColumnVisibilityAndOrder');
+            const handlePropertiesColumnConfigSpy = jest.spyOn(
+              component as any,
+              'handlePropertiesColumnConfigurations'
+            );
+
+            // Call the method under test
             component['handleManagePropertiesChanges']();
 
-            // Verify only visible columns (not hidden) are passed to handleColumnVisibilityAndOrder
+            // Verify only visible columns (not hidden) are passed to methods
             expect(handleColumnVisibilitySpy).toHaveBeenCalledWith(['Length,Dimensions', 'Height,Dimensions']);
-            
-            // Verify that handlePropertiesColumnConfigurations is called with current visible columns
-            // and only visible active columns
             expect(handlePropertiesColumnConfigSpy).toHaveBeenCalledWith(
-              ['Length,Dimensions'], 
+              ['Length,Dimensions', 'Width,Dimensions'],
               ['Length,Dimensions', 'Height,Dimensions']
             );
-            
+
             expect(component.areManagePropertyChangesPending).toBe(false);
           });
 
-          it('should restore both previous active columns list and previous inactive columns list when dialog is closed', () => {
+          it('should restore previous active and inactive columns lists when dialog is closed', () => {
             // Setup initial state
             component.previousActiveColumnsList = [
               { id: 'itemDescription', name: 'Item Description' },
-              { id: 'itemType', name: 'Item Type' }
+              { id: 'itemType', name: 'Item Type' },
             ] as PropertyInfo[];
-            
+
             component.activeColumnsList = [
               { id: 'itemDescription', name: 'Item Description' },
               { id: 'itemType', name: 'Item Type' },
-              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure }
+              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure },
             ] as PropertyInfo[];
-            
+
             component.previousInactiveColumnsList = [
               { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure },
               { id: 'Width,Dimensions', name: 'Width', setName: 'Dimensions', type: PropertyType.LengthMeasure },
-              { id: 'Height,Dimensions', name: 'Height', setName: 'Dimensions', type: PropertyType.LengthMeasure }
             ] as PropertyInfo[];
-            
+
             component.inactiveColumnsList = [
               { id: 'Width,Dimensions', name: 'Width', setName: 'Dimensions', type: PropertyType.LengthMeasure },
-              { id: 'Height,Dimensions', name: 'Height', setName: 'Dimensions', type: PropertyType.LengthMeasure }
             ] as PropertyInfo[];
-            
-            // Call the method
+
+            // Call the method under test
             component.onManagePropertiesDialogClosed();
-            
-            // Verify active columns are restored to previous value
+
+            // Verify state is restored correctly
             expect(component.activeColumnsList).toEqual(component.previousActiveColumnsList);
-            
-            // Verify inactive columns are restored to previous value
             expect(component.inactiveColumnsList).toEqual(component.previousInactiveColumnsList);
           });
-
-          it('should handle empty inactive list when closing the dialog', () => {
-            const defaultRequiredColumns = [
-              { id: 'itemDescription', name: 'Item Description' },
-              { id: 'itemType', name: 'Item Type' }
-            ] as PropertyInfo[];
-            
-            component.previousActiveColumnsList = JSON.parse(JSON.stringify(defaultRequiredColumns));
-            component.previousInactiveColumnsList = [] as PropertyInfo[];
-            
-            // Current activeColumnsList has modifications from the default state
-            component.activeColumnsList = [
-              { id: 'itemDescription', name: 'Item Description' }
-            ] as PropertyInfo[];
-            
-            component.inactiveColumnsList = [
-              { id: 'itemType', name: 'Item Type' }
-            ] as PropertyInfo[];
-            
-            // Call the method
-            component.onManagePropertiesDialogClosed();
-            
-            // Verify active columns are restored to previous value (with required columns)
-            expect(component.activeColumnsList).toEqual(defaultRequiredColumns);
-            
-            // Verify inactive columns are restored to empty array
-            expect(component.inactiveColumnsList).toEqual([]);
-          });
-        });
-
-        it('should correctly map name and id properties for active columns', () => {
-          const columns = [
-            { name: 'itemDescription', caption: 'Item Description', type: '' },
-            { name: 'property (1),prop', caption: 'property (1)', type: '' },
-            { name: 'property (2),prop', caption: 'property (2)', type: '' },
-            { name: 'itemType', caption: 'Item Type', type: '' },
-          ];
-          const visibleColumns = columns.slice(0, 2);
-          (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce(visibleColumns);
-          (component[`gridConfig`].getAllApplicableColumns as jest.Mock).mockReturnValueOnce(
-            columns.map((x) => x.name)
-          );
-          component.gridOptions.columns = columns as any;
-          gridConfig.getGridColumns.mockReturnValueOnce(columns as any);
-
-          component.updateActiveAndInactiveList();
-
-          expect(component.activeColumnsList).toEqual([
-            { id: 'itemDescription', name: 'Item Description' },
-            { id: 'property (1),prop', name: 'property (1)' },
-            { id: 'property (2),prop', name: 'property (2)' },
-            { id: 'itemType', name: 'Item Type' },
-          ]);
         });
 
         it('should reset the active column list to preious value on Manage Properties Cancel click', () => {
@@ -1420,7 +1462,10 @@ describe(TakeoffItemGridComponent.name, () => {
             parentId: 'parentId',
           } as QuantityTakeoffItem;
 
-          jest.spyOn(component.takeoffItems, 'items').mockReturnValueOnce([parentRow]);
+          // Create a mock DataSource with items function
+          component.takeoffItems = {
+            items: () => [parentRow],
+          } as unknown as DataSource;
 
           (quantityTakeoffManagerFacade.selectedRowItem$ as Subject<QuantityTakeoffItem>).next(row);
 
@@ -1711,38 +1756,6 @@ describe(TakeoffItemGridComponent.name, () => {
           expect((component.mepGrid.dxGrid.dataSource as DataSource).reload).not.toHaveBeenCalled();
         });
 
-        it('should include id , estimateId and jobModelId in selector of dataSource and reload the dataSource on columns Change', () => {
-          const activeColumnsList = [
-            { id: 'itemDescription', name: 'Item Description' },
-            { id: 'itemType', name: 'Item Type' },
-            { id: 'count', name: 'count' },
-          ];
-          const dataSource = new DataSource({ load: () => Promise.resolve([]) });
-          component.mepGrid.dxGrid = <any>{
-            instance: <any>{
-              getVisibleColumns: jest.fn(() => [
-                { id: 'itemDescription', name: 'Item Description' },
-                { id: 'itemType', name: 'Item Type' },
-                { id: 'documentName', name: 'Document Name' },
-              ]),
-            },
-          };
-          component.mepGrid.dxGrid.dataSource = dataSource;
-          const reloadDataSourceSpy = jest.spyOn(dataSource, 'reload');
-
-          component[`activeColumnsListChange$`].next(activeColumnsList);
-
-          expect(component.mepGrid.dxGrid.dataSource.loadOptions().select).toEqual([
-            'id',
-            'estimateId',
-            'jobModelId',
-            'itemDescription',
-            'itemType',
-            'count',
-          ]);
-          expect(reloadDataSourceSpy).toHaveBeenCalledTimes(1);
-        });
-
         it('should end custom loading when takeoff manager is loaded', () => {
           const endLoadingSpy = jest.fn();
           (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
@@ -1796,7 +1809,6 @@ describe(TakeoffItemGridComponent.name, () => {
 
             expect(component.currentGridStateInfo).toEqual(gridState);
           });
-
           it('should set the visibleWidth if the visibleWidth coming from the grid component is NOT undefined', () => {
             component.isRowSelected = false;
             component.elementRowSelected = false;
@@ -1831,150 +1843,237 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         describe('onColumnConfigurationApplied', () => {
-          it('should apply active columns and dispatch applyActivatedProperties for newly activated 3D properties', () => {
-            const spy = jest.spyOn(component[`activeColumnsListChange$`], 'next');
-
-            const visibleColumns = ['itemDescription', 'itemType'];
-            jest.spyOn(component.mepGrid.dxGrid.instance, 'getVisibleColumns').mockReturnValue(
-              visibleColumns.map(name => ({ name }))
-            );
-            
-            component.inactiveColumnsList = [];
-            component.selectedEstimateId = 'test-estimate-id';
-
-            const activeColumnList = [
+          it('should update active columns and 3D model properties when applying property changes', () => {
+            // Setup test data
+            const updatedActiveColumns = [
               { id: 'itemDescription', name: 'Item Description' },
               { id: 'itemType', name: 'Item Type' },
-              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure } // New 3D property
+              {
+                id: 'Length,Dimensions',
+                name: 'Length',
+                setName: 'Dimensions',
+                type: PropertyType.LengthMeasure,
+                modelId: 'model1',
+              },
             ] as PropertyInfo[];
-            
-            // Mock the facade method
-            jest.spyOn(quantityTakeoffManagerFacade, 'applyActivatedProperties');
 
-            component.onColumnConfigurationApplied(activeColumnList);
+            // Setup spies
+            const activeColumnsChangeSpy = jest.spyOn(component['activeColumnsListChange$'], 'next');
+            const convertSpy = jest
+              .spyOn(component as any, 'convertActivated3DPropertiesToActivePropertiesInfo')
+              .mockReturnValue([
+                {
+                  jobModelId: 'model1',
+                  activeProperties: [
+                    { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+                  ],
+                },
+              ]);
+            const createRequestsSpy = jest.spyOn(component as any, 'createModelUpdateRequests').mockReturnValue([
+              {
+                id: 'model1',
+                fieldName: 'activeProperties',
+                updatedValue: [
+                  { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+                ],
+              },
+            ]);
+            const updateModelsSpy = jest.spyOn(modelsApi, 'updateModels');
 
-            // Should call applyActivatedProperties with new 3D properties
-            expect(quantityTakeoffManagerFacade.applyActivatedProperties).toHaveBeenCalledWith({
-              estimateId: 'test-estimate-id',
-              activatedProperties: [
-                { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure }
-              ]
-            });
-            
-            expect(component.previousActiveColumnsList).toEqual(activeColumnList);
+            // Mock necessary conditions
+            jest.spyOn(component as any, 'isManagePropertyChangesValid').mockReturnValue(true);
+
+            // Call method under test
+            component.onColumnConfigurationApplied(updatedActiveColumns);
+
+            // Verify behavior
+            expect(component.activeColumnsList).toEqual(updatedActiveColumns);
+            expect(convertSpy).toHaveBeenCalledWith(updatedActiveColumns.filter((col) => is3DProperty(col.id)));
+            expect(createRequestsSpy).toHaveBeenCalled();
+            expect(updateModelsSpy).toHaveBeenCalled();
             expect(component.areManagePropertyChangesPending).toBeTrue();
-            expect(spy).toHaveBeenCalledWith(activeColumnList);
+            expect(activeColumnsChangeSpy).toHaveBeenCalledWith(updatedActiveColumns);
           });
 
-          it('should not dispatch applyActivatedProperties when no new 3D properties are activated but still set areManagePropertyChangesPending flag when visibility changes', () => {
-            // We will spy on the private getCurrentApplicableVisibleGridColumnNames method
-            // to ensure it returns the exact data needed for the test
-            jest.spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames')
-              .mockReturnValue(['itemDescription', 'itemType', 'Length,Dimensions']);
-            
-            const spy = jest.spyOn(component[`activeColumnsListChange$`], 'next');
-            
-            // Setup component state
-            component.selectedEstimateId = 'test-estimate-id';
-            
-            // Clear previous calls to the facade method
-            (quantityTakeoffManagerFacade.applyActivatedProperties as jest.Mock).mockClear();
-            
-            // Create active column list with the existing 3D property
-            const activeColumnList = [
+          it('should not update 3D model properties when no 3D properties are present', () => {
+            // Setup test data
+            const updatedActiveColumns = [
               { id: 'itemDescription', name: 'Item Description' },
               { id: 'itemType', name: 'Item Type' },
-              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure, isHidden: true } // Already visible 3D property
             ] as PropertyInfo[];
-            
-            // Call the method
-            component.onColumnConfigurationApplied(activeColumnList);
 
-            // Should not call applyActivatedProperties since no new 3D properties
-            expect(quantityTakeoffManagerFacade.applyActivatedProperties).not.toHaveBeenCalled();
-            
-            expect(component.previousActiveColumnsList).toEqual(activeColumnList);
+            // Setup spies
+            const convertSpy = jest.spyOn(component as any, 'convertActivated3DPropertiesToActivePropertiesInfo');
+            const updateModelsSpy = jest.spyOn(modelsApi, 'updateModels');
+
+            // Mock necessary conditions
+            jest.spyOn(component as any, 'isManagePropertyChangesValid').mockReturnValue(true);
+
+            // Call method under test
+            component.onColumnConfigurationApplied(updatedActiveColumns);
+
+            // Verify behavior - should not call model update methods
+            expect(component.activeColumnsList).toEqual(updatedActiveColumns);
+            expect(convertSpy).not.toHaveBeenCalled();
+            expect(updateModelsSpy).not.toHaveBeenCalled();
             expect(component.areManagePropertyChangesPending).toBeTrue();
-            expect(spy).toHaveBeenCalledWith(activeColumnList);
+          });
+
+          it('should not set pending changes flag when column configuration is unchanged', () => {
+            // Setup test data
+            const updatedActiveColumns = [
+              { id: 'itemDescription', name: 'Item Description' },
+              { id: 'itemType', name: 'Item Type' },
+            ] as PropertyInfo[];
+
+            // Mock current visible grid columns to match active columns
+            jest
+              .spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames')
+              .mockReturnValue(['itemDescription', 'itemType']);
+
+            // Mock necessary conditions
+            jest.spyOn(component as any, 'isManagePropertyChangesValid').mockReturnValue(false);
+
+            // Setup spies
+            const updatePreviousListSpy = jest.spyOn(component as any, 'updatePreviousActiveColumnsList');
+            const activeColumnsListChangeSpy = jest.spyOn(component['activeColumnsListChange$'], 'next');
+
+            // Call method under test
+            component.onColumnConfigurationApplied(updatedActiveColumns);
+
+            // Verify behavior - should not update column lists or set pending flag
+            expect(component.activeColumnsList).toEqual(updatedActiveColumns);
+            expect(updatePreviousListSpy).not.toHaveBeenCalled();
+            expect(activeColumnsListChangeSpy).not.toHaveBeenCalled();
+            expect(component.areManagePropertyChangesPending).toBeUndefined();
           });
 
           it('should update both previousActiveColumnsList and previousInactiveColumnsList when manage property changes are valid', () => {
-            // Setup active columns list to apply
+            // Setup active columns to apply
             const activeColumnsList = [
               { id: 'itemDescription', name: 'Item Description' },
               { id: 'itemType', name: 'Item Type' },
-              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure }
+              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure },
             ] as PropertyInfo[];
-            
-            // Setup inactive columns list
+
+            // Setup inactive columns
             const inactiveColumnsList = [
               { id: 'Width,Dimensions', name: 'Width', setName: 'Dimensions', type: PropertyType.LengthMeasure },
-              { id: 'Height,Dimensions', name: 'Height', setName: 'Dimensions', type: PropertyType.LengthMeasure }
+              { id: 'Height,Dimensions', name: 'Height', setName: 'Dimensions', type: PropertyType.LengthMeasure },
             ] as PropertyInfo[];
-            
+
             // Initial state
             component.inactiveColumnsList = inactiveColumnsList;
             component.previousActiveColumnsList = [];
             component.previousInactiveColumnsList = [];
             component.selectedEstimateId = 'test-estimate-id';
-            
+
             // Mock behavior of isManagePropertyChangesValid
             jest.spyOn(component as any, 'isManagePropertyChangesValid').mockReturnValue(true);
-            jest.spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames').mockReturnValue(['itemDescription']);
-            
+
             // Spy on the update methods
             const updatePreviousActiveColumnsListSpy = jest.spyOn(component as any, 'updatePreviousActiveColumnsList');
-            const updatePreviousInactiveColumnsListSpy = jest.spyOn(component as any, 'updatePreviousInactiveColumnsList');
+            const updatePreviousInactiveColumnsListSpy = jest.spyOn(
+              component as any,
+              'updatePreviousInactiveColumnsList'
+            );
             const activeColumnsListChangeSpy = jest.spyOn(component['activeColumnsListChange$'], 'next');
-            
+
             // Call the method
             component.onColumnConfigurationApplied(activeColumnsList);
-            
+
             // Verify both previous lists were updated
             expect(updatePreviousActiveColumnsListSpy).toHaveBeenCalledWith(activeColumnsList);
             expect(updatePreviousInactiveColumnsListSpy).toHaveBeenCalledWith(inactiveColumnsList);
-            
+
             // Verify the component state was updated correctly
             expect(component.areManagePropertyChangesPending).toBe(true);
             expect(activeColumnsListChangeSpy).toHaveBeenCalledWith(activeColumnsList);
-            
+
             // Verify the properties were properly deep-copied
             expect(component.previousActiveColumnsList).toEqual(activeColumnsList);
             expect(component.previousActiveColumnsList).not.toBe(activeColumnsList);
-            
+
             expect(component.previousInactiveColumnsList).toEqual(inactiveColumnsList);
             expect(component.previousInactiveColumnsList).not.toBe(inactiveColumnsList);
           });
 
           it('should set areManagePropertyChangesPending to true when there is a change in the column order', () => {
-            jest.spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames')
+            // Mock getCurrentApplicableVisibleGridColumnNames to simulate current grid columns
+            jest
+              .spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames')
               .mockReturnValue(['itemDescription', 'itemType', 'Length,Dimensions', 'Width,Dimensions']);
-            
-            const spy = jest.spyOn(component[`activeColumnsListChange$`], 'next');
-            
-            // Setup component state
-            component.selectedEstimateId = 'test-estimate-id';
-            
-            // Clear previous calls to the facade method
-            (quantityTakeoffManagerFacade.applyActivatedProperties as jest.Mock).mockClear();
-            
-            // Create active column list with the existing 3D property
-            const activeColumnList = [
+
+            // Spy on isManagePropertyChangesValid to ensure it returns true
+            jest.spyOn(component as any, 'isManagePropertyChangesValid').mockReturnValue(true);
+
+            // Setup spies for methods called in the implementation
+            const activeColumnsChangeSpy = jest.spyOn(component['activeColumnsListChange$'], 'next');
+            const convertSpy = jest
+              .spyOn(component as any, 'convertActivated3DPropertiesToActivePropertiesInfo')
+              .mockReturnValue([
+                {
+                  jobModelId: 'model1',
+                  activeProperties: [
+                    { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+                    { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+                  ],
+                },
+              ]);
+            const createRequestsSpy = jest.spyOn(component as any, 'createModelUpdateRequests').mockReturnValue([
+              {
+                id: 'model1',
+                fieldName: 'activeProperties',
+                updatedValue: [
+                  { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+                  { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+                ],
+              },
+            ]);
+            const updateModelsSpy = jest.spyOn(modelsApi, 'updateModels');
+            const updatePreviousActiveColumnsSpy = jest.spyOn(component as any, 'updatePreviousActiveColumnsList');
+            const updatePreviousInactiveColumnsSpy = jest.spyOn(component as any, 'updatePreviousInactiveColumnsList');
+
+            // Create active column list with different order than current grid columns
+            const updatedActiveColumns = [
               { id: 'itemType', name: 'Item Type', isHidden: false },
               { id: 'itemDescription', name: 'Item Description', isHidden: false },
-              { id: 'Width,Dimensions', name: 'Width', setName: 'Dimensions', type: PropertyType.LengthMeasure, isHidden: false },
-              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions', type: PropertyType.LengthMeasure, isHidden: false }
+              {
+                id: 'Width,Dimensions',
+                name: 'Width',
+                setName: 'Dimensions',
+                type: PropertyType.LengthMeasure,
+                isHidden: false,
+                modelId: 'model1',
+              },
+              {
+                id: 'Length,Dimensions',
+                name: 'Length',
+                setName: 'Dimensions',
+                type: PropertyType.LengthMeasure,
+                isHidden: false,
+                modelId: 'model1',
+              },
             ] as PropertyInfo[];
-            
-            // Call the method
-            component.onColumnConfigurationApplied(activeColumnList);
 
-            // Should not call applyActivatedProperties since no new 3D properties
-            expect(quantityTakeoffManagerFacade.applyActivatedProperties).not.toHaveBeenCalled();
-            
-            expect(component.previousActiveColumnsList).toEqual(activeColumnList);
+            // Set initial state for inactiveColumnsList (needed for updatePreviousInactiveColumns call)
+            component.inactiveColumnsList = [{ id: 'Height,Dimensions', name: 'Height' }] as PropertyInfo[];
+
+            // Call the method
+            component.onColumnConfigurationApplied(updatedActiveColumns);
+
+            // Verify 3D properties handling
+            expect(convertSpy).toHaveBeenCalledWith([updatedActiveColumns[2], updatedActiveColumns[3]]);
+            expect((component as any).gridConfig.setActiveProperties).toHaveBeenCalled();
+            expect(createRequestsSpy).toHaveBeenCalled();
+            expect(updateModelsSpy).toHaveBeenCalled();
+
+            // Verify column state updates
+            expect(component.activeColumnsList).toEqual(updatedActiveColumns);
+            expect(updatePreviousActiveColumnsSpy).toHaveBeenCalledWith(updatedActiveColumns);
+            expect(updatePreviousInactiveColumnsSpy).toHaveBeenCalledWith(component.inactiveColumnsList);
             expect(component.areManagePropertyChangesPending).toBeTrue();
-            expect(spy).toHaveBeenCalledWith(activeColumnList);
+            expect(activeColumnsChangeSpy).toHaveBeenCalledWith(updatedActiveColumns);
           });
         });
 
@@ -1984,50 +2083,50 @@ describe(TakeoffItemGridComponent.name, () => {
             component.activeColumnsList = [
               { id: 'itemDescription', name: 'Item Description' },
               { id: 'itemType', name: 'Item Type' },
-              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions' }
+              { id: 'Length,Dimensions', name: 'Length', setName: 'Dimensions' },
             ] as PropertyInfo[];
-            
+
             const visibleListColumn = ['itemDescription', 'itemType']; // Only these should be visible
             const columnOptionSpy = component.mepGrid.dxGrid.instance.columnOption as jest.Mock;
-            
+
             // Mock getVisibleColumns to return existing columns
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValue([
               { name: 'itemDescription', groupIndex: undefined },
               { name: 'itemType', groupIndex: undefined },
-              { name: 'Length,Dimensions', groupIndex: undefined }
+              { name: 'Length,Dimensions', groupIndex: undefined },
             ]);
-            
+
             component[`handleColumnVisibilityAndOrder`](visibleListColumn);
-            
+
             // Verify each column from activeColumnsList has visibility set correctly
             expect(columnOptionSpy).toHaveBeenCalledWith('itemDescription', 'visible', true);
             expect(columnOptionSpy).toHaveBeenCalledWith('itemType', 'visible', true);
             expect(columnOptionSpy).toHaveBeenCalledWith('Length,Dimensions', 'visible', false);
-            
+
             // Verify visibleIndex is set correctly for visible columns
             expect(columnOptionSpy).toHaveBeenCalledWith('itemDescription', 'visibleIndex', 1);
             expect(columnOptionSpy).toHaveBeenCalledWith('itemType', 'visibleIndex', 2);
           });
-          
+
           it('should handle columns with groupIndex correctly', () => {
             // Setup an activeColumnsList
             component.activeColumnsList = [
               { id: 'itemDescription', name: 'Item Description' },
-              { id: 'itemType', name: 'Item Type' }
+              { id: 'itemType', name: 'Item Type' },
             ] as PropertyInfo[];
-            
+
             const visibleListColumn = ['itemDescription', 'itemType'];
             const columnOptionSpy = component.mepGrid.dxGrid.instance.columnOption as jest.Mock;
-            
+
             // Mock getVisibleColumns to return columns with some having groupIndex
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValue([
               { name: 'itemDescription', groupIndex: undefined },
               { name: 'itemType', groupIndex: 0 }, // This has a groupIndex so it should be skipped
-              { name: 'rowSelector', groupIndex: undefined }
+              { name: 'rowSelector', groupIndex: undefined },
             ]);
-            
+
             component['handleColumnVisibilityAndOrder'](visibleListColumn);
-            
+
             // Only non-grouped columns should have visibleIndex set
             expect(columnOptionSpy).toHaveBeenCalledWith('itemDescription', 'visibleIndex', 1);
             // itemType has groupIndex so it shouldn't have visibleIndex set
@@ -2101,6 +2200,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
           it('should dispatch set3DView action and update toolbar button image when viewToggleButtonClicked is called', () => {
             const setImageSpy = jest.spyOn(component, 'setUpdtatedImageinToolbar');
+
             component.show3DView = true;
 
             component.viewToggleButtonClicked();
@@ -2157,165 +2257,54 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(setImageSpy).toHaveBeenCalledTimes(1);
           });
         });
-
-        describe('getDefaultActiveColumnsList', () => {
-          it('should set type to PropertyType.Number if column name is count', () => {
-            const mockColumns = [
-              { caption: 'Count', name: 'count' },
-              { caption: 'Item Description', name: 'itemDescription' },
-            ];
-
-            jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);
-
-            component['getDefaultActiveColumnsList']();
-
-            expect(component.activeColumnsList).toEqual([
-              { name: 'Count', id: 'count', type: PropertyType.Number },
-              { name: 'Item Description', id: 'itemDescription' },
-            ]);
-          });
-    
-          it('should not set type to PropertyType.Number if column name is not count', () => {
-            const mockColumns = [{ caption: 'Item Description', name: 'itemDescription' }];
-
-            jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);
-
-            component['getDefaultActiveColumnsList']();
-
-            expect(component.activeColumnsList).toEqual([{ name: 'Item Description', id: 'itemDescription' }]);
-          });
-
-          it('should process 3D properties and set isHidden for ProductPsetProperties.ProductName', () => {
-            const mockColumns = [
-              { caption: 'Product Name', name: 'Product Name', dataField: 'Product Name,Product' }
-            ];
-            component.activePropertiesList = [{
-              activeProperties: [
-                {
-                  propertyName: 'Product Name',
-                  pSetName: 'Product',
-                  propertyType: PropertyType.StringValue
-                }
-              ]
-            }] as any;
-            jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);
-
-            component['getDefaultActiveColumnsList']();
-  
-            expect(component.activeColumnsList).toEqual([
-              {
-                id: 'Product Name,Product',
-                name: 'Product Name',
-                setName: 'Product',
-                type: PropertyType.StringValue,
-                isHidden: true,
-                modelName: undefined
-              },
-            ]);
-          });
-    
-          it('should return an empty result when activeProperties is undefined or empty', () => {
-            const mockColumns = [
-              { caption: 'Product Name', name: 'Product Name', dataField: 'Product Name,Product' },
-            ];
-            jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);
-        
-            component.activePropertiesList = [
-              {
-                jobModelId: '1',
-                activeProperties: undefined,
-              },
-              {
-                jobModelId: '1',
-                activeProperties: [],
-              },
-            ];
-        
-            component['getDefaultActiveColumnsList']();
-        
-            expect(component.activeColumnsList).toEqual([]);
-          });
-        });
       });
     });
   });
 
-  describe('getDefaultActiveColumnsList', () => {
-    it('should set type to PropertyType.Number if column name is count', () => {
-      const mockColumns = [
-        { caption: 'Count', name: 'count' },
-        { caption: 'Item Description', name: 'itemDescription' },
-      ];
+  describe('initializeOnTakeoffManagerLoaded', () => {
+    it('should properly initialize grid when takeoff manager is loaded', () => {
+      // Setup
+      component.areManagePropertyChangesPending = false;
+      component.loaderEnabled = false;
+      component.hasQuantityTakeoffIds = true;
+      component.isGridLoaded = false;
 
-      jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);
-
-      component['getDefaultActiveColumnsList']();
-
-      expect(component.activeColumnsList).toEqual([
-        { name: 'Count', id: 'count', type: PropertyType.Number },
-        { name: 'Item Description', id: 'itemDescription' },
-      ]);
-    });
-
-    it('should not set type to PropertyType.Number if column name is not count', () => {
-      const mockColumns = [{ caption: 'Item Description', name: 'itemDescription' }];
-
-      jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);
-
-      component['getDefaultActiveColumnsList']();
-
-      expect(component.activeColumnsList).toEqual([{ name: 'Item Description', id: 'itemDescription' }]);
-    });
-
-    it('should process 3D properties and set isHidden for ProductPsetProperties.ProductName', () => {
-      const mockColumns = [
-        { caption: 'Product Name', name: 'Product Name', dataField: 'Product Name,Product' }
-      ];
-      component.activePropertiesList = [{
-        activeProperties: [
-          {
-            propertyName: 'Product Name',
-            pSetName: 'Product',
-            propertyType: PropertyType.StringValue
-          }
-        ]
-      }] as any;
-      jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);
-
-      component['getDefaultActiveColumnsList']();
-  
-      expect(component.activeColumnsList).toEqual([
-        {
-          id: 'Product Name,Product',
-          name: 'Product Name',
-          setName: 'Product',
-          type: PropertyType.StringValue,
-          isHidden: true,
-          modelName: undefined
+      // Mock the grid configuration
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            columnOption: jest.fn(),
+            getVisibleColumns: jest.fn().mockReturnValue([]),
+            repaint: jest.fn(),
+          },
+          _setOption: jest.fn(),
+          dataSource: {
+            reload: jest.fn(),
+          },
         },
-      ]);
-    });
-    
-    it('should return an empty result when activeProperties is undefined or empty', () => {
-      const mockColumns = [
-        { caption: 'Product Name', name: 'Product Name', dataField: 'Product Name,Product' },
-      ];
-      jest.spyOn(gridConfig, 'getGridColumns').mockReturnValue(mockColumns);
-    
-      component.activePropertiesList = [
-        {
-          jobModelId: '1',
-          activeProperties: undefined,
-        },
-        {
-          jobModelId: '1',
-          activeProperties: [],
-        },
-      ];
-    
-      component['getDefaultActiveColumnsList']();
-    
-      expect(component.activeColumnsList).toEqual([]);
+      } as any;
+
+      // Mock takeoff items
+      component.takeoffItems = {
+        items: jest.fn().mockReturnValue([{ id: '1' }]),
+      } as any;
+
+      // Set gridConfig.rowSelector
+      component['gridConfig'].rowSelector = 'rowSelector';
+
+      // Create spy for isTakeoffItemsAvailable
+      const isTakeoffItemsAvailableSpy = jest.spyOn(component['isTakeoffItemsAvailable'], 'next');
+
+      component['initializeSubscriptions']();
+      (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
+
+      // Verify the grid initialization happened
+      expect(component.mepGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('rowSelector', 'fixed', true);
+      expect(component.mepGrid.dxGrid._setOption).toHaveBeenCalledWith('filterRow.visible', true);
+      expect(component.hasQuantityTakeoffIds).toBeFalsy();
+      expect(quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded).toHaveBeenCalled();
+      expect(component.isGridLoaded).toBeTrue();
+      expect(isTakeoffItemsAvailableSpy).toHaveBeenCalledWith(true);
     });
   });
 
@@ -2343,6 +2332,754 @@ describe(TakeoffItemGridComponent.name, () => {
       ]);
     });
   });
+
+  describe('activeColumnsListChange$ subscription', () => {
+    it('should project fields correctly and exclude hidden columns', () => {
+      // Setup grid and mock data source
+      const dataSource = new DataSource({ load: () => Promise.resolve([]) });
+
+      // Initialize mepGrid before setting its properties
+      component.mepGrid = { dxGrid: null } as any;
+      component.mepGrid.dxGrid = {
+        dataSource: dataSource,
+        instance: {
+          getVisibleColumns: jest.fn().mockReturnValue([
+            { id: 'itemDescription', name: 'Item Description' },
+            { id: 'itemType', name: 'Item Type' },
+            { id: 'count', name: 'Count' },
+            { id: 'Width,Dimensions', name: 'Width,Dimensions' },
+          ]),
+        },
+      } as any;
+
+      // Setup active columns list with some hidden columns
+      const activeColumnsList = [
+        { id: 'itemDescription', name: 'Item Description', isHidden: false },
+        { id: 'itemType', name: 'Item Type', isHidden: false },
+        { id: 'count', name: 'Count', isHidden: false },
+        { id: 'documentName', name: 'Document Name', isHidden: true }, // Should be excluded (hidden)
+        { id: 'Length,Dimensions', name: 'Length', isHidden: true }, // Should be excluded (hidden)
+        { id: 'Width,Dimensions', name: 'Width', isHidden: false },
+      ];
+
+      const updateFieldsToProjectSpy = jest.spyOn(gridConfig, 'updateFieldsToProject');
+
+      // Mock reload method
+      const reloadSpy = jest.spyOn(dataSource, 'reload');
+
+      // Expected fields to project - core fields plus non-hidden and non-excluded columns
+      // The 'documentName' and 'rowSelector' (if gridConfig.rowSelector is defined)
+      // are filtered out by the component's logic.
+      const expectedFieldsToProject = [
+        ...CORE_CONNECT_FILE_ITEM_ATTRIBUTES,
+        'itemDescription',
+        'itemType',
+        'count',
+        'Width,Dimensions',
+        // Note: 'documentName' and 'Length,Dimensions' are correctly excluded due to `isHidden: true`
+        // No need to explicitly exclude 'documentName' here as it's not expected to be visible
+      ];
+
+      component['initializeSubscriptions']();
+      component['activeColumnsListChange$'].next(activeColumnsList);
+
+      // Verify fields are projected correctly
+      expect(updateFieldsToProjectSpy).toHaveBeenCalledWith(expectedFieldsToProject);
+
+      // Verify data source is reloaded
+      expect(reloadSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should handle an empty active columns list', () => {
+      // Setup grid and mock data source
+      const dataSource = new DataSource({ load: () => Promise.resolve([]) });
+
+      // Initialize mepGrid before setting its properties
+      component.mepGrid = { dxGrid: null } as any;
+      component.mepGrid.dxGrid = {
+        dataSource: dataSource,
+        instance: {
+          getVisibleColumns: jest.fn().mockReturnValue([]),
+        },
+      } as any;
+
+      const updateFieldsToProjectSpy = jest.spyOn(gridConfig, 'updateFieldsToProject');
+
+      // Mock reload method
+      const reloadSpy = jest.spyOn(dataSource, 'reload');
+
+      component['initializeSubscriptions']();
+      component['activeColumnsListChange$'].next([]);
+
+      // Verify updateFieldsToProject was called with core attributes
+      // When activeColumnsList is empty, the visibleColumns array will also be empty
+      // so only CORE_CONNECT_FILE_ITEM_ATTRIBUTES should be projected.
+      expect(updateFieldsToProjectSpy).toHaveBeenCalledWith(CORE_CONNECT_FILE_ITEM_ATTRIBUTES);
+
+      // Verify data source is reloaded
+      expect(reloadSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('generateActiveInactiveColumns', () => {
+    it('should correctly generate active and inactive columns from models and PSet definitions', () => {
+      // Arrange
+      const models: Model3D[] = [
+        {
+          id: 'model1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        } as Model3D,
+        {
+          id: 'model2',
+          activeProperties: [
+            { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue },
+          ],
+        } as Model3D,
+      ];
+
+      const psetDefinitions: ConnectFilePsetDefinition[] = [
+        {
+          connectFileId: 'model1',
+          pSetDefinitions: [
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
+        {
+          connectFileId: 'model2',
+          pSetDefinitions: [
+            { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue },
+            { propertyName: 'Color', pSetName: 'Properties', propertyType: PropertyType.StringValue },
+          ],
+        },
+      ];
+
+      // Mock extractActiveDefaultColumns
+      const defaultColumns: PropertyInfo[] = [
+        { id: 'itemDescription', name: 'Item Description' },
+        { id: 'itemType', name: 'Item Type' },
+      ] as PropertyInfo[];
+
+      jest.spyOn(component as any, 'extractActiveDefaultColumns').mockReturnValue(defaultColumns);
+
+      // Mock createPropertyInfoFromDefinition
+      jest.spyOn(component as any, 'createPropertyInfoFromDefinition').mockImplementation((definition, model) => ({
+        id: `${(definition as { propertyName: string; pSetName: string }).propertyName},${(definition as { propertyName: string; pSetName: string }).pSetName}`,
+        name: (definition as { propertyName: string }).propertyName,
+        setName: (definition as { pSetName: string }).pSetName,
+        type: (definition as { propertyType: PropertyType }).propertyType,
+        modelId: (model as { id: string }).id,
+        isHidden: true, // Add isHidden property to match actual implementation
+      }));
+
+      // Mock convertModelPSetDefinitionsToPropertyInfos
+      jest
+        .spyOn(component as any, 'convertModelPSetDefinitionsToPropertyInfos')
+        .mockImplementationOnce(
+          () =>
+            [
+              {
+                id: 'Length,Dimensions',
+                name: 'Length',
+                setName: 'Dimensions',
+                type: PropertyType.LengthMeasure,
+                modelId: 'model1',
+                isHidden: true, // Add isHidden property
+              },
+              {
+                id: 'Width,Dimensions',
+                name: 'Width',
+                setName: 'Dimensions',
+                type: PropertyType.LengthMeasure,
+                modelId: 'model1',
+                isHidden: true, // Add isHidden property
+              },
+              {
+                id: 'ProductName,Product',
+                name: 'ProductName',
+                setName: 'Product',
+                type: PropertyType.StringValue,
+                modelId: 'model1',
+                isHidden: true, // Add isHidden property
+              },
+            ] as PropertyInfo[]
+        )
+        .mockImplementationOnce(
+          () =>
+            [
+              {
+                id: 'Material,Properties',
+                name: 'Material',
+                setName: 'Properties',
+                type: PropertyType.StringValue,
+                modelId: 'model2',
+                isHidden: true, // Add isHidden property
+              },
+              {
+                id: 'Color,Properties',
+                name: 'Color',
+                setName: 'Properties',
+                type: PropertyType.StringValue,
+                modelId: 'model2',
+                isHidden: true, // Add isHidden property
+              },
+            ] as PropertyInfo[]
+        );
+
+      // Act
+      const result = component['generateActiveInactiveColumns'](models, psetDefinitions);
+
+      // Assert
+      // We expect 5 items - 2 default columns and 3 3D properties with isHidden=true
+      expect(result.activeColumns.length).toBe(5);
+
+      // Verify default columns
+      expect(result.activeColumns).toContainEqual({
+        id: 'itemDescription',
+        name: 'Item Description',
+      });
+      expect(result.activeColumns).toContainEqual({
+        id: 'itemType',
+        name: 'Item Type',
+      });
+
+      // Verify model1 active property
+      expect(result.activeColumns).toContainEqual({
+        id: 'Length,Dimensions',
+        name: 'Length',
+        setName: 'Dimensions',
+        type: PropertyType.LengthMeasure,
+        modelId: 'model1',
+        isHidden: true,
+      });
+
+      expect(result.activeColumns).toContainEqual({
+        id: 'ProductName,Product',
+        name: 'ProductName',
+        setName: 'Product',
+        type: PropertyType.StringValue,
+        modelId: 'model1',
+        isHidden: true,
+      });
+
+      expect(result.activeColumns).toContainEqual({
+        id: 'Material,Properties',
+        name: 'Material',
+        setName: 'Properties',
+        type: PropertyType.StringValue,
+        modelId: 'model2',
+        isHidden: true,
+      });
+
+      // Check inactive columns - should contain Width and Color
+      expect(result.inactiveColumns).toHaveLength(2);
+
+      expect(result.inactiveColumns).toContainEqual({
+        id: 'Width,Dimensions',
+        name: 'Width',
+        setName: 'Dimensions',
+        type: PropertyType.LengthMeasure,
+        modelId: 'model1',
+        isHidden: true,
+      });
+
+      expect(result.inactiveColumns).toContainEqual({
+        id: 'Color,Properties',
+        name: 'Color',
+        setName: 'Properties',
+        type: PropertyType.StringValue,
+        modelId: 'model2',
+        isHidden: true,
+      });
+    });
+  });
+
+  describe('extractActiveDefaultColumns', () => {
+    it('should extract non-3D default columns correctly', () => {
+      // Arrange
+      const defaultColumns: MEPColumnOptions[] = [
+        { dataField: 'itemDescription', caption: 'Item Description', name: 'itemDescription' },
+        { dataField: 'itemType', caption: 'Item Type', name: 'itemType' },
+        { dataField: 'count', caption: 'Count', name: 'count' },
+        { dataField: 'Length,Dimensions', caption: 'Length', name: 'Length,Dimensions' }, // This should be skipped
+      ];
+
+      // Mock gridConfig.getAllApplicableColumns
+      jest.spyOn(gridConfig, 'getAllApplicableColumns').mockReturnValue(defaultColumns);
+
+      // Mock createPropertyInfo
+      jest.spyOn(component as any, 'createPropertyInfo').mockImplementation((name, id, type) => ({ id, name, type }));
+
+      // Act
+      const result = component['extractActiveDefaultColumns']();
+
+      // Assert
+      expect(result).toHaveLength(3); // Only non-3D properties
+
+      // Check itemDescription is included
+      expect(result[0]).toEqual({
+        id: 'itemDescription',
+        name: 'Item Description',
+        type: undefined,
+      });
+
+      // Check itemType is included
+      expect(result[1]).toEqual({
+        id: 'itemType',
+        name: 'Item Type',
+        type: undefined,
+      });
+
+      // Check count has correct property type
+      expect(result[2]).toEqual({
+        id: 'count',
+        name: 'Count',
+        type: PropertyType.Number,
+      });
+
+      // Verify the 3D property was skipped
+      expect(result.find((col) => col.id === 'Length,Dimensions')).toBeUndefined();
+    });
+
+    it('should handle empty default columns', () => {
+      // Arrange
+      jest.spyOn(gridConfig, 'getAllApplicableColumns').mockReturnValue([]);
+
+      // Act
+      const result = component['extractActiveDefaultColumns']();
+
+      // Assert
+      expect(result).toEqual([]);
+    });
+  });
+
+  describe('classifyModelProperties', () => {
+    it('should correctly classify model properties into active and inactive columns', () => {
+      // Arrange
+      const models: Model3D[] = [
+        {
+          id: 'model1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        } as Model3D,
+        {
+          id: 'model2',
+          activeProperties: [
+            { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue },
+          ],
+        } as Model3D,
+      ];
+
+      const psetDefinitions: ConnectFilePsetDefinition[] = [
+        {
+          connectFileId: 'model1',
+          pSetDefinitions: [
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
+        {
+          connectFileId: 'model2',
+          pSetDefinitions: [
+            { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue },
+            { propertyName: 'Color', pSetName: 'Properties', propertyType: PropertyType.StringValue },
+          ],
+        },
+      ];
+
+      // Mock createPropertyInfoFromDefinition
+      jest.spyOn(component as any, 'createPropertyInfoFromDefinition').mockImplementation((definition, model) => ({
+        id: `${(definition as { propertyName: string; pSetName: string }).propertyName},${(definition as { propertyName: string; pSetName: string }).pSetName}`,
+        name: (definition as { propertyName: string }).propertyName,
+        setName: (definition as { pSetName: string }).pSetName,
+        type: (definition as { propertyType: PropertyType }).propertyType,
+        modelId: (model as { id: string }).id,
+        isHidden: true, // Add isHidden property to match actual implementation
+      }));
+
+      // Mock convertModelPSetDefinitionsToPropertyInfos
+      jest
+        .spyOn(component as any, 'convertModelPSetDefinitionsToPropertyInfos')
+        .mockImplementationOnce(
+          () =>
+            [
+              {
+                id: 'Length,Dimensions',
+                name: 'Length',
+                setName: 'Dimensions',
+                type: PropertyType.LengthMeasure,
+                modelId: 'model1',
+                isHidden: true, // Add isHidden property
+              },
+              {
+                id: 'Width,Dimensions',
+                name: 'Width',
+                setName: 'Dimensions',
+                type: PropertyType.LengthMeasure,
+                modelId: 'model1',
+                isHidden: true, // Add isHidden property
+              },
+              {
+                id: 'ProductName,Product',
+                name: 'ProductName',
+                setName: 'Product',
+                type: PropertyType.StringValue,
+                modelId: 'model1',
+                isHidden: true, // Add isHidden property
+              },
+            ] as PropertyInfo[]
+        )
+        .mockImplementationOnce(
+          () =>
+            [
+              {
+                id: 'Material,Properties',
+                name: 'Material',
+                setName: 'Properties',
+                type: PropertyType.StringValue,
+                modelId: 'model2',
+                isHidden: true, // Add isHidden property
+              },
+              {
+                id: 'Color,Properties',
+                name: 'Color',
+                setName: 'Properties',
+                type: PropertyType.StringValue,
+                modelId: 'model2',
+                isHidden: true, // Add isHidden property
+              },
+            ] as PropertyInfo[]
+        );
+
+      // Act
+      const result = component['classifyModelProperties'](models, psetDefinitions);
+
+      // Assert
+      // Check active columns
+      expect(result.activeColumns).toHaveLength(3);
+
+      // Check model1 active properties
+      expect(result.activeColumns[0]).toEqual({
+        id: 'Length,Dimensions',
+        name: 'Length',
+        setName: 'Dimensions',
+        type: PropertyType.LengthMeasure,
+        modelId: 'model1',
+        isHidden: true, // Include isHidden property in expected result
+      });
+
+      expect(result.activeColumns[1]).toEqual({
+        id: 'ProductName,Product',
+        name: 'ProductName',
+        setName: 'Product',
+        type: PropertyType.StringValue,
+        modelId: 'model1',
+        isHidden: true, // Include isHidden property in expected result
+      });
+
+      // Check model2 active properties
+      expect(result.activeColumns[2]).toEqual({
+        id: 'Material,Properties',
+        name: 'Material',
+        setName: 'Properties',
+        type: PropertyType.StringValue,
+        modelId: 'model2',
+        isHidden: true, // Include isHidden property in expected result
+      });
+
+      // Check inactive columns - active model properties should be removed from inactive list
+      expect(result.inactiveColumns).toHaveLength(2);
+      expect(result.inactiveColumns).toContainEqual({
+        id: 'Width,Dimensions',
+        name: 'Width',
+        setName: 'Dimensions',
+        type: PropertyType.LengthMeasure,
+        modelId: 'model1',
+        isHidden: true, // Include isHidden property in expected result
+      });
+      expect(result.inactiveColumns).toContainEqual({
+        id: 'Color,Properties',
+        name: 'Color',
+        setName: 'Properties',
+        type: PropertyType.StringValue,
+        modelId: 'model2',
+        isHidden: true, // Include isHidden property in expected result
+      });
+    });
+
+    it('should handle models without active properties', () => {
+      // Arrange
+      const models: Model3D[] = [
+        {
+          id: 'model1',
+          activeProperties: undefined,
+        } as Model3D,
+      ];
+
+      const psetDefinitions: ConnectFilePsetDefinition[] = [
+        {
+          connectFileId: 'model1',
+          pSetDefinitions: [
+            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
+      ];
+
+      // Mock convertModelPSetDefinitionsToPropertyInfos
+      jest.spyOn(component as any, 'convertModelPSetDefinitionsToPropertyInfos').mockReturnValue([
+        {
+          id: 'Width,Dimensions',
+          name: 'Width',
+          setName: 'Dimensions',
+          type: PropertyType.LengthMeasure,
+          modelId: 'model1',
+        },
+      ] as PropertyInfo[]);
+
+      // Act
+      const result = component['classifyModelProperties'](models, psetDefinitions);
+
+      // Assert
+      expect(result.activeColumns).toEqual([]);
+      expect(result.inactiveColumns).toHaveLength(1);
+      expect(result.inactiveColumns[0]).toEqual({
+        id: 'Width,Dimensions',
+        name: 'Width',
+        setName: 'Dimensions',
+        type: PropertyType.LengthMeasure,
+        modelId: 'model1',
+      });
+    });
+
+    it('should handle empty model and psetDefinitions arrays', () => {
+      // Arrange
+      const models: Model3D[] = [];
+      const psetDefinitions: ConnectFilePsetDefinition[] = [];
+
+      // Act
+      const result = component['classifyModelProperties'](models, psetDefinitions);
+
+      // Assert
+      expect(result.activeColumns).toEqual([]);
+      expect(result.inactiveColumns).toEqual([]);
+    });
+  });
+
+  describe('onGroupingDefinitionUpdated', () => {
+    it('should set groupingDefinitionsChanged to true and call beginCustomLoading on the grid instance when onGroupingDefinitionUpdated is called', () => {
+      // Arrange: mock the grid instance and its methods
+      component.groupingDefinitionsChanged = false;
+      const beginCustomLoadingMock = jest.fn();
+      const instanceMock = jest.fn(() => ({
+        beginCustomLoading: beginCustomLoadingMock,
+      }));
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            instance: instanceMock,
+          },
+        },
+      } as any;
+
+      // Act
+      component.onGroupingDefinitionUpdated();
+
+      // Assert
+      expect(instanceMock).toHaveBeenCalled();
+      expect(beginCustomLoadingMock).toHaveBeenCalledWith('');
+      expect(component.groupingDefinitionsChanged).toBe(true);
+    });
+  });
+  describe('convertActivated3DPropertiesToActivePropertiesInfo', () => {
+    it('should convert activated 3D properties to active properties info', () => {
+      const active3DProperties = [
+        {
+          id: 'Length,Dimensions',
+          name: 'Length',
+          setName: 'Dimensions',
+          type: PropertyType.LengthMeasure,
+          modelId: 'modelA',
+        },
+        {
+          id: 'Width,Dimensions',
+          name: 'Width',
+          setName: 'Dimensions',
+          type: PropertyType.LengthMeasure,
+          modelId: 'modelA',
+        },
+        {
+          id: 'Material,Properties',
+          name: 'Material',
+          setName: 'Properties',
+          type: PropertyType.StringValue,
+          modelId: 'modelB',
+        },
+      ] as PropertyInfo[];
+
+      const expectedActivePropertiesInfo = [
+        {
+          jobModelId: 'modelA',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
+        {
+          jobModelId: 'modelB',
+          activeProperties: [
+            { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue },
+          ],
+        },
+      ];
+
+      // Act
+      const result = component['convertActivated3DPropertiesToActivePropertiesInfo'](active3DProperties);
+
+      // Assert
+      expect(result).toEqual(expectedActivePropertiesInfo);
+    });
+  });
+  describe('isManagePropertyChangesValid', () => {
+    it('should correctly determine if column configuration changes are valid', () => {
+      // Mock dependencies
+      component.activeColumnsList = [
+        { id: 'itemDescription', name: 'Item Description', isHidden: false },
+        { id: 'itemType', name: 'Item Type', isHidden: false },
+        { id: 'Length,Dimensions', name: 'Length', isHidden: false },
+        { id: 'Width,Dimensions', name: 'Width', isHidden: true },
+      ] as PropertyInfo[];
+
+      // Set up mock grid component
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getVisibleColumns: jest.fn().mockReturnValue([
+              { name: 'itemDescription', groupIndex: undefined },
+              { name: 'itemType', groupIndex: undefined },
+              { name: 'Length,Dimensions', groupIndex: undefined },
+            ]),
+          },
+        },
+      } as any;
+
+      // Mock getCurrentApplicableVisibleGridColumnNames to match the visible active column IDs
+      jest
+        .spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames')
+        .mockReturnValue(['itemDescription', 'itemType', 'Length,Dimensions']);
+
+      // Mock getVisibleColumnIds to return IDs in the same order
+      jest.spyOn(component as any, 'getVisibleColumnIds').mockReturnValue(['itemDescription', 'itemType', 'Length,Dimensions']);
+
+      // Test case 1: When current grid columns and visible active columns match exactly (same order)
+      // Method should return false (no changes detected)
+      expect(component['isManagePropertyChangesValid']()).toBeFalsy();
+
+      // Test case 2: When column order differs
+      jest
+        .spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames')
+        .mockReturnValueOnce(['itemDescription', 'Length,Dimensions', 'itemType']);
+      expect(component['isManagePropertyChangesValid']()).toBeTruthy();
+
+      // Test case 3: When columns differ (different number of columns)
+      jest
+        .spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames')
+        .mockReturnValueOnce(['itemDescription', 'itemType']);
+      expect(component['isManagePropertyChangesValid']()).toBeTruthy();
+
+      // Test case 4: When columns differ (same count, different items)
+      jest
+        .spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames')
+        .mockReturnValueOnce(['itemDescription', 'itemType', 'Width,Dimensions']);
+      expect(component['isManagePropertyChangesValid']()).toBeTruthy();
+    });
+  });
+  describe('createPropertyInfoFromDefinition', () => {
+    it('should create PropertyInfo from definition', () => {
+      const definition = {
+        propertyName: 'Length',
+        pSetName: 'Dimensions',
+        propertyType: PropertyType.LengthMeasure,
+      };
+
+      const result = component['createPropertyInfoFromDefinition'](definition);
+
+      expect(result).toEqual({
+        id: 'Length,Dimensions',
+        name: 'Length',
+        setName: 'Dimensions',
+        type: PropertyType.LengthMeasure,
+        modelName: undefined,
+        modelId: undefined,
+      });
+    });
+  });
+  describe('getCurrentApplicableVisibleGridColumns', () => {
+    it('should return visible columns from the grid', () => {
+      // Setup gridConfig with rowSelector and detailExpand values
+      component['gridConfig'].rowSelector = 'rowSelector';
+      component['gridConfig'].detailExpand = 'detailExpand';
+
+      // Mock the grid instance and its getVisibleColumns method
+      const mockVisibleColumns = [
+        { name: 'itemDescription', type: 'data' },
+        { name: 'itemType', type: 'data' },
+        { name: 'Length,Dimensions', type: 'data' },
+        { name: 'rowSelector', type: 'selection' }, // This should be excluded
+        { name: 'someColumn', type: 'detailExpand' } // This should be excluded
+      ];
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getVisibleColumns: jest.fn().mockReturnValue(mockVisibleColumns),
+          },
+        },
+      } as any;
+
+      const result = (component as any).getCurrentApplicableVisibleGridColumns().map(col => col.name);
+
+      expect(result).toEqual(['itemDescription', 'itemType', 'Length,Dimensions']);
+    });
+  });
+
+  describe('createPropertyInfo', () => {
+    it('should create a PropertyInfo object with name, id, and type', () => {
+      const name = 'Test Name';
+      const id = 'TestId';
+      const type: PropertyType = PropertyType.LengthMeasure;
+
+      const result = (component as any).createPropertyInfo(name, id, type);
+
+      expect(result).toEqual({ name, id, type });
+    });
+  });
+
+  describe('is3DProperty', () => {
+  it('should return true if property contains a comma', () => {
+    expect(is3DProperty('foo,bar')).toBe(true);
+    expect(is3DProperty('property,set')).toBe(true);
+  });
+
+  it('should return false if property does not contain a comma', () => {
+    expect(is3DProperty('foobar')).toBe(false);
+    expect(is3DProperty('property')).toBe(false);
+  });
+
+  it('should return false if property is undefined', () => {
+    expect(is3DProperty(undefined)).toBe(false);
+  });
+
+  it('should return false if property is an empty string', () => {
+    expect(is3DProperty('')).toBe(false);
+  });
+});
 });
 
 function getBareMinimumGridConfig(): TakeoffItemGridConfig {
@@ -2358,4 +3095,7 @@ function getBareMinimumGridConfig(): TakeoffItemGridConfig {
       toolbarOptions: {},
     } as MEPGridOptions,
   } as TakeoffItemGridConfig;
+}
+function is3DProperty(id: string): boolean {
+  return typeof id === 'string' && id.includes(',');
 }

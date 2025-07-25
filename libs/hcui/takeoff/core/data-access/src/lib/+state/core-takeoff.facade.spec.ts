@@ -23,6 +23,7 @@ describe('CoreTakeoffFacade', () => {
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
+    jest.restoreAllMocks();
   });
 
   describe('activeTakeoff$', () => {
@@ -89,7 +90,7 @@ describe('CoreTakeoffFacade', () => {
         subject.contentLoadFailed$.subscribe((value) => {
           expect(value).toEqual(testCase);
           done();
-        })
+        });
       });
     });
   });
@@ -232,7 +233,7 @@ describe('CoreTakeoffFacade', () => {
       subject.measureTypeChanged(ItemMeasureType.Count);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Count, isLengthAndCount: false})
+        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Count, isLengthAndCount: false })
       );
     });
 
@@ -244,7 +245,7 @@ describe('CoreTakeoffFacade', () => {
       subject.measureTypeChanged(ItemMeasureType.Length, true);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length, isLengthAndCount: true})
+        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length, isLengthAndCount: true })
       );
     });
   });

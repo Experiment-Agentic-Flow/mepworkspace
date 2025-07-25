@@ -1,13 +1,15 @@
 import * as CloseoutActions from './closeout.actions';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, map } from 'rxjs';
 import { CloseoutPartialState, LaborSection } from './closeout.reducer';
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { closeoutQuery } from './closeout.selectors';
 import { select, Store } from '@ngrx/store';
+import { Actions, ofType } from '@ngrx/effects';
 import {
   Breakdown,
   BreakdownPayloadModel,
   BreakdownsPayload,
+  CloseoutQuote,
   ContractPayloadModel,
   EquipmentPayloadModel,
   FinalPricingPayloadModel,
@@ -44,7 +46,7 @@ export class CloseoutFacade {
   sub$ = this.store.pipe(select(closeoutQuery.getSub));
   subGroups$ = this.store.pipe(select(closeoutQuery.getSubGroup));
 
-  loadedFinalPricing$ = this.store.pipe(select(closeoutQuery.getLoadedFinalPricing));
+  loadedFinalPricing = signal(this.store.pipe(select(closeoutQuery.getLoadedFinalPricing)));
   finalPricing$ = this.store.pipe(select(closeoutQuery.getFinalPricing));
 
   materialPricing$ = this.store.pipe(select(closeoutQuery.getMaterialPricing));
@@ -65,7 +67,30 @@ export class CloseoutFacade {
   closeoutState$ = this.store.pipe(select(closeoutQuery.getCloseoutState));
   isBusy$ = this.store.select(closeoutQuery.getStatus);
 
-  constructor(private store: Store<CloseoutPartialState>) { }
+  quoteCreatedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutActions.quoteCreatedSuccess),
+    map((action) => action.quote)
+  );
+
+  quoteCreatedFailure$ = this.actions$.pipe(
+    ofType(CloseoutActions.quoteCreatedFailure),
+    map((action) => action.quote)
+  );
+
+  quoteLoadedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutActions.loadQuotesSuccess),
+    map((action) => action.quotes)
+  );
+
+  quoteLoadedFailure$ = this.actions$.pipe(
+    ofType(CloseoutActions.loadQuotesFailure),
+    map((action) => action.error)
+  );
+
+  constructor(
+    private actions$: Actions,
+    private store: Store<CloseoutPartialState>
+  ) {}
 
   private showLaborLanding: BehaviorSubject<boolean> = new BehaviorSubject(false);
   onShowLaborLanding = this.showLaborLanding.asObservable();
@@ -168,6 +193,16 @@ export class CloseoutFacade {
     this.store.dispatch(new CloseoutActions.UpdateQuoteSubPayloadModel(subContractor));
   }
   //END SUBCONTRACTORS
+
+  //BEGIN QUOTES
+  loadQuotes(estimateId: string) {
+    this.store.dispatch(CloseoutActions.loadQuotes({ estimateId: estimateId }));
+  }
+
+  quoteCreated(quote: CloseoutQuote) {
+    this.store.dispatch(CloseoutActions.quoteCreated({ quote: quote }));
+  }
+  //END QUOTES
 
   //BEGIN FINAL PRICING
   loadFinalPricing() {
@@ -331,8 +366,11 @@ export class CloseoutFacade {
     this.closeoutNavModel.next(closeoutNavModel);
   }
 
-  updateSubPayloadState(contractPayload: ContractPayloadModel, subContractorGroup: SubContractorGroup, estimateId: string) {
+  updateSubPayloadState(
+    contractPayload: ContractPayloadModel,
+    subContractorGroup: SubContractorGroup,
+    estimateId: string
+  ) {
     this.store.dispatch(CloseoutActions.updateSubPayloadState({ contractPayload, subContractorGroup, estimateId }));
   }
-
 }

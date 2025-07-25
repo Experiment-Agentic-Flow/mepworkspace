@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -9,12 +9,11 @@ import { BooleanOptions, NumberOptions } from 'libs/electricaldomain/common/data
 import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 @Component({
-  selector: 'mep-cable-grouped-cables',
-  standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoDirective],
-  templateUrl: './cable-grouped-cables.component.html',
-  styleUrls: ['./cable-grouped-cables.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-cable-grouped-cables',
+    imports: [CommonModule, FormsModule, TranslocoDirective],
+    templateUrl: './cable-grouped-cables.component.html',
+    styleUrls: ['./cable-grouped-cables.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class CableGroupedCablesComponent implements OnInit {
   static validationGroup = 'GroupedCables';
@@ -26,6 +25,7 @@ export class CableGroupedCablesComponent implements OnInit {
   groupedIsSimulataneousOverload$: Observable<boolean | undefined>;
   groupedIsSimulataneousOverloadOpts$: Observable<BooleanOptions | undefined>;
   isGrpdCablesValid: boolean;
+  isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private cableFacade: CableFacade) {
     this.groupedNoInGroup$ = cableFacade.groupedNoInGroup$;
@@ -33,6 +33,7 @@ export class CableGroupedCablesComponent implements OnInit {
     this.groupedIsSimulataneousOverload$ = cableFacade.groupedIsLiableToSimLoad$;
     this.groupedIsSimulataneousOverloadOpts$ = cableFacade.groupedIsLiableToSimLoadOpts$;
     this.isGrpdCablesValid = true;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   ngOnInit() {

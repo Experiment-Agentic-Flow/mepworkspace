@@ -7,9 +7,11 @@ import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { combineLatest, concat, forkJoin, of } from 'rxjs';
-import { catchError, filter, map, switchMap, take, tap } from 'rxjs/operators';
+import { catchError, filter, map, mergeMap, switchMap, take, tap } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../takeoff-graphical-flags';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable()
 export class GraphicalTakeoffEffects {
@@ -215,6 +217,22 @@ export class GraphicalTakeoffEffects {
         this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
         return GraphicalTakeoffActions.updateTakeoffFailed();
       })
+    )
+  );
+
+  updateTakeoffByScaleChangeSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess),
+      map((action) => {
+        return GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess({ drawingId: action.drawingId, newScale: action.newScale });
+      })
+    )
+  );
+
+  reloadAnnotationsOnScaleChangeSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess),
+      map(() => AnnotationCommands.reloadAnnotationGroups())
     )
   );
 }

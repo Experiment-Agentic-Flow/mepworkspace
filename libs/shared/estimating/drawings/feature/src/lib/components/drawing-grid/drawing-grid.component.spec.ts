@@ -19,7 +19,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
@@ -44,7 +44,10 @@ import {
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -78,6 +81,7 @@ describe('DrawingGridComponent', () => {
   let estimatesApi: EstimatesApi;
   let featureFlagsApi: FeatureFlagsApi;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let toastService: ToastService;
 
   const router: Router = <any>{
@@ -156,6 +160,8 @@ describe('DrawingGridComponent', () => {
       currentActiveAndInactiveDrawings$: EMPTY,
       drawingsConverted$: EMPTY,
       totalDrawingsToConvert$: EMPTY,
+      isScaleChangeInProgress$: new BehaviorSubject<boolean>(false),
+      showSpinnerDuringScaleChange: true
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -189,11 +195,15 @@ describe('DrawingGridComponent', () => {
     spyOnAllFunctions(sharedGraphicalTakeoffApi);
     (sharedGraphicalTakeoffApi.exportDrawings as jest.Mock).mockReturnValue(Promise.resolve());
 
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      aiTakeoffReceptacles: signal(false),
+    });
+
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
 
-    TestBed.overrideProvider(DrawingGridConfig, { useFactory: () => drawingGridConfigMock }); // Required when overiding providers at component level.
-    TestBed.overrideProvider(DrawingGridColumnDefinition, { useFactory: () => {} }); // Required when overiding providers at component level.
+    TestBed.overrideProvider(DrawingGridConfig, { useFactory: () => drawingGridConfigMock }); // Required when overriding providers at component level.
+    TestBed.overrideProvider(DrawingGridColumnDefinition, { useFactory: () => {} }); // Required when overriding providers at component level.
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -232,6 +242,7 @@ describe('DrawingGridComponent', () => {
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: SharedGraphicalTakeoffApi, useFactory: () => sharedGraphicalTakeoffApi },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: DrawingGridConfig, useFactory: () => drawingGridConfigMock },
         { provide: TranslocoService },
         { provide: ToastService, useValue: toastService },
@@ -377,13 +388,27 @@ describe('DrawingGridComponent', () => {
       expect(component.addDrawingsMode).toEqual(AddDrawingsMode.AddDrawings);
     });
 
-    it('should set enableAutomateTakeoff to true if the feature flag is enabled', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-
+    it('should add run AI button if sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() is true', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
       createComponent();
+      fixture.detectChanges();
 
-      expect(component.enableAutomateTakeoff()).toBeTrue();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.toolbarOptions.items).toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: 'runAIForDrawingsMenuButton' })]) &&
+          expect.arrayContaining([expect.objectContaining({ text: 'drawingsFeature.runAIOnDrawings.runAI' })])
+      );
+    });
+
+    it('should not add run AI button if sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() is false', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(false));
+      createComponent();
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.toolbarOptions.items).not.toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: 'runAIForDrawingsMenuButton' })])
+      );
     });
 
     it('gridOptions.selection.menuItemClick() method should call its handler', () => {
@@ -1147,7 +1172,7 @@ describe('DrawingGridComponent', () => {
           state: jest
             .fn()
             .mockName('state')
-            .mockReturnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 1 }, { name: 'thumnail' }] }),
+            .mockReturnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 1 }, { name: 'thumbnail' }] }),
         },
       };
 
@@ -1721,7 +1746,9 @@ describe('DrawingGridComponent', () => {
     });
 
     describe('Run AI button', () => {
-      it('should not display the button when the feature flag is not present', () => {
+      it('should not display the button when the feature is disabled', () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(false));
+
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1731,11 +1758,8 @@ describe('DrawingGridComponent', () => {
         expect(runAIButton).toBeFalsy();
       });
 
-      it('should display the button when the feature flag is true', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
+      it('should display the button when the feature is enabled', () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
 
         createComponent();
 
@@ -1747,10 +1771,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should trigger the Run AI modal when click button', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
 
         createComponent();
 
@@ -1764,11 +1785,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should disable the button when no drawings are selected', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
-
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1783,11 +1800,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should enable the button when drawings are selected', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
-
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1802,11 +1815,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should display the tooltip when the button is disabled', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
-
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1821,10 +1830,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should not display the tooltip when the button is enabled', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1981,7 +1987,7 @@ describe('DrawingGridComponent', () => {
       expect(hasTheSameReference).toEqual(false);
     });
 
-    it('should set the drawingsConvertedCount but not hide the convertyed progress if not finished', () => {
+    it('should set the drawingsConvertedCount but not hide the converted progress if not finished', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.drawingsConverted$ = of([
         {
@@ -2772,6 +2778,107 @@ describe('DrawingGridComponent', () => {
 
       expect(dismissFailedConversionSummarySpy).toHaveBeenCalled();
       expect(component.isConversionPopoverVisible).toEqual(false);
+    });
+  });
+
+  describe('isBusy$ state', () => {
+    beforeEach(() => {
+      drawingsFacade.busy$ = of(false);
+      drawingsFacade.isScaleChangeInProgress$.next(false);
+    });
+
+    it('should be true when isScaleChangeInProgress$ is true', (done) => {
+      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(true);
+      drawingsFacade.showSpinnerDuringScaleChange = true;
+
+      createComponent();
+
+      component.isBusy$.pipe(take(1)).subscribe({
+        next: (isBusy) => {
+          expect(isBusy).toBe(true);
+          done();
+        },
+        error: (err) => {
+          fail('Should not error: ' + err);
+          done();
+        }
+      });
+    });
+
+    it('should be false when all observables are false', (done) => {
+      drawingsFacade.busy$ = of(false);
+      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(false);
+
+      createComponent();
+      component['isExportInProgress$'].next(false);
+
+      component.isBusy$.pipe(take(1)).subscribe({
+        next: (isBusy) => {
+          expect(isBusy).toBe(false);
+          done();
+        },
+        error: (err) => {
+          fail('Should not error: ' + err);
+          done();
+        }
+      });
+    });
+
+    it('should be true when busy$ is true regardless of isScaleChangeInProgress', (done) => {
+      drawingsFacade.busy$ = of(true);
+      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(false);
+
+      createComponent();
+
+      component.isBusy$.pipe(take(1)).subscribe({
+        next: (isBusy) => {
+          expect(isBusy).toBe(true);
+          done();
+        },
+        error: (err) => {
+          fail('Should not error: ' + err);
+          done();
+        }
+      });
+    });
+
+    it('should be true when isExportInProgress$ is true regardless of isScaleChangeInProgress', (done) => {
+      drawingsFacade.busy$ = of(false);
+      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(false);
+
+      createComponent();
+      component['isExportInProgress$'].next(true);
+
+      component.isBusy$.pipe(take(1)).subscribe({
+        next: (isBusy) => {
+          expect(isBusy).toBe(true);
+          done();
+        },
+        error: (err) => {
+          fail('Should not error: ' + err);
+          done();
+        }
+      });
+    });
+
+    it('should combine multiple busy states correctly', (done) => {
+      drawingsFacade.busy$ = of(true);
+      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(true);
+
+      createComponent();
+
+      component['isExportInProgress$'].next(true);
+
+      component.isBusy$.pipe(take(1)).subscribe({
+        next: (isBusy) => {
+          expect(isBusy).toBe(true);
+          done();
+        },
+        error: (err) => {
+          fail('Should not error: ' + err);
+          done();
+        }
+      });
     });
   });
 });

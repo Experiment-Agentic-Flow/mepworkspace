@@ -156,8 +156,7 @@ export class CanvasManager {
         if (toolActive) {
           this.clearSelection();
         }
-      },
-      { allowSignalWrites: true /** may update annotation state to clear selected items */ }
+      }
     );
 
     effect(() => {
@@ -1284,7 +1283,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     this.resumeActiveTool();
-  }
+  }   
 
   undoInRun() {
     ActiveCanvas.canvas.fire(Constants.EVENTS.undoInRun);

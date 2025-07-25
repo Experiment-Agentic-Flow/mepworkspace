@@ -46,6 +46,10 @@ export class AnnotationsSelectors {
     return state.pendingAnnotationGroupsById;
   });
 
+  readonly getAnnotationGroupsBeingSaved = createSelector(this.getAnnotationsState, (state: AnnotationsState) => {
+    return state.annotationGroupsBeingSaved;
+  });
+
   private readonly getPendingAnnotationGroups = createSelector(
     this.getPendingAnnotationGroupsById,
     (pendingGroupsById) => {
@@ -53,7 +57,7 @@ export class AnnotationsSelectors {
     }
   );
 
-  private readonly getDrawingId = createSelector(this.getAnnotationsState, (state: AnnotationsState) => {
+  readonly getDrawingId = createSelector(this.getAnnotationsState, (state: AnnotationsState) => {
     return state.drawingId;
   });
 
@@ -64,13 +68,19 @@ export class AnnotationsSelectors {
   readonly getAnnotationGroups = createSelector(
     this.getPersistentAnnotationGroups,
     this.getPendingAnnotationGroups,
+    this.getAnnotationGroupsBeingSaved,
     this.getDrawingId,
-    (persistent, pending, drawingId) => {
+    (persistent, pending, beingSaved, drawingId) => {
       const allAnnotationGroups = [...persistent];
 
       const pendingForDrawing = pending.filter((group) => group.drawingId === drawingId);
       if (pendingForDrawing.length > 0) {
         allAnnotationGroups.push(...pendingForDrawing);
+      }
+
+      const beingSavedForDrawing = beingSaved.filter((group) => group.drawingId === drawingId);
+      if (beingSavedForDrawing.length > 0) {
+        allAnnotationGroups.push(...beingSavedForDrawing);
       }
 
       return allAnnotationGroups.sort((a, b) => a.order - b.order);

@@ -20,7 +20,9 @@ import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
-
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 describe('GraphicalTakeoffEffects', () => {
   const featureFlagsApi = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
@@ -699,6 +701,51 @@ describe('GraphicalTakeoffEffects', () => {
         })
       );
       expect(toastService.error).toHaveBeenCalledTimes(1);
+    });
+
+    describe('updateTakeoffByScaleChangeSuccess$', () => {
+      it('should map TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess to GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess', () => {
+        const drawingId = 'test-drawing-id';
+        const newScale = <Scale>{ id: 'scale-1', name: 'Test Scale' };
+
+        actions$ = hot('a', {
+          a: TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({
+            drawingId: drawingId,
+            newScale: newScale,
+          }),
+        });
+
+        const effects = TestBed.inject(GraphicalTakeoffEffects);
+        expect(effects.updateTakeoffByScaleChangeSuccess$).toBeObservable(
+          hot('(a)', {
+            a: GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess({
+              drawingId,
+              newScale,
+            }),
+          })
+        );
+      });
+    });
+
+    describe('reloadAnnotationsOnScaleChangeSuccess$', () => {
+      it('should dispatch AnnotationCommands.reloadAnnotationGroups when scale change is successful', () => {
+        const drawingId = 'test-drawing-id';
+        const newScale = <Scale>{ id: 'scale-1', name: 'Test Scale' };
+
+        actions$ = hot('a', {
+          a: GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess({
+            drawingId,
+            newScale,
+          }),
+        });
+
+        const effects = TestBed.inject(GraphicalTakeoffEffects);
+        expect(effects.reloadAnnotationsOnScaleChangeSuccess$).toBeObservable(
+          hot('a', {
+            a: AnnotationCommands.reloadAnnotationGroups(),
+          })
+        );
+      });
     });
   });
 });

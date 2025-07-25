@@ -3,7 +3,6 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
-using System;
 
 namespace MEP.automation.graphicalTakeoff.Pages
 {
@@ -26,6 +25,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAnnotationContent = By.Id("annotation-content");
     private By _byAnnotationDescriptionField = By.Id("description-input");
     private By _byAnnotationDetailsSidePanel = By.Id("rightCanvasPanelContent");
+    private By _byAnnotationDetailsToolbarButton = By.CssSelector("[data-test-id='annotationDetails']");
     private By _byAnnotationFlyout = By.Id("annotation-flyout");
     private By _byAnnotationPropertiesColorPicker = By.CssSelector("[class=\"colorPicker color-picker-box\"]");
     private By _byAnnotationPropertiesHeaderText = By.Id("style-sub-title");
@@ -46,6 +46,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byLinePatternDropdown = By.CssSelector("[class=\"dx-dropdowneditor-icon\"]");
     private By _byLinePatternOption = By.CssSelector("[class=\"dx-item dx-list-item\"]");
     private By _byLineStyle = By.CssSelector("[formcontrolname='linePattern'] .dx-texteditor-input");
+    private By _byMessageAnnotationNotSelected = By.CssSelector(".message");
     private By _byNoteFontDropdown = By.CssSelector("[formcontrolname=\"fontFamily\"]");
     private By _byNoteFontOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byNoteFontSizeDropdown = By.CssSelector("[formcontrolname=\"fontSize\"]");
@@ -166,6 +167,12 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #endregion Click Methods
 
+    #region Click Methods
+
+    public void ClickAnnotationDetailsToolbarButton() => ActionsHelper.Click(_byAnnotationDetailsToolbarButton);
+
+    #endregion Click Methods
+
     #region IsVisible Methods
 
     public bool IsAnnotationDetailsSidePanelOpen() => ActionsHelper.IsElementVisible(_byAnnotationDetailsSidePanel, Times.FIVE_SECONDS);
@@ -238,6 +245,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public string ReturnTextLineStyleValueField() => ActionsHelper.ReturnAttributeValue(_byLineStyle, "value");
 
+    public string ReturnTextMessageAnnotationNotSelected() => ActionsHelper.ReturnText(_byMessageAnnotationNotSelected);
+
     public string ReturnTextNoteFontDropdown() => ActionsHelper.ReturnAttributeValue(_byNoteFontStyleValue, "value");
 
     public string ReturnTextNoteFontSizeDropdown() => ActionsHelper.ReturnAttributeValue(_byNoteFontSizeValue, "value", 1);
@@ -285,7 +294,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnTextWorkspaceNameField() => ActionsHelper.ReturnAttributeValue(_byWorkspaceNameField, "value");
 
     public string ReturnTextWorkspaceScaleField() => ActionsHelper.ReturnText(_byWorkspaceScaleField);
-
+    
     #endregion Return Methods
 
     #region SendKeys Methods
@@ -367,6 +376,26 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void WaitUntilSidePanelIsOpen()
     {
       WaitHelper.WaitUntilElementIsVisible(_byAnnotationDetailsSidePanel);
+    }
+
+    public void WaitUntilElementLayerDropdownIsVisible()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byLayerDropdown);
+    }
+
+    public void WaitElementLayerDropdownIsPresent(string layerText)
+    {
+      WaitHelper.WaitUntilTextIsPresentInElementLocated(_byLayerDropdown, layerText);
+    }
+
+    public void WaitUntilElementStyleDropdownIsVisible()
+    {
+      WaitHelper.WaitUntilElementIsVisible(_byStyleDropdown);
+    }
+
+    public void WaitElementStyleDropdownIsPresent(string styleText)
+    {
+      WaitHelper.WaitUntilTextIsPresentInElementLocated(_byStyleDropdown, styleText);
     }
 
     #endregion Wait Methods

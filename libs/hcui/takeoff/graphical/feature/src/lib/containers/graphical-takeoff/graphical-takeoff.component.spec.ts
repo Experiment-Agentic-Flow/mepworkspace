@@ -22,6 +22,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
@@ -48,10 +49,10 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject, first } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -126,7 +127,6 @@ describe('GraphicalTakeoffComponent', () => {
       isPrimaryDrawingDetached$: isCanvasDetachedSubject.asObservable(),
       isLineItemReplaced$: of(false),
       updateDescriptionsByTakeoffIds: () => {},
-      updateScale: () => {},
       linkAnnotation$: linkAnnotationSubject.asObservable(),
     });
     stateService.isPrimaryDrawingDetached$ = new BehaviorSubject<boolean>(false);
@@ -194,6 +194,9 @@ describe('GraphicalTakeoffComponent', () => {
       get cancelRunSuccess$() {
         return EMPTY;
       },
+      get multiPageRunInfo$() {
+        return of(null);
+      },
       clearTakeoffInProgress: jest.fn(() => 'clearTakeoffInProgress'),
       startTakeoff: jest.fn(() => 'startTakeoff'),
       cancelRun: jest.fn(() => 'cancelRun'),
@@ -223,11 +226,10 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     drawingsApi = MockService(DrawingsApi, {
-      scaleChangeRequested$: new Subject<{
-        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
-      }>(),
-      setScaleOnDrawing: jest.fn(),
+      isChangeScaleInProgress$: of(false),
+      showSpinnerDuringScaleChange: true
     });
+    spyOnAllFunctions(drawingsApi);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -844,6 +846,17 @@ describe('GraphicalTakeoffComponent', () => {
         }
       });
     });
+
+    it('should not cancel takeoff if multiPageRunInfo is not null', () => {
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(of({
+        multiPageId: 'multiPageId'
+      } as MultiPageRunInfo));
+
+      createComponent();
+      component.isBottomPanelOpen = true;
+
+      expect(takeoffPanelFacade.takeoffPanelCancelled).not.toHaveBeenCalled();
+    });
   });
 
   it('should set selectedLineItem', () => {
@@ -1097,37 +1110,6 @@ describe('GraphicalTakeoffComponent', () => {
       component.onDragEnd({ sizes: [35, 65] });
       expect(localStorageSpy).toHaveBeenCalledTimes(1);
       expect(localStorageSpy).toHaveBeenCalledWith(`graphical-takeoff-slider-user-state-${userId}`, 65);
-    });
-  });
-
-  describe('onScaleChanged', () => {
-    let drawingCanvasBaseComponent: MainGraphicalTakeoffComponent;
-    beforeEach(() => {
-      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
-      jest.spyOn(stateService, 'updateScale');
-      drawingCanvasBaseComponent = fixture.debugElement
-        .query(By.directive(MainGraphicalTakeoffComponent))
-        .injector.get(MainGraphicalTakeoffComponent);
-    });
-
-    it('should update estimate line items when canvas scale change', () => {
-      drawingCanvasBaseComponent.scaleChanged.emit({ activeDrawing: { id: '1' }, scaleMultiplier: 2 });
-
-      expect(stateService.updateScale).toHaveBeenCalledWith('1', 2);
-    });
-
-    it('should not update estimate line items when canvas scale change with scale multiplier is 1', () => {
-      drawingCanvasBaseComponent.scaleChanged.emit({ scaleMultiplier: 1 });
-
-      expect(stateService.updateScale).not.toHaveBeenCalled();
-    });
-
-    it('should not update estimate line items when canvas scale change with scale multiplier is infinity', () => {
-      drawingCanvasBaseComponent.scaleChanged.emit({ scaleMultiplier: Infinity });
-
-      expect(stateService.updateScale).not.toHaveBeenCalled();
     });
   });
 
@@ -1420,7 +1402,7 @@ describe('GraphicalTakeoffComponent', () => {
         });
 
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceRequiresHandling>;
 
         createComponent();
 
@@ -1485,7 +1467,7 @@ describe('GraphicalTakeoffComponent', () => {
         });
 
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceRequiresHandling>;
 
         createComponent();
 
@@ -1869,8 +1851,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledTimes(1);
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(false);
-    });
-
+       });
     it('should not show annotation link snackbar when takeoff is progress, but linking is not progress', () => {
       const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
       jest
@@ -2256,71 +2237,88 @@ describe('GraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('scaleChangeRequested$', () => {
-    it('should call updateTakeoffByScaleChange() method method from takeoffOrchestratorApi when TruEst_DEV_ScaleChange is true', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_ScaleChange') {
-          return signal(true);
-        }
-      });
-
-      const selectedEstimateId = 'estimate112';
-      stateService.selectedEstimateId$ = of(selectedEstimateId);
-
-      const scaleChangeRequestData = {
-        changeScaleRequest: {
-          scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
-          drawing: { id: 'drawingId', estimateId: selectedEstimateId, name: 'Drawing 1' } as Drawing,
-          scaleMultiplier: 2,
-        },
-      };
-
-      const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
-        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
-      }>;
-
+  describe('DrawingsApi Integration', () => {
+    beforeEach(() => {
       createComponent();
-
-      scaleChangeRequested$.next(scaleChangeRequestData);
-
-      expect(takeoffOrchestratorApi.updateTakeoffByScaleChange).toHaveBeenCalledWith(
-        selectedEstimateId,
-        scaleChangeRequestData.changeScaleRequest.scale,
-        scaleChangeRequestData.changeScaleRequest.drawing.id,
-        scaleChangeRequestData.changeScaleRequest.scaleMultiplier
-      );
     });
 
-    it('should call setScaleOnDrawing() method method from drawingsApi when TruEst_DEV_ScaleChange is false', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === 'TruEst_DEV_ScaleChange') {
-          return signal(false);
-        }
+    it('should inject the DrawingsApi dependency', () => {
+      expect(drawingsApi).toBeTruthy();
+    });
+
+    it('should expose isChangeScaleInProgress$ from DrawingsApi', () => {
+      expect(component.isChangeScaleInProgress$).toBeDefined();
+    });
+
+    it('should update when isChangeScaleInProgress$ changes', fakeAsync(() => {
+      const mockSubject = new BehaviorSubject<boolean>(false);
+      drawingsApi.isChangeScaleInProgress$ = mockSubject.asObservable();
+
+      fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.isChangeScaleInProgress$.pipe(first()).subscribe(value => {
+        expect(value).toBe(false);
+      });
+      tick();
+
+      mockSubject.next(true);
+
+      component.isChangeScaleInProgress$.pipe(first()).subscribe(value => {
+        expect(value).toBe(true);
+      });
+      tick();
+    }));
+  });
+
+  describe('Spinner visibility based on isChangeScaleInProgress$', () => {
+    let isChangeScaleInProgressSubject: Subject<boolean>;
+    let showSpinnerDuringScaleChangeSubject: Subject<boolean>;
+
+    beforeEach(() => {
+      isChangeScaleInProgressSubject = new Subject<boolean>();
+
+      drawingsApi.isChangeScaleInProgress$ = isChangeScaleInProgressSubject.asObservable();
+      drawingsApi.showSpinnerDuringScaleChange = true;
+    });
+
+    it('should update spinner visibility when isChangeScaleInProgress$ changes', fakeAsync(() => {
+      createComponent();
+      let visibilityValue: boolean | undefined;
+
+      component.isChangeScaleInProgress$.subscribe(val => {
+        visibilityValue = val;
       });
 
-      const scaleChangeRequestData = {
-        changeScaleRequest: {
-          scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
-          drawing: { id: 'drawingId', estimateId: 'estimate112', name: 'Drawing 1' } as Drawing,
-          scaleMultiplier: 2,
-        },
-      };
+      expect(visibilityValue).toBe(undefined);
 
-      const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
-        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
-      }>;
+      isChangeScaleInProgressSubject.next(true);
+      tick();
+      expect(visibilityValue).toBe(true);
 
+      isChangeScaleInProgressSubject.next(false);
+      tick();
+      expect(visibilityValue).toBe(false);
+
+      isChangeScaleInProgressSubject.next(false);
+      drawingsApi.showSpinnerDuringScaleChange = false;
+      tick();
+      expect(visibilityValue).toBe(false);
+    }));
+
+    it('should return true if either source emits true', fakeAsync(() => {
       createComponent();
+      let visibilityValue: boolean | undefined;
 
-      scaleChangeRequested$.next(scaleChangeRequestData);
+      component.isChangeScaleInProgress$.subscribe(val => {
+        visibilityValue = val;
+      });
 
-      expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalledWith(
-        scaleChangeRequestData.changeScaleRequest.scale,
-        scaleChangeRequestData.changeScaleRequest.drawing,
-        scaleChangeRequestData.changeScaleRequest.scaleMultiplier
-      );
-    });
+      isChangeScaleInProgressSubject.next(true);
+      drawingsApi.showSpinnerDuringScaleChange = true;
+      tick();
+      expect(visibilityValue).toBe(true);
+    }));
   });
 });

@@ -1,4 +1,4 @@
-import { AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import * as AssemblyCalc from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -12,6 +12,7 @@ export const ASSEMBLY_TAKEOFF_FEATURE_KEY = 'assemblyTakeoff';
 export interface AssemblyTakeoffState {
   contentCatalog: string;
   assemblyType: AssemblyType | undefined;
+  assemblyCategory: AssemblyCategory | undefined; 
   assemblyItems: AssemblyItem[] | undefined;
   assemblyCount: number;
   assemblyLength: number;
@@ -24,6 +25,7 @@ export interface AssemblyTakeoffState {
 export const initialState: AssemblyTakeoffState = {
   contentCatalog: undefined,
   assemblyType: undefined,
+  assemblyCategory: undefined,
   assemblyItems: undefined,
   assemblyCount: undefined,
   assemblyLength: undefined,
@@ -61,6 +63,7 @@ export const assemblyTakeoffReducer = createReducer(
     assemblyCount: action.assembly.count,
     assemblyLength: action.assembly.length,
     assemblyType: action.assembly.assemblyType,
+    assemblyCategory: action.assembly.assemblyCategory,
     annotationGroupId: action.assembly.annotationGroupId,
     assemblyItems: action.assembly.items.map((item) => {
       let totalQuantity = item.totalQuantity ?? 0;

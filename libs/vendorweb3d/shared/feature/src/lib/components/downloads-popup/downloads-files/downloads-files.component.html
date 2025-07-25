@@ -57,6 +57,7 @@
                   class="product-image"
                   [ngClass]="{ 'hide-product-file-image': !productFilesImageLoadStateMap[mkc.data.id] }"
                   (load)="setFileImageLoadedState(mkc.data.id)"
+                  (error)="refetchProductImage(mkc.data)"
                 />
               </ng-container>
             </ng-container>
@@ -153,6 +154,7 @@
           ></mep-altcha-status>
         </div>
       </dxi-column>
+      <dxo-pager [showNavigationButtons]="true"></dxo-pager>
     </dx-data-grid>
   </div>
   <div class="toast-container">

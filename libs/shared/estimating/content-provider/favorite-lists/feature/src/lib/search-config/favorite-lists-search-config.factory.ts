@@ -1,4 +1,4 @@
-import { Inject, Injectable, Signal } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
@@ -9,21 +9,19 @@ import { ColumnFactory } from './columns/column.factory';
 import { ListManagementSearchAdapterFactory } from '@hcworkspace/shared/content/list-management/data-access';
 import { FAVORITE_LISTS_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/model';
 import { Region } from '@hcworkspace/data-models/estimate-models';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../favorite-lists-flags';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Injectable({ providedIn: 'root' })
 export class FavoriteListsSearchConfigFactory {
   private translationScope: ProviderScope | undefined;
   private readonly FAVORITES_CATEGORY = 'Estimating:Favorites';
-  private readonly featureUserDefinedOrder: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_UserDefinedOrder);
 
   constructor(
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     private listManagementSearchAdapterFactory: ListManagementSearchAdapterFactory,
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory,
-    private featureFlagsApi: FeatureFlagsApi
+    private authenticateApi: AuthenticateApi,
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
@@ -37,19 +35,32 @@ export class FavoriteListsSearchConfigFactory {
     ]).pipe(
       map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns]) => {
         const listCategories = [this.FAVORITES_CATEGORY, region];
+        const gridStoreKey = `favorite-lists-content-search-grid-user-state-${this.authenticateApi.userId()}`;
         const config = {
           searchAdapter: this.listManagementSearchAdapterFactory.createAdapter(
             listCategories,
             sourceFilters,
             undefined,
-            this.featureUserDefinedOrder() ? 'orderKey' : null
+            'orderKey',
           ),
           providerName,
           providerKey: FAVORITE_LISTS_PROVIDER_KEY,
           components: {
             resultsComponent: {
               componentConfig: {
-                gridOptions: createGridOptions({ columns }),
+                gridOptions: createGridOptions({ 
+                  columns,
+                  stateStoring: {
+                      enabled: true,
+                      type: 'custom',
+                      customSave: (state) => {
+                        this.customSave(state, gridStoreKey);
+                      },
+                      customLoad: () => {
+                        return this.customLoad(gridStoreKey);
+                      },
+                    },
+               }),
                 beginYourSearchTextTitle,
                 beginYourSearchTextMessage,
               },
@@ -63,4 +74,16 @@ export class FavoriteListsSearchConfigFactory {
     );
     return config$;
   }
+
+  private customLoad(gridStoreKey: string): any {
+    const storedState = localStorage.getItem(gridStoreKey);
+    const state = JSON.parse(storedState);
+    if (state) delete state.pageIndex; // Delete pageIndex for the users that have it stored already to avoid issues with pagination
+    return state;
+  };
+
+  private customSave(state: any, gridStoreKey: string) {
+    state.selectedRowKeys = []; // Empties selected row keys before state is saved
+    localStorage.setItem(gridStoreKey, JSON.stringify(state));
+  };
 }

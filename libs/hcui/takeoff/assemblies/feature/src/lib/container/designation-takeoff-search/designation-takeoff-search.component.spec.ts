@@ -8,13 +8,15 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { Component, Input } from '@angular/core';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
-  selector: 'mep-takeoff-search',
-  template: '' // Empty template or minimal implementation
+    selector: 'mep-takeoff-search',
+    template: '' // Empty template or minimal implementation
+    ,
+    standalone: false
 })
 class MockTakeoffSearchComponent {
   @Input() providerConfigs: ContentSearchProviderConfig[] = [];

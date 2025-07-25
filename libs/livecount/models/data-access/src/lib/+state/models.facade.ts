@@ -62,8 +62,8 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.addModel({ model }));
   }
 
-  updateModel(update3DModelRequest: Update3DModelRequest) {
-    this.store.dispatch(ModelsActions.updateModel({ update3DModelRequest }));
+  updateModels(update3DModelsRequest: Update3DModelRequest[]) {
+    this.store.dispatch(ModelsActions.updateModels({ update3DModelsRequest: update3DModelsRequest }));
   }
 
   selectedModel(connectFileId: string) {
@@ -78,10 +78,6 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.deleteModel({ model }));
   }
 
-  loadModelProperties(modelId: string) {
-    this.store.dispatch(ModelsActions.loadModelProperties({ modelId }));
-  }
-
   saveTemplate(template: Template) {
     this.store.dispatch(ModelsActions.saveTemplate({ template }));
   }
@@ -89,6 +85,7 @@ export class ModelsFacade {
   updateTemplate(template: Template) {
     this.store.dispatch(ModelsActions.updateTemplate({ template }));
   }
+
   deleteTemplate(template: Template) {
     this.store.dispatch(ModelsActions.deleteTemplate({ template }));
   }

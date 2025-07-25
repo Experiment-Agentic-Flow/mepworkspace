@@ -18,7 +18,10 @@
     "no": "Nee",
     "drawing": "Tekening",
     "user": "Gebruiker",
-    "downloadMeasurementSummary": "Tellijst downloaden"
+    "downloadMeasurementSummary": "Tellijst downloaden",
+    "noDataWithFilters": "Er zijn geen items om weer te geven. Wis de filters.",
+    "currentDrawing": "Huidige tekening",
+    "allDrawings": "Alle tekeningen"
   },
   "contextMenu": {
     "findOnDrawing": "Op tekening vinden"

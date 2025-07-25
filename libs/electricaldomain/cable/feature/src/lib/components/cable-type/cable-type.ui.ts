@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { CableFacade, CableTypeOptions } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -7,24 +7,28 @@ import { Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { TranslocoDirective } from '@ngneat/transloco';
+import { HighlightPipe } from '../../../../../../common/pipes/highlight.pipe';
 
 defineCustomElements();
 @Component({
-  selector: 'mep-cable-type-ui',
-  standalone: true,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [CommonModule,FormsModule, MatSelectModule, MatIconModule, TranslocoDirective],
-  templateUrl: './cable-type.ui.html',
-  styleUrls: ['./cable-type.ui.scss'],
+    selector: 'mep-cable-type-ui',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [CommonModule, FormsModule, MatSelectModule, MatIconModule, TranslocoDirective, HighlightPipe],
+    templateUrl: './cable-type.ui.html',
+    styleUrls: ['./cable-type.ui.scss']
 })
 export class CableTypeUi {
 
   cableTypeId$: Observable<number | undefined>;
   cableTypeIdOpts$ : Observable<CableTypeOptions | undefined>;
+  searchText: string = '';
+
+  isInputEnabledSignal: Signal<boolean>;
 
   constructor(private cableFacade: CableFacade) {
     this.cableTypeId$ = cableFacade.cableTypeId$;
     this.cableTypeIdOpts$ = cableFacade.fetchedCableTypeOptions$;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   getCableTypeIdText(cableTypeId: number, opts: CableTypeOptions) : string {
@@ -87,5 +91,23 @@ export class CableTypeUi {
     this.cableFacade.typeIdChanged(event.value);
   }
 
-  
+  filterOptions(options: any[], search: string): any[] {
+    if (!search) {
+      return options;
+    }
+    const words = search.toLowerCase().split(/\s+/).filter(w => w);
+    return options.filter(opt => {
+      const description = opt.description?.toLowerCase() ?? '';
+      const materialAndCodes = (opt.material ?? '') + ' ' + (this.addAndFormatCodesText(opt.codes ?? []) ?? '');
+      const combined = description + ' ' + materialAndCodes.toLowerCase();
+      // All words must be present
+      return words.every(word => combined.includes(word));
+    });
+  }
+
+  onSelectOpened(opened: boolean) {
+    if (!opened) {
+      this.searchText = '';
+    }
+  }
 }

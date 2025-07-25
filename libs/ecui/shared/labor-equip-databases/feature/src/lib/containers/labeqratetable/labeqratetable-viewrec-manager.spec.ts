@@ -253,7 +253,7 @@ describe(LabEqRateTableViewRecManager.name, () => {
 
     labEqRateTableViewRecManager.rowWasDeleted(rec, ChangeMethod.RowDelete)
     labEqRateTableViewRecManager.batchChangeBegin(ChangeType.Update, ChangeMethod.Edit)    
-    labEqRateTableViewRecManager.batchChangeEnd(ChangeType.Update);
+    labEqRateTableViewRecManager.batchChangeEnd(ChangeType.Update, ChangeMethod.Edit);
     
     labEqRateTableViewRecManager.fieldValueStyler(undefined, "", "", DataType.String);
     labEqRateTableViewRecManager.doUndoRedoFieldChange({} as UndoableChangeField, false, undefined);

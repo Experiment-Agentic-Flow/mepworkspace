@@ -15,7 +15,7 @@ describe('Search Actions', () => {
   });
 
   it('should create loadTreeData action', () => {
-    const action = SearchActions.loadTreeData();
+    const action = SearchActions.loadTreeData({ isBasicTreeStucture : false });
     expect(action.type).toBe('[TreeView] Load Tree Data');
   });
 
@@ -38,6 +38,13 @@ describe('Search Actions', () => {
     const action = SearchActions.toggleTreeView({ toggleTreeView });
     expect(action.type).toBe('[TreeView] Toggle Tree View');
     expect(action.toggleTreeView).toBe(toggleTreeView);
+  });
+
+  it('should create toggleTreeViewBasicStructure action with payload', () => {
+    const isBasicTreeStucture = true;
+    const action = SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture });
+    expect(action.type).toBe('[TreeView] Toggle Tree View Basic Structure');
+    expect(action.isBasicTreeStucture).toBe(isBasicTreeStucture);
   });
 
   it('should create resetToggleTreeView action with payload', () => {
@@ -82,6 +89,8 @@ describe('Search Actions', () => {
         materials: [],
         installTypes: [],
         productTypes: [],
+        materialSchedule: [],
+        pressureClass: [],
       },
     });
 

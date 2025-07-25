@@ -988,7 +988,8 @@
     "TotalPrice": "80.00",
     "Area": "Area 1",
     "Supplier": "",
-    "QuoteRequest": ""
+    "QuoteRequest": "",
+    "Notification": "Net Price set by user"
   },
   // 43 Company discount multiplier trade service item
   {
@@ -1015,7 +1016,8 @@
     "TotalPrice": "22.75",
     "Area": "",
     "Supplier": "",
-    "QuoteRequest": ""
+    "QuoteRequest": "",
+    "Notification": "Net Price set by user"
   },
   // 44 Company labor trade service item with Trimble Labor
   {
@@ -1950,5 +1952,84 @@
     "Source": "Trimble Assemblies",
     "TotalPrice": "142.38",
     "Area": "Area 2"
+  },
+  // 83 Summary labor trade service item with Trimble Labor
+  {
+    "SearchString": "077724",
+    "CatalogNumber": "077724",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "Male Adapter - PVC Socket to Box",
+    "ItemType": "",
+    "Labor": "15.000",
+    "Manufacturer": "Ipex",
+    "Material": "PVC",
+    "MeasureType": "Count Based",
+    "NetPrice": "758.23",
+    "NoData": "Your Audit Trail is Currently Empty",
+    "Origin": "Manual",
+    "Price": "758.23",
+    "LaborUnit": "100",
+    "PriceUnit": "100",
+    "Count": "10.00",
+    "Size": "1-1/4\"",
+    "Source": "Trade Service",
+    "TotalLabor": "1.500",
+    "TotalPrice": "75.82",
+    "Area": "Area 1",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Notification": "Labor set by user"
+  },
+  // 84 Summary labor trade service item with estimate with NECA Labor
+  {
+    "SearchString": "077724",
+    "CatalogNumber": "077724",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "SinglePage",
+    "ItemDescription": "Male Adapter - PVC Socket to Box",
+    "ItemType": "",
+    "Labor": "15.000",
+    "Manufacturer": "Ipex",
+    "Material": "PVC",
+    "MeasureType": "Count Based",
+    "NetPrice": "758.23",
+    "NoData": "Your Audit Trail is Currently Empty",
+    "Origin": "Manual",
+    "Price": "758.23",
+    "LaborUnit": "100",
+    "PriceUnit": "100",
+    "Count": "2.00",
+    "Size": "1-1/4\"",
+    "Source": "Trade Service",
+    "TotalLabor": "0.300",
+    "TotalPrice": "15.16",
+    "Area": "",
+    "Supplier": "",
+    "QuoteRequest": ""
+  },
+  // 85 Assert a count based Assembly for Copy Estimate
+  {
+    "AssemblyDescription": "30A 600V Fusible Safety Switch NEMA 1",
+    "CatalogNumber": "",
+    "Count": "2.00",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "SinglePage",
+    "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1",
+    "Labor": "1.540",
+    "MeasureType": "Count Based",
+    "NetPrice": "799.10",
+    "NoData": "Your Audit Trail is Currently Empty",
+    "Origin": "Manual",
+    "Price": "799.10",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "Quantity": "10.00",
+    "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
+    "Size": "",
+    "Source": "Trimble Assemblies",
+    "TotalLabor": "3.080",
+    "TotalPrice": "1,598.21",
+    "Area": ""
   }
 ]

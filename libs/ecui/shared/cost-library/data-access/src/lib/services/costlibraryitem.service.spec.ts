@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
 
 import { CostLibraryItemService } from './costlibraryitem.service';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
-import { CrudServiceStub, JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
-import { DuplicateImage } from '../models/viewmodel/duplicateImage';
 import { ItemsPatchChunk } from './items-patch-chunk.model';
 import { provideHttpClient } from '@angular/common/http';
+import { ItemDto } from '../models/dto/costlibraries/item';
+import { PageResponse } from '../models/page-response/page-response.model';
 
 const config: CostLibraryConfig = <any>{ costLibraryURI: 'https://dev-costlibraryTest' };
 
@@ -25,6 +25,25 @@ function generateUpdates(count: number): { [itemId: string]: JsonPatch } {
     updates[`item-${i}`] = createPatchWithReplaceOp('name', `New Name ${i}`);
   }
   return updates;
+}
+
+// Helper to generate mock ItemDto objects for tests
+function generateMockItems(count: number, prefix: string = '') : ItemDto[] {
+  return Array.from({ length: count }, (_, i) => ({
+    id: `${prefix}item-${i}`,
+    name: `Test Item ${i}`,
+    description: `Description for test item ${i}`
+  } as unknown as ItemDto));
+}
+
+// Helper to create a mock paging response
+function createMockPagingResponse(items: ItemDto[], totalElements: number, pageSize: number = items.length): PageResponse<ItemDto> {
+  return {
+    items,
+    itemCount: items.length,
+    totalElements: totalElements,
+    totalPages: Math.ceil(totalElements / pageSize)
+  };
 }
 
 describe(CostLibraryItemService.name, () => {
@@ -505,11 +524,175 @@ describe(CostLibraryItemService.name, () => {
         // The `done()` in subscribe will confirm completion.
       });
     });
+    describe('getItemsByLibraryId', () => {
+    const libraryId = 'library-123';
+    const baseUri = `${config.costLibraryURI}/items/library/${libraryId}/`;
+    
+    it('should return empty array when no items found', () => {
+      let results: ItemDto[] = null;
+      
+      service.getItemsByLibraryId(libraryId).subscribe(res => {
+        results = res;
+      });
+        // First request to get total count
+      const req = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
+      expect(req.request.method).toEqual('GET');
+      
+      // Return empty first page
+      const emptyResponse = createMockPagingResponse([], 0);
+      req.flush(emptyResponse);
+      
+      expect(results).toEqual([]);
+    });
+    
+    it('should fetch all items in a single page when total items <= pageSize', () => {
+      const mockItems = generateMockItems(5);
+      const totalItems = mockItems.length;
+      let results: ItemDto[] = null;
+      
+      service.getItemsByLibraryId(libraryId).subscribe(res => {
+        results = res;
+      });
+        // First request to get total count (with small pageSize)
+      const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
+      expect(initialReq.request.method).toEqual('GET');
+      initialReq.flush(createMockPagingResponse(mockItems.slice(0, Math.min(10, mockItems.length)), totalItems));
+      
+      // Second request to get all items with normal pageSize
+      const fullPageReq = httpTestingController.expectOne(`${baseUri}?pageSize=500&pageNumber=1`);
+      expect(fullPageReq.request.method).toEqual('GET');
+      fullPageReq.flush(createMockPagingResponse(mockItems, totalItems));
+      
+      expect(results).toEqual(mockItems);
+    });
+    
+    it('should fetch multiple pages when items exceed pageSize', () => {
+      // Create 1200 items to get multiple pages
+      const totalItems = 1200;
+      const pageSize = 500;
+      const totalPages = 3; // 1200 / 500 = 3 (ceiling)
+      
+      let results: ItemDto[] = null;
+      
+      service.getItemsByLibraryId(libraryId).subscribe(res => {
+        results = res;
+      });
+        // First request to get total count
+      const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
+      initialReq.flush(createMockPagingResponse(generateMockItems(10, 'initial-'), totalItems, 10));
+      
+      // Three page requests should follow with pageSize=500
+      const pageRequests = [];
+      for (let i = 1; i <= totalPages; i++) {
+        const pageReq = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=${i}`);
+        expect(pageReq.request.method).toEqual('GET');
+        pageReq.flush(createMockPagingResponse(
+          generateMockItems(i === totalPages ? totalItems - (pageSize * (totalPages - 1)) : pageSize, `page${i}-`), 
+          totalItems, 
+          pageSize
+        ));
+        pageRequests.push(pageReq);
+      }
+      
+      // Verify that we processed the expected number of pages
+      expect(pageRequests.length).toBe(totalPages);
+      
+      // Verify we have the correct number of results
+      expect(results).toBeDefined();
+      expect(results.length).toBe(totalItems);
+      
+      // Check for items from different pages to ensure we merged correctly
+      expect(results.some(item => item.id.startsWith('page1-'))).toBeTrue();
+      expect(results.some(item => item.id.startsWith('page2-'))).toBeTrue();
+      expect(results.some(item => item.id.startsWith('page3-'))).toBeTrue();
+    });
+    
+    it('should respect the concurrency limit when fetching multiple pages', (done: DoneFn) => {
+      const totalItems = 1500; // 3 pages with pageSize 500
+      const pageSize = 500;
+      service.concurrencyLimit = 2; // Only allow 2 concurrent requests
+      
+      service.getItemsByLibraryId(libraryId).subscribe(res => {
+        expect(res.length).toBe(totalItems);
+        done();
+      });
+        // First request to get metadata
+      const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
+      initialReq.flush(createMockPagingResponse(generateMockItems(10), totalItems, 10));
+      
+      // We should initially see concurrencyLimit (2) page requests
+      const page1Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=1`);
+      const page2Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=2`);
+        // No more requests should be pending yet (concurrencyLimit = 2)
+      httpTestingController.match(req => req.url.includes(`pageNumber=3`)).forEach(() => {
+        fail('Page 3 request should not be made until earlier pages complete');
+      });
+      
+      // Flush the first page request
+      page1Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page1-'), totalItems, pageSize));
+        // Now we should see the request for page 3
+      const page3Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=3`);
+      
+      // Flush remaining requests
+      page2Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page2-'), totalItems, pageSize));
+      page3Req.flush(createMockPagingResponse(generateMockItems(totalItems - (2 * pageSize), 'page3-'), totalItems, pageSize));
+      
+      // The done() in the subscribe callback will confirm completion
+    });
+    
+    it('should handle errors in page requests gracefully', () => {
+      const totalItems = 1000; // 2 pages with pageSize 500
+      const pageSize = 500;
+      let results: ItemDto[] = null;
+      
+      service.getItemsByLibraryId(libraryId).subscribe(res => {
+        results = res;
+      });
+      
+      // First request to get total count
+      const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
+      initialReq.flush(createMockPagingResponse(generateMockItems(10), totalItems, 10));
+      
+      // Page 1 request - successful
+      const page1Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=1`);
+      page1Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page1-'), totalItems, pageSize));
+      
+      // Page 2 request - error
+      const page2Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=2`);
+      page2Req.flush('Server error', { status: 500, statusText: 'Internal Server Error' });
+      
+      // We should still get the items from page 1
+      expect(results).toBeDefined();
+      expect(results.length).toBe(pageSize); // Only the successful page
+      expect(results.every(item => item.id.startsWith('page1-'))).toBeTrue();
+    });
+    
+    it('should handle empty response for specific pages', () => {
+      const totalItems = 1000; // 2 pages with pageSize 500
+      const pageSize = 500;
+      let results: ItemDto[] = null;
+      
+      service.getItemsByLibraryId(libraryId).subscribe(res => {
+        results = res;
+      });
+      
+      // First request to get total count
+      const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
+      initialReq.flush(createMockPagingResponse(generateMockItems(10), totalItems, 10));
+      
+      // Page 1 request - successful
+      const page1Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=1`);
+      page1Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page1-'), totalItems, pageSize));
+      
+      // Page 2 request - success but with empty items array
+      const page2Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=2`);
+      page2Req.flush(createMockPagingResponse([], totalItems, pageSize));
+      
+      // We should still get the items from page 1
+      expect(results).toBeDefined();
+      expect(results.length).toBe(pageSize); // Only the successful page
+      expect(results.every(item => item.id.startsWith('page1-'))).toBeTrue();
+    });
+  });
 });
 
-export class CostLibraryItemServiceStub extends CrudServiceStub {
-  static provide() { return { provide: CostLibraryItemService, useFactory: () => new CostLibraryItemServiceStub() } }
-
-  duplicateImage(items: DuplicateImage) { return of({ items: undefined }) }
-  patchItems(updates: { [itemId: string]: JsonPatch }) { return of([]) }
-}

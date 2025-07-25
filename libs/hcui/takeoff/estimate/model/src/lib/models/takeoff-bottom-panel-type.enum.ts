@@ -7,5 +7,5 @@ export enum TakeoffBottomPanelType {
   Assemblies = 'Assemblies',
   EstimateAssemblies = 'EstimateAssemblies',
   Recommended = 'Recommended',
-  Designations = 'Designations',
+  Designations = 'Designations'
 }

@@ -1,4 +1,4 @@
-import { Inject, Injectable, Signal } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { Observable, forkJoin } from 'rxjs';
 import { map, take } from 'rxjs/operators';
@@ -8,22 +8,18 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { ColumnFactory } from './columns/column.factory';
 import { featureScopeName } from '../transloco.scope';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../workbench-assemblies-flags';
+import { DesignationColumnsFactory } from './columns/designation-columns/designation-columns.factory';
 
 @Injectable({ providedIn: 'root' })
 export class WorkbenchAssembliesSearchConfigFactory {
   private translationScope: ProviderScope | undefined;
-  private readonly featureUserDefinedOrder: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_UserDefinedOrder
-  );
 
   constructor(
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     private factory: AssemblyLibrarySearchAdapterFactory,
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory,
-    private featureFlagsApi: FeatureFlagsApi
+    private designationColumnFactory: DesignationColumnsFactory
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
@@ -35,7 +31,7 @@ export class WorkbenchAssembliesSearchConfigFactory {
     ]).pipe(
       map(([providerName, columns]) => {
         const config = {
-          searchAdapter: this.factory.createAdapter(this.featureUserDefinedOrder() ? 'orderKey' : null),
+          searchAdapter: this.factory.createAdapter('orderKey'),
           providerName,
           providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
           components: {
@@ -59,7 +55,7 @@ export class WorkbenchAssembliesSearchConfigFactory {
       this.translocoService.selectTranslate('designationProviderName', {}, this.translationScope).pipe(take(1)),
       this.translocoService.selectTranslate('beginYourSearchTextTitle', {}, this.translationScope).pipe(take(1)),
       this.translocoService.selectTranslate('beginYourSearchTextMessage', {}, this.translationScope).pipe(take(1)),
-      this.columnFactory.getDesignationColumns(),
+      this.designationColumnFactory.getColumns(),
     ]).pipe(
       map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns]) => {
         const config = {

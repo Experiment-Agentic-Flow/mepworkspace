@@ -3,7 +3,6 @@ import { Injectable } from '@angular/core';
 import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
-import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
@@ -80,17 +79,5 @@ export class SplitWindowUpdateOrchestratorEffects {
         })
       ),
     { dispatch: false }
-  );
-
-  broadcastUpdateScale$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateScale),
-      map((action) => {
-        return TakeoffOrchestratorActions.updateScale({
-          drawingId: action.payload.drawingId,
-          scaleMultiplierRatio: action.payload.scaleMultiplier,
-        });
-      })
-    )
   );
 }

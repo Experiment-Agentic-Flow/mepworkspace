@@ -5,29 +5,27 @@ import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { CommonModule } from '@angular/common';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
-  selector: 'mep-assembly-details',
-  templateUrl: './assembly-details.component.html',
-  styleUrls: ['./assembly-details.component.scss'],
-  standalone: true,
-  imports: [
-    TranslocoDirective,
-    FormsModule,
-    CommonModule,
-    ReactiveFormsModule,
-    SharedLegacyUiModule,
-    AssemblyDetailsGridComponent,
-  ],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    }
-  ]
+    selector: 'mep-assembly-details',
+    templateUrl: './assembly-details.component.html',
+    styleUrls: ['./assembly-details.component.scss'],
+    imports: [
+        TranslocoDirective,
+        FormsModule,
+        CommonModule,
+        ReactiveFormsModule,
+        SharedLegacyUiModule,
+        AssemblyDetailsGridComponent,
+    ],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        }
+    ]
 })
 export class AssemblyDetailsComponent implements OnInit {
   @Output() validateAssembly = new EventEmitter<boolean>();
