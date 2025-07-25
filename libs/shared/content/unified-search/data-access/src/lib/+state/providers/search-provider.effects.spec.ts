@@ -52,23 +52,4 @@ describe('SearchProviderEffects', () => {
       );
     });
   });
-
-  describe('removeSearchProviders$', () => {
-    it('should remove the content search adapters and return no action', () => {
-      const subject = TestBed.inject(SearchProviderEffects);
-      const searchAdapterRegistryService = TestBed.inject(SearchAdapterRegistryService);
-      jest.spyOn(searchAdapterRegistryService, 'removeSearchAdapters');
-
-      // Arrange
-      const emits = [];
-      subject.removeSearchProviders$.subscribe((result) => emits.push(result));
-
-      // Act
-      actions$.next(SearchProviderActions.removeSearchProviders());
-
-      // Assert
-      expect(emits[0]).toEqual({ type: 'NO_ACTION' });
-      expect(searchAdapterRegistryService.removeSearchAdapters).toHaveBeenCalled();
-    });
-  });
 });

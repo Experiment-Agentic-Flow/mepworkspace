@@ -50,6 +50,7 @@ export class SearchProviderFacade {
   }
 
   removeSearchProviders() {
+    this.searchAdapterRegistryService.removeSearchAdapters();
     this.store.dispatch(SearchProviderActions.removeSearchProviders());
   }
 }

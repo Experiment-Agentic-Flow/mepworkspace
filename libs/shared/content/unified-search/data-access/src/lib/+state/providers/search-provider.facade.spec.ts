@@ -162,6 +162,20 @@ describe('SearchProviderFacade', () => {
   });
 
   describe('removeSearchProviders', () => {
+     it('should remove all providers from search adapter registry', () => {
+      const mockStore = TestBed.inject(ScopedStore);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const searchAdapterRegistryService = TestBed.inject(SearchAdapterRegistryService);
+      searchAdapterRegistryService.removeSearchAdapters = jest
+        .fn()
+        .mockName('removeSearchAdapters');
+
+      const subject = TestBed.inject(SearchProviderFacade);
+      subject.removeSearchProviders();
+
+      expect(searchAdapterRegistryService.removeSearchAdapters).toHaveBeenCalled();
+    });
+
     it('should dispatch an action to remove all providers', () => {
       const mockStore = TestBed.inject(ScopedStore);
       mockStore.dispatch = jest.fn().mockName('dispatch');
