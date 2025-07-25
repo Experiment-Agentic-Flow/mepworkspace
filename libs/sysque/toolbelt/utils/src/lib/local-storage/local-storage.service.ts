@@ -13,7 +13,6 @@ export class LocalStorageService {
   localStorageUpdate$ = new BehaviorSubject<string>('');
 
   updateStorage(key: string, value: any) {
-    console.log('Updating local storage for key:', key);
     this.zone.runOutsideAngular(() => {
       localStorage.setItem(key, JSON.stringify(value));
     });
@@ -27,7 +26,6 @@ export class LocalStorageService {
   }
 
   updateDispatchLocalStorage(key: string, newValue: any) {
-    console.log('updateDispatchLocalStorage local storage for key:', key);
     const oldValue = localStorage.getItem(key);
     localStorage.setItem(key, JSON.stringify(newValue));
 
