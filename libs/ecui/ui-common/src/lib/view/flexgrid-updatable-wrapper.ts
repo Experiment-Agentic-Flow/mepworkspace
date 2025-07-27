@@ -89,14 +89,8 @@ export class FlexGridUpdatableWrapper {
           if (!this.getSelectedRowIndexes().includes(hitMeta.row))
             this.setSelectionToRow(hitMeta.row);
         } else if (hitMeta.cellType == CellType.ColumnHeader) {
-          if (this.grid.selectedRanges.length) {
-            const rowIndex = this.grid.selectedRanges[0].row;
-            //const columnIndex = this.grid.selectedRanges[0].col;
-            const columnIndex = hitMeta.col;
-            this.setSelectionToCell(rowIndex, columnIndex);
-          }
-          // if ( ! this.getSelectedColumnIndexes().includes(hitMeta.col))
-          //   this.setSelectionToColumn(hitMeta.col);
+          if (!this.getSelectedColumnIndexes().includes(hitMeta.col))
+            this.setSelectionToColumn(hitMeta.col);
         } else if (hitMeta.cellType == CellType.Cell) {
           const cells = this.getSelectedCells();
           if (!cells.any((cell) => cell.rowIndex === hitMeta.row && cell.colIndex === hitMeta.col))
