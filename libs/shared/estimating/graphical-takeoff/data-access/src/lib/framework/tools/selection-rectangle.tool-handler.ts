@@ -1,17 +1,8 @@
 import { Injectable } from '@angular/core';
-import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { PATTERN_IMAGE_DPI, PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  CanvasToolSource,
   MiscFabricGroupType,
-  PatternSearchTool,
-  patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
-import { SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -20,10 +11,7 @@ import Calculate from '../core/calculate';
 import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { PatternUtils } from '../core/utilities.pattern';
-import WorkspaceUtil from '../core/utilities.workspace';
 import { CanvasToolHandler } from './tool.handler';
-import { select } from '@ngrx/store';
 import Constants from '../config/constants';
 
 @Injectable({
@@ -37,13 +25,7 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
   constructor(
     private calculate: Calculate,
     private objectFactory: ObjectFactory,
-    private patternUtilities: PatternUtils,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil,
-    private autoCountApi: AutocountApi,
-    private autoRenameApi: AutoRenameApi,
-    private drawingsApi: DrawingsApi,
-    private symbolPointsApi: SymbolPointsApi,
     sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
   ) {
     super(sharedGraphicalTakeoffFacade);
@@ -68,12 +50,6 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
     if (event.button === FABRIC_MOUSE_EVENT_BUTTONS.middle) {
       return;
     }
-    
-    if (this.rectangle?.canvas) {
-      this.rectangle.canvas.remove(this.rectangle);
-      this.canvas.requestRenderAll();
-    }
-   
 
     this.mouseStartCoord = this.canvas.getPointer(event.e);
     this.mouseState = 'down';
@@ -158,38 +134,39 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
     return data;
   }
 
-  private isValidCoordinate(coordinate: number): boolean {
-    return !isNaN(coordinate) && coordinate !== 0;
-  }
+  //To be done in a later story
+  // private isValidCoordinate(coordinate: number): boolean {
+  //   return !isNaN(coordinate) && coordinate !== 0;
+  // }
 
-  private calculatePatternArea(object: fabric.Rect) {
-    const { x, y } = this.calculate.getPatternCoordsFromCanvasCoords(object.left, object.top);
-    const vectorRasterDpiRatio = PATTERN_IMAGE_DPI / this.sharedGraphicalTakeoffFacade.dpi();
+  // private calculatePatternArea(object: fabric.Rect) {
+  //   const { x, y } = this.calculate.getPatternCoordsFromCanvasCoords(object.left, object.top);
+  //   const vectorRasterDpiRatio = PATTERN_IMAGE_DPI / this.sharedGraphicalTakeoffFacade.dpi();
 
-    const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
-    const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
-    // transpose width and height for 90 degrees rotation
-    const width = is90DegreesRotation ? object.height : object.width;
-    const height = is90DegreesRotation ? object.width : object.height;
+  //   const img = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+  //   const is90DegreesRotation = Calculate.is90DegreesRotation(img.angle);
+  //   // transpose width and height for 90 degrees rotation
+  //   const width = is90DegreesRotation ? object.height : object.width;
+  //   const height = is90DegreesRotation ? object.width : object.height;
 
-    const patternWidth = width * vectorRasterDpiRatio;
-    const patternHeight = height * vectorRasterDpiRatio;
+  //   const patternWidth = width * vectorRasterDpiRatio;
+  //   const patternHeight = height * vectorRasterDpiRatio;
 
-    return { patternWidth, patternHeight, patternX: x, patternY: y };
-  }
+  //   return { patternWidth, patternHeight, patternX: x, patternY: y };
+  // }
 
-  private setSymbolPointContextToDefining(patternSearchArea: PatternSearchArea) {
-    const drawing = this.drawingsApi.selectedDrawing();
-    if (!drawing.pngPath) {
-      return;
-    }
+  // private setSymbolPointContextToDefining(patternSearchArea: PatternSearchArea) {
+  //   const drawing = this.drawingsApi.selectedDrawing();
+  //   if (!drawing.pngPath) {
+  //     return;
+  //   }
 
-    const supportsPdf = drawing.pdfPath && !drawing.transformMatrix && !drawing.rotation;
-    this.symbolPointsApi.activeContext.set({
-      type: SymbolPointContextType.defining,
-      area: patternSearchArea,
-      sourcePngUrl: drawing.pngPath,
-      sourcePdfUrl: supportsPdf ? drawing.pdfPath : undefined,
-    });
-  }
+  //   const supportsPdf = drawing.pdfPath && !drawing.transformMatrix && !drawing.rotation;
+  //   this.symbolPointsApi.activeContext.set({
+  //     type: SymbolPointContextType.defining,
+  //     area: patternSearchArea,
+  //     sourcePngUrl: drawing.pngPath,
+  //     sourcePdfUrl: supportsPdf ? drawing.pdfPath : undefined,
+  //   });
+  // }
 }
