@@ -34,14 +34,14 @@ describe('RouteFolderPopupTitleComponent', () => {
 
   describe('RouteFolderPopupTitleComponent', () => {
     describe('setImageSource - onInit', () => {
-      it('should set imageSource to advanced when isBasicTreeStucture=false', () => {
-        component.isBasicTreeStucture = false;
+      it('should set imageSource to advanced when isBasicTreeStructure=false', () => {
+        component.isBasicTreeStructure = false;
         fixture.detectChanges();
         expect(component.imageSource).toBe('/assets/images/structure-files-advanced.svg');
       });
 
-      it('should set imageSource to basic when isBasicTreeStucture=true', () => {
-        component.isBasicTreeStucture = true;
+      it('should set imageSource to basic when isBasicTreeStructure=true', () => {
+        component.isBasicTreeStructure = true;
         fixture.detectChanges();
         expect(component.imageSource).toBe('/assets/images/structure-files-basic.svg');
       });

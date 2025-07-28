@@ -163,7 +163,7 @@ describe('DownloadsFilesComponent', () => {
     expect(component.isMaxSelectionReached).toBe(MOCK_FILES.length >= MAX_SELECTION_LIMIT);
   });
 
-  it('should clear selection and reset isMaxSelectionReached when 60 more rows are selected', () => {
+  it('should clear selection and reset isMaxSelectionReached when 50000 more rows are selected', () => {
     const mockEvent: SelectionChangedEvent = {
       selectedRowsData: new Array(MAX_SELECTION_LIMIT * 2).fill({}),
       selectedRowKeys: Array.from({ length: MAX_SELECTION_LIMIT * 2 }, (_, i) => i + 1),
@@ -179,10 +179,10 @@ describe('DownloadsFilesComponent', () => {
     expect(component.isMaxSelectionReached).toBe(false);
 
     const selectionDifference = mockEvent.selectedRowKeys.length - mockEvent.currentSelectedRowKeys.length;
-    expect(selectionDifference).toBe(60);
+    expect(selectionDifference).toBe(50000);
   });
 
-  it('should set isMaxSelectionReached to true and limit selection when more than 60 rows are selected', () => {
+  it('should set isMaxSelectionReached to true and limit selection when more than 60000 rows are selected', () => {
     const mockEvent: SelectionChangedEvent = {
       selectedRowsData: new Array(MAX_SELECTION_LIMIT + 1).fill({}),
       selectedRowKeys: Array.from({ length: MAX_SELECTION_LIMIT + 1 }, (_, i) => i + 1),
@@ -390,45 +390,5 @@ describe('DownloadsFilesComponent', () => {
 
     expect(mockDxCheckBoxInstance.option).toHaveBeenCalledWith('disabled', false);
     expect(cellElement.style.pointerEvents).toBe('auto');
-  });
-
-  describe('ngOnChanges', () => {
-    it('should set selectedFileId to null when isAltchaStatusVisible is false', () => {
-      component.selectedFileId = 1;
-
-      component.ngOnChanges({
-        isAltchaStatusVisible: {
-          currentValue: false,
-          previousValue: true,
-          firstChange: false,
-          isFirstChange: () => false,
-        },
-      });
-
-      expect(component.selectedFileId).toBeNull();
-    });
-
-    it('should not change selectedFileId when isAltchaStatusVisible is true', () => {
-      component.selectedFileId = 1;
-
-      component.ngOnChanges({
-        isAltchaStatusVisible: {
-          currentValue: true,
-          previousValue: false,
-          firstChange: false,
-          isFirstChange: () => false,
-        },
-      });
-
-      expect(component.selectedFileId).toBe(1);
-    });
-
-    it('should not change selectedFileId when isAltchaStatusVisible is missing', () => {
-      component.selectedFileId = 1;
-
-      component.ngOnChanges({});
-
-      expect(component.selectedFileId).toBe(null);
-    });
   });
 });

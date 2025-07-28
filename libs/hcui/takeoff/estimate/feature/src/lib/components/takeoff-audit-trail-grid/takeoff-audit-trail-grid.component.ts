@@ -19,14 +19,9 @@ import {
   signal,
   computed,
 } from '@angular/core';
+import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { Router } from '@angular/router';
-import {
-  AssemblyCategory,
-  AssemblyType,
-  Catalog,
-  CatalogTranslated,
-  ItemMeasureType,
-} from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -57,7 +52,7 @@ import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspac
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, Observable, Subject, combineLatest, merge, of } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest, merge, of } from 'rxjs';
 import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
@@ -70,7 +65,6 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { ContentViewTypeService } from '../../services/content-view-type.service';
-import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -85,6 +79,7 @@ import { featureScopeName } from '../../transloco.scope';
     TakeoffAuditTrailGridNaElectricalConfig,
     TakeoffAuditTrailGridUkConfig,
     TakeoffAuditTrailGridColumnDefinition,
+    TakeoffAuditTrailGridToolbarHelperService,
   ],
   standalone: false,
 })
@@ -140,7 +135,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Input() dataSource: DataSource;
 
   @Input() hasGraphicalTakeoff: boolean = false;
-
   @Output() selectedItemId = new EventEmitter<string>();
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
@@ -172,7 +166,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private annotationsApi: AnnotationsApi,
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
-    private contentViewTypeService: ContentViewTypeService
+    private contentViewTypeService: ContentViewTypeService,
+    private toolbarHelper: TakeoffAuditTrailGridToolbarHelperService
   ) {
     this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
     this.contentViewTypeService.viewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
@@ -322,8 +317,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       {
         ...defaultEditToolbarItem,
         id: 'editAssemblyDesignationOrTypical',
-        disableItem$: this.selectedRows.asObservable().pipe(map((rows) => this.isEditButtonDisabled(rows))),
-        tooltipText$: this.selectedRows.asObservable().pipe(map((rows) => this.getEditButtonTooltip(rows))),
+        disableItem$: this.selectedRows
+          .asObservable()
+          .pipe(map((rows) => this.toolbarHelper.isEditButtonDisabled(rows))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(
+            map((rows) =>
+              this.toolbarHelper.getEditButtonTooltip(
+                rows,
+                this.isTypicalsEnabled(),
+                this.isDesignationsEnabled(),
+                this.hasGraphicalTakeoff,
+                this.isTypicalsGraphicalTakeoffEnabled()
+              )
+            )
+          ),
         itemClicked: (action: MEPToolbarItem) => {
           const selectedItem = this.mepGrid.dxGrid.instance.getSelectedRowsData()[0];
 
@@ -399,7 +408,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             map(
               (rows) =>
                 rows.length != 1 ||
-                rows.every((row) => row.annotationGroupId !== null || row.catalog === Catalog.Typical)
+                rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
             )
           ),
         tooltipText$: this.selectedRows
@@ -407,7 +416,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           .pipe(
             map((rows) =>
               rows?.length == 1 &&
-              !rows.every((row) => row.annotationGroupId !== null || row.catalog === Catalog.Typical)
+              !rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
                 ? this.translocoService.translate('estimateTakeoffFeature.linkButtonTooltip')
                 : this.translocoService.translate('estimateTakeoffFeature.disabledLinkButtonTooltip')
             )
@@ -428,7 +437,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
               (rows) =>
                 rows.length != 1 ||
                 rows.every(
-                  (row) => row.annotationGroupId === null || row.isAutomaticFitting || row.catalog === Catalog.Typical
+                  (row) => !row.annotationGroupId || row.isAutomaticFitting || row.catalog === Catalog.Typical
                 )
             )
           ),
@@ -436,7 +445,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           map((rows) => {
             if (
               rows?.length == 1 &&
-              rows.every((row) => row.annotationGroupId !== null && row.catalog !== Catalog.Typical)
+              rows.every((row) => !!row.annotationGroupId && row.catalog !== Catalog.Typical)
             ) {
               if (rows.every((row) => row.isAutomaticFitting)) {
                 return this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip');
@@ -459,22 +468,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         id: 'replace',
         disableItem$: this.selectedRows
           .asObservable()
-          .pipe(
-            map((rows) => rows.length != 1 || rows.every((row) => row.isAssembly || row.catalog === Catalog.Typical))
-          ),
-        tooltipText$: this.selectedRows.asObservable().pipe(
-          map((rows) => {
-            if (rows.length == 1 && rows.every((row) => row.catalog !== Catalog.Typical)) {
-              if (rows.every((row) => row.isAssembly)) {
-                return this.translocoService.translate('estimateTakeoffFeature.disabledReplaceAssemblyTooltip');
-              } else {
-                return this.translocoService.translate('estimateTakeoffFeature.enabledReplaceButtonTooltip');
-              }
-            } else {
-              return this.translocoService.translate('estimateTakeoffFeature.disabledReplaceButtonTooltip');
-            }
-          })
-        ),
+          .pipe(map((rows) => this.toolbarHelper.isReplaceButtonDisabled(rows))),
+        tooltipText$: this.selectedRows
+          .asObservable()
+          .pipe(map((rows) => this.toolbarHelper.getReplaceButtonTooltip(rows))),
         itemClicked: (action: MEPToolbarItem) => {
           this.replaceSelectedRow();
         },
@@ -541,93 +538,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         },
       },
     ];
-  }
-
-  /**
-   * Determines if the edit button should be disabled based on selection state
-   * This is a simplified version of the previous implementation that focuses on core requirements:
-   * 1. Exactly one row must be selected
-   * 2. The selected item must be either a typical or an assembly
-   * 
-   * Note: Feature flag restrictions (typicals/designations enabled) are 
-   * handled in the getEditButtonTooltip function to keep this logic clean.
-   * This separation of concerns allows this function to focus on the core
-   * UI selection rules while getEditButtonTooltip handles contextual messaging.
-   * 
-   * @param rows - Currently selected rows
-   * @returns true if edit button should be disabled, false otherwise
-   */
-  private isEditButtonDisabled(rows: EstimateLineItem[]): boolean {
-    return rows.length !== 1 || !(rows[0].catalog === Catalog.Typical || rows[0].isAssembly);
-  }
-
-  /**
-   * Determines the appropriate tooltip text for the edit button based on selection state
-   * and feature flags (typicals/designations enabled)
-   * 
-   * The function follows these rules:
-   * 1. For a single selected typical item: show "Edit Typical" tooltip
-   * 2. For a single selected assembly:
-   *    - If it's a designation: show "Edit Designation" tooltip
-   *    - Otherwise: show standard "Edit Assembly" tooltip
-   * 3. For no selection or multiple selections: show appropriate disabled message
-   *    based on which features are enabled (typical/designation)
-   * 
-   * Feature flag handling:
-   * - When typicals are enabled: Includes "typical" in the tooltip message
-   * - When designations are enabled: Includes "designation" in the tooltip message
-   * - Combinations of these flags affect the message content to give users clear
-   *   guidance about which item types can be edited
-   * 
-   * Relationship with isEditButtonDisabled:
-   * - isEditButtonDisabled focuses on core selection requirements (single item, correct type)
-   * - This function handles the messaging and contextual information based on both
-   *   selection state AND feature configuration
-   * 
-   * @param rows - Currently selected rows in the grid
-   * @returns Localized tooltip text appropriate for current selection and feature state
-   */
-  private getEditButtonTooltip(rows: EstimateLineItem[]): string {
-    // Single selection with enabled item type - show specific edit tooltip
-    if (rows.length === 1) {
-      const selectedRow = rows[0];
-
-      // Handle typical items
-      if (selectedRow.catalog === Catalog.Typical) {
-        return this.translocoService.translate(`${featureScopeName}.editTypicalButtonTooltip`);
-      }
-
-      // Handle assemblies
-      if (selectedRow.isAssembly) {
-        // Handle designation items
-        if (selectedRow.assemblyCategory === AssemblyCategory.Designation) {
-          return this.translocoService.translate(`${featureScopeName}.editDesignationButtonTooltip`);
-        } else {
-          return this.translocoService.translate(`${featureScopeName}.editAssemblyButtonTooltip`);
-        }
-      }
-    }
-
-    // Check for features availability to determine which item types can be edited
-    // This affects the tooltip message for cases where selection requirements aren't met
-    const isTypicalsEnabled =
-      (this.isTypicalsEnabled() && !this.hasGraphicalTakeoff) ||
-      (this.hasGraphicalTakeoff && this.isTypicalsGraphicalTakeoffEnabled());
-    const isDesignationsEnabled = this.isDesignationsEnabled();
-
-    // All other cases - return appropriate disabled message based on feature flags
-    // The message adapts to show only the relevant editable item types based on enabled features
-    if (isTypicalsEnabled && isDesignationsEnabled) {
-      return this.translocoService.translate(
-        `${featureScopeName}.disabledEditAssemblyDesignationOrTypicalButtonTooltip`
-      );
-    } else if (isTypicalsEnabled) {
-      return this.translocoService.translate(`${featureScopeName}.disabledEditAssemblyOrTypicalButtonTooltip`);
-    } else if (isDesignationsEnabled) {
-      return this.translocoService.translate(`${featureScopeName}.disabledEditAssemblyOrDesignationButtonTooltip`);
-    } else {
-      return this.translocoService.translate(`${featureScopeName}.disabledEditAssemblyButtonTooltip`);
-    }
   }
 
   private allowDuplicate(

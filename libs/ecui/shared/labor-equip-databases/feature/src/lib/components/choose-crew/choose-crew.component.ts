@@ -1,8 +1,9 @@
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { BaseRateColumn, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { AutoCompleteComponent, ModalAdapterComponent, SearchProvider, SuggestionSelection, TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
+import { ModalAdapterComponent, SearchProvider, SuggestionSelection, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { ChooseCrewState } from './choose-crew-state';
+import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Component({
   selector: 'twineworkspace-choose-crew',
@@ -19,8 +20,8 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
   rateTableName: string;
   columnName: string;
 
-  @Output() onClickOK = new EventEmitter<ChooseCrewResult>();
-  @Output() onClickCancel = new EventEmitter();
+  @Output() confirmClicked = new EventEmitter<ChooseCrewResult>();
+  @Output() cancelClicked = new EventEmitter();
 
   titleText: string;
   crewLabel: string;
@@ -138,7 +139,7 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
     }
   }
 
-  clickedOk() {
+  onClickedOk() {
     const databaseId = this.state.selectedDatabase?.id;
     const crewCode = this.state.selectedCrew?.code;
     const rateTableName = this.state.selectedRateTable?.name;
@@ -146,15 +147,15 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
     const rate = this.state.compositeRate;
     const selectionResult = { databaseId: databaseId, crewCode: crewCode, rateTableName: rateTableName, rateTableColumnName: rateTableColumnName, rate: rate };
     sessionStorage.setItem("chooseCrewSelections", JSON.stringify(selectionResult));
-    this.onClickOK.emit(selectionResult);
+    this.confirmClicked.emit(selectionResult);
   }
 
-  clickedCancel() {
-    this.onClickCancel.emit();
+  onClickedCancel() {
+    this.cancelClicked.emit();
     this.getSessionDataAndLoadDialog();   
   }
 
-  clickedClearAllFields() {
+  onClickedClearAllFields() {
     this.state.setSelectedCrew(undefined);
     this.state.setSelectedDatabase(undefined);
     this.state.setSelectedRateTable(undefined);
@@ -233,10 +234,3 @@ export class ChooseCrewComponent implements OnInit, ModalAdapterComponent {
   }
 }
 
-export interface ChooseCrewResult {
-  databaseId: string;
-  crewCode: string;
-  rateTableName: string;
-  rateTableColumnName: string;
-  rate: number;
-}

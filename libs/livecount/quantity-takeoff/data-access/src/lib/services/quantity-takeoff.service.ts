@@ -1,15 +1,13 @@
 import { Inject, Injectable } from '@angular/core';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
-import { Store } from '@ngrx/store';
-import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
+import { ChangeSetDetails, ChangeSetUpdateRequest } from '../models/change-set-details';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 
@@ -21,9 +19,14 @@ export class QuantityTakeoffService {
     @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseURI: string,
     private stateService: StateService,
     private httpClient: HttpClient,
-    private translocoService: TranslocoService,
-    private estimatesApi: EstimatesApi
+    private translocoService: TranslocoService
   ) {}
+
+  updateTakeoffItem(changeSetRequest: ChangeSetUpdateRequest): Observable<boolean> {
+    return this.httpClient.put<boolean>(`${this.quantityTakeoffBaseURI}/Changeset/UpsertChangeset`, changeSetRequest, {
+      headers: this.getHeaders(),
+    });
+  }
 
   addTakeoffItem(takeoffItem: QuantityTakeoffItem): Observable<boolean> {
     return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`, takeoffItem, {
@@ -89,6 +92,12 @@ export class QuantityTakeoffService {
   getActiveProperties(estimateId: string): Observable<any> {
     return this.httpClient.get<any>(
       `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/ActiveProperties/${estimateId}`
+    );
+  }
+
+  getChangeSetsForEstimate(estimateId: string): Observable<ChangeSetDetails[]> {
+    return this.httpClient.get<ChangeSetDetails[]>(
+      `${this.quantityTakeoffBaseURI}/Changeset/${estimateId}`
     );
   }
 }

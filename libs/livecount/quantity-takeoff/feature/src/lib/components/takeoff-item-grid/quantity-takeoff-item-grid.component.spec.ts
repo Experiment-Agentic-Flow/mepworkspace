@@ -142,6 +142,7 @@ describe(TakeoffItemGridComponent.name, () => {
           customerId: 'CustomerId',
           projectId: 'ProjectId',
           versionId: '1',
+          selectedItemTypes: [],
         },
       ]),
     };
@@ -1482,13 +1483,30 @@ describe(TakeoffItemGridComponent.name, () => {
           }));
         });
 
-        describe('onElementUpdated', () => {
+        describe('onElementGridUpdating', () => {
           it('should reload the dataSource', () => {
             const mockEvent = 'id';
+            const beingLoadingSpy = jest.fn();
+            (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
+              beginCustomLoading: beingLoadingSpy,
+            } as any);
+            component.onElementGridUpdating(mockEvent);
 
+            expect(beingLoadingSpy).toHaveBeenCalledTimes(1);
+          });
+        });
+
+         describe('onElementUpdated', () => {
+          it('should reload the dataSource', () => {
+            const mockEvent = 'id';
+            const endCustomLoadingSpy = jest.fn();
+            (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
+              endCustomLoading: endCustomLoadingSpy,
+            } as any);
             component.onElementUpdated(mockEvent);
 
             expect((component.mepGrid.dxGrid.dataSource as DataSource).reload).toHaveBeenCalledTimes(1);
+            expect(endCustomLoadingSpy).toHaveBeenCalledTimes(1);
           });
         });
 

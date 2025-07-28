@@ -15,6 +15,7 @@ import {
   InitResponse,
   ModelProcessingConfigMap,
   ConnectFileDataMap,
+  ConnectFileProcessingRequest,
 } from '../models/data-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
@@ -201,9 +202,17 @@ function processAllModels(
     // Determine grouping fields
     const groupByFields = groupingDefinition.length > 0 ? groupingDefinition : [DEFAULT_PRODUCT_NAME_FIELD];
 
+    const processingRequest: ConnectFileProcessingRequest = {
+      Items: filteredItems,
+      groupBy: groupByFields,
+      modelId,
+      isMetricJob: processConnectFileData.isMetricJob,
+      changeSetDetails: processConnectFileData.changeSetDetails,
+      psetDefinitions,
+    };
     // Converts item propert values based on the unit of measurement
     // and aggregates items based on the grouping definition
-    const groupedItems = connectFileProcessor.convertAndAggregateItemsByGroup(filteredItems, groupByFields, modelId, request.isMetricJob, psetDefinitions);
+    const groupedItems = connectFileProcessor.convertAndAggregateItemsByGroup(processingRequest);
 
     allItems = allItems.concat(groupedItems);
   });

@@ -2,17 +2,20 @@ import { Guid } from 'guid-typescript';
 import { EstimateItem } from '../../data/EstimateItem';
 import { 
     EstimateItemService, MEPEstimateDto, MEPEstimateCustomPayload,
-    EstimateTotalsService
+    EstimateTotalsService,
+    EstimateService
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { 
     WbsItemDto, WbsService, WbsTypeService,
-    WbsTypeDto, WbsTypeClients, WbsEstimateIntersectDto
+    WbsTypeDto, WbsTypeClients, WbsEstimateIntersectDto,
+    WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
-import { EstimateDataAccess } from "../../services/EstimateDataAccess";
+import { EstimateChangeNotifier, EstimateDataAccess } from "../../services/EstimateDataAccess";
 import { TotalsPageItem } from "../../data/totalspageitem";
 import { TotalsPageItemDto } from "../../data/totalspageitemdto";
+import { Estimate } from '../../data/Estimate';
 
 class LevelInfo {
     constructor(public readonly source: WbsTypeDto) {}
@@ -50,36 +53,42 @@ export class EstDataCloner {
     private estimateDataAccess: EstimateDataAccess;
 
     constructor(private readonly oldEst: MEPEstimateDto, 
-      private readonly newEst: MEPEstimateDto,
+      private readonly newMepEstimateDto: MEPEstimateDto,
       private readonly allWbsTypes: WbsTypeDto[], 
       private readonly allWbses: WbsItemDto[], 
       private readonly wtSvc: WbsTypeService, 
       private readonly wbsSvc: WbsService, 
+      private readonly esSvc: EstimateService,
       private readonly eiSvc: EstimateItemService,
       private readonly estimateTotalsService: EstimateTotalsService,
+      private readonly wbsLoadSave: WbsLoadSaveService,
+      private readonly ecNotifier: EstimateChangeNotifier,
       private readonly doneHandler: (dirty: boolean) => void) 
     {
-        this.estimateDataAccess = new EstimateDataAccess(this.newEst, undefined, undefined, this.eiSvc, this.estimateTotalsService, undefined);
+        const estimate = new Estimate(this.newMepEstimateDto.id);
+        estimate.setMepEstimateDto(this.newMepEstimateDto);
+        this.estimateDataAccess = new EstimateDataAccess(estimate, this.esSvc, this.eiSvc, this.estimateTotalsService, this.wbsLoadSave, this.ecNotifier);
       
         this.estWts = this.allWbsTypes.filter(wt => wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === this.oldEst.id);
         this.parsePayload();
     }
 
     private parsePayload() {
-        let payload: MEPEstimateCustomPayload;
+        let payload = new MEPEstimateCustomPayload();
         if (this.oldEst.customPayload) {
-            payload = MEPEstimateCustomPayload.fromString(this.oldEst.customPayload);
-            if (payload.attributeWbsTypeIds) {
+
+            payload.loadFromString(this.oldEst.customPayload);
+            if (payload.wbs.attributeWbsTypeIds) {
                 this.attrInfos = [];
-                payload.attributeWbsTypeIds.forEach(id => {
+                payload.wbs.attributeWbsTypeIds.forEach(id => {
                     const wt = this.allWbsTypes.firstOrDefault(w => w.id === id);
                     if (wt) {
                         this.attrInfos.push(new WtInfo(wt.id, wt.wbsTypeClient));
                     }
                 })
             }
-            if (payload.alternateWbsTypeIds) {
-                const wt = this.allWbsTypes.firstOrDefault(w => w.id === payload.alternateWbsTypeIds[0]);
+            if (payload.wbs.alternateWbsTypeIds) {
+                const wt = this.allWbsTypes.firstOrDefault(w => w.id === payload.wbs.alternateWbsTypeIds[0]);
                 if (wt) {
                     this.alterInfo = new WtInfo(wt.id, wt.wbsTypeClient);
                     this.wbsSvc.getAllWbsEstimateIntersects(this.oldEst.id).subscribe(data => this.weis = data);
@@ -139,7 +148,7 @@ export class EstDataCloner {
         const estWt = hierInfo.source;
         let wt = new WbsTypeDto();
         wt.wbsTypeClient = estWt.wbsTypeClient;
-        wt.clientId = this.newEst.id;
+        wt.clientId = this.newMepEstimateDto.id;
     
         // Name like 'Est Wbs' must be unique inside an estimate and among system ones but not across estimates
         // So above can be duplicated as is
@@ -179,7 +188,7 @@ export class EstDataCloner {
             wt.name = oldLvl.name;
             wt.code = wt.name.toIdentifier();
             wt.wbsTypeClient = estWt.wbsTypeClient;
-            wt.clientId = this.newEst.id;
+            wt.clientId = this.newMepEstimateDto.id;
     
             const lvlInfo = new LevelInfo(oldLvl);
             lvlInfo.clone = wt;
@@ -295,11 +304,9 @@ export class EstDataCloner {
             });
         }
     
-        //console.log("dup eis", this.wtMap)
-        //const dtos: TakeoffServiceEstimateItemDto[] = [];
         estimateItems.forEach(ei => {
             // Replace
-            ei.estimateId = this.newEst.id;
+            ei.estimateId = this.newMepEstimateDto.id;
             // ei is source estimate's, so replace
             ei.id = Guid.create().toString();
 
@@ -331,19 +338,18 @@ export class EstDataCloner {
                     //console.log("workBreakDownIds2", ei.workBreakDownIds)
                 }
             }
-
-            //const dto = new TakeoffServiceEstimateItemDto();
-            //TakeoffServiceEstimateItem.loadFromEstimateItem(dto, ei);
-            //dtos.push(dto);
         });
 
         if (estimateItems.length) {
           this.estimateDataAccess.noUpdatesOnAdd = true;
-          this.estimateDataAccess.batchAddBegin();
-          estimateItems.forEach(ei => {
-            this.estimateDataAccess.addItem(ei.typeId, ei, ChangeMethod.Duplicate);
-          });
-          this.estimateDataAccess.batchAddEnd();
+          try {
+            this.estimateDataAccess.batchAddBegin();
+            estimateItems.forEach(ei => {
+                this.estimateDataAccess.addItem(ei.typeId, ei, ChangeMethod.Duplicate);
+            });
+          } finally {
+            this.estimateDataAccess.batchAddEnd();
+          }
         }
 
         this.getTotalsPageItems();
@@ -371,7 +377,7 @@ export class EstDataCloner {
           totalsPageItem.fromDto(totalsPageItemDto);
           
           totalsPageItem.id = newId;
-          totalsPageItem.estimateId = this.newEst.id;
+          totalsPageItem.estimateId = this.newMepEstimateDto.id;
 
           totalsPageItems.push(totalsPageItem);
         });
@@ -389,11 +395,14 @@ export class EstDataCloner {
       });
 
       if (totalsPageItems.length) {
-        this.estimateDataAccess.batchAddBegin();
-        totalsPageItems.forEach(totalsPageItem => {
-          this.estimateDataAccess.addItem(totalsPageItem.typeId, totalsPageItem, ChangeMethod.Duplicate);
-        });
-        this.estimateDataAccess.batchAddEnd();
+        try {
+            this.estimateDataAccess.batchAddBegin();
+            totalsPageItems.forEach(totalsPageItem => {
+            this.estimateDataAccess.addItem(totalsPageItem.typeId, totalsPageItem, ChangeMethod.Duplicate);
+            });
+        } finally {
+            this.estimateDataAccess.batchAddEnd();
+        }
       }
 
       this.doneDuplicate();
@@ -410,7 +419,7 @@ export class EstDataCloner {
             const clone = new WbsEstimateIntersectDto();
             Object.assign(clone, wei);
             clone.id = Guid.create().toString();
-            clone.estimateId = this.newEst.id;
+            clone.estimateId = this.newMepEstimateDto.id;
             // System intersects may look missing because their WBS aren't mapped
             if (this.wtOldNewMap.hasOwnProperty(wei.wbsTypeId)) {
                 clone.wbsTypeId = this.wtOldNewMap[wei.wbsTypeId];
@@ -448,20 +457,23 @@ export class EstDataCloner {
         }
         
         if (estAttrs.length > 0 || hasEstAlter) {
-            const payload = MEPEstimateCustomPayload.fromString(this.newEst.customPayload);
+            const payload = new MEPEstimateCustomPayload();
+            
+            payload.loadFromString(this.newMepEstimateDto.customPayload);
             
             if (estAttrs.length > 0) {
                 estAttrs.forEach(ea => {
-                    payload.attributeWbsTypeIds.findAndRemove(id => id === ea.id);
+                    payload.wbs.attributeWbsTypeIds.findAndRemove(id => id === ea.id);
                     if (this.includeWbses) {
-                        payload.attributeWbsTypeIds.push(ea.newId);
+                        payload.wbs.attributeWbsTypeIds.push(ea.newId);
                     }
                 });
             }
             if (hasEstAlter) {
-                payload.alternateWbsTypeIds = this.includeWbses? [this.alterInfo.newId] : [];
+                payload.wbs.alternateWbsTypeIds = this.includeWbses? [this.alterInfo.newId] : [];
             }
-            this.newEst.customPayload = payload.toString();
+            
+            this.newMepEstimateDto.customPayload = payload.toString();
             return true;
         }
         return false;

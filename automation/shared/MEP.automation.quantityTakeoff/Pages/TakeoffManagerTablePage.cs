@@ -93,7 +93,6 @@ namespace MEP.automation.quantityTakeoff.Pages
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     }
     public void ClickTakeoffElementCountCellByIndex(int index) => ActionsHelper.Click(_byTakeoffElementQuantityCountCell, index);
-
     public void EditTakeoffElementCount(int count, int index)
     {
       ClickTakeoffElementCountCellByIndex(index);
@@ -106,45 +105,30 @@ namespace MEP.automation.quantityTakeoff.Pages
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       WaitHelper.WaitUntilElementIsVisible(_byTakeoffElementContainer);
     }
-
     public void ClickAddTakeoffButton() => ActionsHelper.Click(_byAddTakeoffButton);
     public void ClickManagePropertyAndColumnOptionsButton() => ActionsHelper.Click(_byManagePropertyAndColumnOptionsButton);
-
     public void ClickViewMenuDropDown() => ActionsHelper.Click(_byViewMenuDropDown);
-
     public void ClickApplyChangesButtonColumnOptionsModal() => ActionsHelper.Click(_byApplyChangesButtonColumnOptionModal);
-
     public void ClickCancelButtonInDiscardChangesPopup() => ActionsHelper.Click(_byCancelButtonDiscardChangesPopup);
-
     public void ClickCancelButtonInSaveAsPopup() => ActionsHelper.Click(_byCancelButtonSaveAsPopup);
-
     public void ClickColumnPickerButton() => ActionsHelper.Click(_byColumnPickerButton);
-
     public void ClickColumnsOptionsButton() => ActionsHelper.Click(_byColumnOptionsButton);
-
     public void ClickDeleteButton() => ActionsHelper.Click(_byDeleteButton);
-
     public void ClickDeleteViewButtonInConfirmationDialog() => ActionsHelper.Click(_byDeleteViewButtonConfirmationDialog);
-
     public void ClickDiscardChangesButtonInDiscardChangesPopup() => ActionsHelper.Click(_byDiscardChangesButtonDiscardChangesPopup);
-
     public void ClickExpandCollapseIcon(int index)
     {
       ActionsHelper.Click(_byExpandCollapseIcon, index);
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
     }
-
     public void ClickSelectRow(int index) => ActionsHelper.Click(_bySelectrow, index);
-
     public void ClickAddNewTakeoffElementToSelectedTakeoffItemButton() => ActionsHelper.Click(_byAddNewTakeoffElementToSelectedTakeoffItemButton);
-
     public void ClickGridCellByIndex(string gridCellDataTestFieldAttributeValue, int index)
     {
       By byGridCell = By.CssSelector($"div[data-test-field^='{gridCellDataTestFieldAttributeValue}']");
       ActionsHelper.Click(byGridCell, index);
     }
-
     public void ClickItemTypeDropDownCellByIndex(int index)
     {
       // We cannot use our ActionsHelper.Click() method here
@@ -154,25 +138,18 @@ namespace MEP.automation.quantityTakeoff.Pages
       // as it internally checks if the element is clickable or not
       // so we need to use the Actions class here as it doesn't wait until the element is clickable.
       // For more details, please see the comment section of HON-23572.
-
       WaitForItemTypeDropDownCellToBeVisible();
       _actions.Click(_webDriverManager.WebDriver.FindElements(_byItemTypeSelected).ElementAt(index)).Perform();
     }
-
     public void ClickSaveViewButtonInSaveAsPopup() => ActionsHelper.Click(_bySaveViewButtonSaveAsPopup);
-
     public void ClickTakeoffItemDescriptionCellByIndex(int index) => ActionsHelper.Click(_byItemDescriptionCell, index);
-
     public void ClickViewOptionsButton() => ActionsHelper.Click(_byViewOptionsButton);
-
     public void ClickCustomView()
     {
       ClickViewSelectorDropdown();
       ClickViewName(1);
     }
-
     public bool IsViewOptionDropdownIsDispalyed() => ActionsHelper.IsElementDisplayed(_byViewOptionList, 1000);
-
     public void ClickViewSelectorDropdown()
     {
       if (!IsViewOptionDropdownIsDispalyed())
@@ -180,16 +157,13 @@ namespace MEP.automation.quantityTakeoff.Pages
         ActionsHelper.Click(_byViewSelectorDropdown);
       }
     }
-
     public void EditTakeoffItemDescription(string description, int index)
     {
       ClickTakeoffItemDescriptionCellByIndex(index);
       _waitHelper.PowerNap("xlarge");
       _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(description);
     }
-
     public void EnterViewNameInSaveAsPopup(string viewName) => ActionsHelper.SendKeys(_byViewNameTextInputSaveAsPopup, viewName);
-
     public void ExpandMyViewsGroupInViewsSelectorDropdown()
     {
       string value = ActionsHelper.ReturnAttributeValue(_byExpandCollapseIconViewGroupViewSelectorDropdown, "class", 1);
@@ -198,7 +172,6 @@ namespace MEP.automation.quantityTakeoff.Pages
         ActionsHelper.Click(_byExpandCollapseIconViewGroupViewSelectorDropdown, 1);
       }
     }
-
     public void ExpandSystemViewsGroupInViewsSelectorDropdown()
     {
       string value = ActionsHelper.ReturnAttributeValue(_byExpandCollapseIconViewGroupViewSelectorDropdown, "class", 0);
@@ -207,14 +180,12 @@ namespace MEP.automation.quantityTakeoff.Pages
         ActionsHelper.Click(_byExpandCollapseIconViewGroupViewSelectorDropdown, 0);
       }
     }
-
     public string GetGridCellValueByIndex(string gridCellDataTestFieldAttributeValue, int index)
     {
       By byGridCell = By.CssSelector($"div[data-test-field^='{gridCellDataTestFieldAttributeValue}']");
       string text = ActionsHelper.ReturnText(byGridCell, index);
       return text;
     }
-
     public bool IsActiveItemTypeCellEnabled()
     {
       // We cannot use our ActionsHelper.IsElementEnabled() method here
@@ -222,11 +193,9 @@ namespace MEP.automation.quantityTakeoff.Pages
       // which results in a timeout exception as the element is not clickable
       // so we need to use the native Selenium IsEnabled() method here as it doesn't wait until the element is clickable.
       // For more details, please see the comment section of HON-23572.
-
       var element = _webDriverManager.WebDriver.FindElement(_byItemTypeTextInputCell);
       return element.Enabled;
     }
-
     public bool IsDeleteViewOptionEnabled()
     {
       string ariaDisabled = ActionsHelper.ReturnAttributeValue(_byViewOptionDeleteView, "aria-disabled");
@@ -240,7 +209,6 @@ namespace MEP.automation.quantityTakeoff.Pages
         return true;
       }
     }
-
     public bool IsSaveChangesOptionEnabled()
     {
       string ariaDisabled = ActionsHelper.ReturnAttributeValue(_byViewOptionSaveChanges, "aria-disabled");
@@ -254,7 +222,6 @@ namespace MEP.automation.quantityTakeoff.Pages
         return true;
       }
     }
-
     public bool IsSaveAsOptionEnabled()
     {
       string ariaDisabled = ActionsHelper.ReturnAttributeValue(_byViewOptionSaveAs, "aria-disabled");
@@ -268,7 +235,6 @@ namespace MEP.automation.quantityTakeoff.Pages
         return true;
       }
     }
-
     public bool IsTextInputGridCellEnabled(string textInputGridCellDataTestFieldAttributeValue, int index)
     {
       By byTextInputCell = By.CssSelector($"div[data-test-field^='{textInputGridCellDataTestFieldAttributeValue}']");
@@ -283,20 +249,14 @@ namespace MEP.automation.quantityTakeoff.Pages
         return true;
       }
     }
-
     public void RemoveItemTypeGrouping()
     {
       ActionsHelper.DragAndDrop(_byItemTypeGroupingChip, _byFixedColumnHeaderNames);
     }
-
     public string ReturnCurrentViewName() => ActionsHelper.ReturnText(_byViewNameSelected);
-
     public string ReturnGroupHeaderDescription(int index) => ActionsHelper.ReturnText(_byGroupHeaderDescription, index);
-
     public string ReturnItemDescriptionWhenthatTakeoffItemRowIsInEditMode() => ActionsHelper.ReturnText(_byItemDescriptionCellWhenTakeoffItemRowIsInEditMode);
-
     public string ReturnItemTypeSelectedByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemTypeSelected, "title", index);
-
     public List<string> ReturnListOfColumnHeaderNames()
     {
       WaitHelper.PowerNap("xlarge");
@@ -304,56 +264,35 @@ namespace MEP.automation.quantityTakeoff.Pages
       var scrollableColumnHeaderNames = ActionsHelper.ReturnTextFromWebElementsCollection(_byScrollableColumnHeaderNames);
       return fixedColumnHeaderNames.Concat(scrollableColumnHeaderNames).ToList();
     }
-
     public List<string> ReturnListOfTakeoffItemDescription() => ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(_byItemDescriptionCell, "title");
-
     public List<string> ReturnListOfViewOptionsFromMyViewsGroup() => ActionsHelper.ReturnTextFromWebElementsCollection(_byOptionsInTheMyViewsGroup);
-
     public List<string> ReturnListOfViewOptionsFromViewSelectorDropdown() => ActionsHelper.ReturnTextFromWebElementsCollection(_byViewSelectorDropdownOptions);
-
     public string ReturnTakeoffItemDescriptionByIndex(int index) => ActionsHelper.ReturnAttributeValue(_byItemDescriptionCell, "title", index);
-
     public string ReturnViewSelectorDropdownValue() => ActionsHelper.ReturnText(_byViewSelectorDropdownValue);
-
     public string ReturnViewSelectorMenuOptionText(int index) => ActionsHelper.ReturnText(_byViewSelectorDropdownOptions, index);
-
     public void SelectDefaultViewFromViewSelectorDropdown()
     {
       ClickViewSelectorDropdown();
       ActionsHelper.Click(_byViewSelectorDropdownOptions, 0);
     }
-
     public void SelectDeleteViewFromViewOptionsMenu() => ActionsHelper.Click(_byViewOptionDeleteView);
-
     public void SelectDiscardChangesFromViewOptionsMenu() => ActionsHelper.Click(_byViewOptionsDiscardChanges);
-
     public void SelectFirstItemInTheTakeoffManagerTable(int index) => ActionsHelper.Click(_byItemGrabber, index);
-
     public void SelectSaveAsFromViewOptionsMenu() => ActionsHelper.Click(_byViewOptionSaveAs);
-
     public void SelectSaveChangesFromViewOptionsMenu() => ActionsHelper.Click(_byViewOptionSaveChanges);
-
     public void WaitForItemTypeDropDownCellToBeVisible() => WaitHelper.WaitUntilAllElementsArePresent(_byItemTypeSelected);
-
     public void WaitUntilColumnPickerPopoverIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byColumnPickerPopover);
-
     public void WaitUntilColumnPickerPopoverIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnPickerPopover);
-
     public void ClickDeleteModalSubmit() => ActionsHelper.Click(_byDeleteModelSubmit);
-
     public string ReturnTakeoffItemQuantityCountCell() => ActionsHelper.ReturnText(_byTakeoffItemQuantityCountCell);
-
     public void ClickRestoreIcon()
     {
       ActionsHelper.Click(_byRestoreIconContainer);
       _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
     }
     public int ReturnNumberOfViews() => ActionsHelper.ReturnCount(_byViewName, 5000);
-
     public string ReturnViewName(int index = 0) => ActionsHelper.ReturnText(_byViewName, index);
-
     public void ClickViewName(int index = 0) => ActionsHelper.Click(_byViewName, index);
-
     public void DeleteAllUserViews()
     {
       ClickViewSelectorDropdown();
@@ -373,22 +312,17 @@ namespace MEP.automation.quantityTakeoff.Pages
         }
       }
     }
-
     public void SelectDefaultView()
     {
       ClickViewSelectorDropdown();
       ClickViewName(0);
     }
-
     public List<string> RetrieveThePropertiesColumnHeader()
     {
       return ActionsHelper.ReturnTextFromWebElementsCollection(_byModelPropertiesColumnHeader);
     }
-
     public string ReturnLiveCountPropertiesElementCellValue(int index) => ActionsHelper.ReturnText(_byLiveCountPropertiesElementCellValue, index);
-
     public string ReturnElementCellConvertedValue(int index) => ActionsHelper.ReturnText(_byElementCellConvertedValue, index);
-
     public List<string> ReturnActivePropertiesAndColumnsList()
     {
       return ActionsHelper.ReturnTextFromWebElementsCollection(_byManagePropertiesAndColumnsActiveList);
