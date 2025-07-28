@@ -36,6 +36,7 @@ import {
 import { ItemClickEvent } from 'devextreme/ui/tab_panel';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
 describe('DownloadsPopupComponent', () => {
   let component: DownloadsPopupComponent;
@@ -50,12 +51,14 @@ describe('DownloadsPopupComponent', () => {
   let downloadFilesService: DownloadFilesService;
   let toastControlService: ToastControlService;
   let storeStub: Partial<jest.Mocked<Store>>;
+  let isBasicTreeStructure$: BehaviorSubject<boolean>;
 
   beforeEach(async () => {
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
     downloadHistoryListSubject = new BehaviorSubject<Paginated<DownloadHistory>>(null);
     downloadCSVSubject = new BehaviorSubject<string>('');
     showPopupSubject = new BehaviorSubject<boolean>(false);
+    isBasicTreeStructure$ = new BehaviorSubject<boolean>(false);
 
     const popupControlServiceMock = {
       hideRoutePopup: new BehaviorSubject<boolean>(false),
@@ -76,6 +79,10 @@ describe('DownloadsPopupComponent', () => {
       cancelDownload: jest.fn(),
       clearFilesSelection: new BehaviorSubject<boolean>(false),
       saveCSV: jest.fn()
+    };
+
+    const searchFacadeStub = {
+      toggleTreeViewBasicStructure$: isBasicTreeStructure$.asObservable(),
     };
 
     const mockToastControlService = {
@@ -120,6 +127,7 @@ describe('DownloadsPopupComponent', () => {
         { provide: DownloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
         { provide: Vendorweb3dFittingIssuesFacade, useFactory: () => fittingIssuesFacadeStub },
+        { provide: Vendorweb3dSearchFacade, useValue: searchFacadeStub },
         { provide: ToastControlService, useValue: mockToastControlService },
         { provide: Store, useFactory: () => storeStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
@@ -140,6 +148,22 @@ describe('DownloadsPopupComponent', () => {
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('subscribeToToggleTreeViewBasicStructure - onInit', () => {
+    it('should set isBasicTreeStructure=true when observable emits true', () => {
+      isBasicTreeStructure$.next(true);
+      component.ngOnInit();
+
+      expect(component.isBasicTreeStructure).toBe(true);
+    });
+
+    it('should set isBasicTreeStructure=false when observable emits false', () => {
+      isBasicTreeStructure$.next(false);
+      component.ngOnInit();
+
+      expect(component.isBasicTreeStructure).toBe(false);
+    });
   });
 
   it('should return false when downloadsPopupContentType is not DownloadHistory and files is empty', () => {

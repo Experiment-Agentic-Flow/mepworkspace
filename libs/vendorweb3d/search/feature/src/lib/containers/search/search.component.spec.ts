@@ -55,7 +55,7 @@ describe('SearchComponent', () => {
   let downloadNotificationsService: DownloadNotificationsService;
   let selectionService: ProductSelectionService;
   let productDetailsSubject: Subject<any>;
-  let isBasicTreeStucture$: BehaviorSubject<boolean>;
+  let isBasicTreeStructure$: BehaviorSubject<boolean>;
 
   beforeAll(() => {
     globalThis.ResizeObserver = jest.fn().mockImplementation(() => ({
@@ -66,7 +66,7 @@ describe('SearchComponent', () => {
   });
 
   beforeEach(async () => {
-    isBasicTreeStucture$ = new BehaviorSubject<boolean>(false);
+    isBasicTreeStructure$ = new BehaviorSubject<boolean>(false);
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
     productDetailsSubject = new Subject<any>();
     const downloadFilesFacadeStub = {
@@ -78,7 +78,7 @@ describe('SearchComponent', () => {
       selectSchedule$: selectSchedule$.asObservable(),
       allProducts$: of(PRODUCTS_OBJECT),
       selectProductsWithFiles$: of(PRODUCT_DETAILS_MOCK),
-      toggleTreeViewBasicStructure$: isBasicTreeStucture$.asObservable(),
+      toggleTreeViewBasicStructure$: isBasicTreeStructure$.asObservable(),
       selectProductsWithFiles: jest.fn(),
       resetToggleTreeView: jest.fn(),
       toggleTreeView: jest.fn(),
@@ -240,18 +240,18 @@ describe('SearchComponent', () => {
   });
 
   describe('subscribeToToggleTreeViewBasicStructure - onInit', () => {
-    it('should set isBasicTreeStucture=true when observable emits true', () => {
-      isBasicTreeStucture$.next(true);
+    it('should set isBasicTreeStructure=true when observable emits true', () => {
+      isBasicTreeStructure$.next(true);
       component.ngOnInit();
 
-      expect(component.isBasicTreeStucture).toBe(true);
+      expect(component.isBasicTreeStructure).toBe(true);
     });
 
-    it('should set isBasicTreeStucture=false when observable emits false', () => {
-      isBasicTreeStucture$.next(false);
+    it('should set isBasicTreeStructure=false when observable emits false', () => {
+      isBasicTreeStructure$.next(false);
       component.ngOnInit();
 
-      expect(component.isBasicTreeStucture).toBe(false);
+      expect(component.isBasicTreeStructure).toBe(false);
     });
   });
 
