@@ -60,7 +60,7 @@ export class DownloadFilesService {
   ) {
     this.resetValues(screenType);
     const downloadScreenState = this.downloadScreenState[screenType];
-    downloadScreenState.totalFilesCount = productDetailsFile.length;
+    downloadScreenState.files = productDetailsFile;
     downloadScreenState.isDownloading = true;
 
     try {
@@ -69,7 +69,7 @@ export class DownloadFilesService {
         this.downloading.next({
           screenType,
           isDownloading: true,
-          isDownloadingSingleFile: downloadScreenState.totalFilesCount === 1,
+          isDownloadingSingleFile: downloadScreenState.files.length === 1,
           isCancelingDownload: false,
           progressPercent: 0,
         });
@@ -123,6 +123,10 @@ export class DownloadFilesService {
             filesIds: downloadScreenState.successedDownloadedFilesIds,
             productsIds: downloadScreenState.successedDownloadedProductsIds,
           });
+
+          if (screenType === DownloadScreenType.DownloadPopup) {
+            this.updateDownloadListFiles(downloadScreenState.successedDownloadedFilesIds);
+          }
         }
       }
     } catch (error) {
@@ -154,9 +158,15 @@ export class DownloadFilesService {
         screenType: screenType,
         isDownloading: true,
         isCancelingDownload: downloadScreenState.isCancelingDownload,
-        isDownloadingSingleFile: downloadScreenState.totalFilesCount === 1,
-        progressPercent: (downloadScreenState.processedFilesCount / downloadScreenState.totalFilesCount) * 100,
+        isDownloadingSingleFile: downloadScreenState.files.length === 1,
+        progressPercent: (downloadScreenState.processedFilesCount / downloadScreenState.files.length) * 100,
       });
+    }
+  }
+
+  private updateDownloadListFiles(successedDownloadedFilesIds: string[]): void {
+    for (const fileId of successedDownloadedFilesIds) {
+      this.downloadFilesFacade.removeDownload(fileId);
     }
   }
 
@@ -338,8 +348,8 @@ export class DownloadFilesService {
               screenType: screenType,
               isDownloading: true,
               isCancelingDownload: downloadScreenState.isCancelingDownload,
-              isDownloadingSingleFile: downloadScreenState.totalFilesCount === 1,
-              progressPercent: (downloadScreenState.processedFilesCount / downloadScreenState.totalFilesCount) * 100,
+              isDownloadingSingleFile: downloadScreenState.files.length === 1,
+              progressPercent: (downloadScreenState.processedFilesCount / downloadScreenState.files.length) * 100,
             });
           }
         })
@@ -444,7 +454,7 @@ export class DownloadFilesService {
   resetValues(screenType: DownloadScreenType): void {
     this.downloadScreenState[screenType] = {
       isDownloading: false,
-      totalFilesCount: 0,
+      files: [],
       processedFilesCount: 0,
       cancelAllDownloadsWithExistingNames: false,
       confirmReplaceAll: false,
