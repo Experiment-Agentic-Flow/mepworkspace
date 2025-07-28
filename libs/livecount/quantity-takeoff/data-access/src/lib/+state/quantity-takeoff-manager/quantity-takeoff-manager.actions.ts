@@ -4,8 +4,7 @@ import {
   RestoreTakeoffQuantity
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ConnectFileItem } from '../../models/connect-file-data.interface';
-import { TakeoffDataPublishRequest } from '../../models/expose-takeoff-data-request';
+import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
 
 export enum QuantityTakeoffManagerActionTypes {
   RowSelected = '[Quantity Takeoff Manager] Selected Row',

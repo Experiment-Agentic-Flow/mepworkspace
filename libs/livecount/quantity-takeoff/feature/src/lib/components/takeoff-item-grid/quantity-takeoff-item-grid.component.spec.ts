@@ -2244,6 +2244,9 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should return correct image path based on show3DView value', () => {
+          // Remove any existing spies on getViewToggleButtonImage
+          jest.spyOn(component, 'getViewToggleButtonImage').mockRestore();
+          
           component.show3DView = true;
           expect(component.getViewToggleButtonImage()).toBe('assets/images/SegmentedSwitch_3D.svg');
 
@@ -2284,6 +2287,9 @@ describe(TakeoffItemGridComponent.name, () => {
 
         describe('isDrawingSelected$', () => {
           it('should update toolbar button image with correct image source', () => {
+            // Remove any existing spies on getViewToggleButtonImage
+            jest.spyOn(component, 'getViewToggleButtonImage').mockRestore();
+            
             component.show3DView = true;
 
             component.setUpdtatedImageinToolbar();
@@ -3036,10 +3042,8 @@ describe(TakeoffItemGridComponent.name, () => {
         .spyOn(component as any, 'getCurrentApplicableVisibleGridColumnNames')
         .mockReturnValue(['itemDescription', 'itemType', 'Length,Dimensions']);
 
-      // Mock getVisibleColumnIds to return IDs in the same order
-      jest
-        .spyOn(component as any, 'getVisibleColumnIds')
-        .mockReturnValue(['itemDescription', 'itemType', 'Length,Dimensions']);
+      // Set the visibleActiveColumnIds property instead of mocking getVisibleColumnIds
+      component['visibleActiveColumnIds'] = ['itemDescription', 'itemType', 'Length,Dimensions'];
 
       // Test case 1: When current grid columns and visible active columns match exactly (same order)
       // Method should return false (no changes detected)
@@ -3142,6 +3146,145 @@ describe(TakeoffItemGridComponent.name, () => {
 
     it('should return false if property is an empty string', () => {
       expect(is3DProperty('')).toBe(false);
+    });
+  });
+
+  describe('publishTakeoffData', () => {
+    beforeEach(() => {
+      // Setup grid instance and mock data
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            instance: jest.fn().mockReturnValue({
+              beginCustomLoading: jest.fn(),
+              endCustomLoading: jest.fn()
+            })
+          }
+        }
+      } as any;
+
+      // Set up required component properties
+      component.selectedEstimateId = 'est123';
+      component.activeColumnsList = [
+        { id: 'itemDescription', name: 'Item Description' },
+        { id: 'itemType', name: 'Item Type' },
+        { id: 'count', name: 'Count' },
+        { id: 'documentName', name: 'Document Name' },
+        { id: 'origin', name: 'Origin' },
+        { id: 'Length,Dimensions', name: 'Length' }
+      ];
+      
+      // Mock gridConfig.rowSelector
+      component['gridConfig'].rowSelector = 'rowSelector';
+
+      // Setup facade responses
+      quantityTakeoffManagerFacade.publishTakeoffDataResponse$ = new Subject<{ isSuccess: boolean }>();
+      quantityTakeoffManagerFacade.publishTakeoffData = jest.fn();
+    });
+
+    it('should build and send the correct request payload', async () => {
+      // Arrange
+      const buildRequestSpy = jest.spyOn(component as any, 'buildPublishTakeoffDataRequest');
+      const handleResponseSpy = jest.spyOn(component as any, 'handlePublishResponse');
+      
+      // Act - Start the publish process
+      const responsePromise = component.publishTakeoffData();
+      
+      // Assert - Loading indicator started
+      expect(component.mepGrid.dxGrid.instance.instance().beginCustomLoading).toHaveBeenCalled();
+      
+      // Assert - Request built correctly
+      expect(buildRequestSpy).toHaveBeenCalled();
+      
+      // Assert - Facade method called
+      expect(quantityTakeoffManagerFacade.publishTakeoffData).toHaveBeenCalled();
+      
+      // Get the request that was sent to facade
+      const request = quantityTakeoffManagerFacade.publishTakeoffData.mock.calls[0][0];
+      
+      // Assert - Request has correct structure
+      expect(request).toHaveProperty('estimateId', 'est123');
+      expect(request).toHaveProperty('activeColumns');
+      
+      // Assert - Required fields are included
+      expect(request.activeColumns).toContain('id');
+      expect(request.activeColumns).toContain('jobModelId');
+      expect(request.activeColumns).toContain('estimateId');
+      
+      // Assert - Visible columns are included
+      expect(request.activeColumns).toContain('itemDescription');
+      expect(request.activeColumns).toContain('itemType');
+      expect(request.activeColumns).toContain('count');
+      expect(request.activeColumns).toContain('Length,Dimensions');
+      
+      // Assert - Excluded columns are not included
+      expect(request.activeColumns).not.toContain('documentName');
+      expect(request.activeColumns).not.toContain('origin');
+      expect(request.activeColumns).not.toContain('rowSelector');
+      
+      // Complete the process - Emit response to resolve the promise
+      (quantityTakeoffManagerFacade.publishTakeoffDataResponse$ as Subject<{isSuccess: boolean}>).next({ isSuccess: true });
+      
+      // Wait for promise to resolve
+      await responsePromise;
+      
+      // Assert - Loading indicator ended
+      expect(component.mepGrid.dxGrid.instance.instance().endCustomLoading).toHaveBeenCalled();
+      
+      // Assert - Response handled
+      expect(handleResponseSpy).toHaveBeenCalledWith({ isSuccess: true });
+    });
+
+    it('should show success toast when publish is successful', async () => {
+      // Arrange
+      const successMessage = 'Success message';
+      translocoService.translate = jest.fn().mockReturnValue(successMessage);
+      
+      // Act
+      const responsePromise = component.publishTakeoffData();
+      (quantityTakeoffManagerFacade.publishTakeoffDataResponse$ as Subject<{isSuccess: boolean}>).next({ isSuccess: true });
+      await responsePromise;
+      
+      // Assert
+      expect(toastService.success).toHaveBeenCalledWith(successMessage);
+      expect(translocoService.translate).toHaveBeenCalledWith(expect.stringContaining('publishTakeoffData.successMessage'));
+    });
+
+    it('should show error toast when publish fails', async () => {
+      // Arrange
+      const errorMessage = 'Error message';
+      translocoService.translate = jest.fn().mockReturnValue(errorMessage);
+      
+      // Act
+      const responsePromise = component.publishTakeoffData();
+      (quantityTakeoffManagerFacade.publishTakeoffDataResponse$ as Subject<{isSuccess: boolean}>).next({ isSuccess: false });
+      await responsePromise;
+      
+      // Assert
+      expect(toastService.error).toHaveBeenCalledWith(errorMessage);
+      expect(translocoService.translate).toHaveBeenCalledWith(expect.stringContaining('publishTakeoffData.failureMessage'));
+    });
+
+    it('should include required takeoff properties and active columns in the request', () => {
+      // Arrange
+      const requiredProperties = ['id', 'jobModelId', 'estimateId'];
+      
+      // Act
+      component.publishTakeoffData();
+      
+      // Assert
+      const request = quantityTakeoffManagerFacade.publishTakeoffData.mock.calls[0][0];
+      
+      // Check all required properties are included
+      requiredProperties.forEach(property => {
+        expect(request.activeColumns).toContain(property);
+      });
+      
+      // Check that filtered active columns are included
+      expect(request.activeColumns).toContain('itemDescription');
+      expect(request.activeColumns).toContain('itemType');
+      expect(request.activeColumns).toContain('count');
+      expect(request.activeColumns).toContain('Length,Dimensions');
     });
   });
 });
