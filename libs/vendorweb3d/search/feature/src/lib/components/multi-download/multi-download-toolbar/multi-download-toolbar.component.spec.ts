@@ -260,7 +260,7 @@ describe('MultiDownloadToolbarComponent', () => {
   });
 
   it('should call initDownloadFiles when downloadFilesInit emits true', () => {
-    component.isBasicTreeStucture = false;
+    component.isBasicTreeStructure = false;
     component.downloadOption = MultiDownloadOptions.ITM;
 
     component.ngOnInit();
