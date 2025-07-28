@@ -1,9 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ContentSearchAdapter } from '../models/content-search-adapter';
 
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class SearchAdapterRegistryService {
   private searchAdapterMap = new Map<string, ContentSearchAdapter>();
 
