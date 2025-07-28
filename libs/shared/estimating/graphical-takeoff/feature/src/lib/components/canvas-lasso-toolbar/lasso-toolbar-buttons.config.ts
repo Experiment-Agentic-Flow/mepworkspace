@@ -1,12 +1,12 @@
-import { computed, Injectable } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
+import { Injectable } from '@angular/core';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest, map, of } from 'rxjs';
+import { combineLatest, map, of, take } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
+import ActiveCanvas from 'libs/shared/estimating/graphical-takeoff/data-access/src/lib/framework/+state/active-canvas';
 
 @Injectable({
   providedIn: 'root',
@@ -33,11 +33,20 @@ export class LassoToolbarButtonsConfig {
 
   readonly lasso: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.zoomCanvasToFitViewport();
+      this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
+      this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: MiscFabricGroupType.selectionRectangle });
     },
     //TODO: Logic for disabled and active states
-    isActive$: of(false),
-    isDisabled$: this.customAssembliesApi.aiDesignationsSelectedDrawing$.pipe(map((drawing) => !drawing)),
+    isActive$: this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(
+      map((canvasTools) => {
+        return canvasTools?.name === MiscFabricGroupType.selectionRectangle;
+      })
+    ),
+    isDisabled$: combineLatest([this.customAssembliesApi.aiDesignationsSelectedDrawing$, this.sharedGraphicalTakeoffFacade.canvasTool$]).pipe(
+      map(([drawing, canvasTool]) => {
+        return !drawing || ActiveCanvas.canvas?.getObjects().length > 0;
+      })
+    ),
     tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lasso')),
     icon$: of({ svgSrc: this.assetPath('box-select.svg') }),
     dataTestId: 'canvasToolLasso',
@@ -46,7 +55,15 @@ export class LassoToolbarButtonsConfig {
 
   readonly pan: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.pan);
+      this.sharedGraphicalTakeoffFacade.canvasMode$.pipe(take(1)).subscribe((canvasMode) => {
+        if (canvasMode === MODES.pan) {
+           this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
+        }
+        else{
+          this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.pan);
+        }
+        
+      }); 
     },
     isActive$: combineLatest([this.sharedGraphicalTakeoffFacade.canvasMode$, this.customAssembliesApi.aiDesignationsSelectedDrawing$]).pipe(
       map(([canvasMode, drawing]) => canvasMode === MODES.pan && !!drawing)

@@ -107,6 +107,10 @@ export class AnnotationDeleteProcessor {
         return this.deleteLinkedView(group);
       }
 
+      if (group[0].groupType === MiscFabricGroupType.selectionRectangle) {
+         return false; 
+      }
+
       const tryDelete = (object) => {
         const deleteResult = this._deleteObject(object, connectedObjects, removeGroup);
         if (!deleteResult) {
