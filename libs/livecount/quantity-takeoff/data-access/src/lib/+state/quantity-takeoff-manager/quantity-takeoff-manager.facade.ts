@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { map, Observable, shareReplay, Subject, takeUntil, merge } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { TakeoffDataPublishRequest } from '../../models/expose-takeoff-data-request';
+import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
 /**
  * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only
