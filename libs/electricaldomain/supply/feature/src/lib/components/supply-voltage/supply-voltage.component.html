@@ -23,7 +23,7 @@
             />
           </div>
           <label *ngIf="!isVoltageValid(supplyWithOptions.supply.nominalThreePhaseVoltage ?? null, supplyWithOptions.op3v)" class="sub-text error">
-            {{t('supply.voltage.error', {min: supplyWithOptions.op3v.minValue, max: supplyWithOptions.op3v.maxValue})}}
+            {{t('supply.voltage.error', {min: supplyWithOptions.op3v.minValue | number, max: supplyWithOptions.op3v.maxValue | number})}}
           </label>
         </div>
         <div class="modus-text-input" style="width: 106px" [class.disabled]="!isInputEnabledSignal()">
@@ -45,7 +45,7 @@
               />
           </div>
           <label *ngIf="!isVoltageValid(supplyWithOptions.supply.nominalSinglePhaseVoltage ?? null, supplyWithOptions.op1v)" class="sub-text error">
-            {{t('supply.voltage.error', {min: supplyWithOptions.op1v.minValue, max: supplyWithOptions.op1v.maxValue})}}
+            {{t('supply.voltage.error', {min: supplyWithOptions.op1v.minValue | number, max: supplyWithOptions.op1v.maxValue | number})}}
           </label>
         </div>
       </div>
