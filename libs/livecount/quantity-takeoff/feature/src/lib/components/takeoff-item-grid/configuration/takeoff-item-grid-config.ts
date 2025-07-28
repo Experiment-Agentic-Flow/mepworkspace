@@ -212,9 +212,7 @@ export class TakeoffItemGridConfig {
     return firstValueFrom(
       dataObservable.pipe(
         filter((items) => !!items),
-        tap((items) =>
-          parentId ? (this.loadedElements = this.loadedElements.concat(items)) : (this.loadedItems = items)
-        )
+        tap((items) => this.setLoadedItemsOrElements(items, parentId))
       )
     )
       .then((items) => ({
@@ -225,6 +223,24 @@ export class TakeoffItemGridConfig {
         console.error(`Failed to load takeoff items for estimate ${selectedEstimateId}:`, error);
         return { data: [], totalCount: 0 }; // Return properly structured empty result
       });
+  }
+
+  /**
+   * Updates loadedItems or loadedElements based on parentId and deduplicates elements by id.
+   * @param items The items to update
+   * @param parentId The parentId if loading elements, undefined if loading items
+   */
+  private setLoadedItemsOrElements(items: ConnectFileItem[], parentId?: string): void {
+    if (parentId) {
+      // Replace or add elements by id, keeping only the latest for each id
+      const updatedIds = items.map((i) => i.id);
+      // Remove any elements with ids that are being updated
+      this.loadedElements = this.loadedElements.filter((e) => !updatedIds.includes(e.id));
+      // Add the new/updated items
+      this.loadedElements = [...this.loadedElements, ...items];
+    } else {
+      this.loadedItems = items;
+    }
   }
 
   /**
@@ -368,7 +384,7 @@ export class TakeoffItemGridConfig {
     if (this.isPropertyDetail(existingProperty)) {
       prevValue = existingProperty.value;
       if (prevValue !== newValue) {
-        // Set originalValue if, it is not manually edited      
+        // Set originalValue if, it is not manually edited
         if (!existingProperty.isManuallyEdited) {
           existingProperty.originalValue = prevValue;
         }
@@ -379,7 +395,8 @@ export class TakeoffItemGridConfig {
     }
     // Create new PropertyDetail for custom properties
     else if (!existingProperty && !this.isPrimitiveField(propertyName)) {
-      item[propertyName] = this.createNewPropertyDetail(newValue, true);
+      const propertyType = this.getPropertyTypeForItemElement(item, propertyName);
+      item[propertyName] = this.createNewPropertyDetail(newValue, true, propertyType);
     }
 
     return prevValue;
@@ -408,7 +425,7 @@ export class TakeoffItemGridConfig {
    * @param value The value for the new PropertyDetail
    * @returns A new PropertyDetail object
    */
-  private createNewPropertyDetail(value: any, isManuallyEdited: boolean): PropertyDetail {
+  private createNewPropertyDetail(value: any, isManuallyEdited: boolean, propertyType: PropertyType): PropertyDetail {
     return {
       value: value,
       originalValue: null,
@@ -416,7 +433,7 @@ export class TakeoffItemGridConfig {
       quantityTakeoffId: null,
       annotationId: null,
       hasAnnotation: false,
-      propertyType: null,
+      propertyType: propertyType,
     } as PropertyDetail;
   }
 
@@ -446,6 +463,24 @@ export class TakeoffItemGridConfig {
     return parentItem;
   }
 
+  private getPropertyTypeForItemElement(parentItem: ConnectFileItem, prop: string): PropertyType | undefined {
+    // Find the ActivePropertiesInfo for the parent item's jobModelId
+    const activePropsInfo = this.active3DPropertiesList.find((info) => info.jobModelId === parentItem.jobModelId);
+    if (!activePropsInfo) return undefined;
+
+    // Try to match by propertyName,pSetName format if prop contains a comma
+    if (prop.includes(',')) {
+      const [propertyName, pSetName] = prop.split(',');
+      const psetDef = activePropsInfo.activeProperties.find(
+        (def) => def.propertyName === propertyName && def.pSetName === pSetName
+      );
+      return psetDef?.propertyType;
+    }
+
+    // Otherwise, match by propertyName only
+    const psetDef = activePropsInfo.activeProperties.find((def) => def.propertyName === prop);
+    return psetDef?.propertyType;
+  }
   /**
    * Updates the parent item when an element is updated
    * @param parentItem The parent item to update
@@ -456,19 +491,85 @@ export class TakeoffItemGridConfig {
   private updateParentItemOnElementUpdate(
     parentItem: ConnectFileItem | undefined,
     prop: string,
-    newValue: number,
-    prevValue: number
+    newValue: number | string,
+    prevValue: number | string
   ): void {
-    // Update parent if needed
+    const propertyType = this.getPropertyTypeForItemElement(parentItem, prop);
+    const isQuantitative =
+      propertyType === PropertyType.LengthMeasure ||
+      propertyType === PropertyType.AreaMeasure ||
+      propertyType === PropertyType.VolumeMeasure ||
+      prop === 'count';
+
     if (!parentItem[prop]) {
-      parentItem[prop] = this.createNewPropertyDetail(newValue, false);
-    } else if (!parentItem[prop].isManuallyEdited) {
-      parentItem[prop].originalValue = parentItem[prop].value;
-      parentItem[prop].value = parentItem[prop].value + (newValue - prevValue);
-    } else {
-      //update Original value, if isManuallyEdited is true, So that the aggregated will be correct on reverting
-      parentItem[prop].originalValue = parentItem[prop].originalValue + (newValue - prevValue);
+      parentItem[prop] = this.createNewPropertyDetail(newValue, false, propertyType);
+      if (!isQuantitative) {
+        this.aggregateDescriptiveProperty(parentItem, prop);
+      }
+      return;
     }
+
+    if (isQuantitative) {
+      this.aggregateQuantitativeProperty(parentItem, prop, newValue, prevValue);
+    } else {
+      this.aggregateDescriptiveProperty(parentItem, prop);
+    }
+  }
+
+  /**
+   * Handles update logic for quantitative properties (Length, Area, Volume, Count)
+   */
+  private aggregateQuantitativeProperty(
+    parentItem: ConnectFileItem,
+    prop: string,
+    newValue: number | string,
+    prevValue: number | string
+  ): void {
+    if (!parentItem[prop].isManuallyEdited) {
+      parentItem[prop].originalValue = parentItem[prop].value;
+      parentItem[prop].value = Number(parentItem[prop].value) + (Number(newValue) - Number(prevValue));
+    } else {
+      // Update Original value, if isManuallyEdited is true, so that the aggregated will be correct on reverting
+      parentItem[prop].originalValue = Number(parentItem[prop].originalValue) + (Number(newValue) - Number(prevValue));
+    }
+  }
+
+  /**
+   * Handles update logic for descriptive properties (non-quantitative)
+   */
+  private aggregateDescriptiveProperty(parentItem: ConnectFileItem, prop: string): void {
+    if (parentItem[prop].isManuallyEdited) {
+      // Do nothing: parent value is fixed by manual edit
+      return;
+    }
+
+    const childElementsOfParent = this.loadedElements.filter((e) => e.parentId === parentItem.id);
+    if (!childElementsOfParent.length) {
+      // No children to aggregate, do not update parent
+      return;
+    }
+    // If any child is missing the property or has empty value, parent should be 'Varies'
+    const childPropertyDetails = childElementsOfParent.map((child) => child[prop]);
+    parentItem[prop].originalValue = parentItem[prop].value;
+    // If there is more than one element, and any element is missing value, show 'Varies'
+    if (
+      childPropertyDetails.length > 1 &&
+      childPropertyDetails.some(
+        (element) => !element || element.value === undefined || element.value === null || element.value === ''
+      )
+    ) {
+      parentItem[prop].value = this.varies;
+      return;
+    }
+    // If only one child, show its value
+    if (childPropertyDetails.length === 1) {
+      parentItem[prop].value = childPropertyDetails[0]?.value ?? '';
+      return;
+    }
+    // If all values are the same, show that firstvalue, else 'Varies'
+    const firstVal = childPropertyDetails[0].value;
+    const allSame = childPropertyDetails.every((v) => v.value === firstVal);
+    parentItem[prop].value = allSame ? firstVal : this.varies;
   }
 
   /**
