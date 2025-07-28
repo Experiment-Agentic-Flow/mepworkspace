@@ -32,7 +32,7 @@ export class DesignationsAutoCreateComponent {
   
   //this may need to be implemented once the lasso is working.
   //If not can be removed from here and the html
-  readonly activeAnnotations$ = of(null);
+   readonly activeAnnotations$ = of([]);
   
   readonly showPreviewPanel = this.aiDesignationsFacade.showAISchedulesPreviewPanel;
   readonly selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing;
