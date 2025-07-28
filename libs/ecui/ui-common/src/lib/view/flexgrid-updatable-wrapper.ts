@@ -320,11 +320,15 @@ export class FlexGridUpdatableWrapper {
   }
 
   columnClicked(columnIndex: number, isShift: boolean, isCtrl: boolean) {
-    // For now we only support single selected column
-    // but we can eventiually support shift and ctrl click
-    this.lastSelectedColumnIndex = columnIndex;
+    if (isShift && this.lastSelectedColumnIndex >= 0) {
+      this.setSelectionToColumns(this.lastSelectedColumnIndex, columnIndex, true);
+    } else {
+      // For now we only support single selected column
+      // but we can eventiually support shift and ctrl click
+      this.lastSelectedColumnIndex = columnIndex;
 
-    this.setSelectionToColumn(columnIndex, true);
+      this.setSelectionToColumn(columnIndex, true);
+    }
   }
 
   updateColumns(columns: ColumnInfo[]) {
@@ -635,6 +639,20 @@ export class FlexGridUpdatableWrapper {
     const rowCount = this._flexGrid.rows.length;
     // this is the best we can do from the perspective of wijmo
     const range = new CellRange(0, colIndex, rowCount, colIndex);
+    this.selectionChanging(range);
+
+    this._flexGrid.selectedRanges = [range];
+    if (scrollIntoView)
+      this._flexGrid.scrollIntoView(0, colIndex);
+
+    this._flexGrid.scrollIntoView(0, -1);
+  }
+
+
+  public setSelectionToColumns(colIndex: number, colIndex2: number, scrollIntoView = true): void {
+    const rowCount = this._flexGrid.rows.length;
+    // this is the best we can do from the perspective of wijmo
+    const range = new CellRange(0, colIndex, rowCount, colIndex2);
     this.selectionChanging(range);
 
     this._flexGrid.selectedRanges = [range];
