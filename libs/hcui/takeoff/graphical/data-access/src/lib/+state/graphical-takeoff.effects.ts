@@ -2,14 +2,14 @@ import { Injectable, Signal } from '@angular/core';
 import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
+import { ActionType, AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { combineLatest, concat, forkJoin, of } from 'rxjs';
-import { catchError, filter, map, mergeMap, switchMap, take, tap } from 'rxjs/operators';
+import { catchError, filter, map, switchMap, take, tap } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../takeoff-graphical-flags';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 
@@ -51,7 +51,14 @@ export class GraphicalTakeoffEffects {
               throw new Error('Estimate line items update failed');
             } else {
               return this.annotationsFacade.updateAnnotationsGroups(
-                action.updateLineItemsBatch.map((data) => data.annotationDetails.annotationGroup)
+                action.updateLineItemsBatch.map(
+                  (data) =>
+                    ({
+                      annotationGroup: data.annotationDetails.annotationGroup,
+                      crudOperation: CrudOperation.save,
+                      actionType: ActionType.updateWorkspaceScale,
+                    }) as AnnotationGroupSaveObject
+                )
               );
             }
           })
@@ -191,7 +198,7 @@ export class GraphicalTakeoffEffects {
   reloadAnnotationsOnScaleChangeSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess),
-      map(() => AnnotationCommands.reloadAnnotationGroups(),)
+      map(() => AnnotationCommands.reloadAnnotationGroups())
     )
   );
 }

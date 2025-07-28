@@ -19,9 +19,8 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { cloneDeep } from 'lodash';
 import { Observable, of } from 'rxjs';
-import { filter, map, switchMap, take, withLatestFrom } from 'rxjs/operators';
+import { filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsPartialState } from './annotations.reducer';
 import { AnnotationsSelectors } from './annotations.selectors';
@@ -222,7 +221,7 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.resetCurrentAnnotationGroup());
   }
 
-  updateAnnotationsGroups(annotationGroups: AnnotationGroup[]) {
+  updateAnnotationsGroups(annotationGroups: AnnotationGroupSaveObject[]) {
     this.store.dispatch(AnnotationActions.updateAnnotationGroups(annotationGroups));
   }
 
@@ -257,7 +256,7 @@ export class AnnotationsFacade {
   commitPendingAnnotationGroupById(groupId: string, patch: (group: AnnotationGroup) => void) {
     this.store.dispatch(AnnotationActions.commitPendingAnnotationGroupById(groupId, patch));
   }
-  
+
   commitPendingAnnotationGroupsByMultiPageId(multiPageId: string) {
     this.store.dispatch(AnnotationActions.commitPendingAnnotationGroupsByMultiPageId(multiPageId));
   }

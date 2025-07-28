@@ -116,12 +116,12 @@ export const deleteAnnotationGroupByIdError = createAction(
 
 export const updateAnnotationGroups = createAction(
   '[Annotations] Update AnnotationGroups',
-  (payload: AnnotationGroup[]) => ({ payload })
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
 export const updateAnnotationGroupsSuccess = createAction(
   '[Annotations] Update Annotation Groups Success',
-  (payload: AnnotationGroup[]) => ({ payload })
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
 export const updateAnnotationScale = createAction(
