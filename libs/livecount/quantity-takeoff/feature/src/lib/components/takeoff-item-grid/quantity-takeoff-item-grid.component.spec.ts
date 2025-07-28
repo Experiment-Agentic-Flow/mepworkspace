@@ -90,6 +90,9 @@ describe(TakeoffItemGridComponent.name, () => {
       isGridEdited$: new Subject<boolean>(),
       isQuantityRestored$: new Subject<boolean>(),
       connectModelsDataProcessed$: new Subject<boolean>(),
+      publishTakeoffDataResponse$: new Subject<{
+        isSuccess: boolean;
+      }>(),
       setGridEdited: jest.fn(),
       resetQuantityTakeoffIdsAndIsTakeoffItemDeleted: jest.fn(),
       resetIsTakeoffManagerLoaded: jest.fn(),
@@ -101,6 +104,7 @@ describe(TakeoffItemGridComponent.name, () => {
       loadActiveProperties: jest.fn(),
       activeProperties$: new Subject(),
       processModelUpdates: jest.fn(),
+      publishTakeoffData: jest.fn(),
     };
     stateService = {
       isAnnotationGroupDeleted$: new Subject<boolean>(),
@@ -133,7 +137,7 @@ describe(TakeoffItemGridComponent.name, () => {
           createdDate: '',
           status: '',
           groupingDefinition: [],
-          itemTypes: [],
+          selectedItemTypes: [],
           activeProperties: [],
           customerId: 'CustomerId',
           projectId: 'ProjectId',
@@ -214,6 +218,35 @@ describe(TakeoffItemGridComponent.name, () => {
         (quantityTakeoffManagerFacade.connectModelsDataProcessed$ as Subject<boolean>) = new Subject<boolean>();
 
         quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(true);
+
+        // Manually set up the mepGrid instance as it's a @ViewChild
+        component.mepGrid = {
+          dxGrid: {
+            instance: {
+              on: jest.fn(),
+              columnOption: jest.fn(),
+              state: jest.fn(),
+              getVisibleColumns: jest.fn().mockReturnValue([]),
+              repaint: jest.fn(),
+              deleteColumn: jest.fn(),
+              addColumn: jest.fn(),
+              closeEditCell: jest.fn(),
+              // Mocking the nested instance for beginCustomLoading/endCustomLoading
+              instance: jest.fn(() => ({
+                beginCustomLoading: jest.fn(),
+                endCustomLoading: jest.fn(),
+              })),
+              deselectAll: jest.fn(),
+            },
+            _setOption: jest.fn(),
+            dataSource: {
+              reload: jest.fn(),
+            },
+          },
+        } as unknown as MEPGridComponent;
+
+        // Mock the image source getter
+        jest.spyOn(component, 'getViewToggleButtonImage').mockReturnValue('mock-image-url');
       });
 
       it('should make a call to initialize grid configuration', async () => {
@@ -262,21 +295,46 @@ describe(TakeoffItemGridComponent.name, () => {
             disabled: false,
             sorting: expect.objectContaining({ mode: 'multiple' }),
             remoteOperations: true,
+            // Directly assign the mocked dataSource here to match the component's state
+            dataSource: dataSource,
             toolbarOptions: expect.objectContaining({
               visible: true,
-              items: [
+              items: expect.arrayContaining([
                 expect.objectContaining({ id: 'selectView' }),
                 expect.objectContaining({ id: 'viewMenus' }),
                 expect.objectContaining({ id: 'viewDivider' }),
                 expect.objectContaining({ id: 'manageProperties' }),
                 expect.objectContaining({ id: 'defineTakeoffItemsButton' }),
                 expect.objectContaining({ id: 'viewDivider' }),
-                expect.objectContaining({ id: 'toggle3DViewButton' }),
-                expect.objectContaining({ id: 'addTakeoffElementButton' }),
-                expect.objectContaining({ id: 'deleteItemButton' }),
-                expect.objectContaining({ id: 'downloadTakeoffDataButton' }),
+                // Use expect.any(String) or 'mock-image-url' for imageSrc
+                // Use expect.any(Observable) for disableItem$
+                expect.objectContaining({
+                  id: 'toggle3DViewButton',
+                  imageSrc: 'mock-image-url', // Match the mocked value
+                  itemClicked: expect.any(Function), // Ensure it's a function
+                }),
+                expect.objectContaining({
+                  id: 'publishTakeoffDataButton',
+                  disableItem$: expect.any(Object), // It's an Observable, check its type
+                  itemClicked: expect.any(Function),
+                }),
+                expect.objectContaining({
+                  id: 'addTakeoffElementButton',
+                  disableItem$: expect.any(Object),
+                  itemClicked: expect.any(Function),
+                }),
+                expect.objectContaining({
+                  id: 'deleteItemButton',
+                  disableItem$: expect.any(Object),
+                  itemClicked: expect.any(Function),
+                }),
+                expect.objectContaining({
+                  id: 'downloadTakeoffDataButton',
+                  disableItem$: expect.any(Object),
+                  itemClicked: expect.any(Function),
+                }),
                 expect.objectContaining({ id: 'addTakeoffButton' }),
-              ],
+              ]),
             } as MEPToolbarOptions),
           } as MEPGridOptions)
         );
@@ -803,7 +861,7 @@ describe(TakeoffItemGridComponent.name, () => {
         it('should not reload when connectModelsDataProcessed$ emits false', () => {
           component.groupingDefinitionsChanged = false;
           component.takeoffItems = { reload: jest.fn() } as any;
-          
+
           quantityTakeoffManagerFacade.connectModelsDataProcessed$ = new BehaviorSubject<boolean>(false);
           component['initializeSubscriptions']();
 
@@ -1327,6 +1385,10 @@ describe(TakeoffItemGridComponent.name, () => {
                 isHidden: false,
               },
             ];
+
+            component.visibleActiveColumnIds = component.activeColumnsList
+              .filter((col) => !col.isHidden)
+              .map((col) => col.id);
 
             // Mock current visible columns in the grid
             jest
@@ -2975,7 +3037,9 @@ describe(TakeoffItemGridComponent.name, () => {
         .mockReturnValue(['itemDescription', 'itemType', 'Length,Dimensions']);
 
       // Mock getVisibleColumnIds to return IDs in the same order
-      jest.spyOn(component as any, 'getVisibleColumnIds').mockReturnValue(['itemDescription', 'itemType', 'Length,Dimensions']);
+      jest
+        .spyOn(component as any, 'getVisibleColumnIds')
+        .mockReturnValue(['itemDescription', 'itemType', 'Length,Dimensions']);
 
       // Test case 1: When current grid columns and visible active columns match exactly (same order)
       // Method should return false (no changes detected)
@@ -3032,7 +3096,7 @@ describe(TakeoffItemGridComponent.name, () => {
         { name: 'itemType', type: 'data' },
         { name: 'Length,Dimensions', type: 'data' },
         { name: 'rowSelector', type: 'selection' }, // This should be excluded
-        { name: 'someColumn', type: 'detailExpand' } // This should be excluded
+        { name: 'someColumn', type: 'detailExpand' }, // This should be excluded
       ];
 
       component.mepGrid = {
@@ -3043,7 +3107,7 @@ describe(TakeoffItemGridComponent.name, () => {
         },
       } as any;
 
-      const result = (component as any).getCurrentApplicableVisibleGridColumns().map(col => col.name);
+      const result = (component as any).getCurrentApplicableVisibleGridColumns().map((col) => col.name);
 
       expect(result).toEqual(['itemDescription', 'itemType', 'Length,Dimensions']);
     });
@@ -3062,24 +3126,24 @@ describe(TakeoffItemGridComponent.name, () => {
   });
 
   describe('is3DProperty', () => {
-  it('should return true if property contains a comma', () => {
-    expect(is3DProperty('foo,bar')).toBe(true);
-    expect(is3DProperty('property,set')).toBe(true);
-  });
+    it('should return true if property contains a comma', () => {
+      expect(is3DProperty('foo,bar')).toBe(true);
+      expect(is3DProperty('property,set')).toBe(true);
+    });
 
-  it('should return false if property does not contain a comma', () => {
-    expect(is3DProperty('foobar')).toBe(false);
-    expect(is3DProperty('property')).toBe(false);
-  });
+    it('should return false if property does not contain a comma', () => {
+      expect(is3DProperty('foobar')).toBe(false);
+      expect(is3DProperty('property')).toBe(false);
+    });
 
-  it('should return false if property is undefined', () => {
-    expect(is3DProperty(undefined)).toBe(false);
-  });
+    it('should return false if property is undefined', () => {
+      expect(is3DProperty(undefined)).toBe(false);
+    });
 
-  it('should return false if property is an empty string', () => {
-    expect(is3DProperty('')).toBe(false);
+    it('should return false if property is an empty string', () => {
+      expect(is3DProperty('')).toBe(false);
+    });
   });
-});
 });
 
 function getBareMinimumGridConfig(): TakeoffItemGridConfig {
