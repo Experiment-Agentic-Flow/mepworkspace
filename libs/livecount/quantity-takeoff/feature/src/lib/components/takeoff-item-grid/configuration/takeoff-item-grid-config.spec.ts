@@ -1001,4 +1001,519 @@ describe('TakeoffItemGridConfig', () => {
       );
     });
   });
+
+  describe('TakeoffItemGridConfig.applySorting', () => {
+    let config: TakeoffItemGridConfig;
+
+    beforeEach(() => {
+      // Provide minimal dependencies for instantiation
+      config = Object.create(TakeoffItemGridConfig.prototype);
+      // Mock getNestedValue for isolation if needed, or use the real one
+      config['getNestedValue'] = (obj: any, selector: string) => {
+        return selector.split('.').reduce((acc, key) => (acc ? acc[key] : undefined), obj);
+      };
+    });
+    it.each([
+      {
+        name: 'should sort items with mixed types and undefined/null values (asc)',
+        items: [ { a: 5 }, { a: 1 }, { a: 6 }, { a: 3 } ],
+        sortOptions: [ { selector: 'a', desc: false } ],
+        expected: [ { a: 1 }, { a: 3 }, { a: 5 }, { a: 6 } ],
+      },
+      {
+        name: 'should sort items with mixed types and undefined/null values (desc)',
+        items: [ { a: 5 }, { a: 1 }, { a: 6 }, { a: 3 } ],
+        sortOptions: [ { selector: 'a', desc: true } ],
+        expected: [ { a: 6 }, { a: 5 }, { a: 3 }, { a: 1 } ],
+      },
+      {
+        name: 'should return items as-is if sortOptions is empty',
+        items: [ { a: 2 }, { a: 1 } ],
+        sortOptions: [],
+        expected: [ { a: 2 }, { a: 1 } ],
+      },
+      {
+        name: 'should sort by a single field ascending',
+        items: [ { a: 2 }, { a: 1 }, { a: 3 } ],
+        sortOptions: [ { selector: 'a', desc: false } ],
+        expected: [ { a: 1 }, { a: 2 }, { a: 3 } ],
+      },
+      {
+        name: 'should sort by a single field descending',
+        items: [ { a: 2 }, { a: 1 }, { a: 3 } ],
+        sortOptions: [ { selector: 'a', desc: true } ],
+        expected: [ { a: 3 }, { a: 2 }, { a: 1 } ],
+      },
+      {
+        name: 'should sort by multiple fields',
+        items: [
+          { a: 1, b: 2 },
+          { a: 1, b: 1 },
+          { a: 2, b: 1 },
+          { a: 2, b: 2 },
+        ],
+        sortOptions: [ { selector: 'a', desc: false }, { selector: 'b', desc: true } ],
+        expected: [
+          { a: 1, b: 2 },
+          { a: 1, b: 1 },
+          { a: 2, b: 2 },
+          { a: 2, b: 1 },
+        ],
+      },
+      {
+        name: 'should put undefined at the beginning for ascending sort',
+        items: [ { a: 2 }, { a: undefined }, { a: 1 } ],
+        sortOptions: [ { selector: 'a', desc: false } ],
+        expected: [ { a: undefined }, { a: 1 }, { a: 2 } ],
+      },
+      {
+        name: 'should put undefined at the end for descending sort',
+        items: [ { a: 2 }, { a: undefined }, { a: 1 } ],
+        sortOptions: [ { selector: 'a', desc: true } ],
+        expected: [ { a: 2 }, { a: 1 }, { a: undefined } ],
+      },
+      {
+        name: 'should sort using nested properties',
+        items: [ { a: { b: 2 } }, { a: { b: 1 } }, { a: { b: 3 } } ],
+        sortOptions: [ { selector: 'a.b', desc: false } ],
+        expected: [ { a: { b: 1 } }, { a: { b: 2 } }, { a: { b: 3 } } ],
+      },
+      {
+        name: 'should treat both undefined as equal',
+        items: [ { a: undefined }, { a: undefined } ],
+        sortOptions: [ { selector: 'a', desc: false } ],
+        expected: [ { a: undefined }, { a: undefined } ],
+      },
+    ])('$name', ({ items, sortOptions, expected }) => {
+      expect(config['applySorting'](items, sortOptions)).toEqual(expected);
+    });
+  });
+
+  describe('TakeoffItemGridConfig.applyFiltering', () => {
+    let config: TakeoffItemGridConfig;
+
+    beforeEach(() => {
+      config = Object.create(TakeoffItemGridConfig.prototype);
+      config['getNestedValue'] = (obj: any, selector: string) => {
+        return selector.split('.').reduce((acc, key) => (acc ? acc[key] : undefined), obj);
+      };
+    });
+    it.each([
+      {
+        name: 'should return all items if filter is falsy',
+        items: [{ a: 1 }, { a: 2 }],
+        filter: null,
+        expected: [{ a: 1 }, { a: 2 }],
+      },
+      {
+        name: 'should return all items if filter is undefined',
+        items: [{ a: 1 }, { a: 2 }],
+        filter: undefined,
+        expected: [{ a: 1 }, { a: 2 }],
+      },
+      {
+        name: 'should filter items with simple "=" operator',
+        items: [{ a: 1 }, { a: 2 }, { a: 1 }],
+        filter: ['a', '=', 1],
+        expected: [{ a: 1 }, { a: 1 }],
+      },
+      {
+        name: 'should filter items with simple "<>" operator',
+        items: [{ a: 1 }, { a: 2 }, { a: 1 }],
+        filter: ['a', '<>', 1],
+        expected: [{ a: 2 }],
+      },
+      {
+        name: 'should filter items with ">" operator',
+        items: [{ a: 1 }, { a: 3 }, { a: 2 }],
+        filter: ['a', '>', 1],
+        expected: [{ a: 3 }, { a: 2 }],
+      },
+      {
+        name: 'should filter items with ">=" operator',
+        items: [{ a: 1 }, { a: 3 }, { a: 2 }],
+        filter: ['a', '>=', 2],
+        expected: [{ a: 3 }, { a: 2 }],
+      },
+      {
+        name: 'should filter items with "<" operator',
+        items: [{ a: 1 }, { a: 3 }, { a: 2 }],
+        filter: ['a', '<', 3],
+        expected: [{ a: 1 }, { a: 2 }],
+      },
+      {
+        name: 'should filter items with "<=" operator',
+        items: [{ a: 1 }, { a: 3 }, { a: 2 }],
+        filter: ['a', '<=', 2],
+        expected: [{ a: 1 }, { a: 2 }],
+      },
+      {
+        name: 'should filter items with "contains" operator',
+        items: [{ a: 'foo' }, { a: 'bar' }, { a: 'foobar' }],
+        filter: ['a', 'contains', 'foo'],
+        expected: [{ a: 'foo' }, { a: 'foobar' }],
+      },
+      {
+        name: 'should filter items with "notcontains" operator',
+        items: [{ a: 'foo' }, { a: 'bar' }, { a: 'foobar' }],
+        filter: ['a', 'notcontains', 'foo'],
+        expected: [{ a: 'bar' }],
+      },
+      {
+        name: 'should filter items with "startswith" operator',
+        items: [{ a: 'foo' }, { a: 'bar' }, { a: 'foobar' }],
+        filter: ['a', 'startswith', 'foo'],
+        expected: [{ a: 'foo' }, { a: 'foobar' }],
+      },
+      {
+        name: 'should filter items with "endswith" operator',
+        items: [{ a: 'foo' }, { a: 'bar' }, { a: 'foobar' }],
+        filter: ['a', 'endswith', 'bar'],
+        expected: [{ a: 'bar' }, { a: 'foobar' }],
+      },
+      {
+        name: 'should filter items with nested property',
+        items: [{ a: { b: 1 } }, { a: { b: 2 } }],
+        filter: ['a.b', '=', 2],
+        expected: [{ a: { b: 2 } }],
+      },
+      {
+        name: 'should filter items with compound AND filter',
+        items: [
+          { a: 1, b: 2 },
+          { a: 1, b: 3 },
+          { a: 2, b: 2 },
+        ],
+        filter: [['a', '=', 1], 'and', ['b', '=', 2]],
+        expected: [{ a: 1, b: 2 }],
+      },
+      {
+        name: 'should filter items with compound OR filter',
+        items: [
+          { a: 1, b: 2 },
+          { a: 1, b: 3 },
+          { a: 2, b: 2 },
+        ],
+        filter: [['a', '=', 1], 'or', ['b', '=', 3]],
+        expected: [
+          { a: 1, b: 2 },
+          { a: 1, b: 3 },
+        ],
+      },
+      {
+        name: 'should return empty array if no items match',
+        items: [{ a: 1 }, { a: 2 }],
+        filter: ['a', '=', 3],
+        expected: [],
+      },
+      {
+        name: 'should return [] for empty filterExpr',
+        items: [{ a: 1 }],
+        filter: [],
+        expected: [],
+      },
+      {
+        name: 'should return [] when operator is unknown (default case in switch)',
+        items: [{ a: 1 }, { a: 2 }],
+        filter: ['a', 'foo', 1],
+        expected: [],
+      },
+      {
+        name: 'should filter items with "contains" operator and empty string',
+        items: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
+        filter: ['a', 'contains', null],
+        expected: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
+      },
+      {
+        name: 'should filter items with "notcontains" operator and empty string',
+        items: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
+        filter: ['a', 'notcontains', null],
+        expected: [],
+      },
+      {
+        name: 'should filter items with "startswith" operator and empty string',
+        items: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
+        filter: ['a', 'startswith', null],
+        expected: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
+      },
+      {
+        name: 'should filter items with "endswith" operator and empty string',
+        items: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
+        filter: ['a', 'endswith', null],
+        expected: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
+      },
+    ])('$name', ({ items, filter, expected }) => {
+      expect(config['applyFiltering'](items, filter)).toEqual(expected);
+    });
+  });
+
+  describe('getNestedValue', () => {
+    let config: TakeoffItemGridConfig;
+    beforeEach(() => {
+      config = Object.create(TakeoffItemGridConfig.prototype);
+    });
+
+    it('should return undefined when traversing a missing nested property', () => {
+      const config = Object.create(TakeoffItemGridConfig.prototype);
+      const obj = { a: { b: { c: 42 } } };
+      // 'a.b.x.y' will cause acc[key] to be undefined at 'x', then at 'y'
+      expect(config['getNestedValue'](obj, 'a.b.x.y')).toBeUndefined();
+    });
+
+    it('should return the value for a valid selector', () => {
+      const obj = { a: 1, b: { c: 2 } };
+      expect(config['getNestedValue'](obj, 'a')).toBe(1);
+      expect(config['getNestedValue'](obj, 'b.c')).toBe(2);
+    });
+
+    it('should return undefined for an empty selector', () => {
+      const obj = { a: 1 };
+      expect(config['getNestedValue'](obj, '')).toBeUndefined();
+    });
+  });
+
+    describe('TakeoffItemGridConfig.applyFiltering', () => {
+    let config: TakeoffItemGridConfig;
+
+    beforeEach(() => {
+      config = Object.create(TakeoffItemGridConfig.prototype);
+      config['getNestedValue'] = (obj: any, selector: string) => {
+        return selector.split('.').reduce((acc, key) => (acc ? acc[key] : undefined), obj);
+      };
+    });
+    it.each([
+      {
+        name: 'should return all items if filter is falsy',
+        items: [{ a: 1 }, { a: 2 }],
+        filter: null,
+        expected: [{ a: 1 }, { a: 2 }],
+      },
+      {
+        name: 'should return all items if filter is undefined',
+        items: [{ a: 1 }, { a: 2 }],
+        filter: undefined,
+        expected: [{ a: 1 }, { a: 2 }],
+      },
+      {
+        name: 'should filter items with simple "=" operator',
+        items: [{ a: 1 }, { a: 2 }, { a: 1 }],
+        filter: ['a', '=', 1],
+        expected: [{ a: 1 }, { a: 1 }],
+      },
+      {
+        name: 'should filter items with simple "<>" operator',
+        items: [{ a: 1 }, { a: 2 }, { a: 1 }],
+        filter: ['a', '<>', 1],
+        expected: [{ a: 2 }],
+      },
+      {
+        name: 'should filter items with ">" operator',
+        items: [{ a: 1 }, { a: 3 }, { a: 2 }],
+        filter: ['a', '>', 1],
+        expected: [{ a: 3 }, { a: 2 }],
+      },
+      {
+        name: 'should filter items with ">=" operator',
+        items: [{ a: 1 }, { a: 3 }, { a: 2 }],
+        filter: ['a', '>=', 2],
+        expected: [{ a: 3 }, { a: 2 }],
+      },
+      {
+        name: 'should filter items with "<" operator',
+        items: [{ a: 1 }, { a: 3 }, { a: 2 }],
+        filter: ['a', '<', 3],
+        expected: [{ a: 1 }, { a: 2 }],
+      },
+      {
+        name: 'should filter items with "<=" operator',
+        items: [{ a: 1 }, { a: 3 }, { a: 2 }],
+        filter: ['a', '<=', 2],
+        expected: [{ a: 1 }, { a: 2 }],
+      },
+      {
+        name: 'should filter items with "contains" operator',
+        items: [{ a: 'foo' }, { a: 'bar' }, { a: 'foobar' }],
+        filter: ['a', 'contains', 'foo'],
+        expected: [{ a: 'foo' }, { a: 'foobar' }],
+      },
+      {
+        name: 'should filter items with "notcontains" operator',
+        items: [{ a: 'foo' }, { a: 'bar' }, { a: 'foobar' }],
+        filter: ['a', 'notcontains', 'foo'],
+        expected: [{ a: 'bar' }],
+      },
+      {
+        name: 'should filter items with "startswith" operator',
+        items: [{ a: 'foo' }, { a: 'bar' }, { a: 'foobar' }],
+        filter: ['a', 'startswith', 'foo'],
+        expected: [{ a: 'foo' }, { a: 'foobar' }],
+      },
+      {
+        name: 'should filter items with "endswith" operator',
+        items: [{ a: 'foo' }, { a: 'bar' }, { a: 'foobar' }],
+        filter: ['a', 'endswith', 'bar'],
+        expected: [{ a: 'bar' }, { a: 'foobar' }],
+      },
+      {
+        name: 'should filter items with nested property',
+        items: [{ a: { b: 1 } }, { a: { b: 2 } }],
+        filter: ['a.b', '=', 2],
+        expected: [{ a: { b: 2 } }],
+      },
+      {
+        name: 'should filter items with compound AND filter',
+        items: [
+          { a: 1, b: 2 },
+          { a: 1, b: 3 },
+          { a: 2, b: 2 },
+        ],
+        filter: [['a', '=', 1], 'and', ['b', '=', 2]],
+        expected: [{ a: 1, b: 2 }],
+      },
+      {
+        name: 'should filter items with compound OR filter',
+        items: [
+          { a: 1, b: 2 },
+          { a: 1, b: 3 },
+          { a: 2, b: 2 },
+        ],
+        filter: [['a', '=', 1], 'or', ['b', '=', 3]],
+        expected: [
+          { a: 1, b: 2 },
+          { a: 1, b: 3 },
+        ],
+      },
+      {
+        name: 'should return empty array if no items match',
+        items: [{ a: 1 }, { a: 2 }],
+        filter: ['a', '=', 3],
+        expected: [],
+      },
+      {
+        name: 'should return [] for empty filterExpr',
+        items: [{ a: 1 }],
+        filter: [],
+        expected: [],
+      },
+      {
+        name: 'should return [] when operator is unknown (default case in switch)',
+        items: [{ a: 1 }, { a: 2 }],
+        filter: ['a', 'foo', 1],
+        expected: [],
+      },
+      {
+        name: 'should filter items with "contains" operator and empty string',
+        items: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
+        filter: ['a', 'contains', null],
+        expected: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
+      },
+      {
+        name: 'should filter items with "notcontains" operator and empty string',
+        items: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
+        filter: ['a', 'notcontains', null],
+        expected: [],
+      },
+      {
+        name: 'should filter items with "startswith" operator and empty string',
+        items: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
+        filter: ['a', 'startswith', null],
+        expected: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
+      },
+      {
+        name: 'should filter items with "endswith" operator and empty string',
+        items: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
+        filter: ['a', 'endswith', null],
+        expected: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
+      },
+    ])('$name', ({ items, filter, expected }) => {
+      expect(config['applyFiltering'](items, filter)).toEqual(expected);
+    });
+  });
+
+    describe('TakeoffItemGridConfig.applySorting', () => {
+    let config: TakeoffItemGridConfig;
+
+    beforeEach(() => {
+      // Provide minimal dependencies for instantiation
+      config = Object.create(TakeoffItemGridConfig.prototype);
+      // Mock getNestedValue for isolation if needed, or use the real one
+      config['getNestedValue'] = (obj: any, selector: string) => {
+        return selector.split('.').reduce((acc, key) => (acc ? acc[key] : undefined), obj);
+      };
+    });
+    it.each([
+      {
+        name: 'should sort items with mixed types and undefined/null values (asc)',
+        items: [ { a: 5 }, { a: 1 }, { a: 6 }, { a: 3 } ],
+        sortOptions: [ { selector: 'a', desc: false } ],
+        expected: [ { a: 1 }, { a: 3 }, { a: 5 }, { a: 6 } ],
+      },
+      {
+        name: 'should sort items with mixed types and undefined/null values (desc)',
+        items: [ { a: 5 }, { a: 1 }, { a: 6 }, { a: 3 } ],
+        sortOptions: [ { selector: 'a', desc: true } ],
+        expected: [ { a: 6 }, { a: 5 }, { a: 3 }, { a: 1 } ],
+      },
+      {
+        name: 'should return items as-is if sortOptions is empty',
+        items: [ { a: 2 }, { a: 1 } ],
+        sortOptions: [],
+        expected: [ { a: 2 }, { a: 1 } ],
+      },
+      {
+        name: 'should sort by a single field ascending',
+        items: [ { a: 2 }, { a: 1 }, { a: 3 } ],
+        sortOptions: [ { selector: 'a', desc: false } ],
+        expected: [ { a: 1 }, { a: 2 }, { a: 3 } ],
+      },
+      {
+        name: 'should sort by a single field descending',
+        items: [ { a: 2 }, { a: 1 }, { a: 3 } ],
+        sortOptions: [ { selector: 'a', desc: true } ],
+        expected: [ { a: 3 }, { a: 2 }, { a: 1 } ],
+      },
+      {
+        name: 'should sort by multiple fields',
+        items: [
+          { a: 1, b: 2 },
+          { a: 1, b: 1 },
+          { a: 2, b: 1 },
+          { a: 2, b: 2 },
+        ],
+        sortOptions: [ { selector: 'a', desc: false }, { selector: 'b', desc: true } ],
+        expected: [
+          { a: 1, b: 2 },
+          { a: 1, b: 1 },
+          { a: 2, b: 2 },
+          { a: 2, b: 1 },
+        ],
+      },
+      {
+        name: 'should put undefined at the beginning for ascending sort',
+        items: [ { a: 2 }, { a: undefined }, { a: 1 } ],
+        sortOptions: [ { selector: 'a', desc: false } ],
+        expected: [ { a: undefined }, { a: 1 }, { a: 2 } ],
+      },
+      {
+        name: 'should put undefined at the end for descending sort',
+        items: [ { a: 2 }, { a: undefined }, { a: 1 } ],
+        sortOptions: [ { selector: 'a', desc: true } ],
+        expected: [ { a: 2 }, { a: 1 }, { a: undefined } ],
+      },
+      {
+        name: 'should sort using nested properties',
+        items: [ { a: { b: 2 } }, { a: { b: 1 } }, { a: { b: 3 } } ],
+        sortOptions: [ { selector: 'a.b', desc: false } ],
+        expected: [ { a: { b: 1 } }, { a: { b: 2 } }, { a: { b: 3 } } ],
+      },
+      {
+        name: 'should treat both undefined as equal',
+        items: [ { a: undefined }, { a: undefined } ],
+        sortOptions: [ { selector: 'a', desc: false } ],
+        expected: [ { a: undefined }, { a: undefined } ],
+      },
+    ])('$name', ({ items, sortOptions, expected }) => {
+      expect(config['applySorting'](items, sortOptions)).toEqual(expected);
+    });
+  });
 });

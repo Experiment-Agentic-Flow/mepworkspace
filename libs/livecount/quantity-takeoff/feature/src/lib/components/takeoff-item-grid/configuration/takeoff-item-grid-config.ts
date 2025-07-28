@@ -33,6 +33,7 @@ import { UnitTypes, UnitDefinitions } from '../../../assets/default-data/unit-de
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyTypeToUnitTypeMap } from '../../../assets/default-data/property-type-to-unit-type-map';
 import { invisibleUnicodeText } from '../../../constants/constants';
+import { LoadOptions } from 'devextreme/data';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -184,7 +185,7 @@ export class TakeoffItemGridConfig {
   private createDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
     return new DataSource({
       key: 'id',
-      load: () => this.loadTakeoffData(selectedEstimateId, parentId),
+      load: (loadOptions: LoadOptions | undefined) => this.loadTakeoffData(selectedEstimateId, parentId, loadOptions),
       onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
       update: (key, values) => this.handleGridUpdate(selectedEstimateId, parentId, key, values),
     });
@@ -198,7 +199,8 @@ export class TakeoffItemGridConfig {
    */
   private loadTakeoffData(
     selectedEstimateId: string,
-    parentId?: string
+    parentId?: string,
+    loadOptions?: any
   ): Promise<{ data: ConnectFileItem[]; totalCount: number }> {
     const fieldsToLoad = this.getFieldsToProject();
 
@@ -217,10 +219,20 @@ export class TakeoffItemGridConfig {
         )
       )
     )
-      .then((items) => ({
-        data: items,
-        totalCount: items.length,
-      }))
+      .then((items) => {
+        // Apply filtering if requested
+        if (loadOptions && loadOptions.filter) {
+          items = this.applyFiltering(items, loadOptions.filter);
+        }
+        // Apply sorting if requested
+        if (loadOptions && Array.isArray(loadOptions.sort) && loadOptions.sort.length > 0) {
+          items = this.applySorting(items, loadOptions.sort);
+        }
+        return {
+          data: items,
+          totalCount: items.length,
+        };
+      })
       .catch((error) => {
         console.error(`Failed to load takeoff items for estimate ${selectedEstimateId}:`, error);
         return { data: [], totalCount: 0 }; // Return properly structured empty result
@@ -625,6 +637,86 @@ export class TakeoffItemGridConfig {
       this.takeoffItemGridColumnDefinition.count,
       ...active3DProperties,
     ];
+  }
+
+  private applySorting(items: any[], sortOptions: any[]): any[] {
+    if (!Array.isArray(items) || !Array.isArray(sortOptions) || sortOptions.length === 0) {
+      return items;
+    }
+    return [...items].sort((a, b) => {
+      for (const sort of sortOptions) {
+        let aValue = this.getNestedValue(a, sort.selector);
+        let bValue = this.getNestedValue(b, sort.selector);
+        // Treat undefined as greater than any defined value
+        const aUndef = aValue === undefined;
+        const bUndef = bValue === undefined;
+        // Ascending: undefined (empty) cells first; Descending: undefined cells last
+        if (aUndef && !bUndef) return sort.desc ? 1 : -1;
+        if (!aUndef && bUndef) return sort.desc ? -1 : 1;
+        if (aValue < bValue) return sort.desc ? 1 : -1;
+        if (aValue > bValue) return sort.desc ? -1 : 1;
+      }
+      return 0;
+    });
+  }
+
+  /**
+   * Applies DevExtreme-style filtering to an array of items.
+   * Supports simple and compound (AND/OR) filters.
+   */
+  private applyFiltering(items: any[], filter: any): any[] {
+    if (!Array.isArray(items) || !filter) {
+      return items;
+    }
+    // Recursively evaluate filter expressions
+    const evaluate = (item: any, filterExpr: any): boolean => {
+      if (Array.isArray(filterExpr[0])) {
+        // Compound filter: [ [ ... ], 'and'/'or', [ ... ] ]
+        let result = evaluate(item, filterExpr[0]);
+        for (let i = 1; i < filterExpr.length; i += 2) {
+          const op = filterExpr[i];
+          const next = evaluate(item, filterExpr[i + 1]);
+          if (op === 'and') result = result && next;
+          else if (op === 'or') result = result || next;
+        }
+        return result;
+      } else if (typeof filterExpr[0] === 'string') {
+        // Simple filter: [field, operator, value]
+        const [field, operator, value] = filterExpr;
+        const itemValue = this.getNestedValue(item, field);
+        switch (operator) {
+          case '=':
+            return itemValue === value;
+          case '<>':
+            return itemValue !== value;
+          case '>':
+            return itemValue > value;
+          case '>=':
+            return itemValue >= value;
+          case '<':
+            return itemValue < value;
+          case '<=':
+            return itemValue <= value;
+          case 'contains':
+            return itemValue != null && itemValue.toString().includes(value != null ? value.toString() : '');
+          case 'notcontains':
+            return itemValue != null && !itemValue.toString().includes(value != null ? value.toString() : '');
+          case 'startswith':
+            return itemValue != null && itemValue.toString().startsWith(value != null ? value.toString() : '');
+          case 'endswith':
+            return itemValue != null && itemValue.toString().endsWith(value != null ? value.toString() : '');
+          default:
+            return false;
+        }
+      }
+      return false;
+    };
+    return items.filter((item) => evaluate(item, filter));
+  }
+
+  private getNestedValue(obj: any, selector: string): any {
+    if (!obj || !selector) return undefined;
+    return selector.split('.').reduce((acc, key) => (acc ? acc[key] : undefined), obj);
   }
 }
 
