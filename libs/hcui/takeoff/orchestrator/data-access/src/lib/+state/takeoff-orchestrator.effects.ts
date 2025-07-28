@@ -197,12 +197,13 @@ export class TakeoffOrchestratorEffects {
           );
 
         const onEditTypicalSuccess$ = hub
-          .on<{ success: boolean; typicalHeaderId: string }>('EditTypicalCompleted')
+          .on<{ success: boolean; typicalHeaderId: string; deletedAnnotationGroupIds: string[] }>('EditTypicalCompleted')
           .pipe(
             map((editTypicalInformation) => {
               return TakeoffOrchestratorActions.editTypicalSuccess({
                 success: editTypicalInformation.success,
                 typicalHeaderId: editTypicalInformation.typicalHeaderId,
+                deletedAnnotationGroupIds: editTypicalInformation.deletedAnnotationGroupIds,
               });
             })
           );
@@ -627,6 +628,7 @@ export class TakeoffOrchestratorEffects {
       map((action) => {
         return TakeoffOrchestratorEvents.editTypicalSuccess({
           typicalHeaderId: action.typicalHeaderId,
+          deletedAnnotationGroupIds: action.deletedAnnotationGroupIds,
         });
       })
     )
