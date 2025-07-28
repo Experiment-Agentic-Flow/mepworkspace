@@ -10,7 +10,7 @@ import { DownloadFilesService } from '../../../services/download-files/download-
 })
 export class RouteFolderPopupTitleComponent implements OnInit {
   @Input() screenType: string;
-  @Input() isBasicTreeStucture: boolean;
+  @Input() isBasicTreeStructure: boolean;
   @Output() closePopup = new EventEmitter<void>();
 
   isStructureImageLoaded = false;
@@ -27,7 +27,7 @@ export class RouteFolderPopupTitleComponent implements OnInit {
   }
 
   setImageSource() {
-    const mode = this.isBasicTreeStucture ? 'basic' : 'advanced';
+    const mode = this.isBasicTreeStructure ? 'basic' : 'advanced';
     this.imageSource = `/assets/images/structure-files-${mode}.svg`;
   }
 

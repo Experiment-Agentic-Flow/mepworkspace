@@ -622,7 +622,7 @@ describe('DownloadFilesService', () => {
         expect(spyProcessFileDownloads).toHaveBeenCalled();
       });
 
-    it('should use basic path if isBasicTreeStucture is true', async () => {
+    it('should use basic path if isBasicTreeStructure is true', async () => {
       jest.spyOn(service as any, 'checkExistingFiles').mockResolvedValue([
         { fileName: 'file1', exists: false },
         { fileName: 'file2', exists: false }
