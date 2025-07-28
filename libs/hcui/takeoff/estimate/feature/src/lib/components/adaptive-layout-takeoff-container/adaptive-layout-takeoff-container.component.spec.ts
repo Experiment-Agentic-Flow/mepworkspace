@@ -218,23 +218,8 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
   });
 
   describe('Area collapse and expand functionality', () => {
-    it('should set collapsedSize to MIN_AREA_SIZE when toolbar reference is not available', () => {
+    it('should set collapsedSize when toolbar reference is available', () => {
       // Arrange
-      const expectedSize = 5.5;
-      component.splitConfig.isContainerVisible = true;
-      component.takeoffToolbarRef = undefined;
-
-      // Act
-      component.collapseArea();
-
-      // Assert
-      expect(component.splitConfig.collapsedSize).toBe(expectedSize);
-      expect(component.splitConfig.isContainerVisible).toBe(false);
-    });
-
-    it('should calculate collapsedSize based on toolbar height when references are available', () => {
-      // Arrange
-      const expectedSize = 10;
       component.splitConfig.isContainerVisible = true;
       const mockToolbarElement = {
         offsetHeight: 50,
@@ -246,38 +231,54 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       component.takeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
 
       // Act
-      component.collapseArea();
+      component.collapseTakeoffArea();
 
       // Assert
-      expect(component.splitConfig.collapsedSize).toBe(expectedSize);
+      expect(component.splitConfig.collapsedSize).toBe(10);
       expect(component.splitConfig.isContainerVisible).toBe(false);
     });
 
-    it('should call refreshAuditTrail when collapseArea is called', () => {
+    it('should call refreshAuditTrail when collapseTakeoffArea is called', () => {
       // Arrange
       const refreshSpy = jest.spyOn(component, 'refreshAuditTrail');
+      const mockToolbarElement = {
+        offsetHeight: 50,
+        closest: () => ({
+          offsetHeight: 500,
+        }),
+      } as unknown as HTMLElement;
+
+      component.takeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
 
       // Act
-      component.collapseArea();
+      component.collapseTakeoffArea();
 
       // Assert
       expect(refreshSpy).toHaveBeenCalled();
     });
 
-    it('should set isContainerVisible to true when expandArea is called', () => {
+    it('should set isContainerVisible to true when expandTakeoffArea is called', () => {
       // Arrange
       component.splitConfig.isContainerVisible = false;
 
       // Act
-      component.expandArea();
+      component.expandTakeoffArea();
 
       // Assert
       expect(component.splitConfig.isContainerVisible).toBe(true);
     });
 
-    it('should call collapseArea when onToggleCollapseButton is called with true', () => {
+    it('should call collapseTakeoffArea when onToggleCollapseButton is called with true', () => {
       // Arrange
-      const spy = jest.spyOn(component, 'collapseArea');
+      const mockToolbarElement = {
+        offsetHeight: 50,
+        closest: () => ({
+          offsetHeight: 500,
+        }),
+      } as unknown as HTMLElement;
+
+      component.takeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
+      const spy = jest.spyOn(component, 'collapseTakeoffArea');
 
       // Act
       component.onToggleCollapseButton(true);
@@ -286,9 +287,9 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       expect(spy).toHaveBeenCalled();
     });
 
-    it('should call expandArea when onToggleCollapseButton is called with false', () => {
+    it('should call expandTakeoffArea when onToggleCollapseButton is called with false', () => {
       // Arrange
-      const spy = jest.spyOn(component, 'expandArea');
+      const spy = jest.spyOn(component, 'expandTakeoffArea');
 
       // Act
       component.onToggleCollapseButton(false);
