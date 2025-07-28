@@ -55,8 +55,6 @@ export * from './lib/components/find/find-commandnames';
 export * from './lib/components/group-sort/group-sort-model';
 export * from './lib/components/group-sort/group-sort-row/group-sort-row.component';
 export * from './lib/components/group-sort/group-sort-panel/group-sort-panel.component';
-export * from './lib/components/header/header.component';
-export * from './lib/components/header/header-menu.service';
 export * from './lib/components/input-label/input-label.component';
 export * from './lib/components/import-popup/import-popup.component';
 export * from './lib/components/list-manager/list-manager.component';

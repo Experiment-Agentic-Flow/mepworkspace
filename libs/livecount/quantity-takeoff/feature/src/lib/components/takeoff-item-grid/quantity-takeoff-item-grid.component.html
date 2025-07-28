@@ -6,6 +6,7 @@
         [gridState]="currentGridStateInfo"
         [selectedEstimateId]="selectedEstimateId"
         [scrollLeft]="scrollLeft"
+        (elementGridUpdating)="onElementGridUpdating($event)"
         (elementUpdated)="onElementUpdated($event)"
         (selectedTakeoffId)="selectedElementTakeoffId($event)"
         (isOnlyRemainingElement)="updateIsOnlyRemainingElement($event)"

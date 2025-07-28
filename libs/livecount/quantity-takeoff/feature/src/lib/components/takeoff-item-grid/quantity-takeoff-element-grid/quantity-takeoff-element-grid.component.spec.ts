@@ -17,7 +17,11 @@ import { StateService } from '../../../application-services/state.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { clearSelectedAnnotation } from '../../../constants/constants';
-import { QuantityTakeoffManagerFacade, QuantityTakeoffOPFSService, QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
+import {
+  QuantityTakeoffManagerFacade,
+  QuantityTakeoffOPFSService,
+  QuantityTakeoffService,
+} from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 describe('TakeoffElementGridComponent', () => {
@@ -28,7 +32,7 @@ describe('TakeoffElementGridComponent', () => {
   let stateService: StateService;
 
   const takeoffManagerFacade = MockService<QuantityTakeoffManagerFacade>(QuantityTakeoffManagerFacade);
-  
+
   beforeEach(() => {
     // Set properties after creation
     (takeoffManagerFacade as any).selectedRowItem$ = of({
@@ -38,7 +42,7 @@ describe('TakeoffElementGridComponent', () => {
       estimateId: '1',
       origin: OriginType.manual,
     });
-    
+
     takeoffManagerFacade.rowSelected = jest.fn().mockImplementation(() => {
       return of(undefined);
     });
@@ -64,46 +68,48 @@ describe('TakeoffElementGridComponent', () => {
     initializeOPFS: jest.fn().mockResolvedValue(true),
     initializeWorker: jest.fn().mockResolvedValue(true),
     loadEstimateItems: jest.fn().mockResolvedValue([]),
-    loadEstimateElements: jest.fn().mockResolvedValue([])
-  });
+    loadEstimateElements: jest.fn().mockResolvedValue([]),
+  } as Partial<QuantityTakeoffOPFSService>);
 
   const takeoffItemGridConfigMock = MockService(TakeoffItemGridConfig, {
-    getDataSourceConfiguration: jest.fn().mockReturnValue(new DataSource({
-      key: 'id',
-      load: () => Promise.resolve({ data: [], totalCount: 0 }),
-      onChanged: () => {}  // Mock the onChanged handler
-    })),
+    getDataSourceConfiguration: jest.fn().mockReturnValue(
+      new DataSource({
+        key: 'id',
+        load: () => Promise.resolve({ data: [], totalCount: 0 }),
+        onChanged: () => {}, // Mock the onChanged handler
+      })
+    ),
     getGridColumns: jest.fn().mockReturnValue([
-      { 
-        dataField: 'itemDescription', 
-        caption: 'Item Description', 
+      {
+        dataField: 'itemDescription',
+        caption: 'Item Description',
         allowFiltering: true,
         allowEditing: true,
         allowSorting: true,
         cssClass: 'item-description-class',
-        width: '30%'
+        width: '30%',
       },
-      { 
-        dataField: 'itemType', 
-        caption: 'Item Type', 
+      {
+        dataField: 'itemType',
+        caption: 'Item Type',
         allowFiltering: true,
         allowSorting: true,
         cssClass: 'item-type-class',
-        width: '30%'
+        width: '30%',
       },
-      { 
-        dataField: 'origin', 
-        caption: 'Origin', 
+      {
+        dataField: 'origin',
+        caption: 'Origin',
         allowFiltering: true,
         allowSorting: true,
-        width: '30%'
+        width: '30%',
       },
       {
         dataField: 'jobModelId',
         name: 'documentName',
         dataType: 'string',
         filterOperations: ['contains'],
-        allowFiltering: true
+        allowFiltering: true,
       },
       {
         dataField: 'count',
@@ -112,8 +118,8 @@ describe('TakeoffElementGridComponent', () => {
         allowSorting: true,
         allowFiltering: true,
         allowSearch: true,
-      }
-    ])
+      },
+    ]),
   });
 
   const estimatesApiStub = MockService(EstimatesApi);
@@ -227,7 +233,7 @@ describe('TakeoffElementGridComponent', () => {
       dataSource: new DataSource({
         key: 'id',
         load: () => Promise.resolve({ data: [], totalCount: 0 }),
-        onChanged: () => {} // Mock the onChanged handler to match the implementation
+        onChanged: () => {}, // Mock the onChanged handler to match the implementation
       }),
     };
   }
@@ -333,9 +339,9 @@ describe('TakeoffElementGridComponent', () => {
 
       itemsMock.mockReturnValue([row]);
       event.selectedRowsData = [row];
-  
+
       component.gridOptions.onSelectionChanged(event);
-  
+
       expect(rowSelectedSpy).toHaveBeenCalledWith(row);
       expect(component.isRowSelected).toBeFalsy();
     });
@@ -346,7 +352,7 @@ describe('TakeoffElementGridComponent', () => {
       fixture.detectChanges();
 
       component.gridOptions.onSelectionChanged(event);
-  
+
       expect(rowSelectedSpy).toHaveBeenCalledTimes(0);
     });
 
@@ -366,9 +372,9 @@ describe('TakeoffElementGridComponent', () => {
 
       itemsMock.mockReturnValue([row]);
       event.currentDeselectedRowKeys = [row.id];
-  
+
       component.gridOptions.onSelectionChanged(event);
-  
+
       expect(rowSelectedSpy).toHaveBeenCalledWith(undefined);
       expect(component.isRowSelected).toBeFalsy();
     });
@@ -387,37 +393,37 @@ describe('TakeoffElementGridComponent', () => {
         origin: OriginType.manual,
         estimateId: '1',
       };
-  
+
       event.currentDeselectedRowKeys = [row.id];
-  
+
       component.gridOptions.onSelectionChanged(event);
-  
+
       expect(rowSelectedSpy).not.toHaveBeenCalled();
     });
-  
+
     it('should emit isOnlyRemainingChild as true when only one item exists in the data source', () => {
       createComponent();
       component.isRowSelected = true;
       fixture.detectChanges();
-      
+
       const mockDataSource = {
         items: jest.fn().mockReturnValue([{ id: '1', parentId: 'parent' }]),
       };
-    
+
       const mockGridInstance = {
         getDataSource: jest.fn().mockReturnValue(mockDataSource),
       };
-    
+
       const childDeletionStatusSpy = jest.spyOn(component.isOnlyRemainingElement, 'emit');
-    
+
       const mockEvent = {
         component: mockGridInstance,
         selectedRowsData: [{ id: '1', parentId: 'parent' }],
       };
-      
+
       component.gridOptions.onSelectionChanged(mockEvent as any);
-      fixture.detectChanges(); 
-      
+      fixture.detectChanges();
+
       expect(childDeletionStatusSpy).toHaveBeenCalledWith(true);
     });
 
@@ -425,44 +431,42 @@ describe('TakeoffElementGridComponent', () => {
       createComponent();
       component.isRowSelected = true;
       fixture.detectChanges();
-      
+
       const mockDataSource = {
         items: jest.fn().mockReturnValue([
           { id: '1', parentId: 'parent' },
-          { id: '2', parentId: 'parent' }
+          { id: '2', parentId: 'parent' },
         ]),
       };
-    
+
       const mockGridInstance = {
         getDataSource: jest.fn().mockReturnValue(mockDataSource),
       };
-    
+
       const childDeletionStatusSpy = jest.spyOn(component.isOnlyRemainingElement, 'emit');
-    
+
       const mockEvent = {
         component: mockGridInstance,
         selectedRowsData: [{ id: '1', parentId: 'parent' }],
       };
-      
+
       component.gridOptions.onSelectionChanged(mockEvent as any);
-      fixture.detectChanges(); 
-      
+      fixture.detectChanges();
+
       expect(childDeletionStatusSpy).toHaveBeenCalledWith(false);
     });
-    
 
-  
     it('should emit childDeletionStatus when selection changes with empty selectedRowsData array', () => {
       createComponent();
       component.isRowSelected = true;
       fixture.detectChanges();
-  
+
       itemsMock.mockReturnValue([{ id: '1', parentId: 'parent' }]);
-  
+
       const childDeletionStatusSpy = jest.spyOn(component.isOnlyRemainingElement, 'emit');
-  
+
       component.gridOptions.onSelectionChanged(event);
-  
+
       expect(childDeletionStatusSpy).toHaveBeenCalledWith(true);
     });
   });
@@ -492,6 +496,17 @@ describe('TakeoffElementGridComponent', () => {
         data: { count: { annotationId: '1234' } },
       } as any);
       expect(emitterSpy).toHaveBeenCalledWith(clearSelectedAnnotation);
+    });
+  });
+
+  describe('onRowUpdating', () => {
+    it('should emit the Updating element grid id', () => {
+      createComponent();
+      fixture.detectChanges();
+      const emitterSpy = jest.spyOn(component.elementGridUpdating, 'emit');
+
+      component.gridOptions.onRowUpdating({ key: '1' } as any);
+      expect(emitterSpy).toHaveBeenCalledWith('1');
     });
   });
 
@@ -582,21 +597,17 @@ describe('TakeoffElementGridComponent', () => {
 
       expect(scrollSpy).toHaveBeenCalledWith({ left: 10 });
     });
-
-
   });
 
   describe('onChanges', () => {
     const mockGridState = {
-      columns: [
-        { dataField: 'column1', visibleWidth: 'auto', width: 100, visibleIndex: 0, visible: true },
-      ],
+      columns: [{ dataField: 'column1', visibleWidth: 'auto', width: 100, visibleIndex: 0, visible: true }],
     };
-    
+
     it('should call setGridState when gridState changes', () => {
       createComponent();
       const setGridStateSpy = jest.spyOn(component as any, 'setGridState');
-      
+
       const changes = {
         gridState: {
           currentValue: mockGridState,
@@ -605,16 +616,16 @@ describe('TakeoffElementGridComponent', () => {
           isFirstChange: () => true,
         },
       };
-  
+
       component.ngOnChanges(changes);
-  
+
       expect(setGridStateSpy).toHaveBeenCalled();
     });
 
     it('should not call setGridState if gridState has not changed', () => {
       createComponent();
       const setGridStateSpy = jest.spyOn(component as any, 'setGridState');
-      
+
       const previousState = { ...mockGridState };
       const changes = {
         gridState: {
@@ -624,22 +635,22 @@ describe('TakeoffElementGridComponent', () => {
           isFirstChange: () => false,
         },
       };
-  
+
       component.ngOnChanges(changes);
-  
+
       expect(setGridStateSpy).not.toHaveBeenCalled();
     });
 
     it('should call setGridState if gridState has changed even if deeply nested values', () => {
       createComponent();
       const setGridStateSpy = jest.spyOn(component as any, 'setGridState');
-      
-      const previousState = { 
+
+      const previousState = {
         columns: [
           { dataField: 'column1', visibleWidth: 'auto', width: 50, visibleIndex: 0, visible: true }, // width changed
         ],
       };
-      
+
       const changes = {
         gridState: {
           currentValue: mockGridState,
@@ -648,9 +659,9 @@ describe('TakeoffElementGridComponent', () => {
           isFirstChange: () => false,
         },
       };
-  
+
       component.ngOnChanges(changes);
-  
+
       expect(setGridStateSpy).toHaveBeenCalled();
     });
   });
@@ -663,20 +674,20 @@ describe('TakeoffElementGridComponent', () => {
           {
             dataField: 'column1',
             visibleWidth: 'auto',
-            width: 100
+            width: 100,
           },
           {
             dataField: 'column2',
-            visibleWidth: 200
+            visibleWidth: 200,
           },
         ],
       };
-  
+
       const stateSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'state');
       const columnOptionSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'columnOption');
-  
+
       component['setGridState']();
-  
+
       expect(stateSpy).toHaveBeenCalledWith(component.gridState);
       expect(columnOptionSpy).toHaveBeenCalledWith('column1', 'width', 100);
       expect(columnOptionSpy).toHaveBeenCalledWith('column2', 'width', 200);
@@ -689,15 +700,15 @@ describe('TakeoffElementGridComponent', () => {
           {
             dataField: 'column1',
             visibleWidth: 150, // Not 'auto'
-            width: 100
-          }
+            width: 100,
+          },
         ],
       };
-  
+
       const columnOptionSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'columnOption');
-  
+
       component['setGridState']();
-  
+
       expect(columnOptionSpy).toHaveBeenCalledWith('column1', 'width', 150);
     });
   });

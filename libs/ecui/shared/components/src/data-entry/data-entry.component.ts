@@ -13,6 +13,7 @@ import { DataEntryLogic } from "./data-entry-logic";
 export class DataEntryComponent {
     @Input() id: string;
     @Input() logic: DataEntryLogic;
+    @Input() isCssMedium = true;
     @Input() isLocked = false;
     @Input() textColor = "";
     @Input() dataTestField = "";
@@ -53,7 +54,7 @@ export class DataEntryComponent {
         if (!this.checkValidLogic())
             return false;
 
-        return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete;
+        return this.logic.dataEntryInfo.fieldName !== "" && (this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete || this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.UnitAutoComplete);
     }
 
     get isComboBox(): boolean {
@@ -76,6 +77,14 @@ export class DataEntryComponent {
 
         return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.CustomCheckBox;
     }
+
+    get isDateTimePicker(): boolean {
+        if (!this.checkValidLogic())
+            return false;
+
+        return this.logic.dataEntryInfo.fieldName !== "" && this.logic.dataEntryInfo.dataEntryMode === DataEntryMode.DateTimePicker;
+    }
+
 
     get isButton(): boolean {
         if (!this.checkValidLogic())
