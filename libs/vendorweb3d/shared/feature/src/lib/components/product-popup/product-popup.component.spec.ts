@@ -3,7 +3,7 @@ import { ProductPopupComponent } from './product-popup.component';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { BehaviorSubject, of, Subject, take } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import {
   ActionType,
   DownloadFilesData,
@@ -15,7 +15,7 @@ import {
   ProductDetails,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
-import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import {
   DownloadService,
   Vendorweb3dDownloadFilesFacade,
@@ -39,14 +39,8 @@ describe('ProductPopupComponent', () => {
   let guestTermsFacade: Vendorweb3dGuestTermsFacade;
   let guestTermsService: GuestTermsService;
   let licenseFacade: LicenseFacade;
-  let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
 
   beforeEach(() => {
-    altchaVisibilitySubject = new BehaviorSubject<{ isVisible: boolean; screenType: string }>({
-      isVisible: false,
-      screenType: '',
-    });
-
     const mockPopupService = {
       data: new Subject<ProductDetails>(),
       switchPopup: jest.fn(),
@@ -57,6 +51,7 @@ describe('ProductPopupComponent', () => {
       downloading: new Subject<DownloadState>(),
       downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
+      checkDownloadingProgress: jest.fn(),
       resetObservables: jest.fn(),
       downloadFilesSuccess: new Subject<DownloadFilesData>(),
       downloadFilesFailed: new Subject<DownloadFilesData>(),
@@ -223,14 +218,6 @@ describe('ProductPopupComponent', () => {
         image: '' ,
         applicationVersion: null,
       }];
-      const mockElement = {
-        verify: jest.fn(),
-        reset: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
 
       component.ngOnInit();
       downloadFilesService.downloadFilesInit.next({
@@ -241,7 +228,6 @@ describe('ProductPopupComponent', () => {
       expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
         [component.productFilesList[0]],
         DownloadScreenType.ProductPopup,
-        component.altchaWidget,
         false
       );
     });
@@ -300,11 +286,12 @@ describe('ProductPopupComponent', () => {
       expect(component.showToastNotification).toBe(true);
     });
 
-    it('should not display toast notification if no failed product IDs', () => {
+    it('should display toast notification on downloadFilesFailed even if no failed product IDs', () => {
       component.ngOnInit();
       downloadFilesService.downloadFilesFailed.next({ screenType: DownloadScreenType.ProductPopup, filesIds: [] });
-      expect(toastControlService.getFailedToastConfig).not.toHaveBeenCalled();
-      expect(component.toastConfig).toBeUndefined();
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(0, '560px');
+      expect(component.toastConfig).toEqual({});
+      expect(component.showToastNotification).toBe(true)
     });
 
     it('should handle browser not supported error', () => {
@@ -395,50 +382,6 @@ describe('ProductPopupComponent', () => {
     expect(spy).toHaveBeenCalledWith(component.hideRoutePopup);
   });
 
-  it('should set altcha status and challenge id when captcha verified', () => {
-    const mockElement = {
-      verify: jest.fn(),
-      reset: jest.fn(),
-    };
-
-    component.altchaWidget = {
-      nativeElement: mockElement,
-    } as unknown as ElementRef;
-
-    const mockEvent = new CustomEvent('altchaComplete', {
-      detail: {
-        state: 'verified',
-      },
-    });
-
-    component.initiateFileDownload('1itm');
-    component.onAltchaComplete(mockEvent);
-
-    expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
-  });
-
-  it('should reset capthca when captha unverified', () => {
-    const mockElement = {
-      verify: jest.fn(),
-      reset: jest.fn(),
-    };
-
-    component.altchaWidget = {
-      nativeElement: mockElement,
-    } as unknown as ElementRef;
-
-    const mockEvent = new CustomEvent('altchaComplete', {
-      detail: {
-        state: 'unverified',
-        payload: 'payload',
-      },
-    });
-
-    component.onAltchaComplete(mockEvent);
-
-    expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
-  });
-
   it('should update showToastNotification to false', () => {
     component.showToastNotification = true;
 
@@ -463,29 +406,6 @@ describe('ProductPopupComponent', () => {
     });
 
     expect(component.isDownloading).toBe(false);
-  });
-
-  describe('isAltchaStatusVisible$', () => {
-    it('should emit true when screenType is ProductView and isVisible is true', () => {
-      altchaVisibilitySubject.next({
-        isVisible: true,
-        screenType: DownloadScreenType.ProductPopup,
-      });
-      component.ngOnInit();
-      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(true);
-      });
-    });
-
-    it('should emit false when screenType is missing and isVisible is false', () => {
-      altchaVisibilitySubject.next({
-        isVisible: false,
-        screenType: null,
-      });
-      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(false);
-      });
-    });
   });
 
   describe('calculateDownloadFilesCount', () => {

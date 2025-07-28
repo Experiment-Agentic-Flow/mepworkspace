@@ -53,18 +53,15 @@
               ></mep-multi-select-checkbox>
             </ng-container>
 
-            <ng-container *ngIf="!selectedProducts.length">
-              <p class="total-result-count">{{ totalResultCount }} results</p>
-            </ng-container>
+            <p class="items-count">{{ itemsCountText }}</p>
 
-            <ng-container *ngIf="selectedProducts.length">
-              <mep-multi-download-toolbar
-                [selectedProducts]="selectedProducts"
-                [isMaxSelectionReached]="isMaxSelectionReached"
-                [totalResultCount]="totalResultCount"
-                [isBasicTreeStucture]="isBasicTreeStucture"
-              ></mep-multi-download-toolbar>
-            </ng-container>
+            <mep-multi-download-toolbar
+              class="multi-download-toolbar"
+              [selectedProducts]="selectedProducts"
+              [isMaxSelectionReached]="isMaxSelectionReached"
+              [totalResultCount]="totalResultCount"
+              [isBasicTreeStucture]="isBasicTreeStucture"
+            ></mep-multi-download-toolbar>
           </div>
           <div class="view-toggle-container">
             <div

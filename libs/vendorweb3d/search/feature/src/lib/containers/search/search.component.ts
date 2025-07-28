@@ -569,6 +569,14 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
+  get itemsCountText(): string {
+    if (!this.selectedProducts.length) {
+      return `${this.totalResultCount} results`;
+    }
+
+    return `${this.selectedProducts.length} of ${this.totalResultCount} selected`;
+  }
+
   private checkUserAccess(): void {
     combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
       .pipe(takeUntil(this.unsubscribe))

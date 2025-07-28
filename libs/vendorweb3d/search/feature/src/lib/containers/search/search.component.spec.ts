@@ -981,4 +981,30 @@ describe('SearchComponent', () => {
     component.onTreeViewChanged();
     expect(searchFacade.loadTreeData).toHaveBeenCalled();
   });
+
+  describe('itemsCountText getter', () => {
+    it('should return totalResultCount results when no products are selected', () => {
+      component.selectedProducts = [];
+      component.totalResultCount = 42;
+      expect(component.itemsCountText).toBe('42 results');
+    });
+
+    it('should return selected count of total when products are selected', () => {
+      component.selectedProducts = [{ id: 1 } as any, { id: 2 } as any];
+      component.totalResultCount = 10;
+      expect(component.itemsCountText).toBe('2 of 10 selected');
+    });
+
+    it('should handle zero totalResultCount', () => {
+      component.selectedProducts = [];
+      component.totalResultCount = 0;
+      expect(component.itemsCountText).toBe('0 results');
+    });
+
+    it('should handle selectedProducts length equal to totalResultCount', () => {
+      component.selectedProducts = [{ id: 1 } as any, { id: 2 } as any];
+      component.totalResultCount = 2;
+      expect(component.itemsCountText).toBe('2 of 2 selected');
+    });
+  });
 });
