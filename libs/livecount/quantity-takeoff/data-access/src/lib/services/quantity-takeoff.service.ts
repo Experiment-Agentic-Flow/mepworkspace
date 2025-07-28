@@ -19,7 +19,8 @@ export class QuantityTakeoffService {
     @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseURI: string,
     private stateService: StateService,
     private httpClient: HttpClient,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private estimatesApi: EstimatesApi
   ) {}
 
   updateTakeoffItem(changeSetRequest: ChangeSetUpdateRequest): Observable<boolean> {

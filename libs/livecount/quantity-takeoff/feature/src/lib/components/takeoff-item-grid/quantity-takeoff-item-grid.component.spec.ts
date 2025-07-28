@@ -141,8 +141,7 @@ describe(TakeoffItemGridComponent.name, () => {
           activeProperties: [],
           customerId: 'CustomerId',
           projectId: 'ProjectId',
-          versionId: '1',
-          selectedItemTypes: [],
+          versionId: '1'
         },
       ]),
     };

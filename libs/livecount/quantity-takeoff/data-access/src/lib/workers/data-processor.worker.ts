@@ -206,8 +206,8 @@ function processAllModels(
       Items: filteredItems,
       groupBy: groupByFields,
       modelId,
-      isMetricJob: processConnectFileData.isMetricJob,
-      changeSetDetails: processConnectFileData.changeSetDetails,
+      isMetricJob: request.isMetricJob,
+      changeSetDetails: request.changeSetDetails,
       psetDefinitions,
     };
     // Converts item propert values based on the unit of measurement
