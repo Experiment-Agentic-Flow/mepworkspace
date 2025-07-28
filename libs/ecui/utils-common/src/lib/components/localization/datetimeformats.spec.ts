@@ -1,23 +1,35 @@
 import { DateTimeFormats } from './datetimeformats';
-import { LocaleId, LocalizationManager } from './LocalizationManager';
 
 describe('DateTimeFormats', () => {
-  const dtf = new DateTimeFormats(new LocalizationManager());
+  const dtf = new DateTimeFormats();
 
   beforeEach(() => {});
 
-  it('should handler default', () => {
-    dtf.localeId = new LocaleId('en-US');
-    console.log('locale: ' + JSON.stringify(dtf.localeId));
+  it('should handle US english', () => {
+    
+    jest.spyOn(dtf, "getLocale").mockReturnValue("en-US");
+
+    expect(dtf.localeId.primary).toBe("en");
     expect(dtf.use24HourTime).toBe(false);
-    expect(dtf.wijmoDateAndTimeControlFormat).toBe('dddd, MMMM dd yyyy hh:mm:ss tt');
-    expect(dtf.wijmoDateControlFormat).toBe('dddd, MMMM dd yyyy');
-    expect(dtf.wijmoDateFormat).toBe('dddd, MMMM dd, yyyy');
-    expect(dtf.wijmoTimeControlFormat).toBe('hh:mm:ss tt');
-    dtf.localeId = new LocaleId('de-DE');
-    expect(dtf.use24HourTime).toBe(true);
-    const result = new DateTimeFormats(undefined);
-    expect(result.localeId.primary).toBe("en");
+    expect(dtf.wijmoDateAndTimeControlFormat).toBe('M/d/yyyy h:mm:ss tt');
+    expect(dtf.wijmoDateAndTimeControlFormatShort).toBe('M/d/yyyy h:mm tt');
+    expect(dtf.wijmoDateControlFormat).toBe('M/d/yyyy');
+    expect(dtf.wijmoDateControlFormatShort).toBe('M/d/yyyy');
+    expect(dtf.wijmoTimeControlFormat).toBe('h:mm:ss tt');
+    expect(dtf.wijmoTimeControlFormatShort).toBe('h:mm tt');
   });
 
+  it('should handle dutch', () => {
+    
+    jest.spyOn(dtf, "getLocale").mockReturnValue("nl");
+
+    expect(dtf.localeId.primary).toBe("nl");
+    expect(dtf.use24HourTime).toBe(true);
+    expect(dtf.wijmoDateAndTimeControlFormat).toBe('dd-MM-yyyy HH:mm:ss');
+    expect(dtf.wijmoDateAndTimeControlFormatShort).toBe('dd-MM-yyyy HH:mm');
+    expect(dtf.wijmoDateControlFormat).toBe('dd-MM-yyyy');
+    expect(dtf.wijmoDateControlFormatShort).toBe('dd-MM-yyyy');
+    expect(dtf.wijmoTimeControlFormat).toBe('HH:mm:ss');
+    expect(dtf.wijmoTimeControlFormatShort).toBe('HH:mm');    
+  });
 });

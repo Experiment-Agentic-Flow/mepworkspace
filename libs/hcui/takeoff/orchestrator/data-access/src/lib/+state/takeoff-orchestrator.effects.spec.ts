@@ -100,9 +100,9 @@ describe('TakeoffOrchestratorEffects', () => {
         { id: '1', annotationGroupId: '11345', annotationId: '12', isAutomaticFitting: true } as EstimateLineItem,
         { id: '1', annotationGroupId: null, annotationId: '13', isAutomaticFitting: null } as EstimateLineItem,
       ];
-      const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
+      const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] } = {
         estimateLineItems: lineItems,
-        annotationGroup: { id: '3' } as AnnotationGroup,
+        annotationGroups: [{ id: '3' } as AnnotationGroup],
       };
 
       const hub: any = {
@@ -650,9 +650,9 @@ describe('TakeoffOrchestratorEffects', () => {
         const description = lineItem.itemDescription;
         const translocoService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
-        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
+        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] } = {
           estimateLineItems: [lineItem],
-          annotationGroup: { id: '3' } as AnnotationGroup,
+          annotationGroups: [{ id: '3' } as AnnotationGroup],
         };
 
         const effects = TestBed.inject(TakeoffOrchestratorEffects);
@@ -730,12 +730,12 @@ describe('TakeoffOrchestratorEffects', () => {
         const description = lineItem.itemDescription;
         const translocoService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
-        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
+        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] } = {
           estimateLineItems: [
             lineItem,
             { id: '1', annotationGroupId: '11345', itemDescription: 'description' } as EstimateLineItem,
           ],
-          annotationGroup: { id: '3' } as AnnotationGroup,
+          annotationGroups: [{ id: '3' } as AnnotationGroup],
         };
 
         const effects = TestBed.inject(TakeoffOrchestratorEffects);
@@ -771,12 +771,12 @@ describe('TakeoffOrchestratorEffects', () => {
         const description = lineItem.itemDescription;
         const translocoService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translocoService, 'translate').mockReturnValue(message);
-        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup } = {
+        const takeoffInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] } = {
           estimateLineItems: [
             lineItem,
             { id: '1', annotationGroupId: '11345', itemDescription: 'description' } as EstimateLineItem,
           ],
-          annotationGroup: { id: '3' } as AnnotationGroup,
+          annotationGroups: [{ id: '3' } as AnnotationGroup],
         };
 
         const effects = TestBed.inject(TakeoffOrchestratorEffects);
@@ -1721,10 +1721,10 @@ describe('TakeoffOrchestratorEffects', () => {
     const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
     expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
-      hot('(abc|)', {
-        a: DrawingCommands.updateTakeoffByScaleChangeFailed({ drawingId: updateErrorInformation.drawingId }),
+      hot('(bc|)', {
         b: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
           errorMessage: updateErrorInformation.errorMessage,
+          drawingId: updateErrorInformation.drawingId,
         }),
         c: { type: 'fake-startSignalRHub', hub },
       })
@@ -1787,7 +1787,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(effect.updateTakeoffByScaleChange$).toBeObservable(
         hot('a', {
-          a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ errorMessage: error }),
+          a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ errorMessage: error, drawingId: updateByScaleChange.drawingId }),
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -1837,26 +1837,34 @@ describe('TakeoffOrchestratorEffects', () => {
   });
 
   describe('updateTakeoffByScaleChangeSuccess$', () => {
-    it('should map updateTakeoffByScaleChangeSuccess action to updateTakeoffByScaleChangeSuccess event', () => {
+    it('should dispatch updateTakeoffByScaleChangeSuccess event when the updateTakeoffByScaleChangeSuccess action is dispatched', () => {
       const drawingId = 'drawing-123';
-      const newScale = { id: 'scale-456' } as Scale;
-      const updateInformation = {
-        success: true,
-        drawingId,
-        newScale,
-      };
-
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({ updateInformation }),
+      const newScale = { id: 'scale-id' } as Scale;
+      const action = TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
+        updateInformation: { drawingId, newScale, success: true }
       });
+      const completion = TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId, newScale });
 
-      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+      actions$ = hot('-a', { a: action });
+      const expected = cold('-b', { b: completion });
 
-      expect(effect.updateTakeoffByScaleChangeSuccess$).toBeObservable(
-        hot('a', {
-          a: TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId, newScale }),
-        })
-      );
+      const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+      expect(takeoffOrchestratorEffect.updateTakeoffByScaleChangeSuccess$).toBeObservable(expected);
+    });
+  });
+
+  describe('updateTakeoffByScaleChangeFailed$', () => {
+    it('should dispatch updateTakeoffByScaleChangeFailed event when the updateTakeoffByScaleChangeFailed action is dispatched', () => {
+      const drawingId = 'drawing-123';
+      const errorMessage = 'Scale change failed';
+      const action = TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ drawingId, errorMessage });
+      const completion = TakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed({ drawingId });
+
+      actions$ = hot('-a', { a: action });
+      const expected = cold('-b', { b: completion });
+
+      const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+      expect(takeoffOrchestratorEffect.updateTakeoffByScaleChangeFailed$).toBeObservable(expected);
     });
   });
 
@@ -1992,11 +2000,11 @@ describe('TakeoffOrchestratorEffects', () => {
     });
   });
 
-  describe('SignalR hub listeners for typical editing', () => {
-    it('should handle EditTypicalCompleted event and dispatch editTypicalSuccess action', () => {
+  describe('Edit Typical Hub Events', () => {
+    it('should start hub, handle "EditTypicalCompleted" event and dispatch editTypicalSuccess action', () => {
       const editTypicalInformation = {
         success: true,
-        typicalHeaderId: 'typical123',
+        typicalHeaderId: 'typical-123'
       };
 
       const hub: any = {
@@ -2015,6 +2023,7 @@ describe('TakeoffOrchestratorEffects', () => {
         const result = callback({ hub });
         return () => result;
       }) as any);
+
       jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return {
           type: 'fake-startSignalRHub',
@@ -2039,9 +2048,9 @@ describe('TakeoffOrchestratorEffects', () => {
       );
     });
 
-    it('should handle EditTypicalError event and dispatch editTypicalFailed action', () => {
-      const editTypicalErrorInfo = {
-        errorMessage: 'Failed to edit typical',
+    it('should start hub, handle "EditTypicalError" event and dispatch editTypicalFailed action', () => {
+      const errorInformation = {
+        errorMessage: 'Failed to edit typical'
       };
 
       const hub: any = {
@@ -2050,7 +2059,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       hub.on.mockImplementation((eventName) => {
         if (eventName === 'EditTypicalError') {
-          return of(editTypicalErrorInfo);
+          return of(errorInformation);
         } else {
           return EMPTY;
         }
@@ -2060,6 +2069,7 @@ describe('TakeoffOrchestratorEffects', () => {
         const result = callback({ hub });
         return () => result;
       }) as any);
+
       jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
         return {
           type: 'fake-startSignalRHub',
@@ -2076,11 +2086,12 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(ab|)', {
           a: TakeoffOrchestratorActions.editTypicalFailed({
-            errorMessage: editTypicalErrorInfo.errorMessage,
+            errorMessage: errorInformation.errorMessage
           }),
           b: { type: 'fake-startSignalRHub', hub },
         })
       );
     });
   });
+
 });

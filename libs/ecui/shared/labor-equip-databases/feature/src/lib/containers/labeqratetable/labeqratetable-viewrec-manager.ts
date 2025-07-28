@@ -1,5 +1,5 @@
 import { Subject, Subscription } from "rxjs";
-import { AddSubtractZero, CssStyleOverride, ViewRecManager, ViewState } from "@hcworkspace/ecui/ui-common";
+import { AddSubtractZero, CssStyleOverride, UndoableViewRecManager, ViewRecManager, ViewState } from "@hcworkspace/ecui/ui-common";
 import { ViewRec, ViewRecParent, ViewGroupRec, ViewRow } from "@hcworkspace/ecui/ui-common";
 import { UndoRedoStack, FormatValue, FieldPath, FieldUtils, TrackableChange, TrackableChangeDeleteRecord, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { 
@@ -326,7 +326,7 @@ export class LabEqRateTableMemberRow {
   }
 }
 
-export class LabEqRateTableViewRecManager implements ViewRecManager {
+export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
   public fieldValueGetter: (dataItem: object, fieldName: string) => any;
   public fieldValueSetter: (dataItem: object, fieldName: string, value: any) => any;
   public fieldValueCopier: (dataItemDst: object, dataItemSrc: object, fieldName: string) => any;
@@ -345,10 +345,10 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
   public fieldChangeCheckerAllowed: (dataItem: object, fieldName: string, changeMethod: ChangeMethod) => boolean;
   public recordTypeIdGetter: (dataItem: object) => string;
   public recordDeleteCheckerAllowed: (dataItem: object, changeMethod: ChangeMethod) => boolean;
-  public orderOverride: (dataItem: object, fieldNme: string, datType: DataType, value: any) => number;
+  public orderOverride: (dataItem: object, fieldName: string, dataType: DataType, value: any) => number;
   public viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;
-  public batchChangeEnd: (type: ChangeType, completed?: (count: number, changeType: ChangeType) => void) => void;
+  public batchChangeEnd: (type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void) => void;
   public viewGroupRecTotalsComplete: (dataItem: object) => void;
   public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;  
   public viewRowCreate: (record: object, index: number, allRecords: object[]) => ViewRow;
@@ -383,18 +383,20 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
     this.fieldChangeCheckerAllowed = (dataItem: LabEqRateTableMemberRow, fieldName: string, changeMethod: ChangeMethod) => dataItem.fieldChangeAllowed(fieldName, changeMethod);
     this.recordDeleteCheckerAllowed = (dataItem: LabEqRateTableMemberRow, changeMethod: ChangeMethod) => false;
     this.fieldChangeCheckerRequiresRetotal = (dataItem: LabEqRateTableMemberRow, fieldName: string) => false;
-    this.batchChangeBegin = (arg1, arg2) => this.doBatchChangeBegin(arg1, arg2);
-    this.batchChangeEnd = (arg1, arg2) => this.doBatchChangeEnd(arg1, arg2);
+    this.batchChangeBegin = (type, method) => this.doBatchChangeBegin(type, method);
+    this.batchChangeEnd = (type, method, completed) => this.doBatchChangeEnd(type, method, completed);
     this.fieldValueFormatter = (dataItem, value, fieldName, dataType, formatString, valueToTextMap) => this.formatFieldValue(dataItem, value, fieldName, dataType, formatString, valueToTextMap);
     this.fieldValueStyler = (row, value, fieldName, dataType) => this.styleFieldValue(row, value, fieldName, dataType);
   }
 
   private doBatchChangeBegin(type: ChangeType, method: ChangeMethod): void {
-    this.undoRedoStack.startBlock(this.uiContext, type, method);
+    if (method != ChangeMethod.Undo && method != ChangeMethod.Redo)
+      this.undoRedoStack.startBlock(this.uiContext, type, method);
   }
 
-  private doBatchChangeEnd(type: ChangeType, completed?: (count: number, changeType: ChangeType) => void): void {
-    this.undoRedoStack.endBlock();
+  private doBatchChangeEnd(type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void): void {
+    if (method != ChangeMethod.Undo && method != ChangeMethod.Redo)
+      this.undoRedoStack.endBlock();
   }  
 
   trackableChangeHappened(trackableChange: TrackableChange) {
@@ -619,8 +621,8 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
     return true;
   }
 
-  /* add when needed
   public applyUiContext(uiContext: { components: { component: any; data: any }[] }) {
+  /* add when needed
     if (uiContext && uiContext.components.length > 0) {
       const component0 = uiContext.components[0];
       if (component0.component instanceof LabEqRateTableComponent) {
@@ -647,6 +649,6 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
         }
       }
     }
-  }
   */
+  }
 }

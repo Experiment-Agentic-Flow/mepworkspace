@@ -6,7 +6,7 @@ export * from './lib/+state/quantity-takeoff-item-quantities/quantity-takeoff-it
 export * from './lib/+state/quantity-takeoff-manager/quantity-takeoff-manager.facade';
 export * from './lib/application-services/state.service';
 export * from './lib/services/quantity-takeoff.service';
-export * from './lib/models/request-options';
+export * from './lib/models/change-set-details';
 export * from './lib/models/filter-options';
 export * from './lib/models/objects-3D-Identifier';
 export * from './lib/services/quantity-takeoff-opfs.service';
@@ -14,3 +14,4 @@ export * from './lib/models/connect-file-data.interface';
 export * from './lib/+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 export * from './lib/+state/quantity-takeoff.reducer';
 export * from './lib/utils/unit-conversion.util';
+export * from './lib/constants/constants';

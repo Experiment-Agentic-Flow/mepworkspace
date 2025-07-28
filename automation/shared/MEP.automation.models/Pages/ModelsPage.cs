@@ -10,7 +10,6 @@ namespace liveCount_e2e.Pages.Models
   public class ModelsPage : BasePageModel
   {
     private WaitHelper _waitHelper;
-
     public ModelsPage(WebDriverManager webDriverManager, WaitHelper waitHelper) : base(webDriverManager)
     {
       _waitHelper = waitHelper;
@@ -49,34 +48,23 @@ namespace liveCount_e2e.Pages.Models
 
     public void ClickAddModelButton() => ActionsHelper.Click(_byAddModelButton);
     public void ClickBackButton() => ActionsHelper.Click(_byBackButton);
-
     public void ClickAddModelConfirmButtonInAddModelDialog() => ActionsHelper.Click(_byAddModelConfirmButtonInAddModelDialog);
-
     public void ClickAddModelContinueButton() => ActionsHelper.Click(_byAddModelContinueButton);
-
     public void ClickAddModelConfirmButton() => ActionsHelper.Click(_byAddModelConfirmButton);
-
     public string ReturnModelName(int index) => ActionsHelper.ReturnText(_byModelNameCell, index);
-
     public void SelectAModelFileFromAddModelDialog(int index) => ActionsHelper.Click(_byModelFilesAddModelDialog, index);
-
     public void SelectRootFolderAddModelDialog() => ActionsHelper.Click(_byRootFolderAddModelDialog);
-
     public void WaitForModelNameToBeVisible(string modelName)
     {
       By modelNameCell = By.CssSelector($"td div[data-test-field=\"name\"][title*=\"{modelName}\"]");
       WaitHelper.WaitUntilElementIsVisible(modelNameCell, Times.MINUTE);
     }
-
     public int GetCountOfItemTypeCheckboxes()
     {
       return ActionsHelper.ReturnCount(_byItemTypeCheckboxes);
     }
-
     public void SelectOrDeselectAItemTypeCheckboxByValue(ItemType itemType) => ActionsHelper.ClickOnEqualText(_byItemTypeCheckboxes, itemType.ToString());
-
     public void SelectOrDeselectItemTypeCheckboxByIndex(int index) => ActionsHelper.Click(_byItemTypeCheckboxes, index);
-
     public void SelectOrDeselectAllItemTypeCheckBoxes()
     {
       int count = GetCountOfItemTypeCheckboxes();
@@ -85,7 +73,6 @@ namespace liveCount_e2e.Pages.Models
         SelectOrDeselectItemTypeCheckboxByIndex(i);
       }
     }
-
     public void SelectOrDeselectItemTypesByTheirValues(ItemType[] itemTypes)
     {
       for (int i = 0; i < itemTypes.Length; i++)
@@ -93,12 +80,10 @@ namespace liveCount_e2e.Pages.Models
         SelectOrDeselectAItemTypeCheckboxByValue(itemTypes[i]);
       }
     }
-
     /*    public void SelectOrDeselectAPropertyCheckboxByValue(string property)
         {
           ActionsHelper.ClickOnEqualText(_byPropertyCheckboxes, property);
         }*/
-
     public void SelectOrDeselectAPropertyCheckboxByValue(string property)
     {
       By titleLocator = By.XPath($"//td[@class='read-only-cell' and contains(., '{property}')]");
@@ -109,14 +94,12 @@ namespace liveCount_e2e.Pages.Models
         ActionsHelper.Click(_byPropertyCheckboxes);
       }
     }
-
     public void SearchPropertiesByName(string propertyName)
     {
       ActionsHelper.Click(_byPropertiesSearchTextInput);
       ActionsHelper.Clear(_byPropertiesSearchTextInput);
       ActionsHelper.SendKeys(_byPropertiesSearchTextInput, propertyName);
     }
-
     public void SelectOrDeselectPropertiesByTheirValues(string[] properties)
     {
       for (int i = 0; i < properties.Length; i++)
@@ -126,14 +109,11 @@ namespace liveCount_e2e.Pages.Models
         SelectOrDeselectAPropertyCheckboxByValue(properties[i]);
       }
     }
-
     public void ClickAddTakeoffQuantityContainer() => ActionsHelper.Click(_byAddTakeoffQuantityContainer);
-
     public void SelectOrDeselectAtakeoffQuantityCheckboxByValue(string takeoffQuantity)
     {
       ActionsHelper.ClickOnEqualText(_byTakeoffQuantityCheckboxes, takeoffQuantity);
     }
-
     public void SelectOrDeselectTakeoffQuantityByTheirValues(string[] takeoffQuantites)
     {
       ClickAddTakeoffQuantityContainer();
@@ -144,7 +124,6 @@ namespace liveCount_e2e.Pages.Models
       Thread.Sleep(2000);
       ClickApplyFieldsButton();
     }
-
     public void ClickApplyFieldsButton() => ActionsHelper.Click(_byApplyButton);
 
     //Map the properties to takeoff quantities
@@ -157,47 +136,35 @@ namespace liveCount_e2e.Pages.Models
         SelectPropertiesMappingDropdownItem(properties[i]);
       }
     }
-
     public void ClickTakeoffQuantityTextBox(int index) => ActionsHelper.Click(_byTakeoffQuantityTextBox, index);
-
     public void SelectPropertiesMappingDropdownItem(string property)
     {
       ActionsHelper.ClickOnEqualText(_byPropertiesMappingDropdown, property);
     }
-
     public void ClickPropertyStructureDropdown() => ActionsHelper.Click(_byPropertyStructureDropdown);
-
     public void SelectOrDeselectAPropertyStructureDropdownItemsByValue(string[] PropertyStructure)
     {
       ClickPropertyStructureDropdown();
       foreach (string properties in PropertyStructure)
         ActionsHelper.ClickOnEqualText(_byPropertyStructureDropdownItems, properties);
     }
-
     public void SelectModelCheckbox() => ActionsHelper.Click(_bySelectModel);
-
     public void ClickDeleteIcon() => ActionsHelper.Click(_byDeleteIcon);
-
     public void ClickDeleteModelSubmit() => ActionsHelper.Click(_byModelSubmit);
-
     public void DeleteModel()
     {
       SelectModelCheckbox();
       ClickDeleteIcon();
       ClickDeleteModelSubmit();
     }
-
     public bool IsNoModelMessageDisplayed() => ActionsHelper.IsElementDisplayed(_byNoModelMessage);
-
     public void ClickCancelDelete()
     {
       SelectModelCheckbox();
       ClickDeleteIcon();
       ActionsHelper.Click(_byCancelDelete);
     }
-
     public void ClickOnFirstModelThumbnail() => ActionsHelper.Click(_ModelsRows, index: 0);
-
     public void ClearPropertiesSearchTextInput() => ActionsHelper.Clear(_byPropertiesSearchTextInput);
     public List<string> GetSelectedValuesofSelectPropertiesCheckboxes()
     {

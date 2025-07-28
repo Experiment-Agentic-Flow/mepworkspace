@@ -1,14 +1,8 @@
-import { Component, EventEmitter, Input, OnInit, Output, Signal } from '@angular/core';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { Observable, combineLatest, filter, map, withLatestFrom } from 'rxjs';
-import { FeatureFlags } from '../../../../../takeoff-flags';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 
 @Component({
   selector: 'mep-takeoff-container',
@@ -29,72 +23,19 @@ export class TakeoffContainerComponent implements OnInit {
   @Output() onTakeoffToolbarMenuClicked = new EventEmitter<TakeoffBottomPanelType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
 
-  readonly hvacIndustryEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC);
-  readonly designationsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations);
+  private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
+
+  readonly showHvacTakeoff = this.takeoffToolbarItemsService.showHvacTakeoff();
+  readonly showAssembliesTakeoff = this.takeoffToolbarItemsService.showAssembliesTakeoff();
+  readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
+  readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
+  readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
+
   summaryRouterLink = '/summary';
   activeToolbarItem: ToolbarOptions;
-  featureAutomaticFittings: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_AutomaticFittings);
-  isAutoFittingsEnabled$: Observable<boolean>;
-  showHvacTakeoff$: Observable<boolean>;
-  showAssembliesTakeoff$: Observable<boolean>;
-  showEstimateAssembliesTakeoff$: Observable<boolean>;
-  showRecommendedTakeoff$: Observable<boolean>;
-  readonly recommendedTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_RecommendedProducts
-  );
-
-  constructor(
-    coreTakeoffFacade: CoreTakeoffFacade,
-    private featureFlagsApi: FeatureFlagsApi,
-    private drawingsApi: DrawingsApi,
-    private estimatesApi: EstimatesApi,
-  ) {
-    const isDrawingSelected$ = drawingsApi.selectedDrawing$.pipe(
-      withLatestFrom(estimatesApi.selectedEstimateId$),
-      map(([drawing, estimateId]) => {
-        return drawing.id !== estimateId;
-      })
-    );
-
-    this.isAutoFittingsEnabled$ = combineLatest<[boolean, boolean]>([
-      isDrawingSelected$,
-      coreTakeoffFacade.activeTakeoff$.pipe(map((takeoff) => takeoff?.measureType === ItemMeasureType.Length)),
-    ]).pipe(
-      map(([isDrawingSelected, isLengthMeasure]) => {
-        return this.featureAutomaticFittings() && isDrawingSelected && isLengthMeasure;
-      })
-    );
-  }
 
   ngOnInit() {
     this.setInitialActiveToolbarItem();
-
-    this.showHvacTakeoff$ = this.estimatesApi.selectedEstimate$.pipe(
-      map(
-        (selectedEstimate) =>
-          this.hvacIndustryEnabled() && selectedEstimate && selectedEstimate?.industry === Industry.HVAC
-      )
-    );
-
-    this.showAssembliesTakeoff$ = this.estimatesApi.selectedEstimate$.pipe(
-      map((selectedEstimate) => {
-        return selectedEstimate?.industry !== Industry.HVAC;
-      })
-    );
-
-    this.showEstimateAssembliesTakeoff$ = this.estimatesApi.selectedEstimate$.pipe(
-      filter((selectedEstimate) => Boolean(selectedEstimate)),
-      map((selectedEstimate) => {
-        return Boolean(selectedEstimate);
-      })
-    );
-
-    this.showRecommendedTakeoff$ = combineLatest([this.estimatesApi.selectedEstimate$]).pipe(
-      filter((selectedEstimate) => Boolean(selectedEstimate)),
-      map(([selectedEstimate]) => {
-        return selectedEstimate.industry === Industry.Electrical && this.recommendedTakeoffEnabled();
-      })
-    );
   }
 
   setInitialActiveToolbarItem() {
@@ -135,9 +76,5 @@ export class TakeoffContainerComponent implements OnInit {
 
   onSelectItemId(id: string) {
     this.selectItemIdFromAuditTrail.emit(id);
-  }
-
-  get takeoffBottomPanelType() {
-    return TakeoffBottomPanelType;
   }
 }

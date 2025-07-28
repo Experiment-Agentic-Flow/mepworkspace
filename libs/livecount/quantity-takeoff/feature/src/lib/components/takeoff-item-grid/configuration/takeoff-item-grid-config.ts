@@ -6,7 +6,12 @@ import {
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
-import { ItemType, OriginType, OriginTypeTranslated } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ItemType,
+  OriginType,
+  OriginTypeTranslated,
+  PropertyDetail,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -17,9 +22,11 @@ import {
   takeoffManagerLoadedSuccess,
   QuantityTakeoffPartialState,
   ConnectFileItem,
+  ChangeSetUpdateRequest,
+  PRIMITIVE_FIELDS,
   getUnitForPropertyType,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { firstValueFrom } from 'rxjs';
+import { filter, firstValueFrom, forkJoin, tap, lastValueFrom } from 'rxjs';
 import { ActivePropertiesInfo } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
 import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -41,6 +48,8 @@ export class TakeoffItemGridConfig {
     ValidEditOperations.resizing,
     ValidEditOperations.sorting,
   ];
+  loadedItems: ConnectFileItem[] = [];
+  loadedElements: ConnectFileItem[] = [];
   private itemDescriptionForUnassigned = this.translocoService.translate(
     `quantityTakeoffFeature.itemDescription.unassigned`
   );
@@ -50,7 +59,7 @@ export class TakeoffItemGridConfig {
     this.active3DPropertiesList = value || [];
   }
 
-  getActive3DPropertiesList(): ActivePropertiesInfo[] { 
+  getActive3DPropertiesList(): ActivePropertiesInfo[] {
     return this.active3DPropertiesList;
   }
 
@@ -143,40 +152,370 @@ export class TakeoffItemGridConfig {
    */
   getDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
     this.store.dispatch(loadTakeoffManager());
+
     // Validate input to prevent unnecessary API calls
     if (!selectedEstimateId) {
       console.warn('getDataSourceConfiguration called without a valid estimate ID');
-      return new DataSource({
-        key: 'id',
-        load: () => Promise.resolve({ data: [], totalCount: 0 }),
-      });
+      return this.createEmptyDataSource();
     }
 
+    return this.createDataSourceConfiguration(selectedEstimateId, parentId);
+  }
+
+  /**
+   * Creates an empty DataSource when no valid estimate ID is provided
+   * @returns Empty DataSource configuration
+   */
+  private createEmptyDataSource(): DataSource {
     return new DataSource({
       key: 'id',
-      load: () => {
-        // Get fields to project from loadOptions.select if available
-        const fieldsToLoad = this.getFieldsToProject();
-
-        // Select the appropriate data source based on whether we're loading
-        // parent items or child elements
-        const dataObservable = parentId
-          ? this.quantityTakeoffOPFSService.loadEstimateElements(selectedEstimateId, parentId, fieldsToLoad)
-          : this.quantityTakeoffOPFSService.loadEstimateItems(selectedEstimateId, fieldsToLoad);
-
-        // Convert observable to promise and handle results
-        return firstValueFrom(dataObservable)
-          .then((items) => ({
-            data: items,
-            totalCount: items.length,
-          }))
-          .catch((error) => {
-            console.error(`Failed to load takeoff items for estimate ${selectedEstimateId}:`, error);
-            return { data: [], totalCount: 0 }; // Return properly structured empty result
-          });
-      },
-      onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
+      load: () => Promise.resolve({ data: [], totalCount: 0 }),
     });
+  }
+
+  /**
+   * Creates a fully configured DataSource with load and update handlers
+   * @param selectedEstimateId The ID of the currently selected estimate
+   * @param parentId Optional ID to load child elements instead of parent items
+   * @returns Configured DataSource
+   */
+  private createDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
+    return new DataSource({
+      key: 'id',
+      load: () => this.loadTakeoffData(selectedEstimateId, parentId),
+      onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
+      update: (key, values) => this.handleGridUpdate(selectedEstimateId, parentId, key, values),
+    });
+  }
+
+  /**
+   * Loads takeoff data (items or elements) from OPFS
+   * @param selectedEstimateId The ID of the currently selected estimate
+   * @param parentId Optional ID to load child elements instead of parent items
+   * @returns Promise with loaded data
+   */
+  private loadTakeoffData(
+    selectedEstimateId: string,
+    parentId?: string
+  ): Promise<{ data: ConnectFileItem[]; totalCount: number }> {
+    const fieldsToLoad = this.getFieldsToProject();
+
+    // Select the appropriate data source based on whether we're loading
+    // parent items or child elements
+    const dataObservable = parentId
+      ? this.quantityTakeoffOPFSService.loadEstimateElements(selectedEstimateId, parentId, fieldsToLoad)
+      : this.quantityTakeoffOPFSService.loadEstimateItems(selectedEstimateId, fieldsToLoad);
+
+    // Convert observable to promise and handle results
+    return firstValueFrom(
+      dataObservable.pipe(
+        filter((items) => !!items),
+        tap((items) =>
+          parentId ? (this.loadedElements = this.loadedElements.concat(items)) : (this.loadedItems = items)
+        )
+      )
+    )
+      .then((items) => ({
+        data: items,
+        totalCount: items.length,
+      }))
+      .catch((error) => {
+        console.error(`Failed to load takeoff items for estimate ${selectedEstimateId}:`, error);
+        return { data: [], totalCount: 0 }; // Return properly structured empty result
+      });
+  }
+
+  /**
+   * Handles grid updates by creating and processing a change set request
+   * @param selectedEstimateId The ID of the currently selected estimate
+   * @param parentId Optional ID of parent item if updating an element
+   * @param key The ID of the item being updated
+   * @param values The values to update
+   * @returns Promise resolving to operation success
+   */
+  private async handleGridUpdate(
+    selectedEstimateId: string,
+    parentId: string,
+    key: string,
+    values: any
+  ): Promise<boolean> {
+    const updatedProperty = Object.keys(values)[0];
+    if (!updatedProperty) {
+      console.warn('No valid property to update');
+      return Promise.resolve(false);
+    }
+
+    const updateRequest = this.createChangeSetRequest(key, selectedEstimateId, parentId, updatedProperty, values);
+
+    return lastValueFrom(this.quantityTakeoffService.updateTakeoffItem(updateRequest)).then(async (response) => {
+      if (response) {
+        return await this.applyItemUpdate(selectedEstimateId, parentId, key, values);
+      } else {
+        throw new Error('Update failed');
+      }
+    });
+  }
+
+  /**
+   * Creates a ChangeSetUpdateRequest from grid update parameters
+   * @param itemId The ID of the item being updated
+   * @param estimateId The ID of the estimate
+   * @param parentId Optional ID of parent item
+   * @param propertyName The name of the property being updated
+   * @param values The values containing the update
+   * @returns ChangeSetUpdateRequest for the update operation
+   */
+  private createChangeSetRequest(
+    itemId: string,
+    estimateId: string,
+    parentId: string,
+    propertyName: string,
+    values: any
+  ): ChangeSetUpdateRequest {
+    const propertyValue = values[propertyName].value;
+    const serializedValue = typeof propertyValue === 'string' ? propertyValue : JSON.stringify(propertyValue);
+
+    return {
+      id: itemId,
+      estimateId: estimateId,
+      parentId: parentId ?? null,
+      changeset: {
+        fieldName: propertyName,
+        value: serializedValue,
+      },
+    };
+  }
+
+  /**
+   * Handles the update of a takeoff item or element
+   * @param selectedEstimateId The ID of the currently selected estimate
+   * @param parentId Optional ID of the parent item if updating an element
+   * @param key The unique identifier of the item to update
+   * @param values The new values to apply to the item
+   * @returns Promise resolving to true if update was successful, false otherwise
+   */
+  private async applyItemUpdate(
+    selectedEstimateId: string,
+    parentId: string,
+    key: string,
+    values: Record<string, { value: any }>
+  ): Promise<boolean> {
+    // Find the item to update
+    const item = this.findItemToUpdate(key, parentId);
+    if (!item) {
+      return false;
+    }
+    const propertyUpdated = Object.keys(values)[0];
+    if (!propertyUpdated) {
+      return false;
+    }
+
+    // Extract property values
+    const incomingPropertyChange = values[propertyUpdated];
+    const existingProperty = item[propertyUpdated];
+    const newValue = this.extractNewValue(incomingPropertyChange);
+
+    // Apply the update to the item
+    const prevValue = this.updateItemProperty(item, propertyUpdated, existingProperty, newValue);
+
+    // Handle parent item updates if needed
+    const parentItem = this.handleParentItemUpdate(parentId, propertyUpdated, newValue, prevValue);
+
+    // Persist the update
+    return this.updateEstimateItemOrElementOnOPFS(selectedEstimateId, item, propertyUpdated, parentId, parentItem);
+  }
+
+  /**
+   * Finds the item to be updated in the appropriate array (items or elements)
+   * @param key The ID of the item to find
+   * @param parentId Optional parent ID indicating whether to look in elements or items
+   * @returns The found item or undefined if not found
+   */
+  private findItemToUpdate(key: string, parentId?: string): ConnectFileItem | undefined {
+    const targetArray = parentId ? this.loadedElements : this.loadedItems;
+    return targetArray.find((i) => i.id === key);
+  }
+
+  /**
+   * Extracts the new value from an incoming property change
+   * @param propertyChange The incoming property change object
+   * @returns The extracted value
+   */
+  private extractNewValue(propertyChange: { value: number | string } | any): any {
+    return propertyChange.value !== undefined ? propertyChange.value : propertyChange;
+  }
+
+  /**
+   * Updates the property of an item based on its type (PropertyDetail or primitive)
+   * @param item The item to update
+   * @param propertyName The name of the property to update
+   * @param existingProperty The existing property value
+   * @param newValue The new value for the property
+   * @param parentId Optional parent ID for determining update behavior
+   * @returns The previous value (for parent aggregation calculations)
+   */
+  private updateItemProperty(
+    item: ConnectFileItem,
+    propertyName: string,
+    existingProperty: any,
+    newValue: number | string
+  ): number {
+    let prevValue = 0;
+
+    // PropertyDetail type
+    if (this.isPropertyDetail(existingProperty)) {
+      prevValue = existingProperty.value;
+      if (prevValue !== newValue) {
+        // Set originalValue if, it is not manually edited      
+        if (!existingProperty.isManuallyEdited) {
+          existingProperty.originalValue = prevValue;
+        }
+        existingProperty.value = newValue;
+        existingProperty.isManuallyEdited = true;
+      }
+      item[propertyName] = existingProperty;
+    }
+    // Create new PropertyDetail for custom properties
+    else if (!existingProperty && !this.isPrimitiveField(propertyName)) {
+      item[propertyName] = this.createNewPropertyDetail(newValue, true);
+    }
+
+    return prevValue;
+  }
+
+  /**
+   * Determines if a property is a PropertyDetail object
+   * @param property The property to check
+   * @returns True if the property is a PropertyDetail object
+   */
+  private isPropertyDetail(property: any): boolean {
+    return property && typeof property === 'object' && property.hasOwnProperty('value');
+  }
+
+  /**
+   * Checks if a field is one of the default fields
+   * @param fieldName The name of the field to check
+   * @returns True if the field is a default field
+   */
+  private isPrimitiveField(fieldName: string): boolean {
+    return PRIMITIVE_FIELDS.includes(fieldName);
+  }
+
+  /**
+   * Creates a new PropertyDetail object
+   * @param value The value for the new PropertyDetail
+   * @returns A new PropertyDetail object
+   */
+  private createNewPropertyDetail(value: any, isManuallyEdited: boolean): PropertyDetail {
+    return {
+      value: value,
+      originalValue: null,
+      isManuallyEdited: isManuallyEdited,
+      quantityTakeoffId: null,
+      annotationId: null,
+      hasAnnotation: false,
+      propertyType: null,
+    } as PropertyDetail;
+  }
+
+  /**
+   * Handles parent item updates when an element property changes
+   * @param parentId The ID of the parent item
+   * @param propertyName The name of the property being updated
+   * @param newValue The new value for the property
+   * @param prevValue The previous value of the property
+   * @returns The updated parent item or undefined if not applicable
+   */
+  private handleParentItemUpdate(
+    parentId: string | undefined,
+    propertyName: string,
+    newValue: any,
+    prevValue: number
+  ): ConnectFileItem | undefined {
+    if (!parentId || this.isPrimitiveField(propertyName)) {
+      return undefined;
+    }
+
+    const parentItem = this.loadedItems.find((i) => i.id === parentId);
+    if (parentItem) {
+      this.updateParentItemOnElementUpdate(parentItem, propertyName, newValue, prevValue);
+    }
+
+    return parentItem;
+  }
+
+  /**
+   * Updates the parent item when an element is updated
+   * @param parentItem The parent item to update
+   * @param prop The property being updated
+   * @param newValue The new value for the property
+   * @param prevValue The previous value of the property
+   */
+  private updateParentItemOnElementUpdate(
+    parentItem: ConnectFileItem | undefined,
+    prop: string,
+    newValue: number,
+    prevValue: number
+  ): void {
+    // Update parent if needed
+    if (!parentItem[prop]) {
+      parentItem[prop] = this.createNewPropertyDetail(newValue, false);
+    } else if (!parentItem[prop].isManuallyEdited) {
+      parentItem[prop].originalValue = parentItem[prop].value;
+      parentItem[prop].value = parentItem[prop].value + (newValue - prevValue);
+    } else {
+      //update Original value, if isManuallyEdited is true, So that the aggregated will be correct on reverting
+      parentItem[prop].originalValue = parentItem[prop].originalValue + (newValue - prevValue);
+    }
+  }
+
+  /**
+   * Updates the estimate item or element on OPFS
+   * @param selectedEstimateId The ID of the currently selected estimate
+   * @param item The item to update
+   * @param parentId Optional ID of the parent item if updating an element
+   * @param parentItem Optional parent item if updating an element
+   * @returns Promise resolving to true if update was successful, false otherwise
+   */
+  private async updateEstimateItemOrElementOnOPFS(
+    selectedEstimateId: string,
+    item: ConnectFileItem,
+    propertyUpdated: string,
+    parentId?: string,
+    parentItem?: ConnectFileItem
+  ): Promise<boolean> {
+    // Persist the update
+    if (parentId && parentItem) {
+      const result = await lastValueFrom(
+        forkJoin({
+          elementsSaved: this.quantityTakeoffOPFSService.updateEstimateElement(
+            selectedEstimateId,
+            item.id,
+            propertyUpdated,
+            item[propertyUpdated]
+          ),
+          itemsSaved: this.quantityTakeoffOPFSService.updateEstimateItem(
+            selectedEstimateId,
+            parentItem.id,
+            propertyUpdated,
+            parentItem[propertyUpdated]
+          ),
+        })
+      );
+      const success = result.itemsSaved && result.elementsSaved;
+      if (!success) {
+        console.error(`Failed to update processed items or elements for estimate ${selectedEstimateId}`);
+      }
+      return success;
+    } else {
+      await this.quantityTakeoffOPFSService.updateEstimateItem(
+        selectedEstimateId,
+        item.id,
+        propertyUpdated,
+        item[propertyUpdated]
+      );
+      return true;
+    }
   }
 
   loadItemTypeCellLookupData = (cell) => {

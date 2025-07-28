@@ -208,7 +208,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
 
   describe('broadcastUpdateAnnotationGroupSuccess$', () => {
     it(`should show success toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess action
-      and call syncSavedAnnotationGroup from AnnotationCommands`, () => {
+      and call  syncSavedAnnotationGroups from AnnotationCommands`, () => {
       const message = 'Update successful';
       const args = 'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess';
       const translateSpy = jest
@@ -225,7 +225,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       });
 
       const expected = hot('-a', {
-        a: AnnotationCommands.syncSavedAnnotationGroup(annotationGroup),
+        a: AnnotationCommands.syncSavedAnnotationGroups([annotationGroup]),
       });
 
       expect(effects.broadcastUpdateAnnotationGroupSuccess$).toSatisfyOnFlush(() => {
@@ -570,39 +570,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
             drawingId: scaleInfo.drawingId,
             scaleMultiplier: scaleInfo.scaleMultiplier,
           })
-        );
-      });
-    });
-
-    describe('broadcastUpdateTakeoffByScaleChangeSuccess$', () => {
-      it('should call reloadAnnotationGroups from AnnotationCommands', () => {
-        actions$ = hot('-a', {
-          a: SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess({ drawingId: 'drawingId' }),
-        });
-
-        const expected = hot('-a', {
-          a: AnnotationCommands.reloadAnnotationGroups(),
-        });
-        expect(effects.broadcastUpdateTakeoffByScaleChangeSuccess$).toBeObservable(expected);
-      });
-    });
-  });
-
-  describe('broadcastRefreshAuditTrailGrid$', () => {
-    it('should publish broadcastRefreshAuditTrailGrid and broadcastRefreshDetailedAuditTrailGrid actions when TakeoffOrchestratorEvents.updateScaleSuccess is dispatched', () => {
-      const drawingId = 'drawing-123';
-
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorEvents.updateScaleSuccess({ drawingId }),
-      });
-
-      effects.broadcastRefreshAuditTrailGrid$.subscribe();
-      expect(actions$).toSatisfyOnFlush(() => {
-        expect(broadcastService.publish).toHaveBeenCalledWith(
-          EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid()
-        );
-        expect(broadcastService.publish).toHaveBeenCalledWith(
-          EstimateTakeoffBroadcastActions.broadcastRefreshDetailedAuditTrailGrid({ drawingId })
         );
       });
     });

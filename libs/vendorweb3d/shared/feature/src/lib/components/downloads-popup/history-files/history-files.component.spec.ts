@@ -6,7 +6,7 @@ import { of, Subject } from 'rxjs';
 import { DOWNLOAD_HISTORY_EMPTY_STATE, DOWNLOAD_HISTORY_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { ImageFallbackDirective } from '../../../directives/image-fallback.directive';
-import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { ChallengeService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Column, OptionChangedEvent, RowClickEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 
 describe('HistoryFilesComponent', () => {
@@ -51,6 +51,7 @@ describe('HistoryFilesComponent', () => {
       providers: [
         { provide: downloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeMock },
+        { provide: ChallengeService, useFactory: () => {} },
       ],
     }).compileComponents();
 

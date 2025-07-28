@@ -229,7 +229,8 @@
                       *ngSwitchCase="'estimateInfo'"
                       [estimate]="estimate"
                       [sidePanelVisible]="sidePanel.isVisible"
-                      (updated)="updateEstimate($event)"
+                      (estimateUpdated)="updateEstimate($event)"
+                      (estimateInfoUpdated)="updateEstimateInfo($event)"
                   ></estimate-info>
 
                   <ng-container *ngSwitchCase="'estimateWbs'">
@@ -399,7 +400,7 @@
       <twineworkspace-choose-box
           #chooseBoxComponent
           [id]="'choose-box'"
-          (close)="closeChooseBoxDialog($event)">
+          (close)="onCloseChooseBoxDialog($event)">
       </twineworkspace-choose-box>
     </twineworkspace-bs-component-modal>
 
@@ -414,8 +415,8 @@
       <twineworkspace-choose-crew 
         #chooseCrewComponent 
         [id]="'choose-crew-dialog'" 
-        (onClickOK)="closeChooseCrewDialog($event)" 
-        (onClickCancel)="closeChooseCrewDialog()"
+        (confirmClicked)="onCloseChooseCrewDialog($event)" 
+        (cancelClicked)="onCloseChooseCrewDialog()"
       ></twineworkspace-choose-crew>
     </twineworkspace-bs-component-modal>
   </div>

@@ -20,3 +20,5 @@ export const DEFAULT_CONNECT_FILE_ITEM_FIELDS: (keyof ConnectFileItem)[] = [
   'estimateId',
   'model3DItemIdIndex'
 ];
+
+export const PRIMITIVE_FIELDS: string[] = ['itemDescription', 'itemType', 'origin', 'documentName'];

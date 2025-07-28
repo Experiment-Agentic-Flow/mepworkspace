@@ -23,11 +23,11 @@ describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
   let takeoffFacade: EstimateTakeoffFacade;
- 
+
   const estimatesApiStub: EstimatesApi = <any>{
     get selectedEstimateId$() {
       return of('test');
-    }, 
+    },
   };
 
   const hcuiEstimatesApiStub: HcuiEstimatesApi = <any>{
@@ -41,7 +41,6 @@ describe('TakeoffAuditTrailComponent', () => {
       return EMPTY;
     },
   };
-
 
   const typicalsApiStub: TypicalsApi = {
     editTypicalSuccess$: EMPTY,
@@ -516,7 +515,6 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   describe('onWbsUpdateSuccess', () => {
-    
     it('should reload audit trail grid when onWbsUpdateSuccess() is called', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const component = fixture.componentInstance;

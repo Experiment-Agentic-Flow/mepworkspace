@@ -10,11 +10,11 @@ import {
   TextInputLogic,
   TextInputLogicMode,
   TextInputValidator,
-} from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
+} from "@hcworkspace/ecui/ui-common";
 import {
   UnitSearchProvider,
   SuggestionSelection,
-} from 'libs/ecui/ui-common/src/lib/components/autoComplete/search-providers';
+} from "@hcworkspace/ecui/ui-common";
 import { FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { ProjectService, ProjectDto } from '@hcworkspace/ecui/shared/projects/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -75,7 +75,6 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
       minLength: MEPEstimateDto.constraints.name.minLength,
       maxLength: MEPEstimateDto.constraints.name.maxLength,
     },
-    projectSize: { maxLength: MEPEstimateDto.constraints.size.maxLength }
   };
 
   name: TextInputLogic = new TextInputLogic();
@@ -88,7 +87,6 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   ngUnSubscribe = new Subject<void>();
   projectId: string;
   private translationLanguageChanged: TranslationLanguageChanged;
-  projectSizeMaxLength = this.consts.projectSize.maxLength;
 
   constructor(
     authFacade: MepAuthenticateFacade,

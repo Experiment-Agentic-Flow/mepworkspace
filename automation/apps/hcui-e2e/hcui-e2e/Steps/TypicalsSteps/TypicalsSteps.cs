@@ -498,7 +498,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator creates typical with length items and bends")]
     public void WhenTheEstimatorCreatesTypicalWithLengthItemsAndBends()
     {
-      _graphicalTakeOffPage.MoveSplitGutterIcon();
       _waitHelper.PowerNap("xlarge");
       List<int> index1 = new List<int> { 0,1 };
       List<int> index2 = new List<int> { 3 };
@@ -526,7 +525,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator creates typical with multiple items and bends")]
     public void WhenTheEstimatorCreatesTypicalWithMultipleItemsAndBends()
     {
-      _graphicalTakeOffPage.MoveSplitGutterIcon();
       _waitHelper.PowerNap("xlarge");
       List<int> index1 = new List<int> { 0, 1 };
       List<int> index2 = new List<int> { 3 };
@@ -581,7 +579,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     {
       _commonHelper.CommonStepsToTakeoffACountBasedCustomItem();
       _auditTrailHelper.NavigateToAuditTrailAndWait();
-      _graphicalTakeOffPage.MoveSplitGutterIcon();
       _waitHelper.PowerNap("xlarge");
       List<int> index1 = new List<int> { 0, 1 };
       _typicalsHelper.CreateTypical(index1, typicalsDataList[26], wbsAreaTag);
@@ -673,8 +670,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorEditsTypicalWithLengthItemsAndBends()
     {
       _waitHelper.PowerNap("xlarge");
-      List<int> index1 = new List<int> { 0, 1 };
-      List<int> index2 = new List<int> { 2 };
+      List<int> index1 = new List<int> { 1, 2 };
+      List<int> index2 = new List<int> { 0 };
       List<int> index3 = new List<int> { 0, 1, 2 };
       _typicalsHelper.EditTypical(0,index1, typicalsDataList[31], "Area", wbsAreaTag);
       _typicalsHelper.EditTypical(1, index2, typicalsDataList[32], "Phase", wbsAreaTag);
@@ -685,7 +682,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorEditsTypicalInSplitWindow()
     {
       _waitHelper.PowerNap("xlarge");
-      List<int> index1 = new List<int> {0, 1};
+      List<int> index1 = new List<int> {1, 2};
       _typicalsHelper.EditTypical(0, index1, typicalsDataList[31], "Area", wbsAreaTag);
     }
 
@@ -767,9 +764,9 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Then("the deleted length item and bends should be displayed in audit trail grid")]
     public void ThenTheDeletedLengthItemAndBendsShouldBeDisplayedInAuditTrailGrid()
     {
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[37], 1, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[37], 3, typicalGraphical: true);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[38], 2, typicalGraphical: true);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[39], 3, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[39], 1, typicalGraphical: true);
     }
 
     [Then("the typical should be created with zero values and displayed in audit trail grid")]
@@ -867,7 +864,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorUpdatesTheCountAnnotationInCanvas()
     {
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(200, 200);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords1);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(207, 200, "addToRun");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
@@ -897,7 +893,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorUpdatesTheLengthAnnotationInCanvas()
     {
       _graphicalTakeOffHelper.NavigateToPrimaryDrawingWindow();
-      _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(200, 200);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords1);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(207, 200, "addToRun");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
@@ -918,7 +913,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     {
       _auditTrailPage.ClickOnLineItem(0);
       _typicalsPage.WaitUntilEditTypicalIconIsVisible();
-      _typicalsHelper.VerifyEditTypicalDialogBasedOnIndex(typicalsDataList[44], "Area", "Area 1", typicalsDataList[46], 2);
+      _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[44], "Area", "Area 1", typicalsDataList[46]);
       _typicalsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
     }
@@ -953,7 +948,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     {
       _auditTrailPage.ClickAuditTrailLink();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[43], 0, typicalGraphical: true);
-      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
       _waitHelper.PowerNap("large");
 
     }
@@ -962,10 +956,10 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void GivenTheEstimatorCreatesTypicalWithLengthItemsInCombinedWindow()
     {
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _graphicalTakeOffPage.MoveSplitGutterIcon();
       _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemWithBends(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
       _auditTrailPage.ClickAuditTrailLink();
       _waitHelper.PowerNap("xlarge");
-      _graphicalTakeOffPage.MoveSplitGutterIcon();
       List<int> index1 = new List<int> { 0, 1, 2 };
       _typicalsHelper.CreateTypical(index1, typicalsDataList[26], "Area 1");
       _waitHelper.PowerNap("large");
@@ -975,6 +969,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorUpdatesTheLengthAnnotationInCanvasInCombinedWindow()
     {
       _auditTrailPage.ClickAuditTrailLink();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsDoubleLeftClick(200, 200);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPointCoords1);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(207, 200, "addToRun");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
@@ -987,8 +982,18 @@ namespace hcui_e2e.Steps.TypicalsSteps
     {
       _auditTrailPage.ClickAuditTrailLink();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[44], 0, typicalGraphical: true);
-      _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
       _waitHelper.PowerNap("large");
     }
+
+    [Then("length item values should be updated in edit typical dialog in combined window")]
+    public void ThenLengthItemValuesShouldBeUpdatedInEditTypicalDialogInCombinedWindow()
+    {
+      _auditTrailPage.ClickOnLineItem(0);
+      _typicalsPage.WaitUntilEditTypicalIconIsVisible();
+      _typicalsHelper.VerifyEditTypicalDialogBasedOnIndex(typicalsDataList[44], "Area", "Area 1", typicalsDataList[46], 0);
+      _typicalsPage.ClickCancelButton();
+      _projectHelper.DeleteAllProjects();
+    }
+
   }
 }

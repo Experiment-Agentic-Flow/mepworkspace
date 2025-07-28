@@ -17,14 +17,14 @@ import { RepriceMode } from '../../reprice/helpers/reprice-mode';
 import { RepriceDetails, RepriceEstimateItem } from '../../reprice/helpers/RepriceEstimateItem';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
-import { EstimateDataAccess } from '../../../services/EstimateDataAccess';
+import { EstimateChangeNotifier, EstimateDataAccess } from '../../../services/EstimateDataAccess';
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { RepriceCostLibraryItem } from '../../reprice/helpers/RepriceCostLibraryItem';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsItem, WbsType, WbsHierarchy } from '../../../data/wbs-hierarchy-type-item';
 import { CostType } from '../../../data/CostType';
-import { ChooseCrewResult } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
+import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
@@ -40,6 +40,32 @@ describe('EstimateItemCommandExecuter', () => {
   let itemService: CostLibraryItemService;
   let costLibrariesFacadestub : CostLibrariesFacade;
   let ctSvc : CosttypeService;
+
+  const esSvc = <any> {
+    update: (value: MEPEstimateDto) => of(value)
+  };    
+  const eiSvc = <any>{
+    // batchdelete(request: any) { return of(request) },
+      delete: (id: any) => of(true),
+    // batchaddOldTakeoffService(request: any) { return of(request) },
+      add: (dto: any) => of(dto),
+      addEstimateItems: (value: string[]) => of([])
+  };
+  const totalSvc = <any>{
+      updateEstimateTotalsById(item: any) { return of(true); },
+      createEstimateTotals(item: any) { return of(item); },
+      deleteEstimateTotalsById(id: string) { return of(true); }
+  };
+  const wbsLoadSave = <any>{
+      updateWbsEstimateIntersects(item: any) { return of(true); },
+      addOrUpdateWbsEstimateIntersects(item: any) { return of(item); },
+      deleteWbsEstimateIntersects(id: string) { return of(true); },
+      get wbsItemIntersectsUpdated$() {return of(undefined)},
+      get wbsItemIntersectsUpdateFailed$() {return of(undefined)},
+      get wbsItemIntersectsDeleted$() {return of(undefined)},
+      get wbsItemIntersectsDeleteFailed$() {return of(undefined)}
+  };
+  const ecNotifier = new EstimateChangeNotifier();
 
   const costLibraryItemServiceStub = <any>{
     uploadImage(formData: FormData) { },
@@ -152,13 +178,12 @@ describe('EstimateItemCommandExecuter', () => {
     viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: false, isSingleCell: true } as any);
 
     let recs = [];
-    const mepEst = new MEPEstimateDto();
     const estimate = new Estimate('eid');
     recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
 
     const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
+    vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
     spyOn(vrm, 'calculateTotalsPage').and.callThrough();
 
     subject.viewState.viewRecManager = vrm;
@@ -194,12 +219,11 @@ describe('EstimateItemCommandExecuter', () => {
     const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
     viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
     let recs = [];
-    const mepEst = new MEPEstimateDto();
     const estimate = new Estimate('eid');
     recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
     const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
+    vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
     vrm.calculateTotalsPage = () => { };
 
     subject.viewState.viewRecManager = vrm;
@@ -260,12 +284,11 @@ describe('EstimateItemCommandExecuter', () => {
     const selectedRowsSpy = spyOn(subject.viewState, 'getSelectedRows').and.returnValue([row]);
     viewStateSpy = spyOn(subject.viewState, 'getSelection').and.returnValue({ isSingleRowSelection: true, isRowSelection: true } as any);
     let recs = [];
-    const mepEst = new MEPEstimateDto();
     const estimate = new Estimate('eid');
     recs.push({ id: '1', name: 'hello5', quantity: 10, unitCost: 5 });
     const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined, undefined)
+    vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
     vrm.calculateTotalsPage = () => { };
 
     subject.viewState.viewRecManager = vrm;
@@ -346,7 +369,6 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   it("should query and execute ChooseBox", () => {
-    const mepEst = new MEPEstimateDto();
     const estimate = new Estimate('eid');
     const adapter = adapters.find(a =>a.id == "chooseBox");
     let wbsHierarchyVM = WbsHierarchyVM.createSimpleHierarchy("wbstest", 1);
@@ -378,7 +400,7 @@ describe('EstimateItemCommandExecuter', () => {
     const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.estimate = estimate;
     vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
+    vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
     spyOn(vrm, 'calculateTotalsPage').and.callThrough();
 
     subject.viewState.viewRecManager = vrm;
@@ -399,7 +421,6 @@ describe('EstimateItemCommandExecuter', () => {
   });
 
   it("should query and execute ChooseCrew", () => {
-    const mepEst = new MEPEstimateDto();
     const estimate = new Estimate('eid');
     const adapter = adapters.find(a =>a.id == "chooseCrew");
     let costType = new CostType(estimate, "costtypeId1", "Labor", "labor");
@@ -424,7 +445,7 @@ describe('EstimateItemCommandExecuter', () => {
     const vrm = new EstimateViewRecManager(viewState, '1', translation, undefined, undoRedoStack);
     vrm.estimate = estimate;
     vrm.getViewRecs = () => recs;
-    vrm.estimateDataAccess = new EstimateDataAccess(mepEst, estimate, undefined, undefined, undefined)
+    vrm.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
     spyOn(vrm, 'calculateTotalsPage').and.callThrough();
 
     subject.viewState.viewRecManager = vrm;

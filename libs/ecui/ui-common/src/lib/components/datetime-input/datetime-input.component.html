@@ -2,12 +2,11 @@
   <wj-input-date
     #wjInputDate
     [id]="'wj-input-date-' + id"
-    class="datetime-input"
+    [isRequired]="false"
+    [ngClass]="isCssMedium ? 'datetime-input-medium' : 'datetime-input'"
     [(value)]="dateTimeValueInOut"
     [format]="wijmoFormat"
     (valueChanged)="valueChanged()"
-    (isDroppedDownChanging)="isDroppedDown()"
-    (lostFocus)="lostFocus()"
     >
   </wj-input-date>
 </div>
@@ -15,12 +14,11 @@
   <wj-input-date-time
     #wjInputDateTime
     [id]="'wj-input-date-time-' + id"    
-    class="datetime-input"
+    [ngClass]="isCssMedium ? 'datetime-input-medium' : 'datetime-input'"
+    [isRequired]="false"
     [(value)]="dateTimeValueInOut"
     [format]="wijmoFormat"
     (valueChanged)="valueChanged()"
-    (isDroppedDownChanging)="isDroppedDown()"
-    (lostFocus)="lostFocus()"
     >
   </wj-input-date-time>
 </div>
@@ -28,12 +26,11 @@
   <wj-input-time
     #wjInputTime
     [id]="'wj-input-time-' + id"    
-    class="datetime-input"
+    [isRequired]="false"
+    [ngClass]="isCssMedium ? 'datetime-input-medium' : 'datetime-input'"
     [(value)]="dateTimeValueInOut"
     [format]="wijmoFormat"
     (valueChanged)="valueChanged()"
-    (isDroppedDownChanging)="isDroppedDown()"
-    (lostFocus)="lostFocus()"
     >
   </wj-input-time>
 </div>

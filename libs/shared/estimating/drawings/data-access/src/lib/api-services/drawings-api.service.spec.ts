@@ -27,6 +27,7 @@ describe('DrawingsApiService', () => {
     drawingsFacade = MockService(DrawingsFacade, {
       selectedDrawing: signal(undefined),
       scaleChange: jest.fn(() => of({})),
+      isScaleChangeInProgress$: of(false),
     });
     spyOnAllFunctions(drawingsFacade);
 
@@ -426,6 +427,27 @@ describe('DrawingsApiService', () => {
       subject.scaleChange(newScale, drawing, scaleMultiplier);
 
       expect(drawingsFacade.scaleChange).toHaveBeenCalledWith(newScale, drawing, scaleMultiplier);
+    });
+  });
+  describe('isChangeScaleInProgress$', () => {
+    it('should expose isChangeScaleInProgress$ from the drawings facade ', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      (drawingsFacade as any).isScaleChangeInProgress$ = of(true);
+      const subject = TestBed.inject(DrawingsApiService);
+      let emits = [];
+
+      subject.isChangeScaleInProgress$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(true);
+    });
+  });
+
+  describe('showSpinnerDuringScaleChange', () => {
+    it('should expose showSpinnerDuringScaleChange from the drawings facade', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      (drawingsFacade as any).showSpinnerDuringScaleChange = true;
+      const subject = TestBed.inject(DrawingsApiService);
+      expect(subject.showSpinnerDuringScaleChange).toBe(true);
     });
   });
 });

@@ -1,4 +1,4 @@
-import { FieldFormat, FieldFormatShow, FieldFormatMode, FieldFormatBooleanMode, FieldFormatDateMode } from "../field/fieldformat"
+import { FieldFormat, FieldFormatShow, FieldFormatMode, FieldFormatBooleanMode, FieldFormatDateMode, FieldFormatDateOrder } from "../field/fieldformat"
 import { FieldValueGetter } from "../field/fieldinfo"
 import { TranslocoService } from "@ngneat/transloco";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
@@ -23,7 +23,7 @@ export class FormatParse {
     private _booleanTextMap = [
         this._booleanTextFallback
     ];
-
+    
     constructor() {
         this._currencies = {};
         this._numberFormats = {};
@@ -67,7 +67,6 @@ export class FormatParse {
         localeFormats._booleanText = entry;
     }    
 
-
     // we do care about the browser locale, bet we have to be prepared to override it if necessary
     static getInstance() {
         if (FormatParse.instance == undefined) {
@@ -100,6 +99,41 @@ export class FormatParse {
 
         return code;
     }
+
+    // detect which of the 3 available orders are used by the given locale
+    static dateFormatShortOrderFromLocale(locale: string): string {
+        const result = Intl.DateTimeFormat(locale, { dateStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date("3333-11-22T12:00:00"));
+        let indexYear = result.indexOf('3');
+        let indexDay = result.indexOf('2');
+        let indexMonth = result.indexOf('1');
+
+        if (indexMonth < indexDay && indexDay < indexYear)
+            return FieldFormatDateOrder.MonthDayYear;
+
+        if (indexDay < indexMonth && indexMonth < indexYear)
+            return FieldFormatDateOrder.DayMonthYear;
+
+        return FieldFormatDateOrder.YearMonthDay;
+    }
+
+    static dateFormatSeparatorFromLocale(locale: string): string {
+        const result = Intl.DateTimeFormat(locale, { dateStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date());
+        const onlyPunct = result.replace(/[^\p{P}]/gu, ""); 
+        
+        return onlyPunct[0] ?? "";
+    }
+
+    static timeFormatSeparatorFromLocale(locale: string): string {
+        const result = Intl.DateTimeFormat(locale, { timeStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date());
+        const onlyPunct = result.replace(/[^\p{P}]/gu, ""); 
+        
+        return onlyPunct[0] ?? "";
+    }
+
+    static timeFormatIs24HourFromLocale(locale: string): boolean {
+        const result = Intl.DateTimeFormat(locale, { timeStyle: "short" } as Intl.DateTimeFormatOptions).format(new Date("2000-10-20T18:00:00"));
+        return result.includes("18"); /// using 'includes' because some locales put a prefix on the time
+    }    
 
     setupLocaleCurrencies() {
 
@@ -423,12 +457,6 @@ export class FormatParse {
 
     static parseFloatFromFormat(valueText: string, format: string, returnNanOnBadInput = true): number {
         const fieldFormat = new FieldFormat(format, DataType.Number);
-        const localeFormats = FormatParse.getInstance();
-
-        const locale = localeFormats._locale;
-        if ( ! fieldFormat.localeOverride) {
-            fieldFormat.localeOverride = locale;
-        }
 
         format = fieldFormat.toFormatString();
 
@@ -484,12 +512,6 @@ export class FormatParse {
 
     static parseIntegerFromFormat(valueText: string, format: string, returnNanOnBadInput = false): number {
         const fieldFormat = new FieldFormat(format, DataType.Number);
-        const localeFormats = FormatParse.getInstance();
-
-        const locale = localeFormats._locale;
-        if ( ! fieldFormat.localeOverride) {
-            fieldFormat.localeOverride = locale;
-        }
 
         format = fieldFormat.toFormatString();
 
