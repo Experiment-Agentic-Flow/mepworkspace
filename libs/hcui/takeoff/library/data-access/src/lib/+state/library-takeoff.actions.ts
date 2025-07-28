@@ -4,7 +4,10 @@ import { createAction, props } from '@ngrx/store';
 
 export const sizeSelected = createAction('[Library Takeoff] Size Selected', props<{ size: string }>());
 
-export const takeoffCommitted = createAction('[Library Takeoff] Committed');
+export const takeoffCommitted = createAction(
+  '[Library Takeoff] Committed',
+  props<{ annotationGroups?: AnnotationGroup[] | null }>()
+);
 
 export const contentSelected = createAction('[Library Takeoff] Content Selected', props<{ catalog: string, itemId: string }>());
 

@@ -5,6 +5,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../assemblies-flags';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-assembly-takeoff-panel',
@@ -36,8 +37,8 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
     this.currency = this.estimatesApi.currency;
   }
 
-  onTakeoffCommitted() {
-    this.assemblyFacade.takeoffCommitted();
+  onTakeoffCommitted(annotationGroups?: AnnotationGroup[] | null) {
+    this.assemblyFacade.takeoffCommitted(annotationGroups ?? null);
   }
 
   onAddAssemblyItemClicked() {

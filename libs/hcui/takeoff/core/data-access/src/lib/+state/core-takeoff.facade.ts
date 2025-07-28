@@ -11,7 +11,7 @@ import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions
 import * as TakeoffMeasureQuery from './takeoff-measure/takeoff-measure.selectors';
 import * as TakeoffPanelQuery from './takeoff-panel/takeoff-panel.selectors';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
-
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 /**
  * Ngrx facade provides access to core takeoff feature state
  * @remarks For use within the various takeoff feature libraries
@@ -73,8 +73,8 @@ export class CoreTakeoffFacade {
     this.store.dispatch(CoreTakeoffAction.cancelTakeoff());
   }
 
-  commitTakeoff() {
-    this.store.dispatch(CoreTakeoffAction.commitTakeoff());
+  commitTakeoff(annotationGroups?: AnnotationGroup[] | null) {
+    this.store.dispatch(CoreTakeoffAction.commitTakeoff({ annotationGroups: annotationGroups ?? null }));
   }
 
   updateTakeoffCount(quantity: number) {

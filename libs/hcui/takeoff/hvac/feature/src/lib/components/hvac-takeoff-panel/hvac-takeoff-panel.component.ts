@@ -5,6 +5,7 @@ import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import { HvacTakeoffToolbarOptions } from '../../models/HvacTakeoffToolbarOptions';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 
 @Component({
@@ -24,8 +25,8 @@ export class HvacTakeoffPanelComponent {
     private coreTakeoffFacade: CoreTakeoffFacade,
   ) {}
 
-  onTakeoffItemCommitted() {
-    this.hvacTakeoffFacade.takeoffCommitted();
+  onTakeoffItemCommitted(annotationGroups: AnnotationGroup[] | null) {
+    this.hvacTakeoffFacade.takeoffCommitted(annotationGroups);
   }
 
   ngOnInit(): void {

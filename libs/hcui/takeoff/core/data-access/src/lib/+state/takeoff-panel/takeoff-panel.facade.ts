@@ -1,12 +1,13 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { Observable } from 'rxjs';
+import { map, Observable } from 'rxjs';
 import * as TakeoffQuery from '../core-takeoff.selectors';
 import * as CoreTakeoffAction from '../core-takeoff.actions';
 import * as TakeoffPanelAction from './takeoff-panel.actions';
 import * as TakeoffPanelQuery from './takeoff-panel.selectors';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
  * Ngrx facade for the TakeoffPanelComponent
@@ -16,7 +17,8 @@ import * as TakeoffPanelQuery from './takeoff-panel.selectors';
 export class TakeoffPanelFacade {
   isTakeoffPanelBusy$: Observable<boolean>;
   isTakeoffPanelOpen$: Observable<boolean>;
-  commitTakeoff$: Observable<void>;
+
+  commitTakeoff$: Observable<AnnotationGroup[] | null>;
   cancelTakeoff$: Observable<void>;
   activeTakeoff$: Observable<ActiveTakeoff>;
 
@@ -26,7 +28,10 @@ export class TakeoffPanelFacade {
   ) {
     this.isTakeoffPanelBusy$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelBusy);
     this.isTakeoffPanelOpen$ = this.store.select(TakeoffPanelQuery.getIsTakeoffPanelOpen);
-    this.commitTakeoff$ = this.actions$.pipe(ofType(CoreTakeoffAction.commitTakeoff));
+    this.commitTakeoff$ = this.actions$.pipe(
+      ofType(CoreTakeoffAction.commitTakeoff),
+      map((action) => action.annotationGroups)
+    );
     this.cancelTakeoff$ = this.actions$.pipe(ofType(CoreTakeoffAction.cancelTakeoff));
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
   }

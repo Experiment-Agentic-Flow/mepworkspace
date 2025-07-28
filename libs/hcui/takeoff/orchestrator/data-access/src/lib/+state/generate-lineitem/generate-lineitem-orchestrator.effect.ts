@@ -40,7 +40,6 @@ export class GenerateLineItemOrchestratorEffects {
       switchMap((action) => {
         return zip(
           this.coreTakeoffFacade.activeTakeoff$,
-          this.stateService.currentAnnotation$,
           this.stateService.selectedDrawing$,
           this.stateService.selectedEstimateId$,
           of(this.hcuiWbsApi.suggestedTags()),
@@ -48,98 +47,91 @@ export class GenerateLineItemOrchestratorEffects {
           this.automaticFittingsFacade.fittingsSolutions$
         ).pipe(
           take(1),
-          map(
-            ([
-              activeTakeoff,
-              annotationGroup,
-              drawing,
-              estimateId,
-              suggestedTags,
-              isAutoFittingsEnabled,
-              fittingsSolutions,
-            ]) => {
-              const partialEstimateLineItem: Partial<EstimateLineItem> = {
-                ...action.estimateLineItem,
-                ...mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
-                annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined,
-                annotationProperties: {
-                  annotationSourceName: annotationGroup?.sourceName,
-                },
-              };
+          map(([activeTakeoff, drawing, estimateId, suggestedTags, isAutoFittingsEnabled, fittingsSolutions]) => {
+            const annotationGroup = action.annotationGroups?.length > 0 ? action.annotationGroups[0] : undefined;
 
-              //cant map assembly children wbs data until the child assembly items have been mapped.
-              const estimateLineItem: EstimateLineItem = {
-                ...this.mapWbs(partialEstimateLineItem, suggestedTags),
-              } as EstimateLineItem;
+            const partialEstimateLineItem: Partial<EstimateLineItem> = {
+              ...action.estimateLineItem,
+              ...mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
+              annotationGroupId: annotationGroup?.annotations.length > 0 ? annotationGroup.id : undefined,
+              annotationProperties: {
+                annotationSourceName: annotationGroup?.sourceName,
+              },
+            };
 
-              //When auto fittings toggle is ON, AF preview ON and has a length based annotation that was drawing on the canvas,
-              //Update fittings solutions properties with the line item pipe's properties and then dispatch an action to save the takeoff using the existing "createComponentLineItemsAnnotations" action or "createAssemblyLineItemsAnnotations" action
-              if (
-                isAutoFittingsEnabled &&
-                estimateLineItem.annotationGroupId &&
-                estimateLineItem.measureType === ItemMeasureType.Length
-              ) {
-                const fittingSolutionsCopy: Partial<EstimateLineItem>[] = cloneDeep(fittingsSolutions);
-                this.updateLineItemFittingsSolutions(estimateLineItem, fittingSolutionsCopy);
+            //cant map assembly children wbs data until the child assembly items have been mapped.
+            const estimateLineItem: EstimateLineItem = {
+              ...this.mapWbs(partialEstimateLineItem, suggestedTags),
+            } as EstimateLineItem;
 
-                const lineItemsFittings = fittingSolutionsCopy as EstimateLineItem[];
-                const annotationGroupCopy = cloneDeep(annotationGroup) as AnnotationGroup<TakeoffAnnotation>;
-                annotationGroupCopy.description = estimateLineItem.itemDescription;
+            //When auto fittings toggle is ON, AF preview ON and has a length based annotation that was drawing on the canvas,
+            //Update fittings solutions properties with the line item pipe's properties and then dispatch an action to save the takeoff using the existing "createComponentLineItemsAnnotations" action or "createAssemblyLineItemsAnnotations" action
+            if (
+              isAutoFittingsEnabled &&
+              estimateLineItem.annotationGroupId &&
+              estimateLineItem.measureType === ItemMeasureType.Length
+            ) {
+              const fittingSolutionsCopy: Partial<EstimateLineItem>[] = cloneDeep(fittingsSolutions);
+              this.updateLineItemFittingsSolutions(estimateLineItem, fittingSolutionsCopy);
 
-                this.linkAnnotationsWithLineItemFittingSolutions(annotationGroupCopy, lineItemsFittings);
+              const lineItemsFittings = fittingSolutionsCopy as EstimateLineItem[];
+              const annotationGroupsCopy = cloneDeep(action.annotationGroups) as AnnotationGroup<TakeoffAnnotation>[];
+              annotationGroupsCopy.forEach((group) => {
+                group.description = estimateLineItem.itemDescription;
+                this.linkAnnotationsWithLineItemFittingSolutions(group, lineItemsFittings);
+              });
 
-                if (estimateLineItem.isAssembly) {
-                  return TakeoffOrchestratorAction.createAssemblyLineItemAnnotation({
-                    lineItem: estimateLineItem,
-                    annotationGroup: annotationGroupCopy,
-                  });
-                }
-
-                return TakeoffOrchestratorAction.createComponentLineItemsAnnotations({
-                  lineItems: [estimateLineItem, ...lineItemsFittings],
-                  annotationGroups: [annotationGroupCopy],
+              if (estimateLineItem.isAssembly) {
+                return TakeoffOrchestratorAction.createAssemblyLineItemAnnotation({
+                  lineItem: estimateLineItem,
+                  annotationGroup: annotationGroupsCopy[0],
                 });
               }
 
-              //When there are annotations associated with the line and auto fittings is DISABLED.
-              //Dispatch an action to save the takeoff using the existing "createComponentLineItemsAnnotations" action or "createAssemblyLineItemsAnnotations" action
-              else if (estimateLineItem.annotationGroupId) {
-                const annotationGroupCopy = cloneDeep(annotationGroup) as AnnotationGroup<TakeoffAnnotation>;
-                annotationGroupCopy.description = estimateLineItem.itemDescription;
+              return TakeoffOrchestratorAction.createComponentLineItemsAnnotations({
+                lineItems: [estimateLineItem, ...lineItemsFittings],
+                annotationGroups: annotationGroupsCopy,
+              });
+            }
 
-                //Sets the estimateLineItemId when it has been linked to annotations during takeoff
+            //When there are annotations associated with the line and auto fittings is DISABLED.
+            //Dispatch an action to save the takeoff using the existing "createComponentLineItemsAnnotations" action or "createAssemblyLineItemsAnnotations" action
+            else if (estimateLineItem.annotationGroupId) {
+              const annotationGroupCopy = cloneDeep(annotationGroup) as AnnotationGroup<TakeoffAnnotation>;
+              annotationGroupCopy.description = estimateLineItem.itemDescription;
 
-                if (!annotationGroupCopy.estimateLineItemId) {
-                  annotationGroupCopy.estimateLineItemId = estimateLineItem.id;
-                  annotationGroupCopy.annotations.forEach((annotation) => {
-                    (annotation as TakeoffAnnotation).takeoffId = estimateLineItem.id;
-                  });
-                }
+              //Sets the estimateLineItemId when it has been linked to annotations during takeoff
 
-                if (estimateLineItem.isAssembly) {
-                  return TakeoffOrchestratorAction.createAssemblyLineItemAnnotation({
-                    lineItem: estimateLineItem,
-                    annotationGroup: annotationGroupCopy,
-                  });
-                }
-
-                return TakeoffOrchestratorAction.createComponentLineItemsAnnotations({
-                  lineItems: [estimateLineItem],
-                  annotationGroups: [annotationGroupCopy],
+              if (!annotationGroupCopy.estimateLineItemId) {
+                annotationGroupCopy.estimateLineItemId = estimateLineItem.id;
+                annotationGroupCopy.annotations.forEach((annotation) => {
+                  (annotation as TakeoffAnnotation).takeoffId = estimateLineItem.id;
                 });
               }
 
-              //When there are no annotations associated with the line.
-              //Dispatch an action to save the takeoff outside of the saga flow (for now).
-              else {
-                if (estimateLineItem.isAssembly) {
-                  return EstimateTakeoffAction.createAssembly({ assembly: estimateLineItem });
-                } else {
-                  return EstimateTakeoffAction.createLineItem({ item: estimateLineItem });
-                }
+              if (estimateLineItem.isAssembly) {
+                return TakeoffOrchestratorAction.createAssemblyLineItemAnnotation({
+                  lineItem: estimateLineItem,
+                  annotationGroup: annotationGroupCopy,
+                });
+              }
+
+              return TakeoffOrchestratorAction.createComponentLineItemsAnnotations({
+                lineItems: [estimateLineItem],
+                annotationGroups: [annotationGroupCopy],
+              });
+            }
+
+            //When there are no annotations associated with the line.
+            //Dispatch an action to save the takeoff outside of the saga flow (for now).
+            else {
+              if (estimateLineItem.isAssembly) {
+                return EstimateTakeoffAction.createAssembly({ assembly: estimateLineItem });
+              } else {
+                return EstimateTakeoffAction.createLineItem({ item: estimateLineItem });
               }
             }
-          )
+          })
         );
       })
     )
