@@ -71,8 +71,8 @@ export interface DownloadScreenState {
   isDownloading: boolean;
   totalFilesCount: number;
   processedFilesCount: number;
-  cancelAllDownloadsWithExistingNames: boolean;
-  confirmReplaceAll: boolean;
+  skipExistingFiles: boolean;
+  replaceExistingFiles: boolean;
   successedDownloadedFilesIds: string[];
   successedDownloadedProductsIds: number[];
   failedDownloadedFilesIds: string[];

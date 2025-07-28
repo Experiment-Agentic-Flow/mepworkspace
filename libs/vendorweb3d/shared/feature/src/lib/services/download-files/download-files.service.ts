@@ -266,17 +266,19 @@ export class DownloadFilesService {
     const downloadScreenState = this.downloadScreenState[screenType];
 
     if (
-      !downloadScreenState.confirmReplaceAll &&
-      !downloadScreenState.cancelAllDownloadsWithExistingNames &&
-      totalCount > 0
+      downloadScreenState.replaceExistingFiles ||
+      downloadScreenState.skipExistingFiles ||
+      totalCount === 0
     ) {
-      const userResponse = await this.showReplacePopup(totalCount, firstExistingFileName);
+      return;
+    }
 
-      if (userResponse === PopupResponse.Replace) {
-        downloadScreenState.confirmReplaceAll = true;
-      } else if (userResponse === PopupResponse.Cancel) {
-        downloadScreenState.cancelAllDownloadsWithExistingNames = true;
-      }
+    const userResponse = await this.showReplacePopup(totalCount, firstExistingFileName);
+
+    if (userResponse === PopupResponse.Replace) {
+      downloadScreenState.replaceExistingFiles = true;
+    } else if (userResponse === PopupResponse.Cancel) {
+      downloadScreenState.skipExistingFiles = true;
     }
   }
 
@@ -306,7 +308,8 @@ export class DownloadFilesService {
 
           try {
             const fileExists = await this.fileExists(directoryHandle, path, fileName, fileType);
-            if (fileExists && downloadScreenState.cancelAllDownloadsWithExistingNames) {
+            if (fileExists && downloadScreenState.skipExistingFiles) {
+              addSuccessfulDownload(fileId, productId);
               return;
             }
 
@@ -321,10 +324,7 @@ export class DownloadFilesService {
                   await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
                 }
 
-                downloadScreenState.successedDownloadedFilesIds.push(fileId);
-                if (!downloadScreenState.successedDownloadedProductsIds.includes(productId)) {
-                  downloadScreenState.successedDownloadedProductsIds.push(productId);
-                }
+                addSuccessfulDownload(fileId, productId);
               }
             }
           } catch {
@@ -344,6 +344,13 @@ export class DownloadFilesService {
           }
         })
       );
+    }
+
+    function addSuccessfulDownload(fileId: string, productId: number) {
+      downloadScreenState.successedDownloadedFilesIds.push(fileId);
+      if (!downloadScreenState.successedDownloadedProductsIds.includes(productId)) {
+        downloadScreenState.successedDownloadedProductsIds.push(productId);
+      }
     }
   }
 
@@ -446,8 +453,8 @@ export class DownloadFilesService {
       isDownloading: false,
       totalFilesCount: 0,
       processedFilesCount: 0,
-      cancelAllDownloadsWithExistingNames: false,
-      confirmReplaceAll: false,
+      skipExistingFiles: false,
+      replaceExistingFiles: false,
       successedDownloadedFilesIds: [],
       successedDownloadedProductsIds: [],
       failedDownloadedFilesIds: [],
