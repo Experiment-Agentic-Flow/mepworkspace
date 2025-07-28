@@ -24,7 +24,6 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import * as rxjs from 'rxjs';
 import {
   BehaviorSubject,
   EMPTY,
@@ -1388,244 +1387,86 @@ describe('AnnotationsEffects', () => {
   });
 
   describe('updateAnnotationGroups$', () => {
-    it('should call saveAnnotationGroup() for each group and dispatch updateAnnotationGroupsSuccess action when service results are valid', async () => {
-      const annotationGroups: AnnotationGroup[] = [
+    it('should call saveAnnotationGroups() with the payload and dispatch updateAnnotationGroupsSuccess action when service results are valid', async () => {
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
-          id: 'id1',
-          drawingId: 'drawingId1',
-          estimateId: 'estimateId1',
-          estimateLineItemId: null,
-          annotations: <any>[{ id: 'test1' }],
-          order: 1,
+          annotationGroup: {
+            id: 'id1',
+            drawingId: 'drawingId1',
+            estimateId: 'estimateId1',
+            estimateLineItemId: null,
+            annotations: <any>[{ id: 'test1' }],
+            order: 1,
+          },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.updateWorkspaceScale,
         },
         {
-          id: 'id2',
-          drawingId: 'drawingId2',
-          estimateId: 'estimateId2',
-          estimateLineItemId: null,
-          annotations: <any>[{ id: 'test2' }],
-          order: 2,
+          annotationGroup: {
+            id: 'id2',
+            drawingId: 'drawingId2',
+            estimateId: 'estimateId2',
+            estimateLineItemId: null,
+            annotations: <any>[{ id: 'test2' }],
+            order: 2,
+          },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.updateWorkspaceScale,
         },
       ];
 
-      const expectedGroups = annotationGroups.map((group) => ({
-        ...group,
-        user: { id: '', name: '' },
-      }));
-
-      actions$ = of(AnnotationsActions.updateAnnotationGroups(annotationGroups));
+      actions$ = of(AnnotationsActions.updateAnnotationGroups(annotationGroupSaveObjects));
       annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = jest.spyOn(annotationsService, 'saveAnnotationGroup').mockReturnValue(of(null));
+      const serviceSpy = jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       const result = await firstValueFrom(annotationsEffects.updateAnnotationGroups$);
       expect(result.type).toEqual(AnnotationsActions.updateAnnotationGroupsSuccess.type);
-      expect((result as any).payload).toEqual(expectedGroups);
-      expect(serviceSpy).toHaveBeenCalledTimes(2);
-      expect(serviceSpy).toHaveBeenCalledWith(expectedGroups[0]);
-      expect(serviceSpy).toHaveBeenCalledWith(expectedGroups[1]);
-
+      expect((result as any).payload).toEqual(annotationGroupSaveObjects);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledWith(annotationGroupSaveObjects);
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
-    it('should add current user info to all annotation groups that have no user info', () => {
-      const annotationGroups: AnnotationGroup[] = [
+    it('should return annotationsError when saveAnnotationGroups fails', async () => {
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
-          id: 'id1',
-          drawingId: 'drawingId1',
-          estimateId: 'estimateId1',
-          estimateLineItemId: null,
-          annotations: [<any>{ id: 'test1' }],
-          order: 1,
-        },
-        {
-          id: 'id2',
-          drawingId: 'drawingId2',
-          estimateId: 'estimateId2',
-          estimateLineItemId: null,
-          annotations: [<any>{ id: 'test2' }],
-          order: 2,
-        },
-      ];
-
-      const expectedGroups = annotationGroups.map((group) => ({
-        ...group,
-        user: {
-          id: 'abc42',
-          name: 'weasley',
-        },
-      }));
-
-      stateService = TestBed.inject(StateService);
-      stateService.userId$ = of('abc42');
-      stateService.userName$ = of('weasley');
-
-      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationGroups(annotationGroups) });
-      annotationsService = TestBed.inject(AnnotationsService);
-      jest.spyOn(annotationsService, 'saveAnnotationGroup').mockReturnValue(of(null));
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.updateAnnotationGroups$).toBeObservable(
-        hot('a', { a: AnnotationsActions.updateAnnotationGroupsSuccess(expectedGroups) })
-      );
-    });
-
-    it('should preserve existing user info in annotation groups that already have it', () => {
-      const annotationGroups: AnnotationGroup[] = [
-        {
-          id: 'id1',
-          drawingId: 'drawingId1',
-          estimateId: 'estimateId1',
-          estimateLineItemId: null,
-          annotations: [<any>{ id: 'test1' }],
-          user: {
-            id: 'def43',
-            name: 'potter',
+          annotationGroup: {
+            id: 'id1',
+            drawingId: 'drawingId1',
+            estimateId: 'estimateId1',
+            estimateLineItemId: null,
+            annotations: <any>[{ id: 'test1' }],
+            order: 1,
+            user: { id: '', name: '' },
           },
-          order: 1,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.updateWorkspaceScale,
         },
         {
-          id: 'id2',
-          drawingId: 'drawingId2',
-          estimateId: 'estimateId2',
-          estimateLineItemId: null,
-          annotations: [<any>{ id: 'test2' }],
-          // No user info
-          order: 2,
-        },
-      ];
-
-      const expectedGroups = [
-        // First group keeps its user info
-        annotationGroups[0],
-        // Second group gets new user info
-        {
-          ...annotationGroups[1],
-          user: {
-            id: 'abc42',
-            name: 'weasley',
+          annotationGroup: {
+            id: 'id2',
+            drawingId: 'drawingId2',
+            estimateId: 'estimateId2',
+            estimateLineItemId: null,
+            annotations: <any>[{ id: 'test2' }],
+            order: 2,
+            user: { id: '', name: '' },
           },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.updateWorkspaceScale,
         },
       ];
 
-      stateService = TestBed.inject(StateService);
-      stateService.userId$ = of('abc42');
-      stateService.userName$ = of('weasley');
-
-      actions$ = hot('a', { a: AnnotationsActions.updateAnnotationGroups(annotationGroups) });
+      actions$ = of(AnnotationsActions.updateAnnotationGroups(annotationGroupSaveObjects));
       annotationsService = TestBed.inject(AnnotationsService);
-      jest.spyOn(annotationsService, 'saveAnnotationGroup').mockReturnValue(of(null));
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      expect(annotationsEffects.updateAnnotationGroups$).toBeObservable(
-        hot('a', { a: AnnotationsActions.updateAnnotationGroupsSuccess(expectedGroups) })
-      );
-    });
-
-    it('should return annotationsError when any group fails to save', async () => {
-      const annotationGroups: AnnotationGroup[] = [
-        {
-          id: 'id1',
-          drawingId: 'drawingId1',
-          estimateId: 'estimateId1',
-          estimateLineItemId: null,
-          annotations: <any>[{ id: 'test1' }],
-          order: 1,
-          user: { id: '', name: '' },
-        },
-        {
-          id: 'id2', // This one will fail
-          drawingId: 'drawingId2',
-          estimateId: 'estimateId2',
-          estimateLineItemId: null,
-          annotations: <any>[{ id: 'test2' }],
-          order: 2,
-          user: { id: '', name: '' },
-        },
-        {
-          id: 'id3',
-          drawingId: 'drawingId3',
-          estimateId: 'estimateId3',
-          estimateLineItemId: null,
-          annotations: <any>[{ id: 'test3' }],
-          order: 3,
-          user: { id: '', name: '' },
-        },
-      ];
-
-      actions$ = of(AnnotationsActions.updateAnnotationGroups(annotationGroups));
-      annotationsService = TestBed.inject(AnnotationsService);
-
-      // First and third groups succeed, second fails
-      jest.spyOn(annotationsService, 'saveAnnotationGroup').mockImplementation((group: AnnotationGroup) => {
-        if (group.id === 'id2') {
-          return throwError(() => 'save error for id2');
-        }
-        return of(null);
-      });
+      jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(throwError(() => 'save error'));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
       const result = await firstValueFrom(annotationsEffects.updateAnnotationGroups$);
       expect(result.type).toEqual(AnnotationsActions.annotationsError.type);
-      expect(annotationsService.saveAnnotationGroup).toHaveBeenCalledTimes(3);
-    });
-
-    it('should call saveAnnotationGroup() and dispatch annotationsError when all groups fail', async () => {
-      const annotationGroups: AnnotationGroup[] = [
-        {
-          id: 'id1',
-          drawingId: 'drawingId1',
-          estimateId: 'estimateId1',
-          estimateLineItemId: null,
-          annotations: <any>[{ id: 'test1' }],
-          order: 1,
-          user: { id: '', name: '' },
-        },
-        {
-          id: 'id2',
-          drawingId: 'drawingId2',
-          estimateId: 'estimateId2',
-          estimateLineItemId: null,
-          annotations: <any>[{ id: 'test2' }],
-          order: 2,
-          user: { id: '', name: '' },
-        },
-      ];
-
-      actions$ = of(AnnotationsActions.updateAnnotationGroups(annotationGroups));
-      annotationsService = TestBed.inject(AnnotationsService);
-
-      // All groups fail to save
-      jest.spyOn(annotationsService, 'saveAnnotationGroup').mockReturnValue(throwError(() => 'save error'));
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      const result = await firstValueFrom(annotationsEffects.updateAnnotationGroups$);
-      expect(result.type).toEqual(AnnotationsActions.annotationsError.type);
-      expect(annotationsService.saveAnnotationGroup).toHaveBeenCalledTimes(2);
-    });
-
-    it('should dispatch annotationsError if the zip operator itself fails', async () => {
-      const annotationGroups: AnnotationGroup[] = [
-        { id: 'id1', drawingId: 'd1', estimateId: 'e1', estimateLineItemId: '', annotations: [], order: 1 },
-      ];
-      annotationsService = TestBed.inject(AnnotationsService);
-      jest.spyOn(annotationsService, 'saveAnnotationGroup').mockReturnValue(of(null));
-
-      const zipSpy = jest.spyOn(rxjs, 'zip').mockReturnValue(throwError(() => new Error('Unexpected zip failure')));
-
-      actions$ = of(AnnotationsActions.updateAnnotationGroups(annotationGroups));
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      stateService = TestBed.inject(StateService);
-
-      const result = await firstValueFrom(annotationsEffects.updateAnnotationGroups$);
-
-      expect(zipSpy).toHaveBeenCalled();
-      expect(result.type).toEqual(AnnotationsActions.annotationsError.type);
-      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
+      expect(annotationsService.saveAnnotationGroups).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -2196,12 +2037,16 @@ describe('AnnotationsEffects', () => {
       expect(result.type).toEqual(AnnotationsActions.updateAnnotationGroups.type);
       expect((result as any).payload).toEqual([
         {
-          id: 'payload-group-id',
-          estimateLineItemId: 'payload-takeoff-id',
-          annotations: [
-            { id: 'id0', takeoffId: 'payload-takeoff-id' },
-            { id: 'id1', takeoffId: 'payload-takeoff-id' },
-          ],
+          annotationGroup: {
+            id: 'payload-group-id',
+            estimateLineItemId: 'payload-takeoff-id',
+            annotations: [
+              { id: 'id0', takeoffId: 'payload-takeoff-id' },
+              { id: 'id1', takeoffId: 'payload-takeoff-id' },
+            ],
+          },
+          crudOperation: CrudOperation.save,
+          actionType: null,
         },
       ]);
 

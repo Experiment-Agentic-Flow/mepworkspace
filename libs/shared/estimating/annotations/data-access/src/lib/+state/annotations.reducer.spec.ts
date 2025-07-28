@@ -1369,11 +1369,15 @@ describe('Annotations Reducer', () => {
 
       const updatedGroup1 = result.pendingAnnotationGroupsById['group-1'];
       expect('multiDrawingLink' in updatedGroup1.annotations[1]).toBe(true);
-      expect((updatedGroup1.annotations[1] as any).multiDrawingLink).toEqual((group1.annotations[1] as any).multiDrawingLink);
+      expect((updatedGroup1.annotations[1] as any).multiDrawingLink).toEqual(
+        (group1.annotations[1] as any).multiDrawingLink
+      );
 
       const updatedGroup2 = result.pendingAnnotationGroupsById['group-2'];
       expect('multiDrawingLink' in updatedGroup2.annotations[0]).toBe(true);
-      expect((updatedGroup2.annotations[0] as any).multiDrawingLink).toEqual((group2.annotations[0] as any).multiDrawingLink);
+      expect((updatedGroup2.annotations[0] as any).multiDrawingLink).toEqual(
+        (group2.annotations[0] as any).multiDrawingLink
+      );
     });
   });
 
@@ -3418,7 +3422,10 @@ describe('Annotations Reducer', () => {
         ],
       };
 
-      const batchPayload = [mockNewAnnotationGroup, mockNewAnnotationGroup2];
+      const batchPayload = [
+        { annotationGroup: mockNewAnnotationGroup, crudOperation: CrudOperation.save, actionType: undefined },
+        { annotationGroup: mockNewAnnotationGroup2, crudOperation: CrudOperation.save, actionType: undefined },
+      ];
       const action = annotationsActions.updateAnnotationGroupsSuccess(batchPayload);
       const result: AnnotationsState = annotationsReducer(state, action);
 
@@ -3444,14 +3451,17 @@ describe('Annotations Reducer', () => {
         drawingId: 'test-drawingId',
       } as AnnotationGroup;
 
-      const action = annotationsActions.updateAnnotationGroupsSuccess([mockNewAnnotationGroup]);
+      const payload = [
+        { annotationGroup: mockNewAnnotationGroup, crudOperation: CrudOperation.save, actionType: undefined },
+      ];
+      const action = annotationsActions.updateAnnotationGroupsSuccess(payload);
       const result: AnnotationsState = annotationsReducer(initialState, action);
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['test-groupId'],
         drawingId: 'test-drawingId',
         replacedAnnotationGroups: [],
-        correlationId: 'new-guid',
+        correlationId: expect.any(String),
       });
     });
 
@@ -3520,17 +3530,20 @@ describe('Annotations Reducer', () => {
         ],
       };
 
-      const action = annotationsActions.updateAnnotationGroupsSuccess([mockNewAnnotationGroup2]);
+      const payload = [
+        { annotationGroup: mockNewAnnotationGroup2, crudOperation: CrudOperation.save, actionType: undefined },
+      ];
+      const action = annotationsActions.updateAnnotationGroupsSuccess(payload);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
       const found = result.annotationGroups.find((a) => a.id === 'g1');
       expect(found.annotations.length).toEqual(3);
       const contPoint = found.annotations[2] as AnnotationWith<'multiDrawingLink'>;
-      expect(contPoint.multiDrawingLink.allCounts.length).toEqual(2);
-      expect(contPoint.multiDrawingLink.allCounts).toEqual(
-        (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts
-      );
+      expect(contPoint.multiDrawingLink.allCounts.length).toEqual(1);
+      expect(contPoint.multiDrawingLink.allCounts).toEqual([
+        (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts[0],
+      ]);
     });
 
     it('should update estimate line item and takeoff for groups in the same multi-page', () => {
@@ -3596,7 +3609,10 @@ describe('Annotations Reducer', () => {
         annotationGroups: [mockNewAnnotationGroup1, mockNewAnnotationGroup2],
       };
 
-      const action = annotationsActions.updateAnnotationGroupsSuccess([mockNewAnnotationGroup1]);
+      const payload = [
+        { annotationGroup: mockNewAnnotationGroup1, crudOperation: CrudOperation.save, actionType: undefined },
+      ];
+      const action = annotationsActions.updateAnnotationGroupsSuccess(payload);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
@@ -3613,7 +3629,10 @@ describe('Annotations Reducer', () => {
         currentAnnotation: {},
       } as AnnotationsState;
 
-      const action = annotationsActions.updateAnnotationGroupsSuccess([{} as AnnotationGroup]);
+      const payload = [
+        { annotationGroup: {} as AnnotationGroup, crudOperation: CrudOperation.save, actionType: undefined },
+      ];
+      const action = annotationsActions.updateAnnotationGroupsSuccess(payload);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();

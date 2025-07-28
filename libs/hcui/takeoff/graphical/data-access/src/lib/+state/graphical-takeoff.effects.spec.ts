@@ -212,7 +212,18 @@ describe('GraphicalTakeoffEffects', () => {
         })
       );
 
-      expect(annotationsFacade.updateAnnotationsGroups).toHaveBeenCalledWith([annotationGroup1, annotationGroup2]);
+      expect(annotationsFacade.updateAnnotationsGroups).toHaveBeenCalledWith([
+        {
+          annotationGroup: annotationGroup1,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.updateWorkspaceScale,
+        },
+        {
+          annotationGroup: annotationGroup2,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.updateWorkspaceScale,
+        },
+      ]);
     });
 
     it('should not call updateAnnotationsGroups on the annotationsFacade if the EstimateItemQuantities update fails', () => {
