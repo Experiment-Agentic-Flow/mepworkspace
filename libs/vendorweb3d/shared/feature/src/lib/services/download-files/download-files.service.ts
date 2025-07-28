@@ -56,7 +56,7 @@ export class DownloadFilesService {
   async initDownloadFiles(
     productDetailsFile: ProductDetailsFile[],
     screenType: DownloadScreenType,
-    isBasicTreeStucture: boolean
+    isBasicTreeStructure: boolean
   ) {
     this.resetValues(screenType);
     const downloadScreenState = this.downloadScreenState[screenType];
@@ -103,7 +103,7 @@ export class DownloadFilesService {
             }),
           ]);
 
-          await this.handleFileDownloads(screenType, files, directoryHandle, isBasicTreeStucture);
+          await this.handleFileDownloads(screenType, files, directoryHandle, isBasicTreeStructure);
         }
 
         // if all downloads failed then we send the failed. If any file download was with success then we return a success
@@ -208,11 +208,11 @@ export class DownloadFilesService {
     screenType: DownloadScreenType,
     files: DownloadFile[],
     directoryHandle: FileSystemDirectoryHandle,
-    isBasicTreeStucture: boolean
+    isBasicTreeStructure: boolean
   ): Promise<void> {
     const results: FileDownloadResult[] = [];
     for (const file of files) {
-      const downloadPath = isBasicTreeStucture ? file.downloadPath.basic : file.downloadPath.advanced;
+      const downloadPath = isBasicTreeStructure ? file.downloadPath.basic : file.downloadPath.advanced;
       for (const fileDownload of file.fileDownloads) {
         let path = downloadPath;
         if (fileDownload.applicationVersion) {
