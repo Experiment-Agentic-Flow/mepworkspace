@@ -1282,12 +1282,19 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     return showGrey ? "lightgray" : "";
   }
 
+  private isInRange(value: number, start: number, end: number) {
+    if (start <= end)
+      return value >= start && value <= end;
+    
+    return value >= end && value <= start;
+  }
+
   columnHeaderBackgroundColor(columnIndex: number): string {
     const selection = this.viewState.getSelection();
     if (selection.isRowSelection)
       return this.headerNormalBackgroundColor;
     
-    if (selection.ranges.any((range) => columnIndex >= range.column1 && columnIndex <= range.column2))
+    if (selection.ranges.any((range) => this.isInRange(columnIndex, range.column1, range.column2)))
       return selection.isColumnSelection ? this.headerSelectionBackgroundColor : this.headerHighlightBackgroundColor;
 
     return this.headerNormalBackgroundColor;
@@ -1299,7 +1306,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     if (selection.isColumnSelection)
       return this.headerNormalBackgroundColor;
 
-    if (selection.ranges.any((range) => rowIndex>= range.row1 && rowIndex <= range.row2))
+    if (selection.ranges.any((range) => this.isInRange(rowIndex, range.row1, range.row2)))
       return selection.isRowSelection ?  this.headerSelectionBackgroundColor : this.headerHighlightBackgroundColor;
 
     return this.headerNormalBackgroundColor;
