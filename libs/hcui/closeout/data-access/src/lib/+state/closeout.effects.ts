@@ -1,24 +1,34 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { fetch, pessimisticUpdate } from '@ngrx/router-store/data-persistence';
 import { Store } from '@ngrx/store';
-import { forkJoin, of } from 'rxjs';
-import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { forkJoin, of, merge } from 'rxjs';
+import { catchError, concatMap, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { BreakdownsPayload, CloseoutQuote } from '../models';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
 import { CloseoutFacade } from './closeout.facade';
 import { CLOSEOUT_FEATURE_KEY, CloseoutPartialState, LaborSection } from './closeout.reducer';
+import {
+  createSignalRHub,
+  startSignalRHub,
+  signalrHubUnstarted,
+  switchMapHubToAction,
+  HubAction,
+} from 'ngrx-signalr-core';
+import { CLOSEOUT_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/closeout/tokens';
 
 @Injectable()
 export class CloseoutEffects {
   constructor(
     private actions$: Actions,
+    private actionsHub$: Actions<HubAction>,
     private closeoutFacade: CloseoutFacade,
     private closeoutPartialStateStore$: Store<CloseoutPartialState>,
-    private closeoutService: CloseoutService
+    private closeoutService: CloseoutService,
+    @Inject(CLOSEOUT_HUB_HOST_URI_BASE) private closeoutHub
   ) {}
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
 
@@ -585,7 +595,7 @@ export class CloseoutEffects {
               estimateId: quote.estimateId,
               description: quote.description,
               supplier: null,
-              cost: null,
+              cost: quote.cost,
               costAdjPercent: null,
               costAdjAmount: null,
               netCost: null,
@@ -1260,4 +1270,58 @@ export class CloseoutEffects {
     }
     this.closeoutFacade.raiseApiError(this.errorMessage);
   }
+
+  // --- SIGNALR HUB FOR QUOTE MARKUP UPDATES ---
+  private readonly closeoutQuotesHub = {
+    url: this.closeoutHub.url, // TODO: Replace with your actual hub URL
+    hubName: this.closeoutHub.hubName, // TODO: Replace with your actual hub name
+    automaticReconnect: true,
+  };
+
+  listenToQuoteMarkupUpdates$ = createEffect(() =>
+    this.actionsHub$?.pipe(
+      ofType(signalrHubUnstarted),
+      filter((action) => action.hubName === this.closeoutQuotesHub.hubName),
+      switchMapHubToAction(({ hub }) => {
+        // Listen for the QuoteMarkupUpdated event from the server
+        const onQuoteMarkupUpdated$ = hub
+          .on<{ quoteId: string; markupPercentage: number; quoteTotal: number }>('QuoteMarkupUpdated')
+          .pipe(
+            map((payload) => {
+              return CloseoutActions.updateQuoteMarkupSuccess({ quoteId: payload.quoteId, markup: payload.markupPercentage, quoteTotal: null });
+            })
+          );
+
+        // Listen for errors
+        const onQuoteMarkupUpdateError$ = hub
+          .on<{ quoteId: string; error: any }>('QuoteMarkupUpdateError')
+          .pipe(
+            map((payload) => {
+              return CloseoutActions.updateQuoteMarkupFailure({ quoteId: payload.quoteId, error: payload.error });
+            })
+          );
+
+        return merge(
+          onQuoteMarkupUpdated$,
+          onQuoteMarkupUpdateError$,
+          of(startSignalRHub(hub))
+        );
+      })
+    )
+  );
+
+  startCloseoutQuotesHub$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateQuoteMarkup), // Or another relevant action
+      map((action) => {
+        // var estimateId = action.estimateId;
+        // var estHub = {
+        //   url: `${this.closeoutHub.url}?estimateId=${estimateId}`,
+        //   hubName: this.closeoutHub.hubName,
+        //   automaticReconnect: true
+        // };
+        return createSignalRHub(this.closeoutHub);
+      })
+    )
+  );
 }

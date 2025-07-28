@@ -7,7 +7,7 @@ import { CloseoutFacade } from '../+state/closeout.facade';
 
 @Injectable()
 export class CustomStoreProviderService {
-  private cachedItems: CloseoutQuote[] = [];
+  public cachedItems: CloseoutQuote[] = [];
 
   constructor(
     private closeoutFacade: CloseoutFacade,
@@ -24,6 +24,13 @@ export class CustomStoreProviderService {
         return this.convertToPromise(success$, failure$);
       },
       update: (key, values: Partial<CloseoutQuote>) => {
+        const quoteToUpdate = this.cachedItems.find((quote) => quote.id === key);
+
+        const updateQuoteId = quoteToUpdate ? quoteToUpdate.id : null;
+        if(values.markup) {
+          this.closeoutFacade.updateQuoteMarkup(updateQuoteId, values.markup);
+        }
+
         // Add update functionality in follow up ticket
         const success$ = of(true);
         const failure$ = of(false);
