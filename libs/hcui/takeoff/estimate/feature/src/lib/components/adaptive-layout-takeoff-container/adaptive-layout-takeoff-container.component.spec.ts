@@ -220,9 +220,9 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
   describe('Area collapse and expand functionality', () => {
     it('should set collapsedSize to MIN_AREA_SIZE when toolbar reference is not available', () => {
       // Arrange
-      const expectedSize = 5;
+      const expectedSize = 5.5;
       component.splitConfig.isContainerVisible = true;
-      component.mepTakeoffToolbarRef = undefined;
+      component.takeoffToolbarRef = undefined;
 
       // Act
       component.collapseArea();
@@ -243,7 +243,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
         }),
       } as unknown as HTMLElement;
 
-      component.mepTakeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
+      component.takeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
 
       // Act
       component.collapseArea();
@@ -251,6 +251,17 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       // Assert
       expect(component.splitConfig.collapsedSize).toBe(expectedSize);
       expect(component.splitConfig.isContainerVisible).toBe(false);
+    });
+
+    it('should call refreshAuditTrail when collapseArea is called', () => {
+      // Arrange
+      const refreshSpy = jest.spyOn(component, 'refreshAuditTrail');
+
+      // Act
+      component.collapseArea();
+
+      // Assert
+      expect(refreshSpy).toHaveBeenCalled();
     });
 
     it('should set isContainerVisible to true when expandArea is called', () => {
