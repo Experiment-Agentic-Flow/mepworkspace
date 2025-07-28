@@ -662,7 +662,7 @@ describe('DrawingsEffects', () => {
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
         runScaleDetectionOption: RunScaleDetectionOption.No,
-        runTitleBlockInfoExtractionOption: false,
+        runTitleBlockExtraction: false,
       };
 
       actions$ = hot('-a-|', {
@@ -690,7 +690,7 @@ describe('DrawingsEffects', () => {
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
         runScaleDetectionOption: RunScaleDetectionOption.No,
-        runTitleBlockInfoExtractionOption: false,
+        runTitleBlockExtraction: false,
       };
 
       actions$ = hot('-a-|', {

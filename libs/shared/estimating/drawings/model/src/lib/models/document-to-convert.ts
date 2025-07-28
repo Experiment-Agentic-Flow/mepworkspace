@@ -10,5 +10,5 @@ export interface DocumentToConvert {
   scaleId: string;
   connectFileId: string;
   runScaleDetectionOption: RunScaleDetectionOption;
-  runTitleBlockInfoExtractionOption: boolean;
+  runTitleBlockExtraction: boolean;
 }
