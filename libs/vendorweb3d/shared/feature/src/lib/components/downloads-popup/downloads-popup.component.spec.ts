@@ -25,7 +25,7 @@ import {
   DxTabsModule,
   DxToastModule
 } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
 import {
@@ -49,7 +49,6 @@ describe('DownloadsPopupComponent', () => {
   let downloadHistoryListSubject: BehaviorSubject<Paginated<DownloadHistory>>;
   let downloadFilesService: DownloadFilesService;
   let toastControlService: ToastControlService;
-  let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
   let storeStub: Partial<jest.Mocked<Store>>;
 
   beforeEach(async () => {
@@ -57,10 +56,6 @@ describe('DownloadsPopupComponent', () => {
     downloadHistoryListSubject = new BehaviorSubject<Paginated<DownloadHistory>>(null);
     downloadCSVSubject = new BehaviorSubject<string>('');
     showPopupSubject = new BehaviorSubject<boolean>(false);
-    altchaVisibilitySubject = new BehaviorSubject<{ isVisible: boolean; screenType: string }>({
-      isVisible: false,
-      screenType: '',
-    });
 
     const popupControlServiceMock = {
       hideRoutePopup: new BehaviorSubject<boolean>(false),
@@ -70,15 +65,17 @@ describe('DownloadsPopupComponent', () => {
 
     const mockFileDownloadService = {
       downloading: of({ screen: '', isDownloading: false }),
-      downloadFilesInit: new Subject<boolean>(),
+      downloadFilesInit: new Subject<{ initDownload: boolean; screenType: DownloadScreenType }>(),
       initDownloadFiles: jest.fn(),
+      checkDownloadingProgress: jest.fn(),
       resetObservables: jest.fn(),
       downloadFilesSuccess: new Subject<DownloadFilesData>(),
       downloadFilesFailed: new Subject<DownloadFilesData>(),
-      browserNotSupportError: new Subject<string>(),
-      stopDownloading: jest.fn(),
-      saveCSV: jest.fn(),
-      challenge: new Subject<string>(),
+      browserNotSupportError: new Subject<DownloadScreenType>(),
+      openHistoryTab: new Subject<boolean>(),
+      cancelDownload: jest.fn(),
+      clearFilesSelection: new BehaviorSubject<boolean>(false),
+      saveCSV: jest.fn()
     };
 
     const mockToastControlService = {
@@ -120,7 +117,7 @@ describe('DownloadsPopupComponent', () => {
       imports: [DxPopupModule, DxButtonModule, DxDataGridModule, DxTabsModule, DxToastModule, HttpClientTestingModule],
       providers: [
         { provide: PopupControlService, useValue: popupControlServiceMock },
-        { provide: downloadFilesService, useValue: mockFileDownloadService },
+        { provide: DownloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
         { provide: Vendorweb3dFittingIssuesFacade, useFactory: () => fittingIssuesFacadeStub },
         { provide: ToastControlService, useValue: mockToastControlService },
@@ -317,52 +314,6 @@ describe('DownloadsPopupComponent', () => {
     });
   });
 
-  describe('Altcha Complete', () => {
-    it('should set altcha status and challenge id when captcha verified', () => {
-      const mockElement = {
-        verify: jest.fn(),
-        reset: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
-
-      const mockEvent = new CustomEvent('altchaComplete', {
-        detail: {
-          state: 'verified',
-        },
-      });
-
-      component.initiateFileDownload('1itm');
-      component.onAltchaComplete(mockEvent);
-
-      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
-    });
-
-    it('should reset capthca when captha unverified', () => {
-      const mockElement = {
-        verify: jest.fn(),
-        reset: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
-
-      const mockEvent = new CustomEvent('altchaComplete', {
-        detail: {
-          state: 'unverified',
-          payload: 'payload',
-        },
-      });
-
-      component.onAltchaComplete(mockEvent);
-
-      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
-    });
-  });
-
   describe('Download Notifications', () => {
     it('should handle download is successful', () => {
       component.ngOnInit();
@@ -394,11 +345,12 @@ describe('DownloadsPopupComponent', () => {
       expect(component.showToastNotification).toBe(true);
     });
 
-    it('should not display toast notification if no failed product IDs', () => {
+    it('should display toast notification if downloadFilesFailed but no failed product IDs', () => {
       component.ngOnInit();
       downloadFilesService.downloadFilesFailed.next({ screenType: DownloadScreenType.DownloadPopup, filesIds: [] });
-      expect(toastControlService.getFailedToastConfig).not.toHaveBeenCalled();
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(0, '720px');
       expect(component.toastConfig).toEqual({});
+      expect(component.showToastNotification).toBe(true);
     });
 
     it('should handle browser not supported error', () => {
@@ -411,10 +363,10 @@ describe('DownloadsPopupComponent', () => {
   });
 
   describe('cancelDownload', () => {
-    it('should call stopDownloading on fileDownloadService', () => {
-      component.cancelDownload();
+    it('should call cancelDownload on fileDownloadService', () => {
+    component.cancelDownload();
 
-      expect(downloadFilesService.stopDownloading).toBeDefined();
+    expect(downloadFilesService.cancelDownload).toHaveBeenCalledWith(DownloadScreenType.DownloadPopup);
     });
   });
 
@@ -570,29 +522,6 @@ describe('DownloadsPopupComponent', () => {
     component.showToastNotificationChange(false);
 
     expect(component.showToastNotification).toBe(false);
-  });
-
-  describe('isAltchaStatusVisible$', () => {
-    it('should emit true when screenType is ProductView and isVisible is true', () => {
-      altchaVisibilitySubject.next({
-        isVisible: true,
-        screenType: DownloadScreenType.DownloadPopup,
-      });
-      component.ngOnInit();
-      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(true);
-      });
-    });
-
-    it('should emit false when screenType is missing and isVisible is false', () => {
-      altchaVisibilitySubject.next({
-        isVisible: false,
-        screenType: null,
-      });
-      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(false);
-      });
-    });
   });
 
   describe('reportFittingIssue', () => {

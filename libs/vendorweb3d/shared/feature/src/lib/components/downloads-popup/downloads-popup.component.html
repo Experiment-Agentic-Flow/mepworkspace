@@ -28,7 +28,7 @@
         <div class="tab-content" *ngIf="downloadListFiles.length; else emptyDownloadList">
           <mep-downloads-files
             [files]="downloadListFiles"
-            [isAltchaStatusVisible]="isAltchaStatusVisible$ | async"
+            [isDownloading]="isDownloading"
             (selectFile)="setSelectedFiles($event)"
             (deleteFile)="deleteFile($event)"
             (loadFile)="initiateFileDownload($event)"
@@ -76,7 +76,7 @@
           mepSpinnerSize="large"
           mepSpinnerPosition="centre"
         ></div>
-        <div class="loading-results-text">Loading results</div>
+        <div class="loading-results-text">Loading...</div>
       </ng-template>
       <div>
         <div
@@ -97,8 +97,8 @@
             [isDownloading]="isDownloading"
             [downloadProgressPercent]="downloadProgressPercent"
             [isDownloadingSingleFile]="isDownloadingSingleFile"
+            [isCancelingDownload]="isCancelingDownload"
             [hasSelectedFiles]="selectedFiles.length > 0"
-            [isAltchaStatusVisible]="(isAltchaStatusVisible$ | async) && !selectedFileId"
             (add)="addSelectedFilesToDownloadList()"
             (clear)="clearDownloads()"
             (download)="initiateFileDownload()"
@@ -114,16 +114,6 @@
           (reviewStatus)="openRequestStatus()"
         >
         </mep-toast>
-        <altcha-widget
-          #altchaWidget
-          auto="off"
-          challengeurl="{{ challengeUrl }}"
-          ngDefaultControl
-          floating
-          hidelogo
-          hidefooter
-          (statechange)="onAltchaComplete($event)"
-        ></altcha-widget>
       </div>
     </div>
   </div>

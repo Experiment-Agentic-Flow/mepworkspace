@@ -630,7 +630,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
+  onElementGridUpdating(e: string){
+    this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
+  }
+
   onElementUpdated(e: string) {
+    this.mepGrid.dxGrid.instance.instance().endCustomLoading();
     (this.mepGrid.dxGrid.dataSource as DataSource).reload();
   }
 

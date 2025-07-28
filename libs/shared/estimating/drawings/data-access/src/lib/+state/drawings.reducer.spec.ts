@@ -48,6 +48,7 @@ import {
   nextDrawingSuccess,
   previousDrawingSuccess,
   realignDrawingOverlay,
+  scaleChangeSuccess,
   realignDrawingOverlayError,
   realignDrawingOverlaySuccess,
   refreshDrawingsSuccess,
@@ -1717,8 +1718,8 @@ describe('Drawings Reducer', () => {
     });
   });
 
-  describe('DrawingCommands.scaleChangeSuccess', () => {
-    it('should update both scale and scaleId properties', () => {
+  describe('DrawingCommands.updateTakeoffByScaleChangeSuccess', () => {
+    it('should update both scale and scaleId properties via scaleChangeSuccess', () => {
       const drawings = [
         { id: 'drawing-1', scale: { id: 'oldScaleId', name: 'Old Scale' }, scaleId: 'oldScaleId' },
         { id: 'drawing-2', scale: { id: 'otherScaleId', name: 'Other Scale' }, scaleId: 'otherScaleId' },
@@ -1727,7 +1728,7 @@ describe('Drawings Reducer', () => {
       const newScale = { id: 'newScaleId', name: 'New Scale' } as Scale;
       const state = { drawingsList: drawings } as DrawingsState;
 
-      const result = drawingsReducer(state, DrawingCommands.scaleChangeSuccess({ drawingId: 'drawing-1', newScale }));
+      const result = drawingsReducer(state, scaleChangeSuccess({ drawingId: 'drawing-1', newScale }));
 
       expect(result.drawingsList[0].scaleId).toBe('newScaleId');
       expect(result.drawingsList[0].scale).toEqual(newScale);
@@ -1776,6 +1777,26 @@ describe('Drawings Reducer', () => {
       expect(result.drawingsList[0].scaleId).toBe(previousScale.id);
       expect(result.drawingsList[0].scale).toEqual(previousScale);
       expect(result.previousScale).toEqual(null);
+
+      expect(result.drawingsList[1].scaleId).toBe('otherScaleId');
+      expect(result.drawingsList[1].scale).toEqual({ id: 'otherScaleId', name: 'Other Scale' });
+    });
+  });
+
+  describe('scaleChangeSuccess', () => {
+    it('should update both scale and scaleId properties directly', () => {
+      const drawings = [
+        { id: 'drawing-1', scale: { id: 'oldScaleId', name: 'Old Scale' }, scaleId: 'oldScaleId' },
+        { id: 'drawing-2', scale: { id: 'otherScaleId', name: 'Other Scale' }, scaleId: 'otherScaleId' },
+      ] as Drawing[];
+
+      const newScale = { id: 'newScaleId', name: 'New Scale' } as Scale;
+      const state = { drawingsList: drawings } as DrawingsState;
+
+      const result = drawingsReducer(state, scaleChangeSuccess({ drawingId: 'drawing-1', newScale }));
+
+      expect(result.drawingsList[0].scaleId).toBe('newScaleId');
+      expect(result.drawingsList[0].scale).toEqual(newScale);
 
       expect(result.drawingsList[1].scaleId).toBe('otherScaleId');
       expect(result.drawingsList[1].scale).toEqual({ id: 'otherScaleId', name: 'Other Scale' });
