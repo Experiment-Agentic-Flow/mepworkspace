@@ -29,12 +29,12 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { OPFSService } from './opfs.service';
 import { createDataProcessorWorker } from '../utils/data-processor-worker.util';
-import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/connect-file.constants';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/connect-file.constants';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -509,13 +509,13 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       switchMap(({ psetDefinitionsForConnectFileIds, ChangeSetDetails }) =>
         this.loadConnectFilesForProcessing(connectFileIds).pipe(
           switchMap((connectFilesData) =>
-            this.processDataInWorker(
+            this.processDataInWorker({
               connectFilesData,
-              jobModelsList,
+              modelsList: jobModelsList,
               isMetricJob,
               psetDefinitionsForConnectFileIds,
-              ChangeSetDetails // pass change set details for processing
-            )
+              changeSetDetails: ChangeSetDetails // pass change set details for processing
+            })
           ),
           switchMap((processedData) => this.saveProcessedData(estimateId, processedData))
         )
