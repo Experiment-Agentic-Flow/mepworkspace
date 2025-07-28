@@ -19,7 +19,7 @@ import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 
 const DEFAULT_AREA_SIZE = 50;
-const MIN_AREA_SIZE = 5;
+const MIN_AREA_SIZE = 5.5;
 
 export type TakeoffContainersStorage = {
   isContainerVisible: boolean;
@@ -51,7 +51,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
 
   @ViewChild('splitViewAuditTrail') splitViewAuditTrail: TakeoffAuditTrailComponent;
-  @ViewChild('mepTakeoffToolbar', { read: ElementRef }) mepTakeoffToolbarRef: ElementRef;
+  @ViewChild('takeoffToolbar', { read: ElementRef }) takeoffToolbarRef: ElementRef;
 
   takeoffLayoutModes = TakeoffLayoutMode;
   ToolbarOptions = ToolbarOptions;
@@ -162,7 +162,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   }
 
   collapseArea(): void {
-    const toolbarElement = this.mepTakeoffToolbarRef?.nativeElement as HTMLElement | undefined;
+    const toolbarElement = this.takeoffToolbarRef?.nativeElement as HTMLElement | undefined;
     const splitContainerElement = toolbarElement?.closest('.split-container') as HTMLElement | undefined;
 
     this.splitConfig.isContainerVisible = false;
@@ -176,6 +176,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     } else {
       this.splitConfig.collapsedSize = MIN_AREA_SIZE;
     }
+    this.refreshAuditTrail();
   }
 
   expandArea(): void {
