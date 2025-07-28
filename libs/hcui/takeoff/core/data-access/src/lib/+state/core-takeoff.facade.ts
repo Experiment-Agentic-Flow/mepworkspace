@@ -1,4 +1,4 @@
-import { Injectable, Signal, inject } from '@angular/core';
+import { Injectable, Signal, inject, signal } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { Actions, ofType } from '@ngrx/effects';
@@ -28,10 +28,11 @@ export class CoreTakeoffFacade {
   takeoffQuantityCleared$: Observable<void>;
   takeoffStarted$: Observable<ActiveTakeoff>;
   takeoffFinished$: Observable<void>;
-  takeoffCommitted$: Observable<void>;
+  panelCommitted$: Observable<void>;
   takeoffSuccess$: Observable<void>;
   takeoffError$: Observable<void>;
   contentLoadFailed$: Observable<boolean>;
+  graphicalTakeoff = signal(false);
 
   constructor() {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
@@ -57,7 +58,7 @@ export class CoreTakeoffFacade {
       )
     );
 
-    this.takeoffCommitted$ = this.actions$.pipe(ofType(TakeoffPanelAction.panelCommitted));
+    this.panelCommitted$ = this.actions$.pipe(ofType(TakeoffPanelAction.panelCommitted));
 
     this.takeoffSuccess$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitSuccess));
 
@@ -106,5 +107,9 @@ export class CoreTakeoffFacade {
 
   generateNewItemId() {
     this.store.dispatch(CoreTakeoffAction.generateNewItemId());
+  }
+
+  setGraphicalTakeoff(value: boolean) {
+    this.graphicalTakeoff.set(value);
   }
 }

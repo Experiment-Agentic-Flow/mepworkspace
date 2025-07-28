@@ -153,7 +153,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((data) => {
         if (data.groupsToCreate.length >= 1 && data.groupsToUpdate.length === 0 && data.groupIdsToDelete.length === 0) {
-          this.coreTakeoffFacade.commitTakeoff(); //
+          this.coreTakeoffFacade.commitTakeoff();
         } else {
           this.saveAnnotationGroups(data);
         }
@@ -163,6 +163,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.disableGraphicalTakeoff = takeoff.isLinked || takeoff.mode === TakeoffMode.Edit;
+      this.coreTakeoffFacade.setGraphicalTakeoff(true);
     });
 
     // Takeoff / Annotations orchestration streams.
@@ -360,7 +361,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   private endRun() {
-    this.coreTakeoffFacade.takeoffCommitted$
+    this.coreTakeoffFacade.panelCommitted$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.coreTakeoffFacade.activeTakeoff$))
       .subscribe(([_, activeTakeoff]) => {
         if (activeTakeoff.isLinked && activeTakeoff.mode === TakeoffMode.Add)
@@ -738,6 +739,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId, this.transactionId);
+    this.coreTakeoffFacade.setGraphicalTakeoff(false);
     this.unsubscribe$.next();
   }
 }
