@@ -297,21 +297,10 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         if (downloadFilesData.filesIds.length) {
           const productIds = downloadFilesData.filesIds;
           this.toastFilesCount = productIds.length;
-          this.updateDownloadListFiles(productIds);
           this.showSuccessToastNotification(productIds.length);
           this.updateDownloadHistory();
         }
       });
-  }
-
-  private updateDownloadListFiles(productIds: string[]): void {
-    const remainingDownloadListFiles = this.downloadListFiles.filter((file) => !productIds.includes(file.id));
-    if (remainingDownloadListFiles.length > 0) {
-      this.downloadFilesFacade.clearDownloadsList();
-      this.downloadFilesFacade.addDownloads(remainingDownloadListFiles, DownloadScreenType.DownloadPopup);
-    } else {
-      this.downloadFilesFacade.clearDownloadsList();
-    }
   }
 
   private showSuccessToastNotification(downloadCount: number): void {
