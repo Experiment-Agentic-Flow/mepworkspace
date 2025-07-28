@@ -17,7 +17,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   providedIn: 'root',
 })
 export class ConnectFileProcessor {
-  constructor() {}
   /**
    * Converts and aggregates ConnectFileItems by specified fields
    * @param connectFileItems The connect file items to group
@@ -148,10 +147,10 @@ export class ConnectFileProcessor {
     // const estimateId = this.estimatesApi.selectedEstimateId();
 
     // Add model ID and estimate ID to the item
-    const itemWithJobModelAndEstimateIds = modelId ? { ...item, jobModelId: modelId, estimateId: '123' } : item;
+    const itemWithModelId = modelId ? { ...item, jobModelId: modelId } : item;
 
     // Add to group
-    groups.get(compositeKey).push(itemWithJobModelAndEstimateIds);
+    groups.get(compositeKey).push(itemWithModelId);
     return groups;
   }
 

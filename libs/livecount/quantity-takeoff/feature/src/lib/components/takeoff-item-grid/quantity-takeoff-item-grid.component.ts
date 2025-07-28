@@ -55,14 +55,13 @@ import { clearSelectedAnnotation, CORE_CONNECT_FILE_ITEM_ATTRIBUTES } from '../.
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import {
   ActivePropertiesInfo,
-  ProductPsetProperties,
   Model3D,
   PropertyInfo,
   PropertyType,
   Update3DModelRequest,
 } from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
-import { ExposeTakeoffDataRequest } from 'libs/livecount/quantity-takeoff/data-access/src/lib/models/expose-takeoff-data-request';
+import { TakeoffDataPublishRequest } from 'libs/livecount/quantity-takeoff/data-access/src/lib/models/expose-takeoff-data-request';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -733,11 +732,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultCustomButtonToolbarItem,
-        id: 'exposeTakeoffDataButton',
-        imageSrc: 'assets/images/export.svg',
+        id: 'publishTakeoffDataButton',
+        imageSrc: 'assets/images/sync-pending.svg',
         disableItem$: this.isTakeoffItemsAvailable.asObservable().pipe(map((isAvailable) => !isAvailable)),
-        tooltipText: this.translocoService.translate(featureScopeName + '.exposeTakeoffData.tooltip'),
-        itemClicked: () => this.exposeTakeoffData(),
+        tooltipText: this.translocoService.translate(featureScopeName + '.publishTakeoffData.tooltip'),
+        itemClicked: () => this.publishTakeoffData(),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -778,40 +777,40 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     ];
   }
 
-  async exposeTakeoffData() {
+  async publishTakeoffData() {
     this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
 
-    const requiredTakeoffProperties = ['id', 'jobModelId', 'estimateId'];
+    const publishTakeoffDataRequest: TakeoffDataPublishRequest = this.buildPublishTakeoffDataRequest();
 
-    const exposeTakeoffDataRequest: ExposeTakeoffDataRequest = {
+    this.quantityTakeoffManagerFacade.publishTakeoffData(publishTakeoffDataRequest);
+
+    const response = await firstValueFrom(this.quantityTakeoffManagerFacade.publishTakeoffDataResponse$);
+
+    this.mepGrid.dxGrid.instance.instance().endCustomLoading();
+
+    this.handlePublishResponse(response);
+  }
+
+  private buildPublishTakeoffDataRequest(): TakeoffDataPublishRequest {
+    const requiredTakeoffProperties = ['id', 'jobModelId', 'estimateId'];
+    return {
       estimateId: this.selectedEstimateId,
       activeColumns: [
         ...requiredTakeoffProperties,
         ...this.activeColumnsList
-          .filter(col => 
-            // Exclude documentName and rowSelector columns
-            col.id !== 'documentName' && 
-            col.id !== 'origin' &&
-            col.id !== this.gridConfig.rowSelector
-          )
-          .map(col => col.id)
+          .filter((col) => col.id !== 'documentName' && col.id !== 'origin' && col.id !== this.gridConfig.rowSelector)
+          .map((col) => col.id),
       ],
     };
+  }
 
-    this.quantityTakeoffManagerFacade.exposeTakeoffData(exposeTakeoffDataRequest);
-
-    const response = await firstValueFrom(this.quantityTakeoffManagerFacade.exposeTakeoffDataResponse$);
-
-    this.mepGrid.dxGrid.instance.instance().endCustomLoading();
-
+  private handlePublishResponse(response: { isSuccess: boolean }) {
     if (response.isSuccess) {
       this.toastService.success(
-        this.translocoService.translate('quantityTakeoffFeature.exposeTakeoffData.successMessage')
+        this.translocoService.translate(featureScopeName + '.publishTakeoffData.successMessage')
       );
     } else {
-      this.toastService.error(
-        this.translocoService.translate('quantityTakeoffFeature.exposeTakeoffData.failureMessage')
-      );
+      this.toastService.error(this.translocoService.translate(featureScopeName + '.publishTakeoffData.failureMessage'));
     }
   }
 

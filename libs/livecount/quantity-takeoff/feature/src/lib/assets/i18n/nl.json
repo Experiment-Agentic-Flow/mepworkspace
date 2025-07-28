@@ -88,6 +88,11 @@
     "tooltip": "Gegevens downloaden",
     "label": "Takeoff Items"
   },
+  "publishTakeoffData": {
+    "tooltip": "Synchroniser les données pour WinEst",
+    "successMessage": "Données synchronisées avec succès",
+    "failureMessage": "Échec de la synchronisation des données"
+  },
   "varies": "Varieert",
   "cancel": "Annuleren"
 }

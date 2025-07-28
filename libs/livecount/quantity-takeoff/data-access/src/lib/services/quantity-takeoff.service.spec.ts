@@ -17,6 +17,7 @@ import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeo
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { ConnectFileItem } from '../models/connect-file-data.interface';
 
 describe('QuantityTakeoffService', () => {
   let service: QuantityTakeoffService;
@@ -133,6 +134,31 @@ describe('QuantityTakeoffService', () => {
     const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem/restoreQuantity`);
     expect(request.request.method).toEqual('PUT');
     expect(request.request.body).toEqual(restoreRequest);
+  });
+
+  describe('publishTakeoffData', () => {
+    it('should make a POST request to publishTakeoffData with correct body and params', () => {
+      const connectFileItems = [
+        { id: 'item1' } as ConnectFileItem,
+        { id: 'item2' } as ConnectFileItem
+      ];
+      // The EstimatesApi mock returns 'undefined' for selectedEstimateId by default, so override it for this test
+      const estimatesApi = TestBed.inject(EstimatesApi) as any;
+      estimatesApi.selectedEstimateId = jest.fn().mockReturnValue('est123');
+
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.publishTakeoffData(connectFileItems).subscribe();
+
+      const req = httpTestingController.expectOne(
+        r => r.url === `${quantityTakeoffURI}/QuantityTakeoffItem/publishTakeoffData` && r.method === 'POST'
+      );
+      expect(req.request.body).toEqual(connectFileItems);
+      expect(req.request.params.get('jobId')).toBe('est123');
+      expect(req.request.method).toBe('POST');
+      req.flush(true);
+    });
   });
 
   describe('getPsetDefinitions', () => {

@@ -9,7 +9,7 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { map, Observable, shareReplay, Subject, takeUntil, merge } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ExposeTakeoffDataRequest } from '../../models/expose-takeoff-data-request';
+import { TakeoffDataPublishRequest } from '../../models/expose-takeoff-data-request';
 /**
  * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only
@@ -29,13 +29,13 @@ export class QuantityTakeoffManagerFacade {
   connectModelsDataDownloaded$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataDownloaded);
   connectModelsDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataProcessed);
   activeProperties$: Observable<any>;
-  exposeTakeoffDataResponse$ = merge(
+  publishTakeoffDataResponse$ = merge(
     this.actions$.pipe(
-      ofType(quantityTakeoffManagerAction.exposeTakeoffDataSuccess),
+      ofType(quantityTakeoffManagerAction.publishTakeoffDataSuccess),
       map(() => ({ isSuccess: true }))
     ),
     this.actions$.pipe(
-      ofType(quantityTakeoffManagerAction.exposeTakeoffDataFailure),
+      ofType(quantityTakeoffManagerAction.publishTakeoffDataFailure),
       map(() => ({ isSuccess: false }))
     )
   );
@@ -108,8 +108,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.processModelUpdates({ jobModelsList }));
   }
 
-  exposeTakeoffData(exposeTakeoffDataRequest: ExposeTakeoffDataRequest) {
-    this.store.dispatch(quantityTakeoffManagerAction.exposeTakeoffData({ exposeTakeoffDataRequest }));
+  publishTakeoffData(takeoffDataPublishRequest: TakeoffDataPublishRequest) {
+    this.store.dispatch(quantityTakeoffManagerAction.publishTakeoffData({ takeoffDataPublishRequest }));
   }
 
   ngOnDestroy() {

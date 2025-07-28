@@ -31,9 +31,9 @@ export class QuantityTakeoffService {
     });
   }
 
-  exposeTakeoffData(connectFileItems: ConnectFileItem[]): Observable<boolean> {
-    const estimateId = this.estimatesApi.selectedEstimateId();
-    const params = new HttpParams().set('estimateId', estimateId);
+  publishTakeoffData(connectFileItems: ConnectFileItem[]): Observable<boolean> {
+    const jobId = this.estimatesApi.selectedEstimateId();
+    const params = new HttpParams().set('jobId', jobId);
     return this.httpClient.post<boolean>(
       `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/publishTakeoffData`,
       connectFileItems,
