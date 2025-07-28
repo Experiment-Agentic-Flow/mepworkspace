@@ -84,7 +84,7 @@ describe('DrawingsEffects', () => {
   });
 
   describe('scaleChangeSuccess$', () => {
-    it('should map updateTakeoffByScaleChangeSuccess to scaleChangeSuccess command', () => {
+    it('should map updateTakeoffByScaleChangeSuccess to updateTakeoffByScaleChangeSuccess command', () => {
       const mockScale: Scale = { id: 'scale-1', name: '1/4"=1\'', drawingLength: 100, screenLength: 25, scaleType: ScaleType.Imperial };
       const mockDrawingId = 'drawing-123';
       const inputAction = TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({
@@ -94,11 +94,28 @@ describe('DrawingsEffects', () => {
 
       scheduler.run(({ hot, expectObservable }) => {
         actions$ = hot('-a', { a: inputAction });
-        const expectedAction = DrawingCommands.scaleChangeSuccess({
+        const expectedAction = DrawingCommands.updateTakeoffByScaleChangeSuccess({
           drawingId: mockDrawingId,
           newScale: mockScale,
         });
         expectObservable(effects.scaleChangeSuccess$).toBe('-b', { b: expectedAction });
+      });
+    });
+  });
+
+  describe('scaleChangeFailed$', () => {
+    it('should map updateTakeoffByScaleChangeFailed to updateTakeoffByScaleChangeFailed command', () => {
+      const mockDrawingId = 'drawing-123';
+      const inputAction = TakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed({
+        drawingId: mockDrawingId,
+      });
+
+      scheduler.run(({ hot, expectObservable }) => {
+        actions$ = hot('-a', { a: inputAction });
+        const expectedAction = DrawingCommands.updateTakeoffByScaleChangeFailed({
+          drawingId: mockDrawingId,
+        });
+        expectObservable(effects.scaleChangeFailed$).toBe('-b', { b: expectedAction });
       });
     });
   });

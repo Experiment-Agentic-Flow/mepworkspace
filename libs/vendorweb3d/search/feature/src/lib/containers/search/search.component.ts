@@ -9,7 +9,7 @@ import {
   ViewChildren,
 } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable, skip, Subject, takeUntil, take, combineLatest, filter } from 'rxjs';
+import { Observable, skip, Subject, takeUntil, take, combineLatest, filter} from 'rxjs';
 import { ProductSelectionService } from '../../services/product-selection.service';
 import { SearchService } from '../../services/search.service';
 import { ProductsViewTypes, Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
@@ -567,6 +567,14 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
       product?.getNativeElement().scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+  }
+
+  get itemsCountText(): string {
+    if (!this.selectedProducts.length) {
+      return `${this.totalResultCount} results`;
+    }
+
+    return `${this.selectedProducts.length} of ${this.totalResultCount} selected`;
   }
 
   private checkUserAccess(): void {

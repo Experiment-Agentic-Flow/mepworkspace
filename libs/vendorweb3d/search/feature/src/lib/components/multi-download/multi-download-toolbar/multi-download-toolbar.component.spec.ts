@@ -3,7 +3,7 @@ import { MultiDownloadToolbarComponent } from './multi-download-toolbar.componen
 import { DownloadService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
-import { BehaviorSubject, of, Subject, take } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import {
   ConfirmDownloadPopupDescription,
   DownloadScreenType,
@@ -15,7 +15,7 @@ import {
   ProductDetails,
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 
@@ -26,14 +26,8 @@ describe('MultiDownloadToolbarComponent', () => {
   let searchFacade: Vendorweb3dSearchFacade;
   let popupService: PopupControlService;
   let downloadFilesService: DownloadFilesService;
-  let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
 
   beforeEach(async () => {
-    altchaVisibilitySubject = new BehaviorSubject<{ isVisible: boolean; screenType: string }>({
-      isVisible: false,
-      screenType: '',
-    });
-
     const mockDownloadFilesFacade = {
       addDownloads: jest.fn(),
       routePopupDoNotShow$: of(false),
@@ -53,11 +47,11 @@ describe('MultiDownloadToolbarComponent', () => {
     };
 
     const mockFileDownloadService = {
-      stopDownloading: jest.fn(),
+      cancelDownload: jest.fn(),
       downloading: new BehaviorSubject<DownloadState>({ screenType: '', isDownloading: false }),
       downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
-      challenge: new Subject<string>()
+      checkDownloadingProgress: jest.fn(),
     };
 
     await TestBed.configureTestingModule({
@@ -224,10 +218,10 @@ describe('MultiDownloadToolbarComponent', () => {
     expect(component.isAllOptionAvailable).toBe(true);
   });
 
-  it('should call stopDownloading when cancelDownloading is invoked', () => {
+  it('should call cancelDownload when cancelDownloading is invoked', () => {
     component.selectedProducts = [PRODUCT_DETAILS_MOCK];
-    component.cancelDownloading();
-    expect(downloadFilesService.stopDownloading).toHaveBeenCalled();
+    component.cancelDownload();
+    expect(downloadFilesService.cancelDownload).toHaveBeenCalledWith(DownloadScreenType.ProductView);
   });
 
   it('should set isDownloading to true when downloading subject emits true for ProductView', () => {
@@ -245,20 +239,20 @@ describe('MultiDownloadToolbarComponent', () => {
   it('should add files to download list', () => {
     component.addToDownloads({ downloadOption: MultiDownloadOptions.ITM, applicationVersion: null });
     const productFiles = [
-      { 
-        productId: 1, 
-        id: '1itm', 
-        fileType: 'itm', 
-        applicationVersion: null, 
-        fileName: 'Test product', 
+      {
+        productId: 1,
+        id: '1itm',
+        fileType: 'itm',
+        applicationVersion: null,
+        fileName: 'Test product',
         image: 'image1'
       },
-      { 
-        productId: 1, 
-        id: '1itm', 
-        fileType: 'itm', 
-        applicationVersion: null, 
-        fileName: 'Test product', 
+      {
+        productId: 1,
+        id: '1itm',
+        fileType: 'itm',
+        applicationVersion: null,
+        fileName: 'Test product',
         image: 'image1'
       }
     ];
@@ -268,37 +262,29 @@ describe('MultiDownloadToolbarComponent', () => {
   it('should call initDownloadFiles when downloadFilesInit emits true', () => {
     component.isBasicTreeStucture = false;
     component.downloadOption = MultiDownloadOptions.ITM;
-    const mockElement = {
-      verify: jest.fn(),
-      reset: jest.fn(),
-    };
-    component.altchaWidget = {
-      nativeElement: mockElement,
-    } as unknown as ElementRef;
 
     component.ngOnInit();
     downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
 
     expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(      [
-        { 
-          productId: 1,
-          id: '1itm', 
-          fileType: 'itm', 
-          applicationVersion: null, 
-          fileName: 'Test product', 
-          image: 'image1' 
-        },
-        { 
-          productId: 1,
-          id: '1itm', 
-          fileType: 'itm', 
-          applicationVersion: null, 
-          fileName: 'Test product', 
-          image: 'image1' 
-        }
-      ],
+      {
+        productId: 1,
+        id: '1itm',
+        fileType: 'itm',
+        applicationVersion: null,
+        fileName: 'Test product',
+        image: 'image1'
+      },
+      {
+        productId: 1,
+        id: '1itm',
+        fileType: 'itm',
+        applicationVersion: null,
+        fileName: 'Test product',
+        image: 'image1'
+      }
+    ],
       DownloadScreenType.ProductView,
-      component.altchaWidget,
       false
     );
   });
@@ -441,52 +427,6 @@ describe('MultiDownloadToolbarComponent', () => {
     });
   });
 
-  describe('Altcha Complete', () => {
-    it('should set altcha status and challenge id when captcha verified', () => {
-      const mockElement = {
-        verify: jest.fn(),
-        reset: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
-
-      const mockEvent = new CustomEvent('altchaComplete', {
-        detail: {
-          state: 'verified',
-        },
-      });
-
-      component.download({ downloadOption: MultiDownloadOptions.ALL, applicationVersion: 2024 });
-      component.onAltchaComplete(mockEvent);
-
-      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
-    });
-
-    it('should reset capthca when captha unverified', () => {
-      const mockElement = {
-        verify: jest.fn(),
-        reset: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
-
-      const mockEvent = new CustomEvent('altchaComplete', {
-        detail: {
-          state: 'unverified',
-          payload: 'payload',
-        },
-      });
-
-      component.onAltchaComplete(mockEvent);
-
-      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
-    });
-  });
-
   describe('populateSelectedFilesList', () => {
     it('should add rfa and itm files when downloadOption is ALL', () => {
       const products = [
@@ -571,7 +511,7 @@ describe('MultiDownloadToolbarComponent', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-             {
+            {
               fileName: 'ABB',
               image: 'image1',
               fileType: 'itm',
@@ -595,7 +535,7 @@ describe('MultiDownloadToolbarComponent', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-             {
+            {
               fileName: 'ABB',
               image: 'image1',
               fileType: 'itm',
@@ -729,26 +669,36 @@ describe('MultiDownloadToolbarComponent', () => {
     });
   });
 
-  describe('isAltchaStatusVisible$', () => {
-    it('should emit true when screenType is ProductView and isVisible is true', () => {
-      altchaVisibilitySubject.next({
-        isVisible: true,
-        screenType: DownloadScreenType.ProductView,
-      });
-      component.ngOnInit();
-      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(true);
-      });
+  describe('downloadStatusMessage', () => {
+    it('should return "Downloading File..." when isDownloadingSingleFile is true', () => {
+      component.isDownloadingSingleFile = true;
+      component.downloadProgressPercent = 0;
+      expect(component.downloadStatusMessage).toBe('Downloading File...');
     });
 
-    it('should emit false when screenType is missing and isVisible is false', () => {
-      altchaVisibilitySubject.next({
-        isVisible: false,
-        screenType: null,
-      });
-      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(false);
-      });
+    it('should return "Cancelling Download..." when isCancelingDownload is true', () => {
+      component.isCancelingDownload = true;
+      component.isDownloadingSingleFile = false;
+      component.downloadProgressPercent = 0;
+      expect(component.downloadStatusMessage).toBe('Cancelling Download...');
+    });
+
+    it('should return progress percent with two decimals when multiple files and downloadProgressPercent > 0', () => {
+      component.isDownloadingSingleFile = false;
+      component.downloadProgressPercent = 42.2;
+      expect(component.downloadStatusMessage).toBe('Downloading Files... (42.20%)');
+    });
+
+    it('should return progress percent with two decimals when multiple files and downloadProgressPercent has more decimals', () => {
+      component.isDownloadingSingleFile = false;
+      component.downloadProgressPercent = 42.1234;
+      expect(component.downloadStatusMessage).toBe('Downloading Files... (42.12%)');
+    });
+
+    it('should return "Downloading Files..." when multiple files and downloadProgressPercent is 0', () => {
+      component.isDownloadingSingleFile = false;
+      component.downloadProgressPercent = 0;
+      expect(component.downloadStatusMessage).toBe('Downloading Files...');
     });
   });
 });

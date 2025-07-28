@@ -1,7 +1,7 @@
 <div class="search-container">
-  <div *ngIf="areProductsLoading || (areProductDetailsLoading$ | async)">
+  <div *ngIf="areProductsLoading || (areProductDetailsLoading$ | async)" class="loading-spinner-container">
     <div [mepSpinner]="true" mepSpinnerSize="large"></div>
-    <div class="loading-text">Loading products</div>
+    <div class="loading-spinner-text">Loading...</div>
   </div>
   <div class="header-wrapper">
     <mep-general-page-header>
@@ -53,20 +53,16 @@
               ></mep-multi-select-checkbox>
             </ng-container>
 
-            <ng-container *ngIf="!selectedProducts.length">
-              <p class="total-result-count">{{ totalResultCount }} results</p>
-            </ng-container>
+            <p class="items-count">{{ itemsCountText }}</p>
 
-            <ng-container *ngIf="selectedProducts.length">
-              <mep-multi-download-toolbar
-                [selectedProducts]="selectedProducts"
-                [isMaxSelectionReached]="isMaxSelectionReached"
-                [totalResultCount]="totalResultCount"
-                [isBasicTreeStucture]="isBasicTreeStucture"
-              ></mep-multi-download-toolbar>
-            </ng-container>
+            <mep-multi-download-toolbar
+              class="multi-download-toolbar"
+              [selectedProducts]="selectedProducts"
+              [isMaxSelectionReached]="isMaxSelectionReached"
+              [totalResultCount]="totalResultCount"
+              [isBasicTreeStucture]="isBasicTreeStucture"
+            ></mep-multi-download-toolbar>
           </div>
-
           <div class="view-toggle-container">
             <div
               id="card-view-icon"

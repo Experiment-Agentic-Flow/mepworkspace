@@ -53,13 +53,16 @@ export class ToastControlService {
     };
   }
 
-  getFailedToastConfig(downloadedFilesCount: number, width: string): ToastConfig {
+  getFailedToastConfig(failedFilesCount: number, width: string): ToastConfig {
     return {
       width: width,
       mode: ToastMode.Error,
       linkMessage: null,
-      filesCount: downloadedFilesCount,
-      message: ToastMessage.DownloadFailed,
+      filesCount: failedFilesCount,
+      message:
+      !failedFilesCount || failedFilesCount === 0
+        ? 'Items have ' + ToastMessage.DownloadFailed
+        : (failedFilesCount === 1 ? 'item has' : 'items have') + ' ' + ToastMessage.DownloadFailed,
       icon: '/assets/images/icons/error-icon.svg',
     };
   }

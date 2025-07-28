@@ -129,7 +129,7 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(columnConfigurations.width).toEqual(85);
       expect(columnConfigurations.dataField).toEqual(columnName +'.value');
       expect(columnConfigurations.name).toEqual(columnName);
-      expect(columnConfigurations.dataType).toEqual('string');
+      expect(columnConfigurations.dataType).toEqual('number');
       expect(columnConfigurations.caption).toEqual('Length (ft)');
       expect(columnConfigurations.allowEditing).toBeTrue();
       expect(columnConfigurations.allowFiltering).toBeTrue();

@@ -6,7 +6,6 @@ export interface IFeatureToggle {
   TruEst_ImportFavourites: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LC_AutoCount: boolean;
-  TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_HVAC: boolean;
   Twine_LaborRateTables: boolean;
@@ -28,7 +27,6 @@ export interface IFeatureToggle {
   TruEst_DEV_ScaleChange: boolean;
   DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
-  TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -39,7 +37,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_ImportFavourites: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LC_AutoCount: boolean;
-  TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
   TruEst_AutomaticFittings: boolean;
   LC_DebugTools: boolean;
   TruEst_HVAC: boolean;
@@ -69,7 +66,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_ScaleChange: boolean;
   DEV_TruEst_Quotes: boolean;
   TruEst_Designations_AutoCreate: boolean;
-  TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -80,7 +76,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_ImportFavourites: false,
   TruEst_LC_AddersElevation: false,
   TruEst_LC_AutoCount: false,
-  TruEst_LC_2DCanvas_AutomateTakeoff: false,
   TruEst_AutomaticFittings: false,
   LC_DebugTools: false,
   TruEst_HVAC: false,
@@ -110,5 +105,4 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_ScaleChange: false,
   DEV_TruEst_Quotes: false,
   TruEst_Designations_AutoCreate: false,
-  TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo: false,
 };

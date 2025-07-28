@@ -24,6 +24,12 @@ export class TotalsPageItemDto {
   public colorItemBkgd: string;
   public isDeleted: boolean;
   public order: number;
+  public lastModified: Date;
+  public lastModifiedBy: string;
+  public lastModifiedById: string;
+  public created: Date;
+  public createdBy: string;
+  public createdById: string;
 }
 
 

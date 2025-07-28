@@ -3,7 +3,7 @@ Feature: Lcc Drawings Page Set Scale
 
 Scenario: Expand scale list and verify default scale values present 
   Given the estimator for <regionIndustry> has logged in
-  When the estimator uploads single page drawing
+  When the estimator uploads single page pdf drawing
   Then The default list of <unitOfMeasure> scales is present
 
     Examples: 
@@ -35,7 +35,7 @@ Scenario: Assign Single Scale To All Selected Drawings
 Scenario: Set Scale button diabled when no drawings selected
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a new <unitOfMeasure> job
-  When the estimator uploads single page drawing
+  When the estimator uploads single page pdf drawing
   Then The set scale button is disabled
 
       Examples: 

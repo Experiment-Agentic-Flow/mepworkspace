@@ -181,7 +181,8 @@ import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
-import { Store, StoreModule } from '@ngrx/store';
+import { Action, Store, StoreModule } from '@ngrx/store';
+import { provideStoreDevtools, StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { DxMenuModule, DxPopoverModule, DxTooltipModule } from 'devextreme-angular';
 import LogRocket from 'logrocket';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -259,7 +260,6 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { provideStoreDevtools } from '@ngrx/store-devtools';
 
 
   const providers: (EnvironmentProviders | Provider) = [
@@ -473,12 +473,22 @@ import { provideStoreDevtools } from '@ngrx/store-devtools';
             return undefined;
           }
         },
+        showSpinnerDuringScaleChange: isScaleChangeEnabled()
       };
     }),
   ];
   if(env.environment.type === 'dev') {
     providers.push(provideStoreDevtools({
       stateSanitizer: stateSanitizer,
+      // actionSanitizer: Redacts NgRx actions for Store Devtools to avoid logging sensitive payloads
+      // Also prevents circular serialization issues by stripping payloads from NgRx actions
+      actionSanitizer: (action) => {
+        if (action.type.includes('ngrx')) {
+          return { type: action.type } as Action<string>;
+        }
+
+        return action;
+      },
       maxAge: 50, // Retains last 50 states / actions
       logOnly: true, // Restrict extension to log-only mode i.e. no state changes such as rollback, commit, or manual dispatch
       autoPause: true, // Pauses recording actions and state changes when the extension window is not open
