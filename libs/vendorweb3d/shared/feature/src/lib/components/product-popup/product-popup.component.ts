@@ -30,7 +30,7 @@ import { GuestTermsService } from '../../services/guest-terms/guest-terms.servic
   standalone: false,
 })
 export class ProductPopupComponent implements OnInit, OnDestroy {
-  @Input() isBasicTreeStucture: boolean;
+  @Input() isBasicTreeStructure: boolean;
   private readonly unsubscribe$ = new Subject<void>();
   productDetails: ProductDetails;
   productFilesList: ProductDetailsFile[] = [];
@@ -272,7 +272,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
           this.fileDownloadService.initDownloadFiles(
             this.getFilesToDownload(),
             DownloadScreenType.ProductPopup,
-            this.isBasicTreeStucture
+            this.isBasicTreeStructure
           );
         }
       });
