@@ -5,12 +5,12 @@ import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRec, ViewRow, ViewSelection, ViewState } from '@hcworkspace/ecui/ui-common';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { RepositoryById, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { RepositoryById, TrackableChangeAddRecord, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SpreadsheetClipboard, SpreadsheetClipboardCell, SpreadsheetClipboardRow } from '@hcworkspace/ecui/ui-common';
-import { throwError } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { CostItem } from '../../../data/CostItem';
 import { CostType } from '../../../data/CostType';
 import { Estimate } from '../../../data/Estimate';
@@ -19,6 +19,7 @@ import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { WbsHierarchy, WbsItem, WbsType } from '../../../data/wbs-hierarchy-type-item';
 import { WbsItemFlags } from '../../../data/WbsItemFlags';
 import { EstimateItemsSpreadsheetRowCellCommandExecuter } from './estimateitems-spreadsheetrowcell-commandexecuter';
+import { EstimateChangeNotifier, EstimateDataAccess } from '../../../services/EstimateDataAccess';
 
 describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
@@ -29,8 +30,36 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
     let undoRedoStack: UndoRedoStack;
     let snackbarService: SnackbarService;
     let spreadsheetClipboard: SpreadsheetClipboard;
-
     const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
+
+
+    const esSvc = <any> {
+        update: (value) => of(value)
+    };    
+    const eiSvc = <any>{
+        // batchdelete(request: any) { return of(request) },
+        delete: (id: any) => of(true),
+        // batchaddOldTakeoffService(request: any) { return of(request) },
+        add: (dto: any) => of(dto),
+        addEstimateItems: (value: string[]) => of([])
+    };
+    const totalSvc = <any>{
+        updateEstimateTotalsById(item: any) { return of(true); },
+        createEstimateTotals(item: any) { return of(item); },
+        deleteEstimateTotalsById(id: string) { return of(true); }
+    };
+    const wbsLoadSave = <any>{
+        updateWbsEstimateIntersects(item: any) { return of(true); },
+        addOrUpdateWbsEstimateIntersects(item: any) { return of(item); },
+        deleteWbsEstimateIntersects(id: string) { return of(true); },
+        get wbsItemIntersectsUpdated$() {return of(undefined)},
+        get wbsItemIntersectsUpdateFailed$() {return of(undefined)},
+        get wbsItemIntersectsDeleted$() {return of(undefined)},
+        get wbsItemIntersectsDeleteFailed$() {return of(undefined)}
+
+    };
+    const ecNotifier = new EstimateChangeNotifier();
+
 
     function createUnitDto(code: string, name: string, unitTypeId?: string) {
         const dto = new UnitDto();
@@ -665,4 +694,63 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
     });
 
+    describe('AddNew command', () => {
+        it("should query AddNew", () => {
+            const state = new CommandState(false);
+            const estimate = new Estimate('1', 'est');
+            const estimateViewRecManager = new EstimateViewRecManager(subject.viewState, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
+            estimateViewRecManager.viewRecParent = estimate;
+            estimateViewRecManager.estimate = estimate;
+            subject.viewState.viewRecManager = estimateViewRecManager;
+
+            estimate.readOnly = false;
+            expect(subject.queryAddNew(state, 1)).toBe(true);
+            estimate.readOnly = true;
+            expect(subject.queryAddNew(state, 1)).toBe(false);
+        });
+
+        it("should execute AddNew", () => {
+            const estimate = new Estimate('1', 'est');
+            const estimateViewRecManager = new EstimateViewRecManager(subject.viewState, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
+            estimateViewRecManager.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+            estimateViewRecManager.viewRecParent = estimate;
+            estimateViewRecManager.estimate = estimate;
+            subject.viewState.viewRecManager = estimateViewRecManager;
+            const spyAdd = spyOn(estimateViewRecManager.estimateDataAccess, 'addItem').and.callThrough();
+            expect(subject.executeAddNew(1)).toBe(true);
+            expect(spyAdd).toHaveBeenCalled();
+        });        
+
+        it("should addNewSuccess", () => {
+            const estimate = new Estimate('1', 'est');
+            const estimateItem = new EstimateItem(estimate, 'estimateItemId2');
+            const estimateViewRecManager = new EstimateViewRecManager(subject.viewState, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
+            estimateViewRecManager.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+            estimateViewRecManager.viewRecParent = estimate;
+            estimateViewRecManager.estimate = estimate;
+            subject.viewState.viewRecManager = estimateViewRecManager;
+
+            let trackableChangeAdd = new TrackableChangeAddRecord(estimateItem);
+            const spy = spyOn(subject.viewState, 'gridDataHasChanged').and.callThrough();
+            const result = { estimateId: estimate.id, trackableChanges: [trackableChangeAdd]};
+            subject.addNewSuccess(estimateItem.id, result);
+            expect(spy).toHaveBeenCalled();
+        });  
+
+        it("should addNewFailed", () => {
+            const estimate = new Estimate('1', 'est');
+            const estimateItem = new EstimateItem(estimate, 'estimateItemId2');
+            const estimateViewRecManager = new EstimateViewRecManager(subject.viewState, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
+            estimateViewRecManager.estimateDataAccess = new EstimateDataAccess(estimate, esSvc, eiSvc, totalSvc, wbsLoadSave, ecNotifier);
+            estimateViewRecManager.viewRecParent = estimate;
+            estimateViewRecManager.estimate = estimate;
+            subject.viewState.viewRecManager = estimateViewRecManager;
+
+            let trackableChangeAdd = new TrackableChangeAddRecord(estimateItem);
+            const spy = spyOn(subject.snackbarService, 'show').and.callThrough();
+            const error = { estimateId: estimate.id, trackableChanges: [trackableChangeAdd]};
+            subject.addNewFailed(estimateItem.id, error);
+            expect(spy).toHaveBeenCalled();
+        });  
+    });  
 });
