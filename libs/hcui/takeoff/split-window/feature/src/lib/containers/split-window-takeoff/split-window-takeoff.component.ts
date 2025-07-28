@@ -4,7 +4,18 @@ import { Router } from '@angular/router';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import { BehaviorSubject, Observable, Subject, combineLatest, filter, take, takeUntil } from 'rxjs';
+import {
+  BehaviorSubject,
+  Observable,
+  Subject,
+  combineLatest,
+  distinctUntilChanged,
+  filter,
+  map,
+  merge,
+  take,
+  takeUntil,
+} from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
@@ -37,7 +48,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
   readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
   readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
-  
+
 
   activeBottomPanel: TakeoffBottomPanelType;
   isPrimaryDrawingLoaded = false;
@@ -47,6 +58,16 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private transactionId: string = Guid.create().toString();
   isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
+
+  isSpinnerVisible = toSignal(
+    merge(
+      this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$.pipe(
+        map((action) => !action.isWindowDrawingLoaded)
+      ),
+      this.takeoffOrchestratorApi.isChangeScaleInProgress$
+    ).pipe(distinctUntilChanged()),
+    { initialValue: true }
+  );
 
   private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     'TruEst_DEV_ImproveAuditTrailVisibility'
