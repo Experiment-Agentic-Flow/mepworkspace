@@ -309,7 +309,7 @@ export class DownloadFilesService {
           try {
             const fileExists = await this.fileExists(directoryHandle, path, fileName, fileType);
             if (fileExists && downloadScreenState.skipExistingFiles) {
-              addSuccessfulDownload(fileId, productId);
+              this.addSuccessfulDownload(downloadScreenState, fileId, productId);
               return;
             }
 
@@ -324,7 +324,7 @@ export class DownloadFilesService {
                   await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
                 }
 
-                addSuccessfulDownload(fileId, productId);
+                this.addSuccessfulDownload(downloadScreenState, fileId, productId);
               }
             }
           } catch {
@@ -345,12 +345,12 @@ export class DownloadFilesService {
         })
       );
     }
+  }
 
-    function addSuccessfulDownload(fileId: string, productId: number) {
-      downloadScreenState.successedDownloadedFilesIds.push(fileId);
-      if (!downloadScreenState.successedDownloadedProductsIds.includes(productId)) {
-        downloadScreenState.successedDownloadedProductsIds.push(productId);
-      }
+  private addSuccessfulDownload(downloadScreenState: DownloadScreenState, fileId: string, productId: number) {
+    downloadScreenState.successedDownloadedFilesIds.push(fileId);
+    if (!downloadScreenState.successedDownloadedProductsIds.includes(productId)) {
+      downloadScreenState.successedDownloadedProductsIds.push(productId);
     }
   }
 
