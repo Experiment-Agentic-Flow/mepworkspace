@@ -56,7 +56,7 @@ export class DownloadFilesService {
   async initDownloadFiles(
     productDetailsFile: ProductDetailsFile[],
     screenType: DownloadScreenType,
-    isBasicTreeStucture: boolean
+    isBasicTreeStructure: boolean
   ) {
     this.resetValues(screenType);
     const downloadScreenState = this.downloadScreenState[screenType];
@@ -103,7 +103,7 @@ export class DownloadFilesService {
             }),
           ]);
 
-          await this.handleFileDownloads(screenType, files, directoryHandle, isBasicTreeStucture);
+          await this.handleFileDownloads(screenType, files, directoryHandle, isBasicTreeStructure);
         }
 
         // if all downloads failed then we send the failed. If any file download was with success then we return a success
@@ -218,11 +218,11 @@ export class DownloadFilesService {
     screenType: DownloadScreenType,
     files: DownloadFile[],
     directoryHandle: FileSystemDirectoryHandle,
-    isBasicTreeStucture: boolean
+    isBasicTreeStructure: boolean
   ): Promise<void> {
     const results: FileDownloadResult[] = [];
     for (const file of files) {
-      const downloadPath = isBasicTreeStucture ? file.downloadPath.basic : file.downloadPath.advanced;
+      const downloadPath = isBasicTreeStructure ? file.downloadPath.basic : file.downloadPath.advanced;
       for (const fileDownload of file.fileDownloads) {
         let path = downloadPath;
         if (fileDownload.applicationVersion) {
@@ -276,17 +276,19 @@ export class DownloadFilesService {
     const downloadScreenState = this.downloadScreenState[screenType];
 
     if (
-      !downloadScreenState.confirmReplaceAll &&
-      !downloadScreenState.cancelAllDownloadsWithExistingNames &&
-      totalCount > 0
+      downloadScreenState.replaceExistingFiles ||
+      downloadScreenState.skipExistingFiles ||
+      totalCount === 0
     ) {
-      const userResponse = await this.showReplacePopup(totalCount, firstExistingFileName);
+      return;
+    }
 
-      if (userResponse === PopupResponse.Replace) {
-        downloadScreenState.confirmReplaceAll = true;
-      } else if (userResponse === PopupResponse.Cancel) {
-        downloadScreenState.cancelAllDownloadsWithExistingNames = true;
-      }
+    const userResponse = await this.showReplacePopup(totalCount, firstExistingFileName);
+
+    if (userResponse === PopupResponse.Replace) {
+      downloadScreenState.replaceExistingFiles = true;
+    } else if (userResponse === PopupResponse.Cancel) {
+      downloadScreenState.skipExistingFiles = true;
     }
   }
 
@@ -316,7 +318,8 @@ export class DownloadFilesService {
 
           try {
             const fileExists = await this.fileExists(directoryHandle, path, fileName, fileType);
-            if (fileExists && downloadScreenState.cancelAllDownloadsWithExistingNames) {
+            if (fileExists && downloadScreenState.skipExistingFiles) {
+              this.addSuccessfulDownload(downloadScreenState, fileId, productId);
               return;
             }
 
@@ -331,10 +334,7 @@ export class DownloadFilesService {
                   await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
                 }
 
-                downloadScreenState.successedDownloadedFilesIds.push(fileId);
-                if (!downloadScreenState.successedDownloadedProductsIds.includes(productId)) {
-                  downloadScreenState.successedDownloadedProductsIds.push(productId);
-                }
+                this.addSuccessfulDownload(downloadScreenState, fileId, productId);
               }
             }
           } catch {
@@ -354,6 +354,13 @@ export class DownloadFilesService {
           }
         })
       );
+    }
+  }
+
+  private addSuccessfulDownload(downloadScreenState: DownloadScreenState, fileId: string, productId: number) {
+    downloadScreenState.successedDownloadedFilesIds.push(fileId);
+    if (!downloadScreenState.successedDownloadedProductsIds.includes(productId)) {
+      downloadScreenState.successedDownloadedProductsIds.push(productId);
     }
   }
 
@@ -456,8 +463,8 @@ export class DownloadFilesService {
       isDownloading: false,
       files: [],
       processedFilesCount: 0,
-      cancelAllDownloadsWithExistingNames: false,
-      confirmReplaceAll: false,
+      skipExistingFiles: false,
+      replaceExistingFiles: false,
       successedDownloadedFilesIds: [],
       successedDownloadedProductsIds: [],
       failedDownloadedFilesIds: [],
