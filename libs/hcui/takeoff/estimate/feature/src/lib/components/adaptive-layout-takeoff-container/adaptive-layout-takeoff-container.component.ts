@@ -18,13 +18,10 @@ import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 
-const DEFAULT_AREA_SIZE = 50;
-const MIN_AREA_SIZE = 5.5;
-
 export type TakeoffContainersStorage = {
   isContainerVisible: boolean;
   size: number;
-  collapsedSize: number;
+  collapsedSize?: number;
 };
 
 @Component({
@@ -55,10 +52,10 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
 
   takeoffLayoutModes = TakeoffLayoutMode;
   ToolbarOptions = ToolbarOptions;
+  private readonly DEFAULT_AREA_SIZE = 50;
   splitConfig: TakeoffContainersStorage = {
     isContainerVisible: true,
-    size: DEFAULT_AREA_SIZE,
-    collapsedSize: MIN_AREA_SIZE,
+    size: this.DEFAULT_AREA_SIZE
   };
 
   get activeSearchContainer(): TakeoffContainerType {
@@ -161,33 +158,28 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     }
   }
 
-  collapseArea(): void {
+  collapseTakeoffArea(): void {
     const toolbarElement = this.takeoffToolbarRef?.nativeElement as HTMLElement | undefined;
     const splitContainerElement = toolbarElement?.closest('.split-container') as HTMLElement | undefined;
 
     this.splitConfig.isContainerVisible = false;
-
-    if (toolbarElement && splitContainerElement) {
-      const percent = Math.min(
-        100,
-        Math.max(0, (toolbarElement.offsetHeight / splitContainerElement.offsetHeight) * 100)
-      );
-      this.splitConfig.collapsedSize = percent;
-    } else {
-      this.splitConfig.collapsedSize = MIN_AREA_SIZE;
-    }
+    const percent = Math.min(
+      100,
+      Math.max(0, (toolbarElement.offsetHeight / splitContainerElement.offsetHeight) * 100)
+    );
+    this.splitConfig.collapsedSize = percent;
     this.refreshAuditTrail();
   }
 
-  expandArea(): void {
+  expandTakeoffArea(): void {
     this.splitConfig.isContainerVisible = true;
   }
 
   onToggleCollapseButton(isCollapsed: boolean): void {
     if (isCollapsed) {
-      this.collapseArea();
+      this.collapseTakeoffArea();
     } else {
-      this.expandArea();
+      this.expandTakeoffArea();
     }
   }
 }
