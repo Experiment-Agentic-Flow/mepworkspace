@@ -31,7 +31,7 @@ export class SplitWindowDrawingTakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(SplitWindowBroadcastActions.broadcastCommitTakeoffFromSplitDrawing),
       map(() => {
-        return CoreTakeoffAction.commitTakeoff();
+        return CoreTakeoffAction.commitTakeoff(null);
       })
     )
   );

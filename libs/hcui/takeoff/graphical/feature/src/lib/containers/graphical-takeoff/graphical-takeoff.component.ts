@@ -153,7 +153,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((data) => {
         if (data.groupsToCreate.length >= 1 && data.groupsToUpdate.length === 0 && data.groupIdsToDelete.length === 0) {
-          this.coreTakeoffFacade.commitTakeoff();
+          this.coreTakeoffFacade.commitTakeoff(data.groupsToCreate);
         } else {
           this.saveAnnotationGroups(data);
         }
@@ -364,9 +364,12 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.panelCommitted$
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.coreTakeoffFacade.activeTakeoff$))
       .subscribe(([_, activeTakeoff]) => {
-        if (activeTakeoff.isLinked && activeTakeoff.mode === TakeoffMode.Add)
+        if (activeTakeoff.isLinked && activeTakeoff.mode === TakeoffMode.Add) {
+          // If the active takeoff is linked and in add mode, end the run through the canvas manager
           this.sharedGraphicalTakeoffApi.endRun(false);
-        else this.coreTakeoffFacade.commitTakeoff();
+        } else {
+          this.coreTakeoffFacade.commitTakeoff();
+        }
       });
   }
 

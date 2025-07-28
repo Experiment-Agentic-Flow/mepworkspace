@@ -3,6 +3,7 @@ import { CustomItemsTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/custom-
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../custom-items-flags';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-custom-items-takeoff-panel',
@@ -23,7 +24,7 @@ export class CustomItemsTakeoffPanelComponent {
     FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
   );
 
-  onTakeoffCommitted() {
-    this.customItemsTakeoffPanelFacade.takeoffCommitted();
+  onTakeoffCommitted(annotationGroups: AnnotationGroup[] | null) {
+    this.customItemsTakeoffPanelFacade.takeoffCommitted(annotationGroups);
   }
 }

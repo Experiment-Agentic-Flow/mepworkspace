@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as createCustomItemPanelActions from './create-custom-item-panel.actions';
 import { CustomItemsTakeoffPartialState } from '../custom-items-takeoff.reducer';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
  * Ngrx facade that exposes state that is relevant for the CreateCustomItemPanelComponent
@@ -12,7 +13,7 @@ import { CustomItemsTakeoffPartialState } from '../custom-items-takeoff.reducer'
 export class CreateCustomItemPanelFacade {
   constructor(private store: Store<CustomItemsTakeoffPartialState>) {}
 
-  takeoffCommitted() {
-    this.store.dispatch(createCustomItemPanelActions.takeoffCommitted());
+  takeoffCommitted(annotationGroups?: AnnotationGroup[] | null) {
+    this.store.dispatch(createCustomItemPanelActions.takeoffCommitted({ annotationGroups }));
   }
 }

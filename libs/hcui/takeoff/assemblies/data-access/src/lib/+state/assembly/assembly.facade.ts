@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import * as AssemblyAction from './assembly.actions';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable()
 export class AssemblyFacade {
@@ -33,8 +34,8 @@ export class AssemblyFacade {
     this.store.dispatch(AssemblyAction.assemblyLengthChanged({ length: length }));
   }
 
-  takeoffCommitted() {
-    this.store.dispatch(AssemblyAction.takeoffCommitted());
+  takeoffCommitted(annotationGroups?: AnnotationGroup[] | null) {
+    this.store.dispatch(AssemblyAction.takeoffCommitted({ annotationGroups }));
   }
 
   takeoffEdited() {
