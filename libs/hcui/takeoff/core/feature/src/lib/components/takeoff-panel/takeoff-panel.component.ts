@@ -70,7 +70,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     this.toggleVisibilityOnOpenChange();
 
     this.takeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      //this.commitTakeoff();
       this.committed.emit();
     });
 
@@ -114,8 +113,11 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
   private commitTakeoff() {
     if (this.takeoffPanelForm.valid) {
-      this.takeoffPanelFacade.takeoffPanelCommitted(); //
-      //this.committed.emit();
+      this.takeoffPanelFacade.takeoffPanelCommitted();
+
+      if (!this.coreTakeoffFacade.graphicalTakeoff()) {
+        this.committed.emit();
+      }
     } else {
       this.validateAllFormFields(this.takeoffPanelForm);
     }
