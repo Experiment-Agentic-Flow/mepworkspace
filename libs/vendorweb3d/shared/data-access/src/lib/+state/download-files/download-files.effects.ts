@@ -81,7 +81,10 @@ export class Vendorweb3dDownloadFilesEffects {
       switchMap((action) =>
         this.downloadFilesService
           .downloadFiles(action.params, action.challenge)
-          .pipe(map((downloadFiles) => DownloadFilesActions.downloadFilesSuccess({ downloadFiles })))
+          .pipe(
+            map((downloadFiles) => DownloadFilesActions.downloadFilesSuccess({ downloadFiles })),
+            catchError((error) => of(DownloadFilesActions.downloadFilesFailure({ errorMessage: error })))
+          )
       )
     )
   );

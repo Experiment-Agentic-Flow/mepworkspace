@@ -52,4 +52,37 @@ describe('DownloadsPopupActionsComponent', () => {
 
     expect(component.cancel.emit).toHaveBeenCalled();
   });
+
+  describe('downloadStatusMessage', () => {
+    it('should return "Downloading File..." when isDownloadingSingleFile is true', () => {
+      component.isDownloadingSingleFile = true;
+      component.downloadProgressPercent = 0;
+      expect(component.downloadStatusMessage).toBe('Downloading File...');
+    });
+
+    it('should return "Cancelling Download..." when isCancelingDownload is true', () => {
+      component.isCancelingDownload = true;
+      component.isDownloadingSingleFile = false;
+      component.downloadProgressPercent = 0;
+      expect(component.downloadStatusMessage).toBe('Cancelling Download...');
+    });
+
+    it('should return progress percent with two decimals when multiple files and downloadProgressPercent > 0', () => {
+      component.isDownloadingSingleFile = false;
+      component.downloadProgressPercent = 42.2;
+      expect(component.downloadStatusMessage).toBe('Downloading Files... (42.20%)');
+    });
+
+    it('should return progress percent with two decimals when multiple files and downloadProgressPercent has more decimals', () => {
+      component.isDownloadingSingleFile = false;
+      component.downloadProgressPercent = 42.1234;
+      expect(component.downloadStatusMessage).toBe('Downloading Files... (42.12%)');
+    });
+
+    it('should return "Downloading Files..." when multiple files and downloadProgressPercent is 0', () => {
+      component.isDownloadingSingleFile = false;
+      component.downloadProgressPercent = 0;
+      expect(component.downloadStatusMessage).toBe('Downloading Files...');
+    });
+  });
 });

@@ -7,6 +7,10 @@
   gap: 8px;
 }
 
+.max-selection-warning {
+  padding-bottom: 2px;
+}
+
 .download-dropdown-box {
   width: 165px;
   height: 32px;
@@ -85,10 +89,6 @@
       color: $buildable-content-primary;
     }
   }
-}
-
-.selected-items-count {
-  margin: 0;
 }
 
 .multi-download-container {
