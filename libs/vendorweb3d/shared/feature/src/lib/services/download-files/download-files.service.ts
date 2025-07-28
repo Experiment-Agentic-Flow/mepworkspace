@@ -323,25 +323,25 @@ export class DownloadFilesService {
               return;
             }
 
-            if (downloadItem.fileUrl) {
-              const fileBlob: Blob | undefined = await this.downloadBlobFile(downloadItem.fileUrl);
+            if (!downloadItem.fileUrl) {
+              this.addFailedDownload(downloadScreenState, fileId, productId);
+              return;
+            }
 
-              if (fileBlob) {
-                await firstValueFrom(this.saveFile(path, fileName, fileType, fileBlob, directoryHandle));
+            const fileBlob: Blob | undefined = await this.downloadBlobFile(downloadItem.fileUrl);
 
-                const imageBlob: Blob | undefined = await this.downloadBlobFile(downloadItem.imageUrl);
-                if (imageBlob) {
-                  await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
-                }
+            if (fileBlob) {
+              await firstValueFrom(this.saveFile(path, fileName, fileType, fileBlob, directoryHandle));
 
-                this.addSuccessfulDownload(downloadScreenState, fileId, productId);
+              const imageBlob: Blob | undefined = await this.downloadBlobFile(downloadItem.imageUrl);
+              if (imageBlob) {
+                await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
               }
+
+              this.addSuccessfulDownload(downloadScreenState, fileId, productId);
             }
           } catch {
-            downloadScreenState.failedDownloadedFilesIds.push(fileId);
-            if (!downloadScreenState.failedDownloadedProductsIds.includes(productId)) {
-              downloadScreenState.failedDownloadedProductsIds.push(productId);
-            }
+            this.addFailedDownload(downloadScreenState, fileId, productId);
           } finally {
             downloadScreenState.processedFilesCount++;
             this.downloading.next({
@@ -361,6 +361,13 @@ export class DownloadFilesService {
     downloadScreenState.successedDownloadedFilesIds.push(fileId);
     if (!downloadScreenState.successedDownloadedProductsIds.includes(productId)) {
       downloadScreenState.successedDownloadedProductsIds.push(productId);
+    }
+  }
+
+  private addFailedDownload(downloadScreenState: DownloadScreenState, fileId: string, productId: number) {
+    downloadScreenState.failedDownloadedFilesIds.push(fileId);
+    if (!downloadScreenState.failedDownloadedProductsIds.includes(productId)) {
+      downloadScreenState.failedDownloadedProductsIds.push(productId);
     }
   }
 
