@@ -152,6 +152,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   downloadCSV(): void {
+    this.downloadFilesFacade.clearDownloadCSV();
     this.downloadFilesFacade.downloadCSV();
   }
 
