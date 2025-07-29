@@ -135,6 +135,7 @@
     "measurementSummary": "Aperçu des mesures",
     "addImage": "Ajouter une image",
     "downloadActiveDrawing": "Télécharger le dessin actif",
+    "lasso": "Activer le mode lasso pour sélectionner une table de planification",
     "selection": {
       "onlyPoints": "Seuls les points peuvent être sélectionnés",
       "onlyPointsFromSameGroup": "Seuls les points de la même exécution ou du même groupe peuvent être sélectionnés"
