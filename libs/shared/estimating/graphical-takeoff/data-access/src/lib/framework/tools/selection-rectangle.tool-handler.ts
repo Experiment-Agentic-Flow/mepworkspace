@@ -73,8 +73,8 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
       } else {
         this.rectangle.setCoords();
 
-        this.canvas.fire(Constants.EVENTS.newObjectAdded, this.rectangle);
-
+        this.utilities.moveToMainCanvas(this.rectangle);
+        this.sharedGraphicalTakeoffFacade.saveSelectionRectangle([this.rectangle]);
         this.resetToolState();
       }
     }

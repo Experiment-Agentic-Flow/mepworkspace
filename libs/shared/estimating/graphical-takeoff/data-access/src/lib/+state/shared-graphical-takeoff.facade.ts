@@ -103,6 +103,8 @@ export class SharedGraphicalTakeoffFacade {
   pointText$ = this.store.select(SharedGraphicalTakeoffSelectors.getPointText);
   pointText = toSignal(this.pointText$);
 
+  selectionRectangle$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangle);
+
   loadedAnnotations = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedAnnotations));
 
   areAnnotationsHidden$ = this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden);
@@ -385,6 +387,10 @@ export class SharedGraphicalTakeoffFacade {
         false
       );
     }
+  }
+
+  saveSelectionRectangle(rectangleToSave: fabric.Object[]) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.saveSelectionRectangle({ rectangleToSave }));
   }
 
   changeCanvasMode(mode: MODES) {

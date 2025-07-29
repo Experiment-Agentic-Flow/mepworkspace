@@ -84,5 +84,6 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
       drawingId: string;
       isExternal?: boolean;
     }>(),
+    'Save selection rectangle': props<{ rectangleToSave: any }>(),
   },
 });
