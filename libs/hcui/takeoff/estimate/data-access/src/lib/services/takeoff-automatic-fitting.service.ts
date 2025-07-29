@@ -8,6 +8,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { BehaviorSubject, combineLatest, filter, map, pairwise } from 'rxjs';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { FeatureFlags } from '../../../../takeoff-flags';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AutomaticFittingsApi } from '@hcworkspace/takeoff/automatic-fittings/api';
@@ -92,15 +93,15 @@ export class TakeoffAutomaticFittingService {
   }
 
   //undo of a line segment
-  private updateConnectorsOnAnnotationUndo(previousAnnotation: AnnotationGroup, currentAnnotation: AnnotationGroup) {
-    if ((previousAnnotation?.annotations?.length || -1) > (currentAnnotation?.annotations?.length || -1)) {
-      const length = previousAnnotation.annotations.length;
-      const connector = previousAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
-      const line = previousAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
+  private updateConnectorsOnAnnotationUndo(previousGroup: AnnotationGroup, currentGroup: AnnotationGroup) {
+    if ((previousGroup?.annotations?.length || -1) > (currentGroup?.annotations?.length || -1)) {
+      const length = previousGroup.annotations.length;
+      const connector = previousGroup.annotations[length - 1] as LengthTakeoffCircleAnnotation;
+      const line = previousGroup.annotations[length - 2] as LengthTakeoffLineAnnotation;
 
       if (connector?.counted && line?.counted) {
-        if (length >= 4) {
-          const previousLine = previousAnnotation.annotations[length - 3] as LengthTakeoffLineAnnotation;
+        if (length >= 5) {
+          const previousLine = previousGroup.annotations[length - 4] as LengthTakeoffLineAnnotation;
 
           if (previousLine?.counted) {
             const bendAngle = this.automaticFittingsApi.getBendAngle(previousLine, line);
