@@ -11,8 +11,10 @@ namespace MEP.automation.core.Pages
 
     #region By Elements
 
+    private By _byAiDetectionSpinner = By.CssSelector(".ai-detection-cell-container[data-test-row='0'] > .ai-detection-cell-spinner");
     private By _byBigBlueSpinner = By.CssSelector("[style=\"height: 96px; width: 96px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byMepBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 35%; transform: translate(-35%, -50%); display: block;\"]");
+    private By _byMepMiniBlueSpinner = By.CssSelector("[style=\"height: 24px; width: 24px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
     private By _byMiniBlueSpinner = By.CssSelector("[style=\"height: 24px; width: 24px; top: 50%; left: 35%; transform: translate(-35%, -50%); display: block;\"]");
     private By _bySpinnerBackground = By.CssSelector(".mep-spinner-background[style='display: block;']");
     private By _byTinyBlueSpinner = By.CssSelector("[style=\"height: 48px; width: 48px; top: 50%; left: 50%; transform: translate(-50%, -50%); display: block;\"]");
@@ -21,6 +23,8 @@ namespace MEP.automation.core.Pages
     #endregion By Elements
 
     #region Methods
+
+    public void WaitForAiDetectionSpinnerToBeInvisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsInvisible(_byAiDetectionSpinner, maxWaitMs);
 
     public void WaitForBackgroundSpinnerToBeInvisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsInvisible(_bySpinnerBackground, maxWaitMs);
 
@@ -74,6 +78,8 @@ namespace MEP.automation.core.Pages
     }
 
     public void WaitForMepBlueSpinnerToBeInvisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsInvisible(_byMepBlueSpinner, maxWaitMs);
+
+    public void WaitForMepMiniBlueSpinnerToBeInvisible(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsInvisible(_byMepMiniBlueSpinner, maxWaitMs);
 
     #endregion Methods
   }
