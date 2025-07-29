@@ -139,4 +139,43 @@ describe(EstimateInfoData.name, () => {
         expect(spy).toHaveBeenCalledTimes(1);
       }); 
     }); 
+
+    describe('date validation', () => {        
+      const oct20 = "2030-10-20T12:00:00";
+      const oct19 = "2030-10-19T12:00:00";
+      const oct21 = "2030-10-21T12:00:00";
+
+      it('should should only allow setting bidDueDate to a Date that is before startDate', () => {
+        // all dates are fine if no startDate
+        subject.estimateInfo.sections.jobEstimate.startDate = undefined;
+        expect(subject.bidDueDateValidator(new Date())).toBe(true);
+        subject.estimateInfo.sections.jobEstimate.startDate = "" as unknown as Date;
+        expect(subject.bidDueDateValidator(new Date())).toBe(true);
+
+
+        subject.estimateInfo.sections.jobEstimate.startDate = new Date(oct20);
+        expect(subject.bidDueDateValidator(new Date(oct20))).toBe(false);
+        subject.estimateInfo.sections.jobEstimate.startDate = oct20 as unknown as Date;  // test string versions of Date
+        expect(subject.bidDueDateValidator(new Date(oct21))).toBe(false);
+        
+        subject.estimateInfo.sections.jobEstimate.startDate = new Date(oct20);
+        expect(subject.bidDueDateValidator(new Date(oct19))).toBe(true);
+      }); 
+
+      it('should only allow setting startDate to a Date that is after bidDueDate', () => {
+        // all dates are fine if no bidDueDate
+        subject.estimateInfo.sections.jobEstimate.bidDueDate = undefined;
+        expect(subject.startDateValidator(new Date())).toBe(true);
+        subject.estimateInfo.sections.jobEstimate.bidDueDate = "" as unknown as Date;
+        expect(subject.startDateValidator(new Date())).toBe(true);
+
+        subject.estimateInfo.sections.jobEstimate.bidDueDate = new Date(oct20);
+        expect(subject.startDateValidator(new Date(oct20))).toBe(false);
+        subject.estimateInfo.sections.jobEstimate.bidDueDate = oct20 as unknown as Date;  // test string versions of Date
+        expect(subject.startDateValidator(new Date(oct19))).toBe(false);
+        
+        subject.estimateInfo.sections.jobEstimate.bidDueDate = new Date(oct20);
+        expect(subject.startDateValidator(new Date(oct21))).toBe(true);
+      });       
+    }); 
   })
