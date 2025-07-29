@@ -49,7 +49,7 @@ private readonly localStorageService = inject(LocalStorageService);
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
 
   @ViewChild('splitViewAuditTrail') splitViewAuditTrail: TakeoffAuditTrailComponent;
-  @ViewChild('mepTakeoffToolbar', { read: ElementRef }) mepTakeoffToolbarRef: ElementRef;
+  @ViewChild('takeoffToolbar', { read: ElementRef }) takeoffToolbarRef: ElementRef;
 
   takeoffLayoutModes = TakeoffLayoutMode;
   ToolbarOptions = ToolbarOptions;
@@ -159,32 +159,28 @@ private readonly localStorageService = inject(LocalStorageService);
     }
   }
 
-  collapseArea(): void {
-    const toolbarElement = this.mepTakeoffToolbarRef?.nativeElement as HTMLElement | undefined;
+  collapseTakeoffArea(): void {
+    const toolbarElement = this.takeoffToolbarRef?.nativeElement as HTMLElement | undefined;
     const splitContainerElement = toolbarElement?.closest('.split-container') as HTMLElement | undefined;
 
     this.splitConfig.isContainerVisible = false;
-
-    if (toolbarElement && splitContainerElement) {
-      const percent = Math.min(
-        100,
-        Math.max(0, (toolbarElement.offsetHeight / splitContainerElement.offsetHeight) * 100)
-      );
-      this.splitConfig.collapsedSize = percent;
-    } else {
-      this.splitConfig.collapsedSize = MIN_AREA_SIZE;
-    }
+    const percent = Math.min(
+      100,
+      Math.max(0, (toolbarElement.offsetHeight / splitContainerElement.offsetHeight) * 100)
+    );
+    this.splitConfig.collapsedSize = percent;
+    this.refreshAuditTrail();
   }
 
-  expandArea(): void {
+  expandTakeoffArea(): void {
     this.splitConfig.isContainerVisible = true;
   }
 
   onToggleCollapseButton(isCollapsed: boolean): void {
     if (isCollapsed) {
-      this.collapseArea();
+      this.collapseTakeoffArea();
     } else {
-      this.expandArea();
+      this.expandTakeoffArea();
     }
     this.localStorageService.set(TAKEOFF_CONTAINERS_STORAGE_KEY, this.splitConfig);
   }

@@ -17,7 +17,7 @@ import { clearSelectedAnnotation } from '../../../constants/constants';
   selector: 'mep-quantity-takeoff-element-grid',
   templateUrl: './quantity-takeoff-element-grid.component.html',
   styleUrls: ['./quantity-takeoff-element-grid.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) elementGrid: MEPGridComponent;
@@ -36,7 +36,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() elementUpdated: EventEmitter<string> = new EventEmitter();
-  @Output() isOnlyRemainingElement: EventEmitter<boolean> = new EventEmitter()
+  @Output() elementGridUpdating: EventEmitter<string> = new EventEmitter();
+  @Output() isOnlyRemainingElement: EventEmitter<boolean> = new EventEmitter();
   isRowSelected: boolean;
   isItemRowSelected: boolean;
   doNotTriggerOnSelectionChanged = false;
@@ -141,7 +142,13 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
     this.gridOptions.onContentReady = (e) => this.onContentReady(e);
+    this.gridOptions.onRowUpdating = (e) => this.onRowUpdating(e);
     this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
+  }
+
+  private onRowUpdating(e): void {
+    // display loading indicator while the row is being updated
+    this.elementGridUpdating.emit(e.key);
   }
 
   private onRowUpdated(e): void {

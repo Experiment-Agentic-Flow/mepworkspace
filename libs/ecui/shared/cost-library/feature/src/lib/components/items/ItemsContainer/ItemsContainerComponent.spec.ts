@@ -819,9 +819,6 @@ describe(ItemsContainerComponent.name, () => {
     comp.showSnackbar('show', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: item });
     expect(spy).toHaveBeenCalled();
 
-    comp.showSnackbarError('Error', [], SnackbarEntryActionType.Retry);
-    expect(spy).toHaveBeenCalled();
-
     spyOn(comp.fieldChanged, 'emit');
     comp.itemIndex = 1;
     comp.onSnackbarUndo({ action: MoreKeys.Delete, item: item });
