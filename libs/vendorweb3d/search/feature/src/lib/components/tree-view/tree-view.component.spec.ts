@@ -103,21 +103,21 @@ describe('TreeViewComponent', () => {
   });
 
   describe('createTreeViewButtons - onInit', () => {
-    it('should update buttons when isBasicTreeStucture=true', () => {
-      component.isBasicTreeStucture = true;
+    it('should update buttons when isBasicTreeStructure=true', () => {
+      component.isBasicTreeStructure = true;
       component.createTreeViewButtons();
 
-      expect(component.isBasicTreeStucture).toBe(true);
+      expect(component.isBasicTreeStructure).toBe(true);
       expect(component.buttons.find((b) => b.label === TreeViewType.BASIC)?.isSelected).toBe(true);
       expect(component.buttons.find((b) => b.label === TreeViewType.ADVANCED)?.isSelected).toBe(false);
       expect(component.buttons.find((b) => b.isSelected)?.label).toBe(TreeViewType.BASIC);
     });
 
-    it('should update buttons when isBasicTreeStucture=false', () => {
-      component.isBasicTreeStucture = false;
+    it('should update buttons when isBasicTreeStructure=false', () => {
+      component.isBasicTreeStructure = false;
       component.createTreeViewButtons();
 
-      expect(component.isBasicTreeStucture).toBe(false);
+      expect(component.isBasicTreeStructure).toBe(false);
       expect(component.buttons.find((b) => b.label === TreeViewType.BASIC)?.isSelected).toBe(false);
       expect(component.buttons.find((b) => b.label === TreeViewType.ADVANCED)?.isSelected).toBe(true);
       expect(component.buttons.find((b) => b.isSelected)?.label).toBe(TreeViewType.ADVANCED);
@@ -212,7 +212,7 @@ describe('TreeViewComponent', () => {
     });
 
     it('should set activeSchedulePath and initialPathSegments - advancedPath', () => {
-      component.isBasicTreeStucture = false;
+      component.isBasicTreeStructure = false;
 
       const expectedInitialPath = MOCKED_SCHEDULE.schedulePath.replace('.\\', '').split('\\');
       const params = { showCategories: true, mode: SearchViewModes.TreeView };
@@ -220,13 +220,13 @@ describe('TreeViewComponent', () => {
       searchFacade.selectSchedule$ = of(MOCKED_SCHEDULE);
       component.ngOnInit();
       component.subscribeToScheduleState();
-      expect(component.isBasicTreeStucture).toBe(false);
+      expect(component.isBasicTreeStructure).toBe(false);
       expect(component.activeSchedulePath).toBe(MOCKED_SCHEDULE.schedulePath);
       expect(component.initialPathSegments).toStrictEqual(expectedInitialPath);
     });
 
     it('should set activeSchedulePath and initialPathSegments - basicPath', () => {
-      component.isBasicTreeStucture = true;
+      component.isBasicTreeStructure = true;
 
       const expectedInitialPath = MOCKED_SCHEDULE.schedulePath
         .replace('.\\', '')
@@ -237,7 +237,7 @@ describe('TreeViewComponent', () => {
       searchFacade.selectSchedule$ = of(MOCKED_SCHEDULE);
       component.ngOnInit();
       component.subscribeToScheduleState();
-      expect(component.isBasicTreeStucture).toBe(true);
+      expect(component.isBasicTreeStructure).toBe(true);
       expect(component.activeSchedulePath).toBe(MOCKED_SCHEDULE.schedulePath);
       expect(component.initialPathSegments).toStrictEqual(expectedInitialPath);
     });
@@ -467,26 +467,26 @@ describe('TreeViewComponent', () => {
   });
 
   describe('handle toggle method', () => {
-    it('should set isBasicTreeStucture, isLoading, switchingBetweenTreeViews and emit event for Basic', () => {
+    it('should set isBasicTreeStructure, isLoading, switchingBetweenTreeViews and emit event for Basic', () => {
       const emitSpy = jest.spyOn(component.treeViewChanged, 'emit');
       const event: ToggleButton = { label: 'Basic', isSelected: true };
 
       component.toggle(event);
 
-      expect(component.isBasicTreeStucture).toBe(true);
+      expect(component.isBasicTreeStructure).toBe(true);
       expect(component.isLoading).toBe(true);
       expect(component.switchingBetweenTreeViews).toBe(true);
       expect(searchFacade.toggleTreeViewBasicStructure).toHaveBeenCalledWith(true);
       expect(emitSpy).toHaveBeenCalled();
     });
 
-    it('should set isBasicTreeStucture, isLoading, switchingBetweenTreeViews and emit event for Advanced', () => {
+    it('should set isBasicTreeStructure, isLoading, switchingBetweenTreeViews and emit event for Advanced', () => {
       const emitSpy = jest.spyOn(component.treeViewChanged, 'emit');
       const event: ToggleButton = { label: 'Advanced', isSelected: true };
 
       component.toggle(event);
 
-      expect(component.isBasicTreeStucture).toBe(false);
+      expect(component.isBasicTreeStructure).toBe(false);
       expect(component.isLoading).toBe(true);
       expect(component.switchingBetweenTreeViews).toBe(true);
       expect(searchFacade.toggleTreeViewBasicStructure).toHaveBeenCalledWith(false);

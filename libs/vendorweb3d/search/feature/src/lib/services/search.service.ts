@@ -10,8 +10,8 @@ export class SearchService {
   resetTreeView = new BehaviorSubject<boolean>(false);
   constructor(private searchFacade: Vendorweb3dSearchFacade) {}
 
-  loadTreeData(isBasicTreeStucture: boolean): void {
-    this.searchFacade.loadTreeData(isBasicTreeStucture);
+  loadTreeData(isBasicTreeStructure: boolean): void {
+    this.searchFacade.loadTreeData(isBasicTreeStructure);
   }
 
   transformNodes(nodes: TreeNode[], parentId: string | null): TreeViewNode[] {

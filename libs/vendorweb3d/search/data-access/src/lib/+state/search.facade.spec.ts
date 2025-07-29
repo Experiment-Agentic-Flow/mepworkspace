@@ -42,14 +42,14 @@ describe('SearchFacade', () => {
   });
 
   describe('Tree Data', () => {
-    it('should dispatch loadTreeData with isBasicTreeStucture=true', () => {
+    it('should dispatch loadTreeData with isBasicTreeStructure=true', () => {
       searchFacade.loadTreeData(true);
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicTreeStucture: true }));
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicTreeStructure: true }));
     });
 
-    it('should dispatch loadTreeData with isBasicTreeStucture=false', () => {
+    it('should dispatch loadTreeData with isBasicTreeStructure=false', () => {
       searchFacade.loadTreeData(false);
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicTreeStucture: false }));
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicTreeStructure: false }));
     });
 
     it('should dispatch toggleTreeView action', () => {
@@ -64,17 +64,17 @@ describe('SearchFacade', () => {
   });
 
   describe('Tree View Structure Toggle', () => {
-    it('should dispatch toggleTreeViewStuctureButton action with true', () => {
+    it('should dispatch toggleTreeViewStructureButton action with true', () => {
       searchFacade.toggleTreeViewBasicStructure(true);
       expect(store.dispatch).toHaveBeenCalledWith(
-        SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture: true })
+        SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStructure: true })
       );
     });
 
-    it('should dispatch toggleTreeViewStuctureButton action with false', () => {
+    it('should dispatch toggleTreeViewStructureButton action with false', () => {
       searchFacade.toggleTreeViewBasicStructure(false);
       expect(store.dispatch).toHaveBeenCalledWith(
-        SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture: false })
+        SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStructure: false })
       );
     });
   });

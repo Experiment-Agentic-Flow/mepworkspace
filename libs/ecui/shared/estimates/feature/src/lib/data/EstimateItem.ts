@@ -43,6 +43,9 @@ export class EstimateItemBase extends EstimatingEntity {
   createdOn: Date;
   lastModifiedOn: Date;
   createdBy: string;
+  createdById: string;
+  lastModifiedBy: string;
+  lastModifiedById: string;
 
   formulaId: string;
 
@@ -330,18 +333,6 @@ export class EstimateItem extends EstimateItemBase {
     }
   }
 
-  static composeCreatedBy(userNameOpt?: string, userEmailOpt?: string) {
-    const userName = userNameOpt ?? localStorage.getItem('userName');
-    const userEmail = userEmailOpt ?? localStorage.getItem('userEmail');
-
-    let createdBy = '';
-
-    if (userName && userEmail) createdBy = userName + ' <' + userEmail + '>';
-    else if (userName) createdBy = userName;
-    else if (userEmail) createdBy = userEmail;
-
-    return createdBy;
-  }
   /*
     formulaUnit: string;
 
@@ -493,6 +484,9 @@ export class EstimateItem extends EstimateItemBase {
     defaultObject[EstimateItem.nameof('createdOn')] = new Date(0);
     defaultObject[EstimateItem.nameof('lastModifiedOn')] = new Date(0);
     defaultObject[EstimateItem.nameof('createdBy')] = '';
+    defaultObject[EstimateItem.nameof('createdById')] = '';
+    defaultObject[EstimateItem.nameof('lastModifiedBy')] = '';
+    defaultObject[EstimateItem.nameof('lastModifiedById')] = '';
     defaultObject[EstimateItem.nameof('takeoffId')] = '';
 
     Object.assign(defaultRec, defaultObject);
@@ -2156,14 +2150,22 @@ export class EstimateItem extends EstimateItemBase {
     let cmp = 0;
     if (EstimateItem.isWbsItemFieldName(fieldName)) {
       const wf = dataItem.getWbsItemAndFieldName(fieldName);
-      if (wf && (!wf.wbsItem || wf.wbsItem.isUnassignedWbsItem)) cmp = 1; // send unassigned items to bottom
+      if (wf && (!wf.wbsItem || wf.wbsItem.isUnassignedWbsItem)) {
+        cmp = 1; // send unassigned items to bottom
+      }
     } else if (EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof('conversionUnit'))) {
       const cf = dataItem.getCostItemAndFieldName(fieldName);
-      if (cf && (!cf.costItem || cf.costItem.conversionUnit == undefined)) cmp = 1; // send unassigned items to bottom
+      if (cf && (!cf.costItem || cf.costItem.conversionUnit == undefined)) {
+        cmp = 1; // send unassigned items to bottom
+      }
     } else if (fieldName == EstimateItem.nameof('formulaName')) {
-      if (!dataItem.formulaName) cmp = 1; // send unassigned items to bottom
+      if (!dataItem.formulaName) {
+        cmp = 1; // send unassigned items to bottom
+      }
     } else if (dataType == DataType.String) {
-      if (!value) cmp = 1; // send unassigned items to bottom
+      if (!value) {
+        cmp = 1; // send unassigned items to bottom
+      }
     }
 
     return cmp;
@@ -2412,7 +2414,11 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     let quantity = adjusted ? this._takeoffQuantityAdjusted : this._takeoffQuantity;
 
     if (this.groupType === ViewRecGroupType.GrandTotal) {
-      if (this.estimate && this.estimate.info) quantity = this.estimate.info.projectSize;
+      const estinfoSize = this.estimate?.estimateInfo.sections.estimate.projectSize;
+
+      if (estinfoSize != undefined) {
+        quantity = estinfoSize;
+      }
     } else if (this.groupType === ViewRecGroupType.HeadTotal || this.groupType === ViewRecGroupType.TailTotal) {
       const wbsItem = this.getSortWbsItem();
 
@@ -2456,7 +2462,10 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     let unit = this._takeoffUnit;
 
     if (this.groupType === ViewRecGroupType.GrandTotal) {
-      if (this.estimate && this.estimate.info) unit = this.estimate.info.projectUnit;
+      const estinfoUnit = this.estimate?.estimateInfo.sections.estimate.projectUnit;
+      if (estinfoUnit != undefined) {
+        unit = estinfoUnit;
+      }
     } else if (this.groupType === ViewRecGroupType.HeadTotal || this.groupType === ViewRecGroupType.TailTotal) {
       const wbsItem = this.getSortWbsItem();
 

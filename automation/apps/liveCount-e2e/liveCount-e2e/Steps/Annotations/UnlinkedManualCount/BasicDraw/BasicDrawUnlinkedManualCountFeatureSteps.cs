@@ -506,12 +506,14 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     public void ThenTheEstimatorMovesAPointAndVerifiesItsPlacement()
     {
       RectangleCoords startEndMoveCoords = new(85, 85, 200, 200);
-      PointCoords[] pointSelectCoords = { new(200, 200) };
+      PointCoords[] pointSelectCoords = { new(105, 85) };
       PointCoords[] deSelectCoords = { new(300, 300) };
 
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(pointSelectCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(startEndMoveCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(pointSelectCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.WaitUntilSidePanelIsOpen();
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
     }
 
@@ -520,6 +522,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     {
       PointCoords[] fivePointDrawCoordsPolar = { new(85, 85), new(100, 100), new(150, 100), new(200, 100), new(250, 100) };
       PointCoords[] lastManualCountPoint = { new(250, 85) };
+      PointCoords[] deSelectCoords = { new(300, 300) };
 
       _expectedStyleData = _defaultStyleData;
       _expectedAnnotationType = _typeManualCount;
@@ -528,6 +531,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _manualCountHelper.SetPolarDegreeAndTurnOnPolarForCounting(5, "DeselectCheckbox");
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoordsPolar);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(lastManualCountPoint);
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");

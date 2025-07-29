@@ -24,7 +24,7 @@ describe('Search Selectors', () => {
         filtersState: FILTER_INITIAL_STATE,
         filtersData: FILTERS_TEST_DATA_MOCK,
         selectedProductsWithFiles: MOCK_PRODUCTS,
-        isBasicTreeStucture: false
+        isBasicTreeStructure: false
       },
     };
   });
@@ -39,7 +39,7 @@ describe('Search Selectors', () => {
         filtersState: FILTER_INITIAL_STATE,
         filtersData: FILTERS_TEST_DATA_MOCK,
         selectedProductsWithFiles: MOCK_PRODUCTS,
-        isBasicTreeStucture: false
+        isBasicTreeStructure: false
       };
       const state = {
         [SEARCH_FEATURE_KEY]: mockSearchState,
@@ -81,14 +81,14 @@ describe('Search Selectors', () => {
   });
 
   describe('getIsBasicTreeViewStucture selector', () => {
-    it('should return true when isBasicTreeStucture is true', () => {
-      storeState.search.isBasicTreeStucture = true;
-      const result = searchQuery.getIsBasicTreeViewStucture(storeState);
+    it('should return true when isBasicTreeStructure is true', () => {
+      storeState.search.isBasicTreeStructure = true;
+      const result = searchQuery.getIsBasicTreeViewStructure(storeState);
       expect(result).toBe(true);
     });
 
-    it('should return false when isBasicTreeStucture is false', () => {
-      const result = searchQuery.getIsBasicTreeViewStucture(storeState);
+    it('should return false when isBasicTreeStructure is false', () => {
+      const result = searchQuery.getIsBasicTreeViewStructure(storeState);
       expect(result).toBe(false);
     });
   });

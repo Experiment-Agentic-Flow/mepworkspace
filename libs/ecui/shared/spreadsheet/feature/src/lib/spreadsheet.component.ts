@@ -1407,7 +1407,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   isUnitEditor(column: ColumnInfo): boolean {
-    return column && column.dataEntryMode === DataEntryMode.UnitComboBox;
+    return column && column.dataEntryMode === DataEntryMode.UnitAutoComplete;
   }
 
   isAutoCompleteEditor(column: ColumnInfo): boolean {

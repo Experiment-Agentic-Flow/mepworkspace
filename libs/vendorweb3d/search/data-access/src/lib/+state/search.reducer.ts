@@ -10,7 +10,7 @@ export const SEARCH_FEATURE_KEY = 'search';
 
 export interface Vendorweb3dSearchState {
   treeData: TreeNode[];
-  isBasicTreeStucture: boolean,
+  isBasicTreeStructure: boolean,
   selectedSchedule: Schedule;
   toggleTreeView: boolean;
   products: PaginatedProduct;
@@ -27,7 +27,7 @@ export const initialState: Vendorweb3dSearchState = {
   treeData: [],
   selectedSchedule: { path: '', schedulePath: '', manufProductLine: null },
   toggleTreeView: false,
-  isBasicTreeStucture: false,
+  isBasicTreeStructure: false,
   products: {
     facets: {
       categories: [],
@@ -55,7 +55,7 @@ const emptyStateCopy: Vendorweb3dSearchState = {
   treeData: [],
   selectedSchedule: { path: '', schedulePath: '', manufProductLine: null },
   toggleTreeView: false,
-  isBasicTreeStucture: false,
+  isBasicTreeStructure: false,
   products: {
     facets: {
       categories: [],
@@ -104,9 +104,9 @@ export const searchReducer = createReducer(
     ...state,
     toggleTreeView,
   })),
-  on(searchActions.toggleTreeViewBasicStructure, (state, { isBasicTreeStucture }) => ({
+  on(searchActions.toggleTreeViewBasicStructure, (state, { isBasicTreeStructure }) => ({
     ...state,
-    isBasicTreeStucture,
+    isBasicTreeStructure,
   })),
   on(searchActions.resetToggleTreeView, (state) => ({
     ...state,
