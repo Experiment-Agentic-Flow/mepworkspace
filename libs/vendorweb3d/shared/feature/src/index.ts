@@ -13,5 +13,4 @@ export * from '../../feature/src/lib/services/environments/environments.service'
 export * from '../../feature/src/lib/components/skeleton-image-loader/skeleton-image-loader.component';
 export * from './lib/vendorweb3d-shared-feature.module';
 export * from '../../feature/src/lib/components/search-bar/search-bar.component';
-export * from '../../feature/src/lib/services/altcha-verification/altcha-verification.service'
 export * from '../../feature/src/lib/components/product-tile/product-tile.component';

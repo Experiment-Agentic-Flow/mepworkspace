@@ -5,6 +5,7 @@ import {
   ResultFilterFacade,
   ScopedStore,
   ScopeService,
+  SearchAdapterRegistryService,
   SearchEffects,
   SearchFacade,
   SearchFilterEffects,
@@ -74,6 +75,7 @@ describe('ContentSearchComponent', () => {
     const searchEffectsStub = MockService(SearchEffects);
     const filterEffectsStub = MockService(SearchFilterEffects);
     const resultFilterEffectsStub = MockService(ResultFilterEffects);
+    const searchAdapterRegistryServiceStub = MockService(SearchAdapterRegistryService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -113,6 +115,7 @@ describe('ContentSearchComponent', () => {
     TestBed.overrideProvider(SearchFilterEffects, { useFactory: () => filterEffectsStub });
     TestBed.overrideProvider(ResultFilterEffects, { useFactory: () => resultFilterEffectsStub });
     TestBed.overrideProvider(FeatureFlagsApi, { useFactory: () => featureFlagsApiStub });
+    TestBed.overrideProvider(SearchAdapterRegistryService, { useFactory: () => searchAdapterRegistryServiceStub });
   }));
 
   beforeEach(() => {

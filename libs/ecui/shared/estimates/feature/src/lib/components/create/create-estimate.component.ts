@@ -75,7 +75,6 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
       minLength: MEPEstimateDto.constraints.name.minLength,
       maxLength: MEPEstimateDto.constraints.name.maxLength,
     },
-    projectSize: { maxLength: MEPEstimateDto.constraints.size.maxLength }
   };
 
   name: TextInputLogic = new TextInputLogic();
@@ -88,7 +87,6 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
   ngUnSubscribe = new Subject<void>();
   projectId: string;
   private translationLanguageChanged: TranslationLanguageChanged;
-  projectSizeMaxLength = this.consts.projectSize.maxLength;
 
   constructor(
     authFacade: MepAuthenticateFacade,

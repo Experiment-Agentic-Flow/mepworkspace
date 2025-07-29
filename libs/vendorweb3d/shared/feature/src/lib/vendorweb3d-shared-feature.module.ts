@@ -69,7 +69,6 @@ import {
 import {
   ConfirmDownloadPopupTitleComponent
  } from './components/confirm-download-popup/confirm-download-popup-title/confirm-download-popup-title.component';
-import { AltchaStatusComponent } from './components/altcha-status/altcha-status.component';
 import { ReportFittingIssuesPopupComponent } from './components/report-fitting-issues-popup/report-fitting-issues-popup.component';
 import {
   ReportFittingIssuesPopupTitleComponent
@@ -156,7 +155,6 @@ import { DownloadDropdownComponent } from './components/download-dropdown/downlo
     ConfirmDownloadPopupComponent,
     ConfirmDownloadPopupActionsComponent,
     ConfirmDownloadPopupTitleComponent,
-    AltchaStatusComponent,
     ReportFittingIssuesPopupComponent,
     ReportFittingIssuesPopupFormComponent,
     ReportFittingIssuesPopupTitleComponent,
@@ -186,7 +184,6 @@ import { DownloadDropdownComponent } from './components/download-dropdown/downlo
     NavbarIconComponent,
     ToastComponent,
     ConfirmDownloadPopupComponent,
-    AltchaStatusComponent,
     ReportFittingIssuesPopupComponent,
     ReportFittingIssuesPopupFormComponent,
     ReportFittingIssuesPopupTitleComponent,

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ComponentCreatorService } from './component-creator.service';
-import { ComponentRegistrationService } from './component-registration.service';
+import { ComponentRegistryService } from './component-registry.service';
 import { Component } from '@angular/core';
 
 @Component({
@@ -16,7 +16,7 @@ describe('ComponentCreatorService', () => {
     TestBed.configureTestingModule({
       providers: [
         ComponentCreatorService,
-        { provide: ComponentRegistrationService, useFactory: () => registrationServiceStub },
+        { provide: ComponentRegistryService, useFactory: () => registrationServiceStub },
       ],
     });
   });
@@ -27,7 +27,7 @@ describe('ComponentCreatorService', () => {
   });
 
   it('should clear the view host before loading a new component instance', () => {
-    const registrationService = TestBed.inject(ComponentRegistrationService) as ComponentRegistrationService;
+    const registrationService = TestBed.inject(ComponentRegistryService) as ComponentRegistryService;
     registrationService.getComponentRegistration = () => <any>MockComponent;
 
     const contentHostStub = {
@@ -53,7 +53,7 @@ describe('ComponentCreatorService', () => {
       },
     };
 
-    const registrationService = TestBed.inject(ComponentRegistrationService) as ComponentRegistrationService;
+    const registrationService = TestBed.inject(ComponentRegistryService) as ComponentRegistryService;
     registrationService.getComponentRegistration = jest
       .fn()
       .mockName('getComponentRegistration')
@@ -72,7 +72,7 @@ describe('ComponentCreatorService', () => {
   });
 
   it('should set the components configuration', () => {
-    const registrationService = TestBed.inject(ComponentRegistrationService) as ComponentRegistrationService;
+    const registrationService = TestBed.inject(ComponentRegistryService) as ComponentRegistryService;
     registrationService.getComponentRegistration = jest
       .fn()
       .mockName('getComponentRegistration')
@@ -99,7 +99,7 @@ describe('ComponentCreatorService', () => {
   });
 
   it('should mark the the component for change detection when an input property is changed', () => {
-    const registrationService = TestBed.inject(ComponentRegistrationService) as ComponentRegistrationService;
+    const registrationService = TestBed.inject(ComponentRegistryService) as ComponentRegistryService;
     registrationService.getComponentRegistration = jest
       .fn()
       .mockName('getComponentRegistration')

@@ -229,8 +229,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
 
   onClick() {
     // the (click) event used to call onFocus(), which I think is wrong - it means you cannot easilly move the carat around the text
-    console.log("TextInput onClick:" + this.id);
-
   }
 
   onFocus() {
@@ -287,8 +285,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
 
 
   onKeyDown(event: KeyboardEvent) {
-    //console.log("TextInput onKeyDown", event.key);
-
     this.keyDown.emit(event);
 
     if (event.key == KeyboardEventKey.F3) {
@@ -297,8 +293,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
       return;
     }
 
-    //if (event.keyCode <= Key.Delete)
-    //    console.log(`ti(${this.id}).onKeyDown: ${event.keyCode}`);
     const isTab = (event.key === KeyboardEventKey.Tab);
 
     if (isTab) {
@@ -329,12 +323,10 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   onKeyUp(event: KeyboardEvent) {
-    //console.log("TextInput onKeyUp", event.key);
     this.onKey.emit(event);
     this.keyUp.emit(event);
 
     if (this._fieldChangeTimer !== undefined) {
-      //console.log("clear edit timer");
       window.clearTimeout(this._fieldChangeTimer);
       this._fieldChangeTimer = undefined;
     }
@@ -403,14 +395,12 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
       }
     } else if (event.ctrlKey) {
       if (event.key === 'x' || event.key === 'c') {
-        console.log("TextInputKeydown ctrl c or x");
 
         if (this.input.nativeElement) {
           const selectedText = InputUtils.getSelectedText(this.input.nativeElement);
           if (selectedText && this.clipboard) {
             this.clipboard.clear();
             this.clipboard.clipboardRawTextEntry = selectedText;
-            console.log("copied external text: " + selectedText);
           }
         }
       }
@@ -423,7 +413,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
         {
         this.textInput.userTypedSinceLastCommit = true;
         if (this.textInput.completeEditAfterMillisecondDelay) {
-            //console.log("start edit timer");
             this._fieldChangeTimer = window.setTimeout(() => this.fieldChangeTimerExpired(), this.textInput.completeEditAfterMillisecondDelay);
           }
         }
@@ -434,7 +423,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
     window.clearTimeout(this._fieldChangeTimer);
     this._fieldChangeTimer = undefined;
       if (!this.textInput.hasError) {
-          //console.log("timer done - editComplete");
           this.editCompleted();
           this.textInput.commitChanges();
       }
