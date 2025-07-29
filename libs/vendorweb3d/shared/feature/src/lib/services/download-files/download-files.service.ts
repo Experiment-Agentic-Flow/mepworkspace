@@ -56,11 +56,11 @@ export class DownloadFilesService {
   async initDownloadFiles(
     productDetailsFile: ProductDetailsFile[],
     screenType: DownloadScreenType,
-    isBasicTreeStucture: boolean
+    isBasicTreeStructure: boolean
   ) {
     this.resetValues(screenType);
     const downloadScreenState = this.downloadScreenState[screenType];
-    downloadScreenState.totalFilesCount = productDetailsFile.length;
+    downloadScreenState.files = productDetailsFile;
     downloadScreenState.isDownloading = true;
 
     try {
@@ -69,7 +69,7 @@ export class DownloadFilesService {
         this.downloading.next({
           screenType,
           isDownloading: true,
-          isDownloadingSingleFile: downloadScreenState.totalFilesCount === 1,
+          isDownloadingSingleFile: downloadScreenState.files.length === 1,
           isCancelingDownload: false,
           progressPercent: 0,
         });
@@ -103,7 +103,7 @@ export class DownloadFilesService {
             }),
           ]);
 
-          await this.handleFileDownloads(screenType, files, directoryHandle, isBasicTreeStucture);
+          await this.handleFileDownloads(screenType, files, directoryHandle, isBasicTreeStructure);
         }
 
         // if all downloads failed then we send the failed. If any file download was with success then we return a success
@@ -123,6 +123,10 @@ export class DownloadFilesService {
             filesIds: downloadScreenState.successedDownloadedFilesIds,
             productsIds: downloadScreenState.successedDownloadedProductsIds,
           });
+
+          if (screenType === DownloadScreenType.DownloadPopup) {
+            this.updateDownloadListFiles(downloadScreenState.successedDownloadedFilesIds);
+          }
         }
       }
     } catch (error) {
@@ -154,9 +158,15 @@ export class DownloadFilesService {
         screenType: screenType,
         isDownloading: true,
         isCancelingDownload: downloadScreenState.isCancelingDownload,
-        isDownloadingSingleFile: downloadScreenState.totalFilesCount === 1,
-        progressPercent: (downloadScreenState.processedFilesCount / downloadScreenState.totalFilesCount) * 100,
+        isDownloadingSingleFile: downloadScreenState.files.length === 1,
+        progressPercent: (downloadScreenState.processedFilesCount / downloadScreenState.files.length) * 100,
       });
+    }
+  }
+
+  private updateDownloadListFiles(successedDownloadedFilesIds: string[]): void {
+    for (const fileId of successedDownloadedFilesIds) {
+      this.downloadFilesFacade.removeDownload(fileId);
     }
   }
 
@@ -208,11 +218,11 @@ export class DownloadFilesService {
     screenType: DownloadScreenType,
     files: DownloadFile[],
     directoryHandle: FileSystemDirectoryHandle,
-    isBasicTreeStucture: boolean
+    isBasicTreeStructure: boolean
   ): Promise<void> {
     const results: FileDownloadResult[] = [];
     for (const file of files) {
-      const downloadPath = isBasicTreeStucture ? file.downloadPath.basic : file.downloadPath.advanced;
+      const downloadPath = isBasicTreeStructure ? file.downloadPath.basic : file.downloadPath.advanced;
       for (const fileDownload of file.fileDownloads) {
         let path = downloadPath;
         if (fileDownload.applicationVersion) {
@@ -266,17 +276,19 @@ export class DownloadFilesService {
     const downloadScreenState = this.downloadScreenState[screenType];
 
     if (
-      !downloadScreenState.confirmReplaceAll &&
-      !downloadScreenState.cancelAllDownloadsWithExistingNames &&
-      totalCount > 0
+      downloadScreenState.replaceExistingFiles ||
+      downloadScreenState.skipExistingFiles ||
+      totalCount === 0
     ) {
-      const userResponse = await this.showReplacePopup(totalCount, firstExistingFileName);
+      return;
+    }
 
-      if (userResponse === PopupResponse.Replace) {
-        downloadScreenState.confirmReplaceAll = true;
-      } else if (userResponse === PopupResponse.Cancel) {
-        downloadScreenState.cancelAllDownloadsWithExistingNames = true;
-      }
+    const userResponse = await this.showReplacePopup(totalCount, firstExistingFileName);
+
+    if (userResponse === PopupResponse.Replace) {
+      downloadScreenState.replaceExistingFiles = true;
+    } else if (userResponse === PopupResponse.Cancel) {
+      downloadScreenState.skipExistingFiles = true;
     }
   }
 
@@ -306,44 +318,56 @@ export class DownloadFilesService {
 
           try {
             const fileExists = await this.fileExists(directoryHandle, path, fileName, fileType);
-            if (fileExists && downloadScreenState.cancelAllDownloadsWithExistingNames) {
+            if (fileExists && downloadScreenState.skipExistingFiles) {
+              this.addSuccessfulDownload(downloadScreenState, fileId, productId);
               return;
             }
 
-            if (downloadItem.fileUrl) {
-              const fileBlob: Blob | undefined = await this.downloadBlobFile(downloadItem.fileUrl);
+            if (!downloadItem.fileUrl) {
+              this.addFailedDownload(downloadScreenState, fileId, productId);
+              return;
+            }
 
-              if (fileBlob) {
-                await firstValueFrom(this.saveFile(path, fileName, fileType, fileBlob, directoryHandle));
+            const fileBlob: Blob | undefined = await this.downloadBlobFile(downloadItem.fileUrl);
 
-                const imageBlob: Blob | undefined = await this.downloadBlobFile(downloadItem.imageUrl);
-                if (imageBlob) {
-                  await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
-                }
+            if (fileBlob) {
+              await firstValueFrom(this.saveFile(path, fileName, fileType, fileBlob, directoryHandle));
 
-                downloadScreenState.successedDownloadedFilesIds.push(fileId);
-                if (!downloadScreenState.successedDownloadedProductsIds.includes(productId)) {
-                  downloadScreenState.successedDownloadedProductsIds.push(productId);
-                }
+              const imageBlob: Blob | undefined = await this.downloadBlobFile(downloadItem.imageUrl);
+              if (imageBlob) {
+                await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
               }
+
+              this.addSuccessfulDownload(downloadScreenState, fileId, productId);
             }
           } catch {
-            downloadScreenState.failedDownloadedFilesIds.push(fileId);
-            if (!downloadScreenState.failedDownloadedProductsIds.includes(productId)) {
-              downloadScreenState.failedDownloadedProductsIds.push(productId);
-            }
+            this.addFailedDownload(downloadScreenState, fileId, productId);
           } finally {
             downloadScreenState.processedFilesCount++;
             this.downloading.next({
               screenType: screenType,
               isDownloading: true,
               isCancelingDownload: downloadScreenState.isCancelingDownload,
-              isDownloadingSingleFile: downloadScreenState.totalFilesCount === 1,
-              progressPercent: (downloadScreenState.processedFilesCount / downloadScreenState.totalFilesCount) * 100,
+              isDownloadingSingleFile: downloadScreenState.files.length === 1,
+              progressPercent: (downloadScreenState.processedFilesCount / downloadScreenState.files.length) * 100,
             });
           }
         })
       );
+    }
+  }
+
+  private addSuccessfulDownload(downloadScreenState: DownloadScreenState, fileId: string, productId: number) {
+    downloadScreenState.successedDownloadedFilesIds.push(fileId);
+    if (!downloadScreenState.successedDownloadedProductsIds.includes(productId)) {
+      downloadScreenState.successedDownloadedProductsIds.push(productId);
+    }
+  }
+
+  private addFailedDownload(downloadScreenState: DownloadScreenState, fileId: string, productId: number) {
+    downloadScreenState.failedDownloadedFilesIds.push(fileId);
+    if (!downloadScreenState.failedDownloadedProductsIds.includes(productId)) {
+      downloadScreenState.failedDownloadedProductsIds.push(productId);
     }
   }
 
@@ -444,10 +468,10 @@ export class DownloadFilesService {
   resetValues(screenType: DownloadScreenType): void {
     this.downloadScreenState[screenType] = {
       isDownloading: false,
-      totalFilesCount: 0,
+      files: [],
       processedFilesCount: 0,
-      cancelAllDownloadsWithExistingNames: false,
-      confirmReplaceAll: false,
+      skipExistingFiles: false,
+      replaceExistingFiles: false,
       successedDownloadedFilesIds: [],
       successedDownloadedProductsIds: [],
       failedDownloadedFilesIds: [],

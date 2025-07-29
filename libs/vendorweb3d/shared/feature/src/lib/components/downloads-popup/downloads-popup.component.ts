@@ -22,6 +22,7 @@ import {
   Vendorweb3dFittingIssuesFacade,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tabs';
+import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 
 @Component({
   selector: 'mep-downloads-popup',
@@ -30,7 +31,6 @@ import { ItemClickEvent } from 'devextreme/ui/tabs';
   standalone: false,
 })
 export class DownloadsPopupComponent implements OnInit, OnDestroy {
-  @Input() isBasicTreeStucture: boolean;
   private readonly unsubscribe$ = new Subject<void>();
   showPopup$: Observable<boolean>;
   selectedFiles: ProductDetailsFile[] = [];
@@ -66,6 +66,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   showToastNotification: boolean = false;
   historyLoading$: Observable<boolean>;
   hideRoutePopup: boolean;
+  isBasicTreeStructure: boolean = false;
 
   tabs = [
     {
@@ -86,6 +87,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     private popupControlService: PopupControlService,
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private fittingIssuesFacade: Vendorweb3dFittingIssuesFacade,
+    private searchFacade: Vendorweb3dSearchFacade,
     private fileDownloadService: DownloadFilesService,
     private toastControlService: ToastControlService,
     private store: Store
@@ -94,6 +96,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.historyLoading$ = this.store.select(getDownloadHistoryLoading);
 
+    this.subscribeToToggleTreeViewBasicStructure();
     this.initializeDownloadCSV();
     this.loadDownloadHistory();
     this.initializeDownloadFiles();
@@ -242,6 +245,14 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       selectedFile.fileName, selectedFile.applicationVersion);
   }
 
+  private subscribeToToggleTreeViewBasicStructure(): void {
+    this.searchFacade.toggleTreeViewBasicStructure$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isBasicTreeStructure) => {
+        this.isBasicTreeStructure = isBasicTreeStructure;
+      });
+  }
+
   private initializeDownloadProcess(): void {
     this.fileDownloadService.downloadFilesInit.next({
       screenType: DownloadScreenType.DownloadPopup,
@@ -257,7 +268,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
           this.fileDownloadService.initDownloadFiles(
             this.getFilesToDownload(),
             DownloadScreenType.DownloadPopup,
-            this.isBasicTreeStucture
+            this.isBasicTreeStructure
           );
         }
       });
@@ -297,21 +308,10 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         if (downloadFilesData.filesIds.length) {
           const productIds = downloadFilesData.filesIds;
           this.toastFilesCount = productIds.length;
-          this.updateDownloadListFiles(productIds);
           this.showSuccessToastNotification(productIds.length);
           this.updateDownloadHistory();
         }
       });
-  }
-
-  private updateDownloadListFiles(productIds: string[]): void {
-    const remainingDownloadListFiles = this.downloadListFiles.filter((file) => !productIds.includes(file.id));
-    if (remainingDownloadListFiles.length > 0) {
-      this.downloadFilesFacade.clearDownloadsList();
-      this.downloadFilesFacade.addDownloads(remainingDownloadListFiles, DownloadScreenType.DownloadPopup);
-    } else {
-      this.downloadFilesFacade.clearDownloadsList();
-    }
   }
 
   private showSuccessToastNotification(downloadCount: number): void {
