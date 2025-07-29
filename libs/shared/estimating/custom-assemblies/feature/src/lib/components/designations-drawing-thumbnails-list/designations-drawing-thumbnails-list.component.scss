@@ -1,0 +1,56 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+:host ::ng-deep .dx-list-item-content {
+  padding: 2px 12px;
+  height:172px;
+}
+
+:host ::ng-deep .dx-list-item {
+  border: none;  
+}
+
+:host ::ng-deep .dx-list-search {
+  margin: 16px 12px 4px 12px
+}
+
+.img-fill {
+  max-width: 100%;
+  height: 100%;
+}
+
+.img-rotated{
+  width: 170px;
+  height: 100%;
+}
+
+:host ::ng-deep .dx-list-item-selected .img-border {
+  border: 1px solid $col_blue_light;
+}
+
+.img-border{
+  border: 1px solid $col_neutral_gray_2;
+  border-radius: 4px;
+}
+
+.drawing-name{
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  height: 18px;
+  vertical-align: middle;
+  width: 162px;
+  float:left;
+}
+
+.name-and-page {
+  margin-top: 2px;
+  margin-bottom: 2px;
+  width: 178px;
+}
+
+.page-number{
+  white-space: nowrap;
+  height: 18px;
+  vertical-align: middle;
+  float: right;
+}

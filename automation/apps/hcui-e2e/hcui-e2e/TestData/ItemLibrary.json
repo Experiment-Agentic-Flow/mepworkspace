@@ -339,5 +339,29 @@
     "Size": "2xDx1/2",
     "TotalLabor": "1.000",
     "TotalPrice": "56.10"
+  },
+  // 18 Count based Item Library item for Copy Estimate
+  {
+    "CatalogNumber": "TP7102723",
+    "ItemDescription": "Aluminum Gray",
+    "Price": "2,804.82",
+    "Labor": "0.500",
+    "LaborUnit": "1",
+    "PriceUnit": "100",
+    "Material": "material",
+    "ItemType": "item type",
+    "Manufacturer": "manufacturer",
+    "Source": "Custom Library",
+    "MeasureType": "Count Based",
+    "Drawing": "SinglePage",
+    "Origin": "Manual",
+    "DiscountMultiplier": "1.000",
+    "Area": "",
+    "NetPrice": "2,804.82",
+    "Length": "",
+    "Count": "2.00",
+    "Size": "2xDx1/2",
+    "TotalLabor": "1.000",
+    "TotalPrice": "56.10"
   }
 ]

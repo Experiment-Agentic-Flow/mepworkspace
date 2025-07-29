@@ -2,6 +2,7 @@
   "assembliesGrid": {
     "assemblyDescription": "Beschreibung der Baugruppe",
     "designationDescription": "[Designation Description]",
+    "takeoffType": "[Takeoff Type]",
     "creationDate": "Datum der Erstellung",
     "modificationDate": "Datum der Änderung",
     "selectList": "Ordner auswählen",

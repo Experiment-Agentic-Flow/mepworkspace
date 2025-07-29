@@ -1,7 +1,7 @@
 <div
   id="splitWindowTakeoffComponent"
   class="split-window-takeoff hasBreadcrumbs"
-  [mepSpinner]="!isPrimaryDrawingLoaded"
+  [mepSpinner]="isSpinnerVisible()"
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
 >
@@ -9,15 +9,11 @@
     <mep-adaptive-layout-takeoff-container
       [allowCombinePrimaryDrawing]="true"
       [isAddTakeoffDisabled]="isTakeoffToolbarDisabled$ | async"
-      [activePanel]="activeBottomPanel"
+      [activeContainer]="activeContainer"
       [hasGraphicalTakeoff]="true"
       [isTakeoffBottomPanelDisabled]="isTakeoffBottomPanelDisabled$ | async"
-      [showHvacTakeoff]="showHvacTakeoff"
-      [showAssembliesTakeoff]="showAssembliesTakeoff"
-      [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff"
-      [showRecommendedTakeoff]="showRecommendedTakeoff"
-      [designationsEnabled]="designationsEnabled"
       [isSplitAuditTrailMode]="isSplitAuditTrailMode$ | async"
+      [showExpandCollapseButton]="showExpandCollapseButton"
       (takeoffToolbarMenuClicked)="onTakeoffToolbarMenuClicked($event)"
       (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
     >

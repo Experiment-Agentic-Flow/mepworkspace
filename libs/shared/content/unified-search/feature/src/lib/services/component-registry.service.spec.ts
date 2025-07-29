@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ComponentRegistrationService } from './component-registration.service';
+import { ComponentRegistryService } from './component-registry.service';
 import { EventEmitter } from '@angular/core';
 import { SearchBarComponent, ISearchPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
 
@@ -18,20 +18,20 @@ class MockSearchBarComponent implements ISearchPanelComponent {
   resultFilterClicked = new EventEmitter<void>();
 }
 
-describe('ComponentRegistrationService', () => {
+describe('ComponentRegistryService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [ComponentRegistrationService],
+      providers: [ComponentRegistryService],
     });
   });
 
   it('should be created', () => {
-    const subject = TestBed.inject(ComponentRegistrationService);
+    const subject = TestBed.inject(ComponentRegistryService);
     expect(subject).toBeTruthy();
   });
 
   it('should provide the correct component for the specified key', () => {
-    const subject: ComponentRegistrationService = TestBed.inject(ComponentRegistrationService);
+    const subject: ComponentRegistryService = TestBed.inject(ComponentRegistryService);
     subject.registerComponent('1', 'search-component-key', SearchBarComponent);
     subject.registerComponent('2', 'search-component-key', MockSearchBarComponent);
 
@@ -48,7 +48,7 @@ describe('ComponentRegistrationService', () => {
   });
 
   it('should provide the component configuration for the specified key', () => {
-    const subject: ComponentRegistrationService = TestBed.inject(ComponentRegistrationService);
+    const subject: ComponentRegistryService = TestBed.inject(ComponentRegistryService);
     subject.registerComponent('1', 'search-component-key', <any>{}, { config: 'search' });
     subject.registerComponent('1', 'results-component-key', <any>{}, { config: 'results' });
 
@@ -60,7 +60,7 @@ describe('ComponentRegistrationService', () => {
   });
 
   it('should error if no component has been registered for the specified key', () => {
-    const subject: ComponentRegistrationService = TestBed.inject(ComponentRegistrationService);
+    const subject: ComponentRegistryService = TestBed.inject(ComponentRegistryService);
     subject.registerComponent('1', 'search-component-key', SearchBarComponent);
     subject.registerComponent('2', 'search-component-key', MockSearchBarComponent);
 

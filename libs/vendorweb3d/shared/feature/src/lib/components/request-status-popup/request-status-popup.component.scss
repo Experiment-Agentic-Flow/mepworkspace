@@ -56,6 +56,32 @@
       border: none;
     }
   }
+
+  .loading-spinner-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+    min-height: 400px;
+
+    .mep-spinner {
+      div {
+        border-color: $primary-prog-grey7 transparent transparent transparent;
+      }
+    }
+
+    .loading-spinner-text {
+      font-size: $font-size-18;
+      color: $primary-prog-grey9;
+      margin-top: 120px;
+      margin-left: 10px;
+      position: static;
+      display: block;
+      text-align: center;
+    }
+  }
 }
 
 .tabs {
