@@ -21,7 +21,6 @@ import { ToolbarOptions } from '../models/toolbar-options';
 })
 export class TakeoffToolbarComponent {
   @Output() activeToolbarItemChange = new EventEmitter<ToolbarOptions>();
-  toggleCollapseButton = output<boolean>();
 
   @Input() showNextButton = false;
   @Input() nextButtonText: string;
@@ -63,6 +62,5 @@ export class TakeoffToolbarComponent {
 
   toggleChevronButton(): void {
     this.isChevronDown.set(!this.isChevronDown());
-    this.toggleCollapseButton.emit(this.isChevronDown());
   }
 }

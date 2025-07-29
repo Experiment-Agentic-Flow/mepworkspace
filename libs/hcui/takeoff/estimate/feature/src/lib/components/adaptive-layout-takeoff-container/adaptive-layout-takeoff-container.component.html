@@ -17,7 +17,6 @@
           [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing()"
           [showExpandCollapseButton]="showExpandCollapseButton()"
           (activeToolbarItemChange)="onStandardToolbarItemChange($event)"
-          (toggleCollapseButton)="onToggleCollapseButton($event)"
           [(isChevronDown)]="isTakeoffContainerCollapsed"
         ></mep-takeoff-toolbar>
       </div>
@@ -39,7 +38,7 @@
         <as-split direction="vertical" [useTransition]="true" (dragEnd)="onDragEnd($event)">
           <as-split-area
             id="takeoffCanvasSplitArea"
-            [size]="splitConfig.isContainerVisible ? splitConfig.size : splitConfig.collapsedSize"
+            [size]="splitConfig.isContainerVisible ? splitConfig.size : collapsedSize"
           >
             <div class="search-panel h-100">
               <div class="search-toolbar">
@@ -57,7 +56,6 @@
                   [showExpandCollapseButton]="showExpandCollapseButton()"
                   (activeToolbarItemChange)="onSplitViewSearchItemChange($event)"
                   [(isChevronDown)]="isTakeoffContainerCollapsed"
-                  (toggleCollapseButton)="onToggleCollapseButton($event)"
                 >
                 </mep-takeoff-toolbar>
               </div>
@@ -71,7 +69,7 @@
           </as-split-area>
           <as-split-area
             id="takeoffBottomPanelSplit"
-            [size]="splitConfig.isContainerVisible ? 100 - splitConfig.size : 100 - splitConfig.collapsedSize"
+            [size]="splitConfig.isContainerVisible ? 100 - splitConfig.size : 100 - collapsedSize"
           >
             <div class="audit-trail-panel h-100">
               <div class="audit-trail-content h-100">

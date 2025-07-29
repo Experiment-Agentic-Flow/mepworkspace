@@ -1,7 +1,7 @@
 import {
   AfterViewInit,
   Component,
-  computed,
+  effect,
   inject,
   OnDestroy,
   OnInit,
@@ -137,7 +137,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     map((isChangeScaleInProgress) => isChangeScaleInProgress && this.drawingsApi.showSpinnerDuringScaleChange)
   );
   bottomContainerConfig: TakeoffContainersStorage;
-
   isBottomPanelVisible = signal(true);
 
   constructor() {
@@ -184,12 +183,37 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
           this.saveAnnotationGroups(data);
         }
       });
+
+    effect(() => {
+      if (this.isBottomPanelVisible()) {
+        this.expandBottomPanel();
+        this.isBottomPanelOpen = true;
+      } else {
+        this.collapseBottomPanel();
+        this.isBottomPanelOpen = false;
+      }
+    });
   }
 
   ngAfterViewInit(): void {
-    setTimeout(() => {
-      this.onToggleCollapseButton(this.bottomContainerConfig.isContainerVisible);
-    });
+    // Initialize the container sizes after the view is initialized
+    this.stateService.userId$
+      .pipe(
+        take(1),
+        map((userId) => `${GRAPHICAL_CONTAINERS_STORAGE_KEY}-${userId}`)
+      )
+      .subscribe((storageKey) => {
+        this.splitSizeStorageKey = storageKey;
+        this.bottomContainerConfig = this.localStorageService.get(this.splitSizeStorageKey);
+        if (!this.bottomContainerConfig) {
+          this.bottomContainerConfig = {
+            isContainerVisible: true,
+            size: this.DEFAULT_BOTTOM_PANEL_SIZE,
+          };
+          this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
+        }
+        this.isBottomPanelVisible.set(this.bottomContainerConfig.isContainerVisible);
+      });
   }
 
   ngOnInit() {
@@ -205,25 +229,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     this.resetOnTakeoffFinished();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
-
-    this.stateService.userId$
-      .pipe(
-        take(1),
-        map((userId) => `${GRAPHICAL_CONTAINERS_STORAGE_KEY}-${userId}`)
-      )
-      .subscribe((storageKey) => {
-        this.splitSizeStorageKey = storageKey;
-        this.bottomContainerConfig = this.localStorageService.get(this.splitSizeStorageKey);
-        if (!this.bottomContainerConfig) {
-          this.bottomContainerConfig = {
-            isContainerVisible: true,
-            size: this.DEFAULT_BOTTOM_PANEL_SIZE,
-            collapsedSize: this.DEFAULT_COLLAPSED_BOTTOM_PANEL_PIXEL_SIZE,
-          };
-          this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
-        }
-        this.isBottomPanelVisible.set(this.bottomContainerConfig.isContainerVisible);
-      });
 
     combineLatest([
       this.stateService.isLineItemReplaced$,
@@ -775,16 +780,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
             break;
         }
       });
-  }
-
-  onToggleCollapseButton(isChevronDown: boolean): void {
-    if (isChevronDown) {
-      this.expandBottomPanel();
-      this.isBottomPanelOpen = true;
-    } else {
-      this.collapseBottomPanel();
-      this.isBottomPanelOpen = false;
-    }
   }
 
   ngOnDestroy(): void {
