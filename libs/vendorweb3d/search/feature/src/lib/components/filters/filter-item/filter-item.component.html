@@ -1,4 +1,5 @@
 <dx-select-box
+  #selectBox
   [dataSource]="filters"
   valueExpr="key"
   [displayExpr]="getDisplayExpr"
@@ -9,6 +10,7 @@
   [showClearButton]="false"
   [dropDownOptions]="{ height: 'auto', maxHeight: 160 }"
   [ngClass]="{ selected: activeValue !== DEFAULT_FILTER_VALUE }"
+  [style.minWidth.px]="minWidth"
   [disabled]="filters?.length < minOptions || showCategories"
   (onValueChanged)="onValueChanged($event)"
   (onOpened)="onOpened()"

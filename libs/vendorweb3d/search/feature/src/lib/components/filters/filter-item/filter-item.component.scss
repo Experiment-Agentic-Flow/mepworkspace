@@ -8,6 +8,7 @@
   padding-left: 12px;
   padding-right: 4px;
   height: 32px;
+  max-width: 350px;
 
   &.selected {
     background-color: $neutral-prog-grey2;
@@ -16,6 +17,7 @@
   .clear-filter-button {
     width: 13px;
     height: 13px;
+    margin-right: 5px;
     background-image: url('/assets/images/icons/close-bold-outline.svg');
     background-repeat: no-repeat;
     background-position: center;
