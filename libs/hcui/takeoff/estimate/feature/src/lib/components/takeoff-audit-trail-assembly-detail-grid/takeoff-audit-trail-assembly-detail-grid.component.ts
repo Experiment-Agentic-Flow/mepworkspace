@@ -7,68 +7,65 @@ import { TakeoffAuditTrailAssemblyDetailGridColumnDefinition } from './configura
 import { TakeoffAuditTrailAssemblyDetailGridConfig } from './configuration/takeoff-audit-trail-assembly-detail-grid.config';
 
 @Component({
-  selector: 'mep-takeoff-audit-trail-assembly-detail-grid', 
+  selector: 'mep-takeoff-audit-trail-assembly-detail-grid',
   templateUrl: './takeoff-audit-trail-assembly-detail-grid.component.html',
-  styleUrl: './takeoff-audit-trail-assembly-detail-grid.component.scss', 
-   providers: [
-      TakeoffAuditTrailAssemblyDetailGridColumnDefinition,  
-      TakeoffAuditTrailAssemblyDetailGridConfig,
-    ],
-  standalone: false
+  styleUrl: './takeoff-audit-trail-assembly-detail-grid.component.scss',
+  providers: [TakeoffAuditTrailAssemblyDetailGridColumnDefinition, TakeoffAuditTrailAssemblyDetailGridConfig],
+  standalone: false,
 })
 export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) assemblyDetailGrid: MEPGridComponent;
   @Input() data;
   @Input() estimateId;
   @Input() assemblyLineItemId;
-  
-  unsubscribe$ = new Subject<void>();  
+
+  unsubscribe$ = new Subject<void>();
   gridOptions: MEPGridOptions;
   dataLoaded = false;
 
   constructor(
     private gridConfig: TakeoffAuditTrailAssemblyDetailGridConfig,
-    private estimateTakeoffFacade: EstimateTakeoffFacade,
-  ) { }
+    private estimateTakeoffFacade: EstimateTakeoffFacade
+  ) {}
 
   ngOnInit(): void {
-    const options = this.gridConfig.options;
-    this.gridOptions =  cloneDeep(options);
+    const options = this.gridConfig.getGridOptions(this.data?.assemblyCategory);
+    this.gridOptions = cloneDeep(options);
     this.createGridOptions();
 
-   
+    this.estimateTakeoffFacade.auditTrailExpandedRowDetails$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((assemblyDetails) => {
+        if (assemblyDetails) {
+          const lineItem = assemblyDetails.find((item) => item.lineItemId === this.assemblyLineItemId);
+          if (lineItem?.rowUpdated === false) {
+            if (this.dataLoaded === false) {
+              const lineItems = [...lineItem.lineItems].sort((a, b) => {
+                // Sort items with priceOrigin === 'Quoted' to the top
+                return a.priceOrigin === 'Quoted' ? -1 : b.priceOrigin === 'Quoted' ? 1 : 0;
+              });
 
-    this.estimateTakeoffFacade.auditTrailExpandedRowDetails$.pipe(takeUntil(this.unsubscribe$))
-    .subscribe((assemblyDetails) => {
-      if (assemblyDetails) {
-        const lineItem = assemblyDetails.find((item) => item.lineItemId === this.assemblyLineItemId);
-        if (lineItem?.rowUpdated === false) {
-          if (this.dataLoaded === false) {
-            const lineItems = [...lineItem.lineItems];
-            this.gridOptions.dataSource = lineItems;
-            //Stop all the rows from refreshing when a new row is expanded
-            this.dataLoaded = true;          
-            this.refreshGrid();
+              this.gridOptions.dataSource = lineItems;
+              //Stop all the rows from refreshing when a new row is expanded
+              this.dataLoaded = true;
+              this.refreshGrid();
+            }
+          } else {
+            this.estimateTakeoffFacade.getAssemblyLineItemsDetails(this.estimateId, this.assemblyLineItemId);
+            this.dataLoaded = false;
           }
-        }
-        else{
+        } else {
           this.estimateTakeoffFacade.getAssemblyLineItemsDetails(this.estimateId, this.assemblyLineItemId);
-          this.dataLoaded = false; 
+          this.dataLoaded = false;
         }
-      }
-      else{
-        this.estimateTakeoffFacade.getAssemblyLineItemsDetails(this.estimateId, this.assemblyLineItemId);
-        this.dataLoaded = false; 
-      }
-    });
+      });
   }
 
   refreshGrid() {
     this.assemblyDetailGrid?.dxGrid?.instance.refresh();
   }
-  
 
-  private createGridOptions() {  
+  private createGridOptions() {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;
@@ -77,12 +74,11 @@ export class TakeoffAuditTrailAssemblyDetailGridComponent implements OnInit, OnD
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.allowColumnReordering = false;
     this.gridOptions.filterRow.showOperationChooser = true;
-    this.gridOptions.selection.showRowSelector = false;  
+    this.gridOptions.selection.showRowSelector = false;
     this.gridOptions.toolbarOptions.visible = false;
   }
 
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
- 
 }

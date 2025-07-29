@@ -1,13 +1,13 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TakeoffContainerSwitcherComponent } from './takeoff-container-switcher.component';
-import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import { By } from '@angular/platform-browser';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffContainerSwitcherComponent } from './takeoff-container-switcher.component';
 
 class MockFeatureFlagsApi {
   getFlagStatus = jest.fn();
@@ -57,7 +57,7 @@ describe('TakeoffContainerSwitcherComponent', () => {
     fixture = TestBed.createComponent(TakeoffContainerSwitcherComponent);
     component = fixture.componentInstance;
 
-    component.panelType = TakeoffBottomPanelType.Favorites;
+    component.containerType = TakeoffContainerType.Favorites;
     component.hasGraphicalTakeoff = false;
     fixture.detectChanges();
   }
@@ -76,14 +76,14 @@ describe('TakeoffContainerSwitcherComponent', () => {
     expect(emitSpy).toHaveBeenCalledWith(testId);
   });
 
-  it('should return the correct enum from takeoffBottomPanelType getter', () => {
+  it('should return the correct enum from takeoffContainerType getter', () => {
     initComponent();
-    expect(component.takeoffBottomPanelType).toBe(TakeoffBottomPanelType);
+    expect(component.takeoffContainerType).toBe(TakeoffContainerType);
   });
 
-  it('should display Favorites panel when panelType is Favorites', () => {
+  it('should display Favorites panel when containerType is Favorites', () => {
     initComponent();
-    component.panelType = TakeoffBottomPanelType.Favorites;
+    component.containerType = TakeoffContainerType.Favorites;
     fixture.detectChanges();
 
     const favoritesContainer = fixture.debugElement.query(By.css('#favoritesTakeoffContainer'));
@@ -93,7 +93,7 @@ describe('TakeoffContainerSwitcherComponent', () => {
 
   it('should pass hasGraphicalTakeoff to takeoff-audit-trail component', () => {
     initComponent();
-    component.panelType = TakeoffBottomPanelType.AuditTrail;
+    component.containerType = TakeoffContainerType.AuditTrail;
     component.hasGraphicalTakeoff = true;
     fixture.detectChanges();
 
