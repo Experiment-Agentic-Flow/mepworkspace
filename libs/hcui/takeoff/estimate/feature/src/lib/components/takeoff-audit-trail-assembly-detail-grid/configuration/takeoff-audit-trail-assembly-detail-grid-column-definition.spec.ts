@@ -18,8 +18,8 @@ describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -132,7 +132,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
-          allowEditing: false,      
+          allowEditing: false,
         },
       },
       {
@@ -160,10 +160,35 @@ describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
           width: 150,
         },
       },
+      {
+        propertyName: 'source',
+        expected: {
+          dataField: 'catalog',
+          customCellTemplate: {
+            templateName: 'sourceTemplate',
+            component: SourceCellTemplateComponent,
+          },
+          allowSorting: false,
+          allowFiltering: false,
+          width: 150,
+        },
+      },
+      {
+        propertyName: 'quotedItem',
+        expected: {
+          dataType: 'boolean',
+          dataField: 'priceOrigin',
+          allowSorting: false,
+          allowFiltering: false,
+          width: 60,
+          showEditorAlways: true,
+          alignment: 'center',
+        },
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
-        const definitions = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridColumnDefinition  );
+        const definitions = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridColumnDefinition);
 
         Object.keys(testData.expected).forEach((key) => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
@@ -175,38 +200,56 @@ describe('TakeoffAuditTrailAssemblyDetailGridColumnDefinition', () => {
   describe('countCalculateDisplayValue', () => {
     it('should return the quantity if the calculationBase is count', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridColumnDefinition);
-     
-      const result = definitions.countCalculateDisplayValue({ assemblyProperties: {calculationBase: CalculationBaseType.Count}, measureType: 'Length', assemblyCount: 5, quantity: 10 });
-      
+
+      const result = definitions.countCalculateDisplayValue({
+        assemblyProperties: { calculationBase: CalculationBaseType.Count },
+        measureType: 'Length',
+        assemblyCount: 5,
+        quantity: 10,
+      });
+
       expect(result).toEqual(10);
     });
 
     it('should return null if the calculationBase is not count', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridColumnDefinition);
-     
-      const result = definitions.countCalculateDisplayValue({ assemblyProperties: {calculationBase: CalculationBaseType.Length}, measureType: 'count', assemblyCount: 5, quantity: 10 });
-      
+
+      const result = definitions.countCalculateDisplayValue({
+        assemblyProperties: { calculationBase: CalculationBaseType.Length },
+        measureType: 'count',
+        assemblyCount: 5,
+        quantity: 10,
+      });
+
       expect(result).toBeNull();
-    });  
+    });
   });
 
   describe('lengthCalculateDisplayValue', () => {
     it('should return the quantity if the calculationBase is length', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridColumnDefinition);
-     
-      const result = definitions.lengthCalculateDisplayValue({assemblyProperties: { calculationBase: CalculationBaseType.Length}, measureType: 'count', assemblyCount: 5, quantity: 10 });
-      
+
+      const result = definitions.lengthCalculateDisplayValue({
+        assemblyProperties: { calculationBase: CalculationBaseType.Length },
+        measureType: 'count',
+        assemblyCount: 5,
+        quantity: 10,
+      });
+
       expect(result).toEqual(10);
     });
 
     it('should return null if the calculationBase is not length', () => {
       const definitions = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridColumnDefinition);
-     
-      const result = definitions.lengthCalculateDisplayValue({ assemblyProperties: {calculationBase: CalculationBaseType.Count}, measureType: 'length', assemblyCount: 5, quantity: 10 });
-      
+
+      const result = definitions.lengthCalculateDisplayValue({
+        assemblyProperties: { calculationBase: CalculationBaseType.Count },
+        measureType: 'length',
+        assemblyCount: 5,
+        quantity: 10,
+      });
+
       expect(result).toBeNull();
-    });  
+    });
   });
-
-
 });

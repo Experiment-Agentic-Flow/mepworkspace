@@ -178,8 +178,11 @@ const mapFromDiscoveryItemResponse = (
   mappedData.componentGroup = discoveryItem.componentGroup;
   mappedData.productClass = discoveryItem.product.class;
   mappedData.productType = discoveryItem.product.type;
+  mappedData.installationType = discoveryItem.product.installationType;
   mappedData.productLine = discoveryItem.product.line;
   mappedData.material = discoveryItem.attributes.material;
+  mappedData.color = discoveryItem.attributes.color;
+  mappedData.finish = discoveryItem.attributes.finish;
   mappedData.manufacturerName = discoveryItem.product.manufacturerName;
   mappedData.measureType = discoveryItem.attributes.measureType;
 
