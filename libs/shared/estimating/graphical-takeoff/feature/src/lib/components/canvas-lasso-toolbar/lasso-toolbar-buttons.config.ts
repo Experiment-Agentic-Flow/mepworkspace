@@ -42,9 +42,9 @@ export class LassoToolbarButtonsConfig {
         return canvasTools?.name === MiscFabricGroupType.selectionRectangle;
       })
     ),
-    isDisabled$: combineLatest([this.customAssembliesApi.aiDesignationsSelectedDrawing$, this.sharedGraphicalTakeoffFacade.canvasTool$]).pipe(
-      map(([drawing, canvasTool]) => {
-        return !drawing || ActiveCanvas.canvas?.getObjects().length > 0;
+    isDisabled$: combineLatest([this.customAssembliesApi.aiDesignationsSelectedDrawing$, this.sharedGraphicalTakeoffFacade.selectionRectangle$]).pipe(
+      map(([drawing, selectionRectangle]) => {
+        return !drawing || !!selectionRectangle;
       })
     ),
     tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lasso')),
