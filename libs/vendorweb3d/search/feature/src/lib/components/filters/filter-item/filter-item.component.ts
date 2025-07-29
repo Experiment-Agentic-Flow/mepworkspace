@@ -21,7 +21,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   isPathActive = false;
   activeValue: string;
   previousValue: string;
-  minWidth: number;
+  width: number;
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
   protected readonly DEFAULT_FILTER_VALUE = DEFAULT_FILTER_VALUE;
 
@@ -65,7 +65,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   onOpened(): void {
     const element = this.selectBox?.element?.nativeElement as HTMLElement;
     if (element) {
-      this.minWidth = element.offsetWidth;
+      this.width = element.offsetWidth;
     }
 
     this.isExpanded = true;
