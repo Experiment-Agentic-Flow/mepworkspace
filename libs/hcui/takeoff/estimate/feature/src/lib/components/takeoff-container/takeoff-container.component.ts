@@ -22,7 +22,7 @@ export class TakeoffContainerComponent implements OnInit {
   @Input() showExpandCollapseButton = true;
 
   // Use input() function from Angular 18+ instead of @Input decorator
-  isCollapseButton = input(false);
+  isCollapseButton = input.required<boolean>();
 
   @Output() onTakeoffToolbarMenuClicked = new EventEmitter<TakeoffContainerType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();

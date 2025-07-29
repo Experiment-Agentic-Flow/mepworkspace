@@ -1,4 +1,16 @@
-import { Component, OnDestroy, OnInit, QueryList, signal, Signal, ViewChild, ViewChildren } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  computed,
+  inject,
+  OnDestroy,
+  OnInit,
+  QueryList,
+  signal,
+  Signal,
+  ViewChild,
+  ViewChildren,
+} from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -29,7 +41,7 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffContainerComponent } from '@hcworkspace/takeoff/estimate/feature';
 import { EstimateLineItem, TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
-import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { TakeoffContainersStorage, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
@@ -40,6 +52,8 @@ import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 
+const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-slider-user-state';
+
 @Component({
   selector: 'mep-graphical-takeoff',
   templateUrl: './graphical-takeoff.component.html',
@@ -47,24 +61,48 @@ import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
   providers: [TakeoffPanelFacade, TakeoffAutomaticFittingService],
   standalone: false,
 })
-export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
+export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(TakeoffContainerComponent) takeoffContainer: TakeoffContainerComponent;
   @ViewChild(SplitComponent) splitComponent: SplitComponent;
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
 
+  private annotationsApi = inject(AnnotationsApi);
+  private annotationQuantityProcessor = inject(AnnotationQuantityProcessor);
+  private autocountFacade = inject(AutocountFacade);
+  private autoRenameApi = inject(AutoRenameApi);
+  private canvasManager = inject(CanvasManager);
+  private drawingCompareApi = inject(DrawingCompareApi);
+  private estimatesApi = inject(EstimatesApi);
+  private linkedViewService = inject(LinkedViewService);
+  private coreTakeoffFacade = inject(CoreTakeoffFacade);
+  private customItemTakeoffFacade = inject(CustomItemsTakeoffFacade);
+  private graphicalTakeoffFacade = inject(GraphicalTakeoffFacade);
+  private localStorageService = inject(LocalStorageService);
+  private navigationFacade = inject(NavigationFacade);
+  private router = inject(Router);
+  private sharedGraphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
+  private mepDialogService = inject(MepDialogService);
+  private takeoffAutomaticFittingService = inject(TakeoffAutomaticFittingService);
+  private takeoffPanelFacade = inject(TakeoffPanelFacade);
+  private toastService = inject(MepToastService);
+  private takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
+  private featureFlagsApi = inject(FeatureFlagsApi);
+  private drawingsApi = inject(DrawingsApi);
+  public drawingSnackbarService = inject(DrawingCanvasSnackbarService);
+  public stateService = inject(StateService);
+
+  readonly DEFAULT_CANVAS_SIZE = 60;
+  readonly DEFAULT_BOTTOM_PANEL_SIZE = 40;
+  readonly DEFAULT_COLLAPSED_BOTTOM_PANEL_PIXEL_SIZE = 46;
+
   activeContainer: TakeoffContainerType;
   activeDrawing: any = {}; //Needed here
-  isBottomPanelOpen = false;
+  isBottomPanelOpen = true;
   isSplitDisabled = false;
-  defaultCanvasSplit = 60;
-  defaultBottomPanelSplit = 40;
-  defaultCollapsedBottomPanelSplitPixel = 46;
   canvasSplitSize: number;
   bottomPanelSplitSize: number;
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
   isScaleSet = false;
-  // Using signal for combined graphical state
-  readonly isCollapseButton = signal(true);
   selectedEstimateId = null;
   transactionId: string = Guid.create().toString();
   disableBottomPanel$ = new BehaviorSubject(false);
@@ -98,33 +136,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly isChangeScaleInProgress$ = this.drawingsApi.isChangeScaleInProgress$.pipe(
     map((isChangeScaleInProgress) => isChangeScaleInProgress && this.drawingsApi.showSpinnerDuringScaleChange)
   );
+  bottomContainerConfig: TakeoffContainersStorage;
 
-  constructor(
-    private annotationsApi: AnnotationsApi,
-    private annotationQuantityProcessor: AnnotationQuantityProcessor,
-    private autocountFacade: AutocountFacade,
-    private autoRenameApi: AutoRenameApi,
-    private canvasManager: CanvasManager,
-    private drawingCompareApi: DrawingCompareApi,
-    private estimatesApi: EstimatesApi,
-    private linkedViewService: LinkedViewService,
-    private coreTakeoffFacade: CoreTakeoffFacade,
-    private customItemTakeoffFacade: CustomItemsTakeoffFacade,
-    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
-    private localStorageService: LocalStorageService,
-    private navigationFacade: NavigationFacade,
-    private router: Router,
-    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private mepDialogService: MepDialogService,
-    private takeoffAutomaticFittingService: TakeoffAutomaticFittingService,
-    private takeoffPanelFacade: TakeoffPanelFacade,
-    private toastService: MepToastService,
-    public drawingSnackbarService: DrawingCanvasSnackbarService,
-    public stateService: StateService,
-    private takeoffOrchestratorApi: TakeoffOrchestratorApi,
-    private featureFlagsApi: FeatureFlagsApi,
-    private drawingsApi: DrawingsApi
-  ) {
+  constructor() {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
     this.closeAndOpenBottomPanelDuringLinkedView();
@@ -170,6 +184,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
   }
 
+  ngAfterViewInit(): void {
+    setTimeout(() => {
+      this.onToggleCollapseButton(!this.bottomContainerConfig.isContainerVisible);
+    });
+  }
+
+  // Using signal for combined graphical state
+  isCollapseButton = computed(() => {
+    console.log('isCollapse button state:', this.bottomContainerConfig.isContainerVisible);
+    return this.bottomContainerConfig.isContainerVisible;
+  });
+
   ngOnInit() {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.disableGraphicalTakeoff = takeoff.isLinked || takeoff.mode === TakeoffMode.Edit;
@@ -187,11 +213,20 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.stateService.userId$
       .pipe(
         take(1),
-        map((userId) => `graphical-takeoff-slider-user-state-${userId}`)
+        map((userId) => `${GRAPHICAL_CONTAINERS_STORAGE_KEY}-${userId}`)
       )
-      .subscribe((storageKey) => (this.splitSizeStorageKey = storageKey));
-
-    this.applyLatestSplitSize();
+      .subscribe((storageKey) => {
+        this.splitSizeStorageKey = storageKey;
+        this.bottomContainerConfig = this.localStorageService.get(this.splitSizeStorageKey);
+        if (!this.bottomContainerConfig) {
+          this.bottomContainerConfig = {
+            isContainerVisible: true,
+            size: this.DEFAULT_BOTTOM_PANEL_SIZE,
+            collapsedSize: this.DEFAULT_COLLAPSED_BOTTOM_PANEL_PIXEL_SIZE,
+          };
+          this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
+        }
+      });
 
     combineLatest([
       this.stateService.isLineItemReplaced$,
@@ -635,8 +670,10 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   private collapseBottomPanel() {
     if (this.splitArea && this.splitComponent) {
       this.splitComponent.unit = 'pixel';
-      this.bottomPanelSplitSize = this.defaultCollapsedBottomPanelSplitPixel;
+      this.bottomPanelSplitSize = this.bottomContainerConfig.size = this.DEFAULT_COLLAPSED_BOTTOM_PANEL_PIXEL_SIZE;
+      this.bottomContainerConfig.isContainerVisible = false;
       this.isSplitDisabled = true;
+      this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
     }
   }
 
@@ -645,17 +682,23 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.splitComponent.unit = 'percent';
       this.applyLatestSplitSize();
       this.isSplitDisabled = false;
+      this.bottomContainerConfig.isContainerVisible = true;
+      this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
     }
   }
 
   private applyLatestSplitSize() {
-    const previousSplitSize = this.localStorageService.get<number>(this.splitSizeStorageKey);
-    this.canvasSplitSize = previousSplitSize ? 100 - previousSplitSize : this.defaultCanvasSplit;
-    this.bottomPanelSplitSize = previousSplitSize ? previousSplitSize : this.defaultBottomPanelSplit;
+    this.canvasSplitSize = this.bottomContainerConfig?.size
+      ? 100 - this.bottomContainerConfig.size
+      : this.DEFAULT_CANVAS_SIZE;
+    this.bottomPanelSplitSize = this.bottomContainerConfig?.size
+      ? this.bottomContainerConfig.size
+      : this.DEFAULT_BOTTOM_PANEL_SIZE;
   }
 
   onDragEnd(e: { sizes: number[] }) {
-    this.localStorageService.set(this.splitSizeStorageKey, e.sizes[1]);
+    this.bottomContainerConfig.size = e.sizes[1];
+    this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
   }
 
   private setTakeoffTool(estimateLineItemId: string, measureType: ItemMeasureType, itemDescription: string) {
@@ -736,6 +779,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onToggleCollapseButton(isCollapsed: boolean): void {
+    console.log('onToggleCollapseButton called with isCollapsed:', isCollapsed);
     if (isCollapsed) {
       this.collapseBottomPanel();
       this.isBottomPanelOpen = false;
