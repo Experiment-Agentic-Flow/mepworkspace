@@ -16,8 +16,6 @@ describe('ProtectivedeviceCombinationComponent', () => {
   let navigationService: ProtectivedeviceSelectorNavigationService;
   let uiconfigService: UiConfigReaderService;
 
-  const params = { get: jest.fn() };
-
   beforeEach(async () => {
     protectivedeviceFacadeStub = {
       handleNavigationAction: jest.fn(),
