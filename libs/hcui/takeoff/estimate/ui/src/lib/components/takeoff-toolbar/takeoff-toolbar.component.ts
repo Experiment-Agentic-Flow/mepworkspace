@@ -37,9 +37,10 @@ export class TakeoffToolbarComponent {
   @Input() showExpandCollapseButton = false;
   isCollapseButton = input(false);
 
-  isCollapsed = signal(false);
+  isCollapsed = signal(!this.isCollapseButton());
   // Computed value for the chevron direction, inverted when isCollapseButton is true
   chevronDirection = computed(() => {
+    console.log('toolbar - isCollapse button state:', this.isCollapseButton(), this.isCollapsed());
     const invertDirection = this.isCollapseButton();
     const isCurrentlyCollapsed = this.isCollapsed();
 

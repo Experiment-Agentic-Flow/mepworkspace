@@ -11,24 +11,18 @@ import {
   Output,
   ViewChild,
 } from '@angular/core';
-import { takeUntilDestroyed, takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
-import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { TakeoffToolbarItemsService, TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
+import { ToolbarOptions, TakeoffContainersStorage } from '@hcworkspace/takeoff/estimate/ui';
+import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 
-const TAKEOFF_CONTAINERS_STORAGE_KEY = 'takeoffItemsContainersStorageKey';
+const TAKEOFF_CONTAINERS_STORAGE_KEY = 'takeoff-containers-storage-key';
 
 const DEFAULT_AREA_SIZE = 50;
 const MIN_AREA_SIZE = 5;
-
-export type TakeoffContainersStorage = {
-  isContainerVisible: boolean;
-  size: number;
-  collapsedSize: number;
-};
 
 @Component({
   selector: 'mep-adaptive-layout-takeoff-container',
