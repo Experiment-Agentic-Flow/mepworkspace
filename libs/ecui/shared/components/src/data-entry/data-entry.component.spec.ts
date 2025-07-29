@@ -182,7 +182,7 @@ describe(DataEntryComponent.name, () => {
     const textInput = new DataEntryLogic(
       '1',
       5,
-      new DataEntryInfo(DataEntryMode.TextInput, 'code', DataType.Number, 'Code','75%','center', '', rules),
+      new DataEntryInfo(DataEntryMode.TextInput, 'code', DataType.Number, 'Code','75%','center', '', TextInputLogicMode.Text, rules),
       null
     );
 
@@ -222,7 +222,7 @@ describe(DataEntryComponent.name, () => {
     let comboBox = new DataEntryLogic(
       '1',
       5,
-      new DataEntryInfo(DataEntryMode.ComboBox, 'code', DataType.String, 'Code', '', 'center', '', rules),
+      new DataEntryInfo(DataEntryMode.ComboBox, 'code', DataType.String, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
       null
     );
     comboBox.textInputLogic = new TextInputLogic(TextInputLogicMode.Text, '',null, textInput.validateTextInputOnBlur);
@@ -230,7 +230,7 @@ describe(DataEntryComponent.name, () => {
     comboBox = new DataEntryLogic(
       '1',
       5,
-      new DataEntryInfo(DataEntryMode.ComboBox, 'code', DataType.String, 'Code', '', 'center', '', rules),
+      new DataEntryInfo(DataEntryMode.ComboBox, 'code', DataType.String, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
       null
     );
 
@@ -292,7 +292,7 @@ describe(DataEntryComponent.name, () => {
     const checkBoxComboBox = new DataEntryLogic(
       '1',
       5,
-      new DataEntryInfo(DataEntryMode.CheckboxComboBox, 'code', DataType.Array, 'Code', '', 'center', '', rules),
+      new DataEntryInfo(DataEntryMode.CheckboxComboBox, 'code', DataType.Array, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
       null
     );
 
@@ -338,7 +338,7 @@ describe(DataEntryComponent.name, () => {
     const autoComplete = new DataEntryLogic(
       '1',
       5,
-      new DataEntryInfo(DataEntryMode.AutoComplete, 'code', DataType.String, 'Code', '', 'center', '', rules),
+      new DataEntryInfo(DataEntryMode.AutoComplete, 'code', DataType.String, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
       null
     );
     autoComplete.dataChanged =() => {
@@ -357,11 +357,11 @@ describe(DataEntryComponent.name, () => {
 
     autoComplete.validateTextInputOnKey();
     autoComplete.validateTextInputOnBlur();
-    autoComplete.setUpUnits(undefined);
+    autoComplete.setUpUnitAutoComplete(undefined);
 
     const unit = {code: "sqft"};
     const unit1 = {code: "metre"};
-    autoComplete.setUpUnits([unit, unit1]);
+    autoComplete.setUpUnitAutoComplete([unit, unit1]);
 
     const selection = new UnitSearchType(unit,'value');
     const suggestion= new SuggestionSelection();
@@ -379,7 +379,7 @@ describe(DataEntryComponent.name, () => {
     let  none= new DataEntryLogic(
       '1',
       5,
-      new DataEntryInfo(DataEntryMode.None, 'code', DataType.String, 'Code', '', 'center', '', rules),
+      new DataEntryInfo(DataEntryMode.None, 'code', DataType.String, 'Code', '', 'center', '', TextInputLogicMode.Text, rules),
       null
     );
 
@@ -403,7 +403,7 @@ describe(DataEntryComponent.name, () => {
     none= new DataEntryLogic(
       '1',
       5,
-      new DataEntryInfo(DataEntryMode.TextInput, 'unit', DataType.Number, 'Unit', '', 'center', '', rules),
+      new DataEntryInfo(DataEntryMode.TextInput, 'unit', DataType.Number, 'Unit', '', 'center', '', TextInputLogicMode.Text, rules),
       null
     );
 
@@ -419,6 +419,77 @@ describe(DataEntryComponent.name, () => {
     expect(none.validateTextInputOnKey()).toBeTruthy();
     expect(none.textInputLogic.errorCode).toBe("");
   });
+
+
+  it('should initialize DataEntryLogic datepicker', () => {
+    let changedValue;
+    let logic = new DataEntryLogic(
+      '1',
+      new Date(),
+      new DataEntryInfo(DataEntryMode.DateTimePicker, 'date', DataType.Date, 'date'),
+      null
+    );
+
+    expect(logic.dateTimeValue instanceof Date).toBe(true);
+
+    logic = new DataEntryLogic(
+      '1',
+      new Date().toISOString(),
+      new DataEntryInfo(DataEntryMode.DateTimePicker, 'date', DataType.Date, 'date'),
+      null
+      );
+    expect(logic.dateTimeValue instanceof Date).toBe(true);
+
+    logic = new DataEntryLogic(
+      '1',
+      "",
+      new DataEntryInfo(DataEntryMode.DateTimePicker, 'date', DataType.Date, 'date'),
+      null
+      );
+
+    expect(logic.dateTimeValue).toBeUndefined();
+
+    changedValue = undefined;
+    logic.dataChanged = (id: string, fieldName: string, dataType: DataType, value: any) => {
+      changedValue = value;
+    };
+    const spyChanged = spyOn(logic, 'dataChanged').and.callThrough();
+    const dateToChangeTo = new Date();
+    logic.onDateValueChanged(dateToChangeTo);
+    expect(spyChanged).toHaveBeenCalled();
+    expect(changedValue).toBe(dateToChangeTo.toISOString());
+  });
+
+  it('should be isAutoComplete', () => {
+    component.logic = new DataEntryLogic(
+      '1',
+      new Date(),
+      new DataEntryInfo(DataEntryMode.AutoComplete, 'field', DataType.String, 'field'),
+      null
+    );
+
+    expect(component.isAutoComplete).toBe(true);
+
+    component.logic = new DataEntryLogic(
+      '1',
+      new Date(),
+      new DataEntryInfo(DataEntryMode.UnitAutoComplete, 'field', DataType.String, 'field'),
+      null
+    );
+
+    expect(component.isAutoComplete).toBe(true);
+
+    component.logic = new DataEntryLogic(
+      '1',
+      new Date(),
+      new DataEntryInfo(DataEntryMode.ComboBox, 'field', DataType.String, 'field'),
+      null
+    );
+
+    expect(component.isAutoComplete).toBe(false);
+
+  });
+
 
   it("should check for button",()=>{
     component.logic = undefined;

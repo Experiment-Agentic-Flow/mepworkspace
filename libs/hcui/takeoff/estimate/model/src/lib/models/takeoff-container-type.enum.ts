@@ -1,4 +1,4 @@
-export enum TakeoffBottomPanelType {
+export enum TakeoffContainerType {
   AuditTrail = 'AuditTrail',
   Library = 'Library',
   Favorites = 'Favorites',
