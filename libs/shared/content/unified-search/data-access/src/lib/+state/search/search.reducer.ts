@@ -25,7 +25,7 @@ export const initialSearchState: SearchState = {
   totalResultsCount: 0,
   pageNumber: 1,
   searchFailed: false,
-  searchResultsCleared: false
+  searchResultsCleared: false,
 };
 
 const reducer = createReducer<SearchState>(
@@ -39,7 +39,8 @@ const reducer = createReducer<SearchState>(
       searchResults: action.searchTerm ? state.searchResults : [],
       selectedSearchResultsKeys: [],
       totalResultsCount: 0,
-      searchResultsCleared: !action.searchTerm
+      searchResultsCleared: !action.searchTerm,
+      pageSize: state.pageSize,
     };
   }),
   on(SearchActions.pageSizeUpdated, (state, action) => {
@@ -53,7 +54,7 @@ const reducer = createReducer<SearchState>(
       ...state,
       searchResults: [...action.results],
       isSearching: false,
-      searchResultsCleared: false
+      searchResultsCleared: false,
     };
   }),
   on(SearchActions.loadSearchResultsFailed, (state, action) => {
@@ -77,7 +78,7 @@ const reducer = createReducer<SearchState>(
       searchResults: [...action.results],
       totalResultsCount: action.totalCount,
       searchFailed: false,
-      searchResultsCleared: false
+      searchResultsCleared: false,
     };
   }),
   on(SearchActions.loadPagedSearchResultsFailed, (state, action) => {
@@ -112,6 +113,7 @@ const reducer = createReducer<SearchState>(
       return {
         ...initialSearchState,
         searchResultsCleared: true,
+        pageSize: state.pageSize,
       };
     }
   ),
@@ -120,6 +122,7 @@ const reducer = createReducer<SearchState>(
       ...initialSearchState,
       searchResultsCleared: true,
       isSearching: true,
+      pageSize: state.pageSize,
     };
   }),
   on(

@@ -110,6 +110,28 @@ describe('TrimbleLibrarySearchConfig', () => {
       expect(loadedState.pageIndex).toBeUndefined();
     });
 
+    it('should remove pageSize from loaded state', () => {
+      jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
+
+      localStorage.getItem.mockImplementation(() => {
+        return JSON.stringify({
+          columns: [{ dataField: 'column1' }],
+          selectedRowKeys: ['row1'],
+          pageSize: 30,
+        });
+      });
+
+      let searchConfig = TestBed.inject(TrimbleLibrarySearchConfig);
+      const gridOptions = searchConfig.components.resultsComponent.componentConfig.gridOptions;
+
+      const loadedState = gridOptions.stateStoring.customLoad();
+
+      expect(loadedState).toBeDefined();
+      expect(loadedState.columns).toBeDefined();
+      expect(loadedState.selectedRowKeys).toBeDefined();
+      expect(loadedState.pageSize).toBeUndefined();
+    });
+
     it('should call local storage for saving grid state with specific key and empty selected row keys', () => {
       jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
       const spy = jest.spyOn(localStorage, 'setItem');
