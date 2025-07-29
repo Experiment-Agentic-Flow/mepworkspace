@@ -1491,12 +1491,12 @@
     },
     "estimateInfo": {
       "section": {
-        "estimate": "Job/Estimate",  
+        "jobEstimate": "Job/Estimate",  
         "client": "Client",  
         "wbs": "WBS",
         "misc": "Miscellaneous"
       },      
-      "estimate" :  {
+      "jobEstimate" :  {
         "jobSize": "Job Size",
         "jobUnit": "Job Unit",
         "jobCode": "Job Code",
