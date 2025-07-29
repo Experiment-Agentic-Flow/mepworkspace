@@ -21,12 +21,7 @@ import {
 } from '@angular/core';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { Router } from '@angular/router';
-import {
-  AssemblyType,
-  Catalog,
-  CatalogTranslated,
-  ItemMeasureType,
-} from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -140,7 +135,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   @Input() dataSource: DataSource;
 
   @Input() hasGraphicalTakeoff: boolean = false;
-
+  @Output() selectedItemId = new EventEmitter<string>();
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() isMultipleDuplicateItemsPopUpVisible = new EventEmitter<boolean>();
@@ -413,7 +408,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             map(
               (rows) =>
                 rows.length != 1 ||
-                rows.every((row) => row.annotationGroupId !== null || row.catalog === Catalog.Typical)
+                rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
             )
           ),
         tooltipText$: this.selectedRows
@@ -421,7 +416,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           .pipe(
             map((rows) =>
               rows?.length == 1 &&
-              !rows.every((row) => row.annotationGroupId !== null || row.catalog === Catalog.Typical)
+              !rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
                 ? this.translocoService.translate('estimateTakeoffFeature.linkButtonTooltip')
                 : this.translocoService.translate('estimateTakeoffFeature.disabledLinkButtonTooltip')
             )
@@ -442,7 +437,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
               (rows) =>
                 rows.length != 1 ||
                 rows.every(
-                  (row) => row.annotationGroupId === null || row.isAutomaticFitting || row.catalog === Catalog.Typical
+                  (row) => !row.annotationGroupId || row.isAutomaticFitting || row.catalog === Catalog.Typical
                 )
             )
           ),
@@ -450,7 +445,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           map((rows) => {
             if (
               rows?.length == 1 &&
-              rows.every((row) => row.annotationGroupId !== null && row.catalog !== Catalog.Typical)
+              rows.every((row) => !!row.annotationGroupId && row.catalog !== Catalog.Typical)
             ) {
               if (rows.every((row) => row.isAutomaticFitting)) {
                 return this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip');
@@ -777,7 +772,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.selectedRows.next(e.selectedRowsData || []);
 
     const selectedLineItem: EstimateLineItem = this.selectedRows.value[0];
-    
+    if (selectedLineItem && e.selectedRowsData.length === 1) {
+      this.selectedItemId.emit(selectedLineItem.id);
+    }
+
     this.selectedItemIds = e.selectedRowsData.map((item) => item.id);
   }
 

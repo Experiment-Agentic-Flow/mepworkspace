@@ -1,15 +1,15 @@
 import { Injectable } from '@angular/core';
-import { ComponentRegistrationService } from './component-registration.service';
+import { ComponentRegistryService } from './component-registry.service'
 import { of, Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ComponentCreatorService {
   constructor(
-    private componentRegistrationService: ComponentRegistrationService
+    private componentRegistryService: ComponentRegistryService
   ) {}
 
   loadComponent(contentHost: any, providerId: string, componentKey: string): Observable<any> {
-    const componentRegistration = this.componentRegistrationService.getComponentRegistration(providerId, componentKey);
+    const componentRegistration = this.componentRegistryService.getComponentRegistration(providerId, componentKey);
     const viewContainerRef = contentHost.viewContainerRef;
     viewContainerRef.clear();
 

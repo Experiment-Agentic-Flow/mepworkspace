@@ -391,44 +391,4 @@ describe('DownloadsFilesComponent', () => {
     expect(mockDxCheckBoxInstance.option).toHaveBeenCalledWith('disabled', false);
     expect(cellElement.style.pointerEvents).toBe('auto');
   });
-
-  describe('ngOnChanges', () => {
-    it('should set selectedFileId to null when isAltchaStatusVisible is false', () => {
-      component.selectedFileId = 1;
-
-      component.ngOnChanges({
-        isAltchaStatusVisible: {
-          currentValue: false,
-          previousValue: true,
-          firstChange: false,
-          isFirstChange: () => false,
-        },
-      });
-
-      expect(component.selectedFileId).toBeNull();
-    });
-
-    it('should not change selectedFileId when isAltchaStatusVisible is true', () => {
-      component.selectedFileId = 1;
-
-      component.ngOnChanges({
-        isAltchaStatusVisible: {
-          currentValue: true,
-          previousValue: false,
-          firstChange: false,
-          isFirstChange: () => false,
-        },
-      });
-
-      expect(component.selectedFileId).toBe(1);
-    });
-
-    it('should not change selectedFileId when isAltchaStatusVisible is missing', () => {
-      component.selectedFileId = 1;
-
-      component.ngOnChanges({});
-
-      expect(component.selectedFileId).toBe(null);
-    });
-  });
 });

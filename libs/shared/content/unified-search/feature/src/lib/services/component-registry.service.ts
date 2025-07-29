@@ -15,7 +15,7 @@ interface ComponentMap {
 }
 
 @Injectable({ providedIn: 'root' })
-export class ComponentRegistrationService {
+export class ComponentRegistryService {
   private componentMap: ComponentMap = {};
 
   constructor() {}
