@@ -65,34 +65,38 @@ export class EstimateInfoData  {
         this.clientDataEntryWideRows = this.createWideRowsForClientTab();
     }
 
-    bidDueDateValidator(date: Date): boolean {
+    bidDueDateValidator(bidDueDate: Date): boolean {
         const startDate = this.estimateInfo.sections.jobEstimate.startDate;
 
-        if ( !startDate)
+        if (!startDate) {
             return true;
+        }
 
         let startDateString = "";
-        if (startDate instanceof Date)
+        if (startDate instanceof Date) {
             startDateString = startDate.toISOString();
-        else if (typeof startDate === "string")
+        } else if (typeof startDate === "string") {
             startDateString = startDate;
+        }
 
-        return startDateString != "" && date.toISOString() < startDateString;
+        return startDateString != "" && bidDueDate.toISOString() < startDateString;
     }
 
-    startDateValidator(date: Date): boolean {
+    startDateValidator(startDate: Date): boolean {
         const bidDueDate = this.estimateInfo.sections.jobEstimate.bidDueDate;
 
-        if ( !bidDueDate)
+        if (!bidDueDate) {
             return true;
+        }
 
         let bidDueDateString = "";
-        if (bidDueDate instanceof Date)
+        if (bidDueDate instanceof Date) {
             bidDueDateString = bidDueDate.toISOString();
-        else if (typeof bidDueDate === "string")
+        } else if (typeof bidDueDate === "string") {
             bidDueDateString = bidDueDate;
-
-        return bidDueDateString != "" && date.toISOString() > bidDueDateString;
+        }
+        
+        return bidDueDateString != "" && startDate.toISOString() > bidDueDateString;
     }    
 
 
