@@ -17,18 +17,16 @@ describe('TopazComponentSearchConfig', () => {
       getItem: jest.fn().mockImplementation(() => {
         return JSON.stringify('topaz-content-search-grid-user-state-user_123');
       }),
-      setItem: jest.fn()
+      setItem: jest.fn(),
     };
     Object.defineProperty(window, 'localStorage', {
       value: localStorage,
-      writable: true
+      writable: true,
     });
 
     searchAdapter = MockService(DiscoverySearchAdapter);
 
-    mockColumns = [
-      { dataField: 'testField', caption: 'Test Field' }
-    ];
+    mockColumns = [{ dataField: 'testField', caption: 'Test Field' }];
 
     authenticateApi = MockService(AuthenticateApi, {
       get userId() {
@@ -41,14 +39,15 @@ describe('TopazComponentSearchConfig', () => {
       providers: [
         {
           provide: TopazComponentSearchConfig,
-          useFactory: () => new TopazComponentSearchConfig(
-            'testProviderKey',
-            'testProviderName',
-            searchAdapter,
-            mockColumns,
-            authenticateApi,
-            '$'
-          )
+          useFactory: () =>
+            new TopazComponentSearchConfig(
+              'testProviderKey',
+              'testProviderName',
+              searchAdapter,
+              mockColumns,
+              authenticateApi,
+              '$'
+            ),
         },
         { provide: AuthenticateApi, useValue: authenticateApi },
       ],
@@ -88,7 +87,6 @@ describe('TopazComponentSearchConfig', () => {
       expect(spy).toHaveBeenCalledWith('topaz-content-search-grid-user-state-user_123');
     });
 
-
     it('should remove pageIndex from loaded state', () => {
       jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
 
@@ -96,7 +94,7 @@ describe('TopazComponentSearchConfig', () => {
         return JSON.stringify({
           columns: [{ dataField: 'column1' }],
           selectedRowKeys: ['row1'],
-          pageIndex: 2
+          pageIndex: 2,
         });
       });
 
@@ -109,6 +107,28 @@ describe('TopazComponentSearchConfig', () => {
       expect(loadedState.columns).toBeDefined();
       expect(loadedState.selectedRowKeys).toBeDefined();
       expect(loadedState.pageIndex).toBeUndefined();
+    });
+
+    it('should remove pageSize from loaded state', () => {
+      jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
+
+      localStorage.getItem.mockImplementation(() => {
+        return JSON.stringify({
+          columns: [{ dataField: 'column1' }],
+          selectedRowKeys: ['row1'],
+          pageSize: 12,
+        });
+      });
+
+      let searchConfig = TestBed.inject(TopazComponentSearchConfig);
+      const gridOptions = searchConfig.components.resultsComponent.componentConfig.gridOptions;
+
+      const loadedState = gridOptions.stateStoring.customLoad();
+
+      expect(loadedState).toBeDefined();
+      expect(loadedState.columns).toBeDefined();
+      expect(loadedState.selectedRowKeys).toBeDefined();
+      expect(loadedState.pageSize).toBeUndefined();
     });
 
     it('should call local storage for saving grid state with specific key and empty selected row keys', () => {
