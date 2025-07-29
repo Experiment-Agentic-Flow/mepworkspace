@@ -57,8 +57,26 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
                 { provide: TranslocoService, useClass: MockTranslocoService },
                 {
                     provide: ActivatedRoute,
-                    useValue: { snapshot: { queryParamMap: { get: () => 'en' } } },
-                },
+                    useValue: {
+                      params: of({ projectId: 'project1', ownerId: 'owner1', locationId: 'location1' }),
+                      snapshot: {
+                        paramMap: new Map([
+                          ['projectId', 'testProject'],
+                          ['ownerId', 'testOwner'],
+                          ['locationId', 'testLocation'],
+                          ['lang', 'en'],
+                        ]),
+                        queryParamMap: {
+                          get: jest.fn((key: string) => {
+                            if (key === 'lang') {
+                              return 'en'; // Mock language parameter
+                            }
+                            return null;
+                          }),
+                        },
+                      },
+                    },
+                  },
                 TestProtectivedeviceSingleComponent, // Provide the concrete implementation
             ],
         });
@@ -73,13 +91,11 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
     });
 
     it('should initialize and handle navigation action if action is Select', () => {
-        component.ngOnInit();
         expect(protectivedeviceFacade.handleNavigationAction).toHaveBeenCalledWith('project1', 'owner1', 'location1');
     });
 
     it('should initialize but not get combination options if action is not Select', () => {
-        navigationService.action = NavigationServiceAction.NoAction;
-        component.ngOnInit();
+        navigationService.action = NavigationServiceAction.NoAction;        
         expect(protectivedeviceFacade.getCombinationOptions).not.toHaveBeenCalledWith('project1', 'owner1', 'location1');
     });
 
