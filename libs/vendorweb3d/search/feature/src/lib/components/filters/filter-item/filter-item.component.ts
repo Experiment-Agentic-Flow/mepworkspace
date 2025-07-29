@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { DEFAULT_FILTER_VALUE, FilterItem, MIN_OPTIONS_TO_ENABLE_FILTER } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
@@ -12,6 +12,7 @@ import { Subject, takeUntil } from 'rxjs';
   standalone: false
 })
 export class FilterItemComponent implements OnInit, OnDestroy {
+  @ViewChild('selectBox', { static: false }) selectBox: any;
   @Input() filters: FilterItem[];
   @Input() filterType: string;
   @Input() showCategories: boolean;
@@ -20,6 +21,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   isPathActive = false;
   activeValue: string;
   previousValue: string;
+  minWidth: number;
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
   protected readonly DEFAULT_FILTER_VALUE = DEFAULT_FILTER_VALUE;
 
@@ -61,6 +63,11 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   }
 
   onOpened(): void {
+    const element = this.selectBox?.element?.nativeElement as HTMLElement;
+    if (element) {
+      this.minWidth = element.offsetWidth;
+    }
+
     this.isExpanded = true;
 
     if (this.activeValue !== null) {
