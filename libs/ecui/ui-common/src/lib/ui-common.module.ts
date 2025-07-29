@@ -40,7 +40,6 @@ import { FilterPanelComponent } from './components/filter-panel/filter-panel.com
 import { FilterRowComponent } from './components/filter-panel/filter-row.component';
 import { GroupSortRowComponent } from './components/group-sort/group-sort-row/group-sort-row.component';
 import { GroupSortPanelComponent } from './components/group-sort/group-sort-panel/group-sort-panel.component';
-import { HeaderComponent } from './components/header/header.component';
 import { InputLabelComponent } from './components/input-label/input-label.component';
 import { ImportPopupComponent } from './components/import-popup/import-popup.component';
 import { ListManagerComponent } from './components/list-manager/list-manager.component';
@@ -131,7 +130,6 @@ import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
     FilterComboBoxComponent,
     FilterComponent,
     FilterConditionComponent,
-    HeaderComponent,
     InputLabelComponent,
     BsComponentModalComponent,
     BsSimpleModalComponent,
@@ -205,7 +203,6 @@ import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
     FilterComboBoxComponent,
     FilterComponent,
     FilterConditionComponent,
-    HeaderComponent,
     InputLabelComponent,
     BsComponentModalComponent,
     BsSimpleModalComponent,

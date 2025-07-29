@@ -4,7 +4,6 @@ import { DateTimeFormats } from '@hcworkspace/ecui/utils-common';
 
 // extracted this code from ProjectSettingsComponent 
 
-
 @Component({
     selector: "datetime-input",
     templateUrl: "./datetime-input.component.html",
@@ -22,9 +21,10 @@ export class DateTimeInputComponent implements OnInit, OnChanges {
     @Input() dateTimeValue: Date;
     @Input() showDate = true;
     @Input() showTime = false;
+    @Input() showShort = false;
+    @Input() isCssMedium = false;
     @Output() dateTimeValueChanged = new EventEmitter<Date>();
 
-    isDroppedDownChanging = false;
     wijmoFormat: string = "";
     dateTimeValueInitialISO = "";
     dateTimeValueInOut: Date;  // have separate from dateTimeValue because of the [( )] operator, which is tricky to use right
@@ -42,40 +42,26 @@ export class DateTimeInputComponent implements OnInit, OnChanges {
         } 
     }
 
-
     ngOnInit() {
         if (this.showDate && this.showTime) {
-            this.wijmoFormat = this.dateTimeFormats.wijmoDateAndTimeControlFormat;
+            this.wijmoFormat = this.showShort ? this.dateTimeFormats.wijmoDateAndTimeControlFormatShort : this.dateTimeFormats.wijmoDateAndTimeControlFormat;
         } else if ( ! this.showDate && this.showTime) {
-            this.wijmoFormat = this.dateTimeFormats.wijmoTimeControlFormat;
+            this.wijmoFormat = this.showShort ? this.dateTimeFormats.wijmoTimeControlFormatShort : this.dateTimeFormats.wijmoTimeControlFormat;
         } else {
             // you can't have neither
             this.showDate = true;
-            this.wijmoFormat = this.dateTimeFormats.wijmoDateControlFormat;
+            this.wijmoFormat = this.showShort ? this.dateTimeFormats.wijmoDateControlFormatShort : this.dateTimeFormats.wijmoDateControlFormat;
         }
 
         this.dateTimeValueInitialISO = this.dateTimeValue ? this.dateTimeValue.toISOString() : undefined;
     }
 
     valueChanged() {
-        let newDateTimeISO = this.dateTimeValueInOut?.toISOString();
-        if (this.dateTimeValueInitialISO && newDateTimeISO != this.dateTimeValueInitialISO) {
+        let newDateTimeISO = this.dateTimeValueInOut ? this.dateTimeValueInOut.toISOString() : "";
+        if (newDateTimeISO != (this.dateTimeValueInitialISO ?? "")) {
             this.dateTimeValueInitialISO = newDateTimeISO;
             this.dateTimeValue = this.dateTimeValueInOut;
             this.dateTimeValueChanged.emit(this.dateTimeValue);
         }
     }
-
-    isDroppedDown() {
-        this.isDroppedDownChanging = !this.isDroppedDownChanging;
-    }
-    
-    lostFocus() {
-        // not entirely sure what this is about, extracted this code from ProjectSettingsComponent
-        if( this.isDroppedDownChanging ) {
-            this.wjInputDate.focus();
-        }
-        this.isDroppedDownChanging = false;
-    }
-
 }
