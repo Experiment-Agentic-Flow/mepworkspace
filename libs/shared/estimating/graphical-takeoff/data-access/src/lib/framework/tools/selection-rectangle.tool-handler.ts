@@ -18,7 +18,6 @@ import Constants from '../config/constants';
   providedIn: 'root',
 })
 export class SelectionRectangleToolHandler extends CanvasToolHandler {
-  private mouseState: 'down' | 'up';
   private rectangle: fabric.Rect;
   private mouseStartCoord: { x: number; y: number };
 
@@ -32,15 +31,13 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
   }
 
   isActive(): boolean {
-    return this.sharedGraphicalTakeoffFacade.canvasTool()?.name === MiscFabricGroupType.selectionRectangle;
+    return super.isActive() && this.sharedGraphicalTakeoffFacade.canvasTool()?.name === MiscFabricGroupType.selectionRectangle;
   }
 
   protected getDefaultOptions() {
     return {
       groupId: '',
       groupType: MiscFabricGroupType.selectionRectangle,
-      detailScaleMultiplier: null,
-      workspaceId: '',
       baseStrokeDashArray: [4, 4],
       strokeWidth: 0.5,
     };
@@ -52,7 +49,6 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
     }
 
     this.mouseStartCoord = this.canvas.getPointer(event.e);
-    this.mouseState = 'down';
     this.options.groupId = ObjectUtils.generateGuid();
     this.rectangle = this.objectFactory.buildRectangle(
       this.options,
@@ -85,41 +81,35 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
   }
 
   onMouseMove(event) {
-    if (this.mouseState !== 'down') {
-      return;
+    if (this.rectangle) {
+      // Resize object as mouse moves
+      const coords = this.canvas.getPointer(event.e);
+
+      let width = coords.x - this.mouseStartCoord.x;
+      let height = coords.y - this.mouseStartCoord.y;
+
+      let left: number;
+      let top: number;
+      if (event.e.altKey) {
+        left = this.mouseStartCoord.x;
+        top = this.mouseStartCoord.y;
+        width *= 2;
+        height *= 2;
+      } else {
+        left = this.mouseStartCoord.x + 0.5 * width;
+        top = this.mouseStartCoord.y + 0.5 * height;
+      }
+
+      this.calculate.setRectangleDimensions(this.rectangle, Math.abs(width), Math.abs(height));
+      this.rectangle.set({ left, top });
+
+      this.rectangle.setCoords();
+      this.canvas.requestRenderAll();
     }
-
-    // Resize object as mouse moves
-    const coords = this.canvas.getPointer(event.e);
-
-    let width = coords.x - this.mouseStartCoord.x;
-    let height = coords.y - this.mouseStartCoord.y;
-
-    let centerX, centerY;
-    if (event.e.altKey) {
-      centerX = this.mouseStartCoord.x;
-      centerY = this.mouseStartCoord.y;
-      width *= 2;
-      height *= 2;
-    } else {
-      centerX = this.mouseStartCoord.x + 0.5 * width;
-      centerY = this.mouseStartCoord.y + 0.5 * height;
-    }
-    this.calculate.setRectangleDimensions(this.rectangle, Math.abs(width), Math.abs(height));
-    this.rectangle.set('left', centerX).set('top', centerY);
-    this.rectangle.setCoords();
-    this.canvas.requestRenderAll();
   }
 
- 
-
    private resetRun() {
-    ActiveCanvas.rectangleAreaText.canvas?.remove(ActiveCanvas.rectangleAreaText);
-    ActiveCanvas.rectangleLengthText.canvas?.remove(ActiveCanvas.rectangleLengthText);
-
     this.rectangle = null;
-    this.options.detailScaleMultiplier = 0;
-    this.options.workspaceId = '';
   }
   
 
