@@ -3,12 +3,9 @@ import {
   Component,
   computed,
   EventEmitter,
-  input,
   Input,
   model,
   Output,
-  output,
-  signal,
 } from '@angular/core';
 import { ToolbarOptions } from '../models/toolbar-options';
 

@@ -166,14 +166,13 @@
     </div>
 
     <div id="combinePrimaryDrawingBtn" *dxTemplate="let data of 'combinePrimaryDrawingButtonTemplate'">
-      <div  [ngClass]="{'align-combine-button': showExpandCollapseButton}">
-      <router-outlet name="mep-split-window-drawing"></router-outlet>
+      <div [ngClass]="{ 'align-combine-button': showExpandCollapseButton }">
+        <router-outlet name="mep-split-window-drawing"></router-outlet>
       </div>
     </div>
 
     <div id="expandCollapseBtn" *dxTemplate="let data of 'expandCollapseButtonTemplate'">
-      <div class="modus-icons" (click)="toggleChevronButton()">{{ chevronImageName() }}
-      </div>
+      <div class="modus-icons" (click)="toggleChevronButton()">{{ chevronImageName() }}</div>
     </div>
   </dx-toolbar>
 </div>
