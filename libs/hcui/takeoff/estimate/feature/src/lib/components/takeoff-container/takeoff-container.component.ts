@@ -25,7 +25,6 @@ export class TakeoffContainerComponent implements OnInit {
 
   @Output() onTakeoffToolbarMenuClicked = new EventEmitter<TakeoffContainerType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
-  toggleCollapseButton = output<boolean>();
 
   private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
 
@@ -80,9 +79,5 @@ export class TakeoffContainerComponent implements OnInit {
 
   onSelectItemId(id: string) {
     this.selectItemIdFromAuditTrail.emit(id);
-  }
-
-  onToggleCollapseButton(isCollapsed: boolean): void {
-    this.toggleCollapseButton.emit(isCollapsed);
   }
 }

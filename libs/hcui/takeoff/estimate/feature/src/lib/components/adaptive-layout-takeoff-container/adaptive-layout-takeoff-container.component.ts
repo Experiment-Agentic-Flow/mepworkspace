@@ -23,7 +23,7 @@ import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit
 const TAKEOFF_CONTAINERS_STORAGE_KEY = 'takeoff-containers-storage-key';
 
 const DEFAULT_AREA_SIZE = 50;
-const MIN_AREA_SIZE = 5;
+const DEFAULT_COLLAPSE_SIZE = 4.58; // 4.58% of the total height
 
 @Component({
   selector: 'mep-adaptive-layout-takeoff-container',
@@ -57,8 +57,8 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   splitConfig: TakeoffContainersStorage = this.localStorageService.get(TAKEOFF_CONTAINERS_STORAGE_KEY) || {
     isContainerVisible: true,
     size: DEFAULT_AREA_SIZE,
-    collapsedSize: MIN_AREA_SIZE,
   };
+  collapsedSize = DEFAULT_COLLAPSE_SIZE;
   isTakeoffContainerCollapsed = signal(!this.splitConfig.isContainerVisible);
 
   get activeSearchContainer(): TakeoffContainerType {
@@ -92,6 +92,15 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
       // This will run only when isSplitAuditTrailMode() changes
       this.isSplitAuditTrailMode();
       this.updateTakeoffLayoutMode();
+    });
+
+    effect(() => {
+      if (this.isTakeoffContainerCollapsed()) {
+        this.collapseTakeoffArea();
+      } else {
+        this.expandTakeoffArea();
+      }
+      this.localStorageService.set(TAKEOFF_CONTAINERS_STORAGE_KEY, this.splitConfig);
     });
   }
 
@@ -128,7 +137,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   onSplitViewSearchItemChange(toolbarItem: ToolbarOptions): void {
     this.activeSearchToolbarItem = toolbarItem;
     if (this.isTakeoffContainerCollapsed()) {
-      this.onToggleCollapseButton(false);
+      //this.onToggleCollapseButton(false);
       this.isTakeoffContainerCollapsed.set(false);
     }
     this.takeoffToolbarMenuClicked.emit(this.activeSearchContainer);
@@ -174,21 +183,12 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
       100,
       Math.max(0, (toolbarElement.offsetHeight / splitContainerElement.offsetHeight) * 100)
     );
-    this.splitConfig.collapsedSize = percent;
+    this.collapsedSize = percent;
     this.refreshAuditTrail();
   }
 
   expandTakeoffArea(): void {
     this.splitConfig.isContainerVisible = true;
-  }
-
-  onToggleCollapseButton(isChevronDown: boolean): void {
-    if (isChevronDown) {
-      this.collapseTakeoffArea();
-    } else {
-      this.expandTakeoffArea();
-    }
-    this.localStorageService.set(TAKEOFF_CONTAINERS_STORAGE_KEY, this.splitConfig);
   }
 
   onDragEnd(e: { sizes: number[] }) {
