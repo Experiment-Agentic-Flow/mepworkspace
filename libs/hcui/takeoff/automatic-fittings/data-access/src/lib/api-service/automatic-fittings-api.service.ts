@@ -1,6 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { AutomaticFittingsApi } from '@hcworkspace/takeoff/automatic-fittings/api';
 import { AutomaticFittingsFacade } from '../+state/automatic-fittings.facade';
+import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
 import { LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Observable } from 'rxjs';
 
@@ -13,7 +14,11 @@ export class AutomaticFittingsApiService implements AutomaticFittingsApi {
   readonly lineSegments$: Observable<any>;
   readonly fittingsSolutions$: Observable<any>;
 
-  constructor(private readonly facade: AutomaticFittingsFacade) {
+  private facade = inject(AutomaticFittingsFacade);
+  private automaticFittingsSolverService = inject(AutomaticFittingsSolverService);
+
+
+  constructor() {
     this.isFittingGenerationEnabled$ = this.facade.isFittingGenerationEnabled$;
     this.connectorToSolve$ = this.facade.connectorToSolve$;
     this.lineSegments$ = this.facade.lineSegments$;
@@ -34,5 +39,9 @@ export class AutomaticFittingsApiService implements AutomaticFittingsApi {
 
   clearSolutionsFromState(): void {
     this.facade.clearSolutionsFromState();
+  }
+
+  getBendAngle(line1: LengthTakeoffLineAnnotation, line2: LengthTakeoffLineAnnotation): number {
+    return this.automaticFittingsSolverService.getBendAngle( line1, line2 );
   }
 }
