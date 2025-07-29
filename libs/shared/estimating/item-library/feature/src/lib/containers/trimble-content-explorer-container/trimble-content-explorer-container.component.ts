@@ -20,7 +20,6 @@ export class TrimbleContentExplorerContainerComponent implements OnInit, OnDestr
   ) {
     this.contentSearchOptions.actions.addSearchItem.isVisible = false;
     this.contentSearchOptions.search.hideProviderDropdown = true;
-    this.contentSearchOptions.searchResults.pageSize = 100;
   }
 
   ngOnInit() {
