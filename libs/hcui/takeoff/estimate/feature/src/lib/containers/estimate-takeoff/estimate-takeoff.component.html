@@ -2,14 +2,10 @@
   <div class="col-12 takeoff-container">
     <mep-adaptive-layout-takeoff-container
       [isAddTakeoffDisabled]="disableTakeoff"
-      [activePanel]="activeBottomPanel"
-      [showHvacTakeoff]="showHvacTakeoff"
-      [showAssembliesTakeoff]="showAssembliesTakeoff"
-      [showEstimateAssembliesTakeoff]="showEstimateAssembliesTakeoff"
-      [showRecommendedTakeoff]="showRecommendedTakeoff"
-      [designationsEnabled]="designationsEnabled"
+      [activeContainer]="activeContainer"
       [allowCombinePrimaryDrawing]="false"
       [isSplitAuditTrailMode]="isSplitAuditTrailMode$ | async"
+      [showExpandCollapseButton]="showExpandCollapseButton"
       (takeoffToolbarMenuClicked)="onTakeoffToolbarMenuClicked($event)"
       (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
     >

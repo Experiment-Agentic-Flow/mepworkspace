@@ -7,30 +7,28 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
-import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
+import { signal } from '@angular/core';
 import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import {
   AdaptiveLayoutTakeoffContainerComponent,
   TakeoffContainerComponent,
-  TakeoffToolbarItemsService,
 } from '@hcworkspace/takeoff/estimate/feature';
+import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { EMPTY, Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal } from '@angular/core';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
   let fixture: ComponentFixture<SplitWindowTakeoffComponent>;
-  let takeoffToolbarItemsServiceMock: Partial<TakeoffToolbarItemsService>;
 
   let coreTakeoffFacade: CoreTakeoffFacade;
   let estimateTakeoffApi: EstimateTakeoffApi;
@@ -43,13 +41,6 @@ describe('SplitWindowTakeoffComponent', () => {
   const takeoffErrorSubject = new Subject<void>();
 
   beforeEach(async () => {
-    takeoffToolbarItemsServiceMock = {
-      showHvacTakeoff: signal(true),
-      showAssembliesTakeoff: signal(false),
-      showEstimateAssembliesTakeoff: signal(true),
-      showRecommendedTakeoff: signal(false),
-      designationsEnabled: signal(true),
-    };
     splitWindowDrawingFacade = MockService(SplitWindowDrawingFacade);
     spyOnAllFunctions(splitWindowDrawingFacade);
     splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ = new Subject<{
@@ -77,6 +68,7 @@ describe('SplitWindowTakeoffComponent', () => {
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
       createTakeoffHubConnection() {},
       disconnectTakeoffHub() {},
+      isChangeScaleInProgress$: of(false),
     });
     spyOnAllFunctions(takeoffOrchestratorApi);
 
@@ -104,7 +96,6 @@ describe('SplitWindowTakeoffComponent', () => {
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: TakeoffToolbarItemsService, useValue: takeoffToolbarItemsServiceMock },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
@@ -116,26 +107,6 @@ describe('SplitWindowTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('TakeoffToolbarItemsService properties', () => {
-    it('should return showHvacTakeoff with correct value from takeoffToolbarItemsService ', () => {
-      expect(component.showHvacTakeoff).toBe(true);
-    });
-
-    it('should return showAssembliesTakeoff with correct value from takeoffToolbarItemsService ', () => {
-      expect(component.showAssembliesTakeoff).toBe(false);
-    });
-
-    it('should return showEstimateAssembliesTakeoff with correct value from takeoffToolbarItemsService ', () => {
-      expect(component.showEstimateAssembliesTakeoff).toBe(true);
-    });
-
-    it('should return showRecommendedTakeoff with correct value from takeoffToolbarItemsService ', () => {
-      expect(component.showRecommendedTakeoff).toBe(false);
-    });
-    it('should return designationsEnabled with correct value from takeoffToolbarItemsService ', () => {
-      expect(component.designationsEnabled).toBe(true);
-    });
-  });
   describe('Initial values', () => {
     it('should set hasGraphicalTakeoff on true for takeoff container', () => {
       let takeoffContainerComponent = fixture.debugElement
@@ -349,32 +320,41 @@ describe('SplitWindowTakeoffComponent', () => {
     });
   });
 
-  describe('broadcastedSetIsWindowDrawingLoaded$', () => {
-    [true, false].forEach((testCase) => {
-      it('should set isWindowDrawingLoaded based on the action payload', () => {
-        component.isPrimaryDrawingLoaded = !testCase;
-
-        (
-          splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ as Subject<{
-            isWindowDrawingLoaded: boolean;
-          }>
-        ).next({ isWindowDrawingLoaded: testCase });
-
-        expect(component.isPrimaryDrawingLoaded).toEqual(testCase);
-      });
-    });
-
-    it('should show the spinner when isPrimaryDrawingLoaded is false', () => {
-      component.isPrimaryDrawingLoaded = true;
-
+  describe('isSpinnerVisible', () => {
+    it('should show spinner when drawing is not loaded', () => {
       (
-        splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ as Subject<{ isWindowDrawingLoaded: boolean }>
+        splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ as Subject<{
+          isWindowDrawingLoaded: boolean;
+        }>
       ).next({ isWindowDrawingLoaded: false });
+      fixture.detectChanges();
 
       const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
       expect(spinner.mepSpinner).toEqual(true);
       expect(spinner.mepSpinnerSize).toEqual('large');
       expect(spinner.mepSpinnerPosition).toEqual('centre');
+    });
+
+    it('should hide spinner when drawing is loaded', () => {
+      (
+        splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ as Subject<{
+          isWindowDrawingLoaded: boolean;
+        }>
+      ).next({ isWindowDrawingLoaded: true });
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(false);
+    });
+
+    it('should show spinner when scale change is in progress', () => {
+      takeoffOrchestratorApi.isChangeScaleInProgress$ = of(true);
+      fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const spinner = fixture.debugElement.query(By.directive(SpinnerDirective)).injector.get(SpinnerDirective);
+      expect(spinner.mepSpinner).toEqual(true);
     });
   });
 
@@ -412,21 +392,21 @@ describe('SplitWindowTakeoffComponent', () => {
 
   describe('onTakeoffToolbarMenuClicked', () => {
     [
-      TakeoffBottomPanelType.Assemblies,
-      TakeoffBottomPanelType.AuditTrail,
-      TakeoffBottomPanelType.CustomItem,
-      TakeoffBottomPanelType.EstimateAssemblies,
-      TakeoffBottomPanelType.Favorites,
-      TakeoffBottomPanelType.HVAC,
-      TakeoffBottomPanelType.Library,
-      TakeoffBottomPanelType.Recommended,
+      TakeoffContainerType.Assemblies,
+      TakeoffContainerType.AuditTrail,
+      TakeoffContainerType.CustomItem,
+      TakeoffContainerType.EstimateAssemblies,
+      TakeoffContainerType.Favorites,
+      TakeoffContainerType.HVAC,
+      TakeoffContainerType.Library,
+      TakeoffContainerType.Recommended,
     ].forEach((testCase) => {
-      it(`should set the ${testCase} bottom panel`, () => {
-        component.activeBottomPanel = undefined;
+      it(`should set the ${testCase} container`, () => {
+        component.activeContainer = undefined;
 
         component.onTakeoffToolbarMenuClicked(testCase);
 
-        expect(component.activeBottomPanel).toBe(testCase);
+        expect(component.activeContainer).toBe(testCase);
       });
     });
   });

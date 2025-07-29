@@ -1,28 +1,28 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssemblyTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { CustomItemsTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
-import { FavoriteTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/favorites/feature';
-import { LibraryTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/library/feature';
-import { TakeoffAuditTrailComponent, TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/feature';
-import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
+import { CustomItemsTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import {
   EstimateAssembliesGridComponent,
   EstimateAssembliesTakeoffContainerComponent,
 } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
+import { FavoriteTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/favorites/feature';
 import { HvacTakeoffComponent } from '@hcworkspace/hcui/takeoff/hvac/feature';
+import { LibraryTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/library/feature';
 import { RecommendedTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/recommended/feature';
-import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TakeoffContainerComponent } from './takeoff-container.component';
-import { signal } from '@angular/core';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TakeoffAuditTrailComponent, TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/feature';
+import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { TakeoffContainerSwitcherComponent } from '../takeoff-container-switcher/takeoff-container-switcher.component';
+import { TakeoffContainerComponent } from './takeoff-container.component';
 
 describe('TakeoffContainerComponent', () => {
   let component: TakeoffContainerComponent;
@@ -126,25 +126,56 @@ describe('TakeoffContainerComponent', () => {
     });
   });
 
+  it('should emit selectItemIdFromAuditTrail event with the selected line item id on onSelectItemId', () => {
+    const expectedId = '123456';
+    fixture = TestBed.createComponent(TakeoffContainerComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    const selectedItemIdSpy = jest.spyOn(component.selectItemIdFromAuditTrail, 'emit');
+    component.onSelectItemId(expectedId);
+
+    fixture.detectChanges();
+
+    expect(selectedItemIdSpy).toHaveBeenCalledWith(expectedId);
+  });
+
   describe('onActiveToolbarItemChange', () => {
     [
-      { toolbar: ToolbarOptions.Favorites, bottomPanelType: TakeoffBottomPanelType.Favorites },
-      { toolbar: ToolbarOptions.AuditTrail, bottomPanelType: TakeoffBottomPanelType.AuditTrail },
-      { toolbar: ToolbarOptions.CustomItem, bottomPanelType: TakeoffBottomPanelType.CustomItem },
-      { toolbar: ToolbarOptions.Search, bottomPanelType: TakeoffBottomPanelType.Library },
-      { toolbar: ToolbarOptions.Assemblies, bottomPanelType: TakeoffBottomPanelType.Assemblies },
-      { toolbar: ToolbarOptions.EstimateAssemblies, bottomPanelType: TakeoffBottomPanelType.EstimateAssemblies },
-      { toolbar: ToolbarOptions.HVAC, bottomPanelType: TakeoffBottomPanelType.HVAC },
-      { toolbar: ToolbarOptions.Recommended, bottomPanelType: TakeoffBottomPanelType.Recommended },
-      { toolbar: ToolbarOptions.Designations, bottomPanelType: TakeoffBottomPanelType.Designations },
+      { toolbar: ToolbarOptions.Favorites, containerType: TakeoffContainerType.Favorites },
+      { toolbar: ToolbarOptions.AuditTrail, containerType: TakeoffContainerType.AuditTrail },
+      { toolbar: ToolbarOptions.CustomItem, containerType: TakeoffContainerType.CustomItem },
+      { toolbar: ToolbarOptions.Search, containerType: TakeoffContainerType.Library },
+      { toolbar: ToolbarOptions.Assemblies, containerType: TakeoffContainerType.Assemblies },
+      { toolbar: ToolbarOptions.EstimateAssemblies, containerType: TakeoffContainerType.EstimateAssemblies },
+      { toolbar: ToolbarOptions.HVAC, containerType: TakeoffContainerType.HVAC },
+      { toolbar: ToolbarOptions.Recommended, containerType: TakeoffContainerType.Recommended },
+      { toolbar: ToolbarOptions.Designations, containerType: TakeoffContainerType.Designations },
     ].forEach((testCase) => {
-      it('should emit onTakeoffToolbarMenuClicked with corresponding TakeoffBottomPanelType', () => {
+      it('should emit onTakeoffToolbarMenuClicked with corresponding TakeoffContainerType', () => {
         createComponent();
 
         const onTakeoffToolbarMenuClickedSpy = jest.spyOn(component.onTakeoffToolbarMenuClicked, 'emit');
         component.onActiveToolbarItemChange(testCase.toolbar);
 
-        expect(onTakeoffToolbarMenuClickedSpy).toHaveBeenCalledWith(testCase.bottomPanelType);
+        expect(onTakeoffToolbarMenuClickedSpy).toHaveBeenCalledWith(testCase.containerType);
+      });
+    });
+  });
+
+  describe('onToggleCollapseButton', () => {
+    [true, false].forEach((isCollapsed) => {
+      it(`should emit toggleCollapseButton with ${isCollapsed} when called with ${isCollapsed}`, () => {
+        // Arrange
+        createComponent();
+        const toggleCollapseButtonSpy = jest.spyOn(component.toggleCollapseButton, 'emit');
+
+        // Act
+        component.onToggleCollapseButton(isCollapsed);
+
+        // Assert
+        expect(toggleCollapseButtonSpy).toHaveBeenCalledWith(isCollapsed);
+        expect(toggleCollapseButtonSpy).toHaveBeenCalledTimes(1);
       });
     });
   });

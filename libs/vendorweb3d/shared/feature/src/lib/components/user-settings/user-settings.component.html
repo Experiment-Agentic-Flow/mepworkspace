@@ -19,9 +19,13 @@
 >
   <div class="user-profile-content">
     <div class="user-name">{{ userName }}</div>
-    <div class="user-email">{{ userEmail$ | async }}</div>
+    <div class="user-email" id="user-email">{{ userEmail }}</div>
+    <dx-tooltip target="#user-email" showEvent="mouseenter" hideEvent="mouseleave">
+      <div *dxTemplate="let data = data of 'content'">{{ userEmail }}</div>
+    </dx-tooltip>
+
     <dx-button
-    *ngIf="hasExtendedAccess"
+      *ngIf="hasExtendedAccess"
       icon="/assets/images/icons/white-flag-icon.svg"
       text="Request Status"
       stylingMode="text"

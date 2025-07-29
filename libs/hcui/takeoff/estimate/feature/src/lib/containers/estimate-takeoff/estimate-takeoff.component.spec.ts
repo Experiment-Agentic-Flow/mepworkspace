@@ -1,23 +1,22 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NavigationSkipped, Router, RouterEvent } from '@angular/router';
+import { NavigationSkipped, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
-import { TakeoffReplaceItemComponent } from '../../components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { AdaptiveLayoutTakeoffContainerComponent } from '../../components/adaptive-layout-takeoff-container/adaptive-layout-takeoff-container.component';
+import { TakeoffReplaceItemComponent } from '../../components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
-import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { signal } from '@angular/core';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 
 describe('EstimateTakeoffComponent', () => {
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
@@ -25,11 +24,9 @@ describe('EstimateTakeoffComponent', () => {
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
   let splitWindowDrawingFacadeMock: Partial<SplitWindowDrawingFacade>;
   let featureFlagsApiMock: Partial<FeatureFlagsApi>;
-  let takeoffToolbarItemsServiceMock: Partial<TakeoffToolbarItemsService>;
+  let router;
   let routerEvents$: BehaviorSubject<any>;
 
-  let router;
-  const routerEvent$ = new BehaviorSubject<RouterEvent>(null);
   let isWindowDrawingDetached$: BehaviorSubject<boolean>;
 
   beforeEach(() => {
@@ -47,13 +44,6 @@ describe('EstimateTakeoffComponent', () => {
     };
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
-    takeoffToolbarItemsServiceMock = {
-      showHvacTakeoff: signal(true),
-      showAssembliesTakeoff: signal(false),
-      showEstimateAssembliesTakeoff: signal(true),
-      showRecommendedTakeoff: signal(false),
-      designationsEnabled: signal(true),
-    };
 
     TestBed.configureTestingModule({
       imports: [
@@ -79,7 +69,6 @@ describe('EstimateTakeoffComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
         { provide: DrawingsApi, useValue: MockService(DrawingsApi) },
         { provide: EstimatesApi, useValue: MockService(EstimatesApi) },
-        { provide: TakeoffToolbarItemsService, useValue: takeoffToolbarItemsServiceMock },
       ],
     })
       .overrideComponent(EstimateTakeoffComponent, {
@@ -96,7 +85,7 @@ describe('EstimateTakeoffComponent', () => {
       .compileComponents();
 
     router = TestBed.inject(Router);
-    jest.spyOn(router, 'events', 'get').mockReturnValue(routerEvent$.asObservable());
+    jest.spyOn(router, 'events', 'get').mockReturnValue(routerEvents$.asObservable());
   });
 
   afterEach(() => {
@@ -116,31 +105,6 @@ describe('EstimateTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('TakeoffToolbarItemsService properties', () => {
-    it('should return showHvacTakeoff with correct value from takeoffToolbarItemsService ', () => {
-      initComponent();
-      expect(component.showHvacTakeoff).toBe(true);
-    });
-
-    it('should return showAssembliesTakeoff with correct value from takeoffToolbarItemsService ', () => {
-      initComponent();
-      expect(component.showAssembliesTakeoff).toBe(false);
-    });
-
-    it('should return showEstimateAssembliesTakeoff with correct value from takeoffToolbarItemsService ', () => {
-      initComponent();
-      expect(component.showEstimateAssembliesTakeoff).toBe(true);
-    });
-
-    it('should return showRecommendedTakeoff with correct value from takeoffToolbarItemsService ', () => {
-      initComponent();
-      expect(component.showRecommendedTakeoff).toBe(false);
-    });
-    it('should return designationsEnabled with correct value from takeoffToolbarItemsService ', () => {
-      initComponent();
-      expect(component.designationsEnabled).toBe(true);
-    });
-  });
   describe('Linked Takeoff', () => {
     [
       { isLinked: true, isDisabled: true },
@@ -177,19 +141,19 @@ describe('EstimateTakeoffComponent', () => {
 
   describe('onTakeoffToolbarMenuClicked', () => {
     [
-      TakeoffBottomPanelType.Assemblies,
-      TakeoffBottomPanelType.AuditTrail,
-      TakeoffBottomPanelType.CustomItem,
-      TakeoffBottomPanelType.EstimateAssemblies,
-      TakeoffBottomPanelType.Favorites,
-      TakeoffBottomPanelType.HVAC,
-      TakeoffBottomPanelType.Library,
-      TakeoffBottomPanelType.Recommended,
+      TakeoffContainerType.Assemblies,
+      TakeoffContainerType.AuditTrail,
+      TakeoffContainerType.CustomItem,
+      TakeoffContainerType.EstimateAssemblies,
+      TakeoffContainerType.Favorites,
+      TakeoffContainerType.HVAC,
+      TakeoffContainerType.Library,
+      TakeoffContainerType.Recommended,
     ].forEach((testCase) => {
-      it(`should set the ${testCase} bottom panel`, () => {
-        component.activeBottomPanel = undefined;
+      it(`should set the ${testCase} container`, () => {
+        component.activeContainer = undefined;
         component.onTakeoffToolbarMenuClicked(testCase);
-        expect(component.activeBottomPanel).toBe(testCase);
+        expect(component.activeContainer).toBe(testCase);
       });
     });
   });
@@ -212,13 +176,13 @@ describe('EstimateTakeoffComponent', () => {
   });
 
   describe('routing', () => {
-    it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff', () => {
+    it('should set activeContainer with AuditTrail when navigating to the route with the path: /estimate-takeoff', () => {
       initComponent();
-      component.activeBottomPanel = TakeoffBottomPanelType.CustomItem;
+      component.activeContainer = TakeoffContainerType.CustomItem;
       fixture.detectChanges();
       const navigationSkippedEvent = new NavigationSkipped(1, '/estimate-takeoff', 'Already on the page');
-      routerEvent$.next(navigationSkippedEvent);
-      expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
+      routerEvents$.next(navigationSkippedEvent);
+      expect(component.activeContainer).toBe(TakeoffContainerType.AuditTrail);
     });
   });
 

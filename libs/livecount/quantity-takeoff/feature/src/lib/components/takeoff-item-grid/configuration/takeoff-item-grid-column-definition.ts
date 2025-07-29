@@ -127,7 +127,7 @@ export class TakeoffItemGridColumnDefinition {
       width: 85,
       dataField: columnName + '.value',
       name: columnName,
-      dataType: 'string',
+      dataType: unitSuffix ? 'number' : 'string',
       visible: true,
       caption: columnName.split(',')[0] + unitSuffix,
       allowEditing: true,
