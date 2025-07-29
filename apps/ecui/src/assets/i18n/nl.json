@@ -1337,8 +1337,8 @@
     "createEstimate": {
       "title": "nl - Create New Estimate",
       "estimateName": "nl - Estimate name",
-      "projectSize": "nl - Project Size",
-      "projectSizePlaceholder": "nl - Optional",
+      "jobSize": "nl - Job Size",
+      "jobSizePlaceholder": "nl - Optional",
       "untitled": "nl - Estimate"
     },
     "cannotMoveEstimate": {
@@ -1417,7 +1417,7 @@
       }        
     },
     "tabName": {
-      "estimate": "nl - Estimate",  
+      "jobEstimate": "nl - Job/Estimate",  
       "client": "nl - Client",  
       "custom": "nl - Custom"  
     },
@@ -1482,16 +1482,22 @@
       "name": "nl - Name"
     },
     "estimateInfo": {
+      "section": {
+        "jobEstimate": "nl - Job/Estimate",
+        "client": "nl - Client",
+        "wbs": "nl - WBS",
+        "misc": "nl - Miscellaneous"
+      },            
       "estimate": {
         "name": "nl - Name",
-        "projectSize": "nl - Project Size",
-        "projectUnit": "nl - Project Unit",
-        "projectCode": "nl - Project Code",
-        "projectDuration": "nl - Project Duration",
+        "jobSize": "nl - Job Size",
+        "jobUnit": "nl - Job Unit",
+        "jobCode": "nl - Job Code",
+        "jobDuration": "nl - Job Duration",
         "estimateType": "nl - Estimate Type",
         "estimateStatus": "nl - Estimate Status",
         "estimatorName": "nl - Estimator",
-        "startDate": "nl - Start Date",
+        "startDate": "nl - Job Start Date",
         "bidDueDate": "nl - Bid Due Date and Time",
         "bidStatus": "nl - Bid Status"
       },

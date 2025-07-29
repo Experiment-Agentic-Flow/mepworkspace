@@ -53,7 +53,7 @@ describe(EstimateInfoData.name, () => {
     it('should have estimateDataEntryRows', () => {
       expect(subject.estimateDataEntryRows?.length).toBe(7);
       expect(subject.estimateDataEntryRows[0].dataEntryCells?.length).toBe(2);
-      expect(subject.estimateDataEntryRows[0].dataEntryCells[0].fieldName).toBe("sections.estimate.projectSize");
+      expect(subject.estimateDataEntryRows[0].dataEntryCells[0].fieldName).toBe("sections.jobEstimate.jobSize");
     });
 
     it('should have clientDataEntryRows', () => {
@@ -121,8 +121,8 @@ describe(EstimateInfoData.name, () => {
 
     describe('cellValueChanged', () => {        
       it('should call "updated" if the data changes and not call "updated" if the data does not change', () => {
-        subject.estimateInfo.sections.estimate.projectCode = "testCode";
-        let fieldName = "sections.estimate.projectCode";
+        subject.estimateInfo.sections.jobEstimate.jobCode = "testCode";
+        let fieldName = "sections.jobEstimate.jobCode";
         let cell = { dataType: DataType.String, dataEntryMode: DataEntryMode.TextInput, fieldName: fieldName} as DataEntryCell
         let logic = subject.dataEntryCellToLogic(cell);                    
         subject.allDataEntryLogics = [logic];
@@ -134,7 +134,7 @@ describe(EstimateInfoData.name, () => {
         expect(spy).toHaveBeenCalledTimes(1);
 
         // check defaultValueFromDataType
-        subject.estimateInfo.sections.estimate.projectCode = undefined;
+        subject.estimateInfo.sections.jobEstimate.jobCode = undefined;
         subject.cellValueChanged ("id", fieldName, DataType.String, "");
         expect(spy).toHaveBeenCalledTimes(1);
       }); 
