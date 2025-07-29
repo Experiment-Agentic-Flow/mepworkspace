@@ -8,7 +8,6 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { BehaviorSubject, combineLatest, filter, map, pairwise } from 'rxjs';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-// eslint-disable-next-line @nx/enforce-module-boundaries
 import { FeatureFlags } from '../../../../takeoff-flags';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AutomaticFittingsApi } from '@hcworkspace/takeoff/automatic-fittings/api';
