@@ -4,6 +4,7 @@ import * as AssemblyAction from './assembly.actions';
 import { AssemblyFacade } from './assembly.facade';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('AssemblyFacade', () => {
   beforeEach(() => {
@@ -45,7 +46,12 @@ describe('AssemblyFacade', () => {
       subject.assemblySelectedForTakeoff('catalog', 'item-id', 'assembly-name', AssemblyCategory.Designation);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyAction.assemblySelected({ catalog: 'catalog', itemId: 'item-id', assemblyName: 'assembly-name', assemblyCategory: AssemblyCategory.Designation })
+        AssemblyAction.assemblySelected({
+          catalog: 'catalog',
+          itemId: 'item-id',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.Designation,
+        })
       );
     });
   });
@@ -75,14 +81,27 @@ describe('AssemblyFacade', () => {
   });
 
   describe('takeoffCommitted', () => {
-    it('should dispatch the takeoff committed action', () => {
+    it('should dispatch the takeoff committed action with no annotation groups', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyFacade);
       subject.takeoffCommitted();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffCommitted());
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffCommitted({ annotationGroups: null }));
+    });
+
+    it('should dispatch the takeoff committed action with annotation groups', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+      const mockAnnotationGroups = [{ id: '123', annotations: [] } as AnnotationGroup];
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.takeoffCommitted(mockAnnotationGroups);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyAction.takeoffCommitted({ annotationGroups: mockAnnotationGroups })
+      );
     });
   });
 

@@ -51,7 +51,7 @@ export class CoreTakeoffFacade {
 
     this.takeoffFinished$ = this.actions$.pipe(
       ofType(
-        TakeoffPanelAction.panelCancelled, //
+        TakeoffPanelAction.panelCancelled,
         TakeoffPanelAction.panelClosed,
         CoreTakeoffAction.takeoffCommitSuccess,
         CoreTakeoffAction.takeoffEditSuccess
@@ -73,8 +73,8 @@ export class CoreTakeoffFacade {
     this.store.dispatch(CoreTakeoffAction.cancelTakeoff());
   }
 
-  commitTakeoff(annotationGroups?: AnnotationGroup[] | null) {
-    this.store.dispatch(CoreTakeoffAction.commitTakeoff({ annotationGroups: annotationGroups ?? null }));
+  commitTakeoff(annotationGroups?: AnnotationGroup[]) {
+    this.store.dispatch(CoreTakeoffAction.commitTakeoff({ annotationGroups: annotationGroups }));
   }
 
   updateTakeoffCount(quantity: number) {

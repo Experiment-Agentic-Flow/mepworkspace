@@ -18,7 +18,7 @@ export class TakeoffPanelFacade {
   isTakeoffPanelBusy$: Observable<boolean>;
   isTakeoffPanelOpen$: Observable<boolean>;
 
-  commitTakeoff$: Observable<AnnotationGroup[] | null>;
+  commitTakeoff$: Observable<AnnotationGroup[]>;
   cancelTakeoff$: Observable<void>;
   activeTakeoff$: Observable<ActiveTakeoff>;
 

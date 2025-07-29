@@ -5,16 +5,14 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 
 /**
  * Ngrx facade that exposes state that is relevant for the LibraryTakeoffPanelComponent
- * @remarks 
+ * @remarks
  * This class is not being provided to the root injector as it is intended to be used by the specified component only.
  */
 @Injectable()
 export class LibraryTakeoffPanelFacade {
+  constructor(private store: Store<any>) {}
 
-  constructor(private store: Store<any>) {
-  }
-
-  takeoffCommitted(annotationGroups?: AnnotationGroup[] | null) {
+  takeoffCommitted(annotationGroups?: AnnotationGroup[]) {
     this.store.dispatch(LibraryTakeoffAction.takeoffCommitted({ annotationGroups }));
   }
 }

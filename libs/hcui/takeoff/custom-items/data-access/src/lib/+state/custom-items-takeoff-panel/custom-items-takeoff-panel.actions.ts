@@ -7,5 +7,5 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 
 export const takeoffCommitted = createAction(
   '[Custom Items Takeoff Panel] Committed',
-  props<{ annotationGroups?: AnnotationGroup[] | null }>()
+  props<{ annotationGroups?: AnnotationGroup[] }>()
 );

@@ -32,7 +32,7 @@ export class LibraryTakeoffPanelComponent implements OnDestroy {
     this.currency$ = this.stateService.currency$;
   }
 
-  onTakeoffCommitted(annotationGroups: AnnotationGroup[] | null) {
+  onTakeoffCommitted(annotationGroups: AnnotationGroup[]) {
     this.libraryTakeoffPanelFacade.takeoffCommitted(annotationGroups);
   }
 

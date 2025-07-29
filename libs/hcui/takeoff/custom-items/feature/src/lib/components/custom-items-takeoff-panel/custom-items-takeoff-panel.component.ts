@@ -24,7 +24,7 @@ export class CustomItemsTakeoffPanelComponent {
     FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
   );
 
-  onTakeoffCommitted(annotationGroups: AnnotationGroup[] | null) {
+  onTakeoffCommitted(annotationGroups: AnnotationGroup[]) {
     this.customItemsTakeoffPanelFacade.takeoffCommitted(annotationGroups);
   }
 }
