@@ -97,7 +97,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   activeContainer: TakeoffContainerType;
   activeDrawing: any = {}; //Needed here
-  isBottomPanelOpen = true;
+  isBottomPanelOpen = false;
   isSplitDisabled = false;
   canvasSplitSize: number;
   bottomPanelSplitSize: number;
@@ -137,7 +137,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     map((isChangeScaleInProgress) => isChangeScaleInProgress && this.drawingsApi.showSpinnerDuringScaleChange)
   );
   bottomContainerConfig: TakeoffContainersStorage;
-  isBottomPanelVisible = signal(true);
+  isBottomPanelVisible = signal<boolean |undefined>(undefined);
 
   constructor() {
     this.handleDrawingChanged();
@@ -515,8 +515,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   setActiveContainer(container: TakeoffContainerType) {
     if (!this.isBottomPanelOpen) {
-      this.isBottomPanelOpen = true;
-      this.expandBottomPanel();
+      this.isBottomPanelVisible.set(true);
       this.activeContainer = container;
       return;
     }
@@ -675,7 +674,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       this.bottomPanelSplitSize = this.bottomContainerConfig.size = this.DEFAULT_COLLAPSED_BOTTOM_PANEL_PIXEL_SIZE;
       this.isSplitDisabled = true;
       this.bottomContainerConfig.isContainerVisible = false;
-      this.isBottomPanelVisible.set(false);
       this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
     }
   }
@@ -686,7 +684,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       this.applyLatestSplitSize();
       this.isSplitDisabled = false;
       this.bottomContainerConfig.isContainerVisible = true;
-      this.isBottomPanelVisible.set(true);
       this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
     }
   }

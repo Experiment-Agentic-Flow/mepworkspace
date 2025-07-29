@@ -137,7 +137,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   onSplitViewSearchItemChange(toolbarItem: ToolbarOptions): void {
     this.activeSearchToolbarItem = toolbarItem;
     if (this.isTakeoffContainerCollapsed()) {
-      //this.onToggleCollapseButton(false);
       this.isTakeoffContainerCollapsed.set(false);
     }
     this.takeoffToolbarMenuClicked.emit(this.activeSearchContainer);
