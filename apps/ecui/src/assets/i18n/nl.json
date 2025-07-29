@@ -1488,7 +1488,7 @@
         "wbs": "nl - WBS",
         "misc": "nl - Miscellaneous"
       },            
-      "estimate": {
+      "jobEstimate": {
         "name": "nl - Name",
         "jobSize": "nl - Job Size",
         "jobUnit": "nl - Job Unit",

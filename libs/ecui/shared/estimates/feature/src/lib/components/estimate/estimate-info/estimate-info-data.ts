@@ -98,7 +98,7 @@ export class EstimateInfoData  {
 
     createRowsForEstimateTab(): DataEntryRow[] {
         const pathPrefix = FieldPath.nameof<EstimateInfo>("sections") + "." + FieldPath.nameof<EstimateInfoSections>("jobEstimate") + ".";
-        const translocoPrefix = "estimate.";        
+        const translocoPrefix = "jobEstimate.";        
         const estimateDataEntryRows: DataEntryRow[] = [
             { dataEntryCells: 
                 [
