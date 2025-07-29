@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, input, OnInit, Output, output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, input, model, OnInit, Output, output } from '@angular/core';
 
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
@@ -21,8 +21,7 @@ export class TakeoffContainerComponent implements OnInit {
   @Input() hasGraphicalTakeoff = false;
   @Input() showExpandCollapseButton = true;
 
-  // Use input() function from Angular 18+ instead of @Input decorator
-  isCollapseButton = input.required<boolean>();
+  isChevronDownButton = model.required<boolean>();
 
   @Output() onTakeoffToolbarMenuClicked = new EventEmitter<TakeoffContainerType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();

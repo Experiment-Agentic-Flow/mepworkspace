@@ -9,6 +9,7 @@ import {
   input,
   OnInit,
   Output,
+  signal,
   ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -32,7 +33,7 @@ const MIN_AREA_SIZE = 5;
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
-private readonly localStorageService = inject(LocalStorageService);
+  private readonly localStorageService = inject(LocalStorageService);
 
   activeContainer = input<TakeoffContainerType>();
   isPanelOpen = input<boolean>(true);
@@ -56,8 +57,9 @@ private readonly localStorageService = inject(LocalStorageService);
   splitConfig: TakeoffContainersStorage = this.localStorageService.get(TAKEOFF_CONTAINERS_STORAGE_KEY) || {
     isContainerVisible: true,
     size: DEFAULT_AREA_SIZE,
-    collapsedSize: MIN_AREA_SIZE
+    collapsedSize: MIN_AREA_SIZE,
   };
+  isTakeoffContainerCollapsed = signal(!this.splitConfig.isContainerVisible);
 
   get activeSearchContainer(): TakeoffContainerType {
     return this.mapToolbarOptionToContainerType(this.activeSearchToolbarItem);
@@ -125,6 +127,10 @@ private readonly localStorageService = inject(LocalStorageService);
 
   onSplitViewSearchItemChange(toolbarItem: ToolbarOptions): void {
     this.activeSearchToolbarItem = toolbarItem;
+    if (this.isTakeoffContainerCollapsed()) {
+      this.onToggleCollapseButton(false);
+      this.isTakeoffContainerCollapsed.set(false);
+    }
     this.takeoffToolbarMenuClicked.emit(this.activeSearchContainer);
   }
 
@@ -176,8 +182,8 @@ private readonly localStorageService = inject(LocalStorageService);
     this.splitConfig.isContainerVisible = true;
   }
 
-  onToggleCollapseButton(isCollapsed: boolean): void {
-    if (isCollapsed) {
+  onToggleCollapseButton(isChevronDown: boolean): void {
+    if (isChevronDown) {
       this.collapseTakeoffArea();
     } else {
       this.expandTakeoffArea();
