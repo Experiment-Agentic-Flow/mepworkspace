@@ -12,7 +12,7 @@ export const updateTakeoffCount = createAction('[Core Takeoff] Update Takeoff Co
 export const updateTakeoffLength = createAction('[Core Takeoff] Update Takeoff Length', props<{ quantity: number }>());
 export const commitTakeoff = createAction(
   '[Core Takeoff] Commit Takeoff',
-  props<{ annotationGroups?: AnnotationGroup[] | null }>()
+  props<{ annotationGroups?: AnnotationGroup[] }>()
 );
 export const cancelTakeoff = createAction('[Core Takeoff] Cancel Takeoff');
 

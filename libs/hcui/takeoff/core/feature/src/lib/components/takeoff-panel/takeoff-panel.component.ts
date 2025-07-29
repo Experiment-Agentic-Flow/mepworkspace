@@ -32,7 +32,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @Input() panelWidth: string = '382';
   @Input() title: string = '';
 
-  @Output() committed = new EventEmitter<AnnotationGroup[] | null>();
+  @Output() committed = new EventEmitter<AnnotationGroup[]>();
 
   private unsubscribe$ = new Subject<void>();
 

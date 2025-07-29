@@ -15,9 +15,8 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
   standalone: false,
 })
 export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
-
   @Input() assemblyCategory: AssemblyCategory;
-  
+
   isDestroyed$ = new Subject<void>();
   currency: Signal<string>;
   isAssemblyItemSearchVisible = false;
@@ -37,7 +36,7 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
     this.currency = this.estimatesApi.currency;
   }
 
-  onTakeoffCommitted(annotationGroups?: AnnotationGroup[] | null) {
+  onTakeoffCommitted(annotationGroups?: AnnotationGroup[]) {
     this.assemblyFacade.takeoffCommitted(annotationGroups ?? null);
   }
 
