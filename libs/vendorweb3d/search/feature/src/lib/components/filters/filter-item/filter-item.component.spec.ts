@@ -52,15 +52,34 @@ describe('FilterItemComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+  it('should set isExpanded to true and clear activeValue on open', () => {
+    component.activeValue = 'some-key';
+    component.previousValue = null;
 
-  it('should set isExpanded to true on open', () => {
     component.onOpened();
+
     expect(component.isExpanded).toBeTruthy();
+    expect(component.previousValue).toBe('some-key');
+    expect(component.activeValue).toBeNull();
   });
 
-  it('should set isExpanded to false on close', () => {
+  it('should set isExpanded to false and restore previousValue on close', () => {
+    component.previousValue = 'previous-key';
+    component.activeValue = null;
+
     component.onClosed();
+
     expect(component.isExpanded).toBeFalsy();
+    expect(component.activeValue).toBe('previous-key');
+  });
+
+  it('should set activeValue to DEFAULT_FILTER_VALUE if previousValue is null on close', () => {
+    component.previousValue = null;
+    component.activeValue = null;
+
+    component.onClosed();
+
+    expect(component.activeValue).toBe(DEFAULT_FILTER_VALUE);
   });
 
   it('should set proper active value filter', () => {
@@ -78,11 +97,14 @@ describe('FilterItemComponent', () => {
     expect(component.activeValue).toBe(DEFAULT_FILTER_VALUE);
   });
 
-  it('should handle value change correctly', () => {
+  it('should handle value change correctly when value is new', () => {
     const mockEvent = {
       event: { stopPropagation: jest.fn() },
       value: 'newValue',
     } as unknown as DxSelectBoxTypes.ValueChangedEvent;
+
+    component.activeValue = 'oldValue';
+    component.isManufProductLineActive = false;
 
     component.onValueChanged(mockEvent);
 
@@ -93,25 +115,45 @@ describe('FilterItemComponent', () => {
   it('should handle value change when event is null and isManufProductLineActive is true', () => {
     component.isManufProductLineActive = true;
     const mockEvent = {
-      event: null,
-      value: 'newValue',
+      event: { stopPropagation: jest.fn() },
+      value: 'existingValue',
     } as unknown as DxSelectBoxTypes.ValueChangedEvent;
+
+    component.activeValue = 'existingValue';
 
     component.onValueChanged(mockEvent);
 
+    expect(mockEvent.event.stopPropagation).not.toHaveBeenCalled();
     expect(mockQueryParamsService.setFilterQuery).not.toHaveBeenCalled();
   });
 
-  it('should handle value change to default filter value correctly', () => {
+  it('should still update if value is DEFAULT_FILTER_VALUE even if same as activeValue', () => {
     const mockEvent = {
       event: { stopPropagation: jest.fn() },
       value: DEFAULT_FILTER_VALUE,
     } as unknown as DxSelectBoxTypes.ValueChangedEvent;
 
+    component.activeValue = DEFAULT_FILTER_VALUE;
+    component.isManufProductLineActive = false;
+
     component.onValueChanged(mockEvent);
 
     expect(mockEvent.event.stopPropagation).toHaveBeenCalled();
     expect(mockQueryParamsService.setFilterQuery).toHaveBeenCalledWith(component.filterType, null);
+  });
+
+  it('should not call stopPropagation or update if event is missing and isPathActive is true', () => {
+    const mockEvent = {
+      event: null,
+      value: 'newValue',
+    } as unknown as DxSelectBoxTypes.ValueChangedEvent;
+
+    component.activeValue = 'oldValue';
+    component.isManufProductLineActive = true;
+
+    component.onValueChanged(mockEvent);
+
+    expect(mockQueryParamsService.setFilterQuery).not.toHaveBeenCalled();
   });
 
   it('should reset activeValue to DEFAULT_FILTER_VALUE and prevent event propagation', () => {
@@ -125,5 +167,20 @@ describe('FilterItemComponent', () => {
     expect(mockEvent.preventDefault).toHaveBeenCalledTimes(1);
     expect(mockEvent.stopPropagation).toHaveBeenCalledTimes(1);
     expect(component.activeValue).toBe(DEFAULT_FILTER_VALUE);
+  });
+
+  it('should return the value when item is valid', () => {
+    const result = component.getDisplayExpr({
+      key: '1',
+      field: 'Valves',
+      value: 'Manufacturers: Valves',
+    });
+
+    expect(result).toBe('Manufacturers: Valves');
+  });
+
+  it('should return undefined when item is null', () => {
+    const result = component.getDisplayExpr(null);
+    expect(result).toBeUndefined();
   });
 });
