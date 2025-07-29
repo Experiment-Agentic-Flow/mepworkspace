@@ -51,7 +51,7 @@
             [isPanelOpen]="isBottomPanelOpen"
             [hasGraphicalTakeoff]="true"
             [showExpandCollapseButton]="showExpandCollapseButton"
-            [isCollapseButton]="isCollapseButton()"
+            [(isChevronDownButton)]="isBottomPanelVisible"
             (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
             (duplicateItemPanelOpenChangeFromAuditTrail)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"
             (toggleCollapseButton)="onToggleCollapseButton($event)"

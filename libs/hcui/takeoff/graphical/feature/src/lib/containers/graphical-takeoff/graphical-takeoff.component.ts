@@ -138,6 +138,8 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   );
   bottomContainerConfig: TakeoffContainersStorage;
 
+  isBottomPanelVisible = signal(true);
+
   constructor() {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -186,15 +188,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   ngAfterViewInit(): void {
     setTimeout(() => {
-      this.onToggleCollapseButton(!this.bottomContainerConfig.isContainerVisible);
+      this.onToggleCollapseButton(this.bottomContainerConfig.isContainerVisible);
     });
   }
-
-  // Using signal for combined graphical state
-  isCollapseButton = computed(() => {
-    console.log('isCollapse button state:', this.bottomContainerConfig.isContainerVisible);
-    return this.bottomContainerConfig.isContainerVisible;
-  });
 
   ngOnInit() {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
@@ -226,6 +222,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
           };
           this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
         }
+        this.isBottomPanelVisible.set(this.bottomContainerConfig.isContainerVisible);
       });
 
     combineLatest([
@@ -671,8 +668,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     if (this.splitArea && this.splitComponent) {
       this.splitComponent.unit = 'pixel';
       this.bottomPanelSplitSize = this.bottomContainerConfig.size = this.DEFAULT_COLLAPSED_BOTTOM_PANEL_PIXEL_SIZE;
-      this.bottomContainerConfig.isContainerVisible = false;
       this.isSplitDisabled = true;
+      this.bottomContainerConfig.isContainerVisible = false;
+      this.isBottomPanelVisible.set(false);
       this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
     }
   }
@@ -683,6 +681,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       this.applyLatestSplitSize();
       this.isSplitDisabled = false;
       this.bottomContainerConfig.isContainerVisible = true;
+      this.isBottomPanelVisible.set(true);
       this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
     }
   }
@@ -778,14 +777,13 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       });
   }
 
-  onToggleCollapseButton(isCollapsed: boolean): void {
-    console.log('onToggleCollapseButton called with isCollapsed:', isCollapsed);
-    if (isCollapsed) {
-      this.collapseBottomPanel();
-      this.isBottomPanelOpen = false;
-    } else {
+  onToggleCollapseButton(isChevronDown: boolean): void {
+    if (isChevronDown) {
       this.expandBottomPanel();
       this.isBottomPanelOpen = true;
+    } else {
+      this.collapseBottomPanel();
+      this.isBottomPanelOpen = false;
     }
   }
 

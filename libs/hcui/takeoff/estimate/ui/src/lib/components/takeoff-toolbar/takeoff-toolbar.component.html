@@ -172,8 +172,7 @@
     </div>
 
     <div id="expandCollapseBtn" *dxTemplate="let data of 'expandCollapseButtonTemplate'">
-      <div class="modus-icons" (click)="isCollapsed() ? expandArea() : collapseArea()">
-        {{ chevronDirection() }}
+      <div class="modus-icons" (click)="toggleChevronButton()">{{ chevronImageName() }}
       </div>
     </div>
   </dx-toolbar>
