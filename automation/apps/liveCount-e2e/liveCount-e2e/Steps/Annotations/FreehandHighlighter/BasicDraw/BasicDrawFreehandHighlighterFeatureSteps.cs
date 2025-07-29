@@ -99,7 +99,6 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       PointCoords[] deselectFreehandHighlighterCoords = { new(400, 400) };
       PointCoords[] selectFreehandHighlighterCoords = { new(85, 85) };
 
-      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighterCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectFreehandHighlighterCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighterCoords);
       _waitHelper.PowerNap("large");
@@ -213,8 +212,6 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighter);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectFreehandHighlighterCoords);
-      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectFreehandHighlighterMoved);
       Assert.Equal(_defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       Assert.Equal(_type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
