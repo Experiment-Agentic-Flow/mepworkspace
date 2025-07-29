@@ -20,7 +20,7 @@ describe('Search Reducer', () => {
     const result = searchReducer(
       {
         treeData: [],
-        isBasicTreeStucture: false,
+        isBasicTreeStructure: false,
         selectedSchedule: { path: '', schedulePath: '', manufProductLine: null },
         toggleTreeView: false,
         products: PRODUCTS_EMPTY_STATE,
@@ -125,17 +125,17 @@ describe('Search Reducer', () => {
 
   describe('Toggle Tree View Basic Structure', () => {
     it('should update the state with the new toggleTreeViewBasicStructure value', () => {
-      const action = SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture: true });
+      const action = SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStructure: true });
 
       const newState = searchReducer(initialState, action);
-      expect(newState.isBasicTreeStucture).toEqual(true);
+      expect(newState.isBasicTreeStructure).toEqual(true);
     });
 
     it('should handle toggleTreeViewBasicStructure being set to its initial value', () => {
-      const action = SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture: false });
+      const action = SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStructure: false });
 
       const newState = searchReducer(initialState, action);
-      expect(newState.isBasicTreeStucture).toEqual(false);
+      expect(newState.isBasicTreeStructure).toEqual(false);
     });
   });
 

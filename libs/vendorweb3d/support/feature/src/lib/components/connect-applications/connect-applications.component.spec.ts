@@ -53,13 +53,13 @@ describe('ConnectApplicationsComponent', () => {
     expect(revit.isExpanded).toBeFalsy();
   });
 
-  it('should set areApplicationLoading to true', () => {
+  it('should set isDownloadInProgress to true', () => {
     component.onLoadingStateChange(true);
-    expect(component.areApplicationLoading).toBeTruthy();
+    expect(component.isDownloadInProgress).toBeTruthy();
   });
 
-  it('should set areApplicationLoading to false', () => {
+  it('should set isDownloadInProgress to false', () => {
     component.onLoadingStateChange(false);
-    expect(component.areApplicationLoading).toBeFalsy();
+    expect(component.isDownloadInProgress).toBeFalsy();
   });
 });

@@ -229,7 +229,8 @@
                       *ngSwitchCase="'estimateInfo'"
                       [estimate]="estimate"
                       [sidePanelVisible]="sidePanel.isVisible"
-                      (updated)="updateEstimate($event)"
+                      (estimateUpdated)="updateEstimate($event)"
+                      (estimateInfoUpdated)="updateEstimateInfo($event)"
                   ></estimate-info>
 
                   <ng-container *ngSwitchCase="'estimateWbs'">

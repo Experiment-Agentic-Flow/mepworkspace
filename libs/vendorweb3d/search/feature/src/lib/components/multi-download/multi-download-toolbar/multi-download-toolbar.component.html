@@ -1,7 +1,6 @@
-<div class="multi-download-container">
-  <p class="selected-items-count">{{ selectedProducts.length }} of {{ totalResultCount }} selected</p>
-  <div>
-    <img *ngIf="isMaxSelectionReached" id="download-alert" src="/assets/images/icons/alert-icon.svg" alt="Alert icon" />
+<div *ngIf="selectedProducts.length || isDownloading" class="multi-download-container">
+  <div *ngIf="selectedProducts.length && isMaxSelectionReached" class="max-selection-warning">
+    <img id="download-alert" src="/assets/images/icons/alert-icon.svg" alt="Alert icon" />
     <dx-tooltip
       target="#download-alert"
       showEvent="mouseenter"
@@ -14,6 +13,39 @@
   </div>
   <ng-container *ngIf="!isDownloading; else downloading">
     <div class="dropdown-boxes-container">
+      <dx-drop-down-box
+        fieldTemplate="field"
+        labelMode="floating"
+        class="add-downloads-dropdown-box"
+        [ngClass]="{ active: isAddDownloadsExpanded }"
+        [(opened)]="isAddDownloadsExpanded"
+      >
+        <div *dxTemplate="let data of 'field'">
+          <div>
+            <dx-text-box [value]="'Add to Download List'" [readOnly]="true"></dx-text-box>
+          </div>
+        </div>
+        <div *dxTemplate="let data of 'content'">
+          <mep-download-dropdown
+            [onlyRFAOptionAvailable]="onlyRFAOptionAvailable"
+            [onlyITMOptionAvailable]="onlyITMOptionAvailable"
+            [isAllOptionAvailable]="isAllOptionAvailable"
+            [isDownload]="false"
+            [allActionText]="'Add All to Downloads'"
+            (actionClick)="addToDownloads($event)"
+          >
+          </mep-download-dropdown>
+        </div>
+        <div *dxTemplate="let data of 'dropDownButton'">
+          <img
+            [src]="
+              isAddDownloadsExpanded ? '/assets/images/icons/expand-less.svg' : '/assets/images/icons/expand-more.svg'
+            "
+            alt="Expand icon"
+          />
+        </div>
+      </dx-drop-down-box>
+
       <dx-drop-down-box
         fieldTemplate="field"
         labelMode="floating"
@@ -48,43 +80,6 @@
           />
         </div>
       </dx-drop-down-box>
-
-      <dx-drop-down-box
-        fieldTemplate="field"
-        labelMode="floating"
-        class="add-downloads-dropdown-box"
-        [ngClass]="{ active: isAddDownloadsExpanded }"
-        [(opened)]="isAddDownloadsExpanded"
-      >
-        <div *dxTemplate="let data of 'field'">
-          <div>
-            <dx-text-box [value]="'Add to Download List'" [readOnly]="true"></dx-text-box>
-          </div>
-        </div>
-        <div *dxTemplate="let data of 'content'">
-          <mep-download-dropdown
-            [onlyRFAOptionAvailable]="onlyRFAOptionAvailable"
-            [onlyITMOptionAvailable]="onlyITMOptionAvailable"
-            [isAllOptionAvailable]="isAllOptionAvailable"
-            [isDownload]="false"
-            [allActionText]="'Add All to Downloads'"
-            (actionClick)="addToDownloads($event)"
-          >
-          </mep-download-dropdown>
-        </div>
-        <div *dxTemplate="let data of 'dropDownButton'">
-          <img
-            [src]="
-              isAddDownloadsExpanded ? '/assets/images/icons/expand-less.svg' : '/assets/images/icons/expand-more.svg'
-            "
-            alt="Expand icon"
-          />
-        </div>
-      </dx-drop-down-box>
-      <mep-altcha-status
-        *ngIf="isAltchaStatusVisible$ | async"
-        [altchaStatusConfig]="altchaStatusConfig"
-      ></mep-altcha-status>
     </div>
   </ng-container>
 
@@ -92,30 +87,16 @@
     <div class="downloading-container">
       <dx-load-indicator id="small-indicator" height="20" width="20"></dx-load-indicator>
       <div class="downloading">
-        {{
-          isDownloadingSingleFile
-          ? 'Downloading File...'
-          : downloadProgressPercent > 0
-            ? 'Downloading Files... (' + downloadProgressPercent + '%)'
-            : 'Downloading Files...'
-        }}
+        {{ downloadStatusMessage }}
       </div>
       <dx-button
+        *ngIf="!isCancelingDownload"
         class="btn"
         text="Cancel Download"
         stylingMode="outlined"
         type="default"
-        (onClick)="cancelDownloading()"
+        (onClick)="cancelDownload()"
       ></dx-button>
     </div>
   </ng-template>
-  <altcha-widget
-    #altchaWidget
-    challengeurl="{{ challengeUrl }}"
-    auto="off"
-    ngDefaultControl
-    floating
-    hidelogo
-    (statechange)="onAltchaComplete($event)"
-  ></altcha-widget>
 </div>

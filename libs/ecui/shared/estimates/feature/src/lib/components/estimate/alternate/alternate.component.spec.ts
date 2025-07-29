@@ -9,7 +9,7 @@ import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components
 
 import { AlternateComponent } from './alternate.component';
 import { ChangeTableComponent } from './change-table.component';
-import { Estimate, EstInfo } from '@hcworkspace/ecui/shared/estimates/feature';
+import { Estimate, EstimateInfo } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsType } from "../../../data/WbsType";
 import { WbsHierarchy } from "../../../data/WbsHierarchy";
@@ -109,7 +109,7 @@ describe(AlternateComponent.name + ' part 1', () => {
 
 export function setupEstimate(): Estimate {
   const estimate = new Estimate("1", "test");
-  estimate.info = new EstInfo();
+  estimate.estimateInfo = new EstimateInfo(estimate);
 
   let wbsHierarchy = new WbsHierarchy(estimate, "hierId1", "EstWbsHier");
   estimate.wbsHierarchies.add(wbsHierarchy);
