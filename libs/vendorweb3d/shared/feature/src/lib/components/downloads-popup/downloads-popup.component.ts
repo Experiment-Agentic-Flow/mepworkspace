@@ -152,6 +152,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   downloadCSV(): void {
+    this.downloadFilesFacade.clearDownloadCSV();
     this.downloadFilesFacade.downloadCSV();
   }
 
@@ -230,7 +231,6 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   initializeDownloadCSV(): void {
-    this.downloadFilesFacade.clearDownloadCSV();
     this.downloadFilesFacade.downloadCSV$.pipe(takeUntil(this.unsubscribe$)).subscribe((link) => {
       if (link) {
         this.fileDownloadService.saveCSV(link);
