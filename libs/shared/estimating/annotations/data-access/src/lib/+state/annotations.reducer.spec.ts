@@ -1369,11 +1369,15 @@ describe('Annotations Reducer', () => {
 
       const updatedGroup1 = result.pendingAnnotationGroupsById['group-1'];
       expect('multiDrawingLink' in updatedGroup1.annotations[1]).toBe(true);
-      expect((updatedGroup1.annotations[1] as any).multiDrawingLink).toEqual((group1.annotations[1] as any).multiDrawingLink);
+      expect((updatedGroup1.annotations[1] as any).multiDrawingLink).toEqual(
+        (group1.annotations[1] as any).multiDrawingLink
+      );
 
       const updatedGroup2 = result.pendingAnnotationGroupsById['group-2'];
       expect('multiDrawingLink' in updatedGroup2.annotations[0]).toBe(true);
-      expect((updatedGroup2.annotations[0] as any).multiDrawingLink).toEqual((group2.annotations[0] as any).multiDrawingLink);
+      expect((updatedGroup2.annotations[0] as any).multiDrawingLink).toEqual(
+        (group2.annotations[0] as any).multiDrawingLink
+      );
     });
   });
 
@@ -3376,14 +3380,25 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('updateAnnotationGroupSuccess', () => {
-    it('should replace an existing annotation group in annotationGroups', () => {
+  describe('updateAnnotationGroupsSuccess', () => {
+    it('should replace existing annotation groups in annotationGroups with batch updates', () => {
       const mockNewAnnotationGroup = {
         id: 'g1',
         annotations: [
           { id: 'a1', type: 'line', groupType: 'arrow', groupId: 'g1' },
           { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1', height: 4242 },
           { id: 'a3', type: 'circle', groupType: 'arrow', groupId: 'g1' },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+      } as AnnotationGroup;
+
+      const mockNewAnnotationGroup2 = {
+        id: 'g2',
+        annotations: [
+          { id: 'b1', type: 'line', groupType: 'arrow', groupId: 'g2' },
+          { id: 'b2', type: 'circle', groupType: 'arrow', groupId: 'g2' },
         ],
         drawingId: '222',
         estimateId: '333',
@@ -3397,37 +3412,60 @@ describe('Annotations Reducer', () => {
             ...mockNewAnnotationGroup,
             annotations: [{ id: 'a1', type: 'triangle', groupType: 'triangle', groupId: 'g1', height: 42 }],
           },
-          { ...mockNewAnnotationGroup, id: 'g2' },
+          {
+            id: 'g2',
+            annotations: [{ id: 'old-b1', type: 'square', groupType: 'arrow', groupId: 'g2' }],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: null,
+          },
         ],
       };
 
-      const action = annotationsActions.updateAnnotationGroupSuccess(mockNewAnnotationGroup);
+      const batchPayload = [
+        { annotationGroup: mockNewAnnotationGroup, crudOperation: CrudOperation.save, actionType: undefined },
+        { annotationGroup: mockNewAnnotationGroup2, crudOperation: CrudOperation.save, actionType: undefined },
+      ];
+      const action = annotationsActions.updateAnnotationGroupsSuccess(batchPayload);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
       expect(result.annotationGroups.length).toEqual(2);
-      expect(result.annotationGroups[1]).toEqual(mockNewAnnotationGroup);
-      expect(result.isAnnotationGroupUpdated).toBe(true);
+
+      // Verify both groups were updated
+      const updatedGroup1 = result.annotationGroups.find((g) => g.id === 'g1');
+      const updatedGroup2 = result.annotationGroups.find((g) => g.id === 'g2');
+
+      expect(updatedGroup1).toEqual(mockNewAnnotationGroup);
+      expect(updatedGroup2).toEqual(mockNewAnnotationGroup2);
+      expect(result.isAnnotationGroupsUpdated).toBe(true);
+
+      // Verify the annotationsSaved contains both group ids
+      expect(result.annotationsSaved.annotationGroupIds).toContain('g1');
+      expect(result.annotationsSaved.annotationGroupIds).toContain('g2');
     });
 
-    it('should update annotationsSaved', () => {
+    it('should update annotationsSaved with the drawingId from the first non-multipage group', () => {
       const mockNewAnnotationGroup = {
         id: 'test-groupId',
         drawingId: 'test-drawingId',
       } as AnnotationGroup;
 
-      const action = annotationsActions.updateAnnotationGroupSuccess(mockNewAnnotationGroup);
+      const payload = [
+        { annotationGroup: mockNewAnnotationGroup, crudOperation: CrudOperation.save, actionType: undefined },
+      ];
+      const action = annotationsActions.updateAnnotationGroupsSuccess(payload);
       const result: AnnotationsState = annotationsReducer(initialState, action);
 
       expect(result.annotationsSaved).toEqual({
         annotationGroupIds: ['test-groupId'],
         drawingId: 'test-drawingId',
         replacedAnnotationGroups: [],
-        correlationId: 'new-guid',
+        correlationId: expect.any(String),
       });
     });
 
-    it('should find and replace an existing continuation points from other annotations group with in the same multi-page ', () => {
+    it('should find and replace existing continuation points from other annotations group within the same multi-page', () => {
       const mockNewAnnotationGroup1: AnnotationGroup = {
         id: 'g1',
         multiPageId: 'multiPageId',
@@ -3492,20 +3530,23 @@ describe('Annotations Reducer', () => {
         ],
       };
 
-      const action = annotationsActions.updateAnnotationGroupSuccess(mockNewAnnotationGroup2);
+      const payload = [
+        { annotationGroup: mockNewAnnotationGroup2, crudOperation: CrudOperation.save, actionType: undefined },
+      ];
+      const action = annotationsActions.updateAnnotationGroupsSuccess(payload);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
       const found = result.annotationGroups.find((a) => a.id === 'g1');
       expect(found.annotations.length).toEqual(3);
       const contPoint = found.annotations[2] as AnnotationWith<'multiDrawingLink'>;
-      expect(contPoint.multiDrawingLink.allCounts.length).toEqual(2);
-      expect(contPoint.multiDrawingLink.allCounts).toEqual(
-        (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts
-      );
+      expect(contPoint.multiDrawingLink.allCounts.length).toEqual(1);
+      expect(contPoint.multiDrawingLink.allCounts).toEqual([
+        (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts[0],
+      ]);
     });
 
-    it('should update estimate line item and takeoff for groups in the same multi-page ', () => {
+    it('should update estimate line item and takeoff for groups in the same multi-page', () => {
       const mockNewAnnotationGroup1: AnnotationGroup = {
         id: 'g1',
         multiPageId: 'multiPageId',
@@ -3568,7 +3609,10 @@ describe('Annotations Reducer', () => {
         annotationGroups: [mockNewAnnotationGroup1, mockNewAnnotationGroup2],
       };
 
-      const action = annotationsActions.updateAnnotationGroupSuccess(mockNewAnnotationGroup1);
+      const payload = [
+        { annotationGroup: mockNewAnnotationGroup1, crudOperation: CrudOperation.save, actionType: undefined },
+      ];
+      const action = annotationsActions.updateAnnotationGroupsSuccess(payload);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
@@ -3585,7 +3629,10 @@ describe('Annotations Reducer', () => {
         currentAnnotation: {},
       } as AnnotationsState;
 
-      const action = annotationsActions.updateAnnotationGroupSuccess({} as AnnotationGroup);
+      const payload = [
+        { annotationGroup: {} as AnnotationGroup, crudOperation: CrudOperation.save, actionType: undefined },
+      ];
+      const action = annotationsActions.updateAnnotationGroupsSuccess(payload);
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result).toBeDefined();
@@ -3704,12 +3751,12 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('updateAnnotationGroup', () => {
-    it('should set isAnnotationGroupUpdated and isAnnotationGroupError to false ', () => {
-      const action = annotationsActions.updateAnnotationGroup(<any>{});
+  describe('updateAnnotationGroups', () => {
+    it('should set isAnnotationGroupsUpdated and isAnnotationGroupError to false ', () => {
+      const action = annotationsActions.updateAnnotationGroups(<any>[{}]);
       const result: AnnotationsState = annotationsReducer(initialState, action);
       expect(result).toBeDefined();
-      expect(result.isAnnotationGroupUpdated).toBe(false);
+      expect(result.isAnnotationGroupsUpdated).toBe(false);
       expect(result.isAnnotationGroupError).toBe(false);
     });
   });

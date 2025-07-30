@@ -33,7 +33,14 @@ describe('ProtectivedeviceAddonrcdComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
+            params: of({ projectId: 'testProject', ownerId: 'testOwner', locationId: 'testLocation' }),
             snapshot: {
+              paramMap: new Map([
+                ['projectId', 'testProject'],
+                ['ownerId', 'testOwner'],
+                ['locationId', 'testLocation'],
+                ['lang', 'en'],
+              ]),
               queryParamMap: {
                 get: jest.fn((key: string) => {
                   if (key === 'lang') {
