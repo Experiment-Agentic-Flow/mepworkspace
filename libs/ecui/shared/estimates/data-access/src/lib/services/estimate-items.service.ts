@@ -25,10 +25,6 @@ export class EstimateItemService {
     return this.client.post<string[]>(`${this.apiUriItem}/History`, value, { headers: this.getHeaders });
   }
 
-  // getByEstimateId(estimateId: string):Observable<any>{
-  //   return this.client.get<any>(`${this.apiUriItem}/EstimateItem/EstimateItems/${estimateId}`, { headers: this.getHeaders })
-  // }
-
   canUnlinkAnnotation(estimateId: string, annotationId: string):Observable<boolean>{
     return this.client.get<boolean>(`${this.apiUriItem}/EstimateItem/EstimateItems/${estimateId}/${annotationId}`, { headers: this.getHeaders })
   }
@@ -39,7 +35,10 @@ export class EstimateItemService {
     return this.headers;
   }
 
-  // Retrieve metadata about total items and pages
+  /**
+   * Fetches estimate items by estimateId, handling pagination.
+   * Several concurrent requests are made to fetch all the items, up to the predefined concurrency limit.
+   */
   getByEstimateId(estimateId: string): Observable<EstimateItemDto[]> {
     return this.getItemsWithPaging(estimateId, 1, 10).pipe(
       mergeMap((firstPage) => {
@@ -85,7 +84,7 @@ export class EstimateItemService {
     );
   }
 
-  private getItemsWithPaging(estimateId: string, pageNumber: number = 1, pageSize: number = 25): Observable<PageResponse<EstimateItemDto>> {
+  private getItemsWithPaging(estimateId: string, pageNumber: number, pageSize: number): Observable<PageResponse<EstimateItemDto>> {
     return this.client.get<PageResponse<EstimateItemDto>>(`${this.apiUriItem}/EstimateItem?estimateId=${estimateId}&pageSize=${pageSize}&pageNumber=${pageNumber}`, { headers: this.getHeaders });
   }
 }
