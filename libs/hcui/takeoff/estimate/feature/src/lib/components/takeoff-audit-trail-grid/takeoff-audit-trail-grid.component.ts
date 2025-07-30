@@ -20,7 +20,13 @@ import {
   signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyCategory,
+  AssemblyType,
+  Catalog,
+  CatalogTranslated,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
@@ -339,11 +345,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           if (selectedItem.catalog === Catalog.Typical) {
             this.openEditTypicalsDialog(selectedItem);
           } else {
+            if (selectedItem.assemblyCategory === AssemblyCategory.Designation) {
+              this.showEditAssembly(selectedItem);
+              return;
+            }
+
             this.canEditAssembly(selectedItem.estimateId, selectedItem.id).subscribe((canEdit) => {
               if (canEdit) {
-                this.editSelectedRowClicked.emit(selectedItem);
-                this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedItem);
-                this.selectedItemsSignalService.setSelectedItems([selectedItem]);
+                this.showEditAssembly(selectedItem);
               } else {
                 this.showCannotEditAssemblyMessage.next(true);
               }
@@ -585,6 +594,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         return of(false);
       })
     );
+  }
+
+  private showEditAssembly(selectedItem: EstimateLineItem) {
+    this.editSelectedRowClicked.emit(selectedItem);
+    this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedItem);
+    this.selectedItemsSignalService.setSelectedItems([selectedItem]);
   }
 
   ngOnInit() {

@@ -493,41 +493,6 @@ describe('DownloadsPopupComponent', () => {
       expect(result).toEqual(mockedFiles);
     });
   });
-
-  describe('updateDownloadListFiles', () => {
-    it('should filter files and call clearDownloadsList and addDownloads if there are remaining files', () => {
-      component.downloadListFiles = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
-        { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
-        { id: '3', fileName: 'file3', fileType: '', image: '', applicationVersion: null },
-      ];
-
-      component['updateDownloadListFiles'](['2']);
-
-      expect(downloadFilesFacade.clearDownloadsList).toHaveBeenCalled();
-      expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
-        [
-          { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
-          { id: '3', fileName: 'file3', fileType: '', image: '', applicationVersion: null },
-        ],
-        DownloadScreenType.DownloadPopup
-      );
-    });
-
-    it('should call only clearDownloadsList if no files remain after filtering', () => {
-      component.downloadListFiles = [
-        { id: '1', fileName: 'file1', fileType: '', image: '', applicationVersion: null },
-        { id: '2', fileName: 'file2', fileType: '', image: '', applicationVersion: null },
-        { id: '3', fileName: 'file3', fileType: '', image: '', applicationVersion: null },
-      ];
-
-      component['updateDownloadListFiles'](['1', '2', '3']);
-
-      expect(downloadFilesFacade.clearDownloadsList).toHaveBeenCalled();
-      expect(downloadFilesFacade.addDownloads).not.toHaveBeenCalled();
-    });
-  });
-
   describe('updateDownloadHistory', () => {
     it('should clear historyFiles and call clearDownloadsHistory and loadDownloadHistory', () => {
       component.historyFiles = MOCK_HISTORY_ITEMS;

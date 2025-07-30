@@ -3580,6 +3580,34 @@ describe('TakeoffAuditTrailGridComponent', () => {
       ] as EstimateLineItem[]);
     });
 
+     it('should call assemblySelectedForEdit and set selected items when editing a designation item', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      const assemblyTakeoffFacade = TestBed.inject(AssemblyTakeoffFacade);
+
+      fixture.detectChanges();
+
+      const toolbarItem = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'editAssemblyDesignationOrTypical'
+      );
+
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getSelectedRowsData: jest.fn().mockReturnValue([{ id: '1', quantity: 10, assemblyCategory: AssemblyCategory.Designation }]),
+        },
+      };
+
+      let assemblyProperties = { itemFrequency: 0 };
+      assemblyTakeoffFacade.assemblySelectedForEdit = jest.fn();
+      assemblyTakeoffService.getAssemblyContents = () =>
+        of([{ assemblyProperties: assemblyProperties } as EstimateLineItem]);
+
+      toolbarItem.itemClicked({});
+      expect(assemblyTakeoffFacade.assemblySelectedForEdit).toHaveBeenCalled();
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalled();
+    });
+
     it('should call openEditTypicalsDialog when itemClicked and item selected is a typical', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
