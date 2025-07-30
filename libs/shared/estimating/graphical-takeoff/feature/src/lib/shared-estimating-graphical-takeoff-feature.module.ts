@@ -58,6 +58,7 @@ import { ToolbarButtonsComponent } from './components/toolbar-buttons/toolbar-bu
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { UpperCaseKeyboardShortcutPipe } from './pipes/upperCaseKeyboardShortcutPipe';
 import { featureScopeFactory } from './transloco.scope';
+import { CanvasLassoToolbarComponent } from './components/canvas-lasso-toolbar/canvas-lasso-toolbar.component';
 
 @NgModule({
   imports: [
@@ -125,6 +126,7 @@ import { featureScopeFactory } from './transloco.scope';
     ToolbarButtonsComponent,
     IsoQuantityPopupComponent,
     UpperCaseKeyboardShortcutPipe,
+    CanvasLassoToolbarComponent
   ],
   exports: [
     DetachedGraphicalTakeoffComponent,
@@ -139,6 +141,7 @@ import { featureScopeFactory } from './transloco.scope';
     MainGraphicalTakeoffToolbarComponent,
     KeyboardShortcutsComponent,
     IsoQuantityPopupComponent,
+    CanvasLassoToolbarComponent
   ],
   providers: [
     {
