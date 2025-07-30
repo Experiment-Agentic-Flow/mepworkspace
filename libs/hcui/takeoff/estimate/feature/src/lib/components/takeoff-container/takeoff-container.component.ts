@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, input, model, OnInit, Output, output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, model, OnInit, Output } from '@angular/core';
 
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
