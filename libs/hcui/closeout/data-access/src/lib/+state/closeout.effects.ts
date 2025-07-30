@@ -596,9 +596,9 @@ export class CloseoutEffects {
               description: quote.description,
               supplier: null,
               cost: quote.cost,
-              costAdjPercent: null,
-              costAdjAmount: null,
-              netCost: null,
+              costAdjPercent: quote.costAdjPercent,
+              costAdjAmount: quote.costAdjAmount,
+              netCost: quote.netCost,
               tax: quote.tax,
               overhead: quote.overhead,
               markup: quote.markup,
@@ -624,11 +624,12 @@ export class CloseoutEffects {
               id: quote.id,
               estimateId: quote.estimateId,
               description: quote.description,
-              supplier: null,
-              cost: null,
-              costAdjPercent: null,
-              costAdjAmount: null,
-              netCost: null,
+              supplier: quote.supplier,
+              supplierId: quote.supplierId,
+              cost: quote.cost,
+              costAdjPercent: quote.costAdjPercent,
+              costAdjAmount: quote.costAdjAmount,
+              netCost: quote.netCost,
               tax: quote.tax,
               overhead: quote.overhead,
               markup: quote.markup,
@@ -1271,56 +1272,71 @@ export class CloseoutEffects {
     this.closeoutFacade.raiseApiError(this.errorMessage);
   }
 
-  // --- SIGNALR HUB FOR QUOTE MARKUP UPDATES ---
-  private readonly closeoutQuotesHub = {
-    url: this.closeoutHub.url, // TODO: Replace with your actual hub URL
-    hubName: this.closeoutHub.hubName, // TODO: Replace with your actual hub name
-    automaticReconnect: true,
-  };
-
-  listenToQuoteMarkupUpdates$ = createEffect(() =>
-    this.actionsHub$?.pipe(
-      ofType(signalrHubUnstarted),
-      filter((action) => action.hubName === this.closeoutQuotesHub.hubName),
-      switchMapHubToAction(({ hub }) => {
-        // Listen for the QuoteMarkupUpdated event from the server
-        const onQuoteMarkupUpdated$ = hub
-          .on<{ quoteId: string; markupPercentage: number; quoteTotal: number }>('QuoteMarkupUpdated')
-          .pipe(
-            map((payload) => {
-              return CloseoutActions.updateQuoteMarkupSuccess({ quoteId: payload.quoteId, markup: payload.markupPercentage, quoteTotal: null });
-            })
-          );
-
-        // Listen for errors
-        const onQuoteMarkupUpdateError$ = hub
-          .on<{ quoteId: string; error: any }>('QuoteMarkupUpdateError')
-          .pipe(
-            map((payload) => {
-              return CloseoutActions.updateQuoteMarkupFailure({ quoteId: payload.quoteId, error: payload.error });
-            })
-          );
-
-        return merge(
-          onQuoteMarkupUpdated$,
-          onQuoteMarkupUpdateError$,
-          of(startSignalRHub(hub))
-        );
+  createCloseoutQuotesHub$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.createQuotesSignalR),
+      map((action) => {
+        var estimateId = action.estimateId;
+        var quotesHub = {
+          url: `${this.closeoutHub.url}?estimateId=${estimateId}`,
+          hubName: this.closeoutHub.hubName,
+          automaticReconnect: true
+        };
+        return createSignalRHub(quotesHub);
       })
     )
   );
 
-  startCloseoutQuotesHub$ = createEffect(() =>
+  updateQuoteCost$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(CloseoutActions.updateQuoteMarkup), // Or another relevant action
-      map((action) => {
-        // var estimateId = action.estimateId;
-        // var estHub = {
-        //   url: `${this.closeoutHub.url}?estimateId=${estimateId}`,
-        //   hubName: this.closeoutHub.hubName,
-        //   automaticReconnect: true
-        // };
-        return createSignalRHub(this.closeoutHub);
+      ofType(CloseoutActions.updateQuoteCost),
+      switchMap(({ quoteId, cost }) =>
+        this.closeoutService.updateQuoteCost(quoteId, cost).pipe(
+          map(() =>
+            CloseoutActions.updateQuoteCostSent({ quoteId, cost })
+          ),
+          catchError((error) =>
+            of(CloseoutActions.updateQuoteCostFailure({ quoteId, error }))
+          )
+        )
+      )
+    )
+  );
+
+  // --- SIGNALR HUB FOR QUOTE COST UPDATES ---
+  listenToQuoteUpdates$ = createEffect(() =>
+    this.actionsHub$?.pipe(
+      ofType(signalrHubUnstarted),
+      filter((action) => action.hubName === this.closeoutHub.hubName),
+      switchMapHubToAction(({ hub }) => {
+        // Listen for the QuoteCostUpdated event from the server
+        const onQuoteCostUpdated$ = hub
+          .on<{ quoteId: string; cost: number; netCost: number; quoteTotal: number }>('QuoteCostUpdated')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.updateQuoteCostSuccess({
+                quoteId: payload.quoteId,
+                cost: payload.cost,
+                netCost: payload.netCost,
+                quoteTotal: payload.quoteTotal,
+              })
+            )
+          );
+
+        // Listen for errors (optional, if server emits a QuoteCostUpdateError event)
+        const onQuoteUpdateError$ = hub
+          .on<{ quoteId: string; error: any }>('QuoteCostUpdateError')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.updateQuoteCostFailure({ quoteId: payload.quoteId, error: payload.error })
+            )
+          );
+
+        return merge(
+          onQuoteCostUpdated$,
+          onQuoteUpdateError$,
+          of(startSignalRHub(hub))
+        );
       })
     )
   );

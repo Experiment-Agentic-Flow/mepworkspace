@@ -68,6 +68,7 @@ export class CloseoutFacade {
   closeoutState$ = this.store.pipe(select(closeoutQuery.getCloseoutState));
   isBusy$ = this.store.select(closeoutQuery.getStatus);
 
+  // Quote related selectors for UI
   quoteCreatedSuccess$ = this.actions$.pipe(
     ofType(CloseoutActions.quoteCreatedSuccess),
     map((action) => action.quote)
@@ -89,7 +90,7 @@ export class CloseoutFacade {
   );
 
   quoteUpdatedSuccess$ = this.actions$.pipe(
-    ofType(CloseoutActions.updateQuoteMarkupSuccess),
+    ofType(CloseoutActions.updateQuoteCostSuccess), // Add other update successes here once added to trigger update on the UI
     map((action) => action)
   );
 
@@ -202,6 +203,10 @@ export class CloseoutFacade {
   //END SUBCONTRACTORS
 
   //BEGIN QUOTES
+  startQuotesSignalR(estimateId: string) {
+    this.store.dispatch(CloseoutActions.createQuotesSignalR({ estimateId }));
+  }
+
   loadQuotes(estimateId: string) {
     this.store.dispatch(CloseoutActions.loadQuotes({ estimateId: estimateId }));
   }
@@ -210,19 +215,8 @@ export class CloseoutFacade {
     this.store.dispatch(CloseoutActions.quoteCreated({ quote: quote }));
   }
 
-  updateQuoteMarkup(quoteId: string, markup: number) {
-    this.store.dispatch(CloseoutActions.updateQuoteMarkup({ quoteId, markup }));
-    this.closeoutService.updateQuoteMarkup(quoteId, markup)
-      .subscribe({
-        next: (response) => {
-          // Handle successful response
-          console.log('Quote markup updated successfully:', response);
-        },
-        error: (error) => {
-          // Handle error response
-          console.log(error);
-        }
-      });
+  updateQuoteCost(estimateId: string, quoteId: string, cost: number) {
+    this.store.dispatch(CloseoutActions.updateQuoteCost({ estimateId, quoteId, cost }));
   }
   //END QUOTES
 

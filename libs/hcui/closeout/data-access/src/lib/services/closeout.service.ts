@@ -83,13 +83,19 @@ export class CloseoutService {
     return this.httpClient.post<CloseoutQuoteResponse>(this.closeoutBaseUri + '/quotes', quote);
   }
 
-  updateQuoteMarkup(quoteId: string, markup: number): Observable<CloseoutQuote> {
-    return this.httpClient.put<CloseoutQuote>(
+  /**
+   * Updates the cost for a quote.
+   * @param quoteId The id of the quote to update
+   * @param cost The new cost value
+   */
+  updateQuoteCost(quoteId: string, cost: number): Observable<CloseoutQuote> {
+    return this.httpClient.patch<CloseoutQuote>(
       `${this.closeoutBaseUri}/quotes/quote`,
-      { Id: quoteId, MarkupPercentage: markup }
+      { Id: quoteId, Cost: cost }
     );
   }
   //END QUOTES
+
 
   //BEGIN FINAL PRICING
   getFinalPricing(estimateId): Observable<FinalPricingPayloadModel> {

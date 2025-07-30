@@ -93,9 +93,10 @@ export enum CloseoutActionTypes {
   LoadLaborDetailFromLineItem = '[Closeout] Load Labor Detail From Line Item',
   LoadLaborDetailFromLineItemSuccess = '[Closeout] Load Labor Detail From Line Item Success',
   LoadLineItemError = '[Closeout] Load Line Item Error',
-  UpdateQuoteMarkup = '[Closeout] Update Quote Markup',
-  UpdateQuoteMarkupSuccess = '[Closeout] Update Quote Markup Success',
-  UpdateQuoteMarkupFailure = '[Closeout] Update Quote Markup Failure',
+  UpdateQuoteCost = '[Closeout] Update Quote Cost',
+  UpdateQuoteCostSent = '[Closeout] Update Quote Cost Sent',
+  UpdateQuoteCostSuccess = '[Closeout] Update Quote Cost Success',
+  UpdateQuoteCostFailure = '[Closeout] Update Quote Cost Failure',
 }
 
 export class ApiErrorCloseout implements Action {
@@ -456,18 +457,28 @@ export const loadQuotesFailure = createAction(
   props<{ error: any }>()
 );
 
-export const updateQuoteMarkup = createAction(
-  '[Closeout] Update Quote Markup',
-  props<{ quoteId: string; markup: number }>()
+export const createQuotesSignalR = createAction(
+  '[Closeout] Create Quotes SignalR',
+  props<{ estimateId: string }>()
 );
 
-export const updateQuoteMarkupSuccess = createAction(
-  '[Closeout] Update Quote Markup Success',
-  props<{ quoteId: string; markup: number; quoteTotal: number; }>()
+export const updateQuoteCost = createAction(
+  '[Closeout] Update Quote Cost',
+  props<{ estimateId: string; quoteId: string; cost: number }>()
 );
 
-export const updateQuoteMarkupFailure = createAction(
-  '[Closeout] Update Quote Markup Failure',
+export const updateQuoteCostSent = createAction(
+  '[Closeout] Update Quote Cost Sent',
+  props<{ quoteId: string; cost: number }>()
+);
+
+export const updateQuoteCostSuccess = createAction(
+  '[Closeout] Update Quote Cost Success',
+  props<{ quoteId: string; cost: number; netCost: number; quoteTotal: number }>()
+);
+
+export const updateQuoteCostFailure = createAction(
+  '[Closeout] Update Quote Cost Failure',
   props<{ quoteId: string; error: any }>()
 );
 //END QUOTES
@@ -610,7 +621,7 @@ export const updateMaterialPricingModelUsingLineItem = createAction(
 );
 
 export const updateMaterialPricingModelUsingLineItemSuccess = createAction(
-  '[Closeout] Update Final Pricing Material Using Line Item Success',
+  '[Closeout] Update Final Pricing Material Using LineItem Success',
   props<{ data: FinalPricingTOMmodel }>()
 );
 
@@ -778,7 +789,8 @@ export type CloseoutAction =
   | UpdateTotals
   | LoadLaborDetailFromLineItem
   | LoadLaborDetailFromLineItemSuccess
-  | LoadLineItemError;
+  | LoadLineItemError
+;
 
 export const fromCloseoutActions = {
   ApiErrorCloseout,
