@@ -91,11 +91,13 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
     });
 
     it('should initialize and handle navigation action if action is Select', () => {
+        component.ngOnInit();
         expect(protectivedeviceFacade.handleNavigationAction).toHaveBeenCalledWith('project1', 'owner1', 'location1');
     });
 
     it('should initialize but not get combination options if action is not Select', () => {
         navigationService.action = NavigationServiceAction.NoAction;        
+        component.ngOnInit();
         expect(protectivedeviceFacade.getCombinationOptions).not.toHaveBeenCalledWith('project1', 'owner1', 'location1');
     });
 
