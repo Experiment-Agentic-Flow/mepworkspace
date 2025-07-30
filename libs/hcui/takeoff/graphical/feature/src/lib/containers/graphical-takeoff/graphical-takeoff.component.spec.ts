@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { QueryList, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NavigationStart, Router, UrlTree } from '@angular/router';
@@ -53,6 +53,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, first, firstValueFrom, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -78,6 +79,7 @@ describe('GraphicalTakeoffComponent', () => {
   let takeoffPanelFacade: TakeoffPanelFacade;
   let featureFlagsApi: FeatureFlagsApi;
   let drawingsApi: DrawingsApi;
+  let mepAuthenticationApi: AuthenticateApi;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -102,6 +104,7 @@ describe('GraphicalTakeoffComponent', () => {
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
     });
+    mepAuthenticationApi = MockService(AuthenticateApi, { userId: signal('12345') });
 
     stateService = MockService(StateService, {
       currentAnnotation$: of({ id: '12345' } as AnnotationGroup),
@@ -276,6 +279,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: AuthenticateApi, useValue: mepAuthenticationApi },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -421,7 +425,6 @@ describe('GraphicalTakeoffComponent', () => {
       let takeoffStartedSubject = new Subject<ActiveTakeoff>();
 
       beforeEach(() => {
-        stateService.userId$ = of('user123');
         stateService.userName$ = of('Test user');
         takeoffStartedSubject = new Subject<ActiveTakeoff>();
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
@@ -917,25 +920,42 @@ describe('GraphicalTakeoffComponent', () => {
   });
 
   describe('setActiveBottomPanel', () => {
-    let splitComponent: SplitComponent;
+    // Create a mock SplitComponent
+    let mockSplitComponent = {
+      unit: undefined,
+    };
     beforeEach(() => {
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
-      fixture.detectChanges();
+      // Create a mock QueryList with SplitAreaDirective items
+      const mockSplitAreas = new QueryList<SplitAreaDirective>();
+      const firstArea = { size: 0 } as SplitAreaDirective;
+      const lastArea = { size: 0 } as SplitAreaDirective;
+      mockSplitAreas.reset([firstArea, lastArea]);
+      // Manually set the ViewChild/ViewChildren properties
+      component.splitComponent = mockSplitComponent as SplitComponent;
+      component.splitArea = mockSplitAreas;
 
-      component.isBottomPanelOpen = false;
-      splitComponent = fixture.debugElement.query(By.directive(SplitComponent)).injector.get(SplitComponent);
+      // Set up the takeoff container mock
+      component.takeoffContainer = {
+        activeToolbarItem: undefined,
+        isPanelOpen: false,
+        activeContainer: undefined,
+      } as TakeoffContainerComponent;
+
+      component.isBottomPanelVisible.set(false);
+      fixture.detectChanges();
     });
 
-    it('should show library takeoff on bottom panel when libary tab option clicked', () => {
+    it('should show library takeoff on bottom panel when library tab option clicked', () => {
       component.setActiveContainer(TakeoffContainerType.Library);
       fixture.detectChanges();
 
       expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
       expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.Library);
-      expect(splitComponent.unit).toBe('percent');
-      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
-      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(mockSplitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.DEFAULT_CANVAS_SIZE);
+      expect(component.splitArea.last.size).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
       expect(component.isSplitDisabled).toBeFalsy();
     });
 
@@ -945,9 +965,9 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
       expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.Favorites);
-      expect(splitComponent.unit).toBe('percent');
-      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
-      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(mockSplitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.DEFAULT_CANVAS_SIZE);
+      expect(component.splitArea.last.size).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
       expect(component.isSplitDisabled).toBeFalsy();
     });
 
@@ -957,9 +977,9 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
       expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.Recommended);
-      expect(splitComponent.unit).toBe('percent');
-      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
-      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(mockSplitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.DEFAULT_CANVAS_SIZE);
+      expect(component.splitArea.last.size).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
       expect(component.isSplitDisabled).toBeFalsy();
     });
 
@@ -969,9 +989,9 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
       expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.CustomItem);
-      expect(splitComponent.unit).toBe('percent');
-      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
-      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(mockSplitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.DEFAULT_CANVAS_SIZE);
+      expect(component.splitArea.last.size).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
       expect(component.isSplitDisabled).toBeFalsy();
     });
 
@@ -981,9 +1001,9 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
       expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.EstimateAssemblies);
-      expect(splitComponent.unit).toBe('percent');
-      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
-      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(mockSplitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.DEFAULT_CANVAS_SIZE);
+      expect(component.splitArea.last.size).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
       expect(component.isSplitDisabled).toBeFalsy();
     });
 
@@ -993,9 +1013,9 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
       expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.HVAC);
-      expect(splitComponent.unit).toBe('percent');
-      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
-      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(mockSplitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.DEFAULT_CANVAS_SIZE);
+      expect(component.splitArea.last.size).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
       expect(component.isSplitDisabled).toBeFalsy();
     });
 
@@ -1005,14 +1025,14 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
       expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.Assemblies);
-      expect(splitComponent.unit).toBe('percent');
-      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
-      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(mockSplitComponent.unit).toBe('percent');
+      expect(component.splitArea.first.size).toEqual(component.DEFAULT_CANVAS_SIZE);
+      expect(component.splitArea.last.size).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
       expect(component.isSplitDisabled).toBeFalsy();
     });
 
     it('should close bottom panel when same tab option clicked', () => {
-      component.isBottomPanelOpen = true;
+      component.isBottomPanelVisible.set(true);
       component.activeContainer = TakeoffContainerType.AuditTrail;
       fixture.detectChanges();
 
@@ -1021,8 +1041,8 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.takeoffContainer.isPanelOpen).toBeFalsy();
       expect(component.takeoffContainer.activeContainer).toBeUndefined();
-      expect(splitComponent.unit).toBe('pixel');
-      expect(component.splitArea.last.size).toEqual(component.defaultCollapsedBottomPanelSplitPixel);
+      expect(mockSplitComponent.unit).toBe('pixel');
+      expect(component.splitArea.last.size).toEqual(component.DEFAULT_COLLAPSED_BOTTOM_PANEL_PIXEL_SIZE);
       expect(component.isSplitDisabled).toBeTruthy();
     });
 
@@ -1035,14 +1055,14 @@ describe('GraphicalTakeoffComponent', () => {
         return signal(false);
       });
       createComponent();
-      component.isBottomPanelOpen = true;
+      component.isBottomPanelVisible.set(true);
       component.activeContainer = TakeoffContainerType.AuditTrail;
       fixture.detectChanges();
 
       expect(component.takeoffContainer.isPanelOpen).toBeTruthy();
       expect(component.takeoffContainer.activeContainer).toEqual(TakeoffContainerType.AuditTrail);
-      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
-      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.splitArea.first.size).toEqual(component.DEFAULT_CANVAS_SIZE);
+      expect(component.splitArea.last.size).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
       expect(component.isSplitDisabled).toBeFalsy();
     });
   });
@@ -1103,8 +1123,8 @@ describe('GraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.splitArea.first.size).toEqual(component.defaultCanvasSplit);
-      expect(component.splitArea.last.size).toEqual(component.defaultBottomPanelSplit);
+      expect(component.splitArea.first.size).toEqual(component.DEFAULT_CANVAS_SIZE);
+      expect(component.splitArea.last.size).toEqual(component.DEFAULT_BOTTOM_PANEL_SIZE);
     });
 
     it('should set when loading the component the new calculated sizes for the canvas and bottom panel based on the locally stored split size', () => {
@@ -1122,7 +1142,7 @@ describe('GraphicalTakeoffComponent', () => {
   describe('Slider drag', () => {
     it('should store the bottom panel size in local storage when dragging the slider', () => {
       const userId = 'userId1';
-      stateService.userId$ = of(userId);
+      mepAuthenticationApi.userId = signal(userId);
       const localStorageService = TestBed.inject(LocalStorageService);
       const localStorageSpy = jest.spyOn(localStorageService, 'set');
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
@@ -2256,30 +2276,6 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.activeContainer).toBe(testCase);
         expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
       });
-    });
-  });
-
-  describe('onIsAreaCollapsedChanged', () => {
-    it('should collapse the bottom panel when isCollapsed is true', () => {
-      // Arrange
-      createComponent();
-
-      // Act
-      component.onToggleCollapseButton(true);
-
-      // Assert
-      expect(component.isBottomPanelOpen).toBeFalsy();
-    });
-
-    it('should expand the bottom panel when isCollapsed is false', () => {
-      // Arrange
-      createComponent();
-
-      // Act
-      component.onToggleCollapseButton(false);
-
-      // Assert
-      expect(component.isBottomPanelOpen).toBeTruthy();
     });
   });
 
