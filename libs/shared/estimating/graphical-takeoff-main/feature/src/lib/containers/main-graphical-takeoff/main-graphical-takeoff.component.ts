@@ -11,6 +11,8 @@ import {
   computed,
   effect,
   untracked,
+  input,
+  Signal
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -84,7 +86,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   @ContentChild('actionBarTemplate') actionBarTemplate: TemplateRef<any>;
 
-  @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
+  readonly customAnnotationPropertiesPanel = input<{ template: TemplateRef<unknown>; title: Signal<string> } | undefined>(undefined);
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
 
