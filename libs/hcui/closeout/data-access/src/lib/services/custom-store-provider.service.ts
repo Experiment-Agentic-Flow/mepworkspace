@@ -27,16 +27,17 @@ export class CustomStoreProviderService {
         const quoteToUpdate = this.cachedItems.find((quote) => quote.id === key);
 
         const updateQuoteId = quoteToUpdate ? quoteToUpdate.id : null;
-        if(values.markup) {
-          this.closeoutFacade.updateQuoteMarkup(updateQuoteId, values.markup);
+        if(values.cost) {
+          quoteToUpdate.cost = values.cost; // Updates on front end immediately
+          this.closeoutFacade.updateQuoteCost(estimateId, updateQuoteId, values.cost);
         }
 
         // Add update functionality in follow up ticket
-        const success$ = of(true);
+        const success$ = of(quoteToUpdate);
         const failure$ = of(false);
         return this.convertToPromise(success$, failure$);
       },
-      load: () => {
+      load: (loadOptions) => {
         this.closeoutFacade.loadQuotes(estimateId);
 
         const success$ = this.closeoutFacade.quoteLoadedSuccess$.pipe(
@@ -64,6 +65,7 @@ export class CustomStoreProviderService {
         return this.convertToPromise(success$, failure$);
       },
     });
+
     return dataSource;
   }
 

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -7,6 +7,7 @@ import { CloseoutFacade, CloseoutQuote, CustomStoreProviderService } from '@hcwo
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Store } from '@ngrx/store';
 import DataSource from 'devextreme/data/data_source';
+import CustomStore from 'devextreme/data/custom_store';
 
 @Component({
   selector: 'mep-estimate-closeout-quotes',
@@ -15,7 +16,7 @@ import DataSource from 'devextreme/data/data_source';
   providers: [CustomStoreProviderService],
   standalone: false,
 })
-export class EstimateCloseoutQuotesComponent implements OnInit {
+export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
 
@@ -33,12 +34,16 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
   ngOnInit() {
     this.configureGridOptions();
     this.subscribeToQuoteUpdates();
+    this.closeoutFacade.startQuotesSignalR(this.estimatesApi.selectedEstimateId());
   }
 
   private configureGridOptions() {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;
     this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.editing.refreshMode = 'repaint';
+    this.gridOptions.repaintChangesOnly = true;
+    this.gridOptions.remoteOperations = true;
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.height = '100%';
     this.gridOptions.width = '100%';
@@ -84,17 +89,29 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
   }
 
   private subscribeToQuoteUpdates() {
-    this.closeoutFacade.quoteUpdatedSuccess$.subscribe((quote) => {
-      console.log('Quote updated successfully:', quote);
+    this.closeoutFacade.quoteUpdatedSuccess$.subscribe((updatedQuoteValues) => {
+      console.log('Updating quote totals on UI:', updatedQuoteValues);
       // Handle the quote update logic here, e.g., refresh the grid or update the UI
       this.customStoreProviderService.cachedItems = this.customStoreProviderService.cachedItems.map((item) => {
-        if (item.id === quote.quoteId) {
-          return { ...item, markup: quote.markup, total: quote.quoteTotal };
+        if (item.id === updatedQuoteValues.quoteId) {
+          // Update the item with the new values if present from action
+          return { ...item,
+            cost: updatedQuoteValues.cost ?? item.cost,
+            netCost: updatedQuoteValues.netCost ?? item.netCost,
+            total: updatedQuoteValues.quoteTotal ?? item.total
+          };
         }
+
+        //this.customStoreProviderService.cachedItems.push([{ type: 'update', key: item.id, data: item }]);
+        //(this.mepGrid.dxGrid.instance as any).repaint();
         return item;
       });
 
-      (this.gridOptions.dataSource as DataSource).reload(); // Reload the data source to reflect changes in the grid
+      this.mepGrid.dxGrid.instance.repaint();
     });
+  }
+
+  ngOnDestroy(): void {
+    
   }
 }
