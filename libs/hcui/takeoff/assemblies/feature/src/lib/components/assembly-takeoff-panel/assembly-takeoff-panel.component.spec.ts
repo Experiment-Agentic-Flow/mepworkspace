@@ -18,6 +18,7 @@ import { signal } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('AssemblyTakeoffPanelComponent', () => {
   const assemblyFacade = MockService(AssemblyFacade, { takeoffCommitted: () => {} });
@@ -41,8 +42,6 @@ describe('AssemblyTakeoffPanelComponent', () => {
             defaultLang: 'en',
           },
         }),
-      ],
-      declarations: [
         AssemblyTakeoffPanelComponent,
         MockComponent(TakeoffPanelComponent),
         MockComponent(TakeoffAutoFittingsToggleComponent),
@@ -54,7 +53,7 @@ describe('AssemblyTakeoffPanelComponent', () => {
       ],
       providers: [
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
-        { provide: EstimatesApi, useFactory: () => estimatesApi},
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
       ],
     })
@@ -93,6 +92,26 @@ describe('AssemblyTakeoffPanelComponent', () => {
 
     component.onTakeoffCommitted();
     expect(assemblyFacade.takeoffCommitted).toHaveBeenCalled();
+  });
+
+  it('onTakeoffCommitted should call the facade takeoffCommitted with annotationGroups', () => {
+    const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+    const component = fixture.componentInstance;
+    const assemblyFacade = TestBed.inject(AssemblyFacade);
+    jest.spyOn(assemblyFacade, 'takeoffCommitted').mockImplementation();
+
+    const mockAnnotationGroups = [
+      {
+        id: '1',
+        annotations: [],
+        drawingId: 'drawing1',
+        estimateId: 'estimate1',
+        estimateLineItemId: 'lineItem1',
+      },
+    ] as AnnotationGroup[];
+
+    component.onTakeoffCommitted(mockAnnotationGroups);
+    expect(assemblyFacade.takeoffCommitted).toHaveBeenCalledWith(mockAnnotationGroups);
   });
 
   describe('onAddAssemblyItemClicked', () => {
@@ -175,8 +194,7 @@ describe('AssemblyTakeoffPanelComponent', () => {
       const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, expectedForm);
 
-      let pricingAndLaborComponent = fixture.debugElement
-        .query(By.directive(TakeoffPricingAndLaborComponent))
+      let pricingAndLaborComponent = fixture.debugElement.query(By.directive(TakeoffPricingAndLaborComponent));
 
       expect(pricingAndLaborComponent).toBeFalsy();
     });
