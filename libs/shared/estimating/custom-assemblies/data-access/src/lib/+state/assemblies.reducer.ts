@@ -32,7 +32,7 @@ export interface AssembliesState {
   selectedList: ContentList;
   showOrderedContent: boolean;
   assemblyOrchestrationRequest?: AssemblyOrchestrationRequest; 
-  aiSchedules?: AISchedule[];
+  aiSchedules: AISchedule[];
   showAISchedulesPreviewPanel: boolean;
   aiSelectedDrawing: Drawing
 }

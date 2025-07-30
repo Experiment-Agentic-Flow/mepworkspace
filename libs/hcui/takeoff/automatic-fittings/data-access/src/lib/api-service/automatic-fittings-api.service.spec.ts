@@ -3,10 +3,12 @@ import { AutomaticFittingsApiService } from './automatic-fittings-api.service';
 import { AutomaticFittingsFacade } from '../+state/automatic-fittings.facade';
 import { of, Subject } from 'rxjs';
 import { LengthTakeoffCircleAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AutomaticFittingsSolverService } from '../services/automatic-fittings-solver.service';
 
 describe('AutomaticFittingsApiService', () => {
   let service: AutomaticFittingsApiService;
   let facade: jest.Mocked<AutomaticFittingsFacade>;
+  let solver: jest.Mocked<AutomaticFittingsSolverService>;
 
   beforeEach(() => {
     facade = {
@@ -18,11 +20,15 @@ describe('AutomaticFittingsApiService', () => {
       removeLastConnector: jest.fn(),
       clearSolutionsFromState: jest.fn(),
     } as any;
+    solver = {
+      getBendAngle: jest.fn().mockReturnValue(42)
+    } as any;
 
     TestBed.configureTestingModule({
       providers: [
         AutomaticFittingsApiService,
         { provide: AutomaticFittingsFacade, useValue: facade },
+        { provide: AutomaticFittingsSolverService, useValue: solver },
       ],
     });
 
@@ -77,5 +83,18 @@ describe('AutomaticFittingsApiService', () => {
   it('should call clearSolutionsFromState on the facade', () => {
     service.clearSolutionsFromState();
     expect(facade.clearSolutionsFromState).toHaveBeenCalled();
+  });
+
+  it('should use injected AutomaticFittingsFacade and AutomaticFittingsSolverService', () => {
+    expect((service as any).facade).toBe(facade);
+    expect((service as any).automaticFittingsSolverService).toBe(solver);
+  });
+
+  it('should call getBendAngle on AutomaticFittingsSolverService', () => {
+    const line1 = { id: 'l1' } as LengthTakeoffLineAnnotation;
+    const line2 = { id: 'l2' } as LengthTakeoffLineAnnotation;
+    const result = service.getBendAngle(line1, line2);
+    expect(solver.getBendAngle).toHaveBeenCalledWith(line1, line2);
+    expect(result).toBe(42);
   });
 });
