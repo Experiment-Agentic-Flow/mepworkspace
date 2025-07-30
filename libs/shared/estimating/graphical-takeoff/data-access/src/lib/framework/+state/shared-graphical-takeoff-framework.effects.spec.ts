@@ -688,4 +688,30 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       });
     });
   });
+
+  describe('endRun$', () => {
+    it('should end the run with continueRun parameter', () => {
+      const continueRun = true;
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.endRun({ continueRun }),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      expect(effects.endRun$).toSatisfyOnFlush(() => {
+        expect(canvasManager.endRun).toHaveBeenCalledWith(continueRun);
+      });
+    });
+
+    it('should end the run without continuing', () => {
+      const continueRun = false;
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.endRun({ continueRun }),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      expect(effects.endRun$).toSatisfyOnFlush(() => {
+        expect(canvasManager.endRun).toHaveBeenCalledWith(continueRun);
+      });
+    });
+  });
 });

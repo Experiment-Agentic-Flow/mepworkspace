@@ -523,6 +523,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('endRun', () => {
+    it('should dispatch action to end run with continueRun parameter', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.endRun(true);
+      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(SharedGraphicalTakeoffActions.endRun({ continueRun: true }));
+    });
+  });
+
   describe('cancelRun', () => {
     [true, false].forEach((isExternal) => {
       it('should dispatch action to cancel run', () => {
