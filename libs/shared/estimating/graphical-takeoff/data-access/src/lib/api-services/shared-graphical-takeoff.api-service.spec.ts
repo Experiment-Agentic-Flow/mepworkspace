@@ -391,4 +391,13 @@ describe('SharedGraphicalTakeoffApiService', () => {
       expect(exportService.exportDrawings).toHaveBeenCalledWith(['drawing-id'], 'estimate-name');
     });
   });
+
+  it('endRun should call sharedGraphicalTakeoffFacade.endRun', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+    const continueRun = true;
+
+    api.endRun(continueRun);
+
+    expect(sharedGraphicalTakeoffFacade.endRun).toHaveBeenCalledWith(continueRun);
+  });
 });
