@@ -23,10 +23,6 @@ export class AnnotationsService {
     private httpClient: HttpClient
   ) {}
 
-  saveAnnotationGroup(annotationGroup: AnnotationGroup) {
-    return this.httpClient.post(this.annotationsBaseUri + '/annotations', annotationGroup);
-  }
-
   updateLinkedViewAnnotation(
     annotationGroup: AnnotationGroup,
     viewport: TransformMatrix
