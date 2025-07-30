@@ -88,7 +88,7 @@ describe('AssemblyFacade', () => {
       const subject = TestBed.inject(AssemblyFacade);
       subject.takeoffCommitted();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffCommitted({ annotationGroups: null }));
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffCommitted({ annotationGroups: undefined }));
     });
 
     it('should dispatch the takeoff committed action with annotation groups', () => {

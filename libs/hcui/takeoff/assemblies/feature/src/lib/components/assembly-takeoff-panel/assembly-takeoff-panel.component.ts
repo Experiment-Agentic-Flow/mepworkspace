@@ -37,7 +37,7 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
   }
 
   onTakeoffCommitted(annotationGroups?: AnnotationGroup[]) {
-    this.assemblyFacade.takeoffCommitted(annotationGroups ?? null);
+    this.assemblyFacade.takeoffCommitted(annotationGroups);
   }
 
   onAddAssemblyItemClicked() {

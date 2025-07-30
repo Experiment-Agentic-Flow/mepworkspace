@@ -355,7 +355,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.disableGraphicalTakeoff = false;
       this.openAndEnableBottomPanel();
-      this.sharedGraphicalTakeoffApi.cancelRun(true); //
+      this.sharedGraphicalTakeoffApi.cancelRun(true);
       this.takeoffAutomaticFittingService.finalizeFittingGeneration();
     });
   }
@@ -365,7 +365,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.coreTakeoffFacade.activeTakeoff$))
       .subscribe(([_, activeTakeoff]) => {
         if (activeTakeoff.isLinked && activeTakeoff.mode === TakeoffMode.Add) {
-          // If the active takeoff is linked and in add mode, end the run through the canvas manager
           this.sharedGraphicalTakeoffApi.endRun(false);
         } else {
           this.coreTakeoffFacade.commitTakeoff();
