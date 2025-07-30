@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
+import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -10,7 +11,6 @@ import * as EstimateTakeoffBroadcastActions from './estimate-takeoff-broadcast.a
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
 import * as EstimateTakeoffSelectors from './estimate-takeoff.selectors';
-import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 
 describe('EstimateTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -114,16 +114,6 @@ describe('EstimateTakeoffFacade', () => {
     });
   });
 
-  it('updateLineItemQuantity() should dispatch an updateLineItemQuantity() action to update the EstimateLineItem', () => {
-    jest.spyOn(storeMock, 'dispatch');
-
-    subject.updateLineItemQuantity('123456', 194.34);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.updateLineItemQuantity({ itemId: '123456', quantity: 194.34 })
-    );
-  });
-
   it('deleteLineItem() should dispatch a deleteLineItem() action to update the EstimateLineItem', () => {
     jest.spyOn(storeMock, 'dispatch');
 
@@ -175,12 +165,12 @@ describe('EstimateTakeoffFacade', () => {
       countedLength: 2,
     };
 
-    subject.deleteLineItemsByAnnotations(['id1', 'id2'], annotationDetails);
+    subject.deleteLineItemsByAnnotations(['id1', 'id2'], [annotationDetails]);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       EstimateTakeoffActions.deleteLineItemsByAnnotations({
         itemIds: ['id1', 'id2'],
-        annotationDetails: annotationDetails,
+        annotationDetails: [annotationDetails],
       })
     );
   });
@@ -190,15 +180,6 @@ describe('EstimateTakeoffFacade', () => {
 
     const emits = [];
     subject.isLineItemCreated$.subscribe((result) => emits.push(result));
-
-    expect(emits[0]).toBeTruthy();
-  });
-
-  it('isLineItemQuantityUpdated$ should return true if estimateLineItem has been updated', () => {
-    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemQuantityUpdated, true);
-
-    const emits = [];
-    subject.isLineItemQuantityUpdated$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toBeTruthy();
   });
@@ -240,22 +221,26 @@ describe('EstimateTakeoffFacade', () => {
     expect(emits[0]).toBeTruthy();
   });
 
-  it('isLineItemQuantitiesUpdated$ should return true if line item has been updated', () => {
-    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemQuantitiesUpdated, true);
+  it('isLineItemsQuantitiesUpdated$ should return true if line item has been updated', () => {
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemsQuantitiesUpdated, true);
 
     const emits = [];
-    subject.isLineItemQuantitiesUpdated$.subscribe((result) => emits.push(result));
+    subject.isLineItemsQuantitiesUpdated$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toEqual(true);
   });
 
-  it('updateLineItemQuantities() should dispatch an updateLineItemQuantities() action to update the EstimateLineItem', () => {
+  it('updateLineItemsQuantities() should dispatch an updateLineItemsQuantities() action to update the EstimateLineItem', () => {
     jest.spyOn(storeMock, 'dispatch');
 
-    subject.updateLineItemQuantities('123456', 15, 2.36);
+    const batchData = [{ itemId: '123456', count: 15, length: 2.36 }];
+
+    subject.updateLineItemsQuantities(batchData);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.updateLineItemQuantities({ itemId: '123456', count: 15, length: 2.36 })
+      EstimateTakeoffActions.updateLineItemsQuantities({
+        estimateLineItemsDataBatch: batchData,
+      })
     );
   });
 
