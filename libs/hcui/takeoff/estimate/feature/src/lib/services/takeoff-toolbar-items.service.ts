@@ -43,7 +43,7 @@ export class TakeoffToolbarItemsService {
       return false;
     }
     const recommendedTakeoffEnabled = this.featureFlagsApi.getFlagStatus('TruEst_DEV_RecommendedProducts');
-    return !!estimate && estimate.industry === Industry.Electrical && recommendedTakeoffEnabled();
+    return recommendedTakeoffEnabled() && !!estimate && estimate.industry === Industry.Electrical;
   });
 
   readonly designationsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus('TruEst_Designations');
