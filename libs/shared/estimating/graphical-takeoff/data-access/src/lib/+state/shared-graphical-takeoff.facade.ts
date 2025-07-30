@@ -393,6 +393,10 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.saveSelectionRectangle({ rectangleToSave }));
   }
 
+  cancelSelectionRectangle() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.cancelSelectionRectangle());
+  }
+
   changeCanvasMode(mode: MODES) {
     this.store.dispatch(SharedGraphicalTakeoffActions.changeCanvasMode({ mode }));
   }

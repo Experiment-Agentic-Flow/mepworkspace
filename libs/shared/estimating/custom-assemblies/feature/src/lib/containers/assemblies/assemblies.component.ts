@@ -18,6 +18,7 @@ import { DesignationsAutoCreateComponent } from '../designations-auto-create/des
 import { DxPopupModule } from 'devextreme-angular';
 import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { SharedGraphicalTakeoffApi } from 'libs/shared/estimating/graphical-takeoff/api/src/lib/shared-graphical-takeoff.api';
 
 @Component({
     selector: 'mep-assemblies',
@@ -63,6 +64,7 @@ export class AssembliesComponent {
     private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
     private aiDesignationsFacade: AiDesignationsFacade,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
       this.contentListManagementApi.showOrderedContent();
@@ -126,5 +128,6 @@ export class AssembliesComponent {
   closePopUp() {
     this.aiDesignationsFacade.aiDrawingSelected(null);
     this.showDesignationsAutoCreate = false;
+    this.sharedGraphicalTakeoffApi.cancelSelectionRectangle();
   }
 }

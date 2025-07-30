@@ -122,6 +122,9 @@ const reducer = createReducer(
 
     return {...state, selectionRectangle: {...rectangle}};
   }),
+  on(SharedGraphicalTakeoffActions.cancelSelectionRectangle, (state) => {
+    return { ...state, selectionRectangle: null };
+  }),
   on(SharedGraphicalTakeoffActions.setPendingCalibrationScale, (state, action) => {
     if (!state.canvasTool || state.canvasTool.name !== scaleCalibrationToolName) {
       return state;
