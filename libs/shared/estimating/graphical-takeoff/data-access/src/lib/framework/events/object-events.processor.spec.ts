@@ -257,6 +257,25 @@ describe('ObjectEventsProcessor', () => {
         });
       });
 
+       it(`should call saveSelectionRectangle if object type is selectionRectangle`, () => {
+          const eventTarget = {
+            type: 'selectionRectangle',
+            id: 1,
+            polygon: {
+              id: 'test-id',
+              groupId: 'test-group-id',
+            },
+            canvas: {},
+            groupType: 'selectionRectangle',
+          };
+
+          const args = { target: eventTarget, action: FabricAction.drag };
+
+          objectEventsProcessor.onObjectsModified(args);
+
+          expect(sharedGraphicalTakeoffFacade.saveSelectionRectangle).toHaveBeenCalledWith([eventTarget]);
+        });
+
       it('should not save scale calibration circle', () => {
         const circle = AnnotationsHelper.generateAnnotationObjects_circles(1, {
           groupType: MiscFabricGroupType.scaleCalibration,

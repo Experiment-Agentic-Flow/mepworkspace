@@ -149,7 +149,7 @@ describe('SelectionRectangleToolHandler', () => {
       expect(canvas.add).toHaveBeenCalled(); // mouse down adding to canvas again proves we reset the run correctly
     });
 
-    it('if drawn rectangle size is valid, it should fire "newObjectAdded" with the object scaled', () => {
+    it('if drawn rectangle size is valid, it should call moveToMainCanvas', () => {
       tool.onMouseDown({ e: new MouseEvent('test', { clientX: 50, clientY: 100 }) });
 
       spyResult.ObjectFactory.buildRectangle.isValidSize = jest.fn().mockReturnValue(true);
@@ -158,7 +158,7 @@ describe('SelectionRectangleToolHandler', () => {
       const rectangle = jest.spyOn(canvas, 'add').mock.lastCall[0];
 
       expect(rectangle.setCoords).toHaveBeenCalled();
-      expect(canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.newObjectAdded, rectangle);
+      expect(utilities.moveToMainCanvas).toHaveBeenCalledWith(rectangle);
     });
   });
 
