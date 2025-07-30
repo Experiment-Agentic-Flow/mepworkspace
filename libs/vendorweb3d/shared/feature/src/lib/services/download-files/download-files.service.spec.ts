@@ -66,6 +66,7 @@ describe('DownloadFilesService', () => {
       downloadFiles: jest.fn(),
       downloadFiles$: downloadFiles$,
       downloadFilesFailure$: downloadFilesFailure$,
+      removeDownload: jest.fn(),
     } as any;
     URL.createObjectURL = jest.fn();
 
@@ -83,7 +84,7 @@ describe('DownloadFilesService', () => {
 
     service.downloadScreenState[DownloadScreenType.DownloadPopup] = {
       isDownloading: false,
-      totalFilesCount: 0,
+      files: [],
       processedFilesCount: 0,
       skipExistingFiles: false,
       replaceExistingFiles: false,
@@ -271,7 +272,7 @@ describe('DownloadFilesService', () => {
       const spy = jest.spyOn(service.downloading, 'next');
       service.downloadScreenState[DownloadScreenType.DownloadPopup] = {
         isDownloading: true,
-        totalFilesCount: 5,
+        files: [{} as any, {} as any,{} as any,{} as any,{} as any,],
         processedFilesCount: 2,
         skipExistingFiles: false,
         replaceExistingFiles: false,
@@ -297,7 +298,7 @@ describe('DownloadFilesService', () => {
       const spy = jest.spyOn(service.downloading, 'next');
       service.downloadScreenState[DownloadScreenType.DownloadPopup] = {
         isDownloading: false,
-        totalFilesCount: 3,
+        files: [],
         processedFilesCount: 1,
         skipExistingFiles: false,
         replaceExistingFiles: false,
@@ -320,6 +321,27 @@ describe('DownloadFilesService', () => {
       service.checkDownloadingProgress(DownloadScreenType.DownloadPopup);
 
       expect(spy).not.toHaveBeenCalled();
+    });
+  });
+
+
+  describe('updateDownloadListFiles', () => {
+    it('should call removeDownload for each fileId in successedDownloadedFilesIds', () => {
+      const fileIds = ['file1', 'file2', 'file3'];
+      const removeDownloadSpy = jest.spyOn(service['downloadFilesFacade'], 'removeDownload');
+
+      service['updateDownloadListFiles'](fileIds);
+
+      expect(removeDownloadSpy).toHaveBeenCalledTimes(fileIds.length);
+      fileIds.forEach(fileId => {
+        expect(removeDownloadSpy).toHaveBeenCalledWith(fileId);
+      });
+    });
+
+    it('should not call removeDownload if successedDownloadedFilesIds is empty', () => {
+      const removeDownloadSpy = jest.spyOn(service['downloadFilesFacade'], 'removeDownload');
+      service['updateDownloadListFiles']([]);
+      expect(removeDownloadSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -622,7 +644,7 @@ describe('DownloadFilesService', () => {
         expect(spyProcessFileDownloads).toHaveBeenCalled();
       });
 
-    it('should use basic path if isBasicTreeStucture is true', async () => {
+    it('should use basic path if isBasicTreeStructure is true', async () => {
       jest.spyOn(service as any, 'checkExistingFiles').mockResolvedValue([
         { fileName: 'file1', exists: false },
         { fileName: 'file2', exists: false }
@@ -647,7 +669,7 @@ describe('DownloadFilesService', () => {
       await service['handleFileDownloads'](DownloadScreenType.DownloadPopup, [], directoryHandle, false);
 
       expect(spyCheckExistingFiles).toHaveBeenCalledWith(directoryHandle, []);
-      expect(spyHandleExistingFiles).toHaveBeenCalledWith(DownloadScreenType.DownloadPopup,0, undefined);
+      expect(spyHandleExistingFiles).toHaveBeenCalledWith(DownloadScreenType.DownloadPopup, 0, undefined);
       expect(spyProcessFileDownloads).toHaveBeenCalledWith(DownloadScreenType.DownloadPopup, [], directoryHandle);
     });
 
