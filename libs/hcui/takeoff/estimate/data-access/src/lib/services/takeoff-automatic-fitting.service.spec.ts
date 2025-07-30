@@ -263,6 +263,37 @@ describe('AutomaticFittingService', () => {
 
       expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalled();
     });
+
+    it('should not process a bend connector when previousLine.counted is falsy', () => {
+      jest.clearAllMocks();
+      (automaticFittingsApi.getBendAngle as jest.Mock).mockReturnValue(30);
+
+      const annotationArray = [
+        { id: 'c0', type: 'circle', counted: true } as LengthTakeoffCircleAnnotation,
+        { id: 'l1', type: 'line', counted: false } as LengthTakeoffLineAnnotation, // previousLine.counted = false
+        { id: 'c1', type: 'circle', counted: true } as LengthTakeoffCircleAnnotation,
+        { id: 'l2', type: 'line', counted: true } as LengthTakeoffLineAnnotation,
+        { id: 'c2', type: 'circle', counted: true } as LengthTakeoffCircleAnnotation,
+      ];
+
+      previousAnnotation = {
+        id: 'prev',
+        description: 'prev desc',
+        annotations: annotationArray
+      } as AnnotationGroup;
+
+      currentAnnotation = {
+        id: 'curr',
+        description: 'curr desc',
+        annotations: annotationArray.slice(0, 4)
+      } as AnnotationGroup;
+
+      currentAnnotationGroupSubject.next(previousAnnotation);
+      currentAnnotationGroupSubject.next(currentAnnotation);
+
+      expect(automaticFittingsApi.getBendAngle).not.toHaveBeenCalled();
+      expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled(); // This is still called due to length change, but not due to bend angle
+    });
   });
 
   [
