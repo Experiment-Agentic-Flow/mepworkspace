@@ -43,7 +43,6 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.repaintChangesOnly = true;
-    this.gridOptions.remoteOperations = true;
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.height = '100%';
     this.gridOptions.width = '100%';
@@ -91,23 +90,16 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   private subscribeToQuoteUpdates() {
     this.closeoutFacade.quoteUpdatedSuccess$.subscribe((updatedQuoteValues) => {
       console.log('Updating quote totals on UI:', updatedQuoteValues);
-      // Handle the quote update logic here, e.g., refresh the grid or update the UI
-      this.customStoreProviderService.cachedItems = this.customStoreProviderService.cachedItems.map((item) => {
-        if (item.id === updatedQuoteValues.quoteId) {
-          // Update the item with the new values if present from action
-          return { ...item,
-            cost: updatedQuoteValues.cost ?? item.cost,
-            netCost: updatedQuoteValues.netCost ?? item.netCost,
-            total: updatedQuoteValues.quoteTotal ?? item.total
-          };
-        }
 
-        //this.customStoreProviderService.cachedItems.push([{ type: 'update', key: item.id, data: item }]);
-        //(this.mepGrid.dxGrid.instance as any).repaint();
-        return item;
-      });
-
-      this.mepGrid.dxGrid.instance.repaint();
+      (this.gridOptions.dataSource as CustomStore).push([{ 
+        type: 'update', 
+        key: updatedQuoteValues.quoteId, 
+        data: {
+          cost: updatedQuoteValues.cost,
+          netCost: updatedQuoteValues.netCost,
+          total: updatedQuoteValues.quoteTotal
+        } 
+      }]);
     });
   }
 
