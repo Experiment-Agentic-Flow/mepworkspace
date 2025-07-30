@@ -138,6 +138,35 @@ describe('Assemblies Reducer', () => {
     
   });
 
+  describe('showAISchedulesPreviewPanel' , () => {
+    it('should set the showAISchedulesPreviewPanel value to the opposite of its current value', () => {
+      initialState.showAISchedulesPreviewPanel = false;
+
+      const newState = reducer(initialState, AssembliesActions.showAISchedulesPreviewPanel);
+
+      expect(newState).toEqual({ 
+        ...initialState, 
+        showAISchedulesPreviewPanel: true
+      });
+    });
+  });
+
+  describe('getAISchedulesSuccess', () => {
+    it('should add aiSchedules and set showAISchedulesPreviewPanel to true on getAISchedulesSuccess', () => {
+      initialState.aiSchedules = [<any>{ id: '1', scheduleName: 'Schedule 1' }];
+      const newSchedules = [{ id: '2', scheduleName: 'Schedule 2' }, { id: '3', scheduleName: 'Schedule 3' }];
+      
+      const action = AssembliesActions.getAISchedulesSuccess({ aiSchedules: <any>newSchedules });
+      const result: AssembliesState = reducer(initialState, action);
+      
+      expect(result.aiSchedules.length).toBe(3);
+      expect(result.aiSchedules).toContainEqual({ id: '1', scheduleName: 'Schedule 1' });
+      expect(result.aiSchedules).toContainEqual({ id: '2', scheduleName: 'Schedule 2' });
+      expect(result.aiSchedules).toContainEqual({ id: '3', scheduleName: 'Schedule 3' });
+      expect(result.showAISchedulesPreviewPanel).toBe(true);
+    });
+  });
+
   describe('createAssemblyFailed', () => {
     it('should set the assemblyOrchestrationRequest to undefined', () => {
       initialState.assemblyOrchestrationRequest = <any>{
