@@ -150,6 +150,10 @@ export class DownloadFilesService {
     }
   }
 
+  isDownloadInProgress(): boolean {
+    return Object.values(this.downloadScreenState).some(state => state?.isDownloading);
+  }
+
   checkDownloadingProgress(screenType: DownloadScreenType): void {
     const downloadScreenState = this.downloadScreenState[screenType];
 
