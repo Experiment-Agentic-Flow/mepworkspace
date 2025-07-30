@@ -88,8 +88,8 @@
                         </div>
                         <label *ngIf="!checkIfCaValid(caModel.value, cableTemp.opts.overrideCa, cableTemp.settings.shouldOverrideCa)"
                             class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
-                            {deratingFactor:'Ca', min:cableTemp.opts.overrideCa.minValue,
-                            max:cableTemp.opts.overrideCa.maxValue})}}
+                            {deratingFactor:'Ca', min:cableTemp.opts.overrideCa.minValue | number,
+                            max:cableTemp.opts.overrideCa.maxValue | number})}}
                         </label>
                     }
                     @else {

@@ -45,7 +45,6 @@ describe(EstimateService.name, () => {
     contentLanguage: string,
     isModelBased: boolean,
     projectName: string,
-    firstDrawingRotation?: number,
     firstDrawingThumbUri?: string,
     version?: number,
     subJobs?: SubJob[]
@@ -74,7 +73,6 @@ describe(EstimateService.name, () => {
     contentLanguage,
     isModelBased,
     projectName,
-    firstDrawingRotation,
     firstDrawingThumbUri,
     version,
     subJobs,
@@ -123,7 +121,6 @@ describe(EstimateService.name, () => {
         '',
         false,
         'projectName',
-        1,
         '',
         1,
         []
@@ -153,7 +150,6 @@ describe(EstimateService.name, () => {
         '',
         false,
         'projectName',
-        1,
         '',
         1,
         []
@@ -210,7 +206,6 @@ describe(EstimateService.name, () => {
       '',
       false,
       'projectName',
-      1,
       '',
       1,
       []
@@ -315,7 +310,6 @@ describe(EstimateService.name, () => {
       '',
       false,
       'projectName',
-      1,
       '',
       1,
       []

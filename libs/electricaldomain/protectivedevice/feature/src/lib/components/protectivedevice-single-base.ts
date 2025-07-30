@@ -1,15 +1,16 @@
-import { Injectable, OnInit, Signal, signal } from '@angular/core';
+import { Injectable, OnDestroy, OnInit, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Params } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 
 import { ProtectivedeviceFacade } from '../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceUseCase, NavigationServiceAction } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { setupTransloco } from '../../../../../common/data-access/src/lib/transloco.helper';
+import { Subscription } from 'rxjs';
 
 @Injectable()
-export abstract class ProtectivedeviceSingleBaseComponent implements OnInit {
+export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnDestroy {
 
     protected _projectId: string | null = null;
     protected _ownerId: string | null = null;
@@ -26,8 +27,10 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit {
 
     CircuitProtectionDeviceType = CircuitProtectionDeviceType;
 
+    private routeChangesSubscription: Subscription | undefined;
+
     constructor(
-        route: ActivatedRoute,
+        private route: ActivatedRoute,
         translocoService: TranslocoService,
         private protectivedeviceFacade: ProtectivedeviceFacade,
         private navigationService: ProtectivedeviceSelectorNavigationService,
@@ -42,16 +45,32 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit {
 
             this.deviceCombinationEntity = deviceCombinationEntity;
 
-            let pdTypeName = CircuitProtectionDeviceType[this.pdType].toLowerCase();
-
+            let pdTypeName = CircuitProtectionDeviceType[this.pdType]?.toLowerCase();
+            
             this.navigationService.deviceCallerPath = `/pd/${pdTypeName}/${this._projectId}/${this._ownerId}/${this._locationId}`;
+        });
+
+    }
+    ngOnInit(): void {
+        if (!this._projectId || !this._ownerId || !this._locationId) { return; }
+        this.protectivedeviceFacade.handleNavigationAction(this._projectId, this._ownerId, this._locationId);
+        this.routeChangesSubscription = this.route.params.pipe().subscribe((params: Params) => {
+            this.routeChangesHandler(params, this.pdType);
         });
     }
 
-    ngOnInit(): void {
+    ngOnDestroy(): void {
+        this.routeChangesSubscription?.unsubscribe();
+    }
 
+    private routeChangesHandler(params: Params, pdType: CircuitProtectionDeviceType): void {
+        this._projectId = params['projectId'] ?? null;
+        this._ownerId = params['ownerId'] ?? null;
+        this._locationId = params['locationId'] ?? null;
         if (!this._projectId || !this._ownerId || !this._locationId) { return; }
 
+        this.navigationService.action = NavigationServiceAction.NoAction;
+        this.navigationService.deviceCallerPath = `/pd/${CircuitProtectionDeviceType[pdType].toLowerCase()}/${this._projectId}/${this._ownerId}/${this._locationId}`;
         this.protectivedeviceFacade.handleNavigationAction(this._projectId, this._ownerId, this._locationId);
     }
 

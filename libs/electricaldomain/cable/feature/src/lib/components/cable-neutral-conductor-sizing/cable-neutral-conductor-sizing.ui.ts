@@ -7,10 +7,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslocoDirective } from '@ngneat/transloco';
+import { NumberWithUnitsPipe } from '../../../../../../common/pipes/numberWithUnits.pipe';
 
 @Component({
     selector: 'mep-cable-neutral-conductor-sizing-ui',
-    imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, TranslocoDirective],
+    imports: [CommonModule, FormsModule, MatIconModule, MatTooltipModule, MatSelectModule, TranslocoDirective, NumberWithUnitsPipe],
     templateUrl: './cable-neutral-conductor-sizing.ui.html',
     styleUrls: ['./cable-neutral-conductor-sizing.ui.scss']
 })
