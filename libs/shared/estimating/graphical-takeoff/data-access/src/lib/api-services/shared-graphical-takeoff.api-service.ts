@@ -150,4 +150,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   exportDrawings(drawingIds: string[], estimateName: string): Promise<void> {
     return this.exportService.exportDrawings(drawingIds, estimateName);
   }
+
+  cancelSelectionRectangle(): void {
+    this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle();
+  }
 }
