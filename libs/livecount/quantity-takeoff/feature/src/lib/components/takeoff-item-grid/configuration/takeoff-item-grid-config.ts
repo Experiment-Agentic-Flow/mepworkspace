@@ -24,16 +24,15 @@ import {
   ConnectFileItem,
   ChangeSetUpdateRequest,
   PRIMITIVE_FIELDS,
+  getUnitForPropertyType,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, firstValueFrom, forkJoin, tap, lastValueFrom } from 'rxjs';
 import { ActivePropertiesInfo } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
 import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { UnitTypes, UnitDefinitions } from '../../../assets/default-data/unit-definitions';
-import { PropertyType } from '@hcworkspace/livecount/models/model';
-import { PropertyTypeToUnitTypeMap } from '../../../assets/default-data/property-type-to-unit-type-map';
 import { invisibleUnicodeText } from '../../../constants/constants';
 import { LoadOptions } from 'devextreme/data';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -528,7 +527,8 @@ export class TakeoffItemGridConfig {
     // Branch 2: Property exists and is NOT manually edited
     else if (!parentItem[prop].isManuallyEdited) {
       if (isQuantitative) {
-        this.updateQuantitativeProperty(parentItem, prop, newValue, prevValue);
+        parentItem[prop].originalValue = parentItem[prop].value;
+        parentItem[prop].value = Number(parentItem[prop].value) + (Number(newValue) - Number(prevValue));
       } else {
         this.updateDescriptiveProperty(parentItem, prop);
       }
@@ -537,7 +537,7 @@ export class TakeoffItemGridConfig {
     }
 
     // Branch 3: Property exists and IS manually edited
-    else if (parentItem[prop].isManuallyEdited) {
+    else {
       if (isQuantitative) {
         // For quantitative, update originalValue for revert logic
         parentItem[prop].originalValue =
@@ -550,23 +550,10 @@ export class TakeoffItemGridConfig {
   }
 
   /**
-   * Handles update logic for quantitative properties (Length, Area, Volume, Count)
-   */
-  private updateQuantitativeProperty(
-    parentItem: ConnectFileItem,
-    prop: string,
-    newValue: number | string,
-    prevValue: number | string
-  ): void {
-    parentItem[prop].originalValue = parentItem[prop].value;
-    parentItem[prop].value = Number(parentItem[prop].value) + (Number(newValue) - Number(prevValue));
-  }
-
-  /**
    * Handles update logic for descriptive properties (non-quantitative)
    */
   private updateDescriptiveProperty(parentItem: ConnectFileItem, prop: string): void {
-    const childElementsOfParent = this.loadedElements.filter((e) => e.parentId === parentItem.id);
+    const childElementsOfParent = this.loadedElementsMap.get(parentItem.id) || [];
     if (!childElementsOfParent.length) {
       // No children to aggregate, do not update parent
       return;
@@ -680,13 +667,11 @@ export class TakeoffItemGridConfig {
     if (!propertyInfo || propertyInfo.propertyType === undefined) {
       return '';
     }
-    const unitType = this.getUnitTypeForPropertyColumn(propertyInfo.propertyType);
-    if (!unitType) {
-      return '';
-    }
-    const unitSymbol = UnitDefinitions[unitType]?.[this.selectedEstimateMeasurementSystem];
+
+    const unitSymbol = getUnitForPropertyType(propertyInfo.propertyType, this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale);
     return unitSymbol ? ` (${unitSymbol})` : '';
   }
+
   private findPropertyInfoByColumnName(columnName: string): any {
     for (const propertyGroup of this.active3DPropertiesList || []) {
       if (propertyGroup?.activeProperties?.length) {
@@ -699,9 +684,6 @@ export class TakeoffItemGridConfig {
       }
     }
     return undefined;
-  }
-  getUnitTypeForPropertyColumn(propertyType: PropertyType): UnitTypes | undefined {
-    return PropertyTypeToUnitTypeMap[propertyType];
   }
 
   validateGridEditEvent(event: any): boolean {
@@ -825,31 +807,31 @@ export class TakeoffItemGridConfig {
     // Simple filter: [field, operator, value]
     const [field, operator, value] = filterExpr;
     const itemValue = this.getNestedValue(item, field);
-    
+
     // Route to appropriate comparison handler
     if (this.isNumericComparisonOperator(operator)) {
       return this.evaluateNumericComparison(itemValue, operator, value);
     } else if (this.isStringComparisonOperator(operator)) {
       return this.evaluateStringComparison(itemValue, operator, value);
     }
-    
+
     return false;
   }
-  
+
   /**
    * Determines if an operator is for numeric comparison
    */
   private isNumericComparisonOperator(operator: string): boolean {
     return ['=', '<>', '>', '>=', '<', '<='].includes(operator);
   }
-  
+
   /**
    * Determines if an operator is for string comparison
    */
   private isStringComparisonOperator(operator: string): boolean {
     return ['contains', 'notcontains', 'startswith', 'endswith'].includes(operator);
   }
-  
+
   /**
    * Evaluates numeric comparison operations
    */
@@ -871,7 +853,7 @@ export class TakeoffItemGridConfig {
         return false;
     }
   }
-  
+
   /**
    * Evaluates string comparison operations
    * All string comparisons are case-insensitive
@@ -881,15 +863,15 @@ export class TakeoffItemGridConfig {
     if (itemValue == null) {
       return false;
     }
-    
+
     if (value == null || value === '') {
       return operator === 'notcontains' ? false : true;
     }
-    
+
     // Convert to lowercase strings for case-insensitive comparison
     const stringItemValue = String(itemValue).toLowerCase();
     const stringValue = String(value).toLowerCase();
-    
+
     switch (operator) {
       case 'contains':
         return stringItemValue.includes(stringValue);
@@ -912,7 +894,7 @@ export class TakeoffItemGridConfig {
    */
   private getNestedValue(obj: any, selector: string): any {
     if (!obj || !selector) return undefined;
-    return selector.split('.').reduce((acc, key) => (acc ? acc[key] : undefined), obj);    
+    return selector.split('.').reduce((acc, key) => (acc ? acc[key] : undefined), obj);
   }
 }
 
