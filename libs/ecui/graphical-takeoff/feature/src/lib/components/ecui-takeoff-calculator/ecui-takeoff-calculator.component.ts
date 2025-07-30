@@ -1,4 +1,4 @@
-import { Component, EventEmitter, inject, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output, ViewChild, OnDestroy } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import {
@@ -31,7 +31,7 @@ import { MultiWindowManager } from '@hcworkspace/ecui/utils-common';
   styleUrls: ['./ecui-takeoff-calculator.component.scss'],
   standalone: false
 })
-export class EcuiTakeoffCalculatorComponent implements OnInit {
+export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   @ViewChild('estimateAddItemPopup') estimateAddItemPopup: BsComponentModalComponent;
 
   @Input() panelHeight: string = null;
@@ -143,7 +143,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   }  
 
   ngOnDestroy(): void {
-    this.stateService.clearSelectedAnnotationGroup();
     this.translationLanguageChanged.destroy();
     this.unsubscribe$.next();
   }
