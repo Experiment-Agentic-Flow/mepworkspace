@@ -14,6 +14,7 @@ import {
 import { DownloadService } from '../../services/download/download.service';
 import { Action, Store } from '@ngrx/store';
 import { ProductDetailsService } from '../../..';
+
 describe('DownloadFilesEffects', () => {
   let actions$: ReplaySubject<
     | { pageSize: number; pageNumber: number }
@@ -43,7 +44,7 @@ describe('DownloadFilesEffects', () => {
     };
 
     const storeStub = {
-      select() {},
+      select() { },
     };
 
     TestBed.configureTestingModule({
@@ -109,11 +110,12 @@ describe('DownloadFilesEffects', () => {
     });
   });
 
-  describe('downloadFilesSuccess$', () => {
+  describe('downloadFiles$', () => {
+    const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
+    const params = [{ productId: 1, fileTypes: ['itm'] }];
+
     it('should fetch all download files for the user and dispatch downloadFilesSuccess', () => {
       jest.spyOn(downloadService, 'downloadFiles').mockReturnValue(of(MOCK_DOWNLOAD_FILES));
-      const params = [{ productId: 1, fileTypes: ['itm'] }];
-      const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
       let result;
       effects.downloadFiles$.subscribe((action) => (result = action));
 
@@ -125,8 +127,6 @@ describe('DownloadFilesEffects', () => {
 
     it('should return 204(NoContent) response and dispatch downloadFilesSuccess action', () => {
       jest.spyOn(downloadService, 'downloadFiles').mockReturnValue(of(MOCK_DOWNLOAD_FILES));
-      const params = [{ productId: 1, fileTypes: ['itm'] }];
-      const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
       let result;
       effects.downloadFiles$.subscribe((action) => (result = action));
 
@@ -134,6 +134,18 @@ describe('DownloadFilesEffects', () => {
 
       expect(downloadService.downloadFiles).toHaveBeenCalledTimes(1);
       expect(result).toEqual(DownloadFilesActions.downloadFilesSuccess({ downloadFiles: MOCK_DOWNLOAD_FILES }));
+    });
+
+    it('should dispatch downloadFilesFailure on error', () => {
+      const errorMessage = 'Error loading download history';
+      jest.spyOn(downloadService, 'downloadFiles').mockReturnValue(throwError(errorMessage));
+
+      effects.downloadFiles$.subscribe((action) => {
+        expect(action).toEqual(DownloadFilesActions.downloadFilesFailure({ errorMessage }));
+        expect(downloadService.downloadFiles).toHaveBeenCalledTimes(1);
+      });
+
+      actions$.next(DownloadFilesActions.downloadFiles({ params, challenge }));
     });
   });
 

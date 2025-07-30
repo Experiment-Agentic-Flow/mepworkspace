@@ -69,6 +69,7 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
 
   openRequestStatusPopup() {
     this.popupControlService.switchPopup(true, PopupType.RequestStatus);
+    this.isVisible = false;
   }
 
   private checkUserAccess(): void {

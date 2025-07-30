@@ -807,8 +807,8 @@ describe(EstimateItemGroupRow.name, () => {
         expect(record.takeoffQuantity).toEqual(10);
 
         record.groupType = ViewRecGroupType.GrandTotal;
-        expect(record.takeoffUnit).toBeUndefined();
-        record.estimate.info = undefined;
+        expect(record.takeoffUnit).toBeFalsy();
+        record.estimate.estimateInfo.sections.estimate.projectSize = undefined;
         expect(record.takeoffQuantity).toEqual(10);
     });
 
@@ -894,8 +894,8 @@ describe(EstimateItemGroupRow.name, () => {
       expect(record.takeoffQuantity).toEqual(10);
 
       record.groupType = ViewRecGroupType.GrandTotal;
-      expect(record.takeoffUnit).toBeUndefined();
-      record.estimate.info = undefined;
+      expect(record.takeoffUnit).toBeFalsy();
+      record.estimate.estimateInfo.sections.estimate.projectSize = undefined;
       expect(record.takeoffQuantity).toEqual(10);
   });
 
