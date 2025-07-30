@@ -6,17 +6,16 @@
   height: 100%;
 
   .view-container {
+    height: 100%;
     flex-grow: 1;
     display: flex;
     flex-direction: column;
-    height: 100%;
   }
 
   .bottom-panel-container {
     flex-grow: 1;
     height: calc(100% - 40px); // Subtract the toolbar height
     overflow: hidden;
-    position: relative;
 
     &.disabled-takeoff-panel {
       opacity: 0.7;
@@ -25,30 +24,20 @@
   }
 
   .split-container {
-    flex-grow: 1;
-
     .search-panel {
       display: flex;
       flex-direction: column;
+      overflow: hidden;
 
       .search-toolbar {
+        display: flex;
+        align-items: center;
         border-bottom: 1px solid $col_gray_1;
-      }
 
-      .search-content {
-        flex-grow: 1;
-        overflow: auto;
-      }
-    }
-
-    .audit-trail-panel {
-      display: flex;
-      flex-direction: column;
-
-      .audit-trail-content {
-        flex-grow: 1;
-        overflow: auto;
+        mep-takeoff-toolbar {
+          flex: 1 1 auto;
+        }
       }
     }
-  }  
+  }
 }

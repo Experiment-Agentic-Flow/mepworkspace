@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { RouterTestingModule } from '@angular/router/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
-import { HttpClientModule } from '@angular/common/http';
+import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
@@ -33,13 +33,15 @@ import {
   SharedEstimateService,
   EstimateItemsFacade,
   AddEstimateTakeoffItem,
+  MEPEstimate,
+  MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CosttypeService, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { StateService } from '../../application-services/state.service';
 import { EstimateInfoComponent } from './estimate-info/estimate-info.component';
 import { WbsCreateComponent } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
-import { MultiWindowManager, RepositoryById } from '@hcworkspace/ecui/utils-common';
+import { MultiWindowManager, RepositoryById, TrackableChangeAddRecord, TrackableChangeDeleteRecord, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ProjectViewService } from '@hcworkspace/ecui/shared/projects/data-access';
 import {
@@ -47,10 +49,10 @@ import {
   WbsLoadSaveServiceStub,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { TestHelper } from '@hcworkspace/ecui/ui-common';
+import { SnackbarEntryMessageType, TestHelper } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { CostType, ItemExplorerComponent, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
+import { CostType, EstimateChangeNotifier, EstimateInfo, ItemExplorerComponent, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
   Estimate,
   EstimateItem,
@@ -122,7 +124,7 @@ import { CrewServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/
 import { RateTableServiceStub } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access-testing';
 import { Pass } from '../../data/pass';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { SpreadsheetComponent, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { EstimateItemCommandNames, SpreadsheetComponent, SpreadsheetRowCellCommandNames, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
 import { Message } from 'ngx-multi-window';
 
@@ -373,7 +375,7 @@ export function setupGrid(component: EstimateComponent) {
   // REQUIRED or VS will have null grid wrapper
   component.spreadsheet.initializeGrid();
 
-  component.gotEstimate(estimate.id);
+  component.loadEstimateFromId(estimate.id);
 }
 
 export function setupRows(numRows: number, component: EstimateComponent) {
@@ -437,8 +439,8 @@ describe('EstimateComponent', () => {
     expect(component.views[0].id).toBe(ViewInfoKeys.Takeoff);
     expect(component.views[0].type).toBe(ViewInfoType.TrimbleSupplied);
 
-    component.mepEst = new MEPEstimateDto();
-    component.mepEst.projectId = '1';
+    component.estimate = new Estimate("1");
+    component.estimate.projectId = '1';
     component.initialize();
     expect(component.estimate).toBeDefined();
 
@@ -498,7 +500,7 @@ describe('EstimateComponent', () => {
     });
   });
 
-  it('gotEstimate', fakeAsync(() => {
+  it('loadEstimateFromId', fakeAsync(() => {
     const ctMat = new CostTypeDto();
     ctMat.name = 'Material';
     ctMat.code = 'Material';
@@ -510,23 +512,25 @@ describe('EstimateComponent', () => {
     const wbsSrv = TestBed.inject(WbsLoadSaveService);
     const spy2 = spyOn(wbsSrv, 'getWbsHierarchies').and.returnValue(of([]) as any);
 
-    const estimate = new MEPEstimateDto();
-    estimate.id = '1';
-    estimate.name = 'test';
-    estimate.createdDate = new Date();
-    estimate.modifiedDate = null;
-    estimate.customPayload = '{"projectSize":"3000","unitId":"m2"}';
+    const mepEstimateDto = new MEPEstimateDto();
+    mepEstimateDto.id = '1';
+    mepEstimateDto.name = 'test';
+    mepEstimateDto.createdDate = new Date();
+    mepEstimateDto.modifiedDate = null;
+
+    const payload = new MEPEstimateCustomPayload();
+    payload.estimate.projectSize = 3000;
+    payload.estimate.projectUnit = 'm2';
+    mepEstimateDto.customPayload = payload.toString();
 
     const esSvc = TestBed.inject(EstimateService);
-    const spy4 = spyOn(esSvc, 'getById').and.returnValue(of(estimate) as any);
+    const spy4 = spyOn(esSvc, 'getById').and.returnValue(of(mepEstimateDto) as any);
 
-    const ci1 = new CostItem(estimate.id, '1');
+    const ci1 = new CostItem(mepEstimateDto.id, '1');
 
-    const item = new EstimateItem(estimate.id, '1');
+    const item = new EstimateItem(mepEstimateDto.id, '1');
     item.costs = {};
     item.costs[ctMat.code] = ci1;
-    // For bad item
-    //JSON.stringify('itemDescription');
 
     let result: EstimateItem[] = [];
     result = new Array<EstimateItem>();
@@ -538,7 +542,7 @@ describe('EstimateComponent', () => {
     // ugghhh
     component.viewState.noWaitForGrid = true;
 
-    component.gotEstimate(estimate.id);
+    component.loadEstimateFromId(mepEstimateDto.id);
     tick(1000);
     expect(spy1).toHaveBeenCalled();
     expect(spy2).toHaveBeenCalled();
@@ -547,11 +551,11 @@ describe('EstimateComponent', () => {
 
     expect(component.estimateIsLoading).toBeFalsy();
     expect(component.estimate).toBeDefined();
-    expect(component.estimate.id).toBe(estimate.id);
+    expect(component.estimate.id).toBe(mepEstimateDto.id);
     expect(component.estimate.name).toBe('test');
 
-    expect(component.estimate.info).toBeDefined();
-    expect(component.estimate.info.projectUnit).toBe('m2');
+    expect(component.estimate.estimateInfo).toBeDefined();
+    expect(component.estimate.estimateInfo.sections.estimate.projectUnit).toBe('m2');
   }));
 
   it('doProcessAddedEstimateItems', () => {
@@ -567,9 +571,8 @@ describe('EstimateComponent', () => {
     const result: any = {};
     const eiSvc = TestBed.inject(EstimateItemService);
     spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
-    //const spy = spyOn(eiSvc, 'batchaddOldTakeoffService').and.returnValue(of() as any);
 
-    component.gotEstimate('1');
+    component.loadEstimateFromId('1');
 
     const estimateItems: EstimateItem[] = [new EstimateItem(component.estimate, 'ei1')];
 
@@ -611,6 +614,55 @@ describe('EstimateComponent', () => {
     component.onToolbarButton('redo');
   });
 
+  it('should setupEstimateDataAccess', () => {
+    component.setupEstimateDataAccess();
+    expect(component.estimateDataAccess).toBeDefined();
+  });
+
+  it('should showTrackableChangeAddErrorMessage', () => {
+    const estimateItem = new EstimateItem(component.estimate, "estitem1");
+    const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
+    const error = {} as HttpErrorResponse;
+    const data1 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeAdd], error: error};
+    const spySnack = spyOn(component, "showSnackbar");
+    const ecNotifier = TestBed.inject(EstimateChangeNotifier);
+    ecNotifier.itemsAddFailed$.next(data1);
+    expect(spySnack).toHaveBeenCalledWith("errorMessageForServiceFailures.creatingItem", SnackbarEntryMessageType.Error);
+  });
+
+  it('should showTrackableChangeUpdateErrorMessage', () => {
+    const estimateItem = new EstimateItem(component.estimate, "estitem1");
+    const trackableChangeUpdate = new TrackableChangeUpdate (estimateItem.id, estimateItem.id, estimateItem.typeId, "id");
+    const error = {} as HttpErrorResponse;
+    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate], error: error};
+    const spySnack = spyOn(component, "showSnackbar");
+    const ecNotifier = TestBed.inject(EstimateChangeNotifier);
+    ecNotifier.itemsUpdateFailed$.next(data2);
+    expect(spySnack).toHaveBeenCalledOnceWith("errorMessageForServiceFailures.updatingItem", SnackbarEntryMessageType.Error);
+  });
+
+  it('should showTrackableChangeUpdateErrorMessage', () => {
+    const estimateInfo = new EstimateInfo(component.estimate);
+    const trackableChangeUpdate = new TrackableChangeUpdate (estimateInfo.id, estimateInfo.id, estimateInfo.typeId, "id");
+    const error = {} as HttpErrorResponse;
+    const data2 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeUpdate], error: error};
+    const spySnack = spyOn(component, "showSnackbar");
+    const ecNotifier = TestBed.inject(EstimateChangeNotifier);    
+    ecNotifier.itemsUpdateFailed$.next(data2);
+    expect(spySnack).toHaveBeenCalledOnceWith("estimateInfo.errorMessage.updateFailedSectionFieldName", SnackbarEntryMessageType.Error);
+  });
+
+  it('should showTrackableChangeDeleteErrorMessage', () => {
+    const estimateItem = new EstimateItem(component.estimate, "estitem1");
+    const trackableChangeDelete = new TrackableChangeDeleteRecord(estimateItem, ChangeMethod.AddItemFromBrowser);
+    const error = {} as HttpErrorResponse;
+    const data3 = {estimateId :component.estimate.id, trackableChanges: [trackableChangeDelete], error: error};
+    const spySnack = spyOn(component, "showSnackbar");
+    const ecNotifier = TestBed.inject(EstimateChangeNotifier);    
+    ecNotifier.itemsDeleteFailed$.next(data3);
+    expect(spySnack).toHaveBeenCalledWith("errorMessageForServiceFailures.deletingItem", SnackbarEntryMessageType.Error);
+  });
+
   it('Can parse estimate ID from project router', () => {
     const router = TestBed.inject(Router);
     spyOnProperty(router, 'url').and.returnValue('/projects/1/estimates/2/wbs' as any);
@@ -637,7 +689,7 @@ describe('EstimateComponent', () => {
 
   it('should display add item modal popup', () => {
     // Show w/ attributeWbsTypeIds
-    component.estimate.info.attributeWbsTypeIds = ['wt1'];
+    component.estimate.estimateInfo.sections.wbs.attributeWbsTypeIds = ['wt1'];
     const spy1 = spyOn(component.estimateAddItemPopup, 'show');
     component.showEstimateAddItemPopup();
     fixture.detectChanges();
@@ -655,7 +707,7 @@ describe('EstimateComponent', () => {
     component.closeEstimateAddItemPopup({ takeoffItems: []}, false);
 
     // Show w/o attributeWbsTypeIds
-    component.estimate.info.attributeWbsTypeIds = undefined;
+    component.estimate.estimateInfo.sections.wbs.attributeWbsTypeIds = undefined;
     component.showEstimateAddItemPopup();
     expect(component.attributeWbsTypeIds.length).toBe(0);
 
@@ -1200,7 +1252,7 @@ describe('EstimateComponent', () => {
     component.estimate = new Estimate('test', 'test');
     component.estimate.wbsHierarchies.add(new WbsHierarchy(component.estimate.id, 'id', 'name', '111', [wbsType]));
     component.estimate.wbsTypes.add(wbsType);
-    component.estimate.info.alternateWbsTypeIds = ['wt1'];
+    component.estimate.estimateInfo.sections.wbs.alternateWbsTypeIds = ['wt1'];
     component.editingWbsInEstimateWbsHierarchyId = 'id';
 
     component.onCloseWbsItemsTable({ code: '1', id: '1', isOnline: true, name: 'wbs edited', wbsTypes: [{ id: "3", isOnline: true, name: "name"}] });
@@ -1219,7 +1271,7 @@ describe('EstimateComponent', () => {
     expect(component.estimateItemFieldInfoDisplayCategories.length).toBeGreaterThan(0);
     expect(component.wbsCreateCaller).toBe(data.caller);
 
-    component.estimate.info.alternateWbsTypeIds = ['2'];
+    component.estimate.estimateInfo.sections.wbs.alternateWbsTypeIds = ['2'];
 
     // const stub1 = TestBed.inject(WbsHierarchyNotifier);
     // stub1.itemsUpdated.emit({ wbsHierarchyId: wt1.id, changeType: ChangeType.Delete });
@@ -1643,13 +1695,36 @@ describe('EstimateComponent', () => {
     const mockData = { fieldName: 'name', oldValue: 'Est 1' };
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const updateEstimateSpy = spyOn(estimatesFacade, 'updateEstimate');
-    const mockEstimate = <MEPEstimateDto>{ id: '1234', name: 'Est 1' };
+    const mockEstimateDto = <MEPEstimateDto>{ id: '1234', name: 'Est 1' };
+    const mockEstimate = new MEPEstimate(mockEstimateDto);
 
-    component.mepEst = mockEstimate;
+    component.estimate.mepEstimate = mockEstimate;
     component.updateEstimate(mockData);
 
-    expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith('renameEstimate', { estimate: component.mepEst });
-    expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate);
+    expect(multiWindowManager.sendMessageToChild).toHaveBeenCalledWith('renameEstimate', { estimate: mockEstimate.mepEstimateDto });
+    expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate.mepEstimateDto);
+  });
+
+
+  describe('updateEstimateInfo', () => {
+    it('should update the item when updateEstimateInfo called, and also refresh the grid if field is projectSize or projectUnit', () => {
+      const mockDataCode = { fieldName: 'sections.estimate.projectCode', oldValue: 'myCode1' };
+      const mockDataProjUnit = { fieldName: component.fieldNameForProjectUnit, oldValue: 'sqyd' };
+      const mockDataProjSize = { fieldName: component.fieldNameForProjectSize, oldValue: 10 };
+      const updateSpy = spyOn(component.estimateDataAccess, 'updateItem');
+      const refreshSpy = spyOn(component.viewState, 'invalidateGrid');
+
+      component.updateEstimateInfo(mockDataCode);
+
+      expect(updateSpy).toHaveBeenCalled();
+      expect(refreshSpy).toHaveBeenCalledTimes(0);
+
+      component.updateEstimateInfo(mockDataProjUnit);
+      expect(refreshSpy).toHaveBeenCalledTimes(1);
+  
+      component.updateEstimateInfo(mockDataProjSize);
+      expect(refreshSpy).toHaveBeenCalledTimes(2);
+    });
   });
 
   it('should update canvas tab opening status based on the estimates store', () => {
@@ -1672,6 +1747,57 @@ describe('EstimateComponent', () => {
 
     component.hideItemExplorer(estimateItem);
     expect(multiWindowManager.sendMessageToChild).toHaveBeenCalled();
+  });
+
+  it('should executeCommand', () => {
+    const spy = spyOn(component.estimateCommands, 'executeCommand');
+    component.executeCommand(SpreadsheetRowCellCommandNames.Refresh);
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.Refresh);
+  });
+
+  it('should queryCommand', () => {
+    const spy = spyOn(component.estimateCommands, 'queryCommand');
+    component.queryCommand(SpreadsheetRowCellCommandNames.Refresh);
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.Refresh);
+  });
+
+  it('should showChooseWbsItemDialog', () => {
+    const spy = spyOn(component.estimateCommands, 'executeCommand');
+    component.showChooseWbsItemDialog();
+    expect(spy).toHaveBeenCalledWith(EstimateItemCommandNames.ChooseWbsItem);
+  });
+
+  it('should gridClipboardChanged', () => {
+    const spy = spyOn(component, 'spreadSheetClipboardChanged');
+    component.gridClipboardChanged();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should gridCommandKeyPressed', () => {
+    const event = { key: KeyboardEventKey.Enter } as KeyboardEvent
+    const spy = spyOn(component.estimateCommands, 'gridCommandKeyPressed');
+    component.gridCommandKeyPressed(event);
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should findTextOnKeyDown FindNext', () => {
+    const event = { key: KeyboardEventKey.Enter, shiftKey: false, stopPropagation: () =>{} , preventDefault: () =>{}  } as KeyboardEvent
+    const spy = spyOn(component.estimateCommands, 'executeCommand');
+    component.findTextOnKeyDown(event);
+    expect(spy).toHaveBeenCalledWith(FindCommandNames.FindNext);
+  });
+
+  it('should findTextOnKeyDown FindPrevious', () => {
+    const event = { key: KeyboardEventKey.Enter, shiftKey: true, stopPropagation: () =>{} , preventDefault: () =>{} } as KeyboardEvent
+    const spy = spyOn(component.estimateCommands, 'executeCommand');
+    component.findTextOnKeyDown(event);
+    expect(spy).toHaveBeenCalledWith(FindCommandNames.FindPrevious);
+  });
+
+  it('should findTextInputEscaped', () => {
+    component.findState.findIsExpanded = true;
+    component.findTextInputEscaped();
+    expect(component.findState.findIsExpanded).toBeFalse();
   });
 
   afterEach(() => {
