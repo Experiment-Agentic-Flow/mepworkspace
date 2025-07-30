@@ -186,7 +186,7 @@ export class CostLibraryItemService extends CrudService {
     );
   }
 
-  private getItemsWithPaging(libraryId: string, pageNumber: number = 1, pageSize: number = 25): Observable<PageResponse<ItemDto>> {
+  private getItemsWithPaging(libraryId: string, pageNumber: number, pageSize: number): Observable<PageResponse<ItemDto>> {
     return this.getRequest<PageResponse<ItemDto>>(`library/${libraryId}/?pageSize=${pageSize}&pageNumber=${pageNumber}`);
   }
 }
