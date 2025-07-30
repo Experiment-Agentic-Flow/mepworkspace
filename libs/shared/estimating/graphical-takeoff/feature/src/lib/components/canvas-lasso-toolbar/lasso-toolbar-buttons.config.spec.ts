@@ -54,6 +54,7 @@ describe('LassoToolbarButtonsConfig', () => {
       canvasMode: signal(MODES.select),
       canvasMode$: of(MODES.select),
       leftCanvasPanelContext: signal({ type: LeftCanvasPanelType.None }),
+      selectionRectangle$: EMPTY,
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 

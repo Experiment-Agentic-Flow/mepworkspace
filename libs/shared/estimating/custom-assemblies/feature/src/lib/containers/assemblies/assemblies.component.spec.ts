@@ -18,6 +18,7 @@ import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngne
 import { featureScopeName } from '../../transloco.scope';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { DesignationsAutoCreateComponent } from '../designations-auto-create/designations-auto-create.component';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -27,6 +28,7 @@ describe('AssembliesComponent', () => {
   let estimatesApi: EstimatesApi;
   let featureFlagsApi: FeatureFlagsApi;
   let aiDesignationsFacade: AiDesignationsFacade;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -48,6 +50,8 @@ describe('AssembliesComponent', () => {
       selectedEstimate$: EMPTY,
       selectedEstimateId: signal<string>('123456'),
     });
+
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
 
     aiDesignationsFacade = MockService(AiDesignationsFacade);
 
@@ -101,6 +105,14 @@ describe('AssembliesComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        {
+          provide: TRANSLOCO_SCOPE,
+          useValue: {
+            scope: featureScopeName,
+          },
+          multi: true,
+        },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -342,15 +354,25 @@ describe('AssembliesComponent', () => {
   });
 
   describe('closePopUp', () => {
-    it('should set showDesignationsAutoCreate to false and the selected AI drawing to null', () => {
+    it('should set showDesignationsAutoCreate to false, the selected AI drawing to null and cancel the selection rectangle', () => {
       jest.spyOn(aiDesignationsFacade, 'aiDrawingSelected');
       initComponent();
       component.showDesignationsAutoCreate = true;
 
+      // Store original method to restore later
+      const originalMethod = component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle;
+      
+      // Replace with a test double
+      component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle = jest.fn();
+      
       component.closePopUp();
 
       expect(component.showDesignationsAutoCreate).toEqual(false);
       expect(aiDesignationsFacade.aiDrawingSelected).toHaveBeenCalledWith(null);
+      expect(component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle).toHaveBeenCalled();
+      
+      // Restore original method to avoid affecting other tests
+      component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle = originalMethod;
     });
   });
 });
