@@ -14,12 +14,15 @@ export interface LengthCountAssemblyComponent {
   labor: LaborData;
   manufacturerName: string;
   material: string;
+  color: string;
+  finish: string;
   measureType: string;
   pricing: PricingData;
   productClass: string;
   productLine: string;
   productName: string;
   productType: string;
+  installationType: string;
   quantity: number;
   isQuotedItem?: boolean;
 }

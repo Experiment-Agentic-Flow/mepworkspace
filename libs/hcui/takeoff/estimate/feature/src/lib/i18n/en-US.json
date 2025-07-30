@@ -73,7 +73,8 @@
     "drawing": "Drawing",
     "noDrawing": "No drawing",
     "origin": "Origin",
-    "blank" : "(Blank)"
+    "blank" : "(Blank)",
+    "quotedItem": "Quoted?"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
