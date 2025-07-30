@@ -8,7 +8,7 @@ import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { LeftCanvasPanelType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { LeftCanvasPanelType, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -55,6 +55,7 @@ describe('LassoToolbarButtonsConfig', () => {
       canvasMode$: of(MODES.select),
       leftCanvasPanelContext: signal({ type: LeftCanvasPanelType.None }),
       selectionRectangle$: EMPTY,
+      canvasTool$: EMPTY,
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -82,10 +83,22 @@ describe('LassoToolbarButtonsConfig', () => {
 
 
   describe('pan', () => {
-    it('should change canvas mode to pan on click', () => {
+    it('should change canvas mode to pan on click if current mode isnt pan', () => {
+      sharedGraphicalTakeoffFacade.canvasMode$ = of(MODES.select);
       const { pan } = config();
+
       pan.onClick();
+
       expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.pan);
+    });
+
+    it('should change canvas mode to select on click if current mode is pan', () => {
+      sharedGraphicalTakeoffFacade.canvasMode$ = of(MODES.pan);
+      const { pan } = config();
+
+      pan.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.select);
     });
 
     it('should be active when canvas mode is pan and aiDesignationsSelectedDrawing is not null', async () => {
@@ -168,21 +181,47 @@ describe('LassoToolbarButtonsConfig', () => {
   });
 
   describe('lasso', () => {
-    it('should zoom canvas to fit viewport on click', () => {
+    it('should draw a selection rectangle on click', () => {
       const { lasso } = config();
       lasso.onClick();
-      expect(sharedGraphicalTakeoffFacade.zoomCanvasToFitViewport).toHaveBeenCalled();
+
+      expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.select);
+      expect(sharedGraphicalTakeoffFacade.toggleCanvasTool).toHaveBeenCalledWith({ name: MiscFabricGroupType.selectionRectangle });
+    });
+
+    it('should be active if a selection rectangle is being drawn', async () => {
+      customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+      sharedGraphicalTakeoffFacade.canvasTool$ = of({ name: MiscFabricGroupType.selectionRectangle });
+      const { lasso } = config();
+
+      expect(await firstValueFrom(lasso.isActive$)).toBe(true);
+    });
+
+    it('should not be active if a selection rectangle is not being drawn', async () => {
+      customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+      sharedGraphicalTakeoffFacade.canvasTool$ = of(<any>{ name: MiscFabricGroupType.legend });
+      const { lasso } = config();
+
+      expect(await firstValueFrom(lasso.isActive$)).toBe(false);
     });
 
     it('should be disabled if the ai selected drawing is null', async () => {
       customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+      sharedGraphicalTakeoffFacade.selectionRectangle$ = of(null);
       const { lasso } = config();
       expect(await firstValueFrom(lasso.isDisabled$)).toBe(true);
     });
 
-    it('should be enabled if the ai selected drawing is not null', async () => {
+    it('should be disabled if a drawing has been selected but a selection rectangle has already being drawn', async () => {
       customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
-      
+      sharedGraphicalTakeoffFacade.selectionRectangle$ = of({groupId: '123456'} as any);
+      const { lasso } = config();
+      expect(await firstValueFrom(lasso.isDisabled$)).toBe(true);
+    });
+
+    it('should be enabled if the ai selected drawing is not null and a selection rectangle has not already been drawn', async () => {
+      customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+      sharedGraphicalTakeoffFacade.selectionRectangle$ = of(null);
       const { lasso } = config();
 
       expect(await firstValueFrom(lasso.isDisabled$)).toBe(false);

@@ -6,7 +6,6 @@ import { combineLatest, map, of, take } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
-import ActiveCanvas from 'libs/shared/estimating/graphical-takeoff/data-access/src/lib/framework/+state/active-canvas';
 
 @Injectable({
   providedIn: 'root',
@@ -36,10 +35,10 @@ export class LassoToolbarButtonsConfig {
       this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
       this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: MiscFabricGroupType.selectionRectangle });
     },
-    //TODO: Logic for disabled and active states
+
     isActive$: this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(
-      map((canvasTools) => {
-        return canvasTools?.name === MiscFabricGroupType.selectionRectangle;
+      map((canvasTool) => {
+        return canvasTool?.name === MiscFabricGroupType.selectionRectangle;
       })
     ),
     isDisabled$: combineLatest([this.customAssembliesApi.aiDesignationsSelectedDrawing$, this.sharedGraphicalTakeoffFacade.selectionRectangle$]).pipe(
