@@ -358,6 +358,9 @@ describe('CustomItemsTakeoffEffects', () => {
             expect.objectContaining(
               TakeoffOrchestratorAction.generateLineItem({
                 estimateLineItem: { sizeString: '123DIM', sizes: ['1', '2', '3'], catalog: <Catalog>'catalog' },
+                annotationGroups: [
+                  { id: '', annotations: [], drawingId: '', estimateId: '', estimateLineItemId: '' } as AnnotationGroup,
+                ],
               })
             )
           );
