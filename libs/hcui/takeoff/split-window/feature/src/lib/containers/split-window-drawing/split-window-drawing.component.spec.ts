@@ -862,7 +862,7 @@ describe('SplitWindowDrawingComponent', () => {
           .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
           .mockReturnValueOnce(quantities1)
           .mockReturnValueOnce(quantities2);
-        jest.spyOn(splitWindowDrawingFacade, 'updateLineItemByChangingAnnotationGroup').mockImplementation();
+        jest.spyOn(splitWindowDrawingFacade, 'updateLineItemsByChangingAnnotationGroups').mockImplementation();
 
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
           annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
@@ -871,28 +871,32 @@ describe('SplitWindowDrawingComponent', () => {
 
         linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
-        const calls = (splitWindowDrawingFacade.updateLineItemByChangingAnnotationGroup as jest.Mock).mock.calls;
+        const calls = (splitWindowDrawingFacade.updateLineItemsByChangingAnnotationGroups as jest.Mock).mock.calls;
 
         expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledTimes(2);
 
-        expect(splitWindowDrawingFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledTimes(2);
+        expect(splitWindowDrawingFacade.updateLineItemsByChangingAnnotationGroups).toHaveBeenCalledTimes(1);
         expect(calls[0]).toEqual([
-          [],
-          {
-            annotationGroup: linkedAnnotationGroupToCreate,
-            countedCount: quantities1.countedCount,
-            countedLength: quantities1.countedLength,
-          },
-          actionType,
-        ]);
-        expect(calls[1]).toEqual([
-          [],
-          {
-            annotationGroup: linkedAnnotationGroupToUpdate,
-            countedCount: quantities2.countedCount,
-            countedLength: quantities2.countedLength,
-          },
-          actionType,
+          [
+            {
+              itemIds: [],
+              annotationDetails: {
+                annotationGroup: linkedAnnotationGroupToCreate,
+                countedCount: quantities1.countedCount,
+                countedLength: quantities1.countedLength,
+              },
+              actionType: actionType,
+            },
+            {
+              itemIds: [],
+              annotationDetails: {
+                annotationGroup: linkedAnnotationGroupToUpdate,
+                countedCount: quantities2.countedCount,
+                countedLength: quantities2.countedLength,
+              },
+              actionType: actionType,
+            },
+          ],
         ]);
         expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
         expect(annotationsApi.persistGroups).toHaveBeenCalledWith({

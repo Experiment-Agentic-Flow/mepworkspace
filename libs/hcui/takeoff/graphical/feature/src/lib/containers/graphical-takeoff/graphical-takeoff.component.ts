@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, QueryList, Signal, ViewChild, ViewChildren } from '@angular/core';
+import { Component, OnDestroy, OnInit, QueryList, signal, Signal, ViewChild, ViewChildren } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -11,13 +11,13 @@ import {
   AnnotationGroupType,
   DescriptionByTakeoffIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -28,7 +28,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffContainerComponent } from '@hcworkspace/takeoff/estimate/feature';
-import { EstimateLineItem, TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
@@ -52,17 +52,19 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(SplitComponent) splitComponent: SplitComponent;
   @ViewChildren(SplitAreaDirective) splitArea: QueryList<SplitAreaDirective>;
 
-  activeBottomPanel: TakeoffBottomPanelType;
+  activeContainer: TakeoffContainerType;
   activeDrawing: any = {}; //Needed here
   isBottomPanelOpen = false;
   isSplitDisabled = false;
-  defaultCanvasSplit = 70;
-  defaultBottomPanelSplit = 30;
+  defaultCanvasSplit = 60;
+  defaultBottomPanelSplit = 40;
   defaultCollapsedBottomPanelSplitPixel = 46;
   canvasSplitSize: number;
   bottomPanelSplitSize: number;
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
   isScaleSet = false;
+  // Using signal for combined graphical state
+  readonly isCollapseButton = signal(true);
   selectedEstimateId = null;
   transactionId: string = Guid.create().toString();
   disableBottomPanel$ = new BehaviorSubject(false);
@@ -88,12 +90,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isUpdateFaultToleranceEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
+  private readonly isSplitAuditTrailEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_ImproveAuditTrailVisibility
+  );
+  showExpandCollapseButton = this.isSplitAuditTrailEnabled();
 
-  readonly isChangeScaleInProgress$ =
-    this.drawingsApi.isChangeScaleInProgress$.pipe(
-      map(isChangeScaleInProgress =>
-        isChangeScaleInProgress && this.drawingsApi.showSpinnerDuringScaleChange
-      )
+  readonly isChangeScaleInProgress$ = this.drawingsApi.isChangeScaleInProgress$.pipe(
+    map((isChangeScaleInProgress) => isChangeScaleInProgress && this.drawingsApi.showSpinnerDuringScaleChange)
   );
 
   constructor(
@@ -120,7 +123,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private featureFlagsApi: FeatureFlagsApi,
-    private drawingsApi: DrawingsApi,
+    private drawingsApi: DrawingsApi
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -137,7 +140,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         if (this.takeoffContainer.activeToolbarItem !== ToolbarOptions.AuditTrail) {
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
-          this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
+          this.setActiveContainer(TakeoffContainerType.AuditTrail);
         }
       });
 
@@ -304,7 +307,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
     });
 
-    this.setActiveBottomPanel(TakeoffBottomPanelType.AuditTrail);
+    this.setActiveContainer(TakeoffContainerType.AuditTrail);
   }
 
   private splitPrimaryDrawingWindow() {
@@ -435,24 +438,51 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
   }
 
-  private updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete, actionType }) {
-    const annotationDetails = {
-      annotationGroup: annotationGroup,
-      countedCount: countedCount,
-      countedLength: countedLength,
-    };
-
+  private updateLineItemsAnnotationGroups(
+    updateLineItemsAnnotationGroupsBatch: {
+      annotationGroup: AnnotationGroup;
+      lineItemIdsToDelete: string[];
+      actionType?: any;
+      qty: Quantities;
+    }[]
+  ) {
     if (this.isUpdateFaultToleranceEnabled()) {
       const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
-        estimateId: annotationGroup.estimateId,
-        estimateLineItemQuantityUpdates: [
-          { estimateLineItemId: annotationGroup.estimateLineItemId, length: countedLength, count: countedCount },
-        ],
-        annotationGroups: [annotationGroup],
+        estimateId: updateLineItemsAnnotationGroupsBatch[0].annotationGroup.estimateId,
+        ...updateLineItemsAnnotationGroupsBatch.reduce(
+          (result, item) => {
+            result.estimateLineItemQuantityUpdates.push({
+              estimateLineItemId: item.annotationGroup.estimateLineItemId,
+              length: item.qty.countedLength,
+              count: item.qty.countedCount,
+            });
+            result.annotationGroups.push(item.annotationGroup);
+            return result;
+          },
+          { estimateLineItemQuantityUpdates: [], annotationGroups: [] }
+        ),
       };
-      this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffInformation, actionType);
+      this.graphicalTakeoffFacade.updateTakeoff(
+        updateTakeoffInformation,
+        updateLineItemsAnnotationGroupsBatch[0].actionType
+      );
     } else {
-      this.graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup(idsToDelete, annotationDetails);
+      const batchToSend: {
+        itemIds: string[];
+        annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+      }[] = [];
+
+      updateLineItemsAnnotationGroupsBatch.forEach((data) => {
+        batchToSend.push({
+          itemIds: data.lineItemIdsToDelete,
+          annotationDetails: {
+            annotationGroup: data.annotationGroup,
+            countedCount: data.qty.countedCount,
+            countedLength: data.qty.countedLength,
+          },
+        });
+      });
+      this.graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups(batchToSend);
     }
   }
 
@@ -468,29 +498,29 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   }
 
-  onTakeoffToolbarMenuClicked(panelType: TakeoffBottomPanelType) {
-    this.setActiveBottomPanel(panelType);
+  onTakeoffToolbarMenuClicked(panelType: TakeoffContainerType) {
+    this.setActiveContainer(panelType);
     this.sharedGraphicalTakeoffApi.cancelRun(true);
   }
 
-  setActiveBottomPanel(panel: TakeoffBottomPanelType) {
+  setActiveContainer(container: TakeoffContainerType) {
     if (!this.isBottomPanelOpen) {
       this.isBottomPanelOpen = true;
       this.expandBottomPanel();
-      this.activeBottomPanel = panel;
+      this.activeContainer = container;
       return;
     }
 
-    if (this.activeBottomPanel === panel) {
+    if (this.activeContainer === container && !this.isSplitAuditTrailEnabled()) {
       this.isBottomPanelOpen = false;
-      this.activeBottomPanel = undefined;
+      this.activeContainer = undefined;
       this.takeoffContainer.activeToolbarItem = undefined;
       this.collapseBottomPanel();
       return;
     }
 
     this.isBottomPanelOpen = true;
-    this.activeBottomPanel = panel;
+    this.activeContainer = container;
   }
 
   private handleCancelRunSuccess() {
@@ -517,9 +547,21 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       actionType: allData.actionType,
     };
 
+    const updateLineItemsAnnotationGroupsBatch: {
+      annotationGroup: AnnotationGroup;
+      lineItemIdsToDelete: string[];
+      actionType?: any;
+      qty: Quantities;
+    }[] = [];
+
     allData.groupsToCreate.forEach((groupToCreate) => {
       if (groupToCreate.estimateLineItemId) {
-        this.saveLinkedAnnotationGroup(groupToCreate, allData.takeoffIdsToDelete, allData.actionType);
+        updateLineItemsAnnotationGroupsBatch.push({
+          annotationGroup: groupToCreate,
+          lineItemIdsToDelete: allData.takeoffIdsToDelete,
+          actionType: allData.actionType,
+          qty: this.annotationQuantityProcessor.getGroupQuantities(groupToCreate),
+        });
       } else {
         unlinkedPersistenceData.groupsToCreate.push(groupToCreate);
       }
@@ -527,24 +569,19 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     allData.groupsToUpdate.forEach((groupToUpdate) => {
       if (groupToUpdate.estimateLineItemId) {
-        this.saveLinkedAnnotationGroup(groupToUpdate, allData.takeoffIdsToDelete, allData.actionType);
+        updateLineItemsAnnotationGroupsBatch.push({
+          annotationGroup: groupToUpdate,
+          lineItemIdsToDelete: allData.takeoffIdsToDelete,
+          actionType: allData.actionType,
+          qty: this.annotationQuantityProcessor.getGroupQuantities(groupToUpdate),
+        });
       } else {
         unlinkedPersistenceData.groupsToUpdate.push(groupToUpdate);
       }
     });
 
+    this.updateLineItemsAnnotationGroups(updateLineItemsAnnotationGroupsBatch);
     this.annotationsApi.persistGroups(unlinkedPersistenceData);
-  }
-
-  private saveLinkedAnnotationGroup(annotationGroup: AnnotationGroup, lineItemIdsToDelete: string[], actionType?: any) {
-    const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
-    this.updateLineItemAnnotationGroup({
-      annotationGroup,
-      countedCount: qty.countedCount,
-      countedLength: qty.countedLength,
-      idsToDelete: lineItemIdsToDelete,
-      actionType: actionType,
-    });
   }
 
   private deleteLinkedAnnotationGroup(estimateLineItemId: string, annotationGroupId: string) {
@@ -597,23 +634,23 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.expandBottomPanel();
 
     if (this.takeoffContainer) {
-      switch (this.activeBottomPanel) {
-        case TakeoffBottomPanelType.Library:
+      switch (this.activeContainer) {
+        case TakeoffContainerType.Library:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.Search;
           break;
-        case TakeoffBottomPanelType.Favorites:
+        case TakeoffContainerType.Favorites:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.Favorites;
           break;
-        case TakeoffBottomPanelType.CustomItem:
+        case TakeoffContainerType.CustomItem:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.CustomItem;
           break;
-        case TakeoffBottomPanelType.EstimateAssemblies:
+        case TakeoffContainerType.EstimateAssemblies:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.EstimateAssemblies;
           break;
-        case TakeoffBottomPanelType.AuditTrail:
+        case TakeoffContainerType.AuditTrail:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
           break;
-        case TakeoffBottomPanelType.Recommended:
+        case TakeoffContainerType.Recommended:
           this.takeoffContainer.activeToolbarItem = ToolbarOptions.Recommended;
           break;
       }
@@ -730,6 +767,16 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
             break;
         }
       });
+  }
+
+  onToggleCollapseButton(isCollapsed: boolean): void {
+    if (isCollapsed) {
+      this.collapseBottomPanel();
+      this.isBottomPanelOpen = false;
+    } else {
+      this.expandBottomPanel();
+      this.isBottomPanelOpen = true;
+    }
   }
 
   ngOnDestroy(): void {

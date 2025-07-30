@@ -117,22 +117,14 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  updateAnnotationGroup$ = createEffect(() =>
+  updateAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationActions.updateAnnotationGroup),
-      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
-      concatMap(([action, userId, userName]) => {
-        if (!action.payload.user) {
-          action.payload.user = {
-            id: userId,
-            name: userName,
-          };
-        }
-
-        return this.annotationsService.saveAnnotationGroup(action.payload).pipe(
-          map(() => {
+      ofType(AnnotationActions.updateAnnotationGroups),
+      concatMap((action) => {
+        return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
+          map((_) => {
             this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.updateAnnotationGroupSuccess(action.payload);
+            return AnnotationActions.updateAnnotationGroupsSuccess(action.payload);
           }),
           catchError((_) => {
             return of(AnnotationActions.annotationsError());
@@ -233,7 +225,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
             crudOperation: CrudOperation.save,
           });
         });
-        
+
         if (annotationGroupSaveObjects.some((group) => group.annotationGroup.estimateLineItemId)) {
           const payload: AnnotationGroupPersistenceData = {
             groupsToCreate: annotationGroupSaveObjects.map((obj) => obj.annotationGroup),
@@ -615,7 +607,15 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           annotation.takeoffId = action.takeoffId;
         });
 
-        return of(AnnotationActions.updateAnnotationGroup(group));
+        return of(
+          AnnotationActions.updateAnnotationGroups([
+            {
+              annotationGroup: group,
+              crudOperation: CrudOperation.save,
+              actionType: null,
+            },
+          ])
+        );
       })
     )
   );

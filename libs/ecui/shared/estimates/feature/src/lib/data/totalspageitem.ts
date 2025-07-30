@@ -7,6 +7,7 @@ import { TranslocoService } from "@ngneat/transloco";
 import { Guid } from 'guid-typescript';
 import { EstimateDataAccess } from "../services/EstimateDataAccess";
 import { ViewConditionInfo } from "@hcworkspace/ecui/ui-common";
+import { nameof } from "@hcworkspace/ecui/utils-common";
 
 export enum TotalsPageItemType {
     Markup = 0,
@@ -64,6 +65,12 @@ export class TotalsPageItemBase extends EstimatingEntity {
     public conditions: ConditionInfo[];
     public colorItemText: string;
     public colorItemBkgd: string;
+    public lastModifiedOn: Date;
+    public lastModifiedBy: string;
+    public lastModifiedById: string;
+    public createdOn: Date;
+    public createdBy: string;
+    public createdById: string;
 }
 
 export class TotalsPageItem extends TotalsPageItemBase {
@@ -142,6 +149,12 @@ export class TotalsPageItem extends TotalsPageItemBase {
         defaultObject[TotalsPageItem.nameof("colorItemBkgd")] = "";
         defaultObject[TotalsPageItem.nameof("order")] = 0;
         defaultObject[TotalsPageItem.nameof("isDeleted")] = false;
+        defaultObject[TotalsPageItem.nameof("createdOn")] = new Date();
+        defaultObject[TotalsPageItem.nameof("lastModifiedOn")] = new Date();
+        defaultObject[TotalsPageItem.nameof("lastModifiedBy")] = "";
+        defaultObject[TotalsPageItem.nameof("lastModifiedById")] = "";
+        defaultObject[TotalsPageItem.nameof("createdBy")] = "";
+        defaultObject[TotalsPageItem.nameof("createdById")] = "";
 
         Object.assign(defaultRec, defaultObject);
         TotalsPageItem.defaultTotalsPageItem = defaultRec;
@@ -370,13 +383,27 @@ export class TotalsPageItem extends TotalsPageItemBase {
         return totalsPageItem.toDto();
     }
 
+    fixMisalignedDtoFieldName(fieldName: string): string {
+        let dtoFieldName = fieldName;
+        // TODO: fix misaligned names in the service
+        if (fieldName === nameof<TotalsPageItem>("lastModifiedOn")) {
+            dtoFieldName = nameof<TotalsPageItemDto>("lastModified");
+        } else if (fieldName === nameof<TotalsPageItem>("createdOn")) {
+            dtoFieldName = nameof<TotalsPageItemDto>("created");
+        }
+        
+        return fieldName;
+    }
+
     fromDto(dto: TotalsPageItemDto, sparse: boolean = false): void {
         const defaultTotalsPageItem = TotalsPageItem.defaultRecord();
         const defaultTotalsPageItemKeys = this.defaultObjectKeys();
 
         defaultTotalsPageItemKeys.forEach(key => {
-            if (dto[key] != undefined)
-                this[key] = dto[key];
+            let keyDto = this.fixMisalignedDtoFieldName(key);
+
+            if (dto[keyDto] != undefined)
+                this[key] = dto[keyDto];
             else if (!sparse)
                 this[key] = defaultTotalsPageItem[key];
         });
@@ -400,14 +427,16 @@ export class TotalsPageItem extends TotalsPageItemBase {
 
     toDto(sparse: boolean = false): TotalsPageItemDto {
         const dto: TotalsPageItemDto = {} as TotalsPageItemDto;
-        const defaultCostType = TotalsPageItem.defaultRecord();
-        const defaultCostTypeKeys = this.defaultObjectKeys();
+        const defaultTotalsPageItem = TotalsPageItem.defaultRecord();
+        const defaultTotalsPageItemKeys = this.defaultObjectKeys();
 
-        defaultCostTypeKeys.forEach(key => {
+        defaultTotalsPageItemKeys.forEach(key => {
+            let keyDto = this.fixMisalignedDtoFieldName(key);
+
             if (this[key] !== undefined)
-                dto[key] = this[key];
+                dto[keyDto] = this[key];
             else if (!sparse)
-                dto[key] = defaultCostType[key];
+                dto[keyDto] = defaultTotalsPageItem[key];
         });
 
         if ( ! Array.isArray(this.applyToMarkupsAndTotals))
