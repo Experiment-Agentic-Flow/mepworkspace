@@ -15,4 +15,6 @@ export abstract class AutomaticFittingsApi {
 
   abstract removeLastConnector(): void;
   abstract clearSolutionsFromState(): void;
+
+  abstract getBendAngle(line1: LengthTakeoffLineAnnotation, line2: LengthTakeoffLineAnnotation): number;
 }

@@ -10,7 +10,6 @@ import {
   ViewChild,
 } from '@angular/core';
 import {
-  AltchaStatusConfig,
   DEFAULT_IMAGE,
   DownloadOptions,
   MultiDownloadOptions,
@@ -35,7 +34,7 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
     this.dataSource = value;
   }
   @Input() hasExtendedAccess: boolean;
-  @Input() isAltchaStatusVisible: boolean;
+  @Input() isDownloading: boolean;
   @Output() download = new EventEmitter<{ downloadOptions: DownloadOptions; fileId: number }>();
   @Output() add = new EventEmitter<DownloadOptions>();
 
@@ -43,12 +42,6 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges 
   icon: string;
   productFilesImageLoadStateMap = {};
   selectedFileId: number;
-  altchaStatusConfig: AltchaStatusConfig = {
-    top: '40px',
-    left: '-75px',
-    width: '110px',
-    arrowPosition: 'top',
-  };
   isDownloadExpanded = false;
   isAddDownloadExpanded = false;
   productFileType = ProductFileTypeEnum;

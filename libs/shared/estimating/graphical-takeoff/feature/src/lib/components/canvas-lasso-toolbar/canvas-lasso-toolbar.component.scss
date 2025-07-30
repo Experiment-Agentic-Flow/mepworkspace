@@ -1,0 +1,22 @@
+/* Add component-specific styles here */
+@use 'trimbleThemes/theme.scss' as *;
+
+:host {
+  position: absolute;
+  margin: 0;
+  width: 41px;
+  height: auto;
+  background: $col_white;
+  box-shadow: 0px 0px 6px rgba(0, 0, 0, 0.35);
+  border-radius: 0px 10px 10px 0px;
+  padding: 8px 0 8px 5px;
+  & :hover {
+    cursor: pointer;
+  }
+
+  top: 50%; /* fallback for old browsers that don't support max() */
+  top: max(234px, 50%);
+
+  -ms-transform: translateY(-50%);
+  transform: translateY(-50%);
+}

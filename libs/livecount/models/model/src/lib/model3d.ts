@@ -1,5 +1,4 @@
 import { PsetDefinition } from "@hcworkspace/livecount/quantity-takeoff/model";
-import { QuantityMappingDetail } from "./add-model-details";
 
 export interface Model3D {
   id: string;

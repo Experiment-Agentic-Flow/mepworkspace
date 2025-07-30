@@ -1,16 +1,16 @@
 
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, LOCALE_ID } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, LOCALE_ID, OnDestroy } from '@angular/core';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Params, RouterModule } from '@angular/router';
 import { applyCableChanges, getCableOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { CableEntity, ViewCable } from "../../../../../data-access/src/lib/+state/cable.models";
 import { loader, providerUiConfig } from '../../transloco.scope';
@@ -18,6 +18,7 @@ import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { ElectricalDomainAuthService } from 'libs/electricaldomain/common/data-access/src/lib/auth.services';
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
 
 defineCustomElements();
@@ -54,7 +55,7 @@ defineCustomElements();
     ]
 })
 
-export class CableComponent implements OnInit {
+export class CableComponent implements OnDestroy {
 
   projectId: string;
   cableId: string;
@@ -67,10 +68,12 @@ export class CableComponent implements OnInit {
   hasGroupingValidationErrorsSignal: Signal<boolean>;
   hasCpcValidationErrorsSignal: Signal<boolean>;
 
+  routeSubscription: Subscription | undefined;
+
   isApplyEnabled$: Observable<boolean>;
 
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, route: ActivatedRoute, private translocoService: TranslocoService,
-    private saveService: ProtectivedeviceSaveService, private uiConfigReaderService: UiConfigReaderService) {
+    private saveService: ProtectivedeviceSaveService, private uiConfigReaderService: UiConfigReaderService, authService: ElectricalDomainAuthService) {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.cableId = route.snapshot.paramMap.get('cableId') ?? '';
     this.cable = {} as ViewCable;
@@ -99,10 +102,20 @@ export class CableComponent implements OnInit {
       this.uiConfigReaderService.setClientConfiguration(configKey);
     }
 
+    this.routeSubscription = route.params.subscribe(params => this.routeChangesHandler(params));
   }
 
-  ngOnInit(): void {
-    console.log('InitializeCable Params:' + 'ProjectId:', this.projectId + ' CableId:' + this.cableId);
+  ngOnDestroy(): void {
+    if (this.routeSubscription) {
+      this.routeSubscription.unsubscribe();
+    }
+
+  }
+
+  private routeChangesHandler(params: Params): void {
+    console.log('ProjectId:', params['projectId'], 'CableId:', params['cableId']);
+    this.projectId = params['projectId'] ?? '';
+    this.cableId = params['cableId'] ?? '';
     this.initializeCable(this.projectId, this.cableId);
   }
 
