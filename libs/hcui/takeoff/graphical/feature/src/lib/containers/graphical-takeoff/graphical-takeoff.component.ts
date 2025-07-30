@@ -51,6 +51,7 @@ import { cloneDeep } from 'lodash';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-slider-user-state';
 
@@ -90,6 +91,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private drawingsApi = inject(DrawingsApi);
   public drawingSnackbarService = inject(DrawingCanvasSnackbarService);
   public stateService = inject(StateService);
+  private mepAuthenticationApi = inject(AuthenticateApi);
 
   readonly DEFAULT_CANVAS_SIZE = 60;
   readonly DEFAULT_BOTTOM_PANEL_SIZE = 40;
@@ -137,9 +139,20 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     map((isChangeScaleInProgress) => isChangeScaleInProgress && this.drawingsApi.showSpinnerDuringScaleChange)
   );
   bottomContainerConfig: TakeoffContainersStorage;
-  isBottomPanelVisible = signal<boolean |undefined>(undefined);
+  isBottomPanelVisible = signal<boolean | undefined>(undefined);
 
   constructor() {
+
+    this.splitSizeStorageKey = `${GRAPHICAL_CONTAINERS_STORAGE_KEY}-${this.mepAuthenticationApi.userId()}`;
+    this.bottomContainerConfig = this.localStorageService.get(this.splitSizeStorageKey);
+    if (!this.bottomContainerConfig) {
+      this.bottomContainerConfig = {
+        isContainerVisible: true,
+        size: this.DEFAULT_BOTTOM_PANEL_SIZE,
+      };
+      this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
+    }
+
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
     this.closeAndOpenBottomPanelDuringLinkedView();
@@ -185,6 +198,9 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       });
 
     effect(() => {
+      if (this.isBottomPanelVisible() === undefined) {
+        return;
+      }
       if (this.isBottomPanelVisible()) {
         this.expandBottomPanel();
         this.isBottomPanelOpen = true;
@@ -196,24 +212,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   ngAfterViewInit(): void {
-    // Initialize the container sizes after the view is initialized
-    this.stateService.userId$
-      .pipe(
-        take(1),
-        map((userId) => `${GRAPHICAL_CONTAINERS_STORAGE_KEY}-${userId}`)
-      )
-      .subscribe((storageKey) => {
-        this.splitSizeStorageKey = storageKey;
-        this.bottomContainerConfig = this.localStorageService.get(this.splitSizeStorageKey);
-        if (!this.bottomContainerConfig) {
-          this.bottomContainerConfig = {
-            isContainerVisible: true,
-            size: this.DEFAULT_BOTTOM_PANEL_SIZE,
-          };
-          this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
-        }
-        this.isBottomPanelVisible.set(this.bottomContainerConfig.isContainerVisible);
-      });
+    this.isBottomPanelVisible.set(this.bottomContainerConfig.isContainerVisible);
   }
 
   ngOnInit() {

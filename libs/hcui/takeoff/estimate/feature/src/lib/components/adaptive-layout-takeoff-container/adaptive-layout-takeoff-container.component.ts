@@ -1,4 +1,5 @@
 import {
+  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
@@ -19,8 +20,7 @@ import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/es
 import { ToolbarOptions, TakeoffContainersStorage } from '@hcworkspace/takeoff/estimate/ui';
 import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
-
-const TAKEOFF_CONTAINERS_STORAGE_KEY = 'takeoff-containers-storage-key';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 const DEFAULT_AREA_SIZE = 50;
 const DEFAULT_COLLAPSE_SIZE = 4.58; // 4.58% of the total height
@@ -32,7 +32,7 @@ const DEFAULT_COLLAPSE_SIZE = 4.58; // 4.58% of the total height
   standalone: false,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
+export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterViewInit {
   private readonly localStorageService = inject(LocalStorageService);
 
   activeContainer = input<TakeoffContainerType>();
@@ -51,15 +51,13 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
 
   @ViewChild('splitViewAuditTrail') splitViewAuditTrail: TakeoffAuditTrailComponent;
   @ViewChild('takeoffToolbar', { read: ElementRef }) takeoffToolbarRef: ElementRef;
+  takeoffContainersStorageKey = '';
 
   takeoffLayoutModes = TakeoffLayoutMode;
   ToolbarOptions = ToolbarOptions;
-  splitConfig: TakeoffContainersStorage = this.localStorageService.get(TAKEOFF_CONTAINERS_STORAGE_KEY) || {
-    isContainerVisible: true,
-    size: DEFAULT_AREA_SIZE,
-  };
+  splitConfig: TakeoffContainersStorage;
   collapsedSize = DEFAULT_COLLAPSE_SIZE;
-  isTakeoffContainerCollapsed = signal(!this.splitConfig.isContainerVisible);
+  isTakeoffContainerCollapsed = signal<boolean | undefined>(undefined);
 
   get activeSearchContainer(): TakeoffContainerType {
     return this.mapToolbarOptionToContainerType(this.activeSearchToolbarItem);
@@ -67,6 +65,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
 
   private coreTakeoffFacade: CoreTakeoffFacade = inject(CoreTakeoffFacade);
   private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
+  private mepAuthenticationApi = inject(AuthenticateApi);
   private destroyRef = inject(DestroyRef);
 
   activeTakeoffLayoutMode: TakeoffLayoutMode = TakeoffLayoutMode.Standard;
@@ -79,6 +78,12 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
 
   constructor() {
+    this.takeoffContainersStorageKey = `takeoff-containers-user-state-${this.mepAuthenticationApi.userId()}`;
+    this.splitConfig = this.localStorageService.get(this.takeoffContainersStorageKey) || {
+      isContainerVisible: true,
+      size: DEFAULT_AREA_SIZE,
+    };
+
     effect(() => {
       if (
         this.activeContainer() === TakeoffContainerType.AuditTrail &&
@@ -95,13 +100,21 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     });
 
     effect(() => {
+      if (this.isTakeoffContainerCollapsed() === undefined) {
+        return;
+      }
+
       if (this.isTakeoffContainerCollapsed()) {
         this.collapseTakeoffArea();
       } else {
         this.expandTakeoffArea();
       }
-      this.localStorageService.set(TAKEOFF_CONTAINERS_STORAGE_KEY, this.splitConfig);
+      this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig);
     });
+  }
+
+  ngAfterViewInit(): void {
+    this.isTakeoffContainerCollapsed.set(!this.splitConfig.isContainerVisible);
   }
 
   ngOnInit(): void {
@@ -193,6 +206,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   onDragEnd(e: { sizes: number[] }) {
     this.splitConfig.isContainerVisible = true;
     this.splitConfig.size = e.sizes[0];
-    this.localStorageService.set(TAKEOFF_CONTAINERS_STORAGE_KEY, this.splitConfig);
+    this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig);
   }
 }
