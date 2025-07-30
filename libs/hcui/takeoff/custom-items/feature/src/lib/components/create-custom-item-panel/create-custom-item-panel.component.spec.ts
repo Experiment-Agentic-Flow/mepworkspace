@@ -17,6 +17,7 @@ import { CreateCustomItemDetailComponent } from '../create-custom-item-detail/cr
 import { CreateCustomItemPanelComponent } from './create-custom-item-panel.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CreateCustomItemPanelComponent', () => {
   const customItemsPanelFacade = MockService(CreateCustomItemPanelFacade, { takeoffCommitted() {} });
@@ -192,9 +193,11 @@ describe('CreateCustomItemPanelComponent', () => {
     it('should call takeoffCommitted()', () => {
       initComponent();
 
+      const mockAnnotationGroups = [{ id: '123', annotations: [] } as AnnotationGroup];
+
       const facade = TestBed.inject(CreateCustomItemPanelFacade);
       const takeoffCommittedSpy = jest.spyOn(facade, 'takeoffCommitted');
-      component.onTakeoffCommitted();
+      component.onTakeoffCommitted(mockAnnotationGroups);
 
       expect(takeoffCommittedSpy).toHaveBeenCalled();
     });
