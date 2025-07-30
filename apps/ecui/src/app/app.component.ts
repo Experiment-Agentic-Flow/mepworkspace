@@ -396,7 +396,6 @@ export class AppComponent implements OnInit, OnDestroy {
 
     // Listen estimate grid info name changes and update 2d takeoff page state and title bar
     this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: Message) => {
-      console.log("App component received message:", value);
       if (value.event === 'renameEstimate') {
         let estimate: MEPEstimateDto = value.data.estimate;
         this.estimatesFacade.updateEstimate(estimate);
