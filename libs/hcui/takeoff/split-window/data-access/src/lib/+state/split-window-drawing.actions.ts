@@ -44,7 +44,7 @@ export const setCurrentAnnotationGroup = createAction(
 );
 
 export const commitTakeoff = createAction('[Split Window Drawing] Commit Takeoff',
-  (payload: { annotationGroups: AnnotationGroup[] | null }) => ({ payload })
+  (payload: { annotationGroups: AnnotationGroup[] }) => ({ payload })
 );
 
 export const cancelTakeoff = createAction('[Split Window Drawing] Cancel Takeoff');
