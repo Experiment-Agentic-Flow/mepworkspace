@@ -354,9 +354,10 @@ describe('ResultsPanelComponent', () => {
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.componentInstance.options.pageSize = null;
       fixture.detectChanges();
 
-      expect(resultsComponentMock.pageSize).toEqual(100);
+      expect(resultsComponentMock.pageSize).toEqual(10);
     });
 
     it('should set selected search result keys', () => {
