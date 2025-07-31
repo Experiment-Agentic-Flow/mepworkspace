@@ -29,12 +29,12 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { OPFSService } from './opfs.service';
 import { createDataProcessorWorker } from '../utils/data-processor-worker.util';
-import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -327,6 +327,18 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     );
   }
 
+  getEstimateItemOrElementById(
+    estimateId: string,
+    recordId: string,
+    filename: string
+  ): Observable<ConnectFileItem | null> {
+    return from(this.opfsService.getEstimateItemOrElementById(estimateId, recordId, filename)).pipe(
+      switchMap((item) => {
+        return of(item);
+      })
+    );
+  }
+
   /**
    * Update an estimate item (parent item) in OPFS
    * @param estimateId The ID of the estimate
@@ -561,13 +573,13 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       switchMap(({ psetDefinitionsForConnectFileIds, ChangeSetDetails }) =>
         this.loadConnectFilesForProcessing(connectFileIds).pipe(
           switchMap((connectFilesData) =>
-            this.processDataInWorker(
+            this.processDataInWorker({
               connectFilesData,
-              jobModelsList,
+              modelsList: jobModelsList,
               isMetricJob,
               psetDefinitionsForConnectFileIds,
-              ChangeSetDetails // pass change set details for processing
-            )
+              changeSetDetails: ChangeSetDetails, // pass change set details for processing
+            })
           ),
           switchMap((processedData) => this.saveProcessedData(estimateId, processedData))
         )
@@ -590,22 +602,10 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @param modelsList List of models with metadata
    * @returns Observable of processed parent and child items
    */
-  private processDataInWorker(
-    connectFilesData: Record<string, ConnectFileItem[]>,
-    modelsList: Model3D[],
-    isMetricJob: boolean,
-    psetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[],
-    changeSetDetails: ChangeSetDetails[]
-  ): Observable<ProcessConnectFileDataResponse> {
+  private processDataInWorker(request: ProcessConnectFileDataRequest): Observable<ProcessConnectFileDataResponse> {
     return this.sendToDataProcessor<ProcessConnectFileDataResponse, ProcessConnectFileDataRequest>(
       DataProcessorMessageType.ProcessConnectFileData,
-      {
-        connectFilesData,
-        modelsList,
-        isMetricJob,
-        psetDefinitionsForConnectFileIds,
-        changeSetDetails,
-      }
+      request
     ).pipe(
       catchError((error) => {
         console.error('Error processing data in worker:', error);
