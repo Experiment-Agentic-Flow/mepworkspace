@@ -697,38 +697,32 @@ describe('GraphicalTakeoffComponent', () => {
         activeTakeoffSubject.next(activeTakeoff);
         panelCommittedSubject.next();
 
-        expect(sharedGraphicalTakeoffApi.endRun).toHaveBeenCalledWith(false);
+        expect(sharedGraphicalTakeoffApi.endRun).toHaveBeenCalled();
         expect(coreTakeoffFacade.commitTakeoff).not.toHaveBeenCalled();
       });
 
       it('should call commitTakeoff when takeoff is not linked', () => {
-        // Arrange
         const activeTakeoff = {
           isLinked: false,
           mode: TakeoffMode.Add,
         } as ActiveTakeoff;
 
-        // Act
         activeTakeoffSubject.next(activeTakeoff);
         panelCommittedSubject.next();
 
-        // Assert
         expect(sharedGraphicalTakeoffApi.endRun).not.toHaveBeenCalled();
         expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
       });
 
       it('should call commitTakeoff when takeoff is not in add mode', () => {
-        // Arrange
         const activeTakeoff = {
           isLinked: true,
           mode: TakeoffMode.Edit,
         } as ActiveTakeoff;
 
-        // Act
         activeTakeoffSubject.next(activeTakeoff);
         panelCommittedSubject.next();
 
-        // Assert
         expect(sharedGraphicalTakeoffApi.endRun).not.toHaveBeenCalled();
         expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
       });

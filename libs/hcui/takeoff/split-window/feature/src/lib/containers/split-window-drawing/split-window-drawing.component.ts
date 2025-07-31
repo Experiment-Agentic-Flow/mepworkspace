@@ -142,7 +142,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       this.splitWindowDrawingFacade.broadcastEndRunThroughCanvasManager$
       .pipe(takeUntilDestroyed())
       .subscribe(() => {
-        this.sharedGraphicalTakeoffApi.endRun(false);
+        this.sharedGraphicalTakeoffApi.endRun();
       });
   }
 

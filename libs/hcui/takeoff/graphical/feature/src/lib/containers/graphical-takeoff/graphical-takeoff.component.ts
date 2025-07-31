@@ -371,7 +371,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.coreTakeoffFacade.activeTakeoff$))
       .subscribe(([_, activeTakeoff]) => {
         if (activeTakeoff.isLinked && activeTakeoff.mode === TakeoffMode.Add) {
-          this.sharedGraphicalTakeoffApi.endRun(false);
+          this.sharedGraphicalTakeoffApi.endRun();
         } else {
           this.coreTakeoffFacade.commitTakeoff();
         }
