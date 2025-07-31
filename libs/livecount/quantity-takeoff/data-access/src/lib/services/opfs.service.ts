@@ -348,6 +348,45 @@ export class OPFSService {
   }
 
   /**
+   * Gets a specific item or element by ID from an estimate file
+   * @param estimateId The ID of the estimate
+   * @param recordId The ID of the item or element to retrieve
+   * @param filename The filename to read from (e.g., 'items.json' or 'elements.json')
+   * @returns Promise resolving to the found item/element or null if not found
+   */
+  async getEstimateItemOrElementById(
+    estimateId: string,
+    recordId: string,
+    filename: string
+  ): Promise<ConnectFileItem | null> {
+    try {
+      const estimatesDirHandle = await this.getEstimatesDirectory();
+
+      // Get the estimate subfolder
+      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
+
+      // Get the file handle
+      const fileHandle = await estimateSubDirHandle.getFileHandle(filename);
+
+      // Read all items/elements from the file
+      const items: ConnectFileItem[] = await this.readJsonFromFile<ConnectFileItem[]>(
+        fileHandle,
+        `file ${filename} for estimate ${estimateId}`,
+        []
+      );
+
+      // Find the specific item by ID
+      const foundItem = items.find(item => item.id === recordId);
+      
+      // Return the found item or null if not found
+      return foundItem || null;
+    } catch (err) {
+      console.error(`Failed to get ${filename} record with ID ${recordId} for estimate ${estimateId}:`, err);
+      return null; // Return null if any error occurs
+    }
+  }
+
+  /**
    * Load items data for an estimate
    */
   async loadEstimateItems(estimateId: string): Promise<ConnectFileItem[]> {
