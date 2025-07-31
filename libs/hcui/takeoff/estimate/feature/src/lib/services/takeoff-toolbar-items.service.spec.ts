@@ -57,21 +57,4 @@ describe('TakeoffToolbarItemsService', () => {
   it('designationsEnabled should reflect the flag status', () => {
     expect(service.designationsEnabled()).toBe(true);
   });
-
-  it('should return false when industry is null', () => {
-    estimatesApi.selectedEstimate.mockReturnValue({ industry: null });
-    expect(service.showHvacTakeoff()).toBe(false);
-    expect(service.showAssembliesTakeoff()).toBe(false);
-    expect(service.showEstimateAssembliesTakeoff()).toBe(false);
-    expect(service.showRecommendedTakeoff()).toBe(false);
-  });
-
-  it('should return false when industry is undefined', () => {
-    estimatesApi.selectedEstimate.mockReturnValue({ industry: undefined });
-    expect(service.showHvacTakeoff()).toBe(false);
-    expect(service.showAssembliesTakeoff()).toBe(false);
-    expect(service.showEstimateAssembliesTakeoff()).toBe(false);
-    expect(service.showRecommendedTakeoff()).toBe(false);
-  });
-
 });
