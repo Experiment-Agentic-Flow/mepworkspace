@@ -51,6 +51,7 @@ describe('ProductPopupComponent', () => {
       downloading: new Subject<DownloadState>(),
       downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
+      isDownloadInProgress: jest.fn(),
       checkDownloadingProgress: jest.fn(),
       resetObservables: jest.fn(),
       downloadFilesSuccess: new Subject<DownloadFilesData>(),
@@ -200,6 +201,17 @@ describe('ProductPopupComponent', () => {
         true
       );
       expect(component.showToastNotification).toBe(true);
+    });
+
+    it('should show DownloadInProgress popup if a download is already in progress when initiateFileDownload is called', () => {
+      const isDownloadInProgressSpy = jest.spyOn(downloadFilesService, 'isDownloadInProgress').mockReturnValue(true);
+      const switchPopupSpy = jest.spyOn(popupService, 'switchPopup');
+      const event = { downloadOptions: { downloadOption: MultiDownloadOptions.ITM }, fileId: 123 };
+
+      component.initiateFileDownload(event);
+
+      expect(isDownloadInProgressSpy).toHaveBeenCalled();
+      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.DownloadInProgress);
     });
 
     it('should prompt user to authenticate when not authenticated', () => {

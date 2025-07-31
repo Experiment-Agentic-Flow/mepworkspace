@@ -70,6 +70,7 @@ describe('DownloadsPopupComponent', () => {
       downloading: of({ screen: '', isDownloading: false }),
       downloadFilesInit: new Subject<{ initDownload: boolean; screenType: DownloadScreenType }>(),
       initDownloadFiles: jest.fn(),
+      isDownloadInProgress: jest.fn(),
       checkDownloadingProgress: jest.fn(),
       resetObservables: jest.fn(),
       downloadFilesSuccess: new Subject<DownloadFilesData>(),
@@ -315,6 +316,16 @@ describe('DownloadsPopupComponent', () => {
   });
 
   describe('initiate download', () => {
+    it('should open DownloadInProgress popup if a download is already in progress', () => {
+      (downloadFilesService.isDownloadInProgress as jest.Mock).mockReturnValue(true);
+      const switchPopupSpy = jest.spyOn(popupControlService, 'switchPopup');
+
+      component.initiateFileDownload('some-file-id');
+
+      expect(downloadFilesService.isDownloadInProgress).toHaveBeenCalled();
+      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.DownloadInProgress);
+    });
+
     it('should initiate file download and trigger downloadFilesInit when hideRoutePopup is true', () => {
       const downloadFilesInitSpy = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
 
