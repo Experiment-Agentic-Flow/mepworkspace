@@ -56,7 +56,18 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       sortIndex: 99, // make the itemId column the last to be sorted by to maintain row position in grid.
       sortOrder: 'asc',
       visible: false,
-      allowSorting: true,
+      allowSorting: false,
+    });
+  }
+
+   get isAssembly(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'isAssembly',
+      sortIndex: 0,
+      sortOrder: 'desc',
+      allowSorting: false,
+      visible: false,
+      cssClass: 'hide-sort-icon'
     });
   }
 
@@ -64,7 +75,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'itemType',
       caption: this.translocoService.translate('summary.grid.itemType'),
-      sortIndex: 0,
       sortOrder: 'asc',
       allowGrouping: true,
       allowFiltering: true,
@@ -102,7 +112,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
         component: SummaryDescriptionCellTemplateComponent,
       },
       width: 300,
-      sortIndex: 1,
       sortOrder: 'asc',
       allowFiltering: true,
     });

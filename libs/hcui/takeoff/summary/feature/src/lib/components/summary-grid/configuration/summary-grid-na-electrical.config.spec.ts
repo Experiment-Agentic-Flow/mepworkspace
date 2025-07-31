@@ -57,6 +57,7 @@ describe('SummaryGridNaElectricalConfig', () => {
 
   it('should provide the right columns with workBreakdownExtendedColumns to summary grid for NA Electrical', () => {
     const dataFields = [
+      'isAssembly',
       'itemId',
       'itemType',
       'catalogNumber',
