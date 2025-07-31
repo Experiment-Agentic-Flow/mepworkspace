@@ -194,8 +194,8 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     () =>
       this.actions$.pipe(
         ofType(SharedGraphicalTakeoffActions.endRun),
-        tap(({ continueRun }) => {
-          this.canvasManager.endRun(continueRun);
+        tap(() => {
+          this.canvasManager.endRun(false);
         })
       ),
     { dispatch: false }

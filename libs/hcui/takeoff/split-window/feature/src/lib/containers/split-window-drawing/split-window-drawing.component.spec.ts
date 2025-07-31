@@ -1241,7 +1241,7 @@ describe('SplitWindowDrawingComponent', () => {
         type: '[Split Window Drawing Broadcast] End Run Through Canvas Manager',
       });
 
-      expect(endRunSpy).toHaveBeenCalledWith(false);
+      expect(endRunSpy).toHaveBeenCalled();
     });
   });
 });

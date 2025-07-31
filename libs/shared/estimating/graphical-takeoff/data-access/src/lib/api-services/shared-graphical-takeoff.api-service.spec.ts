@@ -394,10 +394,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
 
   it('endRun should call sharedGraphicalTakeoffFacade.endRun', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-    const continueRun = true;
 
-    api.endRun(continueRun);
+    api.endRun();
 
-    expect(sharedGraphicalTakeoffFacade.endRun).toHaveBeenCalledWith(continueRun);
+    expect(sharedGraphicalTakeoffFacade.endRun).toHaveBeenCalled();
   });
 });

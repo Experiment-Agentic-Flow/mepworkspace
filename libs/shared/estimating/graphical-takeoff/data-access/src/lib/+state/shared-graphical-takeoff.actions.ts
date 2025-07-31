@@ -40,7 +40,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Undo In Run': emptyProps(),
     'Cancel Run': props<{ isExternal: boolean }>(),
     'Cancel Run Success': props<CancelRunData>(),
-    'End Run': props<{ continueRun: boolean }>(),
+    'End Run': emptyProps(),
     'Set Canvas Tool': props<{ canvasTool: CanvasTool }>(),
     'Set Takeoff In Progress': props<{ takeoffInProgress: TakeoffInProgress }>(),
     'Clear Takeoff In Progress': emptyProps(),
