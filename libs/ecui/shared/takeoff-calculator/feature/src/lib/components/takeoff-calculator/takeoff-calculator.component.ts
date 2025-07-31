@@ -53,7 +53,7 @@ export enum TakeoffCalculatorStatus {
 })
 export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, OnInit {
   readonly linkedValueDifferentErrorCode = "linkedValueDifferent";
-  showInputConsoleMessages = true;
+  showInputConsoleMessages = false;
   variablesList: TakeoffVariable[] = [];
   hideVariables = false;
   calculationResultLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint, "V6:Z-");
@@ -205,7 +205,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
                      || this.takeoffCalculatorEstimateItem?.takeoffUnit != estimateItem?.takeoffUnit);
                      
     if (this.showInputConsoleMessages)
-      console.log("Recieved item.  New: " + newOrChangedItem);
+      console.log("Received item.  New: " + newOrChangedItem);
 
     if (newOrChangedItem) {
       this.formulaSelectLogic.errorCode = "";

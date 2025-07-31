@@ -204,7 +204,7 @@ export class CreateEstimateComponent implements OnInit, OnDestroy {
     return this.name.hasValue ? this.name.value : '';
   }
 
-  get toolTipProjectSize() {
+  get toolTipJobSize() {
     return this.sizeLogic.hasValue ? this.sizeLogic.value : '';
   }
 

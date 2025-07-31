@@ -1343,8 +1343,8 @@
     "createEstimate": {
       "title": "Create New Estimate",
       "estimateName": "Estimate name",
-      "projectSize": "Project Size",
-      "projectSizePlaceholder": "Optional",
+      "jobSize": "Job Size",
+      "jobSizePlaceholder": "Optional",
       "untitled": "Estimate"
     },
     "cannotMoveEstimate": {
@@ -1426,7 +1426,7 @@
       }        
     },
     "tabName": {
-      "estimate": "Estimate",  
+      "jobEstimate": "Job/Estimate",  
       "client": "Client",  
       "custom": "Custom"  
     },
@@ -1491,20 +1491,20 @@
     },
     "estimateInfo": {
       "section": {
-        "estimate": "Estimate",  
+        "jobEstimate": "Job/Estimate",  
         "client": "Client",  
         "wbs": "WBS",
         "misc": "Miscellaneous"
       },      
-      "estimate" :  {
-        "projectSize": "Project Size",
-        "projectUnit": "Project Unit",
-        "projectCode": "Project Code",
-        "projectDuration": "Project Duration",
+      "jobEstimate" :  {
+        "jobSize": "Job Size",
+        "jobUnit": "Job Unit",
+        "jobCode": "Job Code",
+        "jobDuration": "Job Duration",
         "estimateType": "Estimate Type",
         "estimateStatus": "Estimate Status",
         "estimatorName": "Estimator",
-        "startDate": "Start Date",
+        "startDate": "Job Start Date",
         "bidDueDate": "Bid Due Date and Time",
         "bidStatus": "Bid Status"
       },
