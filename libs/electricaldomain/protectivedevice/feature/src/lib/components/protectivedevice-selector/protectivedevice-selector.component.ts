@@ -12,6 +12,7 @@ import { ProtectivedeviceSelectorNavigationService } from '../../../../../../com
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
 import { DeviceData, FilterResponseOption, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
 import { loader } from '../../transloco.scope';
+import { noExternalNavRequired } from '../../../../../../common/data-access/src/lib/common.constants';
 
 @Component({
     selector: 'mep-protectivedevice-selector',
@@ -374,7 +375,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     this.navigationService.isAutoRating = selectionDevice.rating === -1;
     this.navigationService.rating = selectionDevice.rating;
 
-    this.router.navigate([this.navigationService.deviceCallerPath], { queryParams: this.returnPathQueryParams });
+    this.router.navigate([this.navigationService.deviceCallerPath], { queryParams: this.returnPathQueryParams, state: { [noExternalNavRequired] : true  } });
   }
 
   isCancelButtonVisible(): boolean {
@@ -382,6 +383,6 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   }
 
   cancel(): void {
-    this.router.navigate([this.navigationService.deviceCallerPath], { queryParams: this.returnPathQueryParams });
+    this.router.navigate([this.navigationService.deviceCallerPath], { queryParams: this.returnPathQueryParams, state: { [noExternalNavRequired]: true }  });
   }
 }
