@@ -12,7 +12,7 @@ import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/proj
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_ACCESS, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

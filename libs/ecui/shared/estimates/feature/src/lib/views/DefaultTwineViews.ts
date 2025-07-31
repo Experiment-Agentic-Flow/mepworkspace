@@ -6,7 +6,7 @@ import { CostType } from '../data/CostType';
 import { WbsItem } from '../data/WbsItem';
 import { WbsType } from '../data/WbsType';
 import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageRowItem } from "../data/totalspagerowitem";
 import { TypeId } from "../data/TypeId";

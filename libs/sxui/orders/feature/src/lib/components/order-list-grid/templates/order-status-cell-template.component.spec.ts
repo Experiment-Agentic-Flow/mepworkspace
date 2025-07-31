@@ -1,6 +1,6 @@
 import { TestBed, waitForAsync } from "@angular/core/testing";
 import { OrderStatusEnum } from "@hcworkspace/sxui/orders/model";
-import { TranslocoLocaleService } from "@ngneat/transloco-locale";
+import { TranslocoLocaleService } from "@jsverse/transloco-locale";
 import { OrderStatusCellTemplateComponent } from "./order-status-cell-template.components";
 
 describe('OrderStatusCellTemplateComponent', () => {

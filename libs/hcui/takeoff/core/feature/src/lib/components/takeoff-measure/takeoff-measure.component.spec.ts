@@ -7,7 +7,7 @@ import { TakeoffMeasureFacade } from '@hcworkspace/hcui/takeoff/core/data-access
 import { ActiveTakeoff, TakeoffMeasure } from '@hcworkspace/hcui/takeoff/core/model';
 import { ClearButtonDirective } from '@hcworkspace/shared/legacy/ui';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxNumberBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';

@@ -5,7 +5,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Currency } from '@hcworkspace/shared/utilities/region';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import * as pbi from 'powerbi-client';

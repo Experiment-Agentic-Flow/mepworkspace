@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DistributorsGridColumnDefinition } from './distributors-grid-column-definition';
 import { DistributorsGridConfig } from './distributors-grid.config';
 import { StateService } from '../../../application-services/state.service';

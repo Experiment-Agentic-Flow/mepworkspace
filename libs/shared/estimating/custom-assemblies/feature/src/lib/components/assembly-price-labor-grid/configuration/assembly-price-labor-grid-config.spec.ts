@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 
 import { AssemblyPriceLaborGridColumnDefinition } from './assembly-price-labor-grid-column-definition';
 import { AssemblyPriceLaborGridConfig } from './assembly-price-labor-grid-config';
