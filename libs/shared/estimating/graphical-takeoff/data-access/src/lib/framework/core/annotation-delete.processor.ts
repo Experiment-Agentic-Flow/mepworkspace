@@ -26,6 +26,7 @@ import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
+import { select } from '@ngrx/store';
 
 @Injectable({
   providedIn: 'root',
@@ -108,7 +109,15 @@ export class AnnotationDeleteProcessor {
       }
 
       if (group[0].groupType === MiscFabricGroupType.selectionRectangle) {
-         return false; 
+        if (group[0].forceDelete){
+          const returnedGroup = Selector.getGroupByObject(group[0]);
+          ActiveCanvas.canvas.remove(<any>returnedGroup);
+          this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle();
+          ActiveCanvas.canvas.requestRenderAll();
+        }
+
+        return false;
+         
       }
 
       const tryDelete = (object) => {

@@ -13,6 +13,7 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { CanvasToolHandler } from './tool.handler';
 import Constants from '../config/constants';
+import { thirdHarmonicL1 } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Injectable({
   providedIn: 'root',
@@ -48,6 +49,7 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
       return;
     }
 
+    this.sharedGraphicalTakeoffFacade.hideAnnotationButtons();
     this.mouseStartCoord = this.canvas.getPointer(event.e);
     this.options.groupId = ObjectUtils.generateGuid();
     this.rectangle = this.objectFactory.buildRectangle(
@@ -75,6 +77,7 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
 
         this.utilities.moveToMainCanvas(this.rectangle);
         this.sharedGraphicalTakeoffFacade.saveSelectionRectangle([this.rectangle]);
+        this.sharedGraphicalTakeoffFacade.displayAnnotationButtons(this.rectangle);
         this.resetToolState();
       }
     }

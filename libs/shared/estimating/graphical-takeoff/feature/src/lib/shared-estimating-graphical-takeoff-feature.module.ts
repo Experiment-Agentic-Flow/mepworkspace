@@ -58,6 +58,7 @@ import { ToolbarButtonsComponent } from './components/toolbar-buttons/toolbar-bu
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { UpperCaseKeyboardShortcutPipe } from './pipes/upperCaseKeyboardShortcutPipe';
 import { featureScopeFactory } from './transloco.scope';
+import { AnnotationButtonsPanelComponent } from './components/annotation-buttons-panel/annotation-buttons-panel.component';
 import { CanvasLassoToolbarComponent } from './components/canvas-lasso-toolbar/canvas-lasso-toolbar.component';
 
 @NgModule({
@@ -120,6 +121,7 @@ import { CanvasLassoToolbarComponent } from './components/canvas-lasso-toolbar/c
     DetachedGraphicalTakeoffToolbarComponent,
     DrawingsListPanelComponent,
     HoverPanelComponent,
+    AnnotationButtonsPanelComponent,
     MainGraphicalTakeoffToolbarComponent,
     DrawingsListPanelItemComponent,
     KeyboardShortcutsComponent,
@@ -137,6 +139,7 @@ import { CanvasLassoToolbarComponent } from './components/canvas-lasso-toolbar/c
     CanvasNavigationToolbarComponent,
     CanvasWorkflowToolbarComponent,
     HoverPanelComponent,
+    AnnotationButtonsPanelComponent,
     AddImageComponent,
     MainGraphicalTakeoffToolbarComponent,
     KeyboardShortcutsComponent,
