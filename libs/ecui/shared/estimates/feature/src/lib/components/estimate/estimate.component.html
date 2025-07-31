@@ -374,8 +374,8 @@
           *ngIf="showAddItemScreen"
           [id]="'add-item-estimate'"
           [attributeWbsTypeIds]="attributeWbsTypeIds"
-          [estimateId]="mepEst?.id"
-          [projectId]="mepEst?.projectId"
+          [estimateId]="estimate?.id"
+          [projectId]="estimate?.projectId"
           (okClicked)="closeEstimateAddItemPopup($event, true)"
           (cancelClicked)="closeEstimateAddItemPopup($event, false)"
           #estimateAddItem
@@ -481,7 +481,7 @@
   <view-popup
     #viewPopup
     [id]="'view-popup'"
-    [projectId]="mepEst?.projectId"
+    [projectId]="estimate?.projectId"
     [getCopyOfName]="getCopyOfViewName"
     (close)="closeViewModal($event)"
   ></view-popup>
