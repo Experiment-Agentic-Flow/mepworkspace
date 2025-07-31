@@ -313,7 +313,8 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((downloadFilesData: DownloadFilesData) => {
-        this.toastConfig = this.toastControlService.getFailedToastConfig(downloadFilesData.filesIds.length, '560px');
+        this.toastConfig = this.toastControlService.getFailedToastConfig(
+          downloadFilesData.filesIds.length, downloadFilesData.message, '560px');
         this.displayToastNotification();
       });
   }

@@ -46,6 +46,7 @@ export interface DownloadState {
 
 export interface DownloadFilesData {
   screenType: string;
+  message?: string;
   filesIds: string[];
   productsIds?: number[];
 }
