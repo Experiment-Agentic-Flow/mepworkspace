@@ -5,6 +5,7 @@ import {
   CanvasTooltipInfo,
   DecorationSpecialTypes,
   FabricObject,
+  MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
@@ -31,20 +32,37 @@ export class CursorEventsProcessor {
     this.registerMostRecentMouseEvent(e);
   }
 
-  onMouseUp(e: MouseEvent, target: FabricObject) {
+  onMouseUp(e: MouseEvent, target: any) {
     this.registerMostRecentMouseEvent(e);
 
     if (UncountUtils.isUncountActive() && this.annotatonObjectInfo.isTakeoffType(target)) {
       target.counted = !target.counted;
       this.utilities.setObjectSpecialStyle(target);
-      this.dataSerializer.saveGroupByObject(target, {
+      this.dataSerializer.saveGroupByObject(<any>target, {
         isNew: false,
         unCount: false,
         notify: true,
         context: null,
-        runEnded: false,
+        runEnded: false,  
         actionType: target.counted ? ActionType.includeCount : ActionType.excludeCount,
       });
+    }
+
+    if (!this.sharedGraphicalTakeoffFacade.canvasTool()) {
+      let tooltipInfo: CanvasTooltipInfo = null;
+
+      if (target?.groupType === MiscFabricGroupType.selectionRectangle) {
+        const coords = new fabric.Point(e.offsetX, e.offsetY);
+        tooltipInfo = {
+          display: true,
+          groupType: target.groupType,
+          coords,
+          linkedView: target.linkedView,
+          multiDrawingLink: target.multiDrawingLink,
+        };
+      }
+
+      this.sharedGraphicalTakeoffFacade.displayAnnotationButtons(target);
     }
   }
 
@@ -69,7 +87,7 @@ export class CursorEventsProcessor {
         };
       }
 
-      this.sharedGraphicalTakeoffFacade.displayCanvasTooltip(tooltipInfo);
+      //this.sharedGraphicalTakeoffFacade.displayCanvasTooltip(tooltipInfo);
     }
   }
 

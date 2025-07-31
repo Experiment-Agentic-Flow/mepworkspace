@@ -147,6 +147,7 @@ export class ObjectEventsProcessor {
       }
       case MiscFabricGroupType.selectionRectangle: {
         this.sharedGraphicalTakeoffFacade.saveSelectionRectangle([object]);
+        //this.sharedGraphicalTakeoffFacade.displayAnnotationButtons(object);
         break;
       }
       default: {
@@ -178,6 +179,12 @@ export class ObjectEventsProcessor {
         }
       }
     }
+
+    if (e.target.groupType === MiscFabricGroupType.selectionRectangle) {
+      //this.sharedGraphicalTakeoffFacade.displayAnnotationButtons(e.target);
+    }
+    
+
   }
 
   onObjectSelected(e: {
