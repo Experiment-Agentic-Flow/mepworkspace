@@ -38,6 +38,7 @@ import { DrawingCompareService } from '../services/drawing-compare.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 
 @Injectable()
 export class AnnotationsEffects implements OnInitEffects, OnDestroy {
@@ -233,7 +234,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
             crudOperation: CrudOperation.save,
           });
         });
-        
+
         if (annotationGroupSaveObjects.some((group) => group.annotationGroup.estimateLineItemId)) {
           const payload: AnnotationGroupPersistenceData = {
             groupsToCreate: annotationGroupSaveObjects.map((obj) => obj.annotationGroup),
@@ -718,6 +719,19 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
             );
           })
         );
+      })
+    )
+  );
+
+  editTypicalTakeoffSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorEvents.editTypicalSuccess),
+      mergeMap((action) => {
+        if (action.deletedAnnotationGroupIds.length > 0) {
+          return of(AnnotationActions.editTypicalTakeoffSuccess(action.deletedAnnotationGroupIds));
+        } else {
+          return EMPTY;
+        }
       })
     )
   );
