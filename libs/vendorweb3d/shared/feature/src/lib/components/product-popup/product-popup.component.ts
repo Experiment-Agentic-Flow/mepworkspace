@@ -96,6 +96,11 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   initiateFileDownload(event: { downloadOptions: DownloadOptions; fileId?: number }): void {
+    if (this.fileDownloadService.isDownloadInProgress()) {
+      this.popupService.switchPopup(true, PopupType.DownloadInProgress);
+      return;
+    }
+
     this.selectedDownloadOptions = event.downloadOptions;
     this.selectedFileId = event.fileId;
     this.guestTermsFacade.acceptedGuestTerms$.pipe(takeUntil(this.unsubscribe$)).subscribe((acceptedGuestTerms) => {
