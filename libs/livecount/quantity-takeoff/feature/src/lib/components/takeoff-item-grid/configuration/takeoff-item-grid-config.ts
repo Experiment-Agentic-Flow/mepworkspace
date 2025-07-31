@@ -444,14 +444,16 @@ export class TakeoffItemGridConfig {
    * @returns A new PropertyDetail object
    */
   private createNewPropertyDetail(value: any, isManuallyEdited: boolean, propertyType: PropertyType): PropertyDetail {
+    const unit = getUnitForPropertyType(propertyType, this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale);
     return {
-      value: value,
+      value,
       originalValue: null,
-      isManuallyEdited: isManuallyEdited,
+      isManuallyEdited,
       quantityTakeoffId: null,
       annotationId: null,
       hasAnnotation: false,
-      propertyType: propertyType,
+      propertyType,
+      unit
     } as PropertyDetail;
   }
 

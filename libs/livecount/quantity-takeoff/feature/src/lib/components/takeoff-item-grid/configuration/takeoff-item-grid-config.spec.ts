@@ -884,6 +884,7 @@ describe('TakeoffItemGridConfig', () => {
         originalValue: null,
         propertyType: undefined,
         quantityTakeoffId: null,
+        unit: ""
         value: '10',
       });
       expect((config as any).updateEstimateItemOrElementOnOPFS).toHaveBeenCalledWith(
