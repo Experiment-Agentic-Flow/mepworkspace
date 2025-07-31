@@ -55,6 +55,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       paging: {
         pageSize: undefined,
       },
+      sorting : {
+        mode: 'none',
+      },
       onContentReady: undefined,
       onEditingStart: undefined,
       onEditorPreparing: undefined,
