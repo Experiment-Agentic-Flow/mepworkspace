@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ViewPopupComponent } from './view-popup.component';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';

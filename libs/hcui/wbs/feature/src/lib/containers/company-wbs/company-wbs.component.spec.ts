@@ -9,7 +9,7 @@ import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { CompanyWbsComponent } from './company-wbs.component';

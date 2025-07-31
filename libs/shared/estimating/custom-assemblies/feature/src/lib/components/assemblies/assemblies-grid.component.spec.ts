@@ -7,7 +7,7 @@ import {
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridOptions, RowMove } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 

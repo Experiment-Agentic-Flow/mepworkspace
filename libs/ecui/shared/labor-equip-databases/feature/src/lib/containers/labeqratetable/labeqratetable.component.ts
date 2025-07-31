@@ -12,7 +12,7 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { forkJoin, Subject, Subscription } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ContextMenu } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { LabEqRateTableStatusBar } from './labeqratetable-statusbar';
 import {

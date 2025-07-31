@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { VersionDrawingsSelectionGridColumnDefinition } from './configuration/version-drawings-selection-grid-column-definition';
 import { VersionDrawingsSelectionGridConfig } from './configuration/version-drawings-selection-grid.config';
 

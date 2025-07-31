@@ -1,5 +1,5 @@
 import { EventEmitter} from "@angular/core";
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { EstimateInfoSectionClient, EstimateInfoSectionEstimate } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { TextInputLogicMode } from "@hcworkspace/ecui/ui-common";

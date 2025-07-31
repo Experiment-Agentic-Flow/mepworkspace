@@ -4,7 +4,7 @@ import { GenericCpcConductor, GenericCpcConductorOptions, CableFacade } from '@h
 import { Observable } from 'rxjs';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { FormsModule } from '@angular/forms';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 defineCustomElements();
 
 @Component({

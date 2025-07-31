@@ -1,4 +1,4 @@
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { WbsItemsBrowser } from "./wbs-items-browser";
 import { WbsHierarchy, WbsItemDto, BrowserListWbsItem, WbsItem, WbsTypeDto, WbsType } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { SearchState } from "@hcworkspace/ecui/ui-common";

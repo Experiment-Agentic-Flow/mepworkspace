@@ -6,7 +6,7 @@ import { EstimateDataSource } from './EstimateDataSource';
 import { EstimatingEntity } from './TwineRec';
 import { FieldPath, RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, DataType } from '@hcworkspace/ecui/utils-common-model';
-import { TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoTestingModule } from "@jsverse/transloco";
 import { TestBed } from "@angular/core/testing";
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
 import { of } from 'rxjs';
