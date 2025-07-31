@@ -42,10 +42,21 @@ describe('SummaryGridColumnDefinition', () => {
   describe('configure summary columns', () => {
     const cases = [
       {
+        propertyName: 'isAssembly',
+        expected: {
+          dataField: 'isAssembly',
+          allowSorting: false,
+          sortIndex: 0,
+          sortOrder: 'desc',
+          visible: false,
+          cssClass: 'hide-sort-icon'
+        },
+      },
+      {
         propertyName: 'itemId',
         expected: {
           dataField: 'itemId',
-          allowSorting: true,
+          allowSorting: false,
           sortIndex: 99,
           sortOrder: 'asc',
           visible: false,
@@ -59,7 +70,6 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
-          sortIndex: 0,
           sortOrder: 'asc',
           allowFiltering: true,
           allowGrouping: true,
@@ -84,7 +94,6 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
-          sortIndex: 1,
           sortOrder: 'asc',
           allowFiltering: true,
           customCellTemplate: {

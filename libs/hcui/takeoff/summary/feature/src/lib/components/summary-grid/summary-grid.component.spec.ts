@@ -46,7 +46,8 @@ describe('SummaryGridComponent', () => {
       sorting: {},
       onOptionChanged: undefined,
       columns: [
-        <any>'itemId',
+        <any>'isAssembly',
+        'itemId',
         'catalogNumber',
         'drawing',
         'itemDescription',
@@ -763,6 +764,83 @@ describe('SummaryGridComponent', () => {
     }));
   });
 
+  describe('Cell Preparation', () => {
+    it('should add read-only-cell class to assembly item cells that allow editing', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      const cellElement = document.createElement('div');
+      const cellPreparedEvent = <any>{
+        rowType: 'data',
+        column: { allowEditing: true },
+        data: { isAssembly: true },
+        cellElement: cellElement,
+      };
+
+      mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
+
+      expect(cellElement.classList.contains('read-only-cell')).toBe(true);
+    });
+
+    it('should not add read-only-cell class to non-assembly item cells', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      const cellElement = document.createElement('div');
+      const cellPreparedEvent = <any>{
+        rowType: 'data',
+        column: { allowEditing: true },
+        data: { isAssembly: false },
+        cellElement: cellElement,
+      };
+
+      mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
+
+      expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+    });
+
+    it('should not add read-only-cell class when row type is not data', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      const cellElement = document.createElement('div');
+      const cellPreparedEvent = <any>{
+        rowType: 'header', // Different row type
+        column: { allowEditing: true },
+        data: { isAssembly: true },
+        cellElement: cellElement,
+      };
+
+      mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
+
+      expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+    });
+
+    it('should not add read-only-cell class when column does not allow editing', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cellElement = document.createElement('div');
+      const cellPreparedEvent = <any>{
+        rowType: 'data',
+        column: { allowEditing: false }, // Column does not allow editing
+        data: { isAssembly: true },
+        cellElement: cellElement,
+      };
+
+      mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
+
+      expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+    });
+  });
+
   describe('Discount Multiplier Editing', () => {
     it('should cancel discount multiplier edit when unit price is zero', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
@@ -962,10 +1040,7 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('Net Price Cell Icon Notifications', () => {
-    [
-      { priceOrigin: PriceOrigin.UserDefined },
-      { priceOrigin: PriceOrigin.UserDiscounted },
-    ].forEach((arg) => {
+    [{ priceOrigin: PriceOrigin.UserDefined }, { priceOrigin: PriceOrigin.UserDiscounted }].forEach((arg) => {
       it('should show when the net price is user-defined', () => {
         const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
         columnDefinition.netPrice.dataField = 'netPrice';
@@ -999,7 +1074,7 @@ describe('SummaryGridComponent', () => {
         column: { dataField: columnDefinition.netPrice.dataField },
         data: {
           netPrice: 1.23,
-          priceOrigin: undefined
+          priceOrigin: undefined,
         },
       });
 
@@ -1180,9 +1255,14 @@ describe('SummaryGridComponent', () => {
     });
   });
 
-  describe('Sorting', () => {
-    it('should maintain the position of the row being edited when sorting on ANY column(s) with non-distinct values', () => {
+  describe('Option Changed Handling', () => {
+    it('should apply sorting for isAssembly and itemId columns when any column sort order changes', () => {
+      // Arrange
       const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
+      jest.spyOn(columnDefinitions, 'isAssembly', 'get').mockReturnValue({
+        dataField: 'isAssembly',
+        sortIndex: 0,
+      });
       jest.spyOn(columnDefinitions, 'itemId', 'get').mockReturnValue({
         dataField: 'itemId',
         sortIndex: 99,
@@ -1211,7 +1291,12 @@ describe('SummaryGridComponent', () => {
       subject.gridOptions.onOptionChanged(args);
 
       // Assert
-      expect(instance.columnOption).toHaveBeenCalledWith('itemId', {
+      expect(instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(instance.columnOption).toHaveBeenNthCalledWith(1, 'isAssembly', {
+        sortOrder: 'desc',
+        sortIndex: 0,
+      });
+      expect(instance.columnOption).toHaveBeenNthCalledWith(2, 'itemId', {
         sortOrder: 'asc',
         sortIndex: 99,
       });
@@ -1710,7 +1795,7 @@ describe('SummaryGridComponent', () => {
       contentViewTypeSubject.next(ContentViewType.NAMechanical);
       fixture.detectChanges();
 
-      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns.length).toEqual(9);
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns.length).toEqual(10);
       expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
         <any>'priceUnit'
       );
