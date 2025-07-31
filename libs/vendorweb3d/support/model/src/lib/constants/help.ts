@@ -58,6 +58,6 @@ export const HELP_TEXT_BLOCKS: HelpTextBlock[] = [
   },
   {
     title: '9. Which type of content can I access on this site?',
-    text: ['RFA and ITM files for pipes, valves and pipe fittings in an unlocked format'],
+    text: ['RFA and ITM files for pipes, valves and pipe fittings in an unlocked format.'],
   },
 ];
