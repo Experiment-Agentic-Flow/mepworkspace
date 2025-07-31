@@ -129,8 +129,7 @@ export class DownloadFilesService {
           }
         }
       }
-    } catch (error) {
-      console.error(error);
+    } catch {
       this.downloadFilesFailed.next({
         screenType,
         filesIds: downloadScreenState.failedDownloadedFilesIds,

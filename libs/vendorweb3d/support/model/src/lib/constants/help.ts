@@ -15,32 +15,32 @@ export const HELP_TEXT_BLOCKS: HelpTextBlock[] = [
     title: '3. How do I use this site?',
     text: [
       `Search for plumbing/mechanical products by product type or manufacturer.
-      Use filters to refine results then select and download the products you need.,`,
+      Use filters to refine results then select and download the products you need.`,
     ],
   },
   {
     title: '4. Which manufacturers are represented?',
     text: [
       `Manufacturers on Buildable Content are hand selected based on their vendor/supplier relationship with Ferguson.
-      This guarantees that the models are not only compatible with your VDC software, but also procurable from Ferguson.,
-      Please contact us to let us know if the manufacturer you are looking for is missing. 
-      We’re consistently adding manufacturers to the site.,`,
+      This guarantees that the models are not only compatible with your VDC software, but also procurable from Ferguson.
+      Please contact us to let us know if the manufacturer you are looking for is missing.
+      We’re consistently adding manufacturers to the site.`,
     ],
   },
   {
     title: '5. What can be found on this site?',
     text: [
       `Buildable Content is here to support a model-based procurement workflow for commercial mechanical contractors.
-      Design/detailers can download Revit 2024 families (RFA files) 
+      Design/detailers can download Revit 2024 families (RFA files)
       and ITM file downloads of products of the manufacturers Ferguson carries.
-      These files are compatible with and can be used immediately in your Revit 2024 or 
+      These files are compatible with and can be used immediately in your Revit 2024 or
       Autodesk Fabrication MEP software, respectively, and purchased from Ferguson.`,
     ],
   },
   {
     title: '6. Does it cost anything to get access to the Buildable Content?',
     text: [
-      `No. Buildable Content, through a strategic alliance between Trimble and Ferguson, 
+      `No. Buildable Content, through a strategic alliance between Trimble and Ferguson,
       enables you to digitally prototype building systems with manufacturer-specific dynamic content and generate an accurate
       bill of materials (BOM) for seamless procurement at no cost.`,
     ],
