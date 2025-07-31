@@ -53,16 +53,16 @@ export class ToastControlService {
     };
   }
 
-  getFailedToastConfig(failedFilesCount: number, width: string): ToastConfig {
+  getFailedToastConfig(failedFilesCount: number, message: string, width: string): ToastConfig {
     return {
       width: width,
       mode: ToastMode.Error,
       linkMessage: null,
       filesCount: failedFilesCount,
-      message:
-      !failedFilesCount || failedFilesCount === 0
+      message: message ||
+      (!failedFilesCount || failedFilesCount === 0
         ? 'Items have ' + ToastMessage.DownloadFailed
-        : (failedFilesCount === 1 ? 'item has' : 'items have') + ' ' + ToastMessage.DownloadFailed,
+        : (failedFilesCount === 1 ? 'item has' : 'items have') + ' ' + ToastMessage.DownloadFailed),
       icon: '/assets/images/icons/error-icon.svg',
     };
   }

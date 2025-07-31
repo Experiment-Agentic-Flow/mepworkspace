@@ -375,7 +375,7 @@ describe('DownloadsPopupComponent', () => {
         screenType: DownloadScreenType.DownloadPopup,
         filesIds: failedProductIds,
       });
-      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(failedProductIds.length, '720px');
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(failedProductIds.length, undefined, '720px');
       expect(component.toastConfig).toEqual({});
       expect(component.showToastNotification).toBe(true);
     });
@@ -383,7 +383,16 @@ describe('DownloadsPopupComponent', () => {
     it('should display toast notification if downloadFilesFailed but no failed product IDs', () => {
       component.ngOnInit();
       downloadFilesService.downloadFilesFailed.next({ screenType: DownloadScreenType.DownloadPopup, filesIds: [] });
-      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(0, '720px');
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(0, undefined, '720px');
+      expect(component.toastConfig).toEqual({});
+      expect(component.showToastNotification).toBe(true);
+    });
+
+    it('should display toast notification if downloadFilesFailed with message', () => {
+      component.ngOnInit();
+      downloadFilesService.downloadFilesFailed.next(
+        { screenType: DownloadScreenType.DownloadPopup, message: 'Test message', filesIds: [] });
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(0, 'Test message', '720px');
       expect(component.toastConfig).toEqual({});
       expect(component.showToastNotification).toBe(true);
     });
@@ -399,9 +408,9 @@ describe('DownloadsPopupComponent', () => {
 
   describe('cancelDownload', () => {
     it('should call cancelDownload on fileDownloadService', () => {
-    component.cancelDownload();
+      component.cancelDownload();
 
-    expect(downloadFilesService.cancelDownload).toHaveBeenCalledWith(DownloadScreenType.DownloadPopup);
+      expect(downloadFilesService.cancelDownload).toHaveBeenCalledWith(DownloadScreenType.DownloadPopup);
     });
   });
 
@@ -552,7 +561,7 @@ describe('DownloadsPopupComponent', () => {
       component.openReportFittingIssuesPopup('2itm');
 
       expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.ReportFittingIssues);
-      expect(fittingIssuesFacade.reportFittingIssueProductInfo).toHaveBeenCalledWith(2, 'itm',  'file2', null);
+      expect(fittingIssuesFacade.reportFittingIssueProductInfo).toHaveBeenCalledWith(2, 'itm', 'file2', null);
     });
 
     it('should display toast when report fitting issue success', () => {
