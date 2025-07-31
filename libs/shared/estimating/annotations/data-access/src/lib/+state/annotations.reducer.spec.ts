@@ -1369,11 +1369,15 @@ describe('Annotations Reducer', () => {
 
       const updatedGroup1 = result.pendingAnnotationGroupsById['group-1'];
       expect('multiDrawingLink' in updatedGroup1.annotations[1]).toBe(true);
-      expect((updatedGroup1.annotations[1] as any).multiDrawingLink).toEqual((group1.annotations[1] as any).multiDrawingLink);
+      expect((updatedGroup1.annotations[1] as any).multiDrawingLink).toEqual(
+        (group1.annotations[1] as any).multiDrawingLink
+      );
 
       const updatedGroup2 = result.pendingAnnotationGroupsById['group-2'];
       expect('multiDrawingLink' in updatedGroup2.annotations[0]).toBe(true);
-      expect((updatedGroup2.annotations[0] as any).multiDrawingLink).toEqual((group2.annotations[0] as any).multiDrawingLink);
+      expect((updatedGroup2.annotations[0] as any).multiDrawingLink).toEqual(
+        (group2.annotations[0] as any).multiDrawingLink
+      );
     });
   });
 
@@ -4263,6 +4267,46 @@ describe('Annotations Reducer', () => {
       } as AnnotationsState;
 
       const action = annotationsActions.deleteTakeoffSuccess([deletedAnnotationGroupId]);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups).toEqual([
+        {
+          id: '111',
+          annotations: [],
+          drawingId: '222',
+          estimateId: '333',
+          estimateLineItemId: '999',
+          order: 1,
+        },
+      ]);
+    });
+  });
+
+  describe('editTypicalTakeoffSuccess', () => {
+    it('should remove the deleted annotation group with the passed in id', () => {
+      const deletedAnnotationGroupId = '156';
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '999',
+            order: 1,
+          },
+          {
+            id: deletedAnnotationGroupId,
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+          },
+        ],
+      } as AnnotationsState;
+
+      const action = annotationsActions.editTypicalTakeoffSuccess([deletedAnnotationGroupId]);
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual([

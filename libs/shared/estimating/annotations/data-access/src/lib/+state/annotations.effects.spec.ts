@@ -43,6 +43,7 @@ import { updateAnnotationBaseFilters, updateAnnotationFilterCategories } from '.
 import { AnnotationsEffects } from './annotations.effects';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 
 describe('AnnotationsEffects', () => {
   let actions$: Observable<any>;
@@ -1415,7 +1416,7 @@ describe('AnnotationsEffects', () => {
       actions$ = hot('a', { a: AnnotationsActions.commitPendingAnnotationGroups([annotationGroup]) });
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      
+
       expect(annotationsEffects.commitPendingAnnotationGroups$).toBeObservable(
         hot('a', { a: AnnotationsActions.linkedAnnotationGroupsPersistenceRequiresHandling(expectedPayload) })
       );
@@ -2710,4 +2711,36 @@ describe('AnnotationsEffects', () => {
       consoleErrorSpy.mockRestore();
     });
   });
+
+  describe('editTypicalTakeoffSuccess$', () => {
+    it('should dispatch editTypicalTakeoffSuccess when deletedAnnotationGroupIds is non-empty', async () => {
+      const deletedAnnotationGroupIds = ['group1', 'group2'];
+      actions$ = of({
+        type: TakeoffOrchestratorEvents.editTypicalSuccess.type,
+        deletedAnnotationGroupIds,
+      });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      const result = await firstValueFrom(annotationsEffects.editTypicalTakeoffSuccess$);
+      expect(result.type).toEqual(AnnotationsActions.editTypicalTakeoffSuccess.type);
+      expect((result as any).deletedAnnotationGroupIds).toEqual(deletedAnnotationGroupIds);
+    });
+
+    it('should emit nothing when deletedAnnotationGroupIds is empty', async () => {
+      actions$ = of({
+        type: TakeoffOrchestratorEvents.editTypicalSuccess.type,
+        deletedAnnotationGroupIds: [],
+      });
+
+      const annotationsEffects = TestBed.inject(AnnotationsEffects);
+      let emitted = false;
+      const subscription = annotationsEffects.editTypicalTakeoffSuccess$.subscribe(() => {
+        emitted = true;
+      });
+      // Wait a tick to allow emission if any
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(emitted).toBe(false);
+      subscription.unsubscribe();
+    });
+  })
 });
