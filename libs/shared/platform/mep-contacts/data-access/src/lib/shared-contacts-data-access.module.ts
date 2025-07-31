@@ -6,8 +6,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { CONTACTS_FEATURE_KEY, contactsReducer, initialContactsState } from './+state/contacts.reducer';
 import { ContactsEffects } from './+state/contacts.effects';
 import { RouterModule } from '@angular/router';
-import { ContactsApiService } from './api-services/contacts-api.service';
-import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
 
 @NgModule({
   imports: [
@@ -16,9 +14,6 @@ import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
     StoreModule.forFeature(CONTACTS_FEATURE_KEY, contactsReducer, { initialState: initialContactsState }),
     EffectsModule.forFeature([ContactsEffects]),
   ],
-  providers: [
-    ContactsService,
-    { provide: ContactsApi, useExisting: ContactsApiService }
-  ],
+  providers: [ContactsService],
 })
 export class SharedContactsDataAccessModule {}

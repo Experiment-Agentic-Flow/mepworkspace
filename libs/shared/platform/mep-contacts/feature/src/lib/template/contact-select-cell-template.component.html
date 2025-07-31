@@ -1,80 +1,80 @@
-    <div
-      *dxTemplate="let cell of 'sourceTemplate'"
-      [attr.data-test-row]="cell.rowIndex"
-      [attr.data-test-field]="cell.column.dataField"
-      (click)="onCellClick(cell, $event)"
+<div
+  *dxTemplate="let cell of 'sourceTemplate'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+  (click)="onCellClick(cell, $event)"
+>
+  <div *transloco="let t; read: 'sharedPlatformMepContactsFeature'" class="contact-select-wrapper dropdown-field">
+    <!-- Always show the dropdown, but make it look like regular text when not editing -->
+    <ng-select 
+      [items]="filteredContacts.length ? filteredContacts : (contacts$ | async)" 
+      [searchable]="true"
+      [clearable]="true"
+      bindValue="id"
+      [bindLabel]="'company'"
+      [ngModel]="cell.data?.supplier || cell.data?.id"
+      [compareWith]="compareContactIds"
+      (change)="onContactChange($event, cell)"
+      appendTo="body"
+      class="contact-dropdown"
+      [ngClass]="{'read-only-appearance': !cell.isEditing}"
+      (open)="onOpen(cell)"
+      (focus)="$event.stopPropagation()"
+      (mousedown)="$event.stopPropagation()"
+      (click)="$event.stopPropagation()"
     >
-      <div *transloco="let t; read: 'sharedPlatformMepContactsFeature'" class="contact-select-wrapper dropdown-field">
-        <!-- Always show the dropdown, but make it look like regular text when not editing -->
-        <ng-select 
-          [items]="filteredContacts.length ? filteredContacts : (contacts$ | async)" 
-          [searchable]="true"
-          [clearable]="true"
-          bindValue="id"
-          [bindLabel]="'company'"
-          [placeholder]="t('selectContact')"
-          [ngModel]="cell.data?.supplier || cell.data?.id"
-          [compareWith]="compareContactIds"
-          [customLabelTemplate]="contactLabelTemplate"
-          (change)="onContactChange($event, cell)"
-          appendTo="body"
-          [readonly]="false"
-          [disabled]="false"
-          class="contact-dropdown"
-          [ngClass]="{'read-only-appearance': !cell.isEditing}"
-          (open)="onOpen()"
-          (focus)="$event.stopPropagation()"
-          (mousedown)="$event.stopPropagation()"
-          (click)="$event.stopPropagation()"
-        >
-<!--           
-          <ng-template ng-label-tmp let-item="item">
-            <div class="contact-option text-truncate">
-              {{ getContactFormattedName(item) }}
-            </div>
-          </ng-template> -->
-
-          <ng-template #contactLabelTemplate let-item="item">
-            <div class="contact-option text-truncate">
-              {{ getContactFormattedName(item) }}
-            </div>
-          </ng-template>
-          
-          <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
-            <div class="contact-option text-truncate">
-              {{ item.company }}
-            </div>
-          </ng-template>
-          
-          <ng-template ng-header-tmp>
-            <div class="search-header">
-              <input 
-                type="text" 
-                class="search-input form-control" 
-                placeholder="Search contacts..."
-                [ngModel]="searchTerm"
-                (ngModelChange)="updateSearch($event)"
-                (input)="updateSearch($event.target.value)"
-                (click)="$event.stopPropagation()"
-                (keydown)="$event.stopPropagation()"
-              />
-            </div>
-          </ng-template>
-          
-          <ng-template ng-footer-tmp>
-            <div class="ng-tag-label footer-action" (click)="onCreateNewContact(cell, $event)">
-              {{ t('createNewContact') }}
-            </div>
-          </ng-template>
-        </ng-select>
-      </div>
-
-<!-- 
-    <mep-contact-select
-        [contacts$]="contacts$"
-        [allowMultipleSelection]="false"
-        (selectedContactsChange)="onSelectedContactsChange($event)"
-        (createNewContact)="onCreateNewContact($event)"
-    ></mep-contact-select> -->
-
-    </div>
+      
+      <ng-template ng-label-tmp let-item="item">
+        <div class="contact-option text-truncate">
+          {{ getContactFormattedName(item) }}
+        </div>
+      </ng-template>
+      
+      <ng-template ng-option-tmp let-item="item" let-search="searchTerm">
+        <div class="contact-option text-truncate" [mepNgOptionHighlight]="search">
+          {{ getContactFormattedName(item) }}
+        </div>
+      </ng-template>
+      
+      <ng-template ng-header-tmp let-item="item" let-clear="clear">
+        <div class="search-header">
+          <span 
+            class="search-icon" 
+            aria-label="Search Icon"
+            aria-hidden="true"
+          >
+            <i class="ticons ticons-search"></i>
+          </span>
+          <input 
+            type="text" 
+            class="search-input form-control" 
+            placeholder="Search contacts..."
+            [ngModel]="searchTerm"
+            (ngModelChange)="updateSearch($event)"
+            (input)="updateSearch($event.target.value)"
+            (click)="$event.stopPropagation()"
+            (keydown)="$event.stopPropagation()"
+          />
+          <span 
+            *ngIf="searchTerm" 
+            class="search-clear-icon" 
+            (click)="updateSearch(''); $event.stopPropagation()" 
+            aria-label="Clear search"
+            aria-hidden="true"
+          >
+            <i class="ticons ticons-clear"></i>
+          </span>
+        </div>
+      </ng-template>
+      
+      <ng-template ng-footer-tmp>
+        <div *ngIf="searchTerm" class="ng-tag-label footer-action add-action" (click)="onAddSearchTermAsContact(searchTerm, null, $event); $event.stopPropagation()">
+          {{ t('addAs') }} "{{ searchTerm }}"
+        </div>
+        <div class="ng-tag-label footer-action create-action" (click)="onCreateNewContact()">
+          {{ t('createNewContact') }}
+        </div>
+      </ng-template>
+    </ng-select>
+  </div>
+</div>
