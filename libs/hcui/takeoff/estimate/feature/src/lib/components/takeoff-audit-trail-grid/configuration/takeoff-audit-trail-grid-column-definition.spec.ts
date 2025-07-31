@@ -280,7 +280,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         },
       },
       {
-        propertyName: 'priceQuantity',
+        propertyName: 'priceUnit',
         expected: {
           dataField: 'priceQuantity',
           alignment: 'right',
@@ -289,7 +289,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         }
       },
       {
-        propertyName: 'laborQuantity',
+        propertyName: 'laborUnit',
         expected: {
           dataField: 'laborQuantity',
           alignment: 'right',
