@@ -9,6 +9,7 @@ import { DxTemplateModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
+import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 
 @Component({
   selector: 'mep-contact-select-cell-template',
@@ -22,35 +23,37 @@ import { TranslocoModule } from '@ngneat/transloco';
     NgSelectModule,
     DxTemplateModule,
     TranslocoModule,
+    SharedUserInterfaceDirectivesModule
   ]
 })
 
-/*
-  [searchable]="true"
-  [clearable]="true"
-  bindLabel="email"
-  bindValue="id"
-  placeholder="{{ t('selectContact') }}"
-  [ngModel]="cell.data?.id"
-  (change)="onContactChange($event, cell)"
-  appendTo="body"
-           */
 export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponent implements OnInit {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
   
-  @Output() createContact = new EventEmitter<any>();
-  @Output() contactSelected = new EventEmitter<{contact: Contact, cell: any}>();
+  // @Output() createContact = new EventEmitter<any>();
+  // @Output() contactSelected = new EventEmitter<{contact: Contact, cell: any}>();
   
   private contactsFacade = inject(ContactsFacade);
-  // We'll override this in ngOnInit with a sorted version
-  contacts$: Observable<Contact[]> = this.contactsFacade.contacts$;
   // Keep a reference to the contacts signal for synchronous access
   contactOptions = this.contactsFacade.contacts();
+  
+  // Create an observable with sorted contacts that auto-unsubscribes
+  contacts$: Observable<Contact[]> = this.contactsFacade.contacts$.pipe(
+    map(contacts => {
+      if (!contacts) return [];
+      // Create a sorted copy of the contacts array
+      return [...contacts].sort((a, b) => this.compareContacts(a, b));
+    }),
+    takeUntilDestroyed() // This is correct usage - in a field initializer
+  );
   
   // For custom search in the header
   searchTerm = '';
   filteredContacts: Contact[] = [];
+  
+  // Store reference to the current active cell
+  currentActiveCell: any = null;
   
   ngOnInit(): void {
     // Load contacts and sort them by our custom compare function
@@ -62,22 +65,9 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
       this.filteredContacts = [...initialContacts].sort((a, b) => this.compareContacts(a, b));
     }
     
-    // Transform the contacts$ observable to sort the contacts and update filteredContacts
-    this.contacts$ = this.contactsFacade.contacts$.pipe(
-      map(contacts => {
-        if (!contacts) return [];
-        // Create a sorted copy of the contacts array
-        const sortedContacts = [...contacts].sort((a, b) => this.compareContacts(a, b));
-        // Update filteredContacts with the complete sorted list
-        this.filteredContacts = sortedContacts;
-        return sortedContacts;
-      })
-    );
     
     // Subscribe to contacts$ to ensure filteredContacts is always updated
-    this.contacts$.pipe(
-      takeUntilDestroyed()
-    ).subscribe(contacts => {
+    this.contacts$.subscribe(contacts => {
       this.filteredContacts = contacts;
       
       // Ensure the selected contact is in the filtered contacts
@@ -88,7 +78,6 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   
   // Update search results as user types
   updateSearch(term: string): void {
-    console.log('Searching for:', term);
     this.searchTerm = term;
     
     const contacts = this.contactsFacade.contacts();
@@ -180,7 +169,7 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     }
     
     if (contact) {
-      this.contactSelected.emit({ contact, cell });
+      // this.contactSelected.emit({ contact, cell });
       
       // Update the cell value through the grid API
       if (cell.component) {
@@ -221,37 +210,39 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
       }
     }
   }
-  
-  onCreateNewContact(cell: any, event?: Event): void {
-    if (event) {
-      event.stopPropagation();
-      event.preventDefault();
-    }
-    
-    this.createContact.emit(cell);
+
+  onCreateNewContact(): void {
+    // Add functionality to create a new contact HON-33073
   }
-  
-  getContactFormattedName(contact: Contact): string {
-    if (!contact) return '';
-    
-    // First try to use the company name if available
-    if (contact.company) {
-      // If we have personal info, include it with the company
-      if (contact.firstName || contact.lastName) {
-        const personName = [contact.firstName, contact.lastName].filter(Boolean).join(' ');
-        return `${contact.company} - ${personName}`;
-      } else {
-        return contact.company;
-      }
+
+  getContactFormattedName(contact: Contact | any) {
+    // Handle our custom objects created by onAddSearchTermAsContact
+    if (contact && contact.supplierName !== undefined) {
+      return contact.supplierName;
+    }
+
+    // If contact is a string (which can happen for manually entered values)
+    if (typeof contact === 'string') {
+      return contact;
     }
     
-    // If no company, use person's name
-    if (contact.firstName || contact.lastName) {
-      return [contact.firstName, contact.lastName].filter(Boolean).join(' ');
+    // Handle standard Contact objects
+    if (contact) {
+      const fullName = [contact.firstName, contact.lastName].join(' ').trim();
+      const formattedName = fullName ? `${contact.company} (${fullName})` : contact.company;
+      return formattedName?.trim() || '';
     }
-    
-    // Fall back to email if we have nothing else
-    return contact.email || 'Unknown Contact';
+
+    return '';
+  }
+
+  searchContactFn(term: string, item: any) {
+    term = term.toLocaleLowerCase();
+    const fullName = [item.firstName, item.lastName].join(' ').toLocaleLowerCase();
+    const company = item.company?.toLocaleLowerCase();
+    const email = item.email?.toLocaleLowerCase();
+
+    return fullName.indexOf(term) > -1 || company?.indexOf(term) > -1 || email?.indexOf(term) > -1;
   }
   
   compareContacts(a: Contact, b: Contact): number {
@@ -279,10 +270,22 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     return id1 === id2;
   }
   
-  onOpen(): void {
-    // Handle dropdown open event without requiring $event parameter
-    // This avoids the "Cannot read properties of undefined (reading 'stopPropagation')" error
-    console.log('Dropdown opened');
+  onOpen(cell: any): void {
+    // Handle dropdown open event
+    console.log('Dropdown opened with cell:', cell);
+    
+    // Set the current active cell when the dropdown is opened
+    if (cell) {
+
+      if (cell.row.cells.some((c: any) => c.validationStatus !== 'valid')) {
+        console.log('Cell is already in edit mode:', cell.row.cells.find((c: any) => c.validationStatus !== 'valid'));
+      }
+
+      this.currentActiveCell = cell;
+      console.log('Current active cell set in onOpen:', this.currentActiveCell);
+    } else {
+      console.warn('No cell provided to onOpen');
+    }
     
     // Reset search term when opening the dropdown
     this.searchTerm = '';
@@ -296,12 +299,177 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
       }
     }, 100);
   }
+
+  onAddSearchTermAsContact(name: string, unusedCell: any, event?: Event): void {
+    console.log('onAddSearchTermAsContact called with search term:', name);
+    
+    if (event) {
+      event.stopPropagation();
+    }
+    
+    // First try using the stored currentActiveCell
+    if (this.currentActiveCell) {
+      console.log('Using stored active cell:', this.currentActiveCell);
+      this.applySearchTermToCell(name, this.currentActiveCell);
+      return;
+    }
+    
+    // If currentActiveCell is not set, try to find an active cell in edit mode
+    console.log('No active cell stored, trying to find one...');
+    
+    // Find all cells for the supplier column
+    const allCells = document.querySelectorAll('[data-test-field="supplier"]');
+    console.log('Found', allCells.length, 'supplier cells');
+    
+    let activeCell: any = null;
+    
+    allCells.forEach((cellElement) => {
+      // Get the cell data
+      const cellData = (cellElement as any).dxTemplateData;
+      if (cellData) {
+        console.log('Checking cell:', cellData);
+        if (cellData.isEditing) {
+          activeCell = cellData;
+          console.log('Found editing cell:', cellData);
+          return;
+        }
+      }
+    });
+    
+    if (!activeCell) {
+      console.error('No active cell found for adding search term');
+      
+      // As a last resort, use the first supplier cell
+      if (allCells.length > 0) {
+        const firstCell = (allCells[0] as any).dxTemplateData;
+        if (firstCell) {
+          console.log('Using first available cell as fallback:', firstCell);
+          // Try to put it in edit mode
+          try {
+            firstCell.component.editCell(firstCell.rowIndex, firstCell.column.dataField);
+            activeCell = firstCell;
+          } catch (error) {
+            console.error('Failed to put cell in edit mode:', error);
+          }
+        }
+      }
+      
+      if (!activeCell) {
+        console.error('No suitable cell found at all, cannot continue');
+        return;
+      }
+    }
+    
+    // Apply the search term to the found cell
+    this.applySearchTermToCell(name, activeCell);
+    
+    // Store this cell for future use
+    this.currentActiveCell = activeCell;
+  }
+  
+  // Helper method to apply search term to a cell
+  private applySearchTermToCell(name: string, cell: any): void {
+    // Create a display object with all necessary properties for proper display
+    const displayObj = {
+      // Store the ID as a standard property (null for manually added values)
+      contactId: null,
+      // Store the display name for easy access (IMPORTANT: this is used for display)
+      supplierName: name,
+      // Add toString method that DevExtreme might use for rendering
+      toString: () => name,
+      // Add display property that some templates might look for
+      display: name,
+      // Add text property that grid might use for display
+      text: name,
+      // Add value property to match with the column's customizeText
+      value: name
+    };
+    
+    // Update the cell value with our display object
+    try {
+      console.log('Updating cell value with:', displayObj);
+      
+      // First ensure the cell is in edit mode
+      if (!cell.isEditing && cell.component && cell.component.editCell) {
+        try {
+          cell.component.editCell(cell.rowIndex, cell.column.dataField);
+          // Add a short delay to ensure edit mode is applied
+          setTimeout(() => this.updateCellDisplay(cell, displayObj, name), 50);
+          return;
+        } catch (error) {
+          console.warn('Error setting cell to edit mode:', error);
+          // Continue with update even if edit mode failed
+        }
+      }
+      
+      this.updateCellDisplay(cell, displayObj, name);
+    } catch (error) {
+      console.error('Error updating cell value:', error);
+    }
+  }
+  
+  // Handle the actual cell value update and display refresh
+  private updateCellDisplay(cell: any, displayObj: any, name: string): void {
+    try {
+      // Update the cell value using the grid API
+      cell.component.cellValue(cell.rowIndex, cell.column.dataField, displayObj);
+      
+      // Also update the data object directly
+      if (cell.data) {
+        cell.data.supplier = displayObj;
+      }
+      
+      // Force the cell to exit edit mode and redraw
+      if (cell.component) {
+        // First, try to end editing on this specific cell
+        try {
+          cell.component.closeEditCell();
+        } catch (e) {
+          console.warn('Error closing edit cell:', e);
+        }
+        
+        // Force a refresh of the specific cell
+        try {
+          cell.component.repaintRows([cell.rowIndex]);
+        } catch (e) {
+          console.warn('Error repainting row:', e);
+        }
+      }
+      
+      // Close the dropdown
+      const ngSelectElement = document.querySelector('.ng-select.ng-select-opened');
+      if (ngSelectElement) {
+        (ngSelectElement as HTMLElement).click();
+      }
+      
+      console.log('Successfully updated cell value to:', name);
+      
+      // After updating and closing the dropdown, let's ensure the display is updated
+      // by forcing a manual update of the DOM element if needed
+      setTimeout(() => {
+        // Try to find the actual cell element in the DOM
+        const cellElement = document.querySelector(`[data-test-row="${cell.rowIndex}"][data-test-field="${cell.column.dataField}"]`);
+        if (cellElement) {
+          // Force a repaint on the cell element
+          (cellElement as HTMLElement).style.display = 'none';
+          setTimeout(() => {
+            (cellElement as HTMLElement).style.display = '';
+          }, 0);
+        }
+      }, 100);
+    } catch (error) {
+      console.error('Error in updateCellDisplay:', error);
+    }
+  }
   
   // Handle cell clicking to ensure the dropdown is interactive
   onCellClick(cell: any, event: Event): void {
     event.stopPropagation();
     event.preventDefault();
-    console.log('Cell clicked');
+    console.log('Cell clicked', cell);
+    
+    // Store reference to the current active cell
+    this.currentActiveCell = cell;
     
     // Ensure we're in edit mode if needed
     if (cell.component && !cell.isEditing) {

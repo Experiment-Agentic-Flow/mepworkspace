@@ -1,4 +1,5 @@
 // @import 'libs/shared/styles/src/lib/variables';
+@use 'trimbleThemes/theme.scss' as *;
 
 :host {
   width: 100%;
@@ -19,9 +20,9 @@
     height: 100%;
     
     // Add hover effect to indicate it's interactive
-    &:hover {
-      background-color: rgba(0, 0, 0, 0.02);
-    }
+    // &:hover {
+    //   background-color: rgba(0, 0, 0, 0.02);
+    // }
   }
   
   // Make the dropdown work in both editing and non-editing modes
@@ -96,27 +97,80 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+
+  // &:hover {
+  //   background-color: $col_blue_pale_2;
+  // }
+}
+
+// Search header and clear button styling
+.search-header {
+  position: relative;
+  width: 100%;
+
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    top: 60%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: #777;
+    z-index: 10;
+  }
+  
+  .search-input {
+    padding-left: 30px; // Make space for the search icon
+    padding-right: 30px; // Make space for the clear icon
+    width: 100%;
+  }
+  
+  .search-clear-icon {
+    position: absolute;
+    right: 10px;
+    top: 60%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    z-index: 10;
+    
+    &:hover {
+      opacity: 0.8;
+    }
+    
+    .ticons-clear {
+      font-size: 14px;
+      color: #777;
+    }
+  }
 }
 
 .footer-action {
-  padding: 10px;
+  padding: 0px;
   font-weight: 500;
   text-align: left;
   // color: var(--primary-color, #0696D7);
   // border-top: 1px solid var(--border-color-light, #e0e0e0);
   cursor: pointer;
   position: relative;
+
+  &.add-action {
+    padding: 15px 10px;
+    border-bottom: 1px solid var(--border-color-light, #e0e0e0);
+  }
   
   // Add plus icon before the text
-  &:before {
-    content: "+";
-    margin-right: 5px;
-    font-weight: bold;
-    font-size: 14px;
+  &.create-action {
+    padding: 15px 10px;
+    // border-top: 1px solid var(--border-color-light, #e0e0e0);
+    &:before {
+      content: "+";
+      margin-right: 5px;
+      font-weight: bold;
+      font-size: 14px;
+    }
   }
   
   &:hover {
-    background-color: var(--hover-bg-color, #f5f5f5);
+    background-color: $col_blue_pale;
   }
 }
 
@@ -164,15 +218,83 @@
         }
       }
       
+      // Fix for footer template padding
+      // .ng-dropdown-footer {
+      //   // padding-left: 0 !important;
+      //   // padding-right: 0 !important;
+      //   padding: 0 !important;
+        
+      //   // Make footer actions take full width
+      //   .footer-action {
+      //     width: 100%;
+      //     box-sizing: border-box;
+      //   }
+      // }
+      
       .ng-dropdown-panel-items {
         max-height: 250px;
         overflow-y: auto;
+        
+        // Add styles for the highlighted class used by mepNgOptionHighlight
+        .highlighted {
+          font-weight: bold;
+          background-color: rgba(0, 0, 0, 0.1);
+          padding: 0 2px;
+          border-radius: 2px;
+        }
       }
     }
     
     .ng-value-container {
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+  }
+}
+
+::ng-deep { 
+  .ng-dropdown-panel {
+    // width: auto !important;
+    // min-width: 250px !important;
+    // box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    // z-index: 1050 !important; // Increase z-index to ensure dropdown appears above grid
+    // transform-origin: center top; // Ensure proper positioning
+    
+    // // Style the header with search input
+    // .ng-dropdown-header {
+    //   padding: 8px;
+    //   border-bottom: 1px solid var(--border-color-light, #e0e0e0);
+      
+    //   .search-header {
+    //     width: 100%;
+        
+    //     .search-input {
+    //       width: 100%;
+    //       padding: 8px;
+    //       border: 1px solid var(--border-color, #ccc);
+    //       border-radius: 4px;
+    //       font-size: 14px;
+          
+    //       &:focus {
+    //         outline: none;
+    //         // border-color: var(--primary-color, #0696D7);
+    //         box-shadow: 0 0 0 2px rgba(6, 150, 215, 0.2);
+    //       }
+    //     }
+    //   }
+    // }
+    
+    // Fix for footer template padding
+    .ng-dropdown-footer {
+      // padding-left: 0 !important;
+      // padding-right: 0 !important;
+      padding: 0 !important;
+      
+      // Make footer actions take full width
+      .footer-action {
+        width: 100%;
+        box-sizing: border-box;
+      }
     }
   }
 }
