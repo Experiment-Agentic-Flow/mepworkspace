@@ -70,6 +70,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
             allowEditing: true,
             minWidth: 100,
             allowFiltering: true,
+            allowSorting: false,
             lookup: {
               dataSource: this.getFilterTagsForTree(tree),
               valueExpr: 'nodeKey',
@@ -91,7 +92,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
         dataField: 'drawingId',
         calculateDisplayValue: this.drawingCalculateDisplayValue.bind(this),
         caption: this.translocoService.translate('estimateTakeoffFeature.grid.drawing'),
-        allowSorting: true,
+        allowSorting: false,
         allowFiltering: true,
         lookup: {
           dataSource: this.drawings,
@@ -304,6 +305,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     dataField: 'priceQuantity',
     alignment: 'right',
     allowEditing: false,
+    allowSorting: false,
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.priceQuantity'),
   });
 
@@ -311,6 +313,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     dataField: 'laborQuantity',
     alignment: 'right',
     allowEditing: false,
+    allowSorting: false,
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.laborQuantity'),
   });
 
@@ -334,11 +337,20 @@ export class TakeoffAuditTrailGridColumnDefinition {
     allowSorting: false,
     allowFiltering: true,
   });
+  
+  createdDate = createColumnOptions({
+    caption: 'Created Date',
+    dataField: 'metadata.createdDate',
+    allowSorting: true,
+    visible: false,  
+    sortOrder: 'desc',
+    sortIndex: 0,
+  });
 
   origin = createColumnOptions({
     dataField: 'origin',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.origin'),
-    allowSorting: true,
+    allowSorting: false,
     allowFiltering: true,
     calculateFilterExpression: this.originFilterExpression,
   });

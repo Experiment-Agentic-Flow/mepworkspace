@@ -46,6 +46,7 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       totalLabor: { dataField: 'laborTotal', name: 'laborTotal' },
       origin: { dataField: 'origin', name: 'origin' },
       source: { dataField: 'catalog', name: 'catalog' },
+      createdDate: { dataField: 'metadata.createdDate', name: 'metadata.createdDate' },
     };
 
     TestBed.configureTestingModule({
@@ -89,6 +90,7 @@ describe('TakeoffAuditTrailGridUkConfig', () => {
       'laborTotal',
       'origin',
       'catalog',
+      'metadata.createdDate'
     ];
 
     currencySymbolSubject.next('£');

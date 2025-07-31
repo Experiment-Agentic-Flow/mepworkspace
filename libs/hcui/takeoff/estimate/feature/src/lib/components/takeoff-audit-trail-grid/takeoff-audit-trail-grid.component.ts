@@ -624,6 +624,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       });
 
     this.gridOptions.dataSource = this.dataSource;
+    this.gridOptions.sorting.mode = 'single';
 
     combineLatest([this.hcuiWbsApi.wbsNodesList$, this.hcuiEstimatesApi.estimateWbsTreeList$])
       .pipe(takeWhile(() => this.isAlive))
