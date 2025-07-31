@@ -279,12 +279,39 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           allowFiltering: true,
         },
       },
-
+      {
+        propertyName: 'priceQuantity',
+        expected: {
+          dataField: 'priceQuantity',
+          alignment: 'right',
+          allowEditing: false,
+          allowSorting: false,
+        }
+      },
+      {
+        propertyName: 'laborQuantity',
+        expected: {
+          dataField: 'laborQuantity',
+          alignment: 'right',
+          allowEditing: false,
+          allowSorting: false,
+        }
+      },
+      {
+       propertyName: 'createdDate',
+       expected: {
+          dataField: 'metadata.createdDate', 
+          allowSorting: true,
+          visible: false,  
+          sortOrder: 'desc',
+          sortIndex: 0,
+       }
+      },
       {
         propertyName: 'origin',
         expected: {
           dataField: 'origin',
-          allowSorting: true,
+          allowSorting: false,
           allowFiltering: true,
         },
       },
@@ -298,6 +325,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         });
       });
     });
+
     it('should create drawing column options with lookup', () => {
       const mockDrawings: Drawing[] = [
         { id: 'drawing1', name: 'Drawing 1' },
@@ -318,7 +346,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
       expect(columnOptions.caption).toBe('drawing');
       expect(columnOptions.allowFiltering).toBe(true);
-      expect(columnOptions.allowSorting).toBe(true);
+      expect(columnOptions.allowSorting).toBe(false);
       expect(columnOptions.alignment).toBe('left');
       expect(columnOptions.cellTemplate).toBe('defaultCell');
       expect(columnOptions.dataField).toBe('drawingId');
@@ -474,6 +502,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             component: WbsTagSelectCellTemplateComponent,
           },
           allowEditing: true,
+          allowSorting:false,
           minWidth: 100,
           allowFiltering: true,
           lookup: {
