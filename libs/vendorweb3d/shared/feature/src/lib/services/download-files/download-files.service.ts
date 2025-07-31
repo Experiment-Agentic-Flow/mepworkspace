@@ -129,9 +129,20 @@ export class DownloadFilesService {
           }
         }
       }
-    } catch {
+    } catch (error) {
+      let message: string;
+
+      if (error instanceof DOMException) {
+        if (error.name === 'NotFoundError') {
+            message = 'The selected directory is not accessible or no longer exists';
+        } else if (error.name === 'AbortError') {
+            message = 'Directory selection has been canceled';
+        }
+      }
+
       this.downloadFilesFailed.next({
         screenType,
+        message,
         filesIds: downloadScreenState.failedDownloadedFilesIds,
         productsIds: downloadScreenState.failedDownloadedProductsIds,
       });
