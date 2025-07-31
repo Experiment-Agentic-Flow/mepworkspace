@@ -1,4 +1,5 @@
 import { Injectable, OnDestroy } from '@angular/core';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationEvents, AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -38,7 +39,6 @@ import { DrawingCompareService } from '../services/drawing-compare.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
-import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 
 @Injectable()
 export class AnnotationsEffects implements OnInitEffects, OnDestroy {
