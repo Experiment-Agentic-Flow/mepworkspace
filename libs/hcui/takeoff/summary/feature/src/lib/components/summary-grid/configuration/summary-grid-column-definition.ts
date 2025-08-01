@@ -67,7 +67,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       sortOrder: 'desc',
       allowSorting: false,
       visible: false,
-      cssClass: 'hide-sort-icon'
     });
   }
 
@@ -75,6 +74,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'itemType',
       caption: this.translocoService.translate('summary.grid.itemType'),
+      sortIndex: 1,
       sortOrder: 'asc',
       allowGrouping: true,
       allowFiltering: true,
@@ -112,6 +112,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
         component: SummaryDescriptionCellTemplateComponent,
       },
       width: 300,
+      sortIndex: 2,
       sortOrder: 'asc',
       allowFiltering: true,
     });
