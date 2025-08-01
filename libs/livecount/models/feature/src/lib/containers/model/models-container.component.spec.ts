@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ModelsContainerComponent } from './models-container.component';
 import { ModelGridComponent } from '../../components/model-grid/model-grid.component';
 import { MockComponent } from 'ng-mocks';

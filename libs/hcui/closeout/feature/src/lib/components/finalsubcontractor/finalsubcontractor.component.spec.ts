@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { FinalsubcontractorComponent } from './finalsubcontractor.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockService } from 'ng-mocks';
 
 describe('FinalsubcontractorComponent', () => {

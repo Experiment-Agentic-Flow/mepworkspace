@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({

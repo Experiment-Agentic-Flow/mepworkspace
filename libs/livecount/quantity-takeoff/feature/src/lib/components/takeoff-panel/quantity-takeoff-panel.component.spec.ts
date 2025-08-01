@@ -11,7 +11,7 @@ import { QuantityTakeoffItemType, QuantityTakeoffItem } from '@hcworkspace/livec
 import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';

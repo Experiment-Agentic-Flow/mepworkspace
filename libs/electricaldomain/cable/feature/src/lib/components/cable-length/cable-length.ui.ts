@@ -8,7 +8,7 @@ import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/
 import { FormsModule, NgModel } from '@angular/forms';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { MatChipsModule } from '@angular/material/chips';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
 

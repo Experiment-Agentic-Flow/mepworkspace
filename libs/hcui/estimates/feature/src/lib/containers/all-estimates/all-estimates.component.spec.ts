@@ -6,7 +6,7 @@ import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of } from 'rxjs';
 import { AllEstimatesComponent } from './all-estimates.component';

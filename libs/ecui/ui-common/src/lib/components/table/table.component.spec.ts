@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TableComponent, ButtonTypes, TableGetRowInfo } from './table.component';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SectionHeaderComponent } from '../section-header/section-header.component';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { RouterTestingModule } from '@angular/router/testing';

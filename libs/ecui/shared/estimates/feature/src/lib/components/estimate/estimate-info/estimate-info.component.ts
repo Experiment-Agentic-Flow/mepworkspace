@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, ViewChild, OnDestroy, AfterViewChecked, OnChanges, SimpleChanges } from "@angular/core";
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from "rxjs/operators";
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';

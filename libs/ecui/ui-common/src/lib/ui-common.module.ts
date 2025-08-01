@@ -6,8 +6,8 @@ import { TrimbleInputFieldComponent } from './components/trimble-input-field/tri
 import { Route, RouterModule } from '@angular/router';
 import { TrimbleInfoBoxComponent } from './components/trimble-info-box/trimble-info-box.component';
 import { UiVersionBannerComponent } from './components/ui-version-banner/ui-version-banner.component';
-import { TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TitleBarDropdownComponent } from './components/titlebar-dropdown/titlebar-dropdown.component';
 import {
   AttributeListPanelComponent,

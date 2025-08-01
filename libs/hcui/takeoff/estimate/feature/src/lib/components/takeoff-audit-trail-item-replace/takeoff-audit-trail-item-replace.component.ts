@@ -8,7 +8,7 @@ import { filter, map, switchMap, take, takeUntil } from 'rxjs/operators';
 import { TakeoffContentService } from '../../services/takeoff-content.service';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';

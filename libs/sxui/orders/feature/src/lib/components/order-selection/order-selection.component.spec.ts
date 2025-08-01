@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { By } from '@angular/platform-browser';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderResponse, OrderStatusEnum } from '@hcworkspace/sxui/orders/model';

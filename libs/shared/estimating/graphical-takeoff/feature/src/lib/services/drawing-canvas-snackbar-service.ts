@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable({
   providedIn: 'root',

@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StateService } from '../application-services/state.service';
 import { BehaviorSubject, of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
