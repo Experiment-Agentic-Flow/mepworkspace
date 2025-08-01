@@ -861,7 +861,7 @@ describe('TakeoffItemGridConfig', () => {
           'Product Name,Product': { value: 'YinYin' },
         } as ConnectFileItem,
       ];
-      loadedElements = [
+      (config as any).loadedElementsMap.set(parentId, [
         {
           id: key,
           itemDescription: 'Element 1',
@@ -888,8 +888,9 @@ describe('TakeoffItemGridConfig', () => {
         hasAnnotation: false,
         isManuallyEdited: true,
         originalValue: null,
-        propertyType: null,
+        propertyType: undefined,
         quantityTakeoffId: null,
+        unit: ""
         value: '10',
       });
       expect((config as any).updateEstimateItemOrElementOnOPFS).toHaveBeenCalledWith(
@@ -918,6 +919,14 @@ describe('TakeoffItemGridConfig', () => {
           count: { value: 10, isManuallyEdited: false },
         } as ConnectFileItem,
       ];
+      // Setup child elements using the map
+      (config as any).loadedElementsMap.set(parentId, [
+        {
+          id: key,
+          count: { value: 1, isManuallyEdited: false },
+          parentId,
+        } as ConnectFileItem,
+      ]);
       const values = { count: { value: 7 } };
       const result = await (config as any).applyItemUpdate(selectedEstimateId, parentId, key, values);
       expect(loadedElements[0].count.value).toBe(7);
@@ -934,6 +943,7 @@ describe('TakeoffItemGridConfig', () => {
           count: { value: 10, isManuallyEdited: false },
         } as ConnectFileItem,
       ];
+
       const values = { 'height,Dimensions': { value: 20 } };
       const result = await (config as any).applyItemUpdate(selectedEstimateId, parentId, key, values);
       expect(loadedElements[0]['height,Dimensions'].value).toBe(20);
@@ -1004,6 +1014,326 @@ describe('TakeoffItemGridConfig', () => {
       expect(console.error).toHaveBeenCalledWith(
         `Failed to update processed items or elements for estimate ${selectedEstimateId}`
       );
+    });
+  });
+
+  describe('setLoadedItemsOrElements', () => {
+    let config: TakeoffItemGridConfig;
+    beforeEach(() => {
+      config = TestBed.inject(TakeoffItemGridConfig);
+      config.loadedItems = [];
+      (config as any).loadedElementsMap = new Map();
+    });
+
+    it('should replace loadedItems when parentId is not provided', () => {
+      const items = [
+        { id: '1', itemType: 'TypeA' } as ConnectFileItem,
+        { id: '2', itemType: 'TypeB' } as ConnectFileItem,
+      ];
+      // @ts-expect-error: Accessing private method for testing purposes
+      config.setLoadedItemsOrElements(items);
+      expect(config.loadedItems).toEqual(items);
+      expect(config.loadedElements).toEqual([]);
+    });
+
+    it('should set loadedElementsMap for given parentId and flatten loadedElements', () => {
+      // Initial elements for two parents
+      (config as any).loadedElementsMap.set('parent-1', [{ id: '1', itemType: 'OldType1' } as ConnectFileItem]);
+      (config as any).loadedElementsMap.set('parent-2', [{ id: '2', itemType: 'OldType2' } as ConnectFileItem]);
+      // New elements for parent-1
+      const newItems = [
+        { id: '3', itemType: 'NewType' } as ConnectFileItem,
+        { id: '4', itemType: 'TypeC' } as ConnectFileItem,
+      ];
+      // @ts-expect-error: Accessing private method for testing purposes
+      config.setLoadedItemsOrElements(newItems, 'parent-1');
+      // Verify that the map was updated correctly for the specific parent
+      expect((config as any).loadedElementsMap.get('parent-1')).toEqual(newItems);
+      // loadedElements should be a flat array of all elements from all parents
+      expect(config.loadedElements).toEqual([
+        { id: '3', itemType: 'NewType' },
+        { id: '4', itemType: 'TypeC' },
+        { id: '2', itemType: 'OldType2' },
+      ]);
+      expect(config.loadedItems).toEqual([]);
+    });
+
+    it('should handle empty items for a parentId', () => {
+      (config as any).loadedElementsMap.set('parent-1', [{ id: '1', itemType: 'OldType1' } as ConnectFileItem]);
+      // @ts-expect-error: Accessing private method for testing purposes
+      config.setLoadedItemsOrElements([], 'parent-1');
+      expect((config as any).loadedElementsMap.get('parent-1')).toEqual([]);
+      expect(config.loadedElements).toEqual([]);
+    });
+  });
+
+  describe('getPropertyTypeForItemProperty', () => {
+    let config: TakeoffItemGridConfig;
+    beforeEach(() => {
+      config = TestBed.inject(TakeoffItemGridConfig);
+      (config as any).active3DPropertiesList = [
+        {
+          jobModelId: 'model-1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dims', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Area', pSetName: 'Dims', propertyType: PropertyType.AreaMeasure },
+            { propertyName: 'Volume', pSetName: 'Dims', propertyType: PropertyType.VolumeMeasure },
+          ],
+        },
+      ];
+    });
+
+    it('should return correct propertyType for propertyName,pSetName format', () => {
+      const item = {
+        jobModelId: 'model-1',
+        id: 'parent-1',
+        itemType: 'TypeA',
+        origin: 'Manual',
+      } as ConnectFileItem;
+      expect((config as any).getPropertyTypeForItemProperty(item, 'Area,Dims')).toBe(PropertyType.AreaMeasure);
+      expect((config as any).getPropertyTypeForItemProperty(item, 'Length,Dims')).toBe(PropertyType.LengthMeasure);
+    });
+
+    it('should return undefined if no matching jobModelId', () => {
+      const item = {
+        jobModelId: 'model-2',
+        id: 'parent-2',
+        itemType: 'TypeA',
+        origin: 'Manual',
+      } as ConnectFileItem;
+      expect((config as any).getPropertyTypeForItemProperty(item, 'Length')).toBeUndefined();
+    });
+  });
+
+  describe('updateParentItemOnElementUpdate', () => {
+    let config: TakeoffItemGridConfig;
+    beforeEach(() => {
+      config = TestBed.inject(TakeoffItemGridConfig);
+      (config as any).active3DPropertiesList = [
+        {
+          jobModelId: 'model-1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dims', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Area', pSetName: 'Surface Area', propertyType: PropertyType.AreaMeasure },
+          ],
+        },
+      ];
+      jest.spyOn(config as any, 'updateDescriptiveProperty');
+    });
+
+    it('should create new quantitative property if property does not exist', () => {
+      const parentItem = {
+        jobModelId: 'model-1',
+        id: 'p1',
+        itemType: 'TypeA',
+        origin: 'Manual',
+      } as ConnectFileItem;
+      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims', 10, 0);
+      expect(parentItem['Length,Dims'].value).toBe(10);
+      expect((config as any).updateDescriptiveProperty).not.toHaveBeenCalled();
+    });
+
+    it('should create new descriptive property if property does not exist', () => {
+      const parentItem = {
+        jobModelId: 'model-1',
+        id: 'p2',
+        itemType: 'TypeA',
+        origin: 'Manual',
+      } as ConnectFileItem;
+      config['updateParentItemOnElementUpdate'](parentItem, 'CustomProp', 'A', '');
+      expect(parentItem['CustomProp'].value).toBe('A');
+      expect((config as any).updateDescriptiveProperty).toHaveBeenCalledWith(parentItem, 'CustomProp');
+    });
+
+    it('should aggregate quantitative property if not manually edited', () => {
+      const parentItem = {
+        jobModelId: 'model-1',
+        id: 'p3',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        'Length,Dims': { value: 5, isManuallyEdited: false, propertyType: PropertyType.LengthMeasure },
+      } as ConnectFileItem;
+      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims', 10, 5);
+      expect(parentItem['Length,Dims'].originalValue).toBe(5);
+      expect(parentItem['Length,Dims'].value).toBe(10);
+      expect((config as any).updateDescriptiveProperty).not.toHaveBeenCalled();
+    });
+
+    it('should update the descriptive property if not manually edited', () => {
+      const parentItem = {
+        jobModelId: 'model-1',
+        id: 'p4',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        CustomProp: { value: 'A', isManuallyEdited: false },
+      } as ConnectFileItem;
+      config['updateParentItemOnElementUpdate'](parentItem, 'CustomProp', 'B', 'A');
+      expect((config as any).updateDescriptiveProperty).toHaveBeenCalledWith(parentItem, 'CustomProp');
+    });
+
+    it('should update originalValue for quantitative property if isManuallyEdited is true', () => {
+      const parentItem = {
+        jobModelId: 'model-1',
+        id: 'p5',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        'Length,Dims': { value: 5, isManuallyEdited: true, originalValue: 2, propertyType: PropertyType.LengthMeasure },
+      } as ConnectFileItem;
+      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims', 10, 5);
+      expect(parentItem['Length,Dims'].originalValue).toBe(2 + (10 - 5));
+      expect(parentItem['Length,Dims'].value).toBe(5); // value unchanged
+      expect((config as any).updateDescriptiveProperty).not.toHaveBeenCalled();
+    });
+
+    it('should not update parent descriptive property value if isManuallyEdited is true', () => {
+      const parentItem = {
+        jobModelId: 'model-1',
+        id: 'p6',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        CustomProp: { value: 'A', isManuallyEdited: true },
+      } as ConnectFileItem;
+      config['updateParentItemOnElementUpdate'](parentItem, 'CustomProp', 'B', 'A');
+      expect(parentItem['CustomProp'].value).toBe('A');
+      expect((config as any).updateDescriptiveProperty).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('updateDescriptiveProperty', () => {
+    let config: TakeoffItemGridConfig;
+    beforeEach(() => {
+      config = TestBed.inject(TakeoffItemGridConfig);
+    });
+    it('should not update parent value if there are no children', () => {
+      const parentItem = {
+        id: 'parent-no-children',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        CustomProp: { value: 'Initial', originalValue: null, isManuallyEdited: false },
+      } as ConnectFileItem;
+      (config as any).loadedElementsMap.set('parent-no-children', []);
+      config['updateDescriptiveProperty'](parentItem, 'CustomProp');
+      expect(parentItem.CustomProp.value).toBe('Initial');
+      expect(parentItem.CustomProp.originalValue).toBe(null);
+    });
+
+    it('should set parent value to single child value if only one child', () => {
+      const parentItem = {
+        id: 'parent-one-child',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        CustomProp: { value: '', originalValue: null, isManuallyEdited: false },
+      } as ConnectFileItem;
+      (config as any).loadedElementsMap.set('parent-one-child', [
+        {
+          id: 'child1',
+          parentId: 'parent-one-child',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: 'X' },
+        } as ConnectFileItem,
+      ]);
+      config['updateDescriptiveProperty'](parentItem, 'CustomProp');
+      expect(parentItem.CustomProp.value).toBe('X');
+      expect(parentItem.CustomProp.originalValue).toBe('');
+    });
+
+    it('should set parent value to child value if all children have same value', () => {
+      const parentItem = {
+        id: 'parent-all-same',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        CustomProp: { value: '', originalValue: null, isManuallyEdited: false },
+      } as ConnectFileItem;
+      (config as any).loadedElementsMap.set('parent-all-same', [
+        {
+          id: 'child1',
+          parentId: 'parent-all-same',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: 'A' },
+        } as ConnectFileItem,
+        {
+          id: 'child2',
+          parentId: 'parent-all-same',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: 'A' },
+        } as ConnectFileItem,
+      ]);
+      config['updateDescriptiveProperty'](parentItem, 'CustomProp');
+      expect(parentItem.CustomProp.value).toBe('A');
+      expect(parentItem.CustomProp.originalValue).toBe('');
+    });
+
+    it('should set parent value to "Varies" if children have different values', () => {
+      const parentItem = {
+        id: 'parent-varies',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        CustomProp: { value: '', originalValue: null, isManuallyEdited: false },
+      } as ConnectFileItem;
+      (config as any).loadedElementsMap.set('parent-varies', [
+        {
+          id: 'child1',
+          parentId: 'parent-varies',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: 'A' },
+        } as ConnectFileItem,
+        {
+          id: 'child2',
+          parentId: 'parent-varies',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: 'B' },
+        } as ConnectFileItem,
+      ]);
+      config['updateDescriptiveProperty'](parentItem, 'CustomProp');
+      expect(parentItem.CustomProp.value).toBe(config.varies);
+      expect(parentItem.CustomProp.originalValue).toBe('');
+    });
+
+    it('should set parent value to "Varies" if any child value is null/undefined/empty', () => {
+      const parentItem = {
+        id: 'parent-missing',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        CustomProp: { value: '', originalValue: null, isManuallyEdited: false },
+      } as ConnectFileItem;
+      (config as any).loadedElementsMap.set('parent-missing', [
+        {
+          id: 'child1',
+          parentId: 'parent-missing',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: 'A' },
+        } as ConnectFileItem,
+        {
+          id: 'child2',
+          parentId: 'parent-missing',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: null },
+        } as ConnectFileItem,
+        {
+          id: 'child3',
+          parentId: 'parent-missing',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: undefined },
+        } as ConnectFileItem,
+        {
+          id: 'child4',
+          parentId: 'parent-missing',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: '' },
+        } as ConnectFileItem,
+      ]);
+      config['updateDescriptiveProperty'](parentItem, 'CustomProp');
+      expect(parentItem.CustomProp.value).toBe(config.varies);
+      expect(parentItem.CustomProp.originalValue).toBe('');
     });
   });
 
