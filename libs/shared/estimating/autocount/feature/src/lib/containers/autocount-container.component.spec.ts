@@ -31,7 +31,7 @@ import {
   SnackbarComponent,
   SnackbarConfig,
 } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, Observable, of, Subject } from 'rxjs';

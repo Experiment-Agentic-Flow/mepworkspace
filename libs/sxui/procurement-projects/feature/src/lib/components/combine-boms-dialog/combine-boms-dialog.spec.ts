@@ -13,8 +13,8 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 import { MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxPopupModule } from 'devextreme-angular';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';

@@ -12,7 +12,7 @@ import {
   featureScopeName,
 } from '@hcworkspace/shared/estimating/wbs/feature';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable, combineLatest, of } from 'rxjs';

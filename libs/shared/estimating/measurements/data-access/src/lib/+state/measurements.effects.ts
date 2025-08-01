@@ -7,7 +7,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { DownloadUtils } from '@hcworkspace/shared/utilities/download';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { format } from 'date-fns';
 import { catchError, concatMap, map, of, withLatestFrom } from 'rxjs';

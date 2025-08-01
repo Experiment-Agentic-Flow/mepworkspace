@@ -3,7 +3,7 @@ import { CreatePressureClassRequest, CreateStandardRequest, PressureClass,
   UiStandard, ReplacePressureClassRequest, UpdateStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { Subject, BehaviorSubject, Observable } from 'rxjs';
 import { map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 export class ManageDialogHandler {
   standardsDataSource: UiStandard[];

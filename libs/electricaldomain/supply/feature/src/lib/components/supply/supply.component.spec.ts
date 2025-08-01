@@ -9,7 +9,7 @@ import { EMPTY } from 'rxjs';
 import * as SupplyActions from '../../../../../data-access/src/lib/+state/supply.actions';
 import { SupplyComponent } from './supply.component';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { signal } from '@angular/core';
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
 

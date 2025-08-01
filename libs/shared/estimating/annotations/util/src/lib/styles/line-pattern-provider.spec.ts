@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { LinePattern, LinePatternProvider } from './line-pattern-provider';
 
 describe('LinePatternProvider', () => {

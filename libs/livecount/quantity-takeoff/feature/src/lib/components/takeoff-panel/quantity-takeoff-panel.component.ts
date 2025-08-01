@@ -10,7 +10,7 @@ import { Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, takeUntil, withLatestFrom, filter } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-quantity-takeoff-panel',

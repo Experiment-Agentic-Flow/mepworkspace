@@ -5,7 +5,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { BehaviorSubject } from 'rxjs';
 import { ElementRef } from '@angular/core';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
-import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
