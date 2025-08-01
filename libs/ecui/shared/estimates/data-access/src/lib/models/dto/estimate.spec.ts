@@ -1,7 +1,7 @@
 import { CreateMEPEstimateDto, MEPEstimate, MEPEstimateDto } from './estimate';
 
 describe('MEPEstimate', () => {
-    let stringPayload = '{ "estimate": {"projectSize":100,"projectUnit":"m2"}, "wbs": {"attributeWbsTypeIds":["wid1"],"alternateWbsTypeIds":["wid2"]}}';
+    let stringPayload = '{ "estimate": {"jobSize":100,"jobUnit":"m2"}, "wbs": {"attributeWbsTypeIds":["wid1"],"alternateWbsTypeIds":["wid2"]}}';
 
     describe('constructor', () => {    
         it('create MEPEstimate with no constructor arg', () => {
@@ -53,8 +53,8 @@ describe('MEPEstimate', () => {
         subject.projectId = "id3";
         expect(subject.projectId).toBe("id3");
 
-        subject.setFieldValue("estimateInfo.sections.estimate.projectSize", 100);
-        expect(subject.payload.estimate.projectSize).toBe(100);
+        subject.setFieldValue("estimateInfo.sections.jobEstimate.jobSize", 100);
+        expect(subject.payload.jobEstimate.jobSize).toBe(100);
 
         subject.setFieldValue("estimateInfo.sections.wbs.alternateBaseEstimateName", "name");
         expect(subject.payload.wbs.alternateBaseEstimateName).toBe("name");
@@ -72,7 +72,7 @@ describe('MEPEstimate', () => {
 });
 
 describe('CreateMEPEstimateDto', () => {
-    let stringPayload = '{ "estimate": {"projectSize":100,"projectUnit":"m2"}, "wbs": {"attributeWbsTypeIds":["wid1"],"alternateWbsTypeIds":["wid2"]}}';
+    let stringPayload = '{ "estimate": {"jobSize":100,"jobUnit":"m2"}, "wbs": {"attributeWbsTypeIds":["wid1"],"alternateWbsTypeIds":["wid2"]}}';
 
     it('CreateMEPEstimateDto', () => {
         let subject = new CreateMEPEstimateDto("Joe Smith", "Hospital");

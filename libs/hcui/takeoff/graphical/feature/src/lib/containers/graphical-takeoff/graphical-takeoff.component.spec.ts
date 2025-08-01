@@ -205,7 +205,6 @@ describe('GraphicalTakeoffComponent', () => {
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
       createTakeoffHubConnection() {},
       disconnectTakeoffHub() {},
-      updateTakeoffByScaleChange: jest.fn(() => 'updateTakeoffByScaleChange'),
     });
     spyOnAllFunctions(takeoffOrchestratorApi);
 
@@ -1415,7 +1414,7 @@ describe('GraphicalTakeoffComponent', () => {
           .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
           .mockReturnValueOnce(quantities1)
           .mockReturnValueOnce(quantities2);
-        jest.spyOn(graphicalTakeoffFacade, 'updateLineItemByChangingAnnotationGroup').mockImplementation();
+        jest.spyOn(graphicalTakeoffFacade, 'updateLineItemsByChangingAnnotationGroups').mockImplementation();
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
           if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
             return signal(false);
@@ -1430,26 +1429,30 @@ describe('GraphicalTakeoffComponent', () => {
 
         linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
-        const calls = (graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup as jest.Mock).mock.calls;
+        const calls = (graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups as jest.Mock).mock.calls;
 
         expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledTimes(2);
 
-        expect(graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledTimes(2);
+        expect(graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups).toHaveBeenCalledTimes(1);
         expect(calls[0]).toEqual([
-          [],
-          {
-            annotationGroup: linkedAnnotationGroupToCreate,
-            countedCount: quantities1.countedCount,
-            countedLength: quantities1.countedLength,
-          },
-        ]);
-        expect(calls[1]).toEqual([
-          [],
-          {
-            annotationGroup: linkedAnnotationGroupToUpdate,
-            countedCount: quantities2.countedCount,
-            countedLength: quantities2.countedLength,
-          },
+          [
+            {
+              itemIds: [],
+              annotationDetails: {
+                annotationGroup: linkedAnnotationGroupToCreate,
+                countedCount: quantities1.countedCount,
+                countedLength: quantities1.countedLength,
+              },
+            },
+            {
+              itemIds: [],
+              annotationDetails: {
+                annotationGroup: linkedAnnotationGroupToUpdate,
+                countedCount: quantities2.countedCount,
+                countedLength: quantities2.countedLength,
+              },
+            },
+          ],
         ]);
         expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
         expect(annotationsApi.persistGroups).toHaveBeenCalledWith({

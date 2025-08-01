@@ -65,8 +65,8 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
     }
   ));
 
-  describe('updateLineItemAnnotationGroup$', () => {
-    it('should dispatch updateLineItemAnnotationGroup action with the annotation details', () => {
+  describe('updateLineItemsAnnotationGroups$', () => {
+    it('should dispatch updateLineItemsAnnotationGroups action with the annotation details', () => {
       const annotationGroup = {
         id: 'test-group-id',
         estimateLineItemId: 'test-takeoff-id',
@@ -81,18 +81,24 @@ describe('TakeoffWorkflowsOrchestrationEffects', () => {
 
       actions$ = hot('a', {
         a: EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({
-          annotationDetails,
+          annotationDetails: [annotationDetails],
         }),
       });
 
       const effect = TestBed.inject(TakeoffWorkflowsOrchestrationEffects);
 
-      expect(effect.updateLineItemAnnotationGroup$).toBeObservable(
+      expect(effect.updateLineItemsAnnotationGroups$).toBeObservable(
         cold('b', {
-          b: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
-            annotationGroup: annotationDetails.annotationGroup,
-            count: annotationDetails.countedCount,
-            length: annotationDetails.countedLength,
+          b: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
+            updateLineItemsBatch: [
+              {
+                annotationDetails: {
+                  annotationGroup: annotationDetails.annotationGroup,
+                  countedCount: annotationDetails.countedCount,
+                  countedLength: annotationDetails.countedLength,
+                },
+              },
+            ],
           }),
         })
       );

@@ -1,4 +1,4 @@
-import { Component, inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit, ViewChild, signal, WritableSignal } from '@angular/core';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BaseModalData, BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
@@ -28,11 +28,11 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('noAddedItemVisible') noAddedItemVisible: BsSimpleModalComponent;
 
   // NOTE: No Inputs/Outputs - this component is invoked by the router
-
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
   selectedEstimateItem: EstimateItemModel;
 
   private multiWindowManager: MultiWindowManager = inject(MultiWindowManager);
+  customPanelTitle: WritableSignal<string> = signal('canvasSidePanel.itemCalculator'); // Will be translated in ngOnInit
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -89,6 +89,9 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         isExternal: true,
       });
     });
+
+    this.customPanelTitle.set(this.translation.translate('canvasSidePanel.itemCalculator'));
+    
     this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: Message) => {
       this.multiWindowMessageHandler(value);
     });
