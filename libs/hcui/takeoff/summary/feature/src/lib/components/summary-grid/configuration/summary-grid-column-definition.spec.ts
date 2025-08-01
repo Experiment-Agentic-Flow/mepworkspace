@@ -49,7 +49,6 @@ describe('SummaryGridColumnDefinition', () => {
           sortIndex: 0,
           sortOrder: 'desc',
           visible: false,
-          cssClass: 'hide-sort-icon'
         },
       },
       {
@@ -70,6 +69,7 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
+          sortIndex: 1,
           sortOrder: 'asc',
           allowFiltering: true,
           allowGrouping: true,
@@ -94,6 +94,7 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
+          sortIndex: 2,
           sortOrder: 'asc',
           allowFiltering: true,
           customCellTemplate: {
