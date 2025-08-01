@@ -4,7 +4,7 @@ import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasTooltipInfo, MiscFabricGroupType, Viewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTooltipInfo, Viewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { take } from 'rxjs';
 
 interface HoverInfo {
@@ -77,14 +77,6 @@ export class HoverPanelComponent {
           const hoverInfo: HoverInfo = {
             title: drawing.name,
             linkData: { drawingId: info.linkedView.linkedViewPartnerDrawingId, viewport: info.linkedView.viewport },
-          };
-
-          this.hoverInfoList = [hoverInfo];
-        }
-        else if (info.groupType.toString() === MiscFabricGroupType.selectionRectangle) {
-         const hoverInfo: HoverInfo = {
-            title: 'Test',
-            linkData: { drawingId: '' },
           };
 
           this.hoverInfoList = [hoverInfo];
