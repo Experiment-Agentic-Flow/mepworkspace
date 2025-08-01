@@ -27,6 +27,7 @@ import {
   CanvasTool,
   CanvasTooltipInfo,
   DrawingViewport,
+  FabricSelectionRectangle,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
   LeftCanvasPanelContext,
@@ -391,8 +392,8 @@ export class SharedGraphicalTakeoffFacade {
     }
   }
 
-  saveSelectionRectangle(rectangleToSave: fabric.Object[]) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.saveSelectionRectangle({ rectangleToSave }));
+  saveSelectionRectangle(rectangleToSave: FabricSelectionRectangle) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.saveSelectionRectangle({ rectangleToSave: { groupId: rectangleToSave.groupId } }));
   }
 
   cancelSelectionRectangle() {

@@ -146,8 +146,7 @@ export class ObjectEventsProcessor {
         break;
       }
       case MiscFabricGroupType.selectionRectangle: {
-        this.sharedGraphicalTakeoffFacade.saveSelectionRectangle([object]);
-        //this.sharedGraphicalTakeoffFacade.displayAnnotationButtons(object);
+        this.sharedGraphicalTakeoffFacade.saveSelectionRectangle(object);
         break;
       }
       default: {
