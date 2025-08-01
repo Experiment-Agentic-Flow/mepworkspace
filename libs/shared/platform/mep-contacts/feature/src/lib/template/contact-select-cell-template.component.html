@@ -5,28 +5,40 @@
   (click)="onCellClick(cell, $event)"
 >
   <div *transloco="let t; read: 'sharedPlatformMepContactsFeature'" class="contact-select-wrapper dropdown-field">
-    <!-- Always show the dropdown, but make it look like regular text when not editing -->
     <ng-select 
       [items]="filteredContacts.length ? filteredContacts : (contacts$ | async)" 
-      [searchable]="true"
-      [clearable]="true"
       bindValue="id"
       [bindLabel]="'company'"
+      [searchable]="false"
       [ngModel]="cell.data?.supplier || cell.data?.id"
       [compareWith]="compareContactIds"
       (change)="onContactChange($event, cell)"
       appendTo="body"
       class="contact-dropdown"
       [ngClass]="{'read-only-appearance': !cell.isEditing}"
+      [disabled]="!cell.row.isEditing && cell.component.hasEditData()"
       (open)="onOpen(cell)"
+      (close)="onClose(cell)"
       (focus)="$event.stopPropagation()"
       (mousedown)="$event.stopPropagation()"
       (click)="$event.stopPropagation()"
+      #contactSelect
     >
       
-      <ng-template ng-label-tmp let-item="item">
-        <div class="contact-option text-truncate">
-          {{ getContactFormattedName(item) }}
+      <ng-template ng-label-tmp let-item="item" let-clear="clear">
+        <div class="selected-contact">
+          <div class="contact-option text-truncate">
+            {{ getContactFormattedName(item) }}
+          </div>
+          <span 
+            *ngIf="item && activeDropdownCellId === getCellUniqueId(cell)" 
+            class="selected-clear-icon" 
+            (click)="onContactChange(null, cell)" 
+            aria-label="Clear selected"
+            aria-hidden="true"
+          >
+            <i class="ticons ticons-clear"></i>
+          </span>
         </div>
       </ng-template>
       
@@ -48,7 +60,6 @@
           <input 
             type="text" 
             class="search-input form-control" 
-            placeholder="Search contacts..."
             [ngModel]="searchTerm"
             (ngModelChange)="updateSearch($event)"
             (input)="updateSearch($event.target.value)"

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { map, Observable } from 'rxjs';
@@ -7,9 +7,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { DxTemplateModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
+import dxDataGrid from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-contact-select-cell-template',
@@ -30,6 +31,18 @@ import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-in
 export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponent implements OnInit {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
+  @ViewChild('contactSelect') contactSelect: NgSelectComponent;
+
+
+  // Track which specific dropdown is open by cell ID
+  activeDropdownCellId: string | null = null;
+  isRowInvalid: boolean = false;
+  invalidRowId: string | null = null;
+  lastActiveCellId: string | null = null;
+
+  constructor() {
+    super();
+  }
   
   // @Output() createContact = new EventEmitter<any>();
   // @Output() contactSelected = new EventEmitter<{contact: Contact, cell: any}>();
@@ -160,13 +173,14 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   }
   
   onContactChange(contact: Contact, cell: any, event?: Event): void {
+    this.activeDropdownCellId = null;
     console.log('onContactChange called with contact:', contact);
     console.log('cell data before update:', cell.data);
 
-    if (event) {
-      event.stopPropagation();
-      event.preventDefault();
-    }
+    // if (event) {
+    //   event.stopPropagation();
+    //   event.preventDefault();
+    // }
     
     if (contact) {
       // this.contactSelected.emit({ contact, cell });
@@ -271,11 +285,54 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   }
   
   onOpen(cell: any): void {
+    const gridInstance: dxDataGrid = cell.component;
+    const test = gridInstance.hasEditData()
+    console.log('-------------------------Grid has edit data:', test);
     // Handle dropdown open event
     console.log('Dropdown opened with cell:', cell);
+
+    // const row = cell?.row;
+    // if (row) {
+    //   for (const cell of row.cells) {
+    //     if (cell.validationStatus !== 'valid') {
+    //       console.warn('Row has invalid cells, cannot open dropdown:', row);
+    //       // Prevent dropdown from opening
+    //       this.activeDropdownCellId = null;
+    //       this.isRowInvalid = true;
+    //       return;
+    //     }
+    //   }
+    // }
+    console.log('Dropdown opened with cell:', cell);
+
+    console.log('CHECK', gridInstance.isRowSelected(cell.rowIndex));
+    
+    // Check if any row in the grid is currently in an invalid state
+    // const hasInvalidRows = this.hasInvalidRows(gridInstance);
+    
+    // // If there are invalid rows and it's not the current row, prevent dropdown from opening
+    // if (hasInvalidRows && !this.isCurrentRowInvalid(gridInstance, cell.rowIndex)) {
+    //   console.warn('Cannot open dropdown - another row has validation errors');
+      
+    //   // Prevent dropdown from opening by setting activeDropdownCellId to null
+    //   this.activeDropdownCellId = null;
+      
+    //   // Close the dropdown that was just opened
+    //   setTimeout(() => {
+    //     const ngSelectElement = document.querySelector('.ng-select.ng-select-opened');
+    //     if (ngSelectElement) {
+    //       (ngSelectElement as HTMLElement).click();
+    //     }
+    //   }, 0);
+      
+    //   return;
+    // }
     
     // Set the current active cell when the dropdown is opened
     if (cell) {
+      // Store the cell ID to identify which dropdown is open
+      this.activeDropdownCellId = this.getCellUniqueId(cell);
+      // this.lastActiveCellId = this.activeDropdownCellId;
 
       if (cell.row.cells.some((c: any) => c.validationStatus !== 'valid')) {
         console.log('Cell is already in edit mode:', cell.row.cells.find((c: any) => c.validationStatus !== 'valid'));
@@ -290,6 +347,23 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     // Reset search term when opening the dropdown
     this.searchTerm = '';
     this.updateSearch('');
+
+          ///////
+    const row = cell?.row;
+    if (row) {
+      for (const cell of row.cells) {
+        if (cell.validationStatus !== 'valid') {
+          console.warn('onOPEN Row has invalid cells, cannot open dropdown:', row);
+          // Prevent dropdown from opening
+          // this.activeDropdownCellId = null;
+          this.lastActiveCellId = this.activeDropdownCellId;
+          this.invalidRowId = this.activeDropdownCellId;
+          this.isRowInvalid = true;
+          return;
+        }
+      }
+    }
+    ///////
     
     // Focus on the search input after dropdown opens
     setTimeout(() => {
@@ -300,7 +374,57 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     }, 100);
   }
 
+  onClear(cell: any): void {
+    // Clear the selected contact for the cell
+    if (cell) {
+      cell.data = null;
+      cell.component.refresh();
+      // /(click)="clear(item)" 
+    }
+  }
+
+  //(click)="onClick(cell); $event.stopPropagation()"
+  onClick(cell: any): void {
+    // this.onOpen(cell);
+    // cell.refresh();
+    console.log('Dropdown clicked with onClick:');
+    if (cell) {
+      // Store the cell ID to identify which dropdown is open
+      // this.activeDropdownCellId = this.getCellUniqueId(cell);
+
+      ///////
+      const row = cell?.row;
+      if (row) {
+        for (const cell of row.cells) {
+          if (cell.validationStatus !== 'valid') {
+            console.warn('onCLICK Row has invalid cells, cannot open dropdown:', row);
+            // Prevent dropdown from opening
+            // this.activeDropdownCellId = null;
+            // this.invalidRowId = this.activeDropdownCellId;
+            this.isRowInvalid = true;
+            this.contactSelect.open();
+            return;
+          }
+        }
+      }
+    }
+  }
+
+  onClose(cell: any): void {
+    // Reset the active dropdown cell ID
+    this.activeDropdownCellId = null;
+  }
+  
+  // Helper method to get a unique ID for a cell
+  getCellUniqueId(cell: any): string {
+    if (!cell) return '';
+    // Create a unique ID using row and column indexes
+    // return `${cell.rowIndex}-${cell.columnIndex}`;
+    return `${cell.key}`;
+  }
+
   onAddSearchTermAsContact(name: string, unusedCell: any, event?: Event): void {
+    this.activeDropdownCellId = null;
     console.log('onAddSearchTermAsContact called with search term:', name);
     
     if (event) {
@@ -468,6 +592,14 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     event.preventDefault();
     console.log('Cell clicked', cell);
     
+    const gridInstance: dxDataGrid = cell.component;
+    
+    // Check if any row is in an invalid state before proceeding
+    if (this.hasInvalidRows(gridInstance) && !this.isCurrentRowInvalid(gridInstance, cell.rowIndex)) {
+      console.warn('Cannot open dropdown - another row has validation errors');
+      return;
+    }
+    
     // Store reference to the current active cell
     this.currentActiveCell = cell;
     
@@ -490,6 +622,75 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
         (ngSelectElement as HTMLElement).click();
       }
     }, 0);
+  }
+  
+  /**
+   * Checks if any rows in the grid have validation errors
+   * @param gridInstance The DevExtreme DataGrid instance
+   * @returns True if any row has validation errors, false otherwise
+   */
+  private hasInvalidRows(gridInstance: dxDataGrid): boolean {
+    if (!gridInstance) return false;
+    
+    try {
+      // Check if the grid is in edit mode - this is more reliable
+      const isEditing = gridInstance.hasEditData();
+      
+      if (isEditing) {
+        // Get the current editing row key
+        const editRowKey = gridInstance.option('editing.editRowKey');
+        return editRowKey !== undefined;
+      }
+      
+      return false;
+    } catch (error) {
+      console.warn('Error checking for invalid rows:', error);
+      return false; // Default to false if we can't determine
+    }
+  }
+  
+  /**
+   * Checks if the specified row has validation errors
+   * @param gridInstance The DevExtreme DataGrid instance
+   * @param rowIndex The index of the row to check
+   * @returns True if the specified row has validation errors, false otherwise
+   */
+  private isCurrentRowInvalid(gridInstance: dxDataGrid, rowIndex: number): boolean {
+    if (!gridInstance) return false;
+    
+    try {
+      // Get the editing options
+      const editingOptions = gridInstance.option('editing');
+      if (!editingOptions) return false;
+      
+      // Check if this specific row is being edited
+      const editRowKey = gridInstance.option('editing.editRowKey');
+      
+      if (editRowKey !== undefined) {
+        // Get the key for the current row
+        const visibleRows = gridInstance.getVisibleRows();
+        if (visibleRows && visibleRows[rowIndex]) {
+          const rowData = visibleRows[rowIndex].data;
+          const currentRowKey = gridInstance.keyOf(rowData);
+          
+          // Compare the keys
+          return JSON.stringify(editRowKey) === JSON.stringify(currentRowKey);
+        }
+      }
+      
+      // Alternative check - see if any cell in this row is being edited
+      const editColumnIndex = gridInstance.option('editing.editColumnIndex');
+      const visibleRows = gridInstance.getVisibleRows();
+      const isRowEdited = editColumnIndex !== undefined && 
+                          visibleRows && 
+                          visibleRows[rowIndex] && 
+                          visibleRows[rowIndex].isEditing;
+                          
+      return !!isRowEdited;
+    } catch (error) {
+      console.warn('Error checking if current row is invalid:', error);
+      return false;
+    }
   }
   
   /**

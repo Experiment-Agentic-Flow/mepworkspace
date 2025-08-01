@@ -35,6 +35,10 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
       templateName: 'sourceTemplate',
       component: ContactSelectCellTemplateComponent,
     },
+    // customEditCellTemplate: {
+    //   templateName: 'sourceTemplate',
+    //   component: ContactSelectCellTemplateComponent,
+    // },
   });
 
   cost = createColumnOptions({    
