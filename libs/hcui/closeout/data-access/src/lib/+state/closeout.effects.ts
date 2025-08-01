@@ -17,8 +17,25 @@ import {
   signalrHubUnstarted,
   switchMapHubToAction,
   HubAction,
+  stopSignalRHub,
+  signalrConnected,
+  signalrDisconnected,
+  signalrError,
+  findHub,
 } from 'ngrx-signalr-core';
 import { CLOSEOUT_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/closeout/tokens';
+
+export const ngrxSignalr = {
+  switchMapHubToAction,
+  startSignalRHub,
+  createSignalRHub,
+  stopSignalRHub,
+  signalrHubUnstarted,
+  signalrConnected,
+  signalrDisconnected,
+  signalrError,
+  findHub,
+};
 
 @Injectable()
 export class CloseoutEffects {
@@ -594,7 +611,8 @@ export class CloseoutEffects {
               id: quote.id,
               estimateId: quote.estimateId,
               description: quote.description,
-              supplier: null,
+              supplier: quote.supplier,
+              supplierId: quote.supplierId,
               cost: quote.cost,
               costAdjPercent: quote.costAdjPercent,
               costAdjAmount: quote.costAdjAmount,
@@ -1305,10 +1323,10 @@ export class CloseoutEffects {
 
   // --- SIGNALR HUB FOR QUOTE COST UPDATES ---
   listenToQuoteUpdates$ = createEffect(() =>
-    this.actionsHub$?.pipe(
+    this.actionsHub$.pipe(
       ofType(signalrHubUnstarted),
       filter((action) => action.hubName === this.closeoutHub.hubName),
-      switchMapHubToAction(({ hub }) => {
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
         // Listen for the QuoteCostUpdated event from the server
         const onQuoteCostUpdated$ = hub
           .on<{ quoteId: string; cost: number; netCost: number; quoteTotal: number }>('QuoteCostUpdated')
@@ -1335,7 +1353,7 @@ export class CloseoutEffects {
         return merge(
           onQuoteCostUpdated$,
           onQuoteUpdateError$,
-          of(startSignalRHub(hub))
+          of(ngrxSignalr.startSignalRHub(hub))
         );
       })
     )

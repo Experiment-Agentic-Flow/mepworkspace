@@ -24,8 +24,7 @@ export const CLOSEOUT_HUB_HOST_URI_BASE = new InjectionToken<{ hubName: string; 
 
     return {
       hubName: 'QuotesHub',
-      url: `${serviceHostOverrideURI || platformServicesURI + "/closeouts"}` + "/quotehub",
-      estimateId: 'dummy-estimate-id', // This can be dynamically set later
+      url: `${serviceHostOverrideURI || platformServicesURI + "/closeouts"}` + "/quotehub"
     };
   },
 });
