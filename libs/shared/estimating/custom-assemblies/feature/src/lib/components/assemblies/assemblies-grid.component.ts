@@ -18,7 +18,7 @@ import {
   MEPToolbarItem,
   SharedUserInterfaceMepToolbarModule,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Observable, of, Subject } from 'rxjs';
 import { map, mergeMap, takeUntil } from 'rxjs/operators';
 

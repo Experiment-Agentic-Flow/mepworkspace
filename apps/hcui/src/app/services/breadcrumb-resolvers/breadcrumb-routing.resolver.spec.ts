@@ -8,7 +8,7 @@ import { BreadcrumbRoutingResolver } from './breadcrumb-routing.resolver';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
-import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateNameBreadcrumbResolver, MainPageBreadcrumbResolver } from '@hcworkspace/hcui/shared/util/breadcrumbs';
 
 describe('BreadcrumbRoutingResolver', () => {

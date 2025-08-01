@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { featureScopeName } from '../transloco.scope';
 import { StateService } from '../application-services/state.service';

@@ -9,7 +9,7 @@ import {
   AssemblyMember,
   BrowserListItem
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { Guid } from 'guid-typescript';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';

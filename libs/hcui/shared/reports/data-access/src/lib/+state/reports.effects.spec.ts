@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { EmbedToken, ReportConfiguration } from '@hcworkspace/hcui/shared/reports/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable, of, throwError } from 'rxjs';

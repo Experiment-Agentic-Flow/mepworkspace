@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from "@angular/core";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { ApplyResponse } from "libs/electricaldomain/common/data-access/src/lib/common.models";
 import { Observable } from "rxjs";
 import { DistributionBoardEntity, ViewDistributionBoard } from "../+state/distributionboard.models";

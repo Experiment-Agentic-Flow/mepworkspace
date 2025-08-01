@@ -3,7 +3,7 @@ import { SelectedProject } from '@hcworkspace/spdui/projects/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { ProfilesService, ProjectsActions, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
 import { SaveProjectConfig } from '@hcworkspace/shared/platform/projects/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { of, ReplaySubject, throwError } from 'rxjs';

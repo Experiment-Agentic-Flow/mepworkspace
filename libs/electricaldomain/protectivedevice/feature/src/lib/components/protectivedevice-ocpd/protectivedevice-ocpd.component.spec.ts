@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ProtectivedeviceOcpdComponent } from './protectivedevice-ocpd.component';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 
 describe('ProtectivedeviceOcpdComponent', () => {
