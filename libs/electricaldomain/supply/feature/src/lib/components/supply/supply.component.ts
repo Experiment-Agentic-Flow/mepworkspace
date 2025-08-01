@@ -7,7 +7,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Params, RouterModule } from '@angular/router';
 import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply } from '@hcworkspace/electricaldomain/supply/data-access';
-import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { isConnectionType3Phase, provideUiConfig, } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';

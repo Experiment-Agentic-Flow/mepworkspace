@@ -2,7 +2,7 @@ import { Inject, Injectable, Signal } from '@angular/core';
 import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../topaz-component-flags';

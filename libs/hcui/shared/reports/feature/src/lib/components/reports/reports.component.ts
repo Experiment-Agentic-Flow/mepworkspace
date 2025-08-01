@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { HcuiSharedReportsDataAccessModule, ReportsFacade } from '@hcworkspace/hcui/shared/reports/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import * as pbi from 'powerbi-client';
 import { PowerBIEmbedModule } from 'powerbi-client-angular';
 import { IPaginatedReportLoadConfiguration, IPaginatedReportParameter } from 'powerbi-models';

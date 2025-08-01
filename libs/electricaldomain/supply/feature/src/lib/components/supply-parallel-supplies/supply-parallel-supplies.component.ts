@@ -3,7 +3,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnInit, Output, Signal
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
 import { Store } from '@ngrx/store';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
 
 import { SupplyEntity, SupplyFacade, setNumberInParallel } from '@hcworkspace/electricaldomain/supply/data-access';

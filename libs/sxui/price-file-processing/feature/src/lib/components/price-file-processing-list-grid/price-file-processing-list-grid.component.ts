@@ -3,7 +3,7 @@ import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processi
 import { Observable, Subject } from 'rxjs';
 import { PriceFileProcessingListGridColumnDefinition } from './configuration/price-file-processing-list-grid-column-definition';
 import { PriceFileProcessingListGridConfig } from './configuration/price-file-processing-list-grid-config';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MEPGridComponent, MEPGridOptions, defaultMEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { takeUntil } from "rxjs/operators";

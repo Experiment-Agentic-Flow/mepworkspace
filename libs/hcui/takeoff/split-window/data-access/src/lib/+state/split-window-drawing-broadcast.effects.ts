@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 import * as SplitWindowDrawingBroadcastActions from './split-window-drawing-broadcast.actions';
@@ -106,16 +106,14 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateLineItemByChangingAnnotationGroup$ = createEffect(
+  broadcastUpdateLineItemsByChangingAnnotationGroups$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitWindowDrawingActions.updateLineItemByChangingAnnotationGroup),
+        ofType(SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups),
         map((action) =>
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
-              itemIds: action.payload.itemIds,
-              annotationDetails: action.payload.annotationDetails,
-              actionType: action.payload.actionType,
+            SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
+              batchToSend: action.payload.batchToSend,
             })
           )
         )
@@ -123,16 +121,16 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateAnnotationGroupSuccess$ = createEffect(() =>
+  broadcastUpdateAnnotationGroupsSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess),
+      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupsSuccess),
       map((action) => {
         this.toastService.success(
           this.translocoService.translate(
             'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess'
           )
         );
-        return AnnotationCommands.syncSavedAnnotationGroups([action.payload.annotationGroup]);
+        return AnnotationCommands.syncSavedAnnotationGroups(action.payload.annotationGroups);
       })
     )
   );
@@ -167,10 +165,10 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateLineItemByChangingAnnotationGroupFailure$ = createEffect(
+  broadcastUpdateLineItemsByChangingAnnotationGroupsFailure$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure),
+        ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure),
         map(() => {
           this.toastService.error(
             this.translocoService.translate(

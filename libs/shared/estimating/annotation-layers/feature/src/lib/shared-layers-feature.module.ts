@@ -10,7 +10,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { DxPopupModule, DxSelectBoxModule, DxTagBoxModule } from 'devextreme-angular';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';

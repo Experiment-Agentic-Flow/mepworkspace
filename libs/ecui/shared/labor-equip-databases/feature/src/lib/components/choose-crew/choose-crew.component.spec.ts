@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ChooseCrewComponent } from './choose-crew.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { SuggestionSelection, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto, MockLabEqRateTableMemberDto, MockLabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';

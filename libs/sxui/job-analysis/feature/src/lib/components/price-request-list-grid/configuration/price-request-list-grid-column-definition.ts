@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { DistributorPriceAltCellTemplateComponent } from "../templates/distributor-price-alt-cell-template.component";
 import { DistributorPriceItemCellTemplateComponent } from "../templates/distributor-price-item-cell-template.component";
 

@@ -5,7 +5,7 @@ import {
   MEPGridHelperService,
   MEPGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 

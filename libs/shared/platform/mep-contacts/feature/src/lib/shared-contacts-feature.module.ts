@@ -7,7 +7,7 @@ import {
   ContactsResolverService,
   SharedContactsDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-contacts-data-access';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule } from '@jsverse/transloco';
 import { DxDataGridModule, DxPopupModule } from 'devextreme-angular';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { canDeactivate } from '@hcworkspace/shared/utilities/routing';

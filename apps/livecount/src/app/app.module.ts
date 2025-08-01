@@ -102,8 +102,8 @@ import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
-import { provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
+import { provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';

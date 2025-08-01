@@ -51,6 +51,7 @@ describe('MultiDownloadToolbarComponent', () => {
       downloading: new BehaviorSubject<DownloadState>({ screenType: '', isDownloading: false }),
       downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
+      isDownloadInProgress: jest.fn(),
       checkDownloadingProgress: jest.fn(),
     };
 
@@ -305,6 +306,17 @@ describe('MultiDownloadToolbarComponent', () => {
   });
 
   describe('download', () => {
+    it('should show DownloadInProgress popup and return early if a download is already in progress', async () => {
+      const event = { downloadOption: MultiDownloadOptions.ALL, applicationVersion: 2024 };
+      const switchPopupSpy = jest.spyOn(popupService, 'switchPopup');
+      const isDownloadInProgressSpy = jest.spyOn(downloadFilesService, 'isDownloadInProgress').mockReturnValue(true);
+
+      await component.download(event);
+
+      expect(isDownloadInProgressSpy).toHaveBeenCalled();
+      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.DownloadInProgress);
+    });
+
     it('should show route folder popup if hideRoutePopup is false', async () => {
       popupService.hideRoutePopup = new BehaviorSubject<boolean>(false);
 

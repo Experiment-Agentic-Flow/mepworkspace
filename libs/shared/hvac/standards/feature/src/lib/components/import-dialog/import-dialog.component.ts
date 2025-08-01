@@ -4,7 +4,7 @@ import { Observable, of } from 'rxjs';
 import { AsyncPipe, UpperCasePipe } from '@angular/common';
 import { DxTemplateModule } from 'devextreme-angular/core';
 import { FormsModule } from '@angular/forms';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
