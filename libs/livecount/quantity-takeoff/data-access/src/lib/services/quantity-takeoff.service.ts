@@ -39,7 +39,7 @@ export class QuantityTakeoffService {
     const jobId = this.estimatesApi.selectedEstimateId();
     const params = new HttpParams().set('jobId', jobId);
     return this.httpClient.post<boolean>(
-      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/publishTakeoffData`,
+      `${this.quantityTakeoffBaseURI}/takeoffItems/publishTakeoffData`,
       connectFileItems,
       { headers: this.getHeaders(), params }
     );
