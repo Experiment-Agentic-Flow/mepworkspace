@@ -8,6 +8,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+
 @Component({
     selector: 'mep-designations-auto-create',
     templateUrl: './designations-auto-create.component.html',
