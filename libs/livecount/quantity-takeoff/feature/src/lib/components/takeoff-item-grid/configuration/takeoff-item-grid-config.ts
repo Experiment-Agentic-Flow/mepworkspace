@@ -245,26 +245,6 @@ export class TakeoffItemGridConfig {
   }
 
   /**
-   * Updates loadedItems or merges new elements into loadedElements.
-   * - If parentId is provided, updates loadedElements by removing any elements with matching IDs and adding the new items.
-   *   Note: loadedElements may contain elements from multiple parents.
-   * - If parentId is not provided, replaces loadedItems entirely.
-   */
-  private setLoadedItemsOrElements(items: ConnectFileItem[], parentId?: string): void {
-    if (parentId) {
-      // Replace all elements for this parentId
-      this.loadedElementsMap.set(parentId, items);
-    } else {
-      this.loadedItems = items;
-    }
-  }
-
-  // To get all elements as a flat array (if needed elsewhere)
-  get loadedElements(): ConnectFileItem[] {
-    return [].concat(...Array.from(this.loadedElementsMap.values()));
-  }
-
-  /**
    * Handles grid updates by creating and processing a change set request
    * @param selectedEstimateId The ID of the currently selected estimate
    * @param parentId Optional ID of parent item if updating an element
@@ -427,11 +407,11 @@ export class TakeoffItemGridConfig {
 
     // Handle parent item updates if needed
     const parentItem = await this.handleParentItemUpdate(
+      selectedEstimateId,
       parentId,
       propertyUpdated,
       newValue,
-      prevValue,
-      selectedEstimateId
+      prevValue
     );
 
     // Persist the update
@@ -527,7 +507,10 @@ export class TakeoffItemGridConfig {
    * @returns A new PropertyDetail object
    */
   private createNewPropertyDetail(value: any, isManuallyEdited: boolean, propertyType: PropertyType): PropertyDetail {
-    const unit = getUnitForPropertyType(propertyType, this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale);
+    const unit = getUnitForPropertyType(
+      propertyType,
+      this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale
+    );
     return {
       value,
       originalValue: null,
@@ -536,7 +519,7 @@ export class TakeoffItemGridConfig {
       annotationId: null,
       hasAnnotation: false,
       propertyType,
-      unit
+      unit,
     } as PropertyDetail;
   }
 
@@ -549,11 +532,11 @@ export class TakeoffItemGridConfig {
    * @returns The updated parent item or undefined if not applicable
    */
   private async handleParentItemUpdate(
+    selectedEstimateId: string,
     parentId: string | undefined,
     propertyName: string,
     newValue: any,
-    prevValue: number,
-    selectedEstimateId: string
+    prevValue: number
   ): Promise<ConnectFileItem | undefined> {
     if (!parentId || this.isPrimitiveField(propertyName)) {
       return undefined;
@@ -561,7 +544,7 @@ export class TakeoffItemGridConfig {
 
     const parentItem = await this.getItemFromOPFS(selectedEstimateId, parentId, this.itemsFileName);
     if (parentItem) {
-      this.updateParentItemOnElementUpdate(parentItem, propertyName, newValue, prevValue);
+      this.updateParentItemOnElementUpdate(selectedEstimateId, parentItem, propertyName, newValue, prevValue);
     }
 
     return parentItem;
@@ -589,6 +572,7 @@ export class TakeoffItemGridConfig {
    * @param prevValue The previous value of the property
    */
   private updateParentItemOnElementUpdate(
+    selectedEstimateId: string,
     parentItem: ConnectFileItem | undefined,
     prop: string,
     newValue: number | string,
@@ -605,7 +589,7 @@ export class TakeoffItemGridConfig {
     if (!parentItem[prop]) {
       parentItem[prop] = this.createNewPropertyDetail(newValue, false, propertyType);
       if (!isQuantitative) {
-        this.updateDescriptiveProperty(parentItem, prop);
+        this.updateDescriptiveProperty(selectedEstimateId, parentItem, prop);
       }
       return;
     }
@@ -616,7 +600,7 @@ export class TakeoffItemGridConfig {
         parentItem[prop].originalValue = parentItem[prop].value;
         parentItem[prop].value = Number(parentItem[prop].value) + (Number(newValue) - Number(prevValue));
       } else {
-        this.updateDescriptiveProperty(parentItem, prop);
+        this.updateDescriptiveProperty(selectedEstimateId, parentItem, prop);
       }
       // No further action needed
       return;
@@ -638,8 +622,16 @@ export class TakeoffItemGridConfig {
   /**
    * Handles update logic for descriptive properties (non-quantitative)
    */
-  private updateDescriptiveProperty(parentItem: ConnectFileItem, prop: string): void {
-    const childElementsOfParent = this.loadedElementsMap.get(parentItem.id) || [];
+  private async updateDescriptiveProperty(
+    selectedEstimateId: string,
+    parentItem: ConnectFileItem,
+    prop: string
+  ): Promise<void> {
+    const fieldsToLoad = this.getFieldsToProject();
+
+    const childElementsOfParent = await firstValueFrom(
+      this.quantityTakeoffOPFSService.loadEstimateElements(selectedEstimateId, parentItem.id, fieldsToLoad)
+    );
     if (!childElementsOfParent.length) {
       // No children to aggregate, do not update parent
       return;
