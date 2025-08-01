@@ -32,7 +32,7 @@ export const lcLegacyApiUrls = [
   // 'https://livecount.trimble.co.uk',
 
   // LC Proxy local
-  'https://localhost:11412',
+  'http://localhost:11412',
 
   // direct LC Proxy URLs
   'https://dev-services.mepdevelopment.com/lcproxy',
@@ -44,7 +44,7 @@ export const lcLegacyApiUrls = [
 export const lcLegacyApiUrl = signal(lcLegacyApiUrls[0]);
 
 export const lcInternalJobsV1ApiUrls = [
-  'https://localhost:11412/lcproxy/internal/v1/jobs',
+  'http://localhost:11412/lcproxy/internal/v1/jobs',
   'https://cloud.dev.api.trimblecloud.com/estimation-mep/jobs/v1',
   'https://dev-services.mepdevelopment.com/lcproxy/internal/v1/jobs',
   //'https://cloud.stage.api.trimblecloud.com/estimation-mep/jobs/v1',
@@ -56,7 +56,7 @@ export const lcInternalJobsV1ApiUrls = [
 export const lcInternalJobsV1ApiUrl = signal(lcInternalJobsV1ApiUrls[1]);
 
 export const lcInternalMeasurementsV1ApiUrls = [
-  'https://localhost:11412/lcproxy/internal/v1/measurements',
+  'http://localhost:11412/lcproxy/internal/v1/measurements',
   'https://cloud.dev.api.trimblecloud.com/estimation-mep/measurements/v1',
   'https://dev-services.mepdevelopment.com/lcproxy/internal/v1/measurements',
   //'https://cloud.stage.api.trimblecloud.com/estimation-mep/measurements/v1',

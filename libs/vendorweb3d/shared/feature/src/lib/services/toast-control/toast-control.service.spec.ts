@@ -129,9 +129,10 @@ describe('ToastControlService', () => {
   });
 
   describe('getFailedToastConfig', () => {
-    it('should return failed toast config with failedFilesCount greater than 1', () => {
+    it('should return failed toast config with failedFilesCount greater than 1 and no custom message', () => {
       const failedFilesCount = 3;
       const width = '560px';
+      const message = '';
       const expectedConfig: ToastConfig = {
         width,
         mode: ToastMode.Error,
@@ -141,13 +142,14 @@ describe('ToastControlService', () => {
         icon: '/assets/images/icons/error-icon.svg',
       };
 
-      const result = service.getFailedToastConfig(failedFilesCount, width);
+      const result = service.getFailedToastConfig(failedFilesCount, message, width);
       expect(result).toEqual(expectedConfig);
     });
 
-    it('should return failed toast config with failedFilesCount equal to 1', () => {
+    it('should return failed toast config with failedFilesCount equal to 1 and no custom message', () => {
       const failedFilesCount = 1;
       const width = '560px';
+      const message = '';
       const expectedConfig: ToastConfig = {
         width,
         mode: ToastMode.Error,
@@ -157,13 +159,14 @@ describe('ToastControlService', () => {
         icon: '/assets/images/icons/error-icon.svg',
       };
 
-      const result = service.getFailedToastConfig(failedFilesCount, width);
+      const result = service.getFailedToastConfig(failedFilesCount, message, width);
       expect(result).toEqual(expectedConfig);
     });
 
-    it('should return failed toast config with failedFilesCount equal to 0', () => {
+    it('should return failed toast config with failedFilesCount equal to 0 and no custom message', () => {
       const failedFilesCount = 0;
       const width = '560px';
+      const message = '';
       const expectedConfig: ToastConfig = {
         width,
         mode: ToastMode.Error,
@@ -173,13 +176,14 @@ describe('ToastControlService', () => {
         icon: '/assets/images/icons/error-icon.svg',
       };
 
-      const result = service.getFailedToastConfig(failedFilesCount, width);
+      const result = service.getFailedToastConfig(failedFilesCount, message, width);
       expect(result).toEqual(expectedConfig);
     });
 
-    it('should handle negative failedFilesCount gracefully', () => {
+    it('should handle negative failedFilesCount gracefully and no custom message', () => {
       const failedFilesCount = -2;
       const width = '560px';
+      const message = '';
       const expectedConfig: ToastConfig = {
         width,
         mode: ToastMode.Error,
@@ -189,13 +193,14 @@ describe('ToastControlService', () => {
         icon: '/assets/images/icons/error-icon.svg',
       };
 
-      const result = service.getFailedToastConfig(failedFilesCount, width);
+      const result = service.getFailedToastConfig(failedFilesCount, message, width);
       expect(result).toEqual(expectedConfig);
     });
 
-    it('should handle null failedFilesCount as 0', () => {
+    it('should handle null failedFilesCount as 0 and no custom message', () => {
       const failedFilesCount = null;
       const width = '560px';
+      const message = '';
       const expectedConfig: ToastConfig = {
         width,
         mode: ToastMode.Error,
@@ -205,7 +210,24 @@ describe('ToastControlService', () => {
         icon: '/assets/images/icons/error-icon.svg',
       };
 
-      const result = service.getFailedToastConfig(failedFilesCount, width);
+      const result = service.getFailedToastConfig(failedFilesCount, message, width);
+      expect(result).toEqual(expectedConfig);
+    });
+
+    it('should use the custom message if provided', () => {
+      const failedFilesCount = 2;
+      const width = '560px';
+      const message = 'Custom error message';
+      const expectedConfig: ToastConfig = {
+        width,
+        mode: ToastMode.Error,
+        linkMessage: null,
+        filesCount: failedFilesCount,
+        message,
+        icon: '/assets/images/icons/error-icon.svg',
+      };
+
+      const result = service.getFailedToastConfig(failedFilesCount, message, width);
       expect(result).toEqual(expectedConfig);
     });
   });
