@@ -147,6 +147,32 @@ describe('CloseoutFacade', () => {
   });
 
   //Quotes
+  describe('update quotes', () => {
+    it('startQuotesSignalR() should dispatch createQuotesSignalR', () => {
+      const spy = jest.spyOn(store, 'dispatch');
+      facade.startQuotesSignalR('estId');
+      expect(spy).toHaveBeenCalledWith(CloseoutActions.createQuotesSignalR({ estimateId: 'estId' }));
+    });
+
+    it('updateQuoteCost() should dispatch updateQuoteCost', () => {
+      const spy = jest.spyOn(store, 'dispatch');
+      facade.updateQuoteCost('estId', 'quoteId', 100);
+      expect(spy).toHaveBeenCalledWith(CloseoutActions.updateQuoteCost({ estimateId: 'estId', quoteId: 'quoteId', cost: 100 }));
+    });
+
+    it('should expose a success stream that emits when a quote cost has been updated', () => {
+      const emits = [];
+      const updatedQuote = { quoteId: 'quoteId', cost: 100 , netCost: 90, quoteTotal: 110, type: '[Closeout] Update Quote Cost Success' };
+      facade.quoteUpdatedSuccess$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(CloseoutActions.updateQuoteCostSuccess({ quoteId: 'quoteId', cost: 100 , netCost: 90, quoteTotal: 110 }));
+
+      // Assert
+      expect(emits[0]).toEqual(updatedQuote);
+    });
+  });
+
   describe('loadQuotes', () => {
     it('should dispatch an action containing the estimateId', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');

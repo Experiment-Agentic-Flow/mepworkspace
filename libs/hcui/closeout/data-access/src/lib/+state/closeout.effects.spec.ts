@@ -7,7 +7,7 @@ import { StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable, of, throwError } from 'rxjs';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
 import {
   AllLaborPayloadModel,
   BreakdownsPayload,
@@ -24,14 +24,21 @@ import {
 } from '../models';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
-import { CloseoutEffects } from './closeout.effects';
+import { CloseoutEffects, ngrxSignalr } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';
 import { LaborSection } from './closeout.reducer';
+import { CLOSEOUT_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/closeout/tokens';
+import { ISignalRHub, signalrHubUnstarted } from 'ngrx-signalr-core';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
   let effects: CloseoutEffects;
   let closeoutService: CloseoutService;
+
+  const closeoutHubStub = {
+    hubName: 'QuotesHub',
+    url: 'http://closeout.service/quotes',
+  };
 
   beforeEach(() => {
     const fp: FinalPricingPayloadModel = <any>{
@@ -102,6 +109,7 @@ describe('CloseoutEffects', () => {
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         provideMockActions(() => actions),
         provideMockStore({ initialState }),
+        { provide: CLOSEOUT_HUB_HOST_URI_BASE, useFactory: () => closeoutHubStub },
       ],
     });
 
@@ -1700,14 +1708,15 @@ describe('CloseoutEffects', () => {
             quotes: [{
               id: 'quoteId',
               description: 'quote',
-              cost: null,
-              costAdjAmount: null,
-              costAdjPercent: null,
+              cost: undefined,
+              costAdjAmount: undefined,
+              costAdjPercent: undefined,
               estimateId: 'estimateId',
               markup: undefined,
-              netCost: null,
+              netCost: undefined,
               overhead: undefined,
-              supplier: null,
+              supplier: undefined,
+              supplierId: undefined,
               tax: undefined,
               total: undefined
             }] as CloseoutQuote[]
@@ -1747,6 +1756,7 @@ describe('CloseoutEffects', () => {
         estimateId: 'estimateId',
         description: 'quote',
         supplier: null,
+        supplierId: null,
         cost: null,
         costAdjPercent: null,
         costAdjAmount: null,
@@ -1761,13 +1771,17 @@ describe('CloseoutEffects', () => {
         id: 'quoteId',
         estimateId: 'estimateId',
         description: 'quote',
+        supplier: null,
+        supplierId: null,
+        cost: null,
+        costAdjPercent: null,
+        costAdjAmount: null,
+        netCost: null,
         tax: null,
         overhead: null,
         markup: null,
         total: null,
-        selectedQuoteId: '',
         quoteType: QuoteType.Standard,
-        quoteOption: []
       };
 
       jest.spyOn(serviceStub, 'createQuote').mockReturnValue(of(quoteResponse));
@@ -1816,6 +1830,143 @@ describe('CloseoutEffects', () => {
       expect(subject.quoteCreated$).toBeObservable(
         hot('-a', { 
           a: CloseoutActions.quoteCreatedFailure({ quote }) 
+        })
+      );
+    });
+  });
+
+  describe('createCloseoutQuotesHub$', () => {
+    it('should call and return createSignalRHub with the correct parameters', () => {
+      const serviceStub = TestBed.inject(CloseoutService);
+      const subject = TestBed.inject(CloseoutEffects);
+
+      actions = hot('-a', {
+        a: CloseoutActions.createQuotesSignalR({ estimateId: 'estId' }),
+      }) as any;
+
+      expect(subject.createCloseoutQuotesHub$).toBeObservable(
+        hot('-a', {
+          a: {
+            automaticReconnect: true,
+            hubName: 'QuotesHub',
+            type: '@ngrx/signalr/createHub',
+            url: 'http://closeout.service/quotes?estimateId=estId'
+          },
+        })
+      );
+    });
+  });
+
+  describe('updateQuoteCost$', () => {
+    it('should dispatch an action to updateQuoteCostSuccess when updating the quote cost is successful', () => {
+      const serviceStub = TestBed.inject(CloseoutService);
+      const subject = TestBed.inject(CloseoutEffects);
+
+      const quoteId = 'quoteId';
+      const estimateId = 'estimateId';
+      const cost = 100;
+
+      jest.spyOn(serviceStub, 'updateQuoteCost').mockReturnValue(of(<any>{}));
+
+      actions = hot('-a', {
+        a: CloseoutActions.updateQuoteCost({ quoteId, estimateId, cost }),
+      }) as any;
+
+      expect(subject.updateQuoteCost$).toBeObservable(
+        hot('-a', {
+          a: CloseoutActions.updateQuoteCostSent({ quoteId, cost }),
+        })
+      );
+    });
+
+    it('should dispatch an action to updateQuoteCostFailure when there has been error updating the quote cost', () => {
+      const serviceStub = TestBed.inject(CloseoutService);
+      const subject = TestBed.inject(CloseoutEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const quoteId = 'quoteId';
+      const estimateId = 'estimateId';
+      const cost = 100;
+
+      const quoteResponse = cold('#', {}, errorResponse);
+      jest.spyOn(serviceStub, 'updateQuoteCost').mockReturnValue(throwError(() => errorResponse));
+      actions = hot('-a', {
+        a: CloseoutActions.updateQuoteCost({ quoteId, estimateId, cost }),
+      }) as any;
+
+      expect(subject.updateQuoteCost$).toBeObservable(
+        hot('-a', {
+          a: CloseoutActions.updateQuoteCostFailure({ quoteId, error: errorResponse }),
+        })
+      );
+    });
+  });
+
+  describe('listenToQuoteUpdates$', () => {
+    it('should filter the hub', () => {
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction');
+      jest.spyOn(ngrxSignalr, 'startSignalRHub');
+
+      actions = hot('a|', {
+        a: signalrHubUnstarted({ hubName: 'QuotesHub', url: 'http://closeout.service/quotes' }),
+      });
+
+      const closeoutEffects = TestBed.inject(CloseoutEffects);
+      let result = [];
+      closeoutEffects.listenToQuoteUpdates$.subscribe((e) => result.push(e));
+      expect(result[0]).toBeUndefined();
+    });
+
+    it('should start hub and handle "QuoteCostUpdated" event', () => {
+      const updateResult:{ quoteId: string; cost: number; netCost: number; quoteTotal: number } = {
+        quoteId: 'quoteId',
+        cost: 100,
+        netCost: 100,
+        quoteTotal: 100,
+      };
+
+      const hub: any = {
+        on: jest.fn(),
+      };
+
+      hub.on.mockImplementation((eventName) => {
+        if (eventName === 'QuoteCostUpdated') {
+          return of(updateResult);
+        } else {
+          return EMPTY;
+        }
+      });
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: "@ngrx/signalr/startHub",
+          hub: _hub,
+        };
+      }) as any);
+      
+
+      actions = hot('a|', {
+        a: signalrHubUnstarted({
+          hubName: closeoutHubStub.hubName,
+          url: closeoutHubStub.url,
+        }),
+      });
+
+      const subject = TestBed.inject(CloseoutEffects);
+
+      expect(subject.listenToQuoteUpdates$).toBeObservable(
+        hot('(ab|)', {
+          a: CloseoutActions.updateQuoteCostSuccess({ quoteId: updateResult.quoteId, cost: updateResult.cost, netCost: updateResult.netCost, quoteTotal: updateResult.quoteTotal }),
+          b: expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
         })
       );
     });
