@@ -4,7 +4,7 @@
 
 <div
   id="graphicalTakeoffContainer"
-  [mepSpinner]="isSpinnerVisible$ | async"
+  [mepSpinner]="(isSpinnerVisible$ | async) || (isChangeScaleInProgress$ | async)"
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
   class="hasBreadcrumbs"
@@ -47,11 +47,14 @@
             [showNextButton]="false"
             (onTakeoffToolbarMenuClicked)="onTakeoffToolbarMenuClicked($event)"
             [allowCombinePrimaryDrawing]="false"
-            [activePanel]="activeBottomPanel"
+            [activeContainer]="activeContainer"
             [isPanelOpen]="isBottomPanelOpen"
             [hasGraphicalTakeoff]="true"
+            [showExpandCollapseButton]="showExpandCollapseButton"
+            [isCollapseButton]="isCollapseButton()"
             (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
             (duplicateItemPanelOpenChangeFromAuditTrail)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"
+            (toggleCollapseButton)="onToggleCollapseButton($event)"
           >
           </mep-takeoff-container>
         </div>

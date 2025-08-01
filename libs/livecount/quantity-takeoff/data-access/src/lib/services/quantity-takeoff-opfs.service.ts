@@ -34,7 +34,7 @@ import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
+import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/connect-file.constants';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -578,7 +578,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
               modelsList: jobModelsList,
               isMetricJob,
               psetDefinitionsForConnectFileIds,
-              changeSetDetails: ChangeSetDetails, // pass change set details for processing
+              changeSetDetails: ChangeSetDetails // pass change set details for processing
             })
           ),
           switchMap((processedData) => this.saveProcessedData(estimateId, processedData))

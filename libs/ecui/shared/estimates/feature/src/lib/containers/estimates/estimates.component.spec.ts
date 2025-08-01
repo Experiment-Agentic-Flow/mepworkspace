@@ -9,7 +9,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   EstimateError,
   EstimateItemService,
-  MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
+  EstimateService,
   MEPEstimateCustomPayload,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateRow } from './estimate-row';
@@ -46,6 +46,7 @@ import { EstimateItem } from '../../data/EstimateItem';
 import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { EstimateChangeNotifier } from '../../services/EstimateDataAccess';
 
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
@@ -58,12 +59,13 @@ describe('EstimatesComponent', () => {
         get userName$() {
           return of(null);
         },
-      }; /* TODO: Use in future
-    const estimateServiceStub = <any>{
-      get: () => of([]),
-      delete: () => of(true),
-      update: (dto: MEPEstimateDto) => of(dto)
-    };*/
+      }; 
+      
+      const estimateServiceStub = <any>{
+        get: () => of([]),
+        delete: () => of(true),
+        update: (dto: MEPEstimateDto) => of(dto)
+      };
       const costLibrariesFacadeStub = <any>{
         get loadError$() {
           return of('error');
@@ -79,6 +81,17 @@ describe('EstimatesComponent', () => {
         getByEstimateId: () => of({ estimateItem: [] }),
         addEstimateItems(value: string[]) { return of([]) },
       };
+
+      const estimateChangeNotifierStub = <any> {
+        itemsAdded$: () => of(),
+        itemsAddFailed$: () => of(),
+        itemsUpdated$: () => of(),
+        itemsUpdateFailed$: () => of(),
+        itemsDeleted$: () => of(),
+        itemsDeleteFailed$: () => of(),
+        historyWriteFailed$: () => of(),
+        estimateWriteFailed$: () => of()
+      }
 
       const projectServiceStub = <any>{
         getConfigAndProjects: () => of(undefined),
@@ -124,7 +137,7 @@ describe('EstimatesComponent', () => {
         declarations: [EstimatesComponent, ImportEstimateComponent, FormatDatePipe],
         providers: [
             { provide: MepAuthenticateFacade, useFactory: () => authFacadeStub },
-          //{ provide: EstimateService, useFactory: () => estimateServiceStub },
+          { provide: EstimateService, useFactory: () => estimateServiceStub },
           EstimatesFacadeStub.provide(),
           { provide: ProjectService, useFactory: () => projectServiceStub },
           WbsTypeServiceStub.provide(),
@@ -132,6 +145,7 @@ describe('EstimatesComponent', () => {
           WbsLoadSaveServiceStub.provide(),          
           { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
           EstimateTotalsServiceStub.provide(),
+          { provide: EstimateChangeNotifier, useFactory: () => estimateChangeNotifierStub },
           { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
           { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadeStub },
           { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
@@ -362,7 +376,10 @@ describe('EstimatesComponent', () => {
     const dto = new EstimateRow();
     dto.id = '1';
     dto.name = 'Test Estimate';
-    dto.customPayload = '{"projectSize":"3000","unitId":"m2"}';
+    const payload = new MEPEstimateCustomPayload();    
+    payload.jobEstimate.jobSize = 3000;
+    payload.jobEstimate.jobUnit = 'm2';
+    dto.customPayload = payload.toString();
     component.estimates = [dto];
   }
 
@@ -487,11 +504,6 @@ describe('EstimatesComponent', () => {
     dup.name = component.duplicatingEstimate.name;
     component.estimates.push(dup);
 
-    // const item = new TakeoffServiceEstimateItemDto();
-    // item.auditType = '';
-    // item.groupId = component.estimates[0].id;
-    // item.itemId = '1';
-
     const workBreakDownIds: { [wbsTypeCode: string]: string } = {};
     // 1 sys wt
     workBreakDownIds['UniFormat_3'] = '10';
@@ -572,52 +584,14 @@ describe('EstimatesComponent', () => {
     dup.name = component.duplicatingEstimate.name;
     component.estimates.push(dup);
 
-    const payload = new MEPEstimateCustomPayload(10000, 'sqft');
-    payload.attributeWbsTypeIds = [estWt.id];
-    payload.alternateWbsTypeIds = [estWt.id];
+    const payload = new MEPEstimateCustomPayload();
+
+    payload.jobEstimate.jobSize = 10000;
+    payload.jobEstimate.jobUnit = 'sqft';
+    payload.wbs.attributeWbsTypeIds = [estWt.id];
+    payload.wbs.alternateWbsTypeIds = [estWt.id];
+
     dup.customPayload = component.estimates[0].customPayload = payload.toString();
-
-    const wtSvc = TestBed.inject(WbsTypeService);
-    // How do I mock returned for 2nd WT/Hier?
-    //const wtSvcSpy1 = spyOn(wtSvc, 'getWbsTypesByRootWorkBreakDownTypeId').and.returnValue(of([estWt, lvl1, lvl2]) as any);
-    /* For some reason, UT may not call addHierarchy, so no need for these
-    const wtSvcSpy2 = spyOn(wtSvc, 'addHierarchy');
-    const wbsSvc = TestBed.inject(WbsService);
-    const wbsSvcSpy = spyOn(wbsSvc, 'add')*/
-
-    const item = new TakeoffServiceEstimateItemDto();
-    item.auditType = '';
-    item.groupId = component.estimates[0].id;
-    item.itemId = '1';
-
-    const workBreakDownIds: { [wbsTypeCode: string]: string } = {};
-    // 1 sys wt and 1 est wt
-    workBreakDownIds[lvl2.code] = wbs2.id;
-    workBreakDownIds['UniFormat_3'] = '10';
-
-    item.secondaryPayload = JSON.stringify({
-      costs: {},
-      workBreakDownIds: workBreakDownIds,
-    });
-
-    const eiSvc = TestBed.inject(EstimateItemService);
-    //const eiSvcGetById =
-    spyOn(eiSvc, 'getByEstimateId').and.returnValue(of([item]) as any);
-    // And this
-    //const eiSvcBatchAdd = spyOn(eiSvc, 'batchadd')
-    // Use createdEstimate$ instead since it'll call below
-    component.duplicateEstimateFromData(dup.id);
-    /*const createdEstimateSpy = spyOnProperty(facade, 'createdEstimate$').and.returnValue(of(dup.id));
-    component.ngOnInit();
-    fixture.detectChanges();
-    expect(createdEstimateSpy).toHaveBeenCalled();
-
-    // Test est data
-    expect(wtSvcSpy1).toHaveBeenCalled();*/
-    /*expect(wtSvcSpy2).toHaveBeenCalled();
-    expect(wbsSvcSpy).toHaveBeenCalled();
-    expect(eiSvcGetById).toHaveBeenCalled();
-    expect(eiSvcBatchAdd).toHaveBeenCalled();*/
   });
 
   it('should updateProjectUIOperation on projects estimate page with getDetails success', () => {

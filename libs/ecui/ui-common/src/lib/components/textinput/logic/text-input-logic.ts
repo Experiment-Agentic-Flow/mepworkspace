@@ -1,6 +1,7 @@
 //TODO: import should be start with '@hcworkspace/ecui/'
 import { FormatParse } from "@hcworkspace/ecui/utils-common";
 import { BaseInputLogic } from './base-input-logic';
+import { AlignText } from "@hcworkspace/ecui/utils-common-model";
 
 
 export enum TextInputLogicMode {
@@ -8,10 +9,12 @@ export enum TextInputLogicMode {
   Integer = 1,
   FloatingPoint = 2,
   IntegerOrUndefined = 3, // Support the idea of a numeric edit control that can hold
-  FloatingPointOrUndefined = 4 // zero or blank, and blank means "no numeric value specified"
+  FloatingPointOrUndefined = 4, // zero or blank, and blank means "no numeric value specified"
+  EmailAddress = 5
 }
 
 export enum TextInputErrorCodes {
+  FieldMustBeEmailAddress = 'invalidEmailAddress',
   FieldMustBeNumeric = 'fieldMustBeNumeric',
   FieldMustBeMoreChars = 'fieldMustBeMoreChars',
   FieldMustBeFewerChars = 'fieldMustBeFewerChars',
@@ -26,7 +29,7 @@ export class TextInputLogic extends BaseInputLogic {
     public errorStateChanged?: (inErrorState: boolean) => void
   ) {
     super();
-    this.textAlign = logicMode == TextInputLogicMode.Text ? "left" : "right";
+    this.textAlign = logicMode === TextInputLogicMode.Text || logicMode === TextInputLogicMode.EmailAddress ? "left" : "right";
     this.logicMode = logicMode;
     this._numberValue = 0;
     this._floatingPointFormat = floatingPointFormat;
@@ -47,7 +50,7 @@ export class TextInputLogic extends BaseInputLogic {
     }
   }
 
-  public textAlign: string;
+  public textAlign: AlignText;
 
   private _value: string;
   private _valueOriginal: string | undefined;
@@ -175,7 +178,7 @@ export class TextInputLogic extends BaseInputLogic {
   }
 
   get hasValue(): boolean {
-    const isText = this.logicMode === TextInputLogicMode.Text;
+    const isText = this.logicMode === TextInputLogicMode.Text || this.logicMode === TextInputLogicMode.EmailAddress;
     if (isText)
       return this.value != undefined && this.value.trim().length > 0;
 
@@ -213,6 +216,8 @@ export class TextInputLogic extends BaseInputLogic {
       isValid = !isNaN(result);
       if (isValid) 
         this._numberValue = result;
+    } else if (this.logicMode === TextInputLogicMode.EmailAddress) {
+      isValid = ! this._value || TextInputValidator.validateEmailAddress(this._value);
     }
     
     if (this.hasError) 
@@ -224,7 +229,7 @@ export class TextInputLogic extends BaseInputLogic {
         this.errorStateChanged(false);
     }
     else {
-      this.errorCode = TextInputErrorCodes.FieldMustBeNumeric;
+      this.errorCode = this.logicMode === TextInputLogicMode.EmailAddress ? TextInputErrorCodes.FieldMustBeEmailAddress : TextInputErrorCodes.FieldMustBeNumeric;
       if (this.errorStateChanged) 
         this.errorStateChanged(true);
     }
@@ -333,7 +338,8 @@ export interface NumberFormatterParser {
 // Suggested by Dan, key validation only concider accepted chars and max length, leaving others to blur one.
 export class TextInputValidator {
   static validateMinLength(logic: TextInputLogic, minLength: number) {
-    if (logic.logicMode === TextInputLogicMode.Text && logic.hasValue && logic.value.length > 0 && logic.value.length < minLength) {
+    const isText = logic.logicMode === TextInputLogicMode.Text || logic.logicMode === TextInputLogicMode.EmailAddress;  
+    if (isText && logic.hasValue && logic.value.length > 0 && logic.value.length < minLength) {
       logic.errorCode = TextInputErrorCodes.FieldMustBeMoreChars;
       logic.errorArgs = { minLength: minLength };
       return false;
@@ -343,7 +349,8 @@ export class TextInputValidator {
 
   // Ditto
   static validateMaxLength(logic: TextInputLogic, maxLength: number) {
-    if (logic.logicMode === TextInputLogicMode.Text && logic.hasValue && logic.value.length > maxLength) {
+    const isText = logic.logicMode === TextInputLogicMode.Text || logic.logicMode === TextInputLogicMode.EmailAddress;  
+    if (isText && logic.hasValue && logic.value.length > maxLength) {
       logic.errorCode = TextInputErrorCodes.FieldMustBeFewerChars;
       logic.errorArgs = { maxLength: maxLength };
       return false;
@@ -352,7 +359,8 @@ export class TextInputValidator {
   }
 
   static validateRequired(logic: TextInputLogic) {
-    if (logic.logicMode === TextInputLogicMode.Text && (!logic.hasValue || logic.value.trim() === '')) {
+    const isText = logic.logicMode === TextInputLogicMode.Text || logic.logicMode === TextInputLogicMode.EmailAddress;  
+    if (isText && (!logic.hasValue || logic.value.trim() === '')) {
       logic.errorCode = TextInputErrorCodes.FieldIsRequired;
       return false;
     }
@@ -363,11 +371,14 @@ export class TextInputValidator {
     logic.errorCode = '';
     return true;
   }
-  // Don't validate special chars here since they're different for callers
 
-  // This should be replaced at some point
-  // static isNumber(value: string): boolean {
-  //   const result = FormatParse.parseFloatFromFormat(value, 'V12');
-  //   return !isNaN(result);
-  // }
+  static validateEmailAddress(address: string): boolean {
+    var input = document.createElement('input');
+    input.type = "email";
+    input.value = address;
+    
+    const isValidEmailAddress = input.checkValidity();
+    return isValidEmailAddress;
+  } 
+
 }

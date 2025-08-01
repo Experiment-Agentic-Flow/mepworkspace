@@ -6,6 +6,7 @@ import { map, switchMap } from 'rxjs/operators';
 import { ContentListOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { FavoriteItemsGridColumnDefinition } from '../grid-config/favorite-list-items-grid-column-definition';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-favorite-lists-container',
@@ -19,6 +20,7 @@ export class FavoriteListsContainerComponent {
   constructor(
     private stateService: StateService,
     private favoriteItemsGridColumnDefinition: FavoriteItemsGridColumnDefinition,
+    private authenticateApi: AuthenticateApi,
   ) {
     this.contentListOptions$ = this.stateService.applicationSettings$.pipe(
       takeUntilDestroyed(),
@@ -33,6 +35,7 @@ export class FavoriteListsContainerComponent {
                 isAddItemEnabled: signal(true),
                 columnOptions: this.favoriteItemsGridColumnDefinition.getColumns(),
                 searchConfigs: searchConfigs,
+                storageKey: `favorite-lists-content-search-grid-user-state-${this.authenticateApi.userId()}`,
               },
             });
             return options;

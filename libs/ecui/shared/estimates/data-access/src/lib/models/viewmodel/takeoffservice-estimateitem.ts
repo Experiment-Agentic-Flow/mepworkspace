@@ -1,17 +1,9 @@
-import { MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto } from "../dto/estimate-item";
 import { Undefined } from "@hcworkspace/ecui/utils-common";
 import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem";
 import { CostItem } from "libs/ecui/shared/estimates/feature/src/lib/data/CostItem";
 
 // this is just a utility class with static methods.  Ideally this will move to estimate utils library
 export class TakeoffServiceEstimateItem {
-
-    public static loadFromEstimateItem(dto: TakeoffServiceEstimateItemDto, estimateItem: EstimateItem) {
-        dto.groupId = estimateItem.estimateId;
-        dto.itemId = estimateItem.id;
-        dto.secondaryPayload = TakeoffServiceEstimateItem.stringifyPayload(estimateItem);
-        dto.payload = estimateItem.toDto();
-    }
 
     /*** Construct Estimate Item Service***/
     public static getEstimateItem(dto: EstimateItem): EstimateItem {

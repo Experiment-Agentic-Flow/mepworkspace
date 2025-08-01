@@ -1,9 +1,11 @@
 using liveCount_e2e.Helper;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
+using System.Runtime.CompilerServices;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -23,6 +25,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private GraphicalTakeoffAutoCountPage _graphicalTakeoffAutoCountPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private Spinners _spinner;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -40,6 +43,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
       LeftHandNavigationPanelPage leftHandNavigationPanelPage,
       LC_AssertHelper assertHelper,
+      Spinners spinner,
       WaitHelper waitHelper
       )
     {
@@ -53,6 +57,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _spinner = spinner;
       _waitHelper = waitHelper;
     }
 
@@ -83,7 +88,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _graphicalTakeoffAutoCountPage.ClickReviewInGridButton();
       _waitHelper.PowerNap("large");
       _automatedTakeoffHelper.RunSecondarySearchForAutomatedTakeoff(secondarySearchxyCoords, 6);
-      _waitHelper.PowerNap("large");
+      _spinner.WaitForAiDetectionSpinnerToBeInvisible();
       _assertHelper.AutomatedTakeoffResultsAssertHelper("SecondaryAI", "30/30", 1);
     }
 
@@ -108,9 +113,9 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _automatedTakeoffHelper.RunAutomatedTakeoffProcessFromDrawingsPage();
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
-      _waitHelper.PowerNap("large");
-      _assertHelper.AutomatedTakeoffResultsAssertHelper("Duplex receptacle", "44/44", 0);
-      _assertHelper.AutomatedTakeoffResultsAssertHelper("Quadruplex receptacle", "1/1", 1);
+      _spinner.WaitForMepMiniBlueSpinnerToBeInvisible();
+      _assertHelper.AutomatedTakeoffResultsAssertHelper("Duplex Receptacle", "44/44", 0);
+      _assertHelper.AutomatedTakeoffResultsAssertHelper("Junction Box", "1/1", 1);
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
       Assert.True(_graphicalTakeoffAutoCountPage.IsSearchAreaImageDisplayed());
     }

@@ -16,7 +16,7 @@ import { RepositoryById, RepositoryByKey, RepositoryByKeys, Enumerable, TwineExc
 import { TypeId } from './TypeId';
 import { Guid } from 'guid-typescript';
 import { Undefined } from  "@hcworkspace/ecui/utils-common";;
-import { MEPEstimateCustomPayload, MEPEstimateDto } from "@hcworkspace/ecui/shared/estimates/data-access";
+import { EstimateInfoSectionClient, EstimateInfoSectionWbs, EstimateInfoSectionJobEstimate, MEPEstimate, MEPEstimateDto } from "@hcworkspace/ecui/shared/estimates/data-access";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageRowItem } from "./totalspagerowitem";
@@ -26,11 +26,13 @@ import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 export class EstimateBase extends TwineRec {
-    id: string;
     name: string;
     createdOn: Date;
+    createdBy: string;
+    createdById: string;
     lastModifiedOn: Date;
     lastModifiedBy: string;
+    lastModifiedById: string;
     readOnly: boolean;
     // TODO: Uncomment if needed
     //isCostLibrary: boolean;
@@ -38,25 +40,35 @@ export class EstimateBase extends TwineRec {
     thumbnailId: string;
     // May not needed since MEPEstimateDto has it
     projectId: string;
-
 }
 
-export class EstInfo {
-    static typeId = TypeId.EstimateInfo;
-    static nameof = (name: keyof EstInfo) => name;
+export class EstimateInfoSections {
+    jobEstimate = new EstimateInfoSectionJobEstimate();
+    client = new EstimateInfoSectionClient();
+    wbs = new EstimateInfoSectionWbs();
+    // additional sections can be added here
+}
 
-    estimateName: string; // this shadows the actial estimate name, but is here so we have a fieldName for a FieldInfo
-    projectSize: number;
-    projectUnit: string;
-    attributeWbsTypeIds: string[] = [];
-     // A WBS can be an alternate in estimate A but not in B, so store type IDs here. Storing alternate status/others is FU.
-    alternateWbsTypeIds: string[] = [];
-    alternateBaseEstimateName: string; 
+export class EstimateInfo extends EstimatingEntity {
+    static typeId = TypeId.EstimateInfo;
+    static nameof = (name: keyof EstimateInfo) => name;
+
+    sections = new EstimateInfoSections();
+
+    constructor(estimateOrEstimateId: string | Estimate) {
+        // The id of estimateInfo is not really relevant - is only ever one estimateInfo per estimate
+        // It is mainly here for to meet the requirements of EstimatingEntity, so we will 
+        // give it an id which is the same as the TypeId
+        super(estimateOrEstimateId, TypeId.EstimateInfo, TypeId.EstimateInfo);
+    }
 }
 
 export class Estimate extends EstimateBase implements ViewRecParent {
     static typeId = TypeId.Estimate;
     static nameof = (name: keyof Estimate) => name;
+
+    public mepEstimate: MEPEstimate;
+    public estimateInfo: EstimateInfo;
 
     public enableKeyQuantityTypes = true;
     public enableRateTables = true;
@@ -90,20 +102,15 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     public labEqDatabases: RepositoryById<LabEqDatabase>;
     
     public formulaRepository: RepositoryById<Formula>;
-    //private _nextNewRecordId: string;
-    //OTM private _messageService: MessageService;
-    //private _addItemToDbEstimate: AddItemToEstimate;
-    //private _updateToDbEstimate: UpdateToEstimate;
     private _keyWbsTypeFieldName: string;
     private _mapRepositories: Map<string, RepositoryById<{ id: string }>>;
     private _nextGroupRowId: number;
-    private _thisEstimateIsACostLibrary: boolean;
     private _estimateItemNextOrder: number;
-    // temp
-    public info: EstInfo = new EstInfo();
+    
     public unassignedWbsItemName: "";
     public alternateWbsTypeCodes: string[] = [];
 
+    
     // temp
     public currentEstimateItem: EstimateItem | undefined;
 
@@ -112,27 +119,11 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
     public totalsPageRowItems: TotalsPageRowItem[] = [];
 
-    // putting prodUnits here is handy, but might put it somewhere else someday
-    //public prodUnits: { id: string, name: string }[] = [];
-
     public showTotalsPageDashesWhileRecalculating = true;
     public showGrossColumnDashesWhileRecalculating = true;
 
     // this controls this feature
     public assemblyHeadersHaveProdUnit: boolean = true;
-
-    public toDto(): object {
-      const dto = {} as EstimateBase;
-      dto.id = this.id;
-      dto.name = this.name;
-      dto.projectId = this.projectId;
-      dto.createdOn = this.createdOn;
-      dto.lastModifiedOn = this.lastModifiedOn;
-      dto.lastModifiedBy = this.lastModifiedBy;
-
-      return dto;
-    }
-
 
     public getFieldInfosByTypeId(typeId: string): FieldInfo[] {
       const result = this.fieldInfoListsByTypeId.getById(typeId);
@@ -143,12 +134,12 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     }
 
     isAlternateWbsTypeOrHierarchy(wbsTypeOrHierarchy: WbsType | WbsHierarchy): boolean {
-        if (this.info.alternateWbsTypeIds.length === 0)
+        if (this.estimateInfo.sections.wbs.alternateWbsTypeIds.length === 0)
             return false;
 
         let wbsHierarchy = wbsTypeOrHierarchy instanceof WbsHierarchy ? wbsTypeOrHierarchy : wbsTypeOrHierarchy.wbsHierarchy;
         const ids = [wbsHierarchy.id, ...wbsHierarchy.wbsTypes.map(wt => wt.id)];
-        if (this.info.alternateWbsTypeIds.any(id => ids.indexOf(id) >= 0))
+        if (this.estimateInfo.sections.wbs.alternateWbsTypeIds.any(id => ids.indexOf(id) >= 0))
             return true;
         
         return false;
@@ -187,6 +178,11 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
     constructor(estimateId: string, name: string = "") {
         super(Estimate.typeId, estimateId);
+
+        this.estimateInfo = new EstimateInfo(estimateId);
+
+        this.mepEstimate = new MEPEstimate();
+        this.mepEstimate.id = estimateId;
 
         this.netCostsByCostCode = {};
         this.total = 0;
@@ -243,9 +239,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         // const mock = TotalsPageItem.createMockItems(this);
         // mock.forEach (tpi => this.totalsPageItems.add(tpi));
 
-        // temp
-        this._thisEstimateIsACostLibrary = false; // TODO hook this up someday
-
         // TODO: localize
         //this.prodUnits.push({ id: "1", name: "qty/time" });
         //this.prodUnits.push({ id: "2", name: "time/qty" });
@@ -266,8 +259,9 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
     get unitCost(): number {
         let value = 0;
-        if (this.info && this.info.projectSize) {
-            value = this.total/this.info.projectSize;
+        const projectSize = this.estimateInfo.sections.jobEstimate.jobSize;
+        if (projectSize != undefined) {
+            value = this.total/projectSize;
         }
         return value;
     }
@@ -433,40 +427,21 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         return this._estimateItemTotalsFieldNames;
     }
 
-    public fromMepEstimateDto(mepEstimateDto: MEPEstimateDto) {
-        if (mepEstimateDto) {
-            this.name = mepEstimateDto.name;
-            this.projectId = mepEstimateDto.projectId;
-            if (mepEstimateDto.customPayload) {
-                const payload = MEPEstimateCustomPayload.fromString(mepEstimateDto.customPayload);
-                this.info.projectSize = payload.projectSize;
-                this.info.projectUnit = payload.projectUnit;
-                this.info.attributeWbsTypeIds = payload.attributeWbsTypeIds;
-                this.info.alternateWbsTypeIds = payload.alternateWbsTypeIds;
-                this.info.alternateBaseEstimateName = payload.alternateBaseEstimateName;
-            }
-        }
+    public setMepEstimateDto(mepEstimateDto: MEPEstimateDto) {
+        this.mepEstimate = new MEPEstimate(mepEstimateDto);
+        this.name = this.mepEstimate.name;
+        this.projectId = this.mepEstimate.projectId;
+        this.createdOn = this.mepEstimate.createdOn;
+        this.createdBy = this.mepEstimate.createdBy;
+        this.lastModifiedOn = this.mepEstimate.lastModifiedOn;
+        this.lastModifiedBy = this.mepEstimate.lastModifiedBy;
+
+        Object.assign(this.estimateInfo.sections.jobEstimate, this.mepEstimate.payload.jobEstimate);
+        Object.assign(this.estimateInfo.sections.client, this.mepEstimate.payload.client);
+        Object.assign(this.estimateInfo.sections.wbs, this.mepEstimate.payload.wbs);
     }
 
-    public toMepEstimateDto(mepEstimateDto: MEPEstimateDto) {
-        if (mepEstimateDto) {
-            mepEstimateDto.name = this.name;
-            mepEstimateDto.projectId = this.projectId;
-            if (mepEstimateDto.customPayload) {
-                const payload = MEPEstimateCustomPayload.fromString(mepEstimateDto.customPayload);
-
-                payload.projectSize = this.info.projectSize;
-                payload.projectUnit = this.info.projectUnit;
-                payload.attributeWbsTypeIds = this.info.attributeWbsTypeIds;
-                payload.alternateWbsTypeIds = this.info.alternateWbsTypeIds;
-                payload.alternateBaseEstimateName = this.info.alternateBaseEstimateName;
-                mepEstimateDto.customPayload = payload.toString();
-            }
-        }
-    }
-
-    copyModified(mepEstimateDto: MEPEstimateDto) {
-        this.lastModifiedBy = mepEstimateDto.estimatorName;
+    copyMepEstimateDates(mepEstimateDto: MEPEstimateDto) {
         this.lastModifiedOn = mepEstimateDto.modifiedDate;
         this.createdOn = mepEstimateDto.createdDate;
     }
@@ -656,10 +631,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         }
 
         return [];
-    }
-
-    get estimateItemsMustBeUnique(): boolean {
-        return this._thisEstimateIsACostLibrary;
     }
 
     // use id tuples (which came from SQL) to connect WbsItems and EstItems.

@@ -2,7 +2,7 @@ import { TestBed, ComponentFixture, fakeAsync, tick } from '@angular/core/testin
 import { AppComponent } from './app.component';
 import { Component, Input } from '@angular/core';
 import { Store, StoreModule } from '@ngrx/store';
-import { EMPTY, of, BehaviorSubject } from 'rxjs';
+import { EMPTY, of, BehaviorSubject, Subject } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { provideHttpClient } from '@angular/common/http';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -18,7 +18,6 @@ import { Location } from '@angular/common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   ComboTitleComponent,
-  HeaderComponent,
   IconButtonComponent,
   PrimaryButtonComponent,
   SnackbarComponent,
@@ -35,13 +34,14 @@ import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-ac
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
-import { MultiWindowService } from 'ngx-multi-window';
+import { Message, MultiWindowService } from 'ngx-multi-window';
 import { UtilityService } from './services/Utility.Service';
 import { ROUTE_PATHS } from './app.constants';
 import { LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { environment } from '../environments/environment';
 import LocalStore from 'devextreme/data/local_store';
 import { CompanySetupFacade } from './+state/company-setup/company-setup.facade';
+import { MultiWindowManager } from '@hcworkspace/ecui/utils-common';
 
 const featureMenuItems: any = [
   {
@@ -71,7 +71,6 @@ const featureMenuItems: any = [
   {
     text: 'drawings.title',
     link: '/drawings',
-    icon: 'icon-drawings.svg',
     isMatIcon: true,
     selected: false,
     featureName: '2DTO',
@@ -139,6 +138,18 @@ const sharedEstimateServiceStub = {
   },
 };
 
+const multiWindowManagerStub = {
+  multiWindowMessage$: new Subject<Message>(),
+  multiWindowRelationStatusChanged$: new Subject<any>(),
+  registerAsChild: jasmine.createSpy('registerAsChild').and.returnValue(true),
+  sendMessageToChild: jasmine.createSpy('sendMessageToChild'),
+  sendMessageToParent: jasmine.createSpy('sendMessageToParent'),
+  hasRegisteredChild: jasmine.createSpy('hasRegisteredChild'),
+  promoteToParent: jasmine.createSpy('promoteToParent').and.returnValue(true),
+  registerAsListener: jasmine.createSpy('registerAsListener').and.returnValue(true),
+  unregister: jasmine.createSpy('unregister'),
+};
+
 @Component({
   selector: 'mep-active-user', template: '',
   standalone: false
@@ -155,13 +166,9 @@ class MepParentNavStubComponent {
 
 describe('AppComponent', () => {
   let routes: Routes;
-  let router: Router;
   let component: AppComponent;
   let fixture: ComponentFixture<AppComponent>;
   let locationSpy;
-  let windowsSpy;
-  let onMessageSpy;
-  let multiWindowService: MultiWindowService;
 
   beforeEach(async () => {
     let store = {};
@@ -192,20 +199,7 @@ describe('AppComponent', () => {
       logout() {},
     };
 
-    multiWindowService = MockService(MultiWindowService);
-    const knownWindow = { id: '1', name: '1', heartbeat: 1, stalled: true, self: false };
-    const windows = [
-      {
-        heartbeat: 1652242443509,
-        id: 'h61y4r1zgorse',
-        name: '1',
-        self: false,
-        stalled: false,
-      },
-    ];
-    windowsSpy = spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
-    spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
-    onMessageSpy = spyOn(multiWindowService, 'onMessage').and.returnValue(of(<any>{}));
+    const multiWindowService = MockService(MultiWindowService);
 
     routes = [
       { path: 'libraries', component: AppComponent },
@@ -238,7 +232,6 @@ describe('AppComponent', () => {
         MepActiveUserStubComponent,
         MepParentNavStubComponent,
         SnackbarComponent,
-        HeaderComponent,
         IconButtonComponent,
         UserAvatarComponent,
         PrimaryButtonComponent,
@@ -255,6 +248,7 @@ describe('AppComponent', () => {
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
         { provide: MultiWindowService, useValue: multiWindowService },
+        { provide: MultiWindowManager, useValue: multiWindowManagerStub },
         { provide: UtilityService, useFactory: () => MockService(UtilityService, utilityServiceStub) },
         { provide: CompanySetupFacade, useFactory: () => companySetupFacadeStub },
         {
@@ -275,14 +269,12 @@ describe('AppComponent', () => {
       ],
     }).compileComponents();
     store = TestBed.inject(Store);
-    router = TestBed.inject(Router);
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
     component.menuWidths = ['256px', '52px'];
-    component.activeEstimate = { id: 'Est-1', name: 'Estimate 1' } as MEPEstimateDto;
     component.features.Estimates = true;
     component.features.CostLibrary = true;
     component.features.Projects = false;
@@ -304,25 +296,29 @@ describe('AppComponent', () => {
     expect(subject).toBeTruthy();
   });
 
-  it('should expand menu', () => {
-    component.isMenuExpanded = true;
-    component.clickMenuExpandCollapse();
+  describe('clickMenuExpandCollapse', () => {
+    it('should expand menu', () => {
+      component.isMenuExpanded = true;
+      component.clickMenuExpandCollapse();
 
-    expect(component.isMenuExpanded).toBe(true);
+      expect(component.isMenuExpanded).toBe(true);
+    });
   });
 
-  it('navigation menu expand width', () => {
-    component.isMenuExpanded = true;
-    component.navMenuWidth();
+  describe('navMenuWidth', () => {
+    it('navigation menu expand width', () => {
+      component.isMenuExpanded = true;
+      component.navMenuWidth();
 
-    expect(component.menuWidth).toBe('256px');
-  });
+      expect(component.menuWidth).toBe('256px');
+    });
 
-  it('navigation menu collapsed width', () => {
-    component.isMenuExpanded = false;
-    component.navMenuWidth();
+    it('navigation menu collapsed width', () => {
+      component.isMenuExpanded = false;
+      component.navMenuWidth();
 
-    expect(component.menuWidth).toBe('52px');
+      expect(component.menuWidth).toBe('52px');
+    });
   });
 
   it('menu onKey press using enter key', () => {
@@ -395,6 +391,7 @@ describe('AppComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  
   it('should disable gainsight tracking when logging is disabled', () => {
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     mepAuthenticateFacade.isLogRocketEnabled$ = of(false);
@@ -457,7 +454,6 @@ describe('AppComponent', () => {
 
     window.dispatchEvent(new Event('unload'));
     fixture.detectChanges();
-    expect(localStorage).toBeDefined();
   });
 
   it('should check constructor calls for graphical-takeoff', async () => {
@@ -466,7 +462,6 @@ describe('AppComponent', () => {
     const router: Router = TestBed.inject(Router);
 
     component.allEstimates = [mockEstimate] as MEPEstimateDto[];
-    localStorage.setItem('estimateId', mockEstimate.id);
 
     spyOn(router.events, 'pipe').and.returnValue(of(new NavigationEnd(1, mockUrl, mockUrl)));
 
@@ -481,7 +476,6 @@ describe('AppComponent', () => {
 
     window.dispatchEvent(new Event('unload'));
     fixture.detectChanges();
-    expect(localStorage).toBeDefined();
   });
 
   it('should hide signout button for graphical takeoff page', async () => {
@@ -493,20 +487,7 @@ describe('AppComponent', () => {
     expect(component.showRightNavMenu).toBe(false);
   });
 
-  it('should navigate', () => {
-    component.drawingsURL = '/drawings';
-    component.estimateOpenedURL = '/estimates/';
-    const location = TestBed.inject(Location);
-    const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'serializeUrl');
-    component.estimateId = '1213'; // = new Estimate('1213', 'est');
-
-    component.navigateTo(component.drawingsURL);
-    expect(routerSpy).toHaveBeenCalled();
-  });
-
   it('should switchTitleBarItem', () => {
-    component.testing = true;
     component.titleBarItem = new Estimate('abc');
     component.switchTitleBarItem('');
     component.setTitleBarMode(TitleBarMode.Estimate);
@@ -562,7 +543,6 @@ describe('AppComponent', () => {
       const routerSpy = spyOn(router, 'navigate');
 
       locationSpy.and.returnValue('/drawings');
-      localStorage.setItem(component.estimateId + '-parentTabId', undefined);
       component.ngOnInit();
       
       expect(locationSpy).toHaveBeenCalled();
@@ -620,42 +600,6 @@ describe('AppComponent', () => {
       app.ngOnInit();
       
       expect(app.companyName).toEqual(testAccountName);
-    });
-
-    it('should disable the application, if the parent tab is closed', () => {
-      const mockEstimate = { id: '1', name: 'Estimate 2' } as MEPEstimateDto;
-      component.activeEstimate = undefined;
-      component.allEstimates = [mockEstimate] as MEPEstimateDto[];
-
-      locationSpy.and.returnValue('/drawings?estimateId=1');
-      localStorage.setItem(mockEstimate.id + '-parentTabId', 'undefined');
-
-      component.ngOnInit();
-      expect(locationSpy).toHaveBeenCalled();
-      expect(component.disableApplication).toBeTruthy();
-    });
-
-    it('should de-select drawings menu, if the drawings tab is closed', () => {
-      locationSpy.and.returnValue('/estimates');
-      windowsSpy.and.returnValue(of([{ id: '1111', name: '11111', heartbeat: 1, stalled: true, self: false }]));
-      spyOn(component.knownWindowsList, 'filter').and.returnValue([]);
-      component.featureMenuItems = [
-        {
-          text: '',
-          translocoKey: 'drawings.title',
-          link: '/drawings',
-          icon: 'icon-drawings.svg',
-          isSvgIcon: true,
-          selected: false,
-          featureName: component.featureName2DTO,
-          id: 'left-nav-menu-item-drawings',
-        },
-      ];
-
-      component.ngOnInit();
-      expect(locationSpy).toHaveBeenCalled();
-
-      expect(component.isSidebarShow({ url: component.settingsURL } as NavigationEnd)).toBeFalsy();
     });
 
     it('should update the title bar name', fakeAsync(() => {
@@ -726,206 +670,142 @@ describe('AppComponent', () => {
   });
 
   it('should call beforeUnloadHandler and unloadHandler', () => {
-    locationSpy.and.returnValue('/estimates');
     let multiWindowService = TestBed.inject(MultiWindowService);
     let clearSpy = spyOn(multiWindowService, 'clear');
-    let spy = spyOn(multiWindowService, 'saveWindow');
-    component.estimateId = '1';
-    localStorage.setItem(component.estimateId + '-parentTabId', multiWindowService.id);
 
     component.beforeUnloadHandler(undefined);
-    expect(locationSpy).toHaveBeenCalled();
     expect(clearSpy).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalled();
 
     component.unloadHandler(undefined);
-    expect(locationSpy).toHaveBeenCalled();
     expect(clearSpy).toHaveBeenCalled();
-    expect(spy).toHaveBeenCalled();
   });
 
-  it('should open drawings page in new window when 2d takeoff button dialog applied', () => {
-    const router = TestBed.inject(Router);
-    const serializeUrlSpy = spyOn(router, 'serializeUrl');
-    spyOn(window, 'open');
-    component.estimateId = '1213'; // = new Estimate('1213', 'est');
+  describe('ngOnInit', () => {
+    describe('multiWindowRelationStatusChanged$', () => {
+      it('should handle multiWindowRelationStatusChanged when connection status changes', () => {
+        const estimatesFacade = TestBed.inject(EstimatesFacade);
+        const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');
+        component.estimateId = '123';
+        
+        // Find the drawings menu item in featureMenuItems
+        component.featureMenuItems = [
+          {
+            text: '',
+            translocoKey: 'drawings.title',
+            link: '/drawings',
+            icon: 'icon-drawings.svg',
+            isSvgIcon: true,
+            selected: false,
+            featureName: component.featureName2DTO,
+            id: 'left-nav-menu-item-drawings',
+          },
+        ];
 
-    component.navigateToDrawingsPage();
+        // Simulate a connection established message
+        multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
+          estimateId: '123',
+          isConnected: true,
+          selfWasParent: true,
+          selfWasChild: false
+        });
+        fixture.detectChanges();
 
-    let expectedUrlTree: UrlTree = router.createUrlTree(['/drawings'], {
-      queryParams: { estimateId: component.estimateId },
+        // The drawings menu should be selected and openingCanvasTab should be called
+        expect(component.featureMenuItems[0].selected).toBe(true);
+        expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
+
+        // Simulate a connection lost message
+        multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
+          estimateId: '123',
+          isConnected: false,
+          selfWasParent: true,
+          selfWasChild: false
+        });
+        fixture.detectChanges();
+
+        // The drawings menu should be deselected and openingCanvasTab should be called again
+        expect(component.featureMenuItems[0].selected).toBe(false);
+        expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
+      });
     });
 
-    expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree);
+    it('should disable the application, if the parent window is disconnected', () => {
+      // Simulate a disconnection where this window was a child
+      multiWindowManagerStub.multiWindowRelationStatusChanged$.next({
+        estimateId: '123',
+        isConnected: false,
+        selfWasChild: true
+      });
+      
+      // Verify the application is disabled
+      expect(component.disableApplication).toBeTruthy();
+    });
+
+    it('should update estimates store and title bar item when estimate info name changes', () => {
+      const mockEstimate = <MEPEstimateDto>{ id: '1234', name: 'Est 1' };
+      const estimatesFacade = TestBed.inject(EstimatesFacade);
+      const updateEstimateSpy = spyOn(estimatesFacade, 'updateEstimate');
+
+      // Simulate a message received through the multiWindowManager
+      const message = {
+        messageId: '1',
+        sendTime: 1,
+        senderId: '',
+        event: 'renameEstimate',
+        recipientId: '12',
+        type: 0,
+        data: { estimate: mockEstimate },
+      };
+      
+      // Trigger the message
+      multiWindowManagerStub.multiWindowMessage$.next(message);
+      fixture.detectChanges();
+
+      // Verify the effects of the message
+      expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate);
+      expect(component.titleBarItem).toEqual({ id: mockEstimate.id, name: mockEstimate.name });
+    });
   });
 
-  it('should reset the parent tab Id if the estimator navigates to estimates page', () => {
-    let mockEstimate = { id: '1', name: 'Estimate 2' } as MEPEstimateDto;
-    let mockMultiWindowServiceId = 'm1';
-    spyOnProperty(multiWindowService, 'id', 'get').and.returnValue(mockMultiWindowServiceId);
+  describe('navigateTo', () => {
+    it('should navigate', () => {
+      component.drawingsURL = '/drawings';
+      component.estimateOpenedURL = '/estimates/';
+      const location = TestBed.inject(Location);
+      const router = TestBed.inject(Router);
+      const routerSpy = spyOn(router, 'serializeUrl');
+      component.estimateId = '1213';
 
-    fixture = TestBed.createComponent(AppComponent);
-    component = fixture.componentInstance;
-    component.knownWindowsList = [];
-    component.knownWindowsList.push(<any>{ id: '1', name: mockMultiWindowServiceId });
-    component.estimateId = mockEstimate.id;
-    spyOn(component, 'getEstimateIdByWindowId').and.returnValue(mockEstimate.id);
+      component.navigateTo(component.drawingsURL);
+      expect(routerSpy).toHaveBeenCalled();
+    });
 
-    const resetParentTabIdSpy = spyOn(component, 'resetParentTabId');
-    locationSpy.and.returnValue(component.estimateURL);
-    fixture.detectChanges();
+    it('should open drawings page in new window when 2d takeoff button dialog applied', () => {
+      const router = TestBed.inject(Router);
+      const serializeUrlSpy = spyOn(router, 'serializeUrl');
+      spyOn(window, 'open');
+      component.estimateId = '1213';
+      
+      // Mock that there's no registered child window
+      multiWindowManagerStub.hasRegisteredChild.and.returnValue(false);
 
-    expect(resetParentTabIdSpy).toHaveBeenCalledWith(mockEstimate.id);
+      // Call navigateTo to trigger the private navigateToDrawingsPage method
+      component.navigateTo(component.drawingsURL);
+
+      // Verify the MultiWindowManager methods were called
+      expect(multiWindowManagerStub.hasRegisteredChild).toHaveBeenCalled();
+      expect(multiWindowManagerStub.promoteToParent).toHaveBeenCalled();
+      
+      // Verify URL creation and window opening
+      let expectedUrlTree: UrlTree = router.createUrlTree(['/drawings'], {
+        queryParams: { estimateId: component.estimateId },
+      });
+      expect(serializeUrlSpy).toHaveBeenCalledWith(expectedUrlTree);
+    });
   });
-
-  it('should reset the parent tab Id if the estimator navigates away from his current estimate', () => {
-    let mockEstimate = { id: '1', name: 'Estimate 2' } as MEPEstimateDto;
-    let mockMultiWindowServiceId = 'm1';
-    spyOnProperty(multiWindowService, 'id', 'get').and.returnValue(mockMultiWindowServiceId);
-
-    fixture = TestBed.createComponent(AppComponent);
-    component = fixture.componentInstance;
-    component.knownWindowsList = [];
-    component.knownWindowsList.push(<any>{ id: '1', name: mockMultiWindowServiceId });
-    component.estimateId = mockEstimate.id;
-    spyOn(component, 'getEstimateIdByWindowId').and.returnValue(mockEstimate.id);
-
-    const resetParentTabIdSpy = spyOn(component, 'resetParentTabId');
-    locationSpy.and.returnValue(component.projectURL);
-    fixture.detectChanges();
-
-    expect(resetParentTabIdSpy).toHaveBeenCalledWith(mockEstimate.id);
-  });
-
-  it('should reset the parent tab Id if the estimator navigates to different project estimate', () => {
-    let mockEstimate = { id: '1', name: 'Estimate 1' } as MEPEstimateDto;
-    let mockMultiWindowServiceId = 'm1';
-    const estimateGuid = '23a817ed-fdbf-4359-8fae-9643fee702b2';
-    spyOnProperty(multiWindowService, 'id', 'get').and.returnValue(mockMultiWindowServiceId);
-
-    fixture = TestBed.createComponent(AppComponent);
-    component = fixture.componentInstance;
-    component.knownWindowsList = [];
-    component.knownWindowsList.push(<any>{ id: '1', name: mockMultiWindowServiceId });
-    component.estimateId = mockEstimate.id;
-    spyOn(component, 'getEstimateIdByWindowId').and.returnValue(mockEstimate.id);
-
-    const resetParentTabIdSpy = spyOn(component, 'resetParentTabId');
-    locationSpy.and.returnValue(`/projects/p1/estimates/${estimateGuid}`);
-    fixture.detectChanges();
-
-    expect(resetParentTabIdSpy).toHaveBeenCalledWith(estimateGuid);
-  });
-
-  it('should reset the parent tab Id when navigate to another opened estimate from current project estimate', () => {
-    let mockEstimate = { id: '1', name: 'Estimate 1' } as MEPEstimateDto;
-    let mockMultiWindowServiceId = 'm1';
-    const estimateGuid = '23a817ed-fdbf-4359-8fae-9643fee702b2';
-    spyOnProperty(multiWindowService, 'id', 'get').and.returnValue(mockMultiWindowServiceId);
-
-    fixture = TestBed.createComponent(AppComponent);
-    component = fixture.componentInstance;
-    component.knownWindowsList = [];
-    component.knownWindowsList.push(<any>{ id: '1', name: mockMultiWindowServiceId });
-
-    const sharedEstimateServiceStub = TestBed.inject(SharedEstimateService);
-    spyOnProperty(sharedEstimateServiceStub, 'sharedEstimate$', 'get').and.returnValue(
-      of(<any>{
-        id: estimateGuid,
-        name: 'Est 2',
-      })
-    );
-    spyOn(component, 'getEstimateIdByWindowId').and.returnValue(mockEstimate.id);
-
-    const resetParentTabIdSpy = spyOn(component, 'resetParentTabId');
-    locationSpy.and.returnValue(`/projects/p1/estimates/${estimateGuid}`);
-    fixture.detectChanges();
-
-    expect(resetParentTabIdSpy).toHaveBeenCalledWith(mockEstimate.id);
-  });
-
-  it('should reset parent tab Id', () => {
-    const estimateId = '1';
-    component.resetParentTabId(estimateId);
-
-    expect(localStorage).toBeDefined();
-  });
-
-  it('should update the name on the header on name change', fakeAsync(() => {
-    let setSpy = spyOn(component, 'setTitleBarItem');
-    let titleSpy = spyOn(component, 'titleBarItemNameChange');
-
-    component.titleBarItem = { id: '1', name: 'new' };
-    spyOnProperty(router, 'url', 'get').and.returnValue('/ratetable/1');
-    let titleBarService = TestBed.inject(TitleBarService);
-    spyOnProperty(titleBarService, 'titleBarItemName$').and.returnValue(of({ id: '1', name: 'name' }));
-    titleBarService.updateTitleBarItemName('1', 'name');
-    tick(0);
-    expect(setSpy).toHaveBeenCalled();
-    expect(titleSpy).toHaveBeenCalled();
-  }));
-
-  it('should update estimates store and title bar item when est info name changes', () => {
-    fixture = TestBed.createComponent(AppComponent);
-    component = fixture.componentInstance;
-    component.activeEstimate = <any>{ id: '1234' };
-
-    let estimatesFacade = TestBed.inject(EstimatesFacade);
-    let updateEstimateSpy = spyOn(estimatesFacade, 'updateEstimate');
-    let mockEstimate = <MEPEstimateDto>{ id: '1234', name: 'Est 1' };
-
-    const message = {
-      messageId: '1',
-      sendTime: 1,
-      senderId: '',
-      event: 'updateEstimate',
-      recipientId: '12',
-      type: 0,
-      data: { estimate: mockEstimate },
-    };
-    onMessageSpy.and.returnValue(of(message));
-
-    fixture.detectChanges();
-
-    expect(updateEstimateSpy).toHaveBeenCalledWith(mockEstimate);
-    expect(component.titleBarItem.id).toBe('');
-    expect(component.titleBarItem.name).toBe(mockEstimate.name);
-  });
-
-  it('coverage', () => {
+  
+  it('should return the drawingCompareSettings', () => {
     expect(environment.drawingCompareSettings).toBeDefined();
-  });
-
-  it('should set false to drawingsMenu selected and set false opening canvas tab when drawingsMenu is selected', () => {
-    component.estimateId = '1';
-    component.knownWindowsList = [];
-    component.knownWindowsList.push(<any>{ id: 'a1', name: '2' });
-    component.featureMenuItems = [];
-    component.featureMenuItems.push(<any>{ featureName: component.featureName2DTO, selected: true });
-
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');
-
-    component.onLoadingEstimates();
-
-    expect(component.featureMenuItems[0].selected).toBeFalsy();
-    expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
-  });
-
-  it('should set true to drawingsMenu selected and set false opening canvas tab when drawingsMenu is not selected', () => {
-    component.estimateId = '1';
-    component.knownWindowsList = [];
-    component.knownWindowsList.push(<any>{ id: 'a1', name: '1' });
-    component.featureMenuItems = [];
-    component.featureMenuItems.push(<any>{ featureName: component.featureName2DTO, selected: false });
-
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');
-
-    component.onLoadingEstimates();
-
-    expect(component.featureMenuItems[0].selected).toBeTruthy();
-    expect(openingCanvasTabSpy).toHaveBeenCalledWith(false);
   });
 
    describe('isSharedPage', () => {

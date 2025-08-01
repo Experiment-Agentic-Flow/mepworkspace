@@ -88,8 +88,8 @@ describe(EstimateChangeHelper.name, () => {
     it('should work for estimate', () => {
         [
             {name: 'name', value: 'Est Name'},
-            {name: 'info.projectSize', value: 1000},
-            {name: 'info.projectUnit', value: 'm2'}
+            {name: 'info.jobSize', value: 1000},
+            {name: 'info.jobUnit', value: 'm2'}
         ].forEach(pair => {
             const fieldName = pair.name;
             const tcu = new TrackableChangeUpdate(eid, eid, Estimate.typeId, fieldName);
@@ -140,7 +140,7 @@ describe(EstimateChangeHelper.name, () => {
         subject.estimate.totalsPageItems.add(tpi);
         const ca = new TrackableChangeAddRecord(tpi);
         let cm = subject.toChangeModel(uid, userName, ca);
-        expect(cm.values.length).toBe(4);
+        expect(cm.values.length).toBe(6);
 
         // Modify
         let tcu = new TrackableChangeUpdate(tpi.id, tpi.id, TotalsPageItem.typeId, 'restrictToCostTypes');
@@ -169,6 +169,26 @@ describe(EstimateChangeHelper.name, () => {
         const cd = new TrackableChangeDeleteRecord(tpi);
         cm = subject.toChangeModel(uid, userName, cd);
         expect(cm.values.length).toBe(0);
+    });
+
+    describe('stringifyFields', () => {
+        it('should load trackableChange correctly for different records', () => {
+            const jobSizeKey = "sections.jobEstimate.jobSize";
+            const trackableChangeUpdate1 = new TrackableChangeUpdate("1", "1", TypeId.EstimateInfo, jobSizeKey, 0, 1000);
+            const trackableChangeUpdate2 = new TrackableChangeUpdate("1", "1", EstimateItem.typeId, 'costItemsByCode', {}, {Labor: {}});
+            const trackableChangeUpdate3 = new TrackableChangeUpdate("1", "1", TotalsPageItem.typeId, 'restrictToCostTypes', {}, {Labor: {}});
+            EstimateChangeHelper.stringifyFields(trackableChangeUpdate1);
+            const fromValue1 = trackableChangeUpdate1.fromValues[jobSizeKey];
+            expect(typeof fromValue1).not.toBe("string");
+
+            EstimateChangeHelper.stringifyFields(trackableChangeUpdate2);
+            const fromValue2 = trackableChangeUpdate2.fromValues['costItemsByCode'];
+            expect(typeof fromValue2).toBe("string");
+
+            EstimateChangeHelper.stringifyFields(trackableChangeUpdate3);
+            const fromValue3 = trackableChangeUpdate3.fromValues['restrictToCostTypes'];
+            expect(typeof fromValue3).toBe("string");
+        });
     });
 
     it('should work w/ EI DTO', () => {

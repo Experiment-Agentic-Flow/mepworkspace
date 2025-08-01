@@ -7,9 +7,10 @@ import {
   QuantityTakeoffItem,
   RestoreTakeoffQuantity,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { map, Observable, shareReplay, Subject, takeUntil } from 'rxjs';
+import { map, Observable, shareReplay, Subject, takeUntil, merge } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
+import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
 /**
  * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only
@@ -29,6 +30,16 @@ export class QuantityTakeoffManagerFacade {
   connectModelsDataDownloaded$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataDownloaded);
   connectModelsDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataProcessed);
   activeProperties$: Observable<any>;
+  publishTakeoffDataResponse$ = merge(
+    this.actions$.pipe(
+      ofType(quantityTakeoffManagerAction.publishTakeoffDataSuccess),
+      map(() => ({ isSuccess: true }))
+    ),
+    this.actions$.pipe(
+      ofType(quantityTakeoffManagerAction.publishTakeoffDataFailure),
+      map(() => ({ isSuccess: false }))
+    )
+  );
   private destroy$ = new Subject<void>();
   constructor(
     private store: Store<any>,
@@ -96,6 +107,10 @@ export class QuantityTakeoffManagerFacade {
 
   processModelUpdates(jobModelsList: Model3D[]) {
     this.store.dispatch(quantityTakeoffManagerAction.processModelUpdates({ jobModelsList }));
+  }
+
+  publishTakeoffData(takeoffDataPublishRequest: TakeoffDataPublishRequest) {
+    this.store.dispatch(quantityTakeoffManagerAction.publishTakeoffData({ takeoffDataPublishRequest }));
   }
 
   ngOnDestroy() {

@@ -24,9 +24,13 @@
     },
     "validation": {
       "descriptionRequired": "A description must be entered",
-      "taxInvalid": "Tax % must be a positive number",
-      "overheadInvalid": "Overhead % must be a positive number",
-      "markupInvalid": "Markup % must be a positive number"
+      "costRequired": "Cost must be entered",
+      "costInvalid": "Cost must be a positive amount",
+      "costAdjAmountInvalid": "Cost Adj Amount must be a positive amount",
+      "costAdjPercentInvalid": "Cost Adj % must be a positive amount",
+      "taxInvalid": "Tax % must be a positive amount",
+      "overheadInvalid": "Overhead % must be a positive amount",
+      "markupInvalid": "Markup % must be a positive amount"
     },
     "noQuotesPlaceholderTitle": "No Quotes",
     "noQuotesPlaceholderMessage": "Click \"Add Quote\" to add a new quote.",
