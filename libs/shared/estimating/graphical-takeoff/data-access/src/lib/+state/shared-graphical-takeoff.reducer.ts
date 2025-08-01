@@ -31,7 +31,7 @@ export interface SharedGraphicalTakeoffState {
   multiPageRunInfo: MultiPageRunInfo;
   mergeMode: boolean;
   splitMode: boolean;
-  selectionRectangle: any;
+  selectionRectangle: {groupId: string}
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -116,8 +116,7 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.saveSelectionRectangle, (state, action) => { 
     const rectangle = {
-      coords: action.rectangleToSave[0].aCoords,
-      groupId: action.rectangleToSave[0].groupId,
+      groupId: action.rectangleToSave.groupId,
     }
 
     return {...state, selectionRectangle: {...rectangle}};
