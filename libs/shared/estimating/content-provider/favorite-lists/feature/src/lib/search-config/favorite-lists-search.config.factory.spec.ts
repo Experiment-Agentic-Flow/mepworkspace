@@ -1,6 +1,6 @@
 import { fakeAsync, TestBed } from '@angular/core/testing';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';

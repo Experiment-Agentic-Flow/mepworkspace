@@ -7,7 +7,7 @@ import { AuthorizationClaims, MepAuthenticateActionTypes, MepAuthenticateFacade,
 import { GainsightUser, GainsightAccount } from '@hcworkspace/shared/platform/gainsight/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import * as OrchestrationActions from '../orchestration.actions';
-import { getBrowserCultureLang, getBrowserLang } from '@ngneat/transloco';
+import { getBrowserCultureLang, getBrowserLang } from '@jsverse/transloco';
 
 @Injectable()
 export class LoginOrchestrationEffects {

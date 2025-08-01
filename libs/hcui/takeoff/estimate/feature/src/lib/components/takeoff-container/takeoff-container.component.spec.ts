@@ -18,7 +18,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TakeoffAuditTrailComponent, TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/feature';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TakeoffContainerSwitcherComponent } from '../takeoff-container-switcher/takeoff-container-switcher.component';

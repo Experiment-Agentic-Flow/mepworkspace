@@ -10,7 +10,7 @@ import {
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';

@@ -3,8 +3,8 @@ import { ComponentFixture, TestBed } from "@angular/core/testing"
 import { TestHelper } from '../../test-helper';
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "./snackbar-entry"
 import { SnackbarComponent } from "./snackbar.component"
-import { TranslocoTestingModule } from "@ngneat/transloco";
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { TranslocoTestingModule } from "@jsverse/transloco";
+import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
 import { APP_BASE_HREF } from '@angular/common';
 import { SnackbarColors } from "./snackbar.service";
 

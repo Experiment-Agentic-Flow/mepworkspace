@@ -25,7 +25,7 @@ import {
   FabricTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { StateService } from '../../application-services/state.service';
 
 @Component({

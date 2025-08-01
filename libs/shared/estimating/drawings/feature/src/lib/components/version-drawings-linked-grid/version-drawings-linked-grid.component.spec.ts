@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CellHoverChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 import { MockComponent } from 'ng-mocks';
 import { VersionDrawingsLinkedGridConfig } from './configuration/version-drawings-linked-grid.config';

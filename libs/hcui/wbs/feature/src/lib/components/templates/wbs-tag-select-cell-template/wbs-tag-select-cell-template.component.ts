@@ -3,7 +3,7 @@ import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/me
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { WbsTagSelectComponent } from '../../wbs-tag-select/wbs-tag-select.component';
 import { CommonModule } from '@angular/common';
 import { DxTemplateModule } from 'devextreme-angular';

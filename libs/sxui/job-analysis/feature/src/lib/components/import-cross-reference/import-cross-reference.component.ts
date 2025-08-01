@@ -3,7 +3,7 @@ import { JobAnalysisFacade } from '@hcworkspace/sxui/job-analysis/data-access';
 import { ImportCrossReferencePopup } from '@hcworkspace/sxui/job-analysis/model';
 import { Observable, Subject } from 'rxjs';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import mockData from './../../assets/json/mockdata.json';
 
 @Component({

@@ -5,7 +5,7 @@ import {
 } from '@mescius/wijmo.grid';
 
 import { Subject, Subscription } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { FlexGridUpdatableWrapper } from '@hcworkspace/ecui/ui-common';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from '@hcworkspace/ecui/ui-common';
 import { InsertColumnComponent } from './insert-column/insert-column.component';

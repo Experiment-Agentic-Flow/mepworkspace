@@ -8,7 +8,7 @@ import { SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasToolSource, patternSearchToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { map } from 'rxjs/operators';
 
 @Component({

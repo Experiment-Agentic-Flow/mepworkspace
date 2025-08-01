@@ -14,7 +14,7 @@ import {
   OnChanges,
   AfterContentChecked
 } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { BaseDropdown, BsBaseItem, HierarchicalItem } from '../../bs-dropdown/base-dropdown/base-dropdown';
 import { TextInputComponent } from '../../textinput/textinput.component';
 import { TextInputLogic } from '../../textinput/logic/text-input-logic';

@@ -9,7 +9,7 @@ import {
   ItemSourceType,
   MeasureType,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';

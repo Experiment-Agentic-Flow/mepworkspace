@@ -1,6 +1,6 @@
 import { CommandExecuter, CommandState, FindState, FindCommandNames, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogic, ViewState } from "@hcworkspace/ecui/ui-common";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 
 export class FindCommandExecuter extends CommandExecuter {
     constructor(public findState: FindState) {//}, public snackbarService: SnackbarService) {//}, public translation: TranslocoService) {
