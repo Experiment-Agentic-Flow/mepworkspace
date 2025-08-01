@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig, ValidEditOperations } from './takeoff-item-grid-config';
 import {

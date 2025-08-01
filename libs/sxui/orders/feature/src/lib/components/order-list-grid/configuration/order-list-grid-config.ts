@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { OrderListGridColumnDefinition } from './order-list-grid-column-definition';
 import { MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 
 @Injectable()
 export class OrderListGridConfig {

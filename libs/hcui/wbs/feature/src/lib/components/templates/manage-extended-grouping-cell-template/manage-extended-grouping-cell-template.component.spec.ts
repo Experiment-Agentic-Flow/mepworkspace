@@ -1,5 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTemplateDirective } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { MockDirective } from 'ng-mocks';

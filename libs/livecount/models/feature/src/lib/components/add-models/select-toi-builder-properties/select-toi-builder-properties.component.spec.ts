@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelectToiBuilderPropertiesComponent } from './select-toi-builder-properties.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent } from 'ng-mocks';
 import { DxTagBoxComponent } from 'devextreme-angular';
 import { BehaviorSubject } from 'rxjs';

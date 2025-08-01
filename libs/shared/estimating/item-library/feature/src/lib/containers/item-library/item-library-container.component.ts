@@ -4,7 +4,7 @@ import { ContentListOptions, createContentListOptions } from '@hcworkspace/share
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { FeatureFlags } from '../../../../../item-library-flags';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../../feature-scope';
 import { ItemLibraryGridColumnDefinition } from '../../grid-config/item-library-grid-column-definition';

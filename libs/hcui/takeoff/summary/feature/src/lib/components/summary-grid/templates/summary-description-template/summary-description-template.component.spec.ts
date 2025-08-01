@@ -2,7 +2,7 @@ import { Component, getDebugNode } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { AlternateItemsFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { ItemInfoComponent } from '@hcworkspace/shared/user-interface/mep-item-info';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import {
   DxPopupComponent,
   DxPopupModule,

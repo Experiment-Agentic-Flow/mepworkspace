@@ -8,7 +8,7 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgOptionComponent, NgSelectComponent } from '@ng-select/ng-select';
 import { DialogService } from '@ngneat/dialog';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';
 

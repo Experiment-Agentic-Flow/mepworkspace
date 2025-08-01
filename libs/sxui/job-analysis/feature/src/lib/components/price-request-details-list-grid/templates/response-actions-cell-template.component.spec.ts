@@ -4,7 +4,7 @@ import { PriceRequestDetails } from '../../../../../../model/src/lib/models/pric
 import { MockService } from 'ng-mocks';
 import { AltItem } from '@hcworkspace/sxui/job-analysis/model';
 import { Router } from '@angular/router';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Directive, Input } from '@angular/core';
 
 describe('PriceRequestListGridComponent', () => {

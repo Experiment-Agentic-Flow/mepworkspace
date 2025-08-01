@@ -7,7 +7,7 @@ import { AnnotationGroup, AnnotationGroupType, AnnotationType } from '@hcworkspa
 import { SelectedAnnotationsHelper } from '@hcworkspace/shared/estimating/annotations/util';
 import { SymbolPointSelectorComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
