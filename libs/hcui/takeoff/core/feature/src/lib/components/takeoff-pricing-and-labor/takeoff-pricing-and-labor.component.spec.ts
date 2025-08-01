@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent } from 'ng-mocks';
 import { TakeoffLaborComponent } from '../takeoff-labor/takeoff-labor.component';
 import { TakeoffPricingComponent } from '../takeoff-pricing/takeoff-pricing.component';

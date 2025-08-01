@@ -5,7 +5,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
 import { Subject, of } from 'rxjs';

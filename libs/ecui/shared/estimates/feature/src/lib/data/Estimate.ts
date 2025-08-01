@@ -16,7 +16,7 @@ import { RepositoryById, RepositoryByKey, RepositoryByKeys, Enumerable, TwineExc
 import { TypeId } from './TypeId';
 import { Guid } from 'guid-typescript';
 import { Undefined } from  "@hcworkspace/ecui/utils-common";;
-import { EstimateInfoSectionClient, EstimateInfoSectionWbs, EstimateInfoSectionEstimate, MEPEstimate, MEPEstimateDto } from "@hcworkspace/ecui/shared/estimates/data-access";
+import { EstimateInfoSectionClient, EstimateInfoSectionWbs, EstimateInfoSectionJobEstimate, MEPEstimate, MEPEstimateDto } from "@hcworkspace/ecui/shared/estimates/data-access";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageRowItem } from "./totalspagerowitem";
@@ -43,7 +43,7 @@ export class EstimateBase extends TwineRec {
 }
 
 export class EstimateInfoSections {
-    estimate = new EstimateInfoSectionEstimate();
+    jobEstimate = new EstimateInfoSectionJobEstimate();
     client = new EstimateInfoSectionClient();
     wbs = new EstimateInfoSectionWbs();
     // additional sections can be added here
@@ -259,7 +259,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
 
     get unitCost(): number {
         let value = 0;
-        const projectSize = this.estimateInfo.sections.estimate.projectSize;
+        const projectSize = this.estimateInfo.sections.jobEstimate.jobSize;
         if (projectSize != undefined) {
             value = this.total/projectSize;
         }
@@ -436,7 +436,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         this.lastModifiedOn = this.mepEstimate.lastModifiedOn;
         this.lastModifiedBy = this.mepEstimate.lastModifiedBy;
 
-        Object.assign(this.estimateInfo.sections.estimate, this.mepEstimate.payload.estimate);
+        Object.assign(this.estimateInfo.sections.jobEstimate, this.mepEstimate.payload.jobEstimate);
         Object.assign(this.estimateInfo.sections.client, this.mepEstimate.payload.client);
         Object.assign(this.estimateInfo.sections.wbs, this.mepEstimate.payload.wbs);
     }

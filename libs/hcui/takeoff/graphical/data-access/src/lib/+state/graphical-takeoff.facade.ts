@@ -1,14 +1,13 @@
 import { Injectable } from '@angular/core';
 import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffPartialState } from './graphical-takeoff.reducer';
 import * as GraphicalTakeoffSelectors from './graphical-takeoff.selectors';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { Actions, ofType } from '@ngrx/effects';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 @Injectable({
   providedIn: 'root',
@@ -22,29 +21,31 @@ export class GraphicalTakeoffFacade {
   saveAnnotationsSuccess$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsSuccess);
   saveAnnotationsFailure$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsFailure);
   updateTakeoffSuccess$: Observable<boolean> = this.actions$.pipe(ofType(GraphicalTakeoffActions.updateTakeoffSuccess));
-  updateTakeoffByScaleChangeSuccess$: Observable<boolean> = this.actions$.pipe(ofType(GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess));
+  updateTakeoffByScaleChangeSuccess$: Observable<boolean> = this.actions$.pipe(
+    ofType(GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess)
+  );
 
-  updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number) {
+  updateLineItemsAnnotationGroups(
+    updateLineItemsBatch: {
+      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+    }[]
+  ) {
     this.store.dispatch(
-      GraphicalTakeoffActions.updateAnnotationGroup({ annotationGroup: annotationGroup, quantity: quantity })
-    );
-  }
-
-  updateLineItemAnnotationGroup(annotationGroup: AnnotationGroup, count: number, length: number) {
-    this.store.dispatch(
-      GraphicalTakeoffActions.updateLineItemAnnotationGroup({
-        annotationGroup: annotationGroup,
-        count: count,
-        length: length,
+      GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
+        updateLineItemsBatch: updateLineItemsBatch,
       })
     );
   }
 
-  updateLineItemByChangingAnnotationGroup(itemIds: string[], annotationDetails: any) {
+  updateLineItemsByChangingAnnotationGroups(
+    batchToSend: {
+      itemIds: string[];
+      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+    }[]
+  ) {
     this.store.dispatch(
-      GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
-        itemIds: itemIds,
-        annotationDetails: annotationDetails,
+      GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups({
+        updateLineItemsBatch: batchToSend,
       })
     );
   }

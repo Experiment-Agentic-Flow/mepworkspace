@@ -7,7 +7,7 @@ import { EffectsModule } from '@ngrx/effects';
 import { FinalPricingWorksheet } from './services/excel-worksheets/final-pricing/final-pricing-worksheet';
 import { DrawingsWorksheet } from './services/excel-worksheets/drawings/drawings-worksheet';
 import { BomWorksheet } from './services/excel-worksheets/bom/bom-worksheet';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
 import { HcuiEstimateExportApiService } from './api-services/hcui-estimate-export-api.service';

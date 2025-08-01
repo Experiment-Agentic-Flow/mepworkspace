@@ -11,12 +11,12 @@ import {
   PropertyValuesMap,
   SegregatedConnectFileItems,
 } from '../models/data-processor';
-import { getCovertedPropertyValue } from '../utils/quantity-conversion.util';
-import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, PRIMITIVE_FIELDS } from '../constants/constants';
+import { getCovertedPropertyValue, getUnitForPropertyType } from '../utils/unit-conversion.util';
 import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
+import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, PRIMITIVE_FIELDS } from '../constants/connect-file.constants';
 
 @Injectable({
   providedIn: 'root',
@@ -112,6 +112,7 @@ export class ConnectFileProcessor {
             hasAnnotation: false,
             originalValue: null,
             isManuallyEdited: false,
+            unit: getUnitForPropertyType(propertyType, isMetricJob)
           } as PropertyDetail;
         }
       }
@@ -140,7 +141,9 @@ export class ConnectFileProcessor {
       groups.set(compositeKey, []);
     }
 
-    // Add model ID
+    // const estimateId = this.estimatesApi.selectedEstimateId();
+
+    // Add model ID and estimate ID to the item
     const itemWithModelId = modelId ? { ...item, jobModelId: modelId } : item;
 
     // Add to group

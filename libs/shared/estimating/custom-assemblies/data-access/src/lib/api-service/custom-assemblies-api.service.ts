@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
-import { ContentListManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, ContentListManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ContentListItem, ContentListItemsByIdsResponse } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Observable, map, of } from 'rxjs';
 
@@ -17,7 +17,8 @@ import { Observable, map, of } from 'rxjs';
  */
 export class CustomAssembliesApiService implements CustomAssembliesApi {
   constructor(private discoverySearchService: DiscoverySearchService,
-    private contentListManagerService: ContentListManagerService
+    private contentListManagerService: ContentListManagerService,
+    private assembliesFacade: AssembliesFacade
   ) {
   }
 
@@ -35,5 +36,9 @@ export class CustomAssembliesApiService implements CustomAssembliesApi {
 
         return contentListItemResponse.items;
       }));
+  }
+
+  onShowHideAISChedulesPreviewPanelClicked(): void {
+    this.assembliesFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
 }

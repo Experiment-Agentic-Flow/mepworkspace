@@ -1,5 +1,5 @@
 import { MEPGridComponent, createColumnOptions, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Injectable, OnDestroy } from '@angular/core';
 import { WeightCellTemplateComponent } from '../templates/weight-cell-template.component';
 import { featureScopeName } from '../../../transloco.scope';

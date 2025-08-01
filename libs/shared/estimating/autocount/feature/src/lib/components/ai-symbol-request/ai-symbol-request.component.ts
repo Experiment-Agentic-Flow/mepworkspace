@@ -10,7 +10,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SymbolRequest, SymbolRequestService } from '../../application-services/symbol-request.service';

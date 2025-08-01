@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoTestingModule } from '@ngneat/transloco'
+import { TranslocoTestingModule } from '@jsverse/transloco'
 import { TakeoffAuditTrailAssemblyDetailGridConfig } from './takeoff-audit-trail-assembly-detail-grid.config';
 import { TakeoffAuditTrailAssemblyDetailGridColumnDefinition } from './takeoff-audit-trail-assembly-detail-grid-column-definition';
 

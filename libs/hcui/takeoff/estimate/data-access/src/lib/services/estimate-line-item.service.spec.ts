@@ -1,24 +1,24 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
-import { EstimateLineItemService } from './estimate-line-item.service';
-import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
 import { CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { AuditTrailLoadService } from './audit-trail-load.service';
-import { FilterOptions } from '../models/filter-options';
-import { RequestOptions } from '../models/request-options';
+import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { provideMockStore } from '@ngrx/store/testing';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { provideMockStore } from '@ngrx/store/testing';
+import { of } from 'rxjs';
+import { EstimateTakeoffFacade } from '../+state/estimate-takeoff.facade';
+import { FilterOptions } from '../models/filter-options';
+import { RequestOptions } from '../models/request-options';
 import { AssemblyCalculationService } from './assembly-calculation.service';
-import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
-import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
-import { AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
+import { AuditTrailLoadService } from './audit-trail-load.service';
+import { EstimateLineItemService } from './estimate-line-item.service';
 
 describe('EstimateLineItemService', () => {
   const accessTokenValue = 'accessToken';
@@ -344,19 +344,6 @@ describe('EstimateLineItemService', () => {
     const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
     const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/records`);
     expect(request.request.method).toEqual('DELETE');
-  });
-
-  it('should update the EstimateLineItem Quantity', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-    subject.updateEstimateLineItemQuantity('123456', 45.98).subscribe();
-
-    const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-    const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/estimatelineitem/records`);
-    expect(request.request.method).toEqual('PUT');
-    expect(request.request.body.get('key')).toEqual('123456');
-    expect(request.request.body.get('values')).toEqual(JSON.stringify({ quantity: 45.98 }));
   });
 
   it('should update the EstimateLineItem Quantities', () => {
@@ -837,5 +824,4 @@ describe('EstimateLineItemService', () => {
     expect(results.length).toEqual(1);
     expect(results[0]).toBe(true);
   });
-
 });

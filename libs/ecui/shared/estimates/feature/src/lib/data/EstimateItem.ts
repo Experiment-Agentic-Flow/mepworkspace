@@ -2414,7 +2414,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     let quantity = adjusted ? this._takeoffQuantityAdjusted : this._takeoffQuantity;
 
     if (this.groupType === ViewRecGroupType.GrandTotal) {
-      const estinfoSize = this.estimate?.estimateInfo.sections.estimate.projectSize;
+      const estinfoSize = this.estimate?.estimateInfo.sections.jobEstimate.jobSize;
 
       if (estinfoSize != undefined) {
         quantity = estinfoSize;
@@ -2462,7 +2462,7 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     let unit = this._takeoffUnit;
 
     if (this.groupType === ViewRecGroupType.GrandTotal) {
-      const estinfoUnit = this.estimate?.estimateInfo.sections.estimate.projectUnit;
+      const estinfoUnit = this.estimate?.estimateInfo.sections.jobEstimate.jobUnit;
       if (estinfoUnit != undefined) {
         unit = estinfoUnit;
       }

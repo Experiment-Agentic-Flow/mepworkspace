@@ -5,7 +5,7 @@ import { CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/da
 import { FieldPath, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '@hcworkspace/ecui/ui-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Item, WbsHierarchy, WbsType, WbsItem } from './wbs-row-interfaces';
 import { take, takeUntil } from 'rxjs/operators';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';

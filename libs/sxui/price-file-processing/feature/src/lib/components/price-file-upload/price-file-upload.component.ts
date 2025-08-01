@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Price, Branch, PriceFileUploadPopupRequest } from '@hcworkspace/sxui/price-file-processing/model';
 import mockData from './../../assets/json/mockdata.json';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { PriceFileProcessingFacade } from '@hcworkspace/sxui/price-file-processing/data-access';
 import { Observable } from 'rxjs';
 

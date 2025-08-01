@@ -11,7 +11,7 @@ import {
   AnnotationGroupType,
   DescriptionByTakeoffIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
@@ -438,24 +438,51 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
   }
 
-  private updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete, actionType }) {
-    const annotationDetails = {
-      annotationGroup: annotationGroup,
-      countedCount: countedCount,
-      countedLength: countedLength,
-    };
-
+  private updateLineItemsAnnotationGroups(
+    updateLineItemsAnnotationGroupsBatch: {
+      annotationGroup: AnnotationGroup;
+      lineItemIdsToDelete: string[];
+      actionType?: any;
+      qty: Quantities;
+    }[]
+  ) {
     if (this.isUpdateFaultToleranceEnabled()) {
       const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
-        estimateId: annotationGroup.estimateId,
-        estimateLineItemQuantityUpdates: [
-          { estimateLineItemId: annotationGroup.estimateLineItemId, length: countedLength, count: countedCount },
-        ],
-        annotationGroups: [annotationGroup],
+        estimateId: updateLineItemsAnnotationGroupsBatch[0].annotationGroup.estimateId,
+        ...updateLineItemsAnnotationGroupsBatch.reduce(
+          (result, item) => {
+            result.estimateLineItemQuantityUpdates.push({
+              estimateLineItemId: item.annotationGroup.estimateLineItemId,
+              length: item.qty.countedLength,
+              count: item.qty.countedCount,
+            });
+            result.annotationGroups.push(item.annotationGroup);
+            return result;
+          },
+          { estimateLineItemQuantityUpdates: [], annotationGroups: [] }
+        ),
       };
-      this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffInformation, actionType);
+      this.graphicalTakeoffFacade.updateTakeoff(
+        updateTakeoffInformation,
+        updateLineItemsAnnotationGroupsBatch[0].actionType
+      );
     } else {
-      this.graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup(idsToDelete, annotationDetails);
+      const batchToSend: {
+        itemIds: string[];
+        annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+      }[] = [];
+
+      updateLineItemsAnnotationGroupsBatch.forEach((data) => {
+        batchToSend.push({
+          itemIds: data.lineItemIdsToDelete,
+          annotationDetails: {
+            annotationGroup: data.annotationGroup,
+            countedCount: data.qty.countedCount,
+            countedLength: data.qty.countedLength,
+          },
+        });
+      });
+      this.graphicalTakeoffFacade.updateLineItemsByChangingAnnotationGroups(batchToSend);
     }
   }
 
@@ -520,9 +547,21 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       actionType: allData.actionType,
     };
 
+    const updateLineItemsAnnotationGroupsBatch: {
+      annotationGroup: AnnotationGroup;
+      lineItemIdsToDelete: string[];
+      actionType?: any;
+      qty: Quantities;
+    }[] = [];
+
     allData.groupsToCreate.forEach((groupToCreate) => {
       if (groupToCreate.estimateLineItemId) {
-        this.saveLinkedAnnotationGroup(groupToCreate, allData.takeoffIdsToDelete, allData.actionType);
+        updateLineItemsAnnotationGroupsBatch.push({
+          annotationGroup: groupToCreate,
+          lineItemIdsToDelete: allData.takeoffIdsToDelete,
+          actionType: allData.actionType,
+          qty: this.annotationQuantityProcessor.getGroupQuantities(groupToCreate),
+        });
       } else {
         unlinkedPersistenceData.groupsToCreate.push(groupToCreate);
       }
@@ -530,24 +569,19 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     allData.groupsToUpdate.forEach((groupToUpdate) => {
       if (groupToUpdate.estimateLineItemId) {
-        this.saveLinkedAnnotationGroup(groupToUpdate, allData.takeoffIdsToDelete, allData.actionType);
+        updateLineItemsAnnotationGroupsBatch.push({
+          annotationGroup: groupToUpdate,
+          lineItemIdsToDelete: allData.takeoffIdsToDelete,
+          actionType: allData.actionType,
+          qty: this.annotationQuantityProcessor.getGroupQuantities(groupToUpdate),
+        });
       } else {
         unlinkedPersistenceData.groupsToUpdate.push(groupToUpdate);
       }
     });
 
+    this.updateLineItemsAnnotationGroups(updateLineItemsAnnotationGroupsBatch);
     this.annotationsApi.persistGroups(unlinkedPersistenceData);
-  }
-
-  private saveLinkedAnnotationGroup(annotationGroup: AnnotationGroup, lineItemIdsToDelete: string[], actionType?: any) {
-    const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
-    this.updateLineItemAnnotationGroup({
-      annotationGroup,
-      countedCount: qty.countedCount,
-      countedLength: qty.countedLength,
-      idsToDelete: lineItemIdsToDelete,
-      actionType: actionType,
-    });
   }
 
   private deleteLinkedAnnotationGroup(estimateLineItemId: string, annotationGroupId: string) {

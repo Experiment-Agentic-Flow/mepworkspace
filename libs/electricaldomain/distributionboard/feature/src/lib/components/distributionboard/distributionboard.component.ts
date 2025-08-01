@@ -6,7 +6,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Params, RouterModule } from '@angular/router';
 import { Observable, Subscription } from 'rxjs';
-import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
 import {
   DistributionBoardFacade,

@@ -3,7 +3,7 @@ import { LoadDetailsComponent } from './load-details.component';
 import { LoadFacade } from '../../../../../data-access/src';
 import { ElectricalConnectionType, SelectionOptions } from '../../../../../../common/data-access/src/lib/common.models';
 import { StoreModule } from '@ngrx/store';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { signal } from '@angular/core';
 import { of } from 'rxjs';
 
