@@ -27,6 +27,15 @@ export class SplitWindowDrawingDeleteOrchestratorEffects {
     )
   );
 
+  broadcastEditTypicalSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitWindowBroadcastActions.broadcastEditTypicalSuccess),
+      map((action) => {
+        return AnnotationCommands.syncDeletedTypicalAnnotationGroups(action.annotationGroupIdList);
+      })
+    )
+  );
+
   broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SplitWindowBroadcastActions.broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess),

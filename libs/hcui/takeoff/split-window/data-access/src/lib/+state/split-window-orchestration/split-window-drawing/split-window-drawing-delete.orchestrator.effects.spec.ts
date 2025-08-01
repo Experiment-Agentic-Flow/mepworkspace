@@ -68,4 +68,24 @@ describe('SplitWindowDrawingDeleteOrchestratorEffects', () => {
       });
     });
   });
+
+  describe('broadcastEditTypicalSuccess$', () => {
+    it('should call syncDeletedTypicalAnnotationGroups from AnnotationCommands with annotation group IDs', () => {
+      const annotationGroupIds = ['group1', 'group2', 'group3'];
+      
+      actions$ = hot('a', {
+        a: SplitWindowBroadcastActions.broadcastEditTypicalSuccess({
+          annotationGroupIdList: annotationGroupIds,
+        }),
+      });
+
+      const expected = hot('a', {
+        a: AnnotationCommands.syncDeletedTypicalAnnotationGroups(annotationGroupIds),
+      });
+
+      expect(effects.broadcastEditTypicalSuccess$).toSatisfyOnFlush(() => {
+        expect(effects.broadcastEditTypicalSuccess$).toBeObservable(expected);
+      });
+    });
+  });
 });

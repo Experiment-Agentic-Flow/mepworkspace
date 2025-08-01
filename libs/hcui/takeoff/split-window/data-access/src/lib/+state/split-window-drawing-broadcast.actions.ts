@@ -197,6 +197,11 @@ export const broadcastUpdateTakeoffByScaleChangeFailed = createAction(
   props<{ drawingId: string }>()
 );
 
+export const broadcastEditTypicalSuccess = createAction(
+  '[Split Window Drawing Broadcast] Edit Typical Success',
+  props<{ annotationGroupIdList: string[] }>()
+);
+
 export const SplitWindowBroadcastActions = {
   broadcastCombineWindowDrawing,
   broadcastLinkAnnotation,
@@ -235,5 +240,6 @@ export const SplitWindowBroadcastActions = {
   broadcastUpdateAnnotationGroupSuccess,
   broadcastUpdateTakeoffSuccess,
   broadcastUpdateTakeoffByScaleChangeSuccess,
-  broadcastUpdateTakeoffByScaleChangeFailed
+  broadcastUpdateTakeoffByScaleChangeFailed,
+  broadcastEditTypicalSuccess
 };

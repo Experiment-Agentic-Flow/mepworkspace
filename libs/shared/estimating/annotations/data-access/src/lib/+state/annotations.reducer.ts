@@ -855,7 +855,7 @@ export function annotationsReducer(
     case deleteTakeoffSuccess.type:
     case AnnotationCommands.syncDeletedAnnotationGroups.type:
     case editTypicalSuccess.type:
-    case AnnotationCommands.syncDeletedTypicalAnnotationGroups.type:  {
+    case AnnotationCommands.syncDeletedTypicalAnnotationGroups.type: {
       const annotationGroups = state.annotationGroups.filter(
         (group) => !action.deletedAnnotationGroupIds.includes(group.id)
       );
