@@ -1,12 +1,6 @@
 import { Component, effect } from '@angular/core';
-import { forceClosePopupDialogs } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { AnnotationDeleteProcessor, SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasTooltipInfo, MiscFabricGroupType, Viewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { take } from 'rxjs';
+import { SelectionRectangleService, SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 @Component({
   selector: 'mep-selection-rectangle-buttons',
   templateUrl: './selection-rectangle-buttons.component.html',
@@ -24,11 +18,9 @@ export class SelectionRectangleButtonsComponent {
   displayButtonPanel: boolean = false;
   buttonsList: { id: string; label: string; action: string }[] = [];
 
-  selectionRectangle: any;
-
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private annotationDeleteProcessor: AnnotationDeleteProcessor
+    private selectionRectangleService: SelectionRectangleService,
   ) {
 
       effect(() => {
@@ -54,16 +46,7 @@ export class SelectionRectangleButtonsComponent {
   }
 
   onCancelButtonClicked(event: MouseEvent): void {
-   this.cancelSelectionRectangle();
-  }
-
-  cancelSelectionRectangle(): void {
-    if (this.selectionRectangle) {
-      this.annotationDeleteProcessor.deleteObject({...this.selectionRectangle, forceDelete: true},true);
-      this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle();
-    }
-
-    this.selectionRectangle = null;
+   this.selectionRectangleService.cancelSelectionRectangle();
   }
 
   showPanel(annotation): void {
@@ -76,7 +59,6 @@ export class SelectionRectangleButtonsComponent {
     this.buttonPanelPosition.left = leftPosition + 'px';
     this.buttonPanelPosition.top = topPosition + 'px';
     this.displayButtonPanel = true;
-    this.selectionRectangle = annotation;
   }
  
   hidePanel(): void {
