@@ -7,6 +7,8 @@ import { MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 import { AdaptiveLayoutTakeoffContainerComponent } from './adaptive-layout-takeoff-container.component';
+import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
@@ -23,6 +25,8 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
   let coreTakeoffFacade: CoreTakeoffFacade;
   let takeoffSuccessSubject: Subject<any>;
   let takeoffToolbarItemsServiceMock: Partial<TakeoffToolbarItemsService>;
+  let localStorageService = MockService(LocalStorageService);
+  let authenticateApi: AuthenticateApi;
 
   afterEach(() => {
     jest.clearAllMocks();
@@ -42,12 +46,20 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       designationsEnabled: signal(true),
     };
 
+    authenticateApi = MockService(AuthenticateApi, {
+      get userId() {
+        return signal('test-user-id');
+      },
+    });
+
     TestBed.configureTestingModule({
       declarations: [AdaptiveLayoutTakeoffContainerComponent],
       imports: [MockTakeoffAuditTrailComponent],
       providers: [
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
         { provide: TakeoffToolbarItemsService, useValue: takeoffToolbarItemsServiceMock },
+        { provide: LocalStorageService, useValue: localStorageService },
+        { provide: AuthenticateApi, useValue: authenticateApi },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -132,6 +144,23 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       component.onSplitViewSearchItemChange(ToolbarOptions.Favorites);
 
       expect(component.activeSearchToolbarItem).toBe(ToolbarOptions.Favorites);
+    });
+
+    it('should set isTakeoffContainerCollapsed on false when toolbar item changes in split view and isTakeoffContainerCollapsed is true', () => {
+      component.isTakeoffContainerCollapsed.set(true);
+      component.onSplitViewSearchItemChange(ToolbarOptions.Favorites);
+
+      expect(component.activeSearchToolbarItem).toBe(ToolbarOptions.Favorites);
+      expect(component.isTakeoffContainerCollapsed()).toBe(false);
+    });
+
+    it('should not modify isTakeoffContainerCollapsed when it is already false', () => {
+      component.isTakeoffContainerCollapsed.set(false);
+      const setCollapsedSpy = jest.spyOn(component.isTakeoffContainerCollapsed, 'set');
+
+      component.onSplitViewSearchItemChange(ToolbarOptions.Favorites);
+
+      expect(setCollapsedSpy).not.toHaveBeenCalled();
     });
 
     it('should emit the correct panel type when split view search item changes', () => {
@@ -234,7 +263,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       component.collapseTakeoffArea();
 
       // Assert
-      expect(component.splitConfig.collapsedSize).toBe(10);
+      expect(component.collapsedSize).toBe(10);
       expect(component.splitConfig.isContainerVisible).toBe(false);
     });
 
@@ -267,35 +296,90 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       // Assert
       expect(component.splitConfig.isContainerVisible).toBe(true);
     });
+  });
+  describe('OnDragEnd functionality', () => {
+    it('should updated splitConfig and save to localStorage and set isContainerVisible on true when onDragEnd is called', () => {
+      const mockSizes = { sizes: [25, 75] };
+      jest.spyOn(localStorageService, 'set');
 
-    it('should call collapseTakeoffArea when onToggleCollapseButton is called with true', () => {
-      // Arrange
-      const mockToolbarElement = {
-        offsetHeight: 50,
-        closest: () => ({
-          offsetHeight: 500,
-        }),
-      } as unknown as HTMLElement;
+      component.onDragEnd(mockSizes);
 
-      component.takeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
-      const spy = jest.spyOn(component, 'collapseTakeoffArea');
+      expect(component.splitConfig.size).toBe(25);
+      expect(localStorageService.set).toHaveBeenCalledWith(
+        component['takeoffContainersStorageKey'],
+        component.splitConfig
+      );
+      expect(component.splitConfig.isContainerVisible).toBe(true);
+    });
+  });
 
-      // Act
-      component.onToggleCollapseButton(true);
-
-      // Assert
-      expect(spy).toHaveBeenCalled();
+  describe('Constructor initialization', () => {
+    it('should set takeoffContainersStorageKey based on user id', () => {
+      expect(component.takeoffContainersStorageKey).toBe('takeoff-containers-user-state-test-user-id');
     });
 
-    it('should call expandTakeoffArea when onToggleCollapseButton is called with false', () => {
-      // Arrange
-      const spy = jest.spyOn(component, 'expandTakeoffArea');
+    it('should use default splitConfig values when localStorage has no stored value', () => {
+      jest.spyOn(localStorageService, 'get').mockReturnValue(null);
+      fixture = TestBed.createComponent(AdaptiveLayoutTakeoffContainerComponent);
+      component = fixture.componentInstance;
 
-      // Act
-      component.onToggleCollapseButton(false);
+      expect(component.splitConfig).toEqual({
+        isContainerVisible: true,
+        size: 50, // DEFAULT_AREA_SIZE
+      });
+    });
 
-      // Assert
-      expect(spy).toHaveBeenCalled();
+    it('should use values from localStorage when localStorage has value', () => {
+      jest.spyOn(localStorageService, 'get').mockReturnValue({
+        isContainerVisible: true,
+        size: 150,
+      });
+      fixture = TestBed.createComponent(AdaptiveLayoutTakeoffContainerComponent);
+      component = fixture.componentInstance;
+
+      expect(component.splitConfig).toEqual({
+        isContainerVisible: true,
+        size: 150,
+      });
+    });
+
+    it('should not trigger collapse/expand when isTakeoffContainerCollapsed is undefined', () => {
+      const collapseSpy = jest.spyOn(component, 'collapseTakeoffArea');
+      const expandSpy = jest.spyOn(component, 'expandTakeoffArea');
+      component.isTakeoffContainerCollapsed.set(undefined);
+      expect(collapseSpy).not.toHaveBeenCalled();
+      expect(expandSpy).not.toHaveBeenCalled();
+    });
+
+    it('should trigger collapse when isTakeoffContainerCollapsed is true', () => {
+      fixture = TestBed.createComponent(AdaptiveLayoutTakeoffContainerComponent);
+      component = fixture.componentInstance;
+      const collapseSpy = jest.spyOn(component, 'collapseTakeoffArea').mockImplementation(() => {});
+      const expandSpy = jest.spyOn(component, 'expandTakeoffArea').mockImplementation(() => {});
+      component.splitConfig = {
+        isContainerVisible: false,
+        size: 1000,
+      };
+      fixture.detectChanges();
+      expect(collapseSpy).toHaveBeenCalled();
+      expect(expandSpy).not.toHaveBeenCalled();
+      expect(localStorageService.set).toHaveBeenCalled();
+    });
+
+    it('should trigger expandTakeoffArea when isTakeoffContainerCollapsed is false', () => {
+      fixture = TestBed.createComponent(AdaptiveLayoutTakeoffContainerComponent);
+      component = fixture.componentInstance;
+      const collapseSpy = jest.spyOn(component, 'collapseTakeoffArea').mockImplementation(() => {});
+      const expandSpy = jest.spyOn(component, 'expandTakeoffArea').mockImplementation(() => {});
+      jest.spyOn(localStorageService, 'set');
+      component.splitConfig = {
+        isContainerVisible: true,
+        size: 1000,
+      };
+      fixture.detectChanges();
+      expect(collapseSpy).not.toHaveBeenCalled();
+      expect(expandSpy).toHaveBeenCalled();
+      expect(localStorageService.set).toHaveBeenCalled();
     });
   });
 });
