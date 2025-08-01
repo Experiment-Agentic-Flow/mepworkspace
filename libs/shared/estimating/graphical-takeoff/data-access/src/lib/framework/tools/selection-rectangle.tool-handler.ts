@@ -46,7 +46,7 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
       return;
     }
 
-    this.sharedGraphicalTakeoffFacade.hideAnnotationButtons();
+    this.sharedGraphicalTakeoffFacade.hideSelectionRectangleButtons();
     this.mouseStartCoord = this.canvas.getPointer(event.e);
     this.options.groupId = ObjectUtils.generateGuid();
     this.selectionRectangle = this.objectFactory.buildRectangle(
@@ -74,7 +74,7 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
 
         this.utilities.moveToMainCanvas(this.selectionRectangle);
         this.sharedGraphicalTakeoffFacade.saveSelectionRectangle(this.selectionRectangle);
-        this.sharedGraphicalTakeoffFacade.displayAnnotationButtons(this.selectionRectangle);
+        this.sharedGraphicalTakeoffFacade.displaySelectionRectangleButtons(this.selectionRectangle);
         this.resetToolState();
       }
     }

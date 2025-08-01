@@ -13,7 +13,7 @@
           (leftPanelClose)="onCloseSchedulesPanel()"
           class="canvas-layout"
          >
-          <mep-canvas-lasso-toolbar  *ngIf="showPreviewPanel()" id="canvasLassoToolbar" class="preview-panel-open"></mep-canvas-lasso-toolbar>
+          <mep-canvas-lasso-toolbar *ngIf="showPreviewPanel()" id="canvasLassoToolbar" class="preview-panel-open"></mep-canvas-lasso-toolbar>
           <mep-selection-rectangle-buttons> </mep-selection-rectangle-buttons>
           <mep-canvas
           *ngIf="selectedDrawing()"

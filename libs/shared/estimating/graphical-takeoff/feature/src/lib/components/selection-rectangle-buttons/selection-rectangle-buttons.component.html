@@ -1,7 +1,4 @@
-<div id="selectionRectangleButtonsDiv" [ngStyle]="buttonPanelPosition" *ngIf="displayButtonPanel" class="card shadow">
-  <div class="card-body button-container">
-
-      <button class="btn annotation-action-button" (click)="onOkButtonClicked()">Ok</button>
-
+  <div class="button-container" [ngStyle]="buttonPanelPosition" *ngIf="displayButtonPanel">
+   <i class="ticons ticons-trash_outline delete-icon" (click)="onCancelButtonClicked($event)" id="success-check-box"></i>
+   <i class="ticons ticons-check_circle check-icon" (click)="onOkButtonClicked($event)" id="success-check-box"></i>
   </div>
-</div>
