@@ -43,6 +43,8 @@ export class TakeoffItemGridConfig {
   rowSelector: string = 'rowSelector';
   detailExpand: string = 'detailExpand';
   varies: string = 'Varies';
+  itemsFileName = 'items.json';
+  elementsFileName = 'elements.json';
   jobModelProperties: string[];
   selectedEstimateMeasurementSystem: MeasurementSystem;
   validEditOperations = [
@@ -51,8 +53,6 @@ export class TakeoffItemGridConfig {
     ValidEditOperations.resizing,
     ValidEditOperations.sorting,
   ];
-  loadedItems: ConnectFileItem[] = [];
-  loadedElements: ConnectFileItem[] = [];
   private itemDescriptionForUnassigned = this.translocoService.translate(
     `quantityTakeoffFeature.itemDescription.unassigned`
   );
@@ -185,15 +185,14 @@ export class TakeoffItemGridConfig {
    */
   private createDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
     return new DataSource({
+      onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
       store: new CustomStore({
         key: 'id',
         load: (loadOptions: LoadOptions | undefined) => this.loadTakeoffData(selectedEstimateId, parentId, loadOptions),
-        onLoading: () => this.store.dispatch(loadTakeoffManager()),
-        onLoaded: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
         update: (key, values) => this.handleGridUpdate(selectedEstimateId, parentId, key, values),
         remove: (key) => this.handleGridDelete(key, selectedEstimateId),
-        onRemoving: () => this.store.dispatch(loadTakeoffManager()), // Show loading indicator during deletion
-        onRemoved: () => this.store.dispatch(takeoffManagerLoadedSuccess()), // Hide loading indicator when deletion completes
+        onRemoving: () => this.store.dispatch(loadTakeoffManager()),
+        onRemoved: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
       }),
     });
   }
@@ -218,14 +217,7 @@ export class TakeoffItemGridConfig {
       : this.quantityTakeoffOPFSService.loadEstimateItems(selectedEstimateId, fieldsToLoad);
 
     // Convert observable to promise and handle results
-    return firstValueFrom(
-      dataObservable.pipe(
-        filter((items) => !!items),
-        tap((items) =>
-          parentId ? (this.loadedElements = this.loadedElements.concat(items)) : (this.loadedItems = items)
-        )
-      )
-    )
+    return firstValueFrom(dataObservable)
       .then((items) => {
         // Apply filtering if requested
         items = this.applyFilteringAndSorting(items, loadOptions);
@@ -290,63 +282,60 @@ export class TakeoffItemGridConfig {
    */
   private async handleGridDelete(key: string, selectedEstimateId: string): Promise<void> {
     try {
-      const item = this.loadedItems.find((i) => i.id === key) || this.loadedElements.find((i) => i.id === key);
+      // Try to find the item in items.json or elements.json
+      const item =
+        (await this.getItemFromOPFS(selectedEstimateId, key, this.itemsFileName)) ||
+        (await this.getItemFromOPFS(selectedEstimateId, key, this.elementsFileName));
+
       if (!item) {
         console.warn(`Item with key ${key} not found for deletion`);
         return;
       }
 
-      let deleteSuccessful = false;
-
-      if (item.parentId) {
-        // Handle deletion of child elements (elements with a parent)
-        console.log(`Deleting element with ID: ${item.id}`);
-        deleteSuccessful = await lastValueFrom(
-          from(this.quantityTakeoffOPFSService.deleteQuantityTakeoffElement(item.id))
-        );
-      } else {
-        // Handle deletion of parent items (and their child elements)
-        console.log(`Deleting item with ID: ${item.id} and its elements`);
-        const deleteItemResponse = await lastValueFrom(
-          from(this.quantityTakeoffOPFSService.deleteQuantityTakeoffItem(item.id))
-        );
-
-        if (deleteItemResponse) {
-          // Delete all child elements associated with this item
-          const deleteElementsResponse = await lastValueFrom(
-            from(this.quantityTakeoffOPFSService.deleteQuantityTakeoffElementByParentId(item.id))
-          );
-
-          if (!deleteElementsResponse) {
-            throw new Error(`Failed to delete child elements for item ${item.id}`);
-          }
-
-          // Update local cache by filtering out the deleted item and its elements
-          this.loadedItems = this.loadedItems.filter((i) => i.id !== key);
-          this.loadedElements = this.loadedElements.filter((i) => i.parentId !== key);
-          deleteSuccessful = true;
-        }
-      }
+      //Delete the item or element based on its parentId
+      const deleteSuccessful = item.parentId
+        ? await this.deleteTakeoffElement(item.id)
+        : await this.deleteTakeoffItem(item.id);
 
       if (deleteSuccessful) {
-        // Notify the facade about successful deletion
-        const deleteRequest: ChangeSetUpdateRequest = {
+        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem({
           id: item.id,
           estimateId: selectedEstimateId,
           parentId: item.parentId,
           isDeleted: true,
-        };
-        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteRequest);
+        });
         console.log(`Successfully deleted item/element with ID: ${item.id}`);
       } else {
         console.error(`Failed to delete item/element with ID: ${item.id}`);
       }
-
-      return;
     } catch (error) {
       console.error('Error during grid item deletion:', error);
-      throw error; // Re-throw to allow the CustomStore to handle the error
+      throw error;
     }
+  }
+
+  private async deleteTakeoffElement(elementId: string): Promise<boolean> {
+    return await this.quantityTakeoffOPFSService.deleteQuantityTakeoffElement(elementId);
+  }
+
+  private async deleteTakeoffItem(itemId: string): Promise<boolean> {
+    console.log(`Deleting item with ID: ${itemId} and its elements`);
+
+    // Delete the parent item first
+    const itemDeleted = await this.quantityTakeoffOPFSService.deleteQuantityTakeoffItem(itemId);
+    if (!itemDeleted) {
+      console.error(`Failed to delete item with ID: ${itemId}`);
+      return false;
+    }
+
+    // Delete all child elements associated with this item
+    const elementsDeleted = await this.quantityTakeoffOPFSService.deleteQuantityTakeoffElementByParentId(itemId);
+    if (!elementsDeleted) {
+      console.error(`Failed to delete child elements for item ${itemId}`);
+      return false;
+    }
+
+    return true;
   }
   /**
    * Creates a ChangeSetUpdateRequest from grid update parameters
@@ -394,7 +383,11 @@ export class TakeoffItemGridConfig {
   ): Promise<boolean> {
     // Find the item to update
 
-    const item = await this.getItemToUpdate(selectedEstimateId, key, parentId ? 'elements.json' : 'items.json');
+    const item = await this.getItemFromOPFS(
+      selectedEstimateId,
+      key,
+      parentId ? this.elementsFileName : this.itemsFileName
+    );
     if (!item) {
       return false;
     }
@@ -431,7 +424,7 @@ export class TakeoffItemGridConfig {
    * @param selectedEstimateId The ID of the currently selected estimate
    * @returns The found item or undefined if not found
    */
-  private async getItemToUpdate(
+  private async getItemFromOPFS(
     selectedEstimateId: string,
     key: string,
     fileName: string
@@ -542,7 +535,7 @@ export class TakeoffItemGridConfig {
       return undefined;
     }
 
-    const parentItem = await this.getItemToUpdate(selectedEstimateId, parentId, 'items.json');
+    const parentItem = await this.getItemFromOPFS(selectedEstimateId, parentId, this.itemsFileName);
     if (parentItem) {
       this.updateParentItemOnElementUpdate(parentItem, propertyName, newValue, prevValue);
     }
@@ -670,7 +663,10 @@ export class TakeoffItemGridConfig {
       return '';
     }
 
-    const unitSymbol = getUnitForPropertyType(propertyInfo.propertyType, this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale);
+    const unitSymbol = getUnitForPropertyType(
+      propertyInfo.propertyType,
+      this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale
+    );
     return unitSymbol ? ` (${unitSymbol})` : '';
   }
 
@@ -809,31 +805,31 @@ export class TakeoffItemGridConfig {
     // Simple filter: [field, operator, value]
     const [field, operator, value] = filterExpr;
     const itemValue = this.getNestedValue(item, field);
-    
+
     // Route to appropriate comparison handler
     if (this.isNumericComparisonOperator(operator)) {
       return this.evaluateNumericComparison(itemValue, operator, value);
     } else if (this.isStringComparisonOperator(operator)) {
       return this.evaluateStringComparison(itemValue, operator, value);
     }
-    
+
     return false;
   }
-  
+
   /**
    * Determines if an operator is for numeric comparison
    */
   private isNumericComparisonOperator(operator: string): boolean {
     return ['=', '<>', '>', '>=', '<', '<='].includes(operator);
   }
-  
+
   /**
    * Determines if an operator is for string comparison
    */
   private isStringComparisonOperator(operator: string): boolean {
     return ['contains', 'notcontains', 'startswith', 'endswith'].includes(operator);
   }
-  
+
   /**
    * Evaluates numeric comparison operations
    */
@@ -855,7 +851,7 @@ export class TakeoffItemGridConfig {
         return false;
     }
   }
-  
+
   /**
    * Evaluates string comparison operations
    * All string comparisons are case-insensitive
@@ -865,15 +861,15 @@ export class TakeoffItemGridConfig {
     if (itemValue == null) {
       return false;
     }
-    
+
     if (value == null || value === '') {
       return operator === 'notcontains' ? false : true;
     }
-    
+
     // Convert to lowercase strings for case-insensitive comparison
     const stringItemValue = String(itemValue).toLowerCase();
     const stringValue = String(value).toLowerCase();
-    
+
     switch (operator) {
       case 'contains':
         return stringItemValue.includes(stringValue);
@@ -896,7 +892,7 @@ export class TakeoffItemGridConfig {
    */
   private getNestedValue(obj: any, selector: string): any {
     if (!obj || !selector) return undefined;
-    return selector.split('.').reduce((acc, key) => (acc ? acc[key] : undefined), obj);    
+    return selector.split('.').reduce((acc, key) => (acc ? acc[key] : undefined), obj);
   }
 }
 

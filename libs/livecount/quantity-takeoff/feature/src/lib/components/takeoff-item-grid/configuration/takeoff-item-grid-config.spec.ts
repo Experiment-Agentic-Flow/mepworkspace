@@ -797,19 +797,19 @@ describe('TakeoffItemGridConfig', () => {
       expect((config as any).applyItemUpdate).toHaveBeenCalledWith(selectedEstimateId, undefined, key, value);
       expect(result).toBe(true);
     });
-    
+
     it('should return false when values object has no keys', async () => {
       // Arrange
       jest.spyOn(console, 'warn').mockImplementation(() => {});
       jest.spyOn(config as any, 'applyItemUpdate');
-      
+
       // Empty object with no keys to test the if (!updatedProperty) branch
       const emptyValues = {};
       const ds = config.getDataSourceConfiguration(selectedEstimateId) as any;
-      
+
       // Act
       const result = await ds.store().update(key, emptyValues);
-      
+
       // Assert
       expect(console.warn).toHaveBeenCalledWith('No valid property to update');
       expect((config as any).applyItemUpdate).not.toHaveBeenCalled();
@@ -819,15 +819,15 @@ describe('TakeoffItemGridConfig', () => {
     it('should directly access handleGridUpdate and test empty values object', async () => {
       // Arrange
       jest.spyOn(console, 'warn').mockImplementation(() => {});
-      
+
       // Act
       const result = await (config as any).handleGridUpdate(
-        selectedEstimateId, 
-        parentId, 
-        key, 
+        selectedEstimateId,
+        parentId,
+        key,
         {} // Empty object to trigger the if (!updatedProperty) condition
       );
-      
+
       // Assert
       expect(console.warn).toHaveBeenCalledWith('No valid property to update');
       expect(result).toBe(false);
@@ -840,6 +840,8 @@ describe('TakeoffItemGridConfig', () => {
     const selectedEstimateId = 'est-1';
     const parentId = 'parent-1';
     const key = 'item-1';
+    let loadedItems: ConnectFileItem[];
+    let loadedElements: ConnectFileItem[];
 
     beforeEach(() => {
       config = TestBed.inject(TakeoffItemGridConfig);
@@ -848,7 +850,7 @@ describe('TakeoffItemGridConfig', () => {
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateElement').mockResolvedValue(true);
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateItem').mockResolvedValue(true);
 
-      config.loadedItems = [
+      loadedItems = [
         {
           id: key,
           itemDescription: 'Item 1',
@@ -859,7 +861,7 @@ describe('TakeoffItemGridConfig', () => {
           'Product Name,Product': { value: 'YinYin' },
         } as ConnectFileItem,
       ];
-      config.loadedElements = [
+      loadedElements = [
         {
           id: key,
           itemDescription: 'Element 1',
@@ -871,13 +873,17 @@ describe('TakeoffItemGridConfig', () => {
           'height,Dimensions': { value: 10, isManuallyEdited: false },
         } as ConnectFileItem,
       ];
+
+      config[`getItemFromOPFS`] = async (_selectedEstimateId: string, key: string, _fileName: string) => {
+        return [...loadedItems, ...loadedElements].find((item) => item.id === key);
+      };
     });
 
     it('should update primitive property and persist for item', async () => {
       const values = { 'Height,Product': { value: '10' } };
       jest.spyOn(config as any, 'updateEstimateItemOrElementOnOPFS');
       const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, values);
-      expect(config.loadedItems[0]['Height,Product']).toStrictEqual({
+      expect(loadedItems[0]['Height,Product']).toStrictEqual({
         annotationId: null,
         hasAnnotation: false,
         isManuallyEdited: true,
@@ -885,11 +891,10 @@ describe('TakeoffItemGridConfig', () => {
         propertyType: null,
         quantityTakeoffId: null,
         value: '10',
-        
       });
       expect((config as any).updateEstimateItemOrElementOnOPFS).toHaveBeenCalledWith(
         selectedEstimateId,
-        config.loadedItems[0],
+        loadedItems[0],
         'Height,Product',
         undefined,
         undefined
@@ -900,14 +905,14 @@ describe('TakeoffItemGridConfig', () => {
     it('should update PropertyDetail value and set isManuallyEdited for item', async () => {
       const values = { count: { value: 5 } };
       const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, values);
-      expect(config.loadedItems[0].count.value).toBe(5);
-      expect(config.loadedItems[0].count.isManuallyEdited).toBe(true);
+      expect(loadedItems[0].count.value).toBe(5);
+      expect(loadedItems[0].count.isManuallyEdited).toBe(true);
       expect(result).toBe(true);
     });
 
     it('should update element and aggregate parent property', async () => {
       // Setup parent item
-      config.loadedItems = [
+      loadedItems = [
         {
           id: parentId,
           count: { value: 10, isManuallyEdited: false },
@@ -915,15 +920,15 @@ describe('TakeoffItemGridConfig', () => {
       ];
       const values = { count: { value: 7 } };
       const result = await (config as any).applyItemUpdate(selectedEstimateId, parentId, key, values);
-      expect(config.loadedElements[0].count.value).toBe(7);
-      expect(config.loadedElements[0].count.isManuallyEdited).toBe(true);
-      expect(config.loadedItems[0].count.value).toBe(10 + (7 - 1)); // prevValue = 1
+      expect(loadedElements[0].count.value).toBe(7);
+      expect(loadedElements[0].count.isManuallyEdited).toBe(true);
+      expect(loadedItems[0].count.value).toBe(10 + (7 - 1)); // prevValue = 1
       expect(result).toBe(true);
     });
 
     it('should update element and create property if it does not exist on parent level', async () => {
       // Setup parent item
-      config.loadedItems = [
+      loadedItems = [
         {
           id: parentId,
           count: { value: 10, isManuallyEdited: false },
@@ -931,16 +936,16 @@ describe('TakeoffItemGridConfig', () => {
       ];
       const values = { 'height,Dimensions': { value: 20 } };
       const result = await (config as any).applyItemUpdate(selectedEstimateId, parentId, key, values);
-      expect(config.loadedElements[0]['height,Dimensions'].value).toBe(20);
-      expect(config.loadedElements[0]['height,Dimensions'].isManuallyEdited).toBe(true);
-      expect(config.loadedItems[0]['height,Dimensions']).toBeDefined();
-      expect(config.loadedItems[0]['height,Dimensions'].value).toBe(20);
+      expect(loadedElements[0]['height,Dimensions'].value).toBe(20);
+      expect(loadedElements[0]['height,Dimensions'].isManuallyEdited).toBe(true);
+      expect(loadedItems[0]['height,Dimensions']).toBeDefined();
+      expect(loadedItems[0]['height,Dimensions'].value).toBe(20);
       expect(result).toBe(true);
     });
 
     it('should update element and if parent item is manually edited, should update the original value with the aggregated value', async () => {
       // Setup parent item
-      config.loadedItems = [
+      loadedItems = [
         {
           id: parentId,
           count: { value: 10, isManuallyEdited: true, originalValue: 5 },
@@ -948,13 +953,13 @@ describe('TakeoffItemGridConfig', () => {
       ];
       const values = { count: { value: 7 } };
       const result = await (config as any).applyItemUpdate(selectedEstimateId, parentId, key, values);
-      expect(config.loadedElements[0].count.value).toBe(7);
-      expect(config.loadedItems[0].count.originalValue).toBe(5 + (7 - 1)); // original value + (newValue - prevValue)
+      expect(loadedElements[0].count.value).toBe(7);
+      expect(loadedItems[0].count.originalValue).toBe(5 + (7 - 1)); // original value + (newValue - prevValue)
       expect(result).toBe(true);
     });
 
     it('should not update if item not found', async () => {
-      config.loadedItems = [];
+      loadedItems = [];
       const values = { count: { value: 5 } };
       const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, values);
       expect(result).toBeFalsy();
@@ -963,16 +968,16 @@ describe('TakeoffItemGridConfig', () => {
     it('should not update primitive property if unchanged', async () => {
       const values = { 'Product Name,Product': { value: 'YinYin' } };
       const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, values);
-      expect(config.loadedItems[0]['Product Name,Product']).toStrictEqual({ value: 'YinYin' });
+      expect(loadedItems[0]['Product Name,Product']).toStrictEqual({ value: 'YinYin' });
       expect(result).toBe(true);
     });
 
     it('should handle PropertyDetail with isManuallyEdited true', async () => {
-      config.loadedItems[0].count = { value: 1, isManuallyEdited: true };
+      loadedItems[0].count = { value: 1, isManuallyEdited: true };
       const values = { count: { value: 3 } };
       const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, values);
-      expect(config.loadedItems[0].count.value).toBe(3);
-      expect(config.loadedItems[0].count.isManuallyEdited).toBe(true);
+      expect(loadedItems[0].count.value).toBe(3);
+      expect(loadedItems[0].count.isManuallyEdited).toBe(true);
       expect(result).toBe(true);
     });
 
@@ -987,7 +992,7 @@ describe('TakeoffItemGridConfig', () => {
 
     it('should propagate error from updateEstimateItemOrElementOnOPFS', async () => {
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateElement').mockResolvedValue(false);
-      config.loadedItems = [
+      loadedItems = [
         {
           id: parentId,
           count: { value: 10, isManuallyEdited: true, originalValue: 5 },
@@ -1016,33 +1021,33 @@ describe('TakeoffItemGridConfig', () => {
     it.each([
       {
         name: 'should sort items with mixed types and undefined/null values (asc)',
-        items: [ { a: 5 }, { a: 1 }, { a: 6 }, { a: 3 } ],
-        sortOptions: [ { selector: 'a', desc: false } ],
-        expected: [ { a: 1 }, { a: 3 }, { a: 5 }, { a: 6 } ],
+        items: [{ a: 5 }, { a: 1 }, { a: 6 }, { a: 3 }],
+        sortOptions: [{ selector: 'a', desc: false }],
+        expected: [{ a: 1 }, { a: 3 }, { a: 5 }, { a: 6 }],
       },
       {
         name: 'should sort items with mixed types and undefined/null values (desc)',
-        items: [ { a: 5 }, { a: 1 }, { a: 6 }, { a: 3 } ],
-        sortOptions: [ { selector: 'a', desc: true } ],
-        expected: [ { a: 6 }, { a: 5 }, { a: 3 }, { a: 1 } ],
+        items: [{ a: 5 }, { a: 1 }, { a: 6 }, { a: 3 }],
+        sortOptions: [{ selector: 'a', desc: true }],
+        expected: [{ a: 6 }, { a: 5 }, { a: 3 }, { a: 1 }],
       },
       {
         name: 'should return items as-is if sortOptions is empty',
-        items: [ { a: 2 }, { a: 1 } ],
+        items: [{ a: 2 }, { a: 1 }],
         sortOptions: [],
-        expected: [ { a: 2 }, { a: 1 } ],
+        expected: [{ a: 2 }, { a: 1 }],
       },
       {
         name: 'should sort by a single field ascending',
-        items: [ { a: 2 }, { a: 1 }, { a: 3 } ],
-        sortOptions: [ { selector: 'a', desc: false } ],
-        expected: [ { a: 1 }, { a: 2 }, { a: 3 } ],
+        items: [{ a: 2 }, { a: 1 }, { a: 3 }],
+        sortOptions: [{ selector: 'a', desc: false }],
+        expected: [{ a: 1 }, { a: 2 }, { a: 3 }],
       },
       {
         name: 'should sort by a single field descending',
-        items: [ { a: 2 }, { a: 1 }, { a: 3 } ],
-        sortOptions: [ { selector: 'a', desc: true } ],
-        expected: [ { a: 3 }, { a: 2 }, { a: 1 } ],
+        items: [{ a: 2 }, { a: 1 }, { a: 3 }],
+        sortOptions: [{ selector: 'a', desc: true }],
+        expected: [{ a: 3 }, { a: 2 }, { a: 1 }],
       },
       {
         name: 'should sort by multiple fields',
@@ -1052,7 +1057,10 @@ describe('TakeoffItemGridConfig', () => {
           { a: 2, b: 1 },
           { a: 2, b: 2 },
         ],
-        sortOptions: [ { selector: 'a', desc: false }, { selector: 'b', desc: true } ],
+        sortOptions: [
+          { selector: 'a', desc: false },
+          { selector: 'b', desc: true },
+        ],
         expected: [
           { a: 1, b: 2 },
           { a: 1, b: 1 },
@@ -1062,27 +1070,27 @@ describe('TakeoffItemGridConfig', () => {
       },
       {
         name: 'should put undefined at the beginning for ascending sort',
-        items: [ { a: 2 }, { a: undefined }, { a: 1 } ],
-        sortOptions: [ { selector: 'a', desc: false } ],
-        expected: [ { a: undefined }, { a: 1 }, { a: 2 } ],
+        items: [{ a: 2 }, { a: undefined }, { a: 1 }],
+        sortOptions: [{ selector: 'a', desc: false }],
+        expected: [{ a: undefined }, { a: 1 }, { a: 2 }],
       },
       {
         name: 'should put undefined at the end for descending sort',
-        items: [ { a: 2 }, { a: undefined }, { a: 1 } ],
-        sortOptions: [ { selector: 'a', desc: true } ],
-        expected: [ { a: 2 }, { a: 1 }, { a: undefined } ],
+        items: [{ a: 2 }, { a: undefined }, { a: 1 }],
+        sortOptions: [{ selector: 'a', desc: true }],
+        expected: [{ a: 2 }, { a: 1 }, { a: undefined }],
       },
       {
         name: 'should sort using nested properties',
-        items: [ { a: { b: 2 } }, { a: { b: 1 } }, { a: { b: 3 } } ],
-        sortOptions: [ { selector: 'a.b', desc: false } ],
-        expected: [ { a: { b: 1 } }, { a: { b: 2 } }, { a: { b: 3 } } ],
+        items: [{ a: { b: 2 } }, { a: { b: 1 } }, { a: { b: 3 } }],
+        sortOptions: [{ selector: 'a.b', desc: false }],
+        expected: [{ a: { b: 1 } }, { a: { b: 2 } }, { a: { b: 3 } }],
       },
       {
         name: 'should treat both undefined as equal',
-        items: [ { a: undefined }, { a: undefined } ],
-        sortOptions: [ { selector: 'a', desc: false } ],
-        expected: [ { a: undefined }, { a: undefined } ],
+        items: [{ a: undefined }, { a: undefined }],
+        sortOptions: [{ selector: 'a', desc: false }],
+        expected: [{ a: undefined }, { a: undefined }],
       },
     ])('$name', ({ items, sortOptions, expected }) => {
       expect(config['applySorting'](items, sortOptions)).toEqual(expected);
@@ -1271,7 +1279,7 @@ describe('TakeoffItemGridConfig', () => {
       expect(config['getNestedValue'](obj, '')).toBeUndefined();
     });
   });
-  
+
   describe('evaluateNumericComparison', () => {
     let config: TakeoffItemGridConfig;
 
@@ -1316,7 +1324,7 @@ describe('TakeoffItemGridConfig', () => {
       expect((config as any)['evaluateStringComparison']('test', 'contains', null)).toBe(true);
       expect((config as any)['evaluateStringComparison']('test', 'startswith', '')).toBe(true);
       expect((config as any)['evaluateStringComparison']('test', 'endswith', null)).toBe(true);
-      
+
       // For 'notcontains', it should return false when value is null/empty
       expect((config as any)['evaluateStringComparison']('test', 'notcontains', null)).toBe(false);
     });
@@ -1333,7 +1341,7 @@ describe('TakeoffItemGridConfig', () => {
       expect((config as any)['evaluateStringComparison']('foobar', 'notcontains', 'baz')).toBe(true);
       expect((config as any)['evaluateStringComparison']('foobar', 'startswith', 'foo')).toBe(true);
       expect((config as any)['evaluateStringComparison']('foobar', 'endswith', 'bar')).toBe(true);
-      
+
       // Test case-insensitivity
       expect((config as any)['evaluateStringComparison']('FooBar', 'contains', 'foo')).toBe(true);
       expect((config as any)['evaluateStringComparison']('FooBar', 'endswith', 'BAR')).toBe(true);
@@ -1342,16 +1350,16 @@ describe('TakeoffItemGridConfig', () => {
 
   describe('applyFilteringAndSorting', () => {
     let config: TakeoffItemGridConfig;
-    
+
     beforeEach(() => {
       config = Object.create(TakeoffItemGridConfig.prototype);
-      
+
       // Mock the applyFiltering method
       config['applyFiltering'] = jest.fn((items, filter) => {
         // Simple mock implementation that returns the input items
-        return items.filter(item => item.shouldBeFiltered !== true);
+        return items.filter((item) => item.shouldBeFiltered !== true);
       });
-      
+
       // Mock the applySorting method
       config['applySorting'] = jest.fn((items, sortOptions) => {
         // Simple mock implementation that returns the input items
@@ -1370,15 +1378,15 @@ describe('TakeoffItemGridConfig', () => {
       const items = [
         { id: '1', value: 10 },
         { id: '2', value: 20, shouldBeFiltered: true },
-        { id: '3', value: 30 }
+        { id: '3', value: 30 },
       ];
       const loadOptions = {
-        filter: ['value', '>', 15]
+        filter: ['value', '>', 15],
       };
-      
+
       // Act
       const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
+
       // Assert
       expect(config['applyFiltering']).toHaveBeenCalledWith(items, loadOptions.filter);
       expect(result.length).toBe(2); // Should have 2 items after filtering
@@ -1389,13 +1397,13 @@ describe('TakeoffItemGridConfig', () => {
       const items = [
         { id: '1', value: 10 },
         { id: '2', value: 20 },
-        { id: '3', value: 30 }
+        { id: '3', value: 30 },
       ];
       const loadOptions = {}; // No filter
-      
+
       // Act
       const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
+
       // Assert
       expect(config['applyFiltering']).not.toHaveBeenCalled();
       expect(result).toBe(items); // Should return original items
@@ -1406,15 +1414,15 @@ describe('TakeoffItemGridConfig', () => {
       const items = [
         { id: '3', value: 30 },
         { id: '1', value: 10 },
-        { id: '2', value: 20 }
+        { id: '2', value: 20 },
       ];
       const loadOptions = {
-        sort: [{ selector: 'value', desc: false }]
+        sort: [{ selector: 'value', desc: false }],
       };
-      
+
       // Act
       const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
+
       // Assert
       expect(config['applySorting']).toHaveBeenCalledWith(items, loadOptions.sort);
       expect(result[0].value).toBe(10); // Should be sorted by value ascending
@@ -1427,15 +1435,15 @@ describe('TakeoffItemGridConfig', () => {
       const items = [
         { id: '3', value: 30 },
         { id: '1', value: 10 },
-        { id: '2', value: 20 }
+        { id: '2', value: 20 },
       ];
       const loadOptions = {
-        sort: "value" // Not an array
+        sort: 'value', // Not an array
       };
-      
+
       // Act
       const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
+
       // Assert
       expect(config['applySorting']).not.toHaveBeenCalled();
       expect(result).toEqual(items); // Should return original items
@@ -1446,15 +1454,15 @@ describe('TakeoffItemGridConfig', () => {
       const items = [
         { id: '3', value: 30 },
         { id: '1', value: 10 },
-        { id: '2', value: 20 }
+        { id: '2', value: 20 },
       ];
       const loadOptions = {
-        sort: [] // Empty array
+        sort: [], // Empty array
       };
-      
+
       // Act
       const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
+
       // Assert
       expect(config['applySorting']).not.toHaveBeenCalled();
       expect(result).toEqual(items); // Should return original items
@@ -1466,16 +1474,16 @@ describe('TakeoffItemGridConfig', () => {
         { id: '3', value: 30 },
         { id: '1', value: 10 },
         { id: '2', value: 20, shouldBeFiltered: true },
-        { id: '4', value: 40 }
+        { id: '4', value: 40 },
       ];
       const loadOptions = {
         filter: ['value', '>', 15],
-        sort: [{ selector: 'value', desc: true }]
+        sort: [{ selector: 'value', desc: true }],
       };
-      
+
       // Act
       const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
+
       // Assert
       expect(config['applyFiltering']).toHaveBeenCalledWith(items, loadOptions.filter);
       expect(config['applySorting']).toHaveBeenCalled();
@@ -1489,12 +1497,12 @@ describe('TakeoffItemGridConfig', () => {
       // Arrange
       const items = [
         { id: '1', value: 10 },
-        { id: '2', value: 20 }
+        { id: '2', value: 20 },
       ];
-      
+
       // Act
       const result = config['applyFilteringAndSorting'](items, undefined);
-      
+
       // Assert
       expect(config['applyFiltering']).not.toHaveBeenCalled();
       expect(config['applySorting']).not.toHaveBeenCalled();
@@ -1505,12 +1513,12 @@ describe('TakeoffItemGridConfig', () => {
       // Arrange
       const items = [
         { id: '1', value: 10 },
-        { id: '2', value: 20 }
+        { id: '2', value: 20 },
       ];
-      
+
       // Act
       const result = config['applyFilteringAndSorting'](items, null);
-      
+
       // Assert
       expect(config['applyFiltering']).not.toHaveBeenCalled();
       expect(config['applySorting']).not.toHaveBeenCalled();
