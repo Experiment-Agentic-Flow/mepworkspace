@@ -3,7 +3,7 @@ import { AddListItemComponent } from './add-list-item.component';
 import { ContentListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { OperationToastService } from '../../services/operation-toast.service';
 import {
   ContentSearchComponent,

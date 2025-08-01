@@ -6,7 +6,7 @@ import {
   createAsyncRule,
   getDateFormatter,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { DownloadPreviousVersionCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { map, take, takeWhile } from 'rxjs/operators';

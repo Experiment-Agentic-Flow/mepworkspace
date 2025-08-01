@@ -1,5 +1,5 @@
 import { Injectable, Signal } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Menu } from '@hcworkspace/shared/application/navigation/model';
 import { FeatureFlags } from '../../hcui-flags';

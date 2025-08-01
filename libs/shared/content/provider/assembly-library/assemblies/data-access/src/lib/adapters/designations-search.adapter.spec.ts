@@ -6,7 +6,7 @@ import { AssemblyLibrarySearchService } from '../services/assembly-library-searc
 import { DesignationsSearchAdapter } from './designations-search.adapter';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { signal } from '@angular/core';
 

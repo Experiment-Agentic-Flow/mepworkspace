@@ -1,7 +1,7 @@
 import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { CellHoverChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 import { MockComponent } from 'ng-mocks';

@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { DrawingFullNamePipe } from '@hcworkspace/shared/estimating/drawings/ui';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxDataGridModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { AutoRenameResultCellTemplateComponent } from './auto-rename-result-cell-template.component';

@@ -5,7 +5,7 @@ import { KeyboardEventKey } from '../../common/keyboard';
 
 import { EventEmitter } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { InputLabelComponent } from '../../input-label/input-label.component';
 import { TextInputErrorComponent } from '../../textinput/text-input-error/textinput-error.component';
 import { TextInputComponent } from '../../textinput/textinput.component';

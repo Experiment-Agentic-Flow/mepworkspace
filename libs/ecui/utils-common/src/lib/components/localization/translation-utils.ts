@@ -1,6 +1,6 @@
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
-import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
+import { TranslocoEvents, TranslocoService } from '@jsverse/transloco';
 
 // this is a class to simplify subscribing to language changes.
 // simply create a new TranslationLanguageChanged in your constructor, passing in the

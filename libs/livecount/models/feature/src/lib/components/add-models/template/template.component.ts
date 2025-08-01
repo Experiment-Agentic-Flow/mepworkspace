@@ -4,7 +4,7 @@ import { distinctUntilChanged, firstValueFrom, map, Subject, takeUntil } from 'r
 import { AddModelDialogService } from '../../../services/add-model-dialog.service';
 import { Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
 import { featureScopeName } from '../../../transloco.scope';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ManageAnnotationLayersGridColumnDefinition } from './manage-annotation-layer.column.definition';
 import { ManageAnnotationLayersGridConfig } from './manage-annotation-layer.grid.config';
 

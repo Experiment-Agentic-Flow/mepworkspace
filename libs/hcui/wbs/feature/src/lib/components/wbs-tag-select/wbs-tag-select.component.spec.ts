@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, Subject, of } from 'rxjs';
