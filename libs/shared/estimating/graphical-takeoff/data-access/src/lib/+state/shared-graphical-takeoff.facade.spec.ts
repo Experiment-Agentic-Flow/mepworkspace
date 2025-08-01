@@ -1642,13 +1642,14 @@ describe('SharedGraphicalTakeoffFacade', () => {
         x: 0,
         y: 0,
         width: 100,
-        height: 100
+        height: 100,
+        groupId: '123456'
       };
 
       facade.saveSelectionRectangle(selectionRectangle);
 
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.saveSelectionRectangle({ rectangleToSave: selectionRectangle }));
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.saveSelectionRectangle({ rectangleToSave: {groupId: '123456'} }));
     });
   });
 

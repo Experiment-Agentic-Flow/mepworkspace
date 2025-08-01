@@ -90,27 +90,13 @@ describe('SharedGraphicalTakeoff Reducer', () => {
   });
 
   describe('saveSelectionRectangle', () => {
-    it('should save the selection rectangles coordinantes and group id', () => {
-      const selectionRectangle = [{
-        groupId: 'group-id',
-        aCoords: {
-          tl: { x: 0, y: 0 },
-          tr: { x: 100, y: 0 },
-          bl: { x: 0, y: 100 },
-          br: { x: 100, y: 100 },
-        },
-        x: 0,
-        y: 0,
-        width: 100,
-        height: 100
-      }];
+    it('should save the selection rectangles coordinantes and group id', () => {      
 
-      const action =  SharedGraphicalTakeoffActions.saveSelectionRectangle({rectangleToSave: selectionRectangle});
+      const action =  SharedGraphicalTakeoffActions.saveSelectionRectangle({rectangleToSave: {groupId: '123456'}});
       const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
 
       expect(result.selectionRectangle).toEqual({
-        coords: selectionRectangle[0].aCoords,
-        groupId: selectionRectangle[0].groupId,
+        groupId: '123456',
       });
     });
   });
