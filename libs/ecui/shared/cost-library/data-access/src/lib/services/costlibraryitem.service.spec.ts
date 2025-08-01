@@ -524,7 +524,8 @@ describe(CostLibraryItemService.name, () => {
         // The `done()` in subscribe will confirm completion.
       });
     });
-    describe('getItemsByLibraryId', () => {
+
+  describe('getItemsByLibraryId', () => {
     const libraryId = 'library-123';
     const baseUri = `${config.costLibraryURI}/items/library/${libraryId}/`;
     
@@ -692,6 +693,58 @@ describe(CostLibraryItemService.name, () => {
       expect(results).toBeDefined();
       expect(results.length).toBe(pageSize); // Only the successful page
       expect(results.every(item => item.id.startsWith('page1-'))).toBeTrue();
+    });
+
+    it('should handle response with no items object for one request', () => {
+      const totalItems = 15;
+      const pageSize = 500;
+      let results: ItemDto[] = null;
+      
+      service.getItemsByLibraryId(libraryId).subscribe(res => {
+        results = res;
+      });
+      
+      // First request to get total count
+      const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
+      initialReq.flush(createMockPagingResponse(generateMockItems(10), totalItems, 10));
+
+      // Page 1 request - failed
+      const page1Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=1`);
+      const mockPage1Response = createMockPagingResponse(generateMockItems(5), totalItems, 5);
+      mockPage1Response.items = undefined; // Simulate no items object
+      page1Req.flush(mockPage1Response);
+
+      // We should get an empty array since no items were returned
+      expect(results).toBeDefined();
+      expect(results.length).toBe(0);
+    });
+
+    it('should handle response with no items object for two concurrent requests', () => {
+      const totalItems = 515;
+      const pageSize = 500;
+      let results: ItemDto[] = null;
+
+      service.getItemsByLibraryId(libraryId).subscribe(res => {
+        results = res;
+      });
+      
+      // First request to get total count
+      const initialReq = httpTestingController.expectOne(`${baseUri}?pageSize=10&pageNumber=1`);
+      initialReq.flush(createMockPagingResponse(generateMockItems(10), totalItems, 10));
+
+      // Page 1 request - successful
+      const page1Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=1`);
+      page1Req.flush(createMockPagingResponse(generateMockItems(pageSize, 'page1-'), totalItems, pageSize));
+      
+      // Page 2 request - success but with empty items array
+      const page2Req = httpTestingController.expectOne(`${baseUri}?pageSize=${pageSize}&pageNumber=2`);
+      const mockPage2Response = createMockPagingResponse(generateMockItems(5), totalItems, 5);
+      mockPage2Response.items = undefined; // Simulate no items object
+      page2Req.flush(mockPage2Response);
+
+      // We should still get the items from page 1
+      expect(results).toBeDefined();
+      expect(results.length).toBe(500);
     });
   });
 });

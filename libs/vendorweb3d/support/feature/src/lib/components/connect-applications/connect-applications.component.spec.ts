@@ -53,13 +53,30 @@ describe('ConnectApplicationsComponent', () => {
     expect(revit.isExpanded).toBeFalsy();
   });
 
-  it('should set isDownloadInProgress to true', () => {
+  it('should set isDownloadInProgress to true when onLoadingStateChange(true) is called', () => {
+    component.isDownloadInProgress = false;
     component.onLoadingStateChange(true);
     expect(component.isDownloadInProgress).toBeTruthy();
   });
 
-  it('should set isDownloadInProgress to false', () => {
+  it('should set isDownloadInProgress to false when onLoadingStateChange(false) is called', () => {
+    component.isDownloadInProgress = true;
     component.onLoadingStateChange(false);
     expect(component.isDownloadInProgress).toBeFalsy();
+  });
+
+  it('should collapse all appConnectors when onLoadingStateChange is called', () => {
+    component.appConnectors.fabrication.isExpanded = true;
+    component.appConnectors.revit.isExpanded = true;
+
+    component.onLoadingStateChange(true);
+
+    expect(component.appConnectors.fabrication.isExpanded).toBeFalsy();
+    expect(component.appConnectors.revit.isExpanded).toBeFalsy();
+  });
+
+  it('should not throw if appConnectors is empty', () => {
+    component.appConnectors = {};
+    expect(() => component.onLoadingStateChange(true)).not.toThrow();
   });
 });

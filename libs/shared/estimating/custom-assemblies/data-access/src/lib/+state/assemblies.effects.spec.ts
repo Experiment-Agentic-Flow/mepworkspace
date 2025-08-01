@@ -1982,6 +1982,52 @@ describe('AssembliesEffects', () => {
           expect(itemConverterFactoryService.convertItem).not.toHaveBeenCalled();
         });
       });
+
+      describe('getAISchedules$', () => {
+        it('should dispatch getAISchedulesSuccess action when AI schedules are successfully retrieved', () => {
+          const serviceStub = TestBed.inject(AssembliesService);
+          const subject = TestBed.inject(AssembliesEffects);
+          const mockAiSchedules = [{ id: '1', name: 'Schedule 1' }, { id: '2', name: 'Schedule 2' }];
+          
+          const response = cold('a', { a: mockAiSchedules });
+          const serviceSpy = jest.spyOn(serviceStub, 'getAISchedules').mockReturnValue(response);
+          
+          actions$ = hot('-a', {
+            a: AssembliesActions.getAISchedules({ drawingId: 'drawing123' }),
+          }) as any;
+
+          expect(subject.getAISchedules$).toSatisfyOnFlush(() => {
+            expect(subject.getAISchedules$).toBeObservable(
+              hot('-a', { a: AssembliesActions.getAISchedulesSuccess({ aiSchedules: <any>mockAiSchedules }) })
+            );
+            expect(serviceSpy).toHaveBeenCalledWith('drawing123');
+          });
+        });
+
+        it('should handle errors when retrieving AI schedules', () => {
+          const serviceStub = TestBed.inject(AssembliesService);
+          const subject = TestBed.inject(AssembliesEffects);
+          const errorResponse = new HttpErrorResponse({
+            error: 'Server error',
+            status: 500,
+            statusText: 'Internal Server Error',
+          });
+          
+          const response = cold('#', null, errorResponse);
+          jest.spyOn(serviceStub, 'getAISchedules').mockReturnValue(response);
+          
+          actions$ = hot('-a', {
+            a: AssembliesActions.getAISchedules({ drawingId: 'drawing123' }),
+          }) as any;
+
+          // This effect doesn't have explicit error handling, so it will complete with error
+          expect(subject.getAISchedules$).toSatisfyOnFlush(() => {
+            expect(subject.getAISchedules$).toBeObservable(
+              cold('#', null, errorResponse)
+            );
+          });
+        });
+      });
     });
   });
 });

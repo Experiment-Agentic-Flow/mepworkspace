@@ -8,6 +8,8 @@ import { ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworksp
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { ChangeSetDetails, ChangeSetUpdateRequest } from '../models/change-set-details';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { ConnectFileItem } from '../models/connect-file-data.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -17,7 +19,8 @@ export class QuantityTakeoffService {
     @Inject(QUANTITY_TAKEOFF_BASE_URI) private quantityTakeoffBaseURI: string,
     private stateService: StateService,
     private httpClient: HttpClient,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private estimatesApi: EstimatesApi
   ) {}
 
   updateTakeoffItem(changeSetRequest: ChangeSetUpdateRequest): Observable<boolean> {
@@ -30,6 +33,16 @@ export class QuantityTakeoffService {
     return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem`, takeoffItem, {
       headers: this.getHeaders(),
     });
+  }
+
+  publishTakeoffData(connectFileItems: ConnectFileItem[]): Observable<boolean> {
+    const jobId = this.estimatesApi.selectedEstimateId();
+    const params = new HttpParams().set('jobId', jobId);
+    return this.httpClient.post<boolean>(
+      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/publishTakeoffData`,
+      connectFileItems,
+      { headers: this.getHeaders(), params }
+    );
   }
 
   getItemTypes(): ItemType[] {
