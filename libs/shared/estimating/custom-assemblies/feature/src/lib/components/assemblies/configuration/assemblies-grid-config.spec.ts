@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { AssembliesGridColumnDefinition } from './assemblies-grid-column-definition';
 import { AssembliesGridConfig } from './assemblies-grid-config';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssembliesGridConfig', () => {

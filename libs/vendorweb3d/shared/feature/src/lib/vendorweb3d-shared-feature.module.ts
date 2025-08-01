@@ -69,7 +69,6 @@ import {
 import {
   ConfirmDownloadPopupTitleComponent
  } from './components/confirm-download-popup/confirm-download-popup-title/confirm-download-popup-title.component';
-import { AltchaStatusComponent } from './components/altcha-status/altcha-status.component';
 import { ReportFittingIssuesPopupComponent } from './components/report-fitting-issues-popup/report-fitting-issues-popup.component';
 import {
   ReportFittingIssuesPopupTitleComponent
@@ -89,6 +88,7 @@ import { FittingIssueStatusClassPipe } from './pipes/fitting-issue-status-class.
 import { FittingIssueTypesPipe } from './pipes/fitting-issue-types.pipe';
 import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
 import { DownloadDropdownComponent } from './components/download-dropdown/download-dropdown.component';
+import { DownloadInProgressPopupComponent } from './components/download-inprogress-popup/download-inprogress-popup.component';
 
 @NgModule({
   imports: [
@@ -156,7 +156,6 @@ import { DownloadDropdownComponent } from './components/download-dropdown/downlo
     ConfirmDownloadPopupComponent,
     ConfirmDownloadPopupActionsComponent,
     ConfirmDownloadPopupTitleComponent,
-    AltchaStatusComponent,
     ReportFittingIssuesPopupComponent,
     ReportFittingIssuesPopupFormComponent,
     ReportFittingIssuesPopupTitleComponent,
@@ -165,6 +164,7 @@ import { DownloadDropdownComponent } from './components/download-dropdown/downlo
     RequestStatusPopupGridComponent,
     ToggleButtonComponent,
     DownloadDropdownComponent,
+    DownloadInProgressPopupComponent
   ],
   exports: [
     ProductTileComponent,
@@ -186,7 +186,6 @@ import { DownloadDropdownComponent } from './components/download-dropdown/downlo
     NavbarIconComponent,
     ToastComponent,
     ConfirmDownloadPopupComponent,
-    AltchaStatusComponent,
     ReportFittingIssuesPopupComponent,
     ReportFittingIssuesPopupFormComponent,
     ReportFittingIssuesPopupTitleComponent,
@@ -195,7 +194,8 @@ import { DownloadDropdownComponent } from './components/download-dropdown/downlo
     RequestStatusPopupGridComponent,
     ReportFittingIssuesPopupComponent,
     ToggleButtonComponent,
-    DownloadDropdownComponent
+    DownloadDropdownComponent,
+    DownloadInProgressPopupComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

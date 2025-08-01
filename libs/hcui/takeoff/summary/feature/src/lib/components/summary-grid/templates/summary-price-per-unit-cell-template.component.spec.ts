@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { SummaryPricePerUnitCellTemplateComponent } from './summary-price-per-unit-cell-template.component';
 
 describe('PricePerUnitTemplateComponent', () => {

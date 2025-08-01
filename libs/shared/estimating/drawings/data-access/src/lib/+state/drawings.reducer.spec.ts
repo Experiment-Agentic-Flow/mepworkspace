@@ -151,6 +151,7 @@ describe('Drawings Reducer', () => {
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
         runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: false,
       };
       const result = drawingsReducer(<any>state, saveDocumentToConvert({ fileName: 'file-name', documentToConvert }));
 

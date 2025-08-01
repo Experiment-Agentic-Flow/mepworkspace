@@ -1,6 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter, ElementRef, ViewChild, OnDestroy } from '@angular/core';
 import { NgForm } from '@angular/forms';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { Observable } from 'rxjs';
 import { ContactSelectComponent } from '@hcworkspace/shared-platform-mep-contacts-ui';

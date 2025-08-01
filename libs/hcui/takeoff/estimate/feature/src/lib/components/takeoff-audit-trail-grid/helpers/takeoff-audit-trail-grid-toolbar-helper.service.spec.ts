@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffAuditTrailGridToolbarHelperService } from './takeoff-audit-trail-grid-toolbar-helper.service';

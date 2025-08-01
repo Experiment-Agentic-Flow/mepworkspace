@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserCultureLang } from '@jsverse/transloco';
 import { registerLocaleData } from '@angular/common';
 
 // Import locale data

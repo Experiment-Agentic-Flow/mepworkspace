@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsTagsGridColumnDefinition } from './wbs-tags-grid-column-definition';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 
 describe('WbsTagsGridColumnDefinition', () => {

@@ -9,7 +9,7 @@ import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-a
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';

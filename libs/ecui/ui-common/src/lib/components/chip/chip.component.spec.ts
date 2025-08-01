@@ -3,8 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { ActionChipConfig, ChipComponent, ChipItem, CostCenterErrorCodes, FilterChipConfig, InputChipConfig, InputChipItem, chipColors } from './chip.component';
 
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { EventEmitter } from '@angular/core';
 import { UiCommonModule } from '../../ui-common.module';
 import { KeyboardEventKey } from '../common/keyboard';

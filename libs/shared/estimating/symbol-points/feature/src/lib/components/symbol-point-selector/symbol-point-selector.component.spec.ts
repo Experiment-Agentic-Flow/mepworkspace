@@ -11,7 +11,7 @@ import {
   SymbolPointContextType,
 } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SymbolPointSelectorComponent } from './symbol-point-selector.component';

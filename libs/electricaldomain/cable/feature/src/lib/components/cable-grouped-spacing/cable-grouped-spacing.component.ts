@@ -5,7 +5,7 @@ import { NumberOptions, SpacingOptions } from 'libs/electricaldomain/common/data
 import { Observable } from 'rxjs';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { FormsModule, NgModel } from '@angular/forms';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 
 @Component({

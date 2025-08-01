@@ -1,8 +1,8 @@
 import { CloseoutState } from '@hcworkspace/hcui/closeout/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Workbook, Worksheet } from 'exceljs';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
+import { TranslocoService } from '@jsverse/transloco';
 import { BomSheetTemplate } from '../../../models/estimate-export-sheet.model';
 import { Bom } from '../../../models/bom.model';
 import { getCurrencySymbol } from '@angular/common';

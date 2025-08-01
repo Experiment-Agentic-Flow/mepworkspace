@@ -7,7 +7,7 @@ import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageTypicalsComponent } from './manage-typicals.component';

@@ -114,14 +114,14 @@ export const deleteAnnotationGroupByIdError = createAction(
   (groupId: string) => ({ groupId })
 );
 
-export const updateAnnotationGroup = createAction(
-  '[Annotations] Update AnnotationGroup',
-  (payload: AnnotationGroup) => ({ payload })
+export const updateAnnotationGroups = createAction(
+  '[Annotations] Update AnnotationGroups',
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
-export const updateAnnotationGroupSuccess = createAction(
-  '[Annotations] Update Annotation Group Success',
-  (payload: AnnotationGroup) => ({ payload })
+export const updateAnnotationGroupsSuccess = createAction(
+  '[Annotations] Update Annotation Groups Success',
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
 export const updateAnnotationScale = createAction(
@@ -479,8 +479,8 @@ const allAnnotationActions = union({
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdSuccess,
   deleteAnnotationGroupByIdError,
-  updateAnnotationGroup,
-  updateAnnotationGroupSuccess,
+  updateAnnotationGroups,
+  updateAnnotationGroupsSuccess,
   updateAnnotationScale,
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,

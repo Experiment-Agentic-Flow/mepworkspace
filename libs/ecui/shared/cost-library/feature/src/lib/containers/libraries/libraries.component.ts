@@ -1,7 +1,7 @@
 import { Component, OnInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { TitleBarMode, TitleBarService } from "@hcworkspace/ecui/ui-common";
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 
 @Component({
   selector: 'twineworkspace-libraries',

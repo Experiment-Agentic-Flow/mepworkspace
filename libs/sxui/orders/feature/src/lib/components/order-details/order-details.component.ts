@@ -8,7 +8,7 @@ import { CivicAddress, CivicAddressComponent } from '@hcworkspace/shared/user-in
 import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { OrderResponse, OrderStatusEnum, PhaseTypeEnum, ProgressStatusEnum } from '@hcworkspace/sxui/orders/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { cloneDeep, isEqual } from 'lodash';
 import { Observable, Subject, combineLatest, merge, of } from 'rxjs';
 import { filter, map, pairwise, take, takeUntil } from 'rxjs/operators';

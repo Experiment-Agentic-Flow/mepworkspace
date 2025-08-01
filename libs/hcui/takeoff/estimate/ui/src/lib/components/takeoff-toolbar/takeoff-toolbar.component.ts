@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  EventEmitter,
+  input,
+  Input,
+  Output,
+  output,
+  signal,
+} from '@angular/core';
 import { ToolbarOptions } from '../models/toolbar-options';
 
 @Component({
@@ -6,10 +16,11 @@ import { ToolbarOptions } from '../models/toolbar-options';
   templateUrl: './takeoff-toolbar.component.html',
   styleUrls: ['./takeoff-toolbar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class TakeoffToolbarComponent {
   @Output() activeToolbarItemChange = new EventEmitter<ToolbarOptions>();
+  toggleCollapseButton = output<boolean>();
 
   @Input() showNextButton = false;
   @Input() nextButtonText: string;
@@ -23,9 +34,25 @@ export class TakeoffToolbarComponent {
   @Input() showAuditTrail = true;
   @Input() isAddTakeoffDisabled = false;
   @Input() allowCombinePrimaryDrawing = false;
+  @Input() showExpandCollapseButton = false;
+  isCollapseButton = input(false);
+
+  isCollapsed = signal(false);
+  // Computed value for the chevron direction, inverted when isCollapseButton is true
+  chevronDirection = computed(() => {
+    const invertDirection = this.isCollapseButton();
+    const isCurrentlyCollapsed = this.isCollapsed();
+
+    // If inverted, reverse the chevron direction logic
+    if (invertDirection) {
+      return isCurrentlyCollapsed ? 'chevron_double_up' : 'chevron_double_down';
+    }
+
+    // Default behavior
+    return isCurrentlyCollapsed ? 'chevron_double_down' : 'chevron_double_up';
+  });
 
   private _activeToolbarItem: ToolbarOptions;
-
   get activeToolbarItem() {
     return this._activeToolbarItem;
   }
@@ -38,9 +65,25 @@ export class TakeoffToolbarComponent {
   onTakeoffToolbarItemClick(toolbarItem: ToolbarOptions) {
     this._activeToolbarItem = toolbarItem;
     this.activeToolbarItemChange.emit(toolbarItem);
+    if (this.isCollapsed()) {
+      this.toggleCollapsedState(false);
+    }
   }
 
   get toolbarOptions() {
     return ToolbarOptions;
+  }
+
+  expandArea() {
+    this.toggleCollapsedState(false);
+  }
+
+  collapseArea() {
+    this.toggleCollapsedState(true);
+  }
+
+  private toggleCollapsedState(isCollapsed: boolean): void {
+    this.isCollapsed.set(isCollapsed);
+    this.toggleCollapseButton.emit(isCollapsed);
   }
 }

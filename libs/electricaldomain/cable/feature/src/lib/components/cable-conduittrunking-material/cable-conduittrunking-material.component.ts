@@ -3,7 +3,7 @@ import { Component, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { CableFacade, ConduitTrunkingMaterial, ConduitTrunkingMaterialOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
 
 @Component({

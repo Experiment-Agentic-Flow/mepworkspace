@@ -55,7 +55,7 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
       GUEST_TERMS_FEATURE_KEY,
       REQUEST_LICENSE_FEATURE_KEY,
       {
-        [SEARCH_FEATURE_KEY]: ['schedule', 'selectedSchedule', 'toggleTreeView', 'searchBreadcrumbs', 'isBasicTreeStucture'],
+        [SEARCH_FEATURE_KEY]: ['schedule', 'selectedSchedule', 'toggleTreeView', 'searchBreadcrumbs', 'isBasicTreeStructure'],
       },
       {
         [DOWNLOAD_FILES_FEATURE_KEY]: ['downloadsList', 'routePopupDoNotShow', 'applicationVersion'],

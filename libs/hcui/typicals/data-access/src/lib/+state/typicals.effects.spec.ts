@@ -5,7 +5,7 @@ import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estima
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TakeoffOrchestratorCommands } from '@hcworkspace/takeoff/orchestrator/api';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';

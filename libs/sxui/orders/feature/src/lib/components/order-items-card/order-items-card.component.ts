@@ -30,7 +30,7 @@ import { OrderItemsCardGridConfig } from "./configuration/order-items-card-grid.
 import { OrderItemsCardGridColumnDefinitions } from "./configuration/order-items-card-grid-column-definition";
 import { createDialogOptions, MepDialogService } from "@hcworkspace/shared/user-interface/mep-dialog";
 import { filter, take, takeUntil } from "rxjs/operators";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { OrdersFacade } from "@hcworkspace/sxui/orders/data-access";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 import { Column } from "devextreme/ui/data_grid";
