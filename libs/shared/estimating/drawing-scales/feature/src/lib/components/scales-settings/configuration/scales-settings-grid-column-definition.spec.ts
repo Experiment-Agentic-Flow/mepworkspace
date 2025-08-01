@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule, TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { ScalesSettingsGridColumnDefinition } from './scales-settings-grid-column-definition';
 
 describe('ScalesSettingsGridColumnDefinition', () => {

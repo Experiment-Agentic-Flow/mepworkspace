@@ -10,7 +10,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { ManageProcurementProjectComponent } from '../../../components/manage-procurement-project/manage-procurement-project.component';
 import { ProjectsComponent } from './projects.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 

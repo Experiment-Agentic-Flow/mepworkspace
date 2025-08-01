@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockModule } from 'ng-mocks';
 import { LinkDrawingsCellTemplateComponent } from '../templates/link-drawings-cell-template/link-drawings-cell-template.component';
 import { NewVersionDrawingsGridColumnDefinition } from './new-version-drawings-grid-column-definition';

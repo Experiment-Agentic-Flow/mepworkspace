@@ -19,7 +19,7 @@ import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
 import { take, takeWhile } from 'rxjs';
 import { StateService } from '../../application-services/state.service';

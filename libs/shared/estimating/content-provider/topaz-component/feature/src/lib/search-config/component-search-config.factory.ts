@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { forkJoin, of } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../transloco.scope';

@@ -1,4 +1,4 @@
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { EstimateWbsItemsChange } from './estimate-wbsitems-change';
 import { EstimateDataSource } from '../../data/EstimateDataSource';
 import { Estimate } from '../../data/Estimate';

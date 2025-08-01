@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { MeasureTypeCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TakeoffItemToReplaceGridColumnDefinition } from './takeoff-item-to-replace-grid-column-definition';
 
 describe('TakeoffItemToReplaceGridColumnDefinition', () => {

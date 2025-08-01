@@ -8,7 +8,7 @@ import { UnitBase, UnitWithCode } from '../models/unitwithcode';
 import { UnitTypeDto } from '../models/dto/unittype';
 import { UnitOfMeasureAndMetadata } from '../models/dto/unitOfMeasureAndMetadata';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable({
   providedIn: 'root'

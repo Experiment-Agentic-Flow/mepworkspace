@@ -1,8 +1,8 @@
 import { Component } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule, TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { DxDataGridModule, DxTemplateHost, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
 import { ContractorActionsCellTemplateComponent } from './contractor-actions-cell-template.component';

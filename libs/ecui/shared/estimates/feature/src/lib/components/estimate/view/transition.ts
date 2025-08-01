@@ -6,7 +6,7 @@ import { WbsTypeClients } from "@hcworkspace/ecui/shared/work-breakdown-structur
 import { ViewInfoLoader } from '../../../views/view-info-loader';
 import { DefaultViewRecManager } from '@hcworkspace/ecui/ui-common';
 import { FieldInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { FormulaRepository } from "@hcworkspace/ecui/shared/formulas/data-access";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
