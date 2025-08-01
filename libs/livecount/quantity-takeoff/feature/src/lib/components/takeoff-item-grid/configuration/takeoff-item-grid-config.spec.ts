@@ -797,19 +797,19 @@ describe('TakeoffItemGridConfig', () => {
       expect((config as any).applyItemUpdate).toHaveBeenCalledWith(selectedEstimateId, undefined, key, value);
       expect(result).toBe(true);
     });
-    
+
     it('should return false when values object has no keys', async () => {
       // Arrange
       jest.spyOn(console, 'warn').mockImplementation(() => {});
       jest.spyOn(config as any, 'applyItemUpdate');
-      
+
       // Empty object with no keys to test the if (!updatedProperty) branch
       const emptyValues = {};
       const ds = config.getDataSourceConfiguration(selectedEstimateId) as any;
-      
+
       // Act
       const result = await ds.store().update(key, emptyValues);
-      
+
       // Assert
       expect(console.warn).toHaveBeenCalledWith('No valid property to update');
       expect((config as any).applyItemUpdate).not.toHaveBeenCalled();
@@ -819,15 +819,15 @@ describe('TakeoffItemGridConfig', () => {
     it('should directly access handleGridUpdate and test empty values object', async () => {
       // Arrange
       jest.spyOn(console, 'warn').mockImplementation(() => {});
-      
+
       // Act
       const result = await (config as any).handleGridUpdate(
-        selectedEstimateId, 
-        parentId, 
-        key, 
+        selectedEstimateId,
+        parentId,
+        key,
         {} // Empty object to trigger the if (!updatedProperty) condition
       );
-      
+
       // Assert
       expect(console.warn).toHaveBeenCalledWith('No valid property to update');
       expect(result).toBe(false);
@@ -859,7 +859,7 @@ describe('TakeoffItemGridConfig', () => {
           'Product Name,Product': { value: 'YinYin' },
         } as ConnectFileItem,
       ];
-      config.loadedElements = [
+      (config as any).loadedElementsMap.set(parentId, [
         {
           id: key,
           itemDescription: 'Element 1',
@@ -870,7 +870,7 @@ describe('TakeoffItemGridConfig', () => {
           parentId,
           'height,Dimensions': { value: 10, isManuallyEdited: false },
         } as ConnectFileItem,
-      ];
+      ]);
     });
 
     it('should update primitive property and persist for item', async () => {
@@ -882,10 +882,10 @@ describe('TakeoffItemGridConfig', () => {
         hasAnnotation: false,
         isManuallyEdited: true,
         originalValue: null,
-        propertyType: null,
+        propertyType: undefined,
         quantityTakeoffId: null,
+        unit: ""
         value: '10',
-        
       });
       expect((config as any).updateEstimateItemOrElementOnOPFS).toHaveBeenCalledWith(
         selectedEstimateId,
@@ -913,10 +913,18 @@ describe('TakeoffItemGridConfig', () => {
           count: { value: 10, isManuallyEdited: false },
         } as ConnectFileItem,
       ];
+      // Setup child elements using the map
+      (config as any).loadedElementsMap.set(parentId, [
+        {
+          id: key,
+          count: { value: 1, isManuallyEdited: false },
+          parentId,
+        } as ConnectFileItem,
+      ]);
       const values = { count: { value: 7 } };
       const result = await (config as any).applyItemUpdate(selectedEstimateId, parentId, key, values);
-      expect(config.loadedElements[0].count.value).toBe(7);
-      expect(config.loadedElements[0].count.isManuallyEdited).toBe(true);
+      expect((config as any).loadedElementsMap.get(parentId)[0].count.value).toBe(7);
+      expect((config as any).loadedElementsMap.get(parentId)[0].count.isManuallyEdited).toBe(true);
       expect(config.loadedItems[0].count.value).toBe(10 + (7 - 1)); // prevValue = 1
       expect(result).toBe(true);
     });
@@ -929,6 +937,7 @@ describe('TakeoffItemGridConfig', () => {
           count: { value: 10, isManuallyEdited: false },
         } as ConnectFileItem,
       ];
+
       const values = { 'height,Dimensions': { value: 20 } };
       const result = await (config as any).applyItemUpdate(selectedEstimateId, parentId, key, values);
       expect(config.loadedElements[0]['height,Dimensions'].value).toBe(20);
@@ -1002,6 +1011,326 @@ describe('TakeoffItemGridConfig', () => {
     });
   });
 
+  describe('setLoadedItemsOrElements', () => {
+    let config: TakeoffItemGridConfig;
+    beforeEach(() => {
+      config = TestBed.inject(TakeoffItemGridConfig);
+      config.loadedItems = [];
+      (config as any).loadedElementsMap = new Map();
+    });
+
+    it('should replace loadedItems when parentId is not provided', () => {
+      const items = [
+        { id: '1', itemType: 'TypeA' } as ConnectFileItem,
+        { id: '2', itemType: 'TypeB' } as ConnectFileItem,
+      ];
+      // @ts-expect-error: Accessing private method for testing purposes
+      config.setLoadedItemsOrElements(items);
+      expect(config.loadedItems).toEqual(items);
+      expect(config.loadedElements).toEqual([]);
+    });
+
+    it('should set loadedElementsMap for given parentId and flatten loadedElements', () => {
+      // Initial elements for two parents
+      (config as any).loadedElementsMap.set('parent-1', [{ id: '1', itemType: 'OldType1' } as ConnectFileItem]);
+      (config as any).loadedElementsMap.set('parent-2', [{ id: '2', itemType: 'OldType2' } as ConnectFileItem]);
+      // New elements for parent-1
+      const newItems = [
+        { id: '3', itemType: 'NewType' } as ConnectFileItem,
+        { id: '4', itemType: 'TypeC' } as ConnectFileItem,
+      ];
+      // @ts-expect-error: Accessing private method for testing purposes
+      config.setLoadedItemsOrElements(newItems, 'parent-1');
+      // Verify that the map was updated correctly for the specific parent
+      expect((config as any).loadedElementsMap.get('parent-1')).toEqual(newItems);
+      // loadedElements should be a flat array of all elements from all parents
+      expect(config.loadedElements).toEqual([
+        { id: '3', itemType: 'NewType' },
+        { id: '4', itemType: 'TypeC' },
+        { id: '2', itemType: 'OldType2' },
+      ]);
+      expect(config.loadedItems).toEqual([]);
+    });
+
+    it('should handle empty items for a parentId', () => {
+      (config as any).loadedElementsMap.set('parent-1', [{ id: '1', itemType: 'OldType1' } as ConnectFileItem]);
+      // @ts-expect-error: Accessing private method for testing purposes
+      config.setLoadedItemsOrElements([], 'parent-1');
+      expect((config as any).loadedElementsMap.get('parent-1')).toEqual([]);
+      expect(config.loadedElements).toEqual([]);
+    });
+  });
+
+  describe('getPropertyTypeForItemProperty', () => {
+    let config: TakeoffItemGridConfig;
+    beforeEach(() => {
+      config = TestBed.inject(TakeoffItemGridConfig);
+      (config as any).active3DPropertiesList = [
+        {
+          jobModelId: 'model-1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dims', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Area', pSetName: 'Dims', propertyType: PropertyType.AreaMeasure },
+            { propertyName: 'Volume', pSetName: 'Dims', propertyType: PropertyType.VolumeMeasure },
+          ],
+        },
+      ];
+    });
+
+    it('should return correct propertyType for propertyName,pSetName format', () => {
+      const item = {
+        jobModelId: 'model-1',
+        id: 'parent-1',
+        itemType: 'TypeA',
+        origin: 'Manual',
+      } as ConnectFileItem;
+      expect((config as any).getPropertyTypeForItemProperty(item, 'Area,Dims')).toBe(PropertyType.AreaMeasure);
+      expect((config as any).getPropertyTypeForItemProperty(item, 'Length,Dims')).toBe(PropertyType.LengthMeasure);
+    });
+
+    it('should return undefined if no matching jobModelId', () => {
+      const item = {
+        jobModelId: 'model-2',
+        id: 'parent-2',
+        itemType: 'TypeA',
+        origin: 'Manual',
+      } as ConnectFileItem;
+      expect((config as any).getPropertyTypeForItemProperty(item, 'Length')).toBeUndefined();
+    });
+  });
+
+  describe('updateParentItemOnElementUpdate', () => {
+    let config: TakeoffItemGridConfig;
+    beforeEach(() => {
+      config = TestBed.inject(TakeoffItemGridConfig);
+      (config as any).active3DPropertiesList = [
+        {
+          jobModelId: 'model-1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dims', propertyType: PropertyType.LengthMeasure },
+            { propertyName: 'Area', pSetName: 'Surface Area', propertyType: PropertyType.AreaMeasure },
+          ],
+        },
+      ];
+      jest.spyOn(config as any, 'updateDescriptiveProperty');
+    });
+
+    it('should create new quantitative property if property does not exist', () => {
+      const parentItem = {
+        jobModelId: 'model-1',
+        id: 'p1',
+        itemType: 'TypeA',
+        origin: 'Manual',
+      } as ConnectFileItem;
+      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims', 10, 0);
+      expect(parentItem['Length,Dims'].value).toBe(10);
+      expect((config as any).updateDescriptiveProperty).not.toHaveBeenCalled();
+    });
+
+    it('should create new descriptive property if property does not exist', () => {
+      const parentItem = {
+        jobModelId: 'model-1',
+        id: 'p2',
+        itemType: 'TypeA',
+        origin: 'Manual',
+      } as ConnectFileItem;
+      config['updateParentItemOnElementUpdate'](parentItem, 'CustomProp', 'A', '');
+      expect(parentItem['CustomProp'].value).toBe('A');
+      expect((config as any).updateDescriptiveProperty).toHaveBeenCalledWith(parentItem, 'CustomProp');
+    });
+
+    it('should aggregate quantitative property if not manually edited', () => {
+      const parentItem = {
+        jobModelId: 'model-1',
+        id: 'p3',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        'Length,Dims': { value: 5, isManuallyEdited: false, propertyType: PropertyType.LengthMeasure },
+      } as ConnectFileItem;
+      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims', 10, 5);
+      expect(parentItem['Length,Dims'].originalValue).toBe(5);
+      expect(parentItem['Length,Dims'].value).toBe(10);
+      expect((config as any).updateDescriptiveProperty).not.toHaveBeenCalled();
+    });
+
+    it('should update the descriptive property if not manually edited', () => {
+      const parentItem = {
+        jobModelId: 'model-1',
+        id: 'p4',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        CustomProp: { value: 'A', isManuallyEdited: false },
+      } as ConnectFileItem;
+      config['updateParentItemOnElementUpdate'](parentItem, 'CustomProp', 'B', 'A');
+      expect((config as any).updateDescriptiveProperty).toHaveBeenCalledWith(parentItem, 'CustomProp');
+    });
+
+    it('should update originalValue for quantitative property if isManuallyEdited is true', () => {
+      const parentItem = {
+        jobModelId: 'model-1',
+        id: 'p5',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        'Length,Dims': { value: 5, isManuallyEdited: true, originalValue: 2, propertyType: PropertyType.LengthMeasure },
+      } as ConnectFileItem;
+      config['updateParentItemOnElementUpdate'](parentItem, 'Length,Dims', 10, 5);
+      expect(parentItem['Length,Dims'].originalValue).toBe(2 + (10 - 5));
+      expect(parentItem['Length,Dims'].value).toBe(5); // value unchanged
+      expect((config as any).updateDescriptiveProperty).not.toHaveBeenCalled();
+    });
+
+    it('should not update parent descriptive property value if isManuallyEdited is true', () => {
+      const parentItem = {
+        jobModelId: 'model-1',
+        id: 'p6',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        CustomProp: { value: 'A', isManuallyEdited: true },
+      } as ConnectFileItem;
+      config['updateParentItemOnElementUpdate'](parentItem, 'CustomProp', 'B', 'A');
+      expect(parentItem['CustomProp'].value).toBe('A');
+      expect((config as any).updateDescriptiveProperty).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('updateDescriptiveProperty', () => {
+    let config: TakeoffItemGridConfig;
+    beforeEach(() => {
+      config = TestBed.inject(TakeoffItemGridConfig);
+    });
+    it('should not update parent value if there are no children', () => {
+      const parentItem = {
+        id: 'parent-no-children',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        CustomProp: { value: 'Initial', originalValue: null, isManuallyEdited: false },
+      } as ConnectFileItem;
+      (config as any).loadedElementsMap.set('parent-no-children', []);
+      config['updateDescriptiveProperty'](parentItem, 'CustomProp');
+      expect(parentItem.CustomProp.value).toBe('Initial');
+      expect(parentItem.CustomProp.originalValue).toBe(null);
+    });
+
+    it('should set parent value to single child value if only one child', () => {
+      const parentItem = {
+        id: 'parent-one-child',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        CustomProp: { value: '', originalValue: null, isManuallyEdited: false },
+      } as ConnectFileItem;
+      (config as any).loadedElementsMap.set('parent-one-child', [
+        {
+          id: 'child1',
+          parentId: 'parent-one-child',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: 'X' },
+        } as ConnectFileItem,
+      ]);
+      config['updateDescriptiveProperty'](parentItem, 'CustomProp');
+      expect(parentItem.CustomProp.value).toBe('X');
+      expect(parentItem.CustomProp.originalValue).toBe('');
+    });
+
+    it('should set parent value to child value if all children have same value', () => {
+      const parentItem = {
+        id: 'parent-all-same',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        CustomProp: { value: '', originalValue: null, isManuallyEdited: false },
+      } as ConnectFileItem;
+      (config as any).loadedElementsMap.set('parent-all-same', [
+        {
+          id: 'child1',
+          parentId: 'parent-all-same',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: 'A' },
+        } as ConnectFileItem,
+        {
+          id: 'child2',
+          parentId: 'parent-all-same',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: 'A' },
+        } as ConnectFileItem,
+      ]);
+      config['updateDescriptiveProperty'](parentItem, 'CustomProp');
+      expect(parentItem.CustomProp.value).toBe('A');
+      expect(parentItem.CustomProp.originalValue).toBe('');
+    });
+
+    it('should set parent value to "Varies" if children have different values', () => {
+      const parentItem = {
+        id: 'parent-varies',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        CustomProp: { value: '', originalValue: null, isManuallyEdited: false },
+      } as ConnectFileItem;
+      (config as any).loadedElementsMap.set('parent-varies', [
+        {
+          id: 'child1',
+          parentId: 'parent-varies',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: 'A' },
+        } as ConnectFileItem,
+        {
+          id: 'child2',
+          parentId: 'parent-varies',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: 'B' },
+        } as ConnectFileItem,
+      ]);
+      config['updateDescriptiveProperty'](parentItem, 'CustomProp');
+      expect(parentItem.CustomProp.value).toBe(config.varies);
+      expect(parentItem.CustomProp.originalValue).toBe('');
+    });
+
+    it('should set parent value to "Varies" if any child value is null/undefined/empty', () => {
+      const parentItem = {
+        id: 'parent-missing',
+        itemType: 'TypeA',
+        origin: 'Manual',
+        CustomProp: { value: '', originalValue: null, isManuallyEdited: false },
+      } as ConnectFileItem;
+      (config as any).loadedElementsMap.set('parent-missing', [
+        {
+          id: 'child1',
+          parentId: 'parent-missing',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: 'A' },
+        } as ConnectFileItem,
+        {
+          id: 'child2',
+          parentId: 'parent-missing',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: null },
+        } as ConnectFileItem,
+        {
+          id: 'child3',
+          parentId: 'parent-missing',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: undefined },
+        } as ConnectFileItem,
+        {
+          id: 'child4',
+          parentId: 'parent-missing',
+          itemType: 'TypeB',
+          origin: 'Manual',
+          CustomProp: { value: '' },
+        } as ConnectFileItem,
+      ]);
+      config['updateDescriptiveProperty'](parentItem, 'CustomProp');
+      expect(parentItem.CustomProp.value).toBe(config.varies);
+      expect(parentItem.CustomProp.originalValue).toBe('');
+    });
+  });
+
   describe('TakeoffItemGridConfig.applySorting', () => {
     let config: TakeoffItemGridConfig;
 
@@ -1016,33 +1345,33 @@ describe('TakeoffItemGridConfig', () => {
     it.each([
       {
         name: 'should sort items with mixed types and undefined/null values (asc)',
-        items: [ { a: 5 }, { a: 1 }, { a: 6 }, { a: 3 } ],
-        sortOptions: [ { selector: 'a', desc: false } ],
-        expected: [ { a: 1 }, { a: 3 }, { a: 5 }, { a: 6 } ],
+        items: [{ a: 5 }, { a: 1 }, { a: 6 }, { a: 3 }],
+        sortOptions: [{ selector: 'a', desc: false }],
+        expected: [{ a: 1 }, { a: 3 }, { a: 5 }, { a: 6 }],
       },
       {
         name: 'should sort items with mixed types and undefined/null values (desc)',
-        items: [ { a: 5 }, { a: 1 }, { a: 6 }, { a: 3 } ],
-        sortOptions: [ { selector: 'a', desc: true } ],
-        expected: [ { a: 6 }, { a: 5 }, { a: 3 }, { a: 1 } ],
+        items: [{ a: 5 }, { a: 1 }, { a: 6 }, { a: 3 }],
+        sortOptions: [{ selector: 'a', desc: true }],
+        expected: [{ a: 6 }, { a: 5 }, { a: 3 }, { a: 1 }],
       },
       {
         name: 'should return items as-is if sortOptions is empty',
-        items: [ { a: 2 }, { a: 1 } ],
+        items: [{ a: 2 }, { a: 1 }],
         sortOptions: [],
-        expected: [ { a: 2 }, { a: 1 } ],
+        expected: [{ a: 2 }, { a: 1 }],
       },
       {
         name: 'should sort by a single field ascending',
-        items: [ { a: 2 }, { a: 1 }, { a: 3 } ],
-        sortOptions: [ { selector: 'a', desc: false } ],
-        expected: [ { a: 1 }, { a: 2 }, { a: 3 } ],
+        items: [{ a: 2 }, { a: 1 }, { a: 3 }],
+        sortOptions: [{ selector: 'a', desc: false }],
+        expected: [{ a: 1 }, { a: 2 }, { a: 3 }],
       },
       {
         name: 'should sort by a single field descending',
-        items: [ { a: 2 }, { a: 1 }, { a: 3 } ],
-        sortOptions: [ { selector: 'a', desc: true } ],
-        expected: [ { a: 3 }, { a: 2 }, { a: 1 } ],
+        items: [{ a: 2 }, { a: 1 }, { a: 3 }],
+        sortOptions: [{ selector: 'a', desc: true }],
+        expected: [{ a: 3 }, { a: 2 }, { a: 1 }],
       },
       {
         name: 'should sort by multiple fields',
@@ -1052,7 +1381,10 @@ describe('TakeoffItemGridConfig', () => {
           { a: 2, b: 1 },
           { a: 2, b: 2 },
         ],
-        sortOptions: [ { selector: 'a', desc: false }, { selector: 'b', desc: true } ],
+        sortOptions: [
+          { selector: 'a', desc: false },
+          { selector: 'b', desc: true },
+        ],
         expected: [
           { a: 1, b: 2 },
           { a: 1, b: 1 },
@@ -1062,27 +1394,27 @@ describe('TakeoffItemGridConfig', () => {
       },
       {
         name: 'should put undefined at the beginning for ascending sort',
-        items: [ { a: 2 }, { a: undefined }, { a: 1 } ],
-        sortOptions: [ { selector: 'a', desc: false } ],
-        expected: [ { a: undefined }, { a: 1 }, { a: 2 } ],
+        items: [{ a: 2 }, { a: undefined }, { a: 1 }],
+        sortOptions: [{ selector: 'a', desc: false }],
+        expected: [{ a: undefined }, { a: 1 }, { a: 2 }],
       },
       {
         name: 'should put undefined at the end for descending sort',
-        items: [ { a: 2 }, { a: undefined }, { a: 1 } ],
-        sortOptions: [ { selector: 'a', desc: true } ],
-        expected: [ { a: 2 }, { a: 1 }, { a: undefined } ],
+        items: [{ a: 2 }, { a: undefined }, { a: 1 }],
+        sortOptions: [{ selector: 'a', desc: true }],
+        expected: [{ a: 2 }, { a: 1 }, { a: undefined }],
       },
       {
         name: 'should sort using nested properties',
-        items: [ { a: { b: 2 } }, { a: { b: 1 } }, { a: { b: 3 } } ],
-        sortOptions: [ { selector: 'a.b', desc: false } ],
-        expected: [ { a: { b: 1 } }, { a: { b: 2 } }, { a: { b: 3 } } ],
+        items: [{ a: { b: 2 } }, { a: { b: 1 } }, { a: { b: 3 } }],
+        sortOptions: [{ selector: 'a.b', desc: false }],
+        expected: [{ a: { b: 1 } }, { a: { b: 2 } }, { a: { b: 3 } }],
       },
       {
         name: 'should treat both undefined as equal',
-        items: [ { a: undefined }, { a: undefined } ],
-        sortOptions: [ { selector: 'a', desc: false } ],
-        expected: [ { a: undefined }, { a: undefined } ],
+        items: [{ a: undefined }, { a: undefined }],
+        sortOptions: [{ selector: 'a', desc: false }],
+        expected: [{ a: undefined }, { a: undefined }],
       },
     ])('$name', ({ items, sortOptions, expected }) => {
       expect(config['applySorting'](items, sortOptions)).toEqual(expected);
@@ -1271,7 +1603,7 @@ describe('TakeoffItemGridConfig', () => {
       expect(config['getNestedValue'](obj, '')).toBeUndefined();
     });
   });
-  
+
   describe('evaluateNumericComparison', () => {
     let config: TakeoffItemGridConfig;
 
@@ -1316,7 +1648,7 @@ describe('TakeoffItemGridConfig', () => {
       expect((config as any)['evaluateStringComparison']('test', 'contains', null)).toBe(true);
       expect((config as any)['evaluateStringComparison']('test', 'startswith', '')).toBe(true);
       expect((config as any)['evaluateStringComparison']('test', 'endswith', null)).toBe(true);
-      
+
       // For 'notcontains', it should return false when value is null/empty
       expect((config as any)['evaluateStringComparison']('test', 'notcontains', null)).toBe(false);
     });
@@ -1333,7 +1665,7 @@ describe('TakeoffItemGridConfig', () => {
       expect((config as any)['evaluateStringComparison']('foobar', 'notcontains', 'baz')).toBe(true);
       expect((config as any)['evaluateStringComparison']('foobar', 'startswith', 'foo')).toBe(true);
       expect((config as any)['evaluateStringComparison']('foobar', 'endswith', 'bar')).toBe(true);
-      
+
       // Test case-insensitivity
       expect((config as any)['evaluateStringComparison']('FooBar', 'contains', 'foo')).toBe(true);
       expect((config as any)['evaluateStringComparison']('FooBar', 'endswith', 'BAR')).toBe(true);
@@ -1342,16 +1674,16 @@ describe('TakeoffItemGridConfig', () => {
 
   describe('applyFilteringAndSorting', () => {
     let config: TakeoffItemGridConfig;
-    
+
     beforeEach(() => {
       config = Object.create(TakeoffItemGridConfig.prototype);
-      
+
       // Mock the applyFiltering method
       config['applyFiltering'] = jest.fn((items, filter) => {
         // Simple mock implementation that returns the input items
-        return items.filter(item => item.shouldBeFiltered !== true);
+        return items.filter((item) => item.shouldBeFiltered !== true);
       });
-      
+
       // Mock the applySorting method
       config['applySorting'] = jest.fn((items, sortOptions) => {
         // Simple mock implementation that returns the input items
@@ -1370,15 +1702,15 @@ describe('TakeoffItemGridConfig', () => {
       const items = [
         { id: '1', value: 10 },
         { id: '2', value: 20, shouldBeFiltered: true },
-        { id: '3', value: 30 }
+        { id: '3', value: 30 },
       ];
       const loadOptions = {
-        filter: ['value', '>', 15]
+        filter: ['value', '>', 15],
       };
-      
+
       // Act
       const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
+
       // Assert
       expect(config['applyFiltering']).toHaveBeenCalledWith(items, loadOptions.filter);
       expect(result.length).toBe(2); // Should have 2 items after filtering
@@ -1389,13 +1721,13 @@ describe('TakeoffItemGridConfig', () => {
       const items = [
         { id: '1', value: 10 },
         { id: '2', value: 20 },
-        { id: '3', value: 30 }
+        { id: '3', value: 30 },
       ];
       const loadOptions = {}; // No filter
-      
+
       // Act
       const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
+
       // Assert
       expect(config['applyFiltering']).not.toHaveBeenCalled();
       expect(result).toBe(items); // Should return original items
@@ -1406,15 +1738,15 @@ describe('TakeoffItemGridConfig', () => {
       const items = [
         { id: '3', value: 30 },
         { id: '1', value: 10 },
-        { id: '2', value: 20 }
+        { id: '2', value: 20 },
       ];
       const loadOptions = {
-        sort: [{ selector: 'value', desc: false }]
+        sort: [{ selector: 'value', desc: false }],
       };
-      
+
       // Act
       const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
+
       // Assert
       expect(config['applySorting']).toHaveBeenCalledWith(items, loadOptions.sort);
       expect(result[0].value).toBe(10); // Should be sorted by value ascending
@@ -1427,15 +1759,15 @@ describe('TakeoffItemGridConfig', () => {
       const items = [
         { id: '3', value: 30 },
         { id: '1', value: 10 },
-        { id: '2', value: 20 }
+        { id: '2', value: 20 },
       ];
       const loadOptions = {
-        sort: "value" // Not an array
+        sort: 'value', // Not an array
       };
-      
+
       // Act
       const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
+
       // Assert
       expect(config['applySorting']).not.toHaveBeenCalled();
       expect(result).toEqual(items); // Should return original items
@@ -1446,15 +1778,15 @@ describe('TakeoffItemGridConfig', () => {
       const items = [
         { id: '3', value: 30 },
         { id: '1', value: 10 },
-        { id: '2', value: 20 }
+        { id: '2', value: 20 },
       ];
       const loadOptions = {
-        sort: [] // Empty array
+        sort: [], // Empty array
       };
-      
+
       // Act
       const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
+
       // Assert
       expect(config['applySorting']).not.toHaveBeenCalled();
       expect(result).toEqual(items); // Should return original items
@@ -1466,16 +1798,16 @@ describe('TakeoffItemGridConfig', () => {
         { id: '3', value: 30 },
         { id: '1', value: 10 },
         { id: '2', value: 20, shouldBeFiltered: true },
-        { id: '4', value: 40 }
+        { id: '4', value: 40 },
       ];
       const loadOptions = {
         filter: ['value', '>', 15],
-        sort: [{ selector: 'value', desc: true }]
+        sort: [{ selector: 'value', desc: true }],
       };
-      
+
       // Act
       const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
+
       // Assert
       expect(config['applyFiltering']).toHaveBeenCalledWith(items, loadOptions.filter);
       expect(config['applySorting']).toHaveBeenCalled();
@@ -1489,12 +1821,12 @@ describe('TakeoffItemGridConfig', () => {
       // Arrange
       const items = [
         { id: '1', value: 10 },
-        { id: '2', value: 20 }
+        { id: '2', value: 20 },
       ];
-      
+
       // Act
       const result = config['applyFilteringAndSorting'](items, undefined);
-      
+
       // Assert
       expect(config['applyFiltering']).not.toHaveBeenCalled();
       expect(config['applySorting']).not.toHaveBeenCalled();
@@ -1505,12 +1837,12 @@ describe('TakeoffItemGridConfig', () => {
       // Arrange
       const items = [
         { id: '1', value: 10 },
-        { id: '2', value: 20 }
+        { id: '2', value: 20 },
       ];
-      
+
       // Act
       const result = config['applyFilteringAndSorting'](items, null);
-      
+
       // Assert
       expect(config['applyFiltering']).not.toHaveBeenCalled();
       expect(config['applySorting']).not.toHaveBeenCalled();
