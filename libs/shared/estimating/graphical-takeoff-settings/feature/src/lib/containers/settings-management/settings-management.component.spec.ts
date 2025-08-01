@@ -19,8 +19,8 @@ import {
 import { SymbolPointsOverviewComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { CanvasSettingsComponent } from '../../components/canvas-settings/canvas-settings.component';

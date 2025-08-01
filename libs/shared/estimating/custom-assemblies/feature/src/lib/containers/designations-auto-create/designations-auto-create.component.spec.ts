@@ -2,7 +2,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, signal, EventEmitter } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DesignationsAutoCreateComponent } from './designations-auto-create.component';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
 import { MockComponent, MockService } from 'ng-mocks';

@@ -34,7 +34,7 @@ import { nameof } from '@hcworkspace/ecui/utils-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { TextInputRules, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { DataEntryMode } from  '@hcworkspace/ecui/utils-common-model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";

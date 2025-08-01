@@ -1,5 +1,5 @@
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { TranslocoModule } from '@jsverse/transloco';
 import { RouterModule } from '@angular/router';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';

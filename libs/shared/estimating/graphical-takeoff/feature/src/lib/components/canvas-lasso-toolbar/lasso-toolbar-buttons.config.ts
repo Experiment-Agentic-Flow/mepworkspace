@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of, take } from 'rxjs';
+import { TranslocoService } from '@jsverse/transloco';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';

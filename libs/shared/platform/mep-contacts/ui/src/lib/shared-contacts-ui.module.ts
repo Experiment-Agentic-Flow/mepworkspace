@@ -4,7 +4,7 @@ import { ContactSelectComponent } from './shared/contact-select/contact-select.c
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule } from '@jsverse/transloco';
 
 @NgModule({
   imports: [CommonModule, FormsModule, ReactiveFormsModule, TranslocoModule, NgSelectModule, SharedUserInterfaceDirectivesModule],

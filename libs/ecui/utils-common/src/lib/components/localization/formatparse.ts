@@ -1,6 +1,6 @@
 import { FieldFormat, FieldFormatShow, FieldFormatMode, FieldFormatBooleanMode, FieldFormatDateMode, FieldFormatDateOrder } from "../field/fieldformat"
 import { FieldValueGetter } from "../field/fieldinfo"
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 
 // formatting and locale

@@ -29,7 +29,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { DateTimeFormats, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { WizardHelper } from './WizardHelper';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 @Component({

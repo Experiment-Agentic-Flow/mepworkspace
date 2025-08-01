@@ -5,7 +5,7 @@ import { LinkEstimateWithoutProjectComponent } from '@hcworkspace/shared/estimat
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { EmbedAPI, WorkspaceAPI } from 'trimble-connect-workspace-api';

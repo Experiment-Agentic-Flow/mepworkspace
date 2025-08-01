@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormsModule } from '@angular/forms';
 
 import { EventEmitter } from "@angular/core";
-import { TranslocoTestingModule } from "@ngneat/transloco";
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { TranslocoTestingModule } from "@jsverse/transloco";
+import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
 import { KeyboardEventKey } from "../common/keyboard";
 import { InputLabelComponent } from "../input-label/input-label.component";
 import { TextInputLogic } from "../textinput/logic/text-input-logic";

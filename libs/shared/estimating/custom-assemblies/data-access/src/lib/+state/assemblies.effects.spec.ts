@@ -35,7 +35,7 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { AssembliesService } from '../services/assemblies.service';
 import { ContentListManagerService } from '../services/content-list-manager.service';
 import * as AssembliesActions from './assemblies.actions';

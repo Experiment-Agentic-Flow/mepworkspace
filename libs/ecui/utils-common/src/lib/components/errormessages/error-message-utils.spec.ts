@@ -1,6 +1,6 @@
 import { HttpErrorResponse } from "@angular/common/http";
 import { ErrorMessageUtils } from "./error-message-utils";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 
 describe('ErrorMessageUtils', () => {
   it('should check getStatusTextFromHttpErrorResponse', () => {

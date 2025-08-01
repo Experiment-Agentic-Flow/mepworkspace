@@ -5,7 +5,7 @@ import { LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotat
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ValueChangedEvent } from 'devextreme/ui/select_box';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
