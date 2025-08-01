@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { takeWhile } from 'rxjs/operators';

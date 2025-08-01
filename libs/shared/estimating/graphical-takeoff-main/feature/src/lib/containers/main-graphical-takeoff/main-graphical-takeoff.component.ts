@@ -65,7 +65,7 @@ import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';

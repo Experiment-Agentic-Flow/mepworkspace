@@ -1,6 +1,6 @@
 import { EventEmitter, SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, } from '@jsverse/transloco';
 
 // Router needs it
 import { FormsModule } from '@angular/forms';
@@ -15,7 +15,7 @@ import { GrandCostItem, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library
 import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { FormatParse, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { DataType } from "@hcworkspace/ecui/utils-common-model";
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { nameof } from "@hcworkspace/ecui/utils-common";
 import { Observable, of, throwError } from 'rxjs';
 

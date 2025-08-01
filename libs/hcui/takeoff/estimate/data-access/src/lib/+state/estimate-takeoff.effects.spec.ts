@@ -7,7 +7,7 @@ import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import * as rxjs from 'rxjs';

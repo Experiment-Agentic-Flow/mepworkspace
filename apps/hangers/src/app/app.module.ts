@@ -12,8 +12,8 @@ import { HangersDataAccessModule } from '@hcworkspace/hangers/data-access';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { environment } from '../environments/environment';
-import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
 
 @NgModule({

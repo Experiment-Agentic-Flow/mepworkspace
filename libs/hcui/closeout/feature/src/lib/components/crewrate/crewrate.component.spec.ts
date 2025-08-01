@@ -9,8 +9,8 @@ import {
   DevextremeTestDoublesModule,
   DxiColumnTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 

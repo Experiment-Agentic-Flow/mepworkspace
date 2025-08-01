@@ -5,7 +5,7 @@ import { NgSelectComponent } from '@ng-select/ng-select';
 import { takeUntil } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import { Subject, take } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
