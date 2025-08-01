@@ -13,6 +13,7 @@ import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcas
 import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 import { SplitWindowDeleteOrchestratorEffects } from './split-window-delete.orchestrator.effects';
 import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 
 describe('SplitWindowDeleteOrchestratorEffects', () => {
   let actions$;
@@ -211,6 +212,56 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowBroadcastActions.broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess(itemIds)
         );
+      });
+    });
+  });
+
+  describe('editTypicalTakeoffSuccess$', () => {
+    it('should publish broadcastEditTypicalSuccess via broadcastService when window drawing is detached and there are deleted annotation group IDs', () => {
+      (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
+      
+      const deletedAnnotationGroupIds = ['group1', 'group2'];
+      const typicalHeaderId = 'typical123';
+      
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorEvents.editTypicalSuccess({
+          typicalHeaderId,
+          deletedAnnotationGroupIds
+        }),
+      });
+
+      effects.editTypicalTakeoffSuccess$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastEditTypicalSuccess({
+            annotationGroupIdList: deletedAnnotationGroupIds
+          })
+        );
+      });
+    });
+
+    [
+      { isWindowDrawingDetached: false, deletedAnnotationGroupIds: ['group1', 'group2'] },
+      { isWindowDrawingDetached: true, deletedAnnotationGroupIds: [] },
+      { isWindowDrawingDetached: true, deletedAnnotationGroupIds: null },
+      { isWindowDrawingDetached: true, deletedAnnotationGroupIds: undefined },
+    ].forEach((testCase) => {
+      it(`should NOT publish broadcastEditTypicalSuccess when isWindowDrawingDetached is ${testCase.isWindowDrawingDetached} and deletedAnnotationGroupIds is ${JSON.stringify(testCase.deletedAnnotationGroupIds)}`, () => {
+        (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(
+          testCase.isWindowDrawingDetached
+        );
+
+        actions$ = hot('a', {
+          a: TakeoffOrchestratorEvents.editTypicalSuccess({
+            typicalHeaderId: 'typical123',
+            deletedAnnotationGroupIds: testCase.deletedAnnotationGroupIds
+          }),
+        });
+
+        effects.editTypicalTakeoffSuccess$.subscribe();
+        expect(actions$).toSatisfyOnFlush(() => {
+          expect(broadcastService.publish).not.toHaveBeenCalled();
+        });
       });
     });
   });

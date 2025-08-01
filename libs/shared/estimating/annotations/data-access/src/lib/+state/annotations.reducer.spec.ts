@@ -4363,6 +4363,48 @@ describe('Annotations Reducer', () => {
       ]);
     });
   });
+  
+  describe('syncDeletedTypicalAnnotationGroups', () => {
+    it('should remove the deleted annotation group with the passed in id', () => {
+      const deletedAnnotationGroupId = '156';
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '999',
+            order: 1,
+          },
+          {
+            id: deletedAnnotationGroupId,
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+            order: 2,
+          },
+        ],
+        selectedAnnotationGroupId: deletedAnnotationGroupId,
+      } as AnnotationsState;
+
+      const action = AnnotationCommands.syncDeletedTypicalAnnotationGroups([deletedAnnotationGroupId]);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups).toEqual([
+        {
+          id: '111',
+          annotations: [],
+          drawingId: '222',
+          estimateId: '333',
+          estimateLineItemId: '999',
+          order: 1,
+        },
+      ]);
+    });
+  });
 
   describe('unlinkAnnotationSuccess', () => {
     let state: AnnotationsState;

@@ -1,9 +1,9 @@
-import { createAction, union } from '@ngrx/store';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { createAction, union } from '@ngrx/store';
 
 export const saveAnnotationGroups = createAction(
   '[Annotations API] Save Annotation Groups',
@@ -61,6 +61,10 @@ export const editTypicalSuccess = createAction(
   (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
 );
 
+export const syncDeletedTypicalAnnotationGroups = createAction(
+  '[Annotations API] Sync Deleted Typical Annotation Groups',
+  (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
+);
 
 export const AnnotationCommands = {
   saveAnnotationGroups,
@@ -74,6 +78,7 @@ export const AnnotationCommands = {
   syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   reloadAnnotationGroups,
   editTypicalSuccess,
+  syncDeletedTypicalAnnotationGroups,
 };
 
 const allAnnotationCommands = union(AnnotationCommands);
