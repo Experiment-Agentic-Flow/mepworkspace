@@ -4282,7 +4282,7 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('editTypicalTakeoffSuccess', () => {
+  describe('editTypicalSuccess', () => {
     it('should remove the deleted annotation group with the passed in id', () => {
       const deletedAnnotationGroupId = '156';
       const state = {
@@ -4306,7 +4306,7 @@ describe('Annotations Reducer', () => {
         ],
       } as AnnotationsState;
 
-      const action = annotationsActions.editTypicalTakeoffSuccess([deletedAnnotationGroupId]);
+      const action = annotationsActions.editTypicalSuccess([deletedAnnotationGroupId]);
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual([

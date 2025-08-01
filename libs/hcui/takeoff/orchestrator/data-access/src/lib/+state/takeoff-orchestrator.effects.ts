@@ -638,14 +638,18 @@ export class TakeoffOrchestratorEffects {
   editTypicalSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.editTypicalSuccess),
-      map((action) => {
-        return TakeoffOrchestratorEvents.editTypicalSuccess({
-          typicalHeaderId: action.typicalHeaderId,
-          deletedAnnotationGroupIds: action.deletedAnnotationGroupIds,
-        });
+      mergeMap((action) => {
+        return [
+          TakeoffOrchestratorEvents.editTypicalSuccess({
+            typicalHeaderId: action.typicalHeaderId,
+            deletedAnnotationGroupIds: action.deletedAnnotationGroupIds,
+          }),
+          AnnotationCommands.editTypicalSuccess(action.deletedAnnotationGroupIds),
+        ];
       })
     )
   );
+
   hubDisconnected$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrDisconnected),

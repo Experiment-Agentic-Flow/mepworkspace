@@ -56,6 +56,12 @@ export const syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess = createActio
 
 export const reloadAnnotationGroups = createAction('[Annotations API] Reload Annotation Groups');
 
+export const editTypicalSuccess = createAction(
+  '[Annotations API] Edit Typical Success',
+  (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
+);
+
+
 export const AnnotationCommands = {
   saveAnnotationGroups,
   setCurrentAnnotationGroup,
@@ -67,6 +73,7 @@ export const AnnotationCommands = {
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   reloadAnnotationGroups,
+  editTypicalSuccess,
 };
 
 const allAnnotationCommands = union(AnnotationCommands);
