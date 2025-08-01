@@ -213,4 +213,33 @@ describe('ConsumeAnnotationCommandsEffects', () => {
       expect(effects.reloadAnnotationGroups$).toBeObservable(expected);
     });
   });
+
+  describe('editTypicalSuccess$', () => {
+    it('should dispatch editTypicalSuccess action when deletedAnnotationGroupIds is not empty', () => {
+      const deletedAnnotationGroupIds = ['group1', 'group2'];
+
+      actions$ = hot('a', {
+        a: AnnotationCommands.editTypicalSuccess(deletedAnnotationGroupIds),
+      });
+
+      const expected = hot('a', {
+        a: AnnotationActions.editTypicalSuccess(deletedAnnotationGroupIds),
+      });
+
+      expect(effects.editTypicalSuccess$).toBeObservable(expected);
+    });
+
+    it('should not dispatch any action when deletedAnnotationGroupIds is empty', () => {
+      const emptyIds: string[] = [];
+
+      actions$ = hot('a', {
+        a: AnnotationCommands.editTypicalSuccess(emptyIds),
+      });
+
+      // Should not emit any actions
+      const expected = hot('-');
+
+      expect(effects.editTypicalSuccess$).toBeObservable(expected);
+    });
+  });
 });

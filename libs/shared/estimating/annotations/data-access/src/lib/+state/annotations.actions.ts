@@ -460,8 +460,8 @@ export const updateAnnotationGroupsUpdateTakeoffSagaSuccess = createAction(
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
-export const editTypicalTakeoffSuccess = createAction(
-  '[Annotations] Edit Typical Takeoff Success',
+export const editTypicalSuccess = createAction(
+  '[Annotations] Edit Typical Success',
   (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
 );
 
@@ -556,7 +556,7 @@ const allAnnotationActions = union({
   deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   deleteAnnotationGroupsByItemIdsFromTypicalError,
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
-  editTypicalTakeoffSuccess,
+  editTypicalSuccess,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

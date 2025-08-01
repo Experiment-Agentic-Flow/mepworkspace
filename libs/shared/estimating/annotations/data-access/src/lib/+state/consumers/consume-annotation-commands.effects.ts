@@ -3,7 +3,8 @@ import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/a
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, withLatestFrom } from 'rxjs/operators';
+import { EMPTY, of } from 'rxjs';
+import { map, mergeMap, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from '../annotations.actions';
 import { AnnotationsFacade } from '../annotations.facade';
 
@@ -91,4 +92,17 @@ export class ConsumeAnnotationCommandsEffects {
       map(([_, drawingId]) => AnnotationActions.loadDrawingAnnotations(drawingId))
     )
   );
+
+  editTypicalSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AnnotationCommands.editTypicalSuccess),
+      mergeMap((action) => {
+        if (action.deletedAnnotationGroupIds.length > 0) {
+          return of(AnnotationActions.editTypicalSuccess(action.deletedAnnotationGroupIds));
+        } else {
+          return EMPTY;
+        }
+      })
+    );
+  });
 }

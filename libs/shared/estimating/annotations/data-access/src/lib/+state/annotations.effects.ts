@@ -1,5 +1,4 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { AnnotationEvents, AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -719,19 +718,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
             );
           })
         );
-      })
-    )
-  );
-
-  editTypicalTakeoffSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorEvents.editTypicalSuccess),
-      mergeMap((action) => {
-        if (action.deletedAnnotationGroupIds.length > 0) {
-          return of(AnnotationActions.editTypicalTakeoffSuccess(action.deletedAnnotationGroupIds));
-        } else {
-          return EMPTY;
-        }
       })
     )
   );

@@ -41,7 +41,7 @@ import {
   deleteTakeoffSuccess,
   discardPendingAnnotationGroup,
   discardPendingAnnotationGroupsByMultiPageId,
-  editTypicalTakeoffSuccess,
+  editTypicalSuccess,
   linkAnnotationSuccess,
   loadDrawingAnnotations,
   loadDrawingAnnotationsSuccess,
@@ -853,8 +853,9 @@ export function annotationsReducer(
       break;
     }
     case deleteTakeoffSuccess.type:
-    case editTypicalTakeoffSuccess.type:
-    case AnnotationCommands.syncDeletedAnnotationGroups.type: {
+    case AnnotationCommands.syncDeletedAnnotationGroups.type:
+    case editTypicalSuccess.type:
+    case AnnotationCommands.syncDeletedTypicalAnnotationGroups.type:  {
       const annotationGroups = state.annotationGroups.filter(
         (group) => !action.deletedAnnotationGroupIds.includes(group.id)
       );
