@@ -49,20 +49,9 @@ export class CursorEventsProcessor {
     }
 
     if (!this.sharedGraphicalTakeoffFacade.canvasTool()) {
-      let tooltipInfo: CanvasTooltipInfo = null;
-
       if (target?.groupType === MiscFabricGroupType.selectionRectangle) {
-        const coords = new fabric.Point(e.offsetX, e.offsetY);
-        tooltipInfo = {
-          display: true,
-          groupType: target.groupType,
-          coords,
-          linkedView: target.linkedView,
-          multiDrawingLink: target.multiDrawingLink,
-        };
+        this.sharedGraphicalTakeoffFacade.displayAnnotationButtons(target);
       }
-
-      this.sharedGraphicalTakeoffFacade.displayAnnotationButtons(target);
     }
   }
 

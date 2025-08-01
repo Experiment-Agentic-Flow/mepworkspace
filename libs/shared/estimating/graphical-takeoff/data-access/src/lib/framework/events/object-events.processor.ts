@@ -178,12 +178,6 @@ export class ObjectEventsProcessor {
         }
       }
     }
-
-    if (e.target.groupType === MiscFabricGroupType.selectionRectangle) {
-      //this.sharedGraphicalTakeoffFacade.displayAnnotationButtons(e.target);
-    }
-    
-
   }
 
   onObjectSelected(e: {
