@@ -108,16 +108,8 @@ export class AnnotationDeleteProcessor {
         return this.deleteLinkedView(group);
       }
 
-      if (group[0].groupType === MiscFabricGroupType.selectionRectangle) {
-        if (group[0].forceDelete){
-          const returnedGroup = Selector.getGroupByObject(group[0]);
-          ActiveCanvas.canvas.remove(<any>returnedGroup);
-          this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle();
-          ActiveCanvas.canvas.requestRenderAll();
-        }
-
-        return false;
-         
+      if (group[0].groupType === MiscFabricGroupType.selectionRectangle && !group[0].forceDelete) {
+          return false;
       }
 
       const tryDelete = (object) => {
@@ -165,7 +157,10 @@ export class AnnotationDeleteProcessor {
       if (objects[0]?.takeoffId) {
         this.annotationReverter.revert();
       }
-      this.annotationsApi.handleGroupDeletion(objects[0].groupId);
+
+      if (objects[0].groupType !== MiscFabricGroupType.selectionRectangle) {
+        this.annotationsApi.handleGroupDeletion(objects[0].groupId);
+      }
     }
 
     const isWorkspace =

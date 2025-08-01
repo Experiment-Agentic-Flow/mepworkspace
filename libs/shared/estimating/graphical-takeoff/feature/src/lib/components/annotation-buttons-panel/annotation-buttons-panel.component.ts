@@ -53,7 +53,9 @@ export class AnnotationButtonsPanelComponent {
   }
 
   onOkButtonClicked(): void {
-    this.annotationDeleteProcessor.deleteObject({...this.selectionRectangle, forceDelete: true});
+    this.annotationDeleteProcessor.deleteObject({...this.selectionRectangle, forceDelete: true},true);
+    this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle();
+    this.hidePanel();
   }
 
   // executeAction(action: string): void {

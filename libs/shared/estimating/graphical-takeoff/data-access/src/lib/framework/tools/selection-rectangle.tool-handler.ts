@@ -4,8 +4,6 @@ import {
   FabricSelectionRectangle,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { fabric } from 'fabric';
-import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { FABRIC_MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Calculate from '../core/calculate';
@@ -13,8 +11,6 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { CanvasToolHandler } from './tool.handler';
-import Constants from '../config/constants';
-import { thirdHarmonicL1 } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 @Injectable({
   providedIn: 'root',
@@ -78,6 +74,7 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
 
         this.utilities.moveToMainCanvas(this.selectionRectangle);
         this.sharedGraphicalTakeoffFacade.saveSelectionRectangle(this.selectionRectangle);
+        this.sharedGraphicalTakeoffFacade.displayAnnotationButtons(this.selectionRectangle);
         this.resetToolState();
       }
     }
