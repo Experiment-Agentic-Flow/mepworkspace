@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, EMPTY } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import { LoadVoltageDropLimitComponent } from './load-voltage-drop-limit.component';
 import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';

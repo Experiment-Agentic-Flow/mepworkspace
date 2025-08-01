@@ -8,7 +8,7 @@ import {
   defaultSelectToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ProjectsFacade, SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';

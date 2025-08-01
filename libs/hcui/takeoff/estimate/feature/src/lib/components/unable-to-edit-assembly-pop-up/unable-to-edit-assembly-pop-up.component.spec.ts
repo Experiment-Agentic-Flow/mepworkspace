@@ -3,7 +3,7 @@ import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { UnableToEditAssemblyPopup } from './unable-to-edit-assembly-pop-up.component';
 
 describe('UnableToEditAssemblyPopup', () => {

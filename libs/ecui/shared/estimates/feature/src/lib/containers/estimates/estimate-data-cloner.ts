@@ -282,7 +282,7 @@ export class EstDataCloner {
  
     private getEstItems() {
         if (this.includeItems)
-            this.eiSvc.getByEstimateId(this.oldEst.id).subscribe(data => this.cloneEstItems(data));
+            this.eiSvc.getByEstimateId(this.oldEst.id).subscribe(data => this.cloneEstItems(data as any));
         else
             this.getTotalsPageItems();
     }

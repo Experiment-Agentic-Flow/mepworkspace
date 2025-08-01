@@ -10,7 +10,7 @@ import { cloneDeep } from 'lodash';
 import { combineLatest, timer } from 'rxjs';
 import { filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Component({

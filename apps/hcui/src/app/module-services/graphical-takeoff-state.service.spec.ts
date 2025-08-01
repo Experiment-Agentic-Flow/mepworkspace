@@ -15,7 +15,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, EstimateLineItemCreationConfig } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorFacade } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { GraphicalTakeoffStateService } from './graphical-takeoff-state.service';

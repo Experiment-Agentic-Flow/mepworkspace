@@ -13,7 +13,7 @@ import * as CableSelectors from './cable.selectors';
 import { HttpClientModule } from '@angular/common/http';
 import { CableDataAccessConfig } from '../config/cable.config';
 import { Observable } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 interface TestSchema {
   cable: CableState;

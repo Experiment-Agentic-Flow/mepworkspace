@@ -10,7 +10,7 @@ import {
   OnDestroy
 } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { WbsLoadSaveService, WbsTypeClients, WbsTypeDto  } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsCreateHierarchyLevel, WbsCreationComponentConsts } from '../../wbs-model';

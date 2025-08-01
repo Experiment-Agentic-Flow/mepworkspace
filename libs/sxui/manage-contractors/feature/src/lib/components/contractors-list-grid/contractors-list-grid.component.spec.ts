@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { ManageContractorsTranslocoLoadService } from '../../manage-contractors-transloco-load.service';

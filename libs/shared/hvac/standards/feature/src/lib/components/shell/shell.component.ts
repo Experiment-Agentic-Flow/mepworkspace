@@ -6,7 +6,7 @@ import { take } from 'rxjs/operators';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { CreateShopRequest } from '@hcworkspace/shared/hvac/standards/model';
 import { AsyncPipe } from '@angular/common';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepCardModule } from '@hcworkspace/shared/user-interface/mep-card';
 import { featureScopeFactory } from '../../transloco.scope';

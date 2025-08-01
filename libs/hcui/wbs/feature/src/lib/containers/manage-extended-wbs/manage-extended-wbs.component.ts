@@ -11,7 +11,7 @@ import {
   createRequiredRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { CustomRule, RequiredRule, ValidationCallbackData } from 'devextreme/ui/validation_rules';

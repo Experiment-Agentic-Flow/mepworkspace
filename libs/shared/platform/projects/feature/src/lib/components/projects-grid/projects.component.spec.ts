@@ -7,7 +7,7 @@ import { ProjectModel, ProjectResponse, ProjectStatus } from '@hcworkspace/share
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultLinkToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService, MockDirective } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 

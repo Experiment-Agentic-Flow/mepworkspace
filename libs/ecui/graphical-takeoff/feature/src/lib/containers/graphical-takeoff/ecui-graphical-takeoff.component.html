@@ -2,7 +2,7 @@
   <ng-container>
     <mep-main-graphical-takeoff
       #canvasBase
-      [customAnnotationPropertiesPanel]="customPanelTemplate"
+      [customAnnotationPropertiesPanel]="{template: customPanelTemplate, title: customPanelTitle}"
       [hasBottomPanel]="false"
     >
     </mep-main-graphical-takeoff>

@@ -6,7 +6,7 @@ import { DesignationTakeoffSearchConfigFactoryService } from '../../services/des
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { Component, Input } from '@angular/core';

@@ -4,8 +4,8 @@ import { DistributorManagementFacade } from '@hcworkspace/shared/content/distrib
 import { UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxPopupComponent, DxScrollViewComponent, DxSelectBoxComponent, DxTemplateDirective } from 'devextreme-angular';
 import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
