@@ -32,8 +32,8 @@ function onAlternateItemCheckedTest(component: EstimateComponent) {
 
     component.onAlternateItemChecked([{id: 'wbsItemId1', checked: false}]);
 
-    estimate.info.alternateWbsTypeIds = [wbsHierarchy.id];
-    component.updateEstimate({fieldName: 'info.alternateWbsTypeIds', oldValue: []});
+    estimate.estimateInfo.sections.wbs.alternateWbsTypeIds = [wbsHierarchy.id];
+    component.updateEstimateInfo({fieldName: component.fieldNameForAlternateIds, oldValue: []});
     expect(estimate.alternateWbsTypeCodes.length).toBeGreaterThan(0);
 
     // Coverage
@@ -87,7 +87,7 @@ function wbsItemAddedUpdatedDeletedTest(component: EstimateComponent) {
   wbsHierarchy.wbsTypes.push(wbsType);
   component.estimate.wbsHierarchies.add(wbsHierarchy);
   component.estimate.wbsTypes.add(wbsType);
-  component.estimate.info.alternateWbsTypeIds = [wbsHierarchy.id];
+  component.estimate.estimateInfo.sections.wbs.alternateWbsTypeIds = [wbsHierarchy.id];
 
   const spy = spyOn(component, 'gridNeedsRefreshForWbsChange');
   spy.and.returnValue({needsRefresh: true, reason: ViewTableRowsChangedReason.conditions} as any);

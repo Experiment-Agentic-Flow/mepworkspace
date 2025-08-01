@@ -9,6 +9,33 @@ $categoriesContainerPadding: 10px;
 $paginationControlHeight: 28px;
 $paginationControlMarginTop: 24px;
 
+.loading-spinner-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  .mep-spinner {
+    div {
+      border-color: $primary-prog-grey7 transparent transparent transparent;
+    }
+  }
+  .loading-spinner-text {
+    font-size: $font-size-18;
+    color: $primary-prog-grey9;
+    margin-top: 150px;
+    margin-left: 10px;
+    position: static;
+    display: block;
+    text-align: center;
+  }
+}
+
 .search-container {
   height: max(100%, $minScreenHeight);
   padding-top: $pageHeaderHeight;
@@ -87,7 +114,7 @@ $paginationControlMarginTop: 24px;
       }
     }
 
-    .total-result-count {
+    .items-count {
       margin: 0;
       font-size: $font-size-14;
       line-height: 24px;
@@ -107,12 +134,6 @@ $paginationControlMarginTop: 24px;
     font-weight: $font-weight-regular;
     color: $col_neutral_gray_10;
     min-height: 36px;
-  }
-
-  .mep-spinner {
-    div {
-      border-color: $primary-prog-grey7 transparent transparent transparent;
-    }
   }
 }
 
@@ -168,6 +189,10 @@ $paginationControlMarginTop: 24px;
   }
 }
 
+.multi-download-toolbar {
+    margin-left: 8px;
+}
+
 .search-results-wrapper {
   flex: 1;
   overflow-y: auto;
@@ -210,14 +235,4 @@ $paginationControlMarginTop: 24px;
   left: 50%;
   transform: translate(-50%, 0);
   position: absolute;
-}
-
-.loading-text {
-  position: absolute;
-  top: 60%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: $font-size-18;
-  color: $col_neutral_gray_10;
-  text-align: center;
 }

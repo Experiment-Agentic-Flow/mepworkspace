@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Actions } from '@ngrx/effects';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as DownloadFilesActions from './download-files.actions';
 import * as fromDownloadFiles from './download-files.reducer';
@@ -11,6 +11,7 @@ export class Vendorweb3dDownloadFilesFacade {
   downloadsList$ = this.store.select(downloadFilesQuery.getDownloadsList);
   downloadHistoryList$ = this.store.select(downloadFilesQuery.getDownloadHistoryList);
   downloadFiles$ = this.store.select(downloadFilesQuery.getDownloadFiles);
+  downloadFilesFailure$ = this.actions$.pipe(ofType(DownloadFilesActions.downloadFilesFailure));
   downloadCSV$ = this.store.select(downloadFilesQuery.getDownloadCSV);
   routePopupDoNotShow$ = this.store.select(downloadFilesQuery.getRoutePopupDoNotShow);
   applicationVersion$ = this.store.select(downloadFilesQuery.getApplicationVersion);

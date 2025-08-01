@@ -18,6 +18,8 @@ const getSaveListStatus = createSelector(getAssembliesState, (state) => state.sa
 const getIsSpinnerVisible = createSelector(getAssembliesState, (state) => state.isSpinnerVisible);
 const getAllAssemblies = createSelector(getAssembliesState, (state) => state.assemblies);
 const getAssembliesLoadedStatus = createSelector(getAssembliesState, (state) => state.assembliesLoaded);
+const getAISchedules = createSelector(getAssembliesState, (state) => state.aiSchedules);
+const getShowAISchedulesPreviewPanel = createSelector(getAssembliesState, (state) => state.showAISchedulesPreviewPanel);
 
 const getSplitterConfigurations = createSelector(getAssembliesState, (state) => state.splitterConfigurations);
 const getSplitterConfigurationForAssemblies = createSelector(getSplitterConfigurations, (state) =>
@@ -45,5 +47,7 @@ export const assembliesQuery = {
   getSplitterConfigurationForAssemblies,
   getSplitterConfigurationForAssemblyBuilder,
   getIsOrderedContentShown,
-  getAssemblyOrchestrationRequest
+  getAssemblyOrchestrationRequest,
+  getAISchedules,
+  getShowAISchedulesPreviewPanel,
 };

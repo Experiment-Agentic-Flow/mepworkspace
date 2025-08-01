@@ -237,8 +237,8 @@ describe('estimateViewRecManager', () => {
     wbsItem.wbsItemFlags = WbsItemFlags.IsUnassignedWbs;
     expect(estimateViewRecManager.fieldValueFormatter(wbsItem, "GC", "name", DataType.String, "", undefined)).toBe("GC");
 
-    wbsItem.estimate.info.alternateWbsTypeIds.push(wbsItem.wbsType.id);
-    wbsItem.estimate.info.alternateBaseEstimateName = "hello";
+    wbsItem.estimate.estimateInfo.sections.wbs.alternateWbsTypeIds.push(wbsItem.wbsType.id);
+    wbsItem.estimate.estimateInfo.sections.wbs.alternateBaseEstimateName = "hello";
     expect(estimateViewRecManager.fieldValueFormatter(wbsItem, undefined, "isAlternateChildrenExclusive", DataType.Boolean, "", undefined)).toBe("");    
     expect(estimateViewRecManager.fieldValueFormatter(wbsItem, undefined, "isAlternateChildrenExclusive", DataType.Boolean, "", undefined)).toBe("");    
     expect(estimateViewRecManager.fieldValueFormatter(wbsItem, undefined, "name", DataType.String, "", undefined)).toBe("hello");    

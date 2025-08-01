@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output, ViewChild, OnDestroy } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import {
@@ -17,11 +17,12 @@ import { RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/u
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoService } from '@ngneat/transloco';
-import { Message, MultiWindowService } from 'ngx-multi-window';
+import { Message } from 'ngx-multi-window';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { PassModel } from '@hcworkspace/ecui/shared/estimates/model';
+import { MultiWindowManager } from '@hcworkspace/ecui/utils-common';
 
 //Note: This component used as template child of existing annotation properties
 @Component({
@@ -30,7 +31,7 @@ import { PassModel } from '@hcworkspace/ecui/shared/estimates/model';
   styleUrls: ['./ecui-takeoff-calculator.component.scss'],
   standalone: false
 })
-export class EcuiTakeoffCalculatorComponent implements OnInit {
+export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   @ViewChild('estimateAddItemPopup') estimateAddItemPopup: BsComponentModalComponent;
 
   @Input() panelHeight: string = null;
@@ -58,7 +59,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
 
   variableKey = 'variable';
   showAddItemScreen: boolean;
-  parentTabId: string;
   addEstimateTakeoffItem: AddEstimateTakeoffItem;
   estimateItemAddInProgress = false;
   selectedAnnotationGroup: AnnotationGroup;
@@ -82,12 +82,13 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   @ViewChild('ecuiAnnotationPropertiesTakeoff') takeoffCalculator: TakeoffCalculatorComponent;
   showAnnotationDetails = false;
 
+  private multiWindowsManager: MultiWindowManager = inject(MultiWindowManager);
+
   constructor(
     public stateService: StateService,
     private translocoService: TranslocoService,
     public takeoffCalculatorService: TakeoffCalculatorService,
-    private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private multiWindowService: MultiWindowService
+    private graphicalTakeoffApi: SharedGraphicalTakeoffApi
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translocoService, () => this.languageChanged());
     this.languageChanged();    
@@ -115,16 +116,9 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
       }
     });
 
-    this.multiWindowService.onMessage().subscribe((value: Message) => {
+    this.multiWindowsManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe$)).subscribe((value: Message) => {
       if (value.event === 'selectedItem') {
-        // we only seem to care about setting up the parentTab based on the estimateId, regardless of what the current item selection is
-        const selectedItemData: { estimateId: string, type: string, item: object} = value.data;
         this.keepAnnotationSelected = false;
-        this.parentTabId = value.senderId;
-
-        if (this.estimateHasChildWindow(selectedItemData.estimateId)) {
-          this.setParentTabId(selectedItemData.estimateId);
-        }       
       } else if (value.event === 'estimateItemAddedSuccessfully') {
         if (this.estimateItemAddInProgress && this.selectedAnnotationGroup) {
           this.keepAnnotationSelected = true;
@@ -149,7 +143,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   }  
 
   ngOnDestroy(): void {
-    this.stateService.clearSelectedAnnotationGroup();
     this.translationLanguageChanged.destroy();
     this.unsubscribe$.next();
   }
@@ -248,12 +241,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
         addEstimateTakeoffItems[0].costCenterId
       );
 
-      if (!this.parentTabId) {
-        const estimate = JSON.parse(localStorage.getItem('estimate'));
-        this.parentTabId = localStorage.getItem(estimate?.id + '-parentTabId');
-      }
-
-      this.multiWindowService.sendMessage(this.parentTabId, 'AddNewEstimateItem', added);
+      this.multiWindowsManager.sendMessageToParent('AddNewEstimateItem', added);
     }
   }
 
@@ -276,14 +264,5 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   onSelectAnnotationGroup(event: string) {
     const annotationGroupId = event;
     this.graphicalTakeoffApi.selectAnnotationsByGroupIds([annotationGroupId], true);
-  }
-
-  estimateHasChildWindow(estimateId: string): boolean {
-    let childWindow = this.multiWindowService.getKnownWindows().find((window) => window.name === estimateId);
-    return !!childWindow;
-  }
-
-  setParentTabId(estimateId: string) {
-    localStorage.setItem(estimateId + '-parentTabId', this.parentTabId);
   }
 }

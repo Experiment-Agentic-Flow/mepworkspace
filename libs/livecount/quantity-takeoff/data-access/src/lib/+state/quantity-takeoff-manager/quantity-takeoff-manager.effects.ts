@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { catchError, concatMap, filter, map, raceWith, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, exhaustMap, filter, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { TranslocoService } from '@ngneat/transloco';
@@ -10,7 +10,6 @@ import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { toObservable } from '@angular/core/rxjs-interop';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
@@ -135,6 +134,31 @@ export class QuantityTakeoffManagerEffects {
           catchError((error) => of(QuantityTakeoffManagerAction.processConnectModelsDataFailure({ error })))
         );
       })
+    )
+  );
+
+  publishTakeoffData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.publishTakeoffData),
+      exhaustMap(({ takeoffDataPublishRequest }) =>
+        this.quantityTakeoffOPFSService.loadEstimateItems(
+          takeoffDataPublishRequest.estimateId,
+          takeoffDataPublishRequest.activeColumns
+        ).pipe(
+          switchMap((connectFileItems) =>
+            this.quantityTakeoffService.publishTakeoffData(connectFileItems).pipe(
+              map((result) => 
+                result 
+                  ? QuantityTakeoffManagerAction.publishTakeoffDataSuccess({ result }) 
+                  : QuantityTakeoffManagerAction.publishTakeoffDataFailure({ error: new Error('Failed to publish takeoff data') })
+              )
+            )
+          ),
+          catchError((error) =>
+            of(QuantityTakeoffManagerAction.publishTakeoffDataFailure({ error }))
+          )
+        )
+      )
     )
   );
 }

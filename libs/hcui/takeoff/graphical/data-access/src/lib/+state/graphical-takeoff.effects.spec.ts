@@ -1,5 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   ActionType,
@@ -8,6 +9,7 @@ import {
   AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -17,12 +19,9 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 describe('GraphicalTakeoffEffects', () => {
   const featureFlagsApi = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
@@ -39,9 +38,9 @@ describe('GraphicalTakeoffEffects', () => {
       isLineItemCreated$: of(false),
       isLineItemError$: of(false),
       updateLineItemQuantity(itemId: string, quantity: number) {},
-      updateLineItemQuantities(itemId: string, count: number, length: number) {},
+      updateLineItemsQuantities(itemId: string, count: number, length: number) {},
       isLineItemQuantityUpdated$: of(false),
-      isLineItemQuantitiesUpdated$: of(false),
+      isLineItemsQuantitiesUpdated$: of(false),
       resetIsAuditTrailLoaded() {},
       deleteLineItemsByAnnotationGroup(itemIds: string[], fittingId: string) {},
     };
@@ -56,8 +55,8 @@ describe('GraphicalTakeoffEffects', () => {
         return of({ objects: [{ id: '1234' }] });
       },
       persistAnnotation(item) {},
-      updateAnnotationGroup(annotationGroup: any) {},
-      isAnnotationGroupUpdated$: of(false),
+      updateAnnotationsGroups(annotationGroup: any) {},
+      isAnnotationGroupsUpdated$: of(false),
       isAnnotationGroupError$: of(false),
       deleteAnnotationGroupById() {},
       loadAnnotationsForDrawing(drawingId) {},
@@ -115,120 +114,211 @@ describe('GraphicalTakeoffEffects', () => {
     });
   });
 
-  describe('updateAnnotationGroup', () => {
-    it('should call updateLineItemQuantity on the estimateTakeoffFacade', () => {
+  describe('updateLineItemsAnnotationGroups', () => {
+    it('should call updateLineItemsQuantities with batch data on the estimateTakeoffFacade', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(true);
+      estimateTakeoffFacade.isLineItemsQuantitiesUpdated$ = of(true);
 
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      annotationsFacade.isAnnotationGroupUpdated$ = of(true);
+      annotationsFacade.isAnnotationGroupsUpdated$ = of(true);
 
-      jest.spyOn(estimateTakeoffFacade, 'updateLineItemQuantity');
-      const annotationGroup = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
+      jest.spyOn(estimateTakeoffFacade, 'updateLineItemsQuantities');
+
+      const annotationGroup1 = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
+      const annotationGroup2 = { id: '654321', estimateLineItemId: 'est65432' } as AnnotationGroup;
+
+      const updateBatch = [
+        {
+          annotationDetails: {
+            annotationGroup: annotationGroup1,
+            countedCount: 12.3,
+            countedLength: 45.6,
+          },
+        },
+        {
+          annotationDetails: {
+            annotationGroup: annotationGroup2,
+            countedCount: 3.2,
+            countedLength: 8.7,
+          },
+        },
+      ];
+
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateAnnotationGroup({
-          annotationGroup,
-          quantity: 89461.52,
+        a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
+          updateLineItemsBatch: updateBatch,
         }),
       });
 
       const effects = TestBed.inject(GraphicalTakeoffEffects);
 
-      expect(effects.updateAnnotationGroup$).toBeObservable(
+      expect(effects.updateLineItemsAnnotationGroups$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess({ annotationGroup }),
-        })
-      );
-
-      expect(estimateTakeoffFacade.updateLineItemQuantity).toHaveBeenCalledWith('est12346', 89461.52);
-    });
-
-    it('should call updateAnnotationGroup on the annotationsFacade if the EstimateItemQuantity is updated successfully', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-
-      estimateTakeoffFacade.isLineItemError$ = of(false);
-      estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(true);
-
-      jest.spyOn(annotationsFacade, 'updateAnnotationGroup');
-
-      const annotationGroup = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateAnnotationGroup({
-          annotationGroup,
-          quantity: 89461.52,
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.updateAnnotationGroup$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess({ annotationGroup }),
-        })
-      );
-
-      expect(annotationsFacade.updateAnnotationGroup).toHaveBeenCalledWith(<any>{
-        id: '123456',
-        estimateLineItemId: 'est12346',
-      });
-    });
-
-    it('should not call updateAnnotationGroup on the annotationsFacade if the EstimateItemQuantity update fails', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-
-      estimateTakeoffFacade.isLineItemError$ = of(true);
-      estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(false);
-
-      jest.spyOn(annotationsFacade, 'updateAnnotationGroup');
-
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateAnnotationGroup({
-          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
-          quantity: 89461.52,
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.updateAnnotationGroup$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupFailure({
-            message: Error('Estimate line item update failed'),
+          a: GraphicalTakeoffActions.updateAnnotationGroupsSuccess({
+            annotationGroups: [annotationGroup1, annotationGroup2],
           }),
         })
       );
 
-      expect(annotationsFacade.updateAnnotationGroup).not.toHaveBeenCalled();
+      expect(estimateTakeoffFacade.updateLineItemsQuantities).toHaveBeenCalledWith([
+        { itemId: 'est12346', count: 12.3, length: 45.6 },
+        { itemId: 'est65432', count: 3.2, length: 8.7 },
+      ]);
     });
 
-    it('should reload the audit trail and produce a success toast message if both the annotations and the estimate line item are updated successfully', () => {
+    it('should call updateAnnotationsGroups on the annotationsFacade if the EstimateItemQuantities are updated successfully', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+
+      estimateTakeoffFacade.isLineItemError$ = of(false);
+      estimateTakeoffFacade.isLineItemsQuantitiesUpdated$ = of(true);
+
+      jest.spyOn(annotationsFacade, 'updateAnnotationsGroups');
+
+      const annotationGroup1 = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
+      const annotationGroup2 = { id: '654321', estimateLineItemId: 'est65432' } as AnnotationGroup;
+
+      const updateBatch = [
+        {
+          annotationDetails: {
+            annotationGroup: annotationGroup1,
+            countedCount: 12.3,
+            countedLength: 45.6,
+          },
+        },
+        {
+          annotationDetails: {
+            annotationGroup: annotationGroup2,
+            countedCount: 3.2,
+            countedLength: 8.7,
+          },
+        },
+      ];
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
+          updateLineItemsBatch: updateBatch,
+        }),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      expect(effects.updateLineItemsAnnotationGroups$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.updateAnnotationGroupsSuccess({
+            annotationGroups: [annotationGroup1, annotationGroup2],
+          }),
+        })
+      );
+
+      expect(annotationsFacade.updateAnnotationsGroups).toHaveBeenCalledWith([
+        {
+          annotationGroup: annotationGroup1,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.updateWorkspaceScale,
+        },
+        {
+          annotationGroup: annotationGroup2,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.updateWorkspaceScale,
+        },
+      ]);
+    });
+
+    it('should not call updateAnnotationsGroups on the annotationsFacade if the EstimateItemQuantities update fails', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const annotationsFacade = TestBed.inject(AnnotationsFacade);
+
+      estimateTakeoffFacade.isLineItemError$ = of(true);
+      estimateTakeoffFacade.isLineItemsQuantitiesUpdated$ = of(false);
+
+      jest.spyOn(annotationsFacade, 'updateAnnotationsGroups');
+
+      const annotationGroup1 = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
+      const annotationGroup2 = { id: '654321', estimateLineItemId: 'est65432' } as AnnotationGroup;
+
+      const updateBatch = [
+        {
+          annotationDetails: {
+            annotationGroup: annotationGroup1,
+            countedCount: 12.3,
+            countedLength: 45.6,
+          },
+        },
+        {
+          annotationDetails: {
+            annotationGroup: annotationGroup2,
+            countedCount: 3.2,
+            countedLength: 8.7,
+          },
+        },
+      ];
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
+          updateLineItemsBatch: updateBatch,
+        }),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+
+      expect(effects.updateLineItemsAnnotationGroups$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.updateAnnotationGroupsFailure({
+            message: Error('Estimate line items update failed'),
+          }),
+        })
+      );
+
+      expect(annotationsFacade.updateAnnotationsGroups).not.toHaveBeenCalled();
+    });
+
+    it('should produce a success toast message if both the annotations and the estimate line items are updated successfully', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const toastService = TestBed.inject(MepToastService);
 
       estimateTakeoffFacade.isLineItemError$ = of(false);
-      estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(true);
+      estimateTakeoffFacade.isLineItemsQuantitiesUpdated$ = of(true);
       annotationsFacade.isAnnotationGroupError$ = of(false);
-      annotationsFacade.isAnnotationGroupUpdated$ = of(true);
+      annotationsFacade.isAnnotationGroupsUpdated$ = of(true);
 
       jest.spyOn(toastService, 'success');
       jest.spyOn(toastService, 'error');
 
-      const annotationGroup = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
+      const annotationGroup1 = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
+      const annotationGroup2 = { id: '654321', estimateLineItemId: 'est65432' } as AnnotationGroup;
+
+      const updateBatch = [
+        {
+          annotationDetails: {
+            annotationGroup: annotationGroup1,
+            countedCount: 12.3,
+            countedLength: 45.6,
+          },
+        },
+        {
+          annotationDetails: {
+            annotationGroup: annotationGroup2,
+            countedCount: 3.2,
+            countedLength: 8.7,
+          },
+        },
+      ];
+
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateAnnotationGroup({
-          annotationGroup,
-          quantity: 89461.52,
+        a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
+          updateLineItemsBatch: updateBatch,
         }),
       });
 
       const effects = TestBed.inject(GraphicalTakeoffEffects);
 
-      expect(effects.updateAnnotationGroup$).toBeObservable(
+      expect(effects.updateLineItemsAnnotationGroups$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess({ annotationGroup }),
+          a: GraphicalTakeoffActions.updateAnnotationGroupsSuccess({
+            annotationGroups: [annotationGroup1, annotationGroup2],
+          }),
         })
       );
 
@@ -236,32 +326,51 @@ describe('GraphicalTakeoffEffects', () => {
       expect(toastService.error).not.toHaveBeenCalled();
     });
 
-    it('should not reload the audit trail and should show a toast error if both the annotations and the estimate line item are not updated successfully', () => {
+    it('should show a toast error if the estimate line items update fails', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const toastService = TestBed.inject(MepToastService);
 
       estimateTakeoffFacade.isLineItemError$ = of(true);
-      estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(true);
+      estimateTakeoffFacade.isLineItemsQuantitiesUpdated$ = of(false);
       annotationsFacade.isAnnotationGroupError$ = of(false);
-      annotationsFacade.isAnnotationGroupUpdated$ = of(true);
+      annotationsFacade.isAnnotationGroupsUpdated$ = of(true);
 
       jest.spyOn(toastService, 'error');
       jest.spyOn(toastService, 'success');
 
+      const annotationGroup1 = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
+      const annotationGroup2 = { id: '654321', estimateLineItemId: 'est65432' } as AnnotationGroup;
+
+      const updateBatch = [
+        {
+          annotationDetails: {
+            annotationGroup: annotationGroup1,
+            countedCount: 12.3,
+            countedLength: 45.6,
+          },
+        },
+        {
+          annotationDetails: {
+            annotationGroup: annotationGroup2,
+            countedCount: 3.2,
+            countedLength: 8.7,
+          },
+        },
+      ];
+
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateAnnotationGroup({
-          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
-          quantity: 89461.52,
+        a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
+          updateLineItemsBatch: updateBatch,
         }),
       });
 
       const effects = TestBed.inject(GraphicalTakeoffEffects);
 
-      expect(effects.updateAnnotationGroup$).toBeObservable(
+      expect(effects.updateLineItemsAnnotationGroups$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupFailure({
-            message: Error('Estimate line item update failed'),
+          a: GraphicalTakeoffActions.updateAnnotationGroupsFailure({
+            message: Error('Estimate line items update failed'),
           }),
         })
       );
@@ -270,193 +379,50 @@ describe('GraphicalTakeoffEffects', () => {
       expect(toastService.success).not.toHaveBeenCalled();
     });
 
-    it('should error if the annotations are not updated successfully', () => {
+    it('should error if the annotations update fails', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const toastService = TestBed.inject(MepToastService);
 
       estimateTakeoffFacade.isLineItemError$ = of(false);
-      estimateTakeoffFacade.isLineItemQuantityUpdated$ = of(true);
+      estimateTakeoffFacade.isLineItemsQuantitiesUpdated$ = of(true);
       annotationsFacade.isAnnotationGroupError$ = of(true);
-      annotationsFacade.isAnnotationGroupUpdated$ = of(false);
+      annotationsFacade.isAnnotationGroupsUpdated$ = of(false);
 
       jest.spyOn(toastService, 'error');
       jest.spyOn(toastService, 'success');
 
+      const annotationGroup1 = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
+      const annotationGroup2 = { id: '654321', estimateLineItemId: 'est65432' } as AnnotationGroup;
+
+      const updateBatch = [
+        {
+          annotationDetails: {
+            annotationGroup: annotationGroup1,
+            countedCount: 12.3,
+            countedLength: 45.6,
+          },
+        },
+        {
+          annotationDetails: {
+            annotationGroup: annotationGroup2,
+            countedCount: 3.2,
+            countedLength: 8.7,
+          },
+        },
+      ];
+
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateAnnotationGroup({
-          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
-          quantity: 89461.52,
+        a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
+          updateLineItemsBatch: updateBatch,
         }),
       });
 
       const effects = TestBed.inject(GraphicalTakeoffEffects);
 
-      expect(effects.updateAnnotationGroup$).toBeObservable(
+      expect(effects.updateLineItemsAnnotationGroups$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupFailure({ message: Error('Annotation update failed') }),
-        })
-      );
-
-      expect(toastService.error).toHaveBeenCalled();
-      expect(toastService.success).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('updateLineItemAnnotationGroup', () => {
-    it('should call updateLineItemQuantities on the estimateTakeoffFacade', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(true);
-
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      annotationsFacade.isAnnotationGroupUpdated$ = of(true);
-
-      jest.spyOn(estimateTakeoffFacade, 'updateLineItemQuantities');
-
-      const annotationGroup = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
-          annotationGroup,
-          count: 12.3,
-          length: 45.6,
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.updateLineItemAnnotationGroup$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess({ annotationGroup }),
-        })
-      );
-
-      expect(estimateTakeoffFacade.updateLineItemQuantities).toHaveBeenCalledWith('est12346', 12.3, 45.6);
-    });
-
-    it('should call updateAnnotationGroup on the annotationsFacade if the EstimateItemQuantities are updated successfully', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-
-      estimateTakeoffFacade.isLineItemError$ = of(false);
-      estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(true);
-
-      jest.spyOn(annotationsFacade, 'updateAnnotationGroup');
-
-      const annotationGroup = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
-          annotationGroup,
-          count: 12.3,
-          length: 45.6,
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.updateLineItemAnnotationGroup$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess({ annotationGroup }),
-        })
-      );
-
-      expect(annotationsFacade.updateAnnotationGroup).toHaveBeenCalledWith(<any>{
-        id: '123456',
-        estimateLineItemId: 'est12346',
-      });
-    });
-
-    it('should not call updateAnnotationGroup on the annotationsFacade if the EstimateItemQuantities update fails', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-
-      estimateTakeoffFacade.isLineItemError$ = of(true);
-      estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(false);
-
-      jest.spyOn(annotationsFacade, 'updateAnnotationGroup');
-
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
-          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
-          count: 12.3,
-          length: 45.6,
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.updateLineItemAnnotationGroup$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupFailure({
-            message: Error('Estimate line item update failed'),
-          }),
-        })
-      );
-
-      expect(annotationsFacade.updateAnnotationGroup).not.toHaveBeenCalled();
-    });
-
-    it('should reload the audit trail and produce a success toast message if both the annotations and the estimate line item are updated successfully', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const toastService = TestBed.inject(MepToastService);
-
-      estimateTakeoffFacade.isLineItemError$ = of(false);
-      estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(true);
-      annotationsFacade.isAnnotationGroupError$ = of(false);
-      annotationsFacade.isAnnotationGroupUpdated$ = of(true);
-
-      jest.spyOn(toastService, 'success');
-      jest.spyOn(toastService, 'error');
-
-      const annotationGroup = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
-          annotationGroup,
-          count: 12.3,
-          length: 45.6,
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.updateLineItemAnnotationGroup$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupSuccess({ annotationGroup }),
-        })
-      );
-
-      expect(toastService.success).toHaveBeenCalled();
-      expect(toastService.error).not.toHaveBeenCalled();
-    });
-
-    it('should not reload the audit trail and should show a toast error if both the annotations and the estimate line item are not updated successfully', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const toastService = TestBed.inject(MepToastService);
-
-      estimateTakeoffFacade.isLineItemError$ = of(true);
-      estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(true);
-      annotationsFacade.isAnnotationGroupError$ = of(false);
-      annotationsFacade.isAnnotationGroupUpdated$ = of(true);
-
-      jest.spyOn(toastService, 'error');
-      jest.spyOn(toastService, 'success');
-
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
-          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
-          count: 12.3,
-          length: 45.6,
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.updateLineItemAnnotationGroup$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupFailure({
-            message: Error('Estimate line item update failed'),
-          }),
+          a: GraphicalTakeoffActions.updateAnnotationGroupsFailure({ message: Error('Annotation update failed') }),
         })
       );
 
@@ -464,32 +430,43 @@ describe('GraphicalTakeoffEffects', () => {
       expect(toastService.success).not.toHaveBeenCalled();
     });
 
-    it('should error if the annotations are not updated successfully', () => {
+    it('should handle the outer catchError when an unexpected error occurs', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
       const annotationsFacade = TestBed.inject(AnnotationsFacade);
       const toastService = TestBed.inject(MepToastService);
 
+      // Simulate an error in the forkJoin by making one of the dependent streams throw an error
+      estimateTakeoffFacade.isLineItemsQuantitiesUpdated$ = throwError(() => new Error('Unexpected error'));
       estimateTakeoffFacade.isLineItemError$ = of(false);
-      estimateTakeoffFacade.isLineItemQuantitiesUpdated$ = of(true);
-      annotationsFacade.isAnnotationGroupError$ = of(true);
-      annotationsFacade.isAnnotationGroupUpdated$ = of(false);
 
       jest.spyOn(toastService, 'error');
       jest.spyOn(toastService, 'success');
 
+      const annotationGroup1 = { id: '123456', estimateLineItemId: 'est12346' } as AnnotationGroup;
+
+      const updateBatch = [
+        {
+          annotationDetails: {
+            annotationGroup: annotationGroup1,
+            countedCount: 12.3,
+            countedLength: 45.6,
+          },
+        },
+      ];
+
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
-          annotationGroup: <any>{ id: '123456', estimateLineItemId: 'est12346' },
-          count: 12.3,
-          length: 45.6,
+        a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
+          updateLineItemsBatch: updateBatch,
         }),
       });
 
       const effects = TestBed.inject(GraphicalTakeoffEffects);
 
-      expect(effects.updateLineItemAnnotationGroup$).toBeObservable(
+      expect(effects.updateLineItemsAnnotationGroups$).toBeObservable(
         hot('(a)', {
-          a: GraphicalTakeoffActions.updateAnnotationGroupFailure({ message: Error('Annotation update failed') }),
+          a: GraphicalTakeoffActions.updateAnnotationGroupsFailure({
+            message: Error('Unexpected error'),
+          }),
         })
       );
 
@@ -519,7 +496,7 @@ describe('GraphicalTakeoffEffects', () => {
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.deleteLineItemsByAnnotations({
           itemIds: ['id1', 'id2'],
-          annotationDetails,
+          annotationsDetails: [annotationDetails],
         }),
       });
       const effects = TestBed.inject(GraphicalTakeoffEffects);
@@ -528,12 +505,12 @@ describe('GraphicalTakeoffEffects', () => {
 
       expect(estimateTakeoffFacade.deleteLineItemsByAnnotations).toHaveBeenCalledWith(
         ['id1', 'id2'],
-        annotationDetails
+        [annotationDetails]
       );
     });
   });
 
-  describe('updateLineItemByChangingAnnotationGroup$', () => {
+  describe('updateLineItemsByChangingAnnotationGroups$', () => {
     [
       { featureAutomaticFittings: true, itemIds: undefined },
       { featureAutomaticFittings: false, itemIds: [] },
@@ -541,7 +518,7 @@ describe('GraphicalTakeoffEffects', () => {
       { featureAutomaticFittings: false, itemIds: ['id1'] },
       { featureAutomaticFittings: false, itemIds: undefined },
     ].forEach((testCase) => {
-      it('should dispatch action GraphicalTakeoffActions.updateLineItemAnnotationGroup when there is no item to delete or when featureAutomaticFittings is not active or both', () => {
+      it('should dispatch action GraphicalTakeoffActions.updateLineItemsAnnotationGroups when there is no item to delete or when featureAutomaticFittings is not active or both', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(testCase.featureAutomaticFittings));
         const annotationGroup = {
           id: 'test-group-id',
@@ -555,19 +532,27 @@ describe('GraphicalTakeoffEffects', () => {
           countedLength: 2,
         };
 
-        actions$ = hot('a', {
-          a: GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
-            annotationDetails: annotationDetails,
+        const updateBatch = [
+          {
             itemIds: testCase.itemIds,
+            annotationDetails: annotationDetails,
+          },
+        ];
+
+        actions$ = hot('a', {
+          a: GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups({
+            updateLineItemsBatch: updateBatch,
           }),
         });
         const effects = TestBed.inject(GraphicalTakeoffEffects);
-        expect(effects.updateLineItemByChangingAnnotationGroup$).toBeObservable(
+        expect(effects.updateLineItemsByChangingAnnotationGroups$).toBeObservable(
           hot('(a)', {
-            a: GraphicalTakeoffActions.updateLineItemAnnotationGroup({
-              annotationGroup: annotationDetails.annotationGroup,
-              count: annotationDetails.countedCount,
-              length: annotationDetails.countedLength,
+            a: GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
+              updateLineItemsBatch: [
+                {
+                  annotationDetails: annotationDetails,
+                },
+              ],
             }),
           })
         );
@@ -588,18 +573,24 @@ describe('GraphicalTakeoffEffects', () => {
       };
       const itemIds = ['id1'];
 
+      const updateBatch = [
+        {
+          itemIds,
+          annotationDetails,
+        },
+      ];
+
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
-          itemIds: itemIds,
-          annotationDetails: annotationDetails,
+        a: GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups({
+          updateLineItemsBatch: updateBatch,
         }),
       });
       const effects = TestBed.inject(GraphicalTakeoffEffects);
-      expect(effects.updateLineItemByChangingAnnotationGroup$).toBeObservable(
+      expect(effects.updateLineItemsByChangingAnnotationGroups$).toBeObservable(
         hot('(a)', {
           a: GraphicalTakeoffActions.deleteLineItemsByAnnotations({
             itemIds: itemIds,
-            annotationDetails: annotationDetails,
+            annotationsDetails: [annotationDetails],
           }),
         })
       );
@@ -728,7 +719,7 @@ describe('GraphicalTakeoffEffects', () => {
     });
 
     describe('reloadAnnotationsOnScaleChangeSuccess$', () => {
-      it('should dispatch multiple actions when scale change is successful', () => {
+      it('should dispatch AnnotationCommands.reloadAnnotationGroups when scale change is successful', () => {
         const drawingId = 'test-drawing-id';
         const newScale = <Scale>{ id: 'scale-1', name: 'Test Scale' };
 
@@ -741,9 +732,8 @@ describe('GraphicalTakeoffEffects', () => {
 
         const effects = TestBed.inject(GraphicalTakeoffEffects);
         expect(effects.reloadAnnotationsOnScaleChangeSuccess$).toBeObservable(
-          hot('(ab)', {
-            a: DrawingCommands.scaleChangeSuccess({ drawingId, newScale }),
-            b: AnnotationCommands.reloadAnnotationGroups(),
+          hot('a', {
+            a: AnnotationCommands.reloadAnnotationGroups(),
           })
         );
       });

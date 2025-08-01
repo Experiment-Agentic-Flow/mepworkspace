@@ -32,14 +32,21 @@ describe('ProtectivedeviceOcpdComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
+            params: of({ projectId: 'testProject', ownerId: 'testOwner', locationId: 'testLocation' }),
             snapshot: {
+              paramMap: new Map([
+                ['projectId', 'testProject'],
+                ['ownerId', 'testOwner'],
+                ['locationId', 'testLocation'],
+                ['lang', 'en'],
+              ]),
               queryParamMap: {
-                get: (key: string) => {
+                get: jest.fn((key: string) => {
                   if (key === 'lang') {
                     return 'en'; // Mock language parameter
                   }
                   return null;
-                },
+                }),
               },
             },
           },

@@ -20,6 +20,10 @@ describe('AutomaticFittingService', () => {
   let automaticFittingsApi: AutomaticFittingsApi;
   let isFittingGenerationEnabledSubject: Subject<boolean>;
 
+  let injectedFeatureFlagsApi: FeatureFlagsApi;
+  let injectedAnnotationsApi: AnnotationsApi;
+  let injectedAutomaticFittingsApi: AutomaticFittingsApi;
+
   const featureFlagsApi = MockService(FeatureFlagsApi,{
     getFlagStatus: () => signal(false),
   });
@@ -35,6 +39,7 @@ describe('AutomaticFittingService', () => {
     automaticFittingsApi.removeLastConnector = jest.fn();
     automaticFittingsApi.addConnector = jest.fn();
     automaticFittingsApi.clearSolutionsFromState = jest.fn();
+    automaticFittingsApi.getBendAngle = jest.fn().mockReturnValue(30);
     annotationsApi = MockService(AnnotationsApi, {
           get currentAnnotation$() {
             return EMPTY;
@@ -47,7 +52,7 @@ describe('AutomaticFittingService', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        TakeoffAutomaticFittingService, 
+        TakeoffAutomaticFittingService,
         { provide: AutomaticFittingsApi, useValue: automaticFittingsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: AnnotationsApi, useValue: annotationsApi},
@@ -59,6 +64,236 @@ describe('AutomaticFittingService', () => {
 
   it('should be created', () => {
     expect(automaticFittingService).toBeTruthy();
+  });
+
+  it('should inject dependencies correctly using inject()', () => {
+     injectedFeatureFlagsApi = (automaticFittingService as any).featureFlagsApi;
+    injectedAnnotationsApi = (automaticFittingService as any).annotationsApi;
+    injectedAutomaticFittingsApi = (automaticFittingService as any).automaticFittingsApi;
+
+    expect(injectedFeatureFlagsApi).toBe(featureFlagsApi);
+    expect(injectedAnnotationsApi).toBe(annotationsApi);
+    expect(injectedAutomaticFittingsApi).toBe(automaticFittingsApi);
+  });
+
+  it('should expose isAutomaticFittingsFeature as a Signal from featureFlagsApi', () => {
+    const mockSignal = signal(true);
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(mockSignal);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        TakeoffAutomaticFittingService,
+        { provide: AutomaticFittingsApi, useValue: automaticFittingsApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: AnnotationsApi, useValue: annotationsApi},
+      ],
+    });
+    automaticFittingService = TestBed.inject(TakeoffAutomaticFittingService);
+
+    expect((automaticFittingService as any).isAutomaticFittingsFeature()).toBe(true);
+    expect(featureFlagsApi.getFlagStatus).toHaveBeenCalled();
+  });
+
+  describe('updateConnectorsOnAnnotationUndo', () => {
+    let previousAnnotation: AnnotationGroup;
+    let currentAnnotation: AnnotationGroup;
+
+    beforeEach(() => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+      automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
+      (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+
+      jest.clearAllMocks();
+    });
+
+    it('should remove the last connector when bend angle is greater than 0', () => {
+      (automaticFittingsApi.getBendAngle as jest.Mock).mockReturnValue(30);
+
+      previousAnnotation = {
+        id: 'prev',
+        description: 'prev desc',
+        annotations: [
+          { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c1', counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c2', counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l3', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c3', counted: true } as LengthTakeoffCircleAnnotation,
+        ]
+      } as AnnotationGroup;
+
+      currentAnnotation = {
+        id: 'curr',
+        description: 'curr desc',
+        annotations: [
+          { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c1', counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c2', counted: true } as LengthTakeoffCircleAnnotation,
+        ]
+      } as AnnotationGroup;
+
+      currentAnnotationGroupSubject.next(previousAnnotation);
+      currentAnnotationGroupSubject.next(currentAnnotation);
+
+      expect(automaticFittingsApi.getBendAngle).toHaveBeenCalled();
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalled();
+    });
+
+    it('should not remove the last connector when bend angle is 0 or less', () => {
+      (automaticFittingsApi.getBendAngle as jest.Mock).mockReturnValue(0);
+
+      previousAnnotation = {
+        id: 'prev',
+        description: 'prev desc',
+        annotations: [
+          { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c1', counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c2', counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l3', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c3', counted: true } as LengthTakeoffCircleAnnotation,
+        ]
+      } as AnnotationGroup;
+
+      currentAnnotation = {
+        id: 'curr',
+        description: 'curr desc',
+        annotations: [
+          { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c1', counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c2', counted: true } as LengthTakeoffCircleAnnotation,
+        ]
+      } as AnnotationGroup;
+
+      currentAnnotationGroupSubject.next(previousAnnotation);
+      currentAnnotationGroupSubject.next(currentAnnotation);
+
+      expect(automaticFittingsApi.getBendAngle).toHaveBeenCalled();
+      expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled();
+    });
+
+    it('should remove the last connector when there are less than 5 annotations', () => {
+      previousAnnotation = {
+        id: 'prev',
+        description: 'prev desc',
+        annotations: [
+          { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c1', counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
+        ]
+      } as AnnotationGroup;
+
+      currentAnnotation = {
+        id: 'curr',
+        description: 'curr desc',
+        annotations: [
+          { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
+        ]
+      } as AnnotationGroup;
+
+      currentAnnotationGroupSubject.next(previousAnnotation);
+      currentAnnotationGroupSubject.next(currentAnnotation);
+
+      expect(automaticFittingsApi.getBendAngle).not.toHaveBeenCalled();
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalled();
+    });
+
+    it('should handle exactly 4 annotations (edge case for length >= 5)', () => {
+      previousAnnotation = {
+        id: 'prev',
+        description: 'prev desc',
+        annotations: [
+          { id: 'l1', type: 'line', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c1', type: 'circle', counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l2', type: 'line', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c2', type: 'circle', counted: true } as LengthTakeoffCircleAnnotation,
+        ]
+      } as AnnotationGroup;
+
+      currentAnnotation = {
+        id: 'curr',
+        description: 'curr desc',
+        annotations: [
+          { id: 'l1', type: 'line', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c1', type: 'circle', counted: true } as LengthTakeoffCircleAnnotation,
+        ]
+      } as AnnotationGroup;
+
+      currentAnnotationGroupSubject.next(previousAnnotation);
+      currentAnnotationGroupSubject.next(currentAnnotation);
+
+      expect(automaticFittingsApi.getBendAngle).not.toHaveBeenCalled();
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalled();
+    });
+
+    it('should verify the correct index is used for previous line (length-4)', () => {
+      jest.clearAllMocks();
+      (automaticFittingsApi.getBendAngle as jest.Mock).mockReturnValue(30);
+
+      const annotationArray = [
+        { id: 'c0', type: 'circle', counted: true } as LengthTakeoffCircleAnnotation,
+        { id: 'l1', type: 'line', counted: true } as LengthTakeoffLineAnnotation,
+        { id: 'c1', type: 'circle', counted: true } as LengthTakeoffCircleAnnotation,
+        { id: 'l2', type: 'line', counted: true } as LengthTakeoffLineAnnotation,
+        { id: 'c2', type: 'circle', counted: true } as LengthTakeoffCircleAnnotation,
+      ];
+
+      previousAnnotation = {
+        id: 'prev',
+        description: 'prev desc',
+        annotations: annotationArray
+      } as AnnotationGroup;
+
+      currentAnnotation = {
+        id: 'curr',
+        description: 'curr desc',
+        annotations: annotationArray.slice(0, 4)
+      } as AnnotationGroup;
+
+      currentAnnotationGroupSubject.next(previousAnnotation);
+      currentAnnotationGroupSubject.next(currentAnnotation);
+
+      expect(automaticFittingsApi.getBendAngle).toHaveBeenCalledWith(
+        annotationArray[1],
+        annotationArray[3]
+      );
+
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalled();
+    });
+
+    it('should not process a bend connector when previousLine.counted is falsy', () => {
+      jest.clearAllMocks();
+      (automaticFittingsApi.getBendAngle as jest.Mock).mockReturnValue(30);
+
+      const annotationArray = [
+        { id: 'c0', type: 'circle', counted: true } as LengthTakeoffCircleAnnotation,
+        { id: 'l1', type: 'line', counted: false } as LengthTakeoffLineAnnotation, // previousLine.counted = false
+        { id: 'c1', type: 'circle', counted: true } as LengthTakeoffCircleAnnotation,
+        { id: 'l2', type: 'line', counted: true } as LengthTakeoffLineAnnotation,
+        { id: 'c2', type: 'circle', counted: true } as LengthTakeoffCircleAnnotation,
+      ];
+
+      previousAnnotation = {
+        id: 'prev',
+        description: 'prev desc',
+        annotations: annotationArray
+      } as AnnotationGroup;
+
+      currentAnnotation = {
+        id: 'curr',
+        description: 'curr desc',
+        annotations: annotationArray.slice(0, 4)
+      } as AnnotationGroup;
+
+      currentAnnotationGroupSubject.next(previousAnnotation);
+      currentAnnotationGroupSubject.next(currentAnnotation);
+
+      expect(automaticFittingsApi.getBendAngle).not.toHaveBeenCalled();
+      expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled(); // This is still called due to length change, but not due to bend angle
+    });
   });
 
   [
@@ -243,7 +478,7 @@ describe('AutomaticFittingService', () => {
       it('should be called when the automatic fittings generation is enabled, item is not assembly and measure type updates to length', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
         (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
-        
+
         const automaticFittingService = TestBed.inject(TakeoffAutomaticFittingService);
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Count, false);
 
@@ -260,7 +495,7 @@ describe('AutomaticFittingService', () => {
       it('should not be called when the automatic fittings generation is enabled, item is not assembly and measure type updates to count', () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
         (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
-        
+
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
         automaticFittingService.updateFittingsGeneration(ItemMeasureType.Count);

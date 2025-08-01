@@ -1,7 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DocumentToConvert,
   Drawing,
@@ -17,9 +17,11 @@ import {
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { firstValueFrom } from 'rxjs';
-import { map, take, withLatestFrom } from 'rxjs/operators';
+import { firstValueFrom, merge, Observable } from 'rxjs';
+import { delay, map, take, withLatestFrom } from 'rxjs/operators';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
@@ -55,6 +57,8 @@ import {
   saveDrawingOverlay,
   saveLegend,
   scaleChange,
+  scaleChangeFailed,
+  scaleChangeSuccess,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -72,12 +76,36 @@ import { drawingsQuery } from './drawings.selectors';
   providedIn: 'root',
 })
 export class DrawingsFacade {
+  isScaleChangeInProgress$: Observable<boolean>;
+
   constructor(
-    private store: Store<any>,
-    private trimbleConversionService: TrimbleConversionService,
-    private estimatesApi: EstimatesApi,
-    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
-  ) {}
+    private readonly store: Store<any>,
+    private readonly estimatesApi: EstimatesApi,
+    private readonly featureFlagsApi: FeatureFlagsApi,
+    private readonly trimbleConversionService: TrimbleConversionService,
+    private readonly sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
+    private readonly actions$: Actions,
+    private readonly drawingsConfigService: DrawingsConfigService
+  ) {
+    this.isScaleChangeInProgress$ = merge(
+      this.actions$.pipe(
+        ofType(scaleChange),
+        map(() => true),
+        delay(200)
+      ),
+      this.actions$.pipe(
+        ofType(scaleChangeSuccess),
+        map(() => false)
+      ),
+      this.actions$.pipe(
+        ofType(scaleChangeFailed),
+        map(() => false)
+      )
+    );
+  }
+  private readonly runTitleBlockExtraction = this.featureFlagsApi.getFlagStatus(
+    'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo'
+  );
 
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
@@ -151,6 +179,10 @@ export class DrawingsFacade {
 
   unmanagedActiveAndInactiveDrawings$ = this.store.select(drawingsQuery.getUnmanagedActiveAndInactiveDrawings);
 
+  get showSpinnerDuringScaleChange(): boolean {
+    return this.drawingsConfigService.showSpinnerDuringScaleChange;
+  }
+
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
@@ -182,6 +214,7 @@ export class DrawingsFacade {
         documentId,
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: runScaleDetection,
+        runTitleBlockExtraction: this.runTitleBlockExtraction(),
       });
     });
   }

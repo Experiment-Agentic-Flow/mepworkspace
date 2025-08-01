@@ -630,4 +630,42 @@ describe('AssembliesFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.showOrderedContent());
     });
   });
+
+   it('onDrawingThumbnailSelected should dispatch getAISchedules action', () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const drawingId = 'drawing-123';
+
+      subject.onDrawingThumbnailSelected(drawingId);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.getAISchedules({ drawingId })
+      );
+    });
+
+    it('onShowHideAISChedulesPreviewPanelClicked should dispatch showAISchedulesPreviewPanel action', () => {
+      const subject = TestBed.inject(AssembliesFacade);
+
+      subject.onShowHideAISChedulesPreviewPanelClicked();
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesActions.showAISchedulesPreviewPanel()
+      );
+    });
+
+    it('showAISchedulesPreviewPanel signal should return value from getShowAISchedulesPreviewPanel', () => {
+      const storeMock = TestBed.inject(Store) as MockStore;
+      storeMock.overrideSelector(assembliesQuery.getShowAISchedulesPreviewPanel, true);
+      
+      const subject = TestBed.inject(AssembliesFacade);
+      expect(subject.showAISchedulesPreviewPanel()).toEqual(true);
+    });
+
+    it('isOrderedContentShown signal should return value from getIsOrderedContentShown', () => {
+      const storeMock = TestBed.inject(Store) as MockStore;
+      storeMock.overrideSelector(assembliesQuery.getIsOrderedContentShown, true);
+      
+      const subject = TestBed.inject(AssembliesFacade);
+      expect(subject.isOrderedContentShown()).toEqual(true);
+    });
+  
 });
