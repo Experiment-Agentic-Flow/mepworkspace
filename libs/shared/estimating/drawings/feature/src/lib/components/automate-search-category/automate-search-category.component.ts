@@ -18,8 +18,8 @@ import { featureScopeName } from '../../transloco.scope';
 export class AutomateSearchCategoryComponent {
   AICategories: { id: string; name: string; checked: boolean }[] = [
     {
-      id: AutocountAICategory.ReceptacleRecognition,
-      name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.receptacleRecognition`),
+      id: AutocountAICategory.OutletsAndReceptacles,
+      name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.outletsAndReceptacles`),
       checked: true,
     },
   ];
@@ -39,10 +39,44 @@ export class AutomateSearchCategoryComponent {
     private translocoService: TranslocoService,
     private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
   ) {
-    if (this.sharedGraphicalTakeoffFeatures.aiSwitches()) {
+    if (this.sharedGraphicalTakeoffFeatures.aiTakeoffAll()) {
       this.AICategories.push({
-        id: AutocountAICategory.SwitchRecognition,
-        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.switchRecognition`),
+        id: AutocountAICategory.SwitchesAndSensors,
+        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.switchesAndSensors`),
+        checked: true,
+      });
+      this.AICategories.push({
+        id: AutocountAICategory.LightingFixtures,
+        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.lightingFixtures`),
+        checked: true,
+      });
+      this.AICategories.push({
+        id: AutocountAICategory.FireAlarm,
+        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.fireAlarm`),
+        checked: true,
+      });
+      this.AICategories.push({
+        id: AutocountAICategory.Communications,
+        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.communications`),
+        checked: true,
+      });
+      this.AICategories.push({
+        id: AutocountAICategory.MotorsAndControls,
+        name: this.translocoService.translate(`${featureScopeName}.runAIOnDrawings.categories.motorsAndControls`),
+        checked: true,
+      });
+      this.AICategories.push({
+        id: AutocountAICategory.MotorizedAndHVACEquipment,
+        name: this.translocoService.translate(
+          `${featureScopeName}.runAIOnDrawings.categories.motorizedAndHVACEquipment`
+        ),
+        checked: true,
+      });
+      this.AICategories.push({
+        id: AutocountAICategory.PowerDistributionEquipment,
+        name: this.translocoService.translate(
+          `${featureScopeName}.runAIOnDrawings.categories.powerDistributionEquipment`
+        ),
         checked: true,
       });
     }
