@@ -5,7 +5,6 @@ import {
   CanvasTooltipInfo,
   DecorationSpecialTypes,
   FabricObject,
-  MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
@@ -32,26 +31,20 @@ export class CursorEventsProcessor {
     this.registerMostRecentMouseEvent(e);
   }
 
-  onMouseUp(e: MouseEvent, target: any) {
+  onMouseUp(e: MouseEvent, target: FabricObject) {
     this.registerMostRecentMouseEvent(e);
 
     if (UncountUtils.isUncountActive() && this.annotatonObjectInfo.isTakeoffType(target)) {
       target.counted = !target.counted;
       this.utilities.setObjectSpecialStyle(target);
-      this.dataSerializer.saveGroupByObject(<any>target, {
+      this.dataSerializer.saveGroupByObject(target, {
         isNew: false,
         unCount: false,
         notify: true,
         context: null,
-        runEnded: false,  
+        runEnded: false,
         actionType: target.counted ? ActionType.includeCount : ActionType.excludeCount,
       });
-    }
-
-    if (!this.sharedGraphicalTakeoffFacade.canvasTool()) {
-      if (target?.groupType === MiscFabricGroupType.selectionRectangle) {
-        this.sharedGraphicalTakeoffFacade.displaySelectionRectangleButtons(target);
-      }
     }
   }
 
@@ -76,7 +69,7 @@ export class CursorEventsProcessor {
         };
       }
 
-      //this.sharedGraphicalTakeoffFacade.displayCanvasTooltip(tooltipInfo);
+      this.sharedGraphicalTakeoffFacade.displayCanvasTooltip(tooltipInfo);
     }
   }
 

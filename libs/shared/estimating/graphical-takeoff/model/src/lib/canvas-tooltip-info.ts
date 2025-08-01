@@ -4,7 +4,7 @@ import { MiscFabricGroupType } from './fabric-objects/fabric.group-type';
 export interface CanvasTooltipInfo {
   display: boolean;
   coords: fabric.Point;
-  groupType: AnnotationGroupType | MiscFabricGroupType;
+  groupType: AnnotationGroupType;
   linkedView?: LinkedView;
   multiDrawingLink?: MultiDrawingLink;
 }
