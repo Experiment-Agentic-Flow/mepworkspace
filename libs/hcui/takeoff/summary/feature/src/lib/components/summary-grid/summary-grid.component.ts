@@ -365,7 +365,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   };
 
   private onCellPrepared = (event) => {
-    if (event.rowType === 'data' && event.column.allowEditing && event.data.isAssembly) {
+    if (event.rowType === 'data' && event.column.allowEditing && event.data.isDesignation) {
       event.cellElement.classList.add('read-only-cell');
     }
   };
@@ -378,9 +378,9 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   private onOptionChanged = (event) => {
     if (event.fullName.match(/columns\[\d+].sortOrder/)) {
-      event.component.instance().columnOption(this.summaryGridColumnDefinition.isAssembly.dataField, {
+      event.component.instance().columnOption(this.summaryGridColumnDefinition.isDesignation.dataField, {
         sortOrder: 'desc',
-        sortIndex: this.summaryGridColumnDefinition.isAssembly.sortIndex,
+        sortIndex: this.summaryGridColumnDefinition.isDesignation.sortIndex,
       });
       event.component.instance().columnOption(this.summaryGridColumnDefinition.itemId.dataField, {
         sortOrder: 'asc',

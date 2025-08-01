@@ -46,7 +46,7 @@ describe('SummaryGridComponent', () => {
       sorting: {},
       onOptionChanged: undefined,
       columns: [
-        <any>'isAssembly',
+        <any>'isDesignation',
         'itemId',
         'catalogNumber',
         'drawing',
@@ -765,7 +765,7 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('Cell Preparation', () => {
-    it('should add read-only-cell class to assembly item cells that allow editing', () => {
+    it('should add read-only-cell class to designation item cells that allow editing', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
@@ -775,7 +775,7 @@ describe('SummaryGridComponent', () => {
       const cellPreparedEvent = <any>{
         rowType: 'data',
         column: { allowEditing: true },
-        data: { isAssembly: true },
+        data: { isDesignation: true },
         cellElement: cellElement,
       };
 
@@ -784,7 +784,7 @@ describe('SummaryGridComponent', () => {
       expect(cellElement.classList.contains('read-only-cell')).toBe(true);
     });
 
-    it('should not add read-only-cell class to non-assembly item cells', () => {
+    it('should not add read-only-cell class to non-designation item cells', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
 
@@ -794,7 +794,7 @@ describe('SummaryGridComponent', () => {
       const cellPreparedEvent = <any>{
         rowType: 'data',
         column: { allowEditing: true },
-        data: { isAssembly: false },
+        data: { isDesignation: false },
         cellElement: cellElement,
       };
 
@@ -813,7 +813,7 @@ describe('SummaryGridComponent', () => {
       const cellPreparedEvent = <any>{
         rowType: 'header', // Different row type
         column: { allowEditing: true },
-        data: { isAssembly: true },
+        data: { isDesignation: true },
         cellElement: cellElement,
       };
 
@@ -831,7 +831,7 @@ describe('SummaryGridComponent', () => {
       const cellPreparedEvent = <any>{
         rowType: 'data',
         column: { allowEditing: false }, // Column does not allow editing
-        data: { isAssembly: true },
+        data: { isDesignation: true },
         cellElement: cellElement,
       };
 
@@ -1256,11 +1256,11 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('Option Changed Handling', () => {
-    it('should apply sorting for isAssembly and itemId columns when any column sort order changes', () => {
+    it('should apply sorting for isDesignation and itemId columns when any column sort order changes', () => {
       // Arrange
       const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
-      jest.spyOn(columnDefinitions, 'isAssembly', 'get').mockReturnValue({
-        dataField: 'isAssembly',
+      jest.spyOn(columnDefinitions, 'isDesignation', 'get').mockReturnValue({
+        dataField: 'isDesignation',
         sortIndex: 0,
       });
       jest.spyOn(columnDefinitions, 'itemId', 'get').mockReturnValue({
@@ -1292,7 +1292,7 @@ describe('SummaryGridComponent', () => {
 
       // Assert
       expect(instance.columnOption).toHaveBeenCalledTimes(2);
-      expect(instance.columnOption).toHaveBeenNthCalledWith(1, 'isAssembly', {
+      expect(instance.columnOption).toHaveBeenNthCalledWith(1, 'isDesignation', {
         sortOrder: 'desc',
         sortIndex: 0,
       });

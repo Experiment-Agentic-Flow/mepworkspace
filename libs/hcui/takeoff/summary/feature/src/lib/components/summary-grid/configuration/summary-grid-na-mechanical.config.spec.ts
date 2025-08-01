@@ -59,7 +59,7 @@ describe('SummaryGridNaMechanicalConfig', () => {
 
   it('should provide the right columns with workBreakdownExtendedColumns to summary grid for NA Mechanical', () => {
     const dataFields = [
-      'isAssembly',
+      'isDesignation',
       'itemId',
       'itemType',
       'catalogNumber',
