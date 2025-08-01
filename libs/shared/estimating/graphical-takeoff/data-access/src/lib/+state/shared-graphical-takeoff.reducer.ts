@@ -4,6 +4,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
+  MiscFabricGroupType,
   MODES,
   MultiPageRunInfo,
   scaleCalibrationToolName,
@@ -31,7 +32,7 @@ export interface SharedGraphicalTakeoffState {
   multiPageRunInfo: MultiPageRunInfo;
   mergeMode: boolean;
   splitMode: boolean;
-  selectionRectangle: {groupId: string}
+  selectionRectangle: {groupId: string, groupType: MiscFabricGroupType};
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -117,12 +118,13 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.saveSelectionRectangle, (state, action) => { 
     const rectangle = {
       groupId: action.rectangleToSave.groupId,
+      groupType: MiscFabricGroupType.selectionRectangle,
     }
 
     return {...state, selectionRectangle: {...rectangle}};
   }),
   on(SharedGraphicalTakeoffActions.cancelSelectionRectangle, (state) => {
-    return { ...state, selectionRectangle: null };
+    return { ...state, selectionRectangle: null};
   }),
   on(SharedGraphicalTakeoffActions.setPendingCalibrationScale, (state, action) => {
     if (!state.canvasTool || state.canvasTool.name !== scaleCalibrationToolName) {
