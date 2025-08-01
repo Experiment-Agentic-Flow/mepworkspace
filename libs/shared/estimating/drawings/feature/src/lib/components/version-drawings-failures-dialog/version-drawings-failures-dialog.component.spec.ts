@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { VersionDrawingsFailuresDialogComponent } from './version-drawings-failures-dialog.component';
 
 describe('VersionDrawingsFailuresDialogComponent  ', () => {

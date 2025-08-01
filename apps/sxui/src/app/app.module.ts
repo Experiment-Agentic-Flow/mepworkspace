@@ -62,8 +62,8 @@ import {
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';

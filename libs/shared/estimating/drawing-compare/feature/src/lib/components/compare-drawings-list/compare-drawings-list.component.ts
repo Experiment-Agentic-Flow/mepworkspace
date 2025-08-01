@@ -4,7 +4,7 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { CompareDrawingsListGridConfig } from './configuration/compare-drawings-list-grid-config';
 import { Subject, combineLatest, takeUntil } from 'rxjs';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { DrawingGridColumnDefinition } from '@hcworkspace/shared/estimating/drawings/feature';
 
 @Component({

@@ -20,7 +20,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Guid } from 'guid-typescript';

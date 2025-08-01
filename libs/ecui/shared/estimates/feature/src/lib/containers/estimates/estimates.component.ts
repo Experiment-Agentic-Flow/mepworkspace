@@ -1,6 +1,6 @@
 import { Component, ViewChild, OnInit, OnDestroy, AfterViewChecked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, forkJoin, Observable, of, Subject } from 'rxjs';
 import { map, first, filter, withLatestFrom, combineLatestWith } from 'rxjs/operators';
 import { takeUntil } from 'rxjs/operators';

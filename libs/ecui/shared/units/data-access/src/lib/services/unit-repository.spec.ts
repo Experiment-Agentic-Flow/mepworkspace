@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { UnitRepository } from './unit-repository';
 import { UnitService } from './units.service';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { UnitDto } from '../models/dto/unit-dto';
 import { UnitTypeDto } from '../models/dto/unittype';

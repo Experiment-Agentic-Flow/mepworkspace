@@ -1,5 +1,5 @@
 import { inject, TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TakeoffAutoFittingsGridColumnDefinition } from './takeoff-auto-fittings-preview-grid-column-definition';
 
 describe('TakeoffAutoFittingsGridColumnDefinition', () => {

@@ -7,8 +7,8 @@ import { CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewGroupR
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { RepositoryById, TrackableChangeAddRecord, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SpreadsheetClipboard, SpreadsheetClipboardCell, SpreadsheetClipboardRow } from '@hcworkspace/ecui/ui-common';
 import { of, throwError } from 'rxjs';
 import { CostItem } from '../../../data/CostItem';

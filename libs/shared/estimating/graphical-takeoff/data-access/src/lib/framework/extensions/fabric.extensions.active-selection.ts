@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ConnectedObject } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { IObjectOptions } from 'fabric/fabric-impl';
 import { MultipleSelectionService } from '../../application-services/multiple-selection.service';
 import Connection from '../core/connection';
