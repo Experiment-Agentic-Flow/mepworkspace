@@ -1,7 +1,7 @@
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApiErrorComponent } from './apiError.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store } from '@ngrx/store';
 import { Routes } from '@angular/router';

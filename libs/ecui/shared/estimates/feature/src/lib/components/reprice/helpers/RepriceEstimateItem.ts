@@ -7,7 +7,7 @@ import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-
 import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
 import { DeletedRepricingItem } from './DeletedRepricingItem';
 import { SortingColumnHeadersLogic } from '@hcworkspace/ecui/ui-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { take } from 'rxjs/operators';
 import { BaseModalData } from '@hcworkspace/ecui/ui-common';
 

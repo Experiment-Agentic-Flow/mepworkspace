@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { NotificationCardComponent } from '@hcworkspace/shared/user-interface/mep-notification-card';
 import { SummaryFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';

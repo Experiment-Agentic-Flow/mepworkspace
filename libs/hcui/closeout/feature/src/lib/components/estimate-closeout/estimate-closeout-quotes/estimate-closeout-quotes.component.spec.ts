@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateCloseoutQuotesComponent } from './estimate-closeout-quotes.component';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
 import { MockComponent, MockService } from 'ng-mocks';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';

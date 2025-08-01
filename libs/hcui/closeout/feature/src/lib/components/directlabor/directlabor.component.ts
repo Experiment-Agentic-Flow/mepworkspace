@@ -2,7 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter, DestroyRef, inject } fr
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { Observable } from 'rxjs';
 import { cloneDeep } from 'lodash';
-import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
+import { TranslocoService, getBrowserCultureLang } from '@jsverse/transloco';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';

@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, ViewChild, Output, EventEmitter, ElementRef, OnDestroy } from '@angular/core';
 import { UnitsFacade, EditingUnitRow, UnitOfMeasureToFrom, UnitService, UnitTypeTypeName, UnitSystemName } from '@hcworkspace/ecui/shared/units/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { UnitType as UnitTypeVM } from '@hcworkspace/ecui/shared/units/data-access';

@@ -12,7 +12,7 @@ import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { AssembliesService } from '../services/assemblies.service';
 import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
 import { AssembliesFacade } from './assemblies.facade';

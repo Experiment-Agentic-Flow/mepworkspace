@@ -4,7 +4,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementsEvents } from '@hcworkspace/shared/estimating/measurements/api';
 import { Measurement, MeasurementPatch } from '@hcworkspace/shared/estimating/measurements/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { MeasurementService } from '../services/measurement.service';

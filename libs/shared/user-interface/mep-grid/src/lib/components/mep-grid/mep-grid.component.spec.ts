@@ -12,7 +12,7 @@ import {
   MEPToolbarItem,
   ToolbarTemplatesComponent,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import dxDataGrid, {
   CellPreparedEvent,
