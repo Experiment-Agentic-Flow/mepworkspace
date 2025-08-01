@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
+  FabricSelectionRectangle,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
@@ -19,7 +20,7 @@ import { thirdHarmonicL1 } from 'libs/electricaldomain/common/data-access/src/li
   providedIn: 'root',
 })
 export class SelectionRectangleToolHandler extends CanvasToolHandler {
-  private rectangle: fabric.Rect;
+  private selectionRectangle: FabricSelectionRectangle;
   private mouseStartCoord: { x: number; y: number };
 
   constructor(
@@ -52,39 +53,38 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
     this.sharedGraphicalTakeoffFacade.hideAnnotationButtons();
     this.mouseStartCoord = this.canvas.getPointer(event.e);
     this.options.groupId = ObjectUtils.generateGuid();
-    this.rectangle = this.objectFactory.buildRectangle(
+    this.selectionRectangle = this.objectFactory.buildRectangle(
       this.options,
       this.mouseStartCoord.y,
       this.mouseStartCoord.x,
       0,
       0
-    );
+    ) as FabricSelectionRectangle;
 
-    this.utilities.setObjectSpecialStyle(this.rectangle);
-    this.rectangle.setCoords();
-    this.canvas.add(this.rectangle);
+    this.utilities.setObjectSpecialStyle(this.selectionRectangle);
+    this.selectionRectangle.setCoords();
+    this.canvas.add(this.selectionRectangle);
   }
 
    onMouseUp(): void {
-    if (this.rectangle) {
-      if (!this.rectangle.isValidSize()) {
-        this.canvas.remove(this.rectangle);
+    if (this.selectionRectangle) {
+      if (!this.selectionRectangle.isValidSize()) {
+        this.canvas.remove(this.selectionRectangle);
         this.canvas.requestRenderAll();
 
         this.resetRun();
       } else {
-        this.rectangle.setCoords();
+        this.selectionRectangle.setCoords();
 
-        this.utilities.moveToMainCanvas(this.rectangle);
-        this.sharedGraphicalTakeoffFacade.saveSelectionRectangle([this.rectangle]);
-        this.sharedGraphicalTakeoffFacade.displayAnnotationButtons(this.rectangle);
+        this.utilities.moveToMainCanvas(this.selectionRectangle);
+        this.sharedGraphicalTakeoffFacade.saveSelectionRectangle(this.selectionRectangle);
         this.resetToolState();
       }
     }
   }
 
   onMouseMove(event) {
-    if (this.rectangle) {
+    if (this.selectionRectangle) {
       // Resize object as mouse moves
       const coords = this.canvas.getPointer(event.e);
 
@@ -103,16 +103,16 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
         top = this.mouseStartCoord.y + 0.5 * height;
       }
 
-      this.calculate.setRectangleDimensions(this.rectangle, Math.abs(width), Math.abs(height));
-      this.rectangle.set({ left, top });
+      this.calculate.setRectangleDimensions(this.selectionRectangle, Math.abs(width), Math.abs(height));
+      this.selectionRectangle.set({ left, top });
 
-      this.rectangle.setCoords();
+      this.selectionRectangle.setCoords();
       this.canvas.requestRenderAll();
     }
   }
 
    private resetRun() {
-    this.rectangle = null;
+    this.selectionRectangle = null;
   }
   
 

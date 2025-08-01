@@ -23,6 +23,7 @@ export class DateTimeInputComponent implements OnInit, OnChanges {
     @Input() showTime = false;
     @Input() showShort = false;
     @Input() isCssMedium = false;
+    @Input() dateTimeValidator: (date: Date) => boolean;
     @Output() dateTimeValueChanged = new EventEmitter<Date>();
 
     wijmoFormat: string = "";
