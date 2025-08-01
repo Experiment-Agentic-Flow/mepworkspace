@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-inferrable-types */
 import { Component, Input, Output, EventEmitter, OnDestroy, ViewChild } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { FieldPath, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
 import { KeyboardEventKey } from '../common/keyboard';

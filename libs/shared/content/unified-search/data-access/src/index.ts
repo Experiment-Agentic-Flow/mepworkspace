@@ -15,3 +15,4 @@ export * from './lib/+state/scope/scope.service';
 export * from './lib/+state/scope/scoped.store';
 export * from './lib/+state/result-filter/result-filter.facade';
 export * from './lib/+state/result-filter/result-filter.effects';
+export * from './lib/service/search-adapter-registry.service';

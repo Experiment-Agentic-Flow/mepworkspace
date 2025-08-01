@@ -3,7 +3,7 @@ import { Component, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { ProtectionComponent } from 'electricaldomain/common/components/protection';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';

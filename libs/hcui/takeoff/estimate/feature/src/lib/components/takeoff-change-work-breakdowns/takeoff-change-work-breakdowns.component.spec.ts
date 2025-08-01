@@ -13,7 +13,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { TakeoffChangeWorkBreakdownsComponent } from './takeoff-change-work-breakdowns.component';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';

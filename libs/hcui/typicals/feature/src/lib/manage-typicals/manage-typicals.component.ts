@@ -10,7 +10,7 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
 import { cloneDeep, isEqual } from 'lodash';
 import { NgxTrimDirectiveModule } from 'ngx-trim-directive';

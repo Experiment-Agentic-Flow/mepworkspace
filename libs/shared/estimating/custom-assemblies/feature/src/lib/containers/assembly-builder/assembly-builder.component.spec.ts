@@ -10,7 +10,7 @@ import {
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 
 import { MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, take } from 'rxjs';

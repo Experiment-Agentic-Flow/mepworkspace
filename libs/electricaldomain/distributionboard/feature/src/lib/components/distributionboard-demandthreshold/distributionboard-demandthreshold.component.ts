@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, Signal } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 import { DistributionBoardFacade, Diversity, DiversityMode, DiversityOptions } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 

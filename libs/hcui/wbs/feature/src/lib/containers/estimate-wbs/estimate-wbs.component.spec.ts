@@ -5,7 +5,7 @@ import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockService } from 'ng-mocks';
 import { EstimateCategoryGridConfig } from './configuration/estimate-category-grid-config';
 import { WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
-import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';

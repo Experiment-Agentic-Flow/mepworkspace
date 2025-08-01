@@ -2,7 +2,7 @@ import { Component, Input, OnInit, OnDestroy, EventEmitter, Output, ViewChild, E
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { take, takeUntil } from 'rxjs/operators';
 import { KeyboardEventKey, TextInputLogic, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService } from '@hcworkspace/ecui/ui-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 // TODO: Import FileHelper form projects feature lib index.ts
 import { FieldUtils, FileHelper } from '@hcworkspace/ecui/utils-common';
 import { LibraryData, AssembliesFacade, Assembly, AssemblyToggleItem } from '@hcworkspace/ecui/shared/cost-library/data-access';

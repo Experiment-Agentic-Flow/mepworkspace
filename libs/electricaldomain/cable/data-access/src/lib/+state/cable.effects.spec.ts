@@ -8,7 +8,7 @@ import { CableEffects } from './cable.effects';
 import { CableFacade } from './cable.facade';
 import { HttpClientModule } from '@angular/common/http';
 import { CableDataAccessConfig } from '../config/cable.config';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('CableEffects', () => {
   let actions: Observable<Action> = of();

@@ -20,7 +20,7 @@ import {
 import { EditingWbsRow } from '../../wbs-model';
 import { takeUntil } from 'rxjs/operators';
 import { Observable, Subject } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   AutoCompleteComponent,
   NameSearchProvider,

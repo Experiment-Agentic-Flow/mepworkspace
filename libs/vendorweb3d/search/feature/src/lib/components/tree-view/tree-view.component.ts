@@ -23,7 +23,7 @@ import { SearchViewModes, ToggleButton, TreeViewType } from '@hcworkspace/vendor
 })
 export class TreeViewComponent implements OnInit, OnDestroy {
   @ViewChild(DxTreeViewComponent, { static: false }) treeView: DxTreeViewComponent;
-  @Input() isBasicTreeStucture: boolean;
+  @Input() isBasicTreeStructure: boolean;
   @Output() treeViewChanged = new EventEmitter<void>();
 
   private readonly unsubscribe$ = new Subject<void>();
@@ -64,7 +64,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
 
   createTreeViewButtons(): void {
     this.buttons.forEach((btn) => {
-      btn.isSelected = btn.label === (this.isBasicTreeStucture ? TreeViewType.BASIC : TreeViewType.ADVANCED);
+      btn.isSelected = btn.label === (this.isBasicTreeStructure ? TreeViewType.BASIC : TreeViewType.ADVANCED);
     });
   }
 
@@ -108,7 +108,7 @@ export class TreeViewComponent implements OnInit, OnDestroy {
             const basicPathSegments = advancedPathSegments.filter((_, idx) =>
               [this.unitsIndex, this.manufacturerIndex, this.productlineIndex].includes(idx)
             );
-            this.initialPathSegments = this.isBasicTreeStucture ? basicPathSegments : advancedPathSegments;
+            this.initialPathSegments = this.isBasicTreeStructure ? basicPathSegments : advancedPathSegments;
           }
         })
       )
@@ -212,11 +212,11 @@ export class TreeViewComponent implements OnInit, OnDestroy {
   }
 
   toggle(event: ToggleButton): void {
-    this.isBasicTreeStucture = event.label === TreeViewType.BASIC;
+    this.isBasicTreeStructure = event.label === TreeViewType.BASIC;
     this.isLoading = true;
     this.switchingBetweenTreeViews = true;
 
-    this.searchFacade.toggleTreeViewBasicStructure(this.isBasicTreeStucture);
+    this.searchFacade.toggleTreeViewBasicStructure(this.isBasicTreeStructure);
     this.treeViewChanged.emit();
   }
 

@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
 import { StateService } from '../../../application-services/state.service';
 import { CustomCellTemplateComponent } from '../templates/custom-cell-template/custom-cell-template.component';
@@ -127,7 +127,7 @@ export class TakeoffItemGridColumnDefinition {
       width: 85,
       dataField: columnName + '.value',
       name: columnName,
-      dataType: 'string',
+      dataType: unitSuffix ? 'number' : 'string',
       visible: true,
       caption: columnName.split(',')[0] + unitSuffix,
       allowEditing: true,

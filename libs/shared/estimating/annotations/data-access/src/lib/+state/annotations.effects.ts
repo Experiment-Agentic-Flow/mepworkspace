@@ -17,7 +17,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
@@ -117,22 +117,14 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  updateAnnotationGroup$ = createEffect(() =>
+  updateAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationActions.updateAnnotationGroup),
-      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
-      concatMap(([action, userId, userName]) => {
-        if (!action.payload.user) {
-          action.payload.user = {
-            id: userId,
-            name: userName,
-          };
-        }
-
-        return this.annotationsService.saveAnnotationGroup(action.payload).pipe(
-          map(() => {
+      ofType(AnnotationActions.updateAnnotationGroups),
+      concatMap((action) => {
+        return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
+          map((_) => {
             this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.updateAnnotationGroupSuccess(action.payload);
+            return AnnotationActions.updateAnnotationGroupsSuccess(action.payload);
           }),
           catchError((_) => {
             return of(AnnotationActions.annotationsError());
@@ -615,7 +607,15 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           annotation.takeoffId = action.takeoffId;
         });
 
-        return of(AnnotationActions.updateAnnotationGroup(group));
+        return of(
+          AnnotationActions.updateAnnotationGroups([
+            {
+              annotationGroup: group,
+              crudOperation: CrudOperation.save,
+              actionType: null,
+            },
+          ])
+        );
       })
     )
   );

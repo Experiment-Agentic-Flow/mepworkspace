@@ -63,8 +63,8 @@ import {
   unlinkTakeoffsSuccess,
   updateAnnotationBaseFilters,
   updateAnnotationFilterCategories,
-  updateAnnotationGroup,
-  updateAnnotationGroupSuccess,
+  updateAnnotationGroups,
+  updateAnnotationGroupsSuccess,
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   updateAnnotationScale,
   updateAnnotationScaleFailure,
@@ -94,7 +94,7 @@ export interface AnnotationsState {
   annotationGroupsBeingSaved: AnnotationGroup[];
   currentAnnotation: AnnotationGroup;
   promptDeleteLinkedGroupId: string;
-  isAnnotationGroupUpdated: boolean;
+  isAnnotationGroupsUpdated: boolean;
   isAnnotationGroupDeleted: boolean;
   isAnnotationGroupError: boolean;
   isAnnotationScaleUpdated: boolean;
@@ -135,7 +135,7 @@ export const initialState: AnnotationsState = {
   annotationGroupsBeingSaved: [],
   currentAnnotation: null,
   promptDeleteLinkedGroupId: null,
-  isAnnotationGroupUpdated: false,
+  isAnnotationGroupsUpdated: false,
   isAnnotationGroupDeleted: false,
   isAnnotationGroupError: false,
   isAnnotationScaleUpdated: false,
@@ -506,26 +506,8 @@ export function annotationsReducer(
       };
       break;
     }
-    case updateAnnotationGroupSuccess.type: {
-      const group = action.payload;
-      const updatedList = [...state.annotationGroups];
-
-      const replacedAnnotationGroups: AnnotationGroup[] = [];
-      const groupIndex = updatedList.findIndex((x) => x.id === group.id);
-      if (groupIndex > -1) {
-        const replaced = updatedList.splice(groupIndex, 1);
-        replacedAnnotationGroups.push(replaced[0]);
-      }
-
-      updateMultiPageGroups(updatedList, action.payload);
-
-      state = {
-        ...state,
-        annotationGroups: [...updatedList, action.payload],
-        annotationsSaved: buildAnnotationsSaved([group.id], group.drawingId, replacedAnnotationGroups),
-        isAnnotationGroupUpdated: true,
-        currentAnnotation: null,
-      };
+    case updateAnnotationGroupsSuccess.type: {
+      state = { ...onSave(state, action.payload), isAnnotationGroupsUpdated: true };
       break;
     }
     case updateLinkedViewAnnotationSuccess.type: {
@@ -545,11 +527,11 @@ export function annotationsReducer(
       };
       break;
     }
-    case updateAnnotationGroup.type: {
+    case updateAnnotationGroups.type: {
       state = {
         ...state,
         isAnnotationGroupError: false,
-        isAnnotationGroupUpdated: false,
+        isAnnotationGroupsUpdated: false,
       };
       break;
     }

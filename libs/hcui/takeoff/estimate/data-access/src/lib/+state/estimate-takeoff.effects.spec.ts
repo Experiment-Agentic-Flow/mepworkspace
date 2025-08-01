@@ -1,21 +1,22 @@
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
+import * as rxjs from 'rxjs';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { EstimateLineItemService } from '../services/estimate-line-item.service';
+import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
-import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
-import { Router } from '@angular/router';
-import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
-import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -51,10 +52,7 @@ describe('EstimateTakeoffEffects', () => {
       laborValues: {},
     };
     const estimateItemServiceStub = MockService(EstimateLineItemService, {
-      updateEstimateLineItemQuantity() {
-        return EMPTY;
-      },
-      createEstimateLineItem() {
+      createComponentLineItem() {
         return EMPTY;
       },
       deleteEstimateLineItems() {
@@ -357,53 +355,6 @@ describe('EstimateTakeoffEffects', () => {
     });
   });
 
-  describe('updateEstimateLineItemQuantity$', () => {
-    it('should call updateEstimateLineItemQuantity() method and dispatch updateLineItemQuantitySuccess() action when service result is valid', () => {
-      const estimateItem: EstimateLineItem = mockLineItem;
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = jest.spyOn(estimateItemService, 'updateEstimateLineItemQuantity').mockReturnValue(of(true));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = jest.spyOn(toastServiceStub, 'success');
-
-      actions$.next(EstimateTakeoffActions.updateLineItemQuantity({ itemId: '12345', quantity: 789 }));
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.updateEstimateLineItemQuantity$.subscribe(
-        (action) => emits.push(action),
-        () => {}
-      );
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.updateLineItemQuantitySuccess());
-      expect(serviceSpy).toHaveBeenCalledWith('12345', 789);
-    });
-
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.updateEstimateLineItemQuantity()', () => {
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
-
-      const errorMessage = { message: 'Server error' };
-      estimateItemService.updateEstimateLineItemQuantity = jest
-        .fn()
-        .mockName('updateLineItemQuantity')
-        .mockReturnValue(throwError(errorMessage));
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(EstimateTakeoffActions.updateLineItemQuantity({ itemId: '12345', quantity: 789 }));
-
-      const emits = [];
-      effect.updateEstimateLineItemQuantity$.subscribe(
-        (action) => emits.push(action),
-        () => {}
-      );
-
-      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      expect(createToastSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('deleteLineItemsByAnnotationGroup$', () => {
     it('should call deleteEstimateLineItems() method and dispatch deleteLineItemsByAnnotationGroupSuccess when the service result is valid', () => {
       const toastServiceStub = TestBed.inject(ToastService);
@@ -451,46 +402,139 @@ describe('EstimateTakeoffEffects', () => {
     });
   });
 
-  describe('updateLineItemQuantities$', () => {
-    it('should call updateLineItemQuantities() method and dispatch updateLineItemQuantitiesSuccess() action when service result is valid', () => {
+  describe('updateLineItemsQuantities$', () => {
+    it('should process batch updates with zip() and dispatch updateLineItemsQuantitiesSuccess() with all line item IDs', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const serviceSpy = jest.spyOn(estimateItemService, 'updateLineItemQuantities').mockReturnValue(of(true));
 
-      actions$.next(EstimateTakeoffActions.updateLineItemQuantities({ itemId: '12345', count: 7, length: 3 }));
+      const batchData = [
+        { itemId: '12345', count: 7, length: 3 },
+        { itemId: '67890', count: 2, length: 5 },
+      ];
+
+      actions$.next(
+        EstimateTakeoffActions.updateLineItemsQuantities({
+          estimateLineItemsDataBatch: batchData,
+        })
+      );
+
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emits = [];
-      effect.updateLineItemQuantities$.subscribe(
+      effect.updateLineItemsQuantities$.subscribe(
         (action) => emits.push(action),
         () => {}
       );
 
-      expect(emits[0]).toEqual(EstimateTakeoffActions.updateLineItemQuantitiesSuccess({ lineItemId: '12345' }));
-      expect(serviceSpy).toHaveBeenCalledWith('12345', 7, 3);
+      expect(emits[0]).toEqual(
+        EstimateTakeoffActions.updateLineItemsQuantitiesSuccess({
+          lineItemId: ['12345', '67890'],
+        })
+      );
+
+      expect(serviceSpy).toHaveBeenCalledTimes(2);
+      expect(serviceSpy).toHaveBeenNthCalledWith(1, '12345', 7, 3);
+      expect(serviceSpy).toHaveBeenNthCalledWith(2, '67890', 2, 5);
     });
 
-    it('should dispatch estimateTakeoffError action when there is an error thrown by estimateItemService.updateLineItemQuantities()', () => {
+    it('should handle failures for some items in the batch and still process the successful ones', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
+      const errorToastSpy = jest.spyOn(toastServiceStub, 'error');
 
-      const errorMessage = { message: 'Server error' };
-      estimateItemService.updateLineItemQuantities = jest
-        .fn()
-        .mockName('updateLineItemQuantity')
-        .mockReturnValue(throwError(errorMessage));
+      jest.spyOn(estimateItemService, 'updateLineItemQuantities').mockImplementation((itemId) => {
+        if (itemId === '12345') {
+          return of(true);
+        } else {
+          return throwError({ message: 'Server error' });
+        }
+      });
+
+      const batchData = [
+        { itemId: '12345', count: 7, length: 3 },
+        { itemId: '67890', count: 2, length: 5 },
+      ];
+
+      actions$.next(
+        EstimateTakeoffActions.updateLineItemsQuantities({
+          estimateLineItemsDataBatch: batchData,
+        })
+      );
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
-      actions$.next(EstimateTakeoffActions.updateLineItemQuantities({ itemId: '12345', count: 7, length: 3 }));
 
       const emits = [];
-      effect.updateLineItemQuantities$.subscribe(
+      effect.updateLineItemsQuantities$.subscribe(
         (action) => emits.push(action),
         () => {}
       );
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      expect(createToastSpy).toHaveBeenCalled();
+      expect(errorToastSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch estimateTakeoffError action when all updates fail', () => {
+      const estimateItemService = TestBed.inject(EstimateLineItemService);
+      const toastServiceStub = TestBed.inject(ToastService);
+      const errorToastSpy = jest.spyOn(toastServiceStub, 'error');
+
+      const errorMessage = { message: 'Server error' };
+      estimateItemService.updateLineItemQuantities = jest
+        .fn()
+        .mockName('updateLineItemQuantities')
+        .mockReturnValue(throwError(errorMessage));
+
+      const batchData = [
+        { itemId: '12345', count: 7, length: 3 },
+        { itemId: '67890', count: 2, length: 5 },
+      ];
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      actions$.next(
+        EstimateTakeoffActions.updateLineItemsQuantities({
+          estimateLineItemsDataBatch: batchData,
+        })
+      );
+
+      const emits = [];
+      effect.updateLineItemsQuantities$.subscribe(
+        (action) => emits.push(action),
+        () => {}
+      );
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      expect(errorToastSpy).toHaveBeenCalled();
+    });
+
+    it('should dispatch estimateTakeoffError if the zip operator itself fails', () => {
+      // Arrange
+      const toastService = TestBed.inject(ToastService);
+      const errorToastSpy = jest.spyOn(toastService, 'error');
+
+      // Mock the 'zip' operator to return a failing observable. This directly triggers the
+      // effect's outer catchError block, simulating an unexpected failure during batch processing.
+      const zipSpy = jest.spyOn(rxjs, 'zip').mockReturnValue(throwError(() => new Error('Zip operator failure')));
+
+      const batchData = [{ itemId: '123', count: 1, length: 1 }];
+
+      actions$.next(
+        EstimateTakeoffActions.updateLineItemsQuantities({
+          estimateLineItemsDataBatch: batchData,
+        })
+      );
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      const emittedActions = [];
+
+      // Act
+      effect.updateLineItemsQuantities$.subscribe((action) => {
+        emittedActions.push(action);
+      });
+
+      // Assert
+      expect(zipSpy).toHaveBeenCalled();
+      expect(emittedActions[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      expect(errorToastSpy).toHaveBeenCalledWith('estimateTakeoffFeature.updateItem.failedUpdate');
     });
   });
 
@@ -514,7 +558,7 @@ describe('EstimateTakeoffEffects', () => {
       actions$.next(
         EstimateTakeoffActions.deleteLineItemsByAnnotations({
           itemIds: ['id1', 'id2'],
-          annotationDetails: annotationDetails,
+          annotationDetails: [annotationDetails],
         })
       );
       const effect = TestBed.inject(EstimateTakeoffEffects);
@@ -526,7 +570,7 @@ describe('EstimateTakeoffEffects', () => {
       );
 
       expect(emits[0]).toEqual(
-        EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({ annotationDetails: annotationDetails })
+        EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess({ annotationDetails: [annotationDetails] })
       );
       expect(serviceSpy).toHaveBeenCalledWith(['id1', 'id2']);
     });
@@ -549,7 +593,7 @@ describe('EstimateTakeoffEffects', () => {
       actions$.next(
         EstimateTakeoffActions.deleteLineItemsByAnnotations({
           itemIds: ['id1', 'id2'],
-          annotationDetails: annotationDetails,
+          annotationDetails: [annotationDetails],
         })
       );
 

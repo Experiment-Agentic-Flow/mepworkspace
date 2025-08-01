@@ -3,7 +3,7 @@ import { CostDto, CostLibraryItemService, ItemDto } from '@hcworkspace/ecui/shar
 import { CostItem, Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { of } from 'rxjs';
 import { DisplayCategory } from '@hcworkspace/ecui/utils-common';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import { RepriceComponent } from './reprice.component';
 import { RepriceMode } from './helpers/reprice-mode';

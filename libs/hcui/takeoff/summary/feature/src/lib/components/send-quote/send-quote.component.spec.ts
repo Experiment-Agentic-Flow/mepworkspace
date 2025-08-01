@@ -4,8 +4,8 @@ import { AbstractControl, FormBuilder, FormsModule, NG_ASYNC_VALIDATORS, NgForm 
 import { RouterTestingModule } from '@angular/router/testing';
 import { StateService, SummaryFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
-import { TranslocoModule, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoModule, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockDirective } from 'ng-mocks';
 import { FeatureToggleDirective } from 'ngx-feature-toggle';
 import { of } from 'rxjs';

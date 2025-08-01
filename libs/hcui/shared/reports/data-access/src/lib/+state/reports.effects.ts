@@ -7,7 +7,7 @@ import { delay, filter } from 'rxjs/operators';
 import { ReportsService } from '../services/reports.service';
 import { RefreshTokenFailureAction, RefreshTokenSuccessAction, ReportsActions } from './reports.actions';
 import { ReportsFacade } from './reports.facade';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable()
 export class ReportsEffects {

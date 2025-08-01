@@ -33,23 +33,14 @@
         type="default"
         (onClick)="downloadFiles()"
       ></dx-button>
-      <mep-altcha-status
-        *ngIf="isAltchaStatusVisible"
-        [altchaStatusConfig]="altchaStatusConfig"
-      ></mep-altcha-status>
     </div>
     <div class="downloading-container" *ngIf="isDownloading">
       <dx-load-indicator id="small-indicator" height="20" width="20"></dx-load-indicator>
       <div class="downloading">
-        {{
-          isDownloadingSingleFile
-          ? 'Downloading File...'
-          : downloadProgressPercent > 0
-            ? 'Downloading Files... (' + downloadProgressPercent + '%)'
-            : 'Downloading Files...'
-        }}
+        {{ downloadStatusMessage }}
       </div>
       <dx-button
+        *ngIf="!isCancelingDownload"
         class="btn outlined"
         text="Cancel Download"
         stylingMode="outlined"
