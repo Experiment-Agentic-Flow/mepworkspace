@@ -6,6 +6,13 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { MockService } from 'ng-mocks';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
+
+// Create a mock for the LocaleService
+const mockLocaleService = {
+  getLocale: () => 'en-US',
+  registerAllLocales: () => {}
+};
 
 describe('LoadComponent', () => {
   let component: LoadComponent;
@@ -27,7 +34,7 @@ describe('LoadComponent', () => {
           }
         })
       ],
-      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore()]
+      providers: [{ provide: LoadFacade, loadFacadeStub }, provideMockStore(), { provide: LocaleService, useValue: mockLocaleService }]
     }).compileComponents();
   });
    
