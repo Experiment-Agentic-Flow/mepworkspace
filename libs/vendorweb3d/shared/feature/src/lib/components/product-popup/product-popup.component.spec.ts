@@ -51,6 +51,7 @@ describe('ProductPopupComponent', () => {
       downloading: new Subject<DownloadState>(),
       downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
+      isDownloadInProgress: jest.fn(),
       checkDownloadingProgress: jest.fn(),
       resetObservables: jest.fn(),
       downloadFilesSuccess: new Subject<DownloadFilesData>(),
@@ -187,8 +188,8 @@ describe('ProductPopupComponent', () => {
         image: '',
         applicationVersion: null,
       }];
-      component.addFilesToDownloadList({downloadOption: MultiDownloadOptions.ITM});
-      expect(component.selectedDownloadOptions).toStrictEqual({downloadOption: MultiDownloadOptions.ITM});
+      component.addFilesToDownloadList({ downloadOption: MultiDownloadOptions.ITM });
+      expect(component.selectedDownloadOptions).toStrictEqual({ downloadOption: MultiDownloadOptions.ITM });
       expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
         [component.productFilesList[0]],
         DownloadScreenType.ProductPopup
@@ -200,6 +201,17 @@ describe('ProductPopupComponent', () => {
         true
       );
       expect(component.showToastNotification).toBe(true);
+    });
+
+    it('should show DownloadInProgress popup if a download is already in progress when initiateFileDownload is called', () => {
+      const isDownloadInProgressSpy = jest.spyOn(downloadFilesService, 'isDownloadInProgress').mockReturnValue(true);
+      const switchPopupSpy = jest.spyOn(popupService, 'switchPopup');
+      const event = { downloadOptions: { downloadOption: MultiDownloadOptions.ITM }, fileId: 123 };
+
+      component.initiateFileDownload(event);
+
+      expect(isDownloadInProgressSpy).toHaveBeenCalled();
+      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.DownloadInProgress);
     });
 
     it('should prompt user to authenticate when not authenticated', () => {
@@ -215,7 +227,7 @@ describe('ProductPopupComponent', () => {
         fileName: 'file1',
         id: '1itm',
         productId: 1,
-        image: '' ,
+        image: '',
         applicationVersion: null,
       }];
 
@@ -281,7 +293,7 @@ describe('ProductPopupComponent', () => {
         screenType: DownloadScreenType.ProductPopup,
         filesIds: failedProductIds,
       });
-      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(failedProductIds.length, '560px');
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(failedProductIds.length, undefined, '560px');
       expect(component.toastConfig).toEqual({});
       expect(component.showToastNotification).toBe(true);
     });
@@ -289,9 +301,18 @@ describe('ProductPopupComponent', () => {
     it('should display toast notification on downloadFilesFailed even if no failed product IDs', () => {
       component.ngOnInit();
       downloadFilesService.downloadFilesFailed.next({ screenType: DownloadScreenType.ProductPopup, filesIds: [] });
-      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(0, '560px');
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(0, undefined, '560px');
       expect(component.toastConfig).toEqual({});
       expect(component.showToastNotification).toBe(true)
+    });
+
+    it('should display toast notification if downloadFilesFailed with message', () => {
+      component.ngOnInit();
+      downloadFilesService.downloadFilesFailed.next(
+        { screenType: DownloadScreenType.ProductPopup, message: 'Test message', filesIds: [] });
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(0, 'Test message', '560px');
+      expect(component.toastConfig).toEqual({});
+      expect(component.showToastNotification).toBe(true);
     });
 
     it('should handle browser not supported error', () => {
