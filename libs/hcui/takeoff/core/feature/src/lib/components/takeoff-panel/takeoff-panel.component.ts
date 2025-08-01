@@ -70,7 +70,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
     this.toggleVisibilityOnOpenChange();
 
-    // handles the commit of a takeoff linked to an annotation group
     this.takeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroups) => {
       this.committed.emit(annotationGroups);
     });
