@@ -237,6 +237,23 @@ describe('TakeoffPanelComponent', () => {
           expect(component.committed.emit).not.toHaveBeenCalled();
         });
 
+        it('should call takeoffPanelBusy when commitTakeoff$ emits and form is valid', () => {
+          const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
+          jest.spyOn(takeoffPanelFacade, 'takeoffPanelBusy');
+
+          const fixture = TestBed.createComponent(TakeoffPanelComponent);
+          const component = fixture.componentInstance;
+          jest.spyOn(component.takeoffPanelForm, 'valid', 'get').mockReturnValue(true);
+          jest.spyOn(component.committed, 'emit');
+          fixture.detectChanges();
+
+          const annotationGroups = [{ id: '123', name: 'Test Group' }];
+          commitTakeoffSubject.next(annotationGroups);
+
+          expect(takeoffPanelFacade.takeoffPanelBusy).toHaveBeenCalled();
+          expect(component.committed.emit).toHaveBeenCalledWith(annotationGroups);
+        });
+
         it('should emit committed event when graphicalTakeoff signal is false', () => {
           const takeoffPanelFacade = TestBed.inject(TakeoffPanelFacade);
           jest.spyOn(takeoffPanelFacade, 'takeoffPanelCommitted');
@@ -300,12 +317,10 @@ describe('TakeoffPanelComponent', () => {
         fixture.componentInstance.takeoffPanelForm.setErrors(null);
         fixture.detectChanges();
 
-        // Act
         fixture.componentInstance.takeoffPanelForm.setErrors({});
         fixture.detectChanges();
         const commitButton = commitButtonQuery(fixture);
 
-        // Assert
         expect(commitButton.disabled).toEqual(true);
       });
 
@@ -313,12 +328,10 @@ describe('TakeoffPanelComponent', () => {
         const fixture = TestBed.createComponent(TakeoffPanelComponent);
         fixture.detectChanges();
 
-        // Act
         fixture.componentInstance.takeoffPanelForm.setErrors(null);
         fixture.detectChanges();
         const commitButton = commitButtonQuery(fixture);
 
-        // Assert
         expect(commitButton.disabled).toEqual(false);
       });
 
@@ -331,7 +344,6 @@ describe('TakeoffPanelComponent', () => {
         const fixture = TestBed.createComponent(TakeoffPanelComponent);
         fixture.detectChanges();
 
-        // Act
         statusChangeSubject.next('PENDING');
         fixture.detectChanges();
         let commitButton = commitButtonQuery(fixture);
@@ -391,10 +403,8 @@ describe('TakeoffPanelComponent', () => {
       const { fixture, controls } = setupFixtureWithControls();
       fixture.detectChanges();
 
-      // Act
       takeoffErrorSubject.next({});
 
-      // Assert
       controls.forEach((control) => {
         expect(control.markAsTouched).toHaveBeenCalled();
         expect(control.markAsDirty).toHaveBeenCalled();

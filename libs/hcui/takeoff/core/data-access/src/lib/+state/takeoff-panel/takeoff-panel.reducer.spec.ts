@@ -52,12 +52,11 @@ describe('TakeoffPanelReducer', () => {
 
       expect(result.isTakeoffPanelBusy).toEqual(true);
     });
+  });
 
-    it('should busy the panel', () => {
-      state.isTakeoffPanelBusy = false;
-
-      const result = takeoffPanelReducer(state, CoreTakeoffAction.commitTakeoff);
-
+  describe('takeoffPanelBusy', () => {
+    it('should set isTakeoffPanelBusy to true', () => {
+      const result = takeoffPanelReducer(state, TakeoffPanelAction.takeoffPanelBusy());
       expect(result.isTakeoffPanelBusy).toEqual(true);
     });
   });
