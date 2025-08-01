@@ -14,14 +14,16 @@
           class="canvas-layout"
          >
           <mep-canvas-lasso-toolbar *ngIf="showPreviewPanel()" id="canvasLassoToolbar" class="preview-panel-open"></mep-canvas-lasso-toolbar>
-          <mep-selection-rectangle-buttons> </mep-selection-rectangle-buttons>
+          <mep-selection-rectangle-buttons
+            #selectionRectangleButtons
+          ></mep-selection-rectangle-buttons>
           <mep-canvas
-          *ngIf="selectedDrawing()"
-          id="canvas"
-          [activeDrawing]="selectedDrawing()"
-          [userSettings]="defaultUserSettings"
-          [activeAnnotations]="activeAnnotations$ | async"
-        >
+            *ngIf="selectedDrawing()"
+            id="canvas"
+            [activeDrawing]="selectedDrawing()"
+            [userSettings]="defaultUserSettings"
+            [activeAnnotations]="activeAnnotations$ | async"
+          >
         </mep-canvas>
         <div class="selected-drawing-view">
           <ng-container *ngIf="!selectedDrawing()">

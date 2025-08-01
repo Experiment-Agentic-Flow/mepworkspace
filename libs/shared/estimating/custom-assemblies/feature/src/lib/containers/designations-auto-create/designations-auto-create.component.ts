@@ -1,11 +1,11 @@
-import { Component, EventEmitter, Output} from '@angular/core';
+import { Component, EventEmitter, Output, ViewChild} from '@angular/core';
 import { DxListModule } from 'devextreme-angular';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CommonModule } from '@angular/common';
 import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { SelectionRectangleButtonsComponent, SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
@@ -25,7 +25,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
     ]
 })
 export class DesignationsAutoCreateComponent {
-
+  @ViewChild('selectionRectangleButtons') selectionRectangleButtons: SelectionRectangleButtonsComponent;
   @Output() cancelButtonClicked = new EventEmitter<void>();
   
   //this may need to be implemented once the lasso is working.
@@ -52,6 +52,7 @@ export class DesignationsAutoCreateComponent {
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
     this.aiDesignationsFacade.aiDrawingSelected(drawing);
+    this.selectionRectangleButtons?.cancelSelectionRectangle();
   }
 
   onCancelButtonClicked(e){

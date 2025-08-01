@@ -54,8 +54,14 @@ export class SelectionRectangleButtonsComponent {
   }
 
   onCancelButtonClicked(event: MouseEvent): void {
-    this.annotationDeleteProcessor.deleteObject({...this.selectionRectangle, forceDelete: true},true);
-    this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle();
+   this.cancelSelectionRectangle();
+  }
+
+  cancelSelectionRectangle(): void {
+    if (this.selectionRectangle) {
+      this.annotationDeleteProcessor.deleteObject({...this.selectionRectangle, forceDelete: true},true);
+      this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle();
+    }
   }
 
   showPanel(annotation): void {
