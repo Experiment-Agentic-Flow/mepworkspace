@@ -204,19 +204,19 @@ describe(SpreadsheetComponent.name, () => {
   it('onMouseEnterColumnHeader', () => {
     setupViewColumns();
     const column2 = viewColumns[1];
-    component.onMouseEnterColumnHeader(column2.fieldName);
-    expect(component.hoveringColumnIndex).toEqual(column2.fieldName);
+    component.onMouseEnterColumnHeader(1);
+    expect(component.hoveringColumnIndex).toEqual(1);
 
-    component.onMouseLeaveColumnHeader(column2.fieldName);
+    component.onMouseLeaveColumnHeader(1);
     expect(component.hoveringColumnIndex).toBeFalsy();
   });
 
   it('is hovering', () => {
     setupViewColumns();
     const column2 = viewColumns[1];
-    component.onMouseEnterColumnHeader(column2.fieldName);
-    expect(component.hoveringColumnIndex).toEqual(column2.fieldName);
-    expect(component.isHoveringOverColumnHeader(column2.fieldName)).toBeTruthy();
+    component.onMouseEnterColumnHeader(1);
+    expect(component.hoveringColumnIndex).toEqual(1);
+    expect(component.isHoveringOverColumnHeader(1)).toBeTruthy();
   });
 
   it('should click menu item', () => {
@@ -282,7 +282,7 @@ describe(SpreadsheetComponent.name, () => {
     component.viewState.setSelectionToCell(0, 4);
     expect(component.onKeyUpGrid(createKeyboardEvent(KeyboardEventKey.Space))).toBeUndefined();
 
-    component.columnHeaderWasDblClicked();
+    component.columnHeaderWasDblClicked(0);
     const row = component.flexGrid.rows[0] as ViewRow;
     component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[4]});
     expect(component.onKeyUpGrid(createKeyboardEvent(KeyboardEventKey.ArrowDown))).toBeUndefined();
@@ -901,7 +901,7 @@ describe(SpreadsheetComponent.name, () => {
     setupViewColumns();
     setupRows(3);
 
-    component.columnHeaderWasDblClicked();
+    component.columnHeaderWasDblClicked(0);
     component.viewState.setSelectionToCell(0, 1);
     //component.onDoubleClickGrid(undefined);
 
