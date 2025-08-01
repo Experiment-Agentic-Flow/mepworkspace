@@ -142,7 +142,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   isBottomPanelVisible = signal<boolean | undefined>(undefined);
 
   constructor() {
-
     this.splitSizeStorageKey = `${GRAPHICAL_CONTAINERS_STORAGE_KEY}-${this.mepAuthenticationApi.userId()}`;
     this.bottomContainerConfig = this.localStorageService.get(this.splitSizeStorageKey);
     if (!this.bottomContainerConfig) {
@@ -201,12 +200,14 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       if (this.isBottomPanelVisible() === undefined) {
         return;
       }
-      if (this.isBottomPanelVisible()) {
+
+      const isVisible = this.isBottomPanelVisible();
+      this.isBottomPanelOpen = isVisible;
+
+      if (isVisible) {
         this.expandBottomPanel();
-        this.isBottomPanelOpen = true;
       } else {
         this.collapseBottomPanel();
-        this.isBottomPanelOpen = false;
       }
     });
   }
@@ -670,7 +671,8 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private collapseBottomPanel() {
     if (this.splitArea && this.splitComponent) {
       this.splitComponent.unit = 'pixel';
-      this.bottomPanelSplitSize = this.bottomContainerConfig.size = this.DEFAULT_COLLAPSED_BOTTOM_PANEL_PIXEL_SIZE;
+       this.bottomContainerConfig.size = this.DEFAULT_COLLAPSED_BOTTOM_PANEL_PIXEL_SIZE;
+      this.bottomPanelSplitSize = this.DEFAULT_COLLAPSED_BOTTOM_PANEL_PIXEL_SIZE;
       this.isSplitDisabled = true;
       this.bottomContainerConfig.isContainerVisible = false;
       this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);

@@ -23,7 +23,7 @@ import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 const DEFAULT_AREA_SIZE = 50;
-const DEFAULT_COLLAPSE_SIZE = 4.58; // 4.58% of the total height
+const DEFAULT_COLLAPSE_SIZE_PERCENT = 4.58; // 4.58% of the total height
 
 @Component({
   selector: 'mep-adaptive-layout-takeoff-container',
@@ -56,7 +56,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   takeoffLayoutModes = TakeoffLayoutMode;
   ToolbarOptions = ToolbarOptions;
   splitConfig: TakeoffContainersStorage;
-  collapsedSize = DEFAULT_COLLAPSE_SIZE;
+  collapsedSize = DEFAULT_COLLAPSE_SIZE_PERCENT;
   isTakeoffContainerCollapsed = signal<boolean | undefined>(undefined);
 
   get activeSearchContainer(): TakeoffContainerType {
