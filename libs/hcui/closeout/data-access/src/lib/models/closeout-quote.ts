@@ -18,6 +18,7 @@ export interface CloseoutQuoteResponse
     id: string;
     estimateId: string;
     description: string;
+    cost: number;
     tax: number;
     overhead: number;
     markup: number;

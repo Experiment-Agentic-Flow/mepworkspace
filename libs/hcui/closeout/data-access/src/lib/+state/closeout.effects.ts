@@ -585,7 +585,7 @@ export class CloseoutEffects {
               estimateId: quote.estimateId,
               description: quote.description,
               supplier: quote.supplier,
-              cost: null,
+              cost: quote.cost,
               costAdjPercent: null,
               costAdjAmount: null,
               netCost: null,
