@@ -273,7 +273,7 @@ describe('ObjectEventsProcessor', () => {
 
           objectEventsProcessor.onObjectsModified(args);
 
-          expect(sharedGraphicalTakeoffFacade.saveSelectionRectangle).toHaveBeenCalledWith([eventTarget]);
+          expect(sharedGraphicalTakeoffFacade.saveSelectionRectangle).toHaveBeenCalledWith(eventTarget);
         });
 
       it('should not save scale calibration circle', () => {
