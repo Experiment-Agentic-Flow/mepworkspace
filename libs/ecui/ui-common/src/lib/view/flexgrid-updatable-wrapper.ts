@@ -323,10 +323,7 @@ export class FlexGridUpdatableWrapper {
     if (isShift && this.lastSelectedColumnIndex >= 0) {
       this.setSelectionToColumns(this.lastSelectedColumnIndex, columnIndex, true);
     } else {
-      // For now we only support single selected column
-      // but we can eventiually support shift and ctrl click
       this.lastSelectedColumnIndex = columnIndex;
-
       this.setSelectionToColumn(columnIndex, true);
     }
   }
