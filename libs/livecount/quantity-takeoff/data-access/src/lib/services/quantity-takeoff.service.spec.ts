@@ -153,7 +153,7 @@ describe('QuantityTakeoffService', () => {
       service.publishTakeoffData(connectFileItems).subscribe();
 
       const req = httpTestingController.expectOne(
-        r => r.url === `${quantityTakeoffURI}/QuantityTakeoffItem/publishTakeoffData` && r.method === 'POST'
+        r => r.url === `${quantityTakeoffURI}/takeoffItems/publishTakeoffData` && r.method === 'POST'
       );
       expect(req.request.body).toEqual(connectFileItems);
       expect(req.request.params.get('jobId')).toBe('est123');
