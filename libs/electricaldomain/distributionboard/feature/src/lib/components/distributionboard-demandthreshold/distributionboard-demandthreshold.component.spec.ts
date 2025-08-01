@@ -197,6 +197,6 @@ describe('DistributionboardDemandthresholdComponent', () => {
 
   it('should update local demand threshold not be called', () => {
     var errorMessage = component.getLocalDemandThresholdError('Local Demand Threshold', numberOptions);
-    expect(errorMessage).toBe("1 ≤ Local Demand Threshold ≤ 1000");
+    expect(errorMessage).toBe("1 ≤ Local Demand Threshold ≤ 1,000");
   });
 });
