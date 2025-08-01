@@ -27,23 +27,20 @@ export class SelectionRectangleButtonsComponent {
   selectionRectangle: any;
 
   constructor(
-    private annotationsApi: AnnotationsApi,
-    private drawingsApi: DrawingsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private annotationDeleteProcessor: AnnotationDeleteProcessor
   ) {
 
-     effect(() => {
-          const annotation = this.sharedGraphicalTakeoffFacade.annotationButtons();
+      effect(() => {
+        const annotation = this.sharedGraphicalTakeoffFacade.selectionRectangleButtons();
 
-          if (annotation?.groupType === MiscFabricGroupType.selectionRectangle) {
-            this.showPanel(annotation);
-          }
-          else {
-            this.hidePanel();
-          }
-          
-        });
+        if (annotation?.groupType === MiscFabricGroupType.selectionRectangle) {
+          this.showPanel(annotation);
+        }
+        else {
+          this.hidePanel();
+        }
+      });
     // Initialize with default buttons or load from configuration
     this.buttonsList = [
       { id: 'btn-1', label: 'Annotate', action: 'annotate' },
@@ -52,42 +49,20 @@ export class SelectionRectangleButtonsComponent {
     ];
   }
 
-  onOkButtonClicked(): void {
-    this.annotationDeleteProcessor.deleteObject({...this.selectionRectangle, forceDelete: true},true);
-    this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle();
-    this.hidePanel();
+  onOkButtonClicked(event: MouseEvent): void {
+    event.stopPropagation(); // Prevent event bubbling
   }
 
-  // executeAction(action: string): void {
-  //   // Handle button actions
-  //   switch (action) {
-  //     case 'annotate':
-  //       // Call the appropriate annotation creation method
-  //       // this.annotationsApi.createAnnotation();
-  //       break;
-  //     case 'edit':
-  //       // Edit the selected annotation
-  //       // this.sharedGraphicalTakeoffFacade.editSelectedAnnotation();
-  //       break;
-  //     case 'delete':
-  //       // Delete the selected annotation
-  //       // this.sharedGraphicalTakeoffFacade.deleteSelectedAnnotation();
-  //       break;
-  //     default:
-  //       console.log('Unknown action:', action);
-  //   }
-    
-  //   // Hide the panel after action
-  //   this.displayButtonPanel = false;
-  // }
-
-  
+  onCancelButtonClicked(event: MouseEvent): void {
+    this.annotationDeleteProcessor.deleteObject({...this.selectionRectangle, forceDelete: true},true);
+    this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle();
+  }
 
   showPanel(annotation): void {
     const relativeWidth = annotation.lineCoords.tr.x - annotation.lineCoords.tl.x;
 
     const halfWidth = relativeWidth / 2;
-    const leftPosition = (annotation.lineCoords.bl.x  + halfWidth) - 59;
+    const leftPosition = (annotation.lineCoords.bl.x  + halfWidth) - 28;
     const topPosition = annotation.lineCoords.bl.y;
 
     this.buttonPanelPosition.left = leftPosition + 'px';
@@ -95,8 +70,7 @@ export class SelectionRectangleButtonsComponent {
     this.displayButtonPanel = true;
     this.selectionRectangle = annotation;
   }
-  // top: 367.4255px;
-  //   left: 1117.849px;
+ 
   hidePanel(): void {
     this.displayButtonPanel = false;
   }

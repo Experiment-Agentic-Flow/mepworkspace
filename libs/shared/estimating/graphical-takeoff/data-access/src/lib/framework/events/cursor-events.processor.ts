@@ -50,7 +50,7 @@ export class CursorEventsProcessor {
 
     if (!this.sharedGraphicalTakeoffFacade.canvasTool()) {
       if (target?.groupType === MiscFabricGroupType.selectionRectangle) {
-        this.sharedGraphicalTakeoffFacade.displayAnnotationButtons(target);
+        this.sharedGraphicalTakeoffFacade.displaySelectionRectangleButtons(target);
       }
     }
   }

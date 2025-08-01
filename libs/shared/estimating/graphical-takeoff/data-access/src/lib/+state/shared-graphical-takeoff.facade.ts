@@ -185,7 +185,7 @@ export class SharedGraphicalTakeoffFacade {
 
   readonly canvasTooltip = signal<CanvasTooltipInfo>(null);
 
-  readonly annotationButtons = signal<any>(null);
+  readonly selectionRectangleButtons = signal<any>(null);
 
   readonly leftCanvasPanelContext = signal<LeftCanvasPanelContext>({ type: LeftCanvasPanelType.None });
   readonly rightCanvasPanelData = signal<RightCanvasPanelData>(undefined);
@@ -398,6 +398,7 @@ export class SharedGraphicalTakeoffFacade {
 
   cancelSelectionRectangle() {
     this.store.dispatch(SharedGraphicalTakeoffActions.cancelSelectionRectangle());
+    this.hideSelectionRectangleButtons();
   }
 
   changeCanvasMode(mode: MODES) {
@@ -612,11 +613,11 @@ export class SharedGraphicalTakeoffFacade {
     this.canvasTooltip.set(tooltipInfo);
   }
 
-  displayAnnotationButtons(annotation: any) {
-    this.annotationButtons.set({...annotation});
+  displaySelectionRectangleButtons(annotation: any) {
+    this.selectionRectangleButtons.set({...annotation});
   }
 
-   hideAnnotationButtons() {
-    this.annotationButtons.set(null);
+   hideSelectionRectangleButtons() {
+    this.selectionRectangleButtons.set(null);
   }
 }
