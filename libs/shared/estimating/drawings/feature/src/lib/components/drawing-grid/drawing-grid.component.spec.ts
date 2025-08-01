@@ -194,7 +194,7 @@ describe('DrawingGridComponent', () => {
     (sharedGraphicalTakeoffApi.exportDrawings as jest.Mock).mockReturnValue(Promise.resolve());
 
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
-      aiTakeoff: signal(false),
+      aiTakeoffReceptacles: signal(false),
     });
 
     toastService = MockService(ToastService);
@@ -386,8 +386,8 @@ describe('DrawingGridComponent', () => {
       expect(component.addDrawingsMode).toEqual(AddDrawingsMode.AddDrawings);
     });
 
-    it('should add run AI button if sharedGraphicalTakeoffFeatures.aiTakeoff() is true', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(true));
+    it('should add run AI button if sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() is true', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
       createComponent();
       fixture.detectChanges();
 
@@ -398,8 +398,8 @@ describe('DrawingGridComponent', () => {
       );
     });
 
-    it('should not add run AI button if sharedGraphicalTakeoffFeatures.aiTakeoff() is false', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(false));
+    it('should not add run AI button if sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() is false', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(false));
       createComponent();
       fixture.detectChanges();
 
@@ -1745,7 +1745,7 @@ describe('DrawingGridComponent', () => {
 
     describe('Run AI button', () => {
       it('should not display the button when the feature is disabled', () => {
-        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(false));
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(false));
 
         createComponent();
 
@@ -1757,7 +1757,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should display the button when the feature is enabled', () => {
-        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(true));
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
 
         createComponent();
 
@@ -1769,7 +1769,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should trigger the Run AI modal when click button', () => {
-        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(true));
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
 
         createComponent();
 
@@ -1783,7 +1783,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should disable the button when no drawings are selected', () => {
-        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(true));
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1798,7 +1798,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should enable the button when drawings are selected', () => {
-        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(true));
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1813,7 +1813,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should display the tooltip when the button is disabled', () => {
-        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(true));
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1828,7 +1828,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should not display the tooltip when the button is enabled', () => {
-        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoff').mockImplementation(signal(true));
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
