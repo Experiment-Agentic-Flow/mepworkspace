@@ -59,7 +59,7 @@ describe('SummaryGridUkConfig', () => {
 
   it('should provide the right columns with workBreakdownExtendedColumns to summary grid for UK', () => {
     const dataFields = [
-      'isAssembly',
+      'isDesignation',
       'itemId',
       'itemType',
       'catalogNumber',

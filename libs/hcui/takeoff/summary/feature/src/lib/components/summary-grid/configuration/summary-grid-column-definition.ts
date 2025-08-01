@@ -60,9 +60,9 @@ export class SummaryGridColumnDefinition implements OnDestroy {
     });
   }
 
-   get isAssembly(): MEPColumnOptions {
+   get isDesignation(): MEPColumnOptions {
     return createColumnOptions({
-      dataField: 'isAssembly',
+      dataField: 'isDesignation',
       sortIndex: 0,
       sortOrder: 'desc',
       allowSorting: false,

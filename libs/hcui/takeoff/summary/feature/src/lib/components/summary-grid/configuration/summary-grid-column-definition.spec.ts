@@ -42,9 +42,9 @@ describe('SummaryGridColumnDefinition', () => {
   describe('configure summary columns', () => {
     const cases = [
       {
-        propertyName: 'isAssembly',
+        propertyName: 'isDesignation',
         expected: {
-          dataField: 'isAssembly',
+          dataField: 'isDesignation',
           allowSorting: false,
           sortIndex: 0,
           sortOrder: 'desc',

@@ -37,7 +37,7 @@ export class SummaryGridNaMechanicalConfig implements OnDestroy {
 
   private getGridColumns() {
     const columns = [
-      this.columnDefinitions.isAssembly,
+      this.columnDefinitions.isDesignation,
       this.columnDefinitions.itemId,
       this.columnDefinitions.itemType,
       this.columnDefinitions.catalogNumber,
