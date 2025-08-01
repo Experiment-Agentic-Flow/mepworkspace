@@ -36,19 +36,19 @@ export class CreateMEPEstimateDto extends MEPEstimateDto {
   initPayload(size: number, unit: string) {
     const payload = new MEPEstimateCustomPayload();
 
-    payload.estimate.projectSize = size;
-    payload.estimate.projectUnit = unit;
+    payload.jobEstimate.jobSize = size;
+    payload.jobEstimate.jobUnit = unit;
     this.customPayload = payload.toString();
   }
 }
 
 // these are settings that the user manages through the EstimateInfo "Estimate" tab, but not including the name or creation/modification dates etc properties
 
-export class EstimateInfoSectionEstimate {
-  projectSize = 0;
-  projectUnit = "";
-  projectCode = "";
-  projectDuration = "";
+export class EstimateInfoSectionJobEstimate {
+  jobSize = 0;
+  jobUnit = "";
+  jobCode = "";
+  jobDuration = "";
   estimatorName = "";
   estimateType = "";
   estimateStatus = "";
@@ -83,7 +83,7 @@ export class EstimateInfoSectionWbs {
 
 // this mediates between MEPEstimateDto and EstCon's Estimate native class
 export class MEPEstimate {
-  readonly fieldPathEstimate = "estimateInfo.sections.estimate.";
+  readonly fieldPathEstimate = "estimateInfo.sections.jobEstimate.";
   readonly fieldPathClient = "estimateInfo.sections.client.";
   readonly fieldPathWbs = "estimateInfo.sections.wbs.";
   readonly fieldPathMisc = "estimateInfo.misc.";
@@ -150,10 +150,10 @@ export class MEPEstimate {
   get isDeleted(): boolean { return this.mepEstimateDto.isDeleted; }
 
   setPayloadEstimateProperty(fieldName: string, value: any) {
-    const path = FieldPath.makeObjectPath(FieldPath.nameof<MEPEstimateCustomPayload>("estimate"), fieldName);
+    const path = FieldPath.makeObjectPath(FieldPath.nameof<MEPEstimateCustomPayload>("jobEstimate"), fieldName);
     this.setPayloadProperty(path, value)
     // we shadow some of these fields in the MEPEstimateDto
-    if (fieldName === FieldPath.nameof<EstimateInfoSectionEstimate>("estimatorName")) {
+    if (fieldName === FieldPath.nameof<EstimateInfoSectionJobEstimate>("estimatorName")) {
       this.mepEstimateDto.estimatorName = value;      
     } 
   }
