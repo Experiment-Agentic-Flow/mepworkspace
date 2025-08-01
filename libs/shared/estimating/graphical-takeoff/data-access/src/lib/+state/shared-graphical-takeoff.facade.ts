@@ -105,6 +105,7 @@ export class SharedGraphicalTakeoffFacade {
   pointText = toSignal(this.pointText$);
 
   selectionRectangle$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangle);
+  selectionRectangle = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangle);
 
   loadedAnnotations = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedAnnotations));
 
@@ -398,7 +399,6 @@ export class SharedGraphicalTakeoffFacade {
 
   cancelSelectionRectangle() {
     this.store.dispatch(SharedGraphicalTakeoffActions.cancelSelectionRectangle());
-    this.hideSelectionRectangleButtons();
   }
 
   changeCanvasMode(mode: MODES) {
