@@ -71,7 +71,13 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     this.toggleVisibilityOnOpenChange();
 
     this.takeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroups) => {
-      this.committed.emit(annotationGroups);
+      if (this.takeoffPanelForm.valid) {
+        this.takeoffPanelFacade.takeoffPanelBusy();
+
+        this.committed.emit(annotationGroups);
+      } else {
+        this.validateAllFormFields(this.takeoffPanelForm);
+      }
     });
 
     this.takeoffPanelFacade.cancelTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {

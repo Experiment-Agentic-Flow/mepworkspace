@@ -104,6 +104,16 @@ describe('TakeoffPanelFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.panelCommitted());
   });
 
+  it('takeoffPanelBusy() should dispatch takeoff panel busy action', () => {
+    const store = TestBed.inject(Store);
+    const subject = TestBed.inject(TakeoffPanelFacade);
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+    subject.takeoffPanelBusy();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.takeoffPanelBusy());
+  });
+
   it('panelDestroyed() should dispatch takeoff panel destroyed action', () => {
     const store = TestBed.inject(Store);
     const subject = TestBed.inject(TakeoffPanelFacade);
