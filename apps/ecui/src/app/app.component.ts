@@ -16,7 +16,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { CompanySetupFacade } from './+state/company-setup/company-setup.facade';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
+import { TranslocoEvents, TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from './app.constants';

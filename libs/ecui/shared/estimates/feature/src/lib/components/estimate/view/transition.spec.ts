@@ -1,7 +1,7 @@
 import { WbsHierarchy } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/data-access";
 import { Transition } from "./transition";
-import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
 import { EMPTY, empty, of } from "rxjs";
 import { TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";

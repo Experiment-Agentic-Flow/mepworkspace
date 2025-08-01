@@ -11,7 +11,7 @@ import {
   ReplaceAssemblyRequest,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, concatMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';

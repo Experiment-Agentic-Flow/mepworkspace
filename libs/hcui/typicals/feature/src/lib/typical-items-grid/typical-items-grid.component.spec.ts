@@ -1,6 +1,6 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { TypicalItemsGridComponent } from './typical-items-grid.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { AssemblyType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';

@@ -1,5 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, OnDestroy, Input, ViewChild } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { WbsLoadSaveService, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';

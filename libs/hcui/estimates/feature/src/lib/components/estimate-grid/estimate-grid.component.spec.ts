@@ -12,7 +12,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';

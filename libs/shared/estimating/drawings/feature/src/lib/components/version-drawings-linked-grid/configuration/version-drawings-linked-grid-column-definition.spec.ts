@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { VersionDrawingsLinkedGridColumnDefinition } from './version-drawings-linked-grid-column-definition';
 
 describe('DrawingsLinkedGridColumnDefinition', () => {

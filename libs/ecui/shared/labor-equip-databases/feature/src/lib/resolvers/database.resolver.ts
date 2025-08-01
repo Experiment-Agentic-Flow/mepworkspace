@@ -5,7 +5,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { mapTo, filter, switchMap, take, withLatestFrom, map, tap, switchMapTo } from 'rxjs/operators';
 import { LabEqDbsFacade, LabEqDbsLoaded, LabEqDbsLoadError } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 
 @Injectable({
   providedIn: 'root',

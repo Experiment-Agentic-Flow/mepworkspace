@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateInfoData } from './estimate-info-data';
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
 import { Estimate } from '../../../data/Estimate';

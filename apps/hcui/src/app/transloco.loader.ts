@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Translation, TRANSLOCO_LOADER, TranslocoLoader, getBrowserCultureLang, translocoConfig } from '@ngneat/transloco';
+import { Translation, TRANSLOCO_LOADER, TranslocoLoader, getBrowserCultureLang, translocoConfig } from '@jsverse/transloco';
 import { Injectable } from '@angular/core';
 import { environment } from '../environments/environment';
 import { EMPTY, Observable, of } from 'rxjs';

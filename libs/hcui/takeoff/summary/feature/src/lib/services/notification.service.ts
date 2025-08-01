@@ -1,7 +1,7 @@
 import { filter, map, withLatestFrom } from 'rxjs/operators';
 import { Injectable } from '@angular/core';
 import { SummaryFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { SummaryNotificationModel } from '../models/summary-notification.model';
 import { combineLatest } from 'rxjs';
 

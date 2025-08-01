@@ -3,7 +3,7 @@ import {
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { Observable, of } from 'rxjs';

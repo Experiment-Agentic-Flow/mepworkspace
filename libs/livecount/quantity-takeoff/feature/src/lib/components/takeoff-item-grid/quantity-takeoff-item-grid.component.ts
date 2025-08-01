@@ -15,7 +15,7 @@ import {
   createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig } from './configuration/takeoff-item-grid-config';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   QuantityTakeoffItem,
   ConnectFilePsetDefinition,
