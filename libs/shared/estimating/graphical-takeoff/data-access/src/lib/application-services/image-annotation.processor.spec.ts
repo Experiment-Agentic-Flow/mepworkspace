@@ -16,7 +16,7 @@ import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/d
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { FabricExtensionsConnectImageCache } from '../framework/extensions/fabric.extensions.connect-image.cache';

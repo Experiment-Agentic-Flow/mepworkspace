@@ -5,7 +5,7 @@ import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compar
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 

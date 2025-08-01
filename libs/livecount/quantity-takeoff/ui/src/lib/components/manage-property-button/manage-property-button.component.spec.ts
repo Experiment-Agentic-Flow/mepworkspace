@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ManagePropertyButtonComponent } from './manage-property-button.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('ManagePropertyButtonComponent', () => {
   let component: ManagePropertyButtonComponent;

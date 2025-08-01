@@ -9,7 +9,7 @@ import {
   LayerTemplateToUpdate,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { StateService } from '../../application-services/state.service';

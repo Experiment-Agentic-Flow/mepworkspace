@@ -4,8 +4,8 @@ import { DataEntryMode, DataType } from "@hcworkspace/ecui/utils-common-model";
 
 import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { AutoCompleteComponent } from '@hcworkspace/ecui/ui-common';
 import { SearchProvider, SuggestionSelection, UnitSearchType } from '@hcworkspace/ecui/ui-common';
 import { BsCheckBoxComboBoxComponent } from '@hcworkspace/ecui/ui-common';

@@ -29,7 +29,7 @@ import { LicenseApiService } from '../../module-services/license-api.service';
 import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-access';
 import { HttpResponse } from '@angular/common/http';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserCultureLang } from '@jsverse/transloco';
 import { SxmobileProjectsActions } from '@hcworkspace/sxmobile/projects/data-access';
 
 describe('LoginOrchestrationEffects', () => {

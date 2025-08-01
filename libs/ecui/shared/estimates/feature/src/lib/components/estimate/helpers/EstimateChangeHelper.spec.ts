@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import {
     FieldPath, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord, HistoryFieldChange, 
     ChangeModel, RepositoryById

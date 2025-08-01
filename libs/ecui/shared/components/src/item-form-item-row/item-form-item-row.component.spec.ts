@@ -29,8 +29,8 @@ import {
   Item as ItemVM,
   Cost as CostItem
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Observable, of, throwError } from 'rxjs';
 import { WbsType as WbsTypeEst, Estimate, EstimateItem, EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsItem as WbsItemEst } from '@hcworkspace/ecui/shared/estimates/feature';

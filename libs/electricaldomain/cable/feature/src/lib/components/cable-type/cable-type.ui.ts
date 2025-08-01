@@ -6,7 +6,7 @@ import {MatSelectChange, MatSelectModule} from '@angular/material/select';
 import { Observable } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { HighlightPipe } from '../../../../../../common/pipes/highlight.pipe';
 
 defineCustomElements();

@@ -6,7 +6,7 @@ import {
 import { EditingWbsRow, WbsHierarchySettings } from '../../wbs-model';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ActivatedRoute, Router } from '@angular/router';
 import { WbsSettingsComponent } from '../../components/wbs-settings/wbs-settings.component';
 import {
