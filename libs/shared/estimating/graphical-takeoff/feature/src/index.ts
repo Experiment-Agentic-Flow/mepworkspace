@@ -17,4 +17,4 @@ export * from './lib/services/drawing-canvas-snackbar-service';
 export * from './lib/services/tool-hotkey.service';
 export * from './lib/shared-estimating-graphical-takeoff-feature.module';
 export * from './lib/components/canvas-lasso-toolbar/canvas-lasso-toolbar.component';
-export * from './lib/components/annotation-buttons-panel/annotation-buttons-panel.component';
+export * from './lib/components/selection-rectangle-buttons/selection-rectangle-buttons.component';
