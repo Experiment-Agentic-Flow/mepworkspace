@@ -671,7 +671,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   private collapseBottomPanel() {
     if (this.splitArea && this.splitComponent) {
       this.splitComponent.unit = 'pixel';
-       this.bottomContainerConfig.size = this.DEFAULT_COLLAPSED_BOTTOM_PANEL_PIXEL_SIZE;
       this.bottomPanelSplitSize = this.DEFAULT_COLLAPSED_BOTTOM_PANEL_PIXEL_SIZE;
       this.isSplitDisabled = true;
       this.bottomContainerConfig.isContainerVisible = false;

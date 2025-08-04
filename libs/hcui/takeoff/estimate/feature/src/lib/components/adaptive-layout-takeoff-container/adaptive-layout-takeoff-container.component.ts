@@ -141,6 +141,12 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
     }
   }
 
+  get bottomPanelSize(): number {
+  return this.splitConfig.isContainerVisible
+    ? 100 - this.splitConfig.size
+    : 100 - this.collapsedSize;
+}
+
   onSelectItemId(id: string): void {
     this.selectItemIdFromAuditTrail.emit(id);
   }
