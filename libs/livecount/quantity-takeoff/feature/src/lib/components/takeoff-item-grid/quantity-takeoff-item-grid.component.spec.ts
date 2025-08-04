@@ -1008,10 +1008,29 @@ describe(TakeoffItemGridComponent.name, () => {
           it('should delete the item if confirmation is provided from the dialog', (done) => {
             component.selectedRow = selectedRow;
             component.isOnlyRemainingElement = false; // Ensure this is set correctly
+            const removeSpy = jest.fn();
+            const loadingSpy = jest.fn();
+            component.mepGrid = {
+              dxGrid: {
+                instance: {
+                  instance: jest.fn().mockReturnValue({
+                    beginCustomLoading: loadingSpy,
+                    endCustomLoading: jest.fn(),
+                  }),
+                  getDataSource: jest.fn().mockReturnValue({
+                    reload: jest.fn(),
+                    store: jest.fn().mockReturnValue({
+                      remove: removeSpy,
+                    }),
+                  }),
+                },
+              },
+            } as any;
             component.deleteTakeoffItem();
 
             dialogResult.afterClosed$.pipe(take(1)).subscribe(() => {
-              expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem).toHaveBeenCalledWith(selectedRow.id); // Assert only the id is passed
+              expect(loadingSpy).toHaveBeenCalled(); // Assert loading is started
+              expect(removeSpy).toHaveBeenCalledWith(selectedRow.id); // Assert only the id is passed
               done();
             });
 

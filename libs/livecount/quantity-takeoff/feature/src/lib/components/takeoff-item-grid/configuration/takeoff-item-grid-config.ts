@@ -187,7 +187,6 @@ export class TakeoffItemGridConfig {
     if (!propertyInfo || propertyInfo.propertyType === undefined) {
       return '';
     }
-
     const unitSymbol = getUnitForPropertyType(
       propertyInfo.propertyType,
       this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale
