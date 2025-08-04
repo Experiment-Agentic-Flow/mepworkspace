@@ -35,8 +35,8 @@ export class SelectionRectangleService {
     this.selectionRectangle.set({...annotation});
   }
 
-   hideSelectionRectangleButtons() {
-     this.annotation = null;
+  hideSelectionRectangleButtons() {
+    this.annotation = null;
     this.selectionRectangle.set(null);
   }
 

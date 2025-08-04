@@ -65,9 +65,9 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
-    selectionRectangleService = MockService(SelectionRectangleService, {
-      cancelSelectionRectangle: jest.fn().mockName('cancelSelectionRectangle'),
-      hideSelectionRectangl
+    selectionRectangleService = MockService(SelectionRectangleService);
+    selectionRectangleService.cancelSelectionRectangle = jest.fn().mockName('cancelSelectionRectangle');
+    selectionRectangleService.hideSelectionRectangleButtons = jest.fn().mockName('hideSelectionRectangleButtons');
 
     exportService = MockService(ExportService, {
       exportDrawings() {
@@ -82,6 +82,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
         SharedGraphicalTakeoffApiService,
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ExportService, useValue: exportService },
+        { provide: SelectionRectangleService, useValue: selectionRectangleService },
       ],
     });
   });
@@ -399,12 +400,22 @@ describe('SharedGraphicalTakeoffApiService', () => {
   });
 
    describe('cancelSelectionRectangle()', () => {
-    it('should call cancelSelectionRectangle from facade', () => {
+    it('should call cancelSelectionRectangle from the selection rectangle service', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
       
       api.cancelSelectionRectangle();
 
-      expect(sharedGraphicalTakeoffFacade.cancelSelectionRectangle).toHaveBeenCalled();
+      expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalled();
+    });
+  });
+
+  describe('hideSelectionRectangleButtons()', () => {
+    it('should call hideSelectionRectangleButtons from the selection rectangle service', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      
+      api.hideSelectionRectangleButtons();
+
+      expect(selectionRectangleService.hideSelectionRectangleButtons).toHaveBeenCalled();
     });
   });
 });
