@@ -7,7 +7,7 @@ import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, 
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { of } from 'rxjs';
-import { StateService, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { SelectionCellRange, StateService, UserAppSettingManager, ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
@@ -986,6 +986,27 @@ describe(SpreadsheetComponent.name, () => {
     component.ngAfterViewInit();
     expect(serviceSpyOn).toHaveBeenCalled();
   }); 
+
+  it('should getSelectedSingleCellIndexes', ()=> {
+    const userDataModelValue = {} as UserDataModelValue;
+    let gridOptions = new GridOptions();
+    gridOptions.rowHeight = RowHeight.medium;    
+    const selection = new ViewSelection(1, 3);
+    const range1 = SelectionCellRange.createCellSelection(1,2,1,2);
+    const range2 = SelectionCellRange.createCellSelection(1,2,3,2);
+    
+    selection.ranges = [range1];
+    spyOn(component.viewState, 'getSelection').and.returnValue(selection);  
+
+    let result = component.getSelectedSingleCellIndexes();
+    expect(result.rowIndex).toBe(1);
+    expect(result.columnIndex).toBe(2);
+
+    selection.ranges = [range2];
+    result = component.getSelectedSingleCellIndexes();
+    expect(result.rowIndex).toBe(-1);
+    expect(result.columnIndex).toBe(-1);
+  });     
 
   afterAll(() => {
     TestBed.resetTestingModule();
