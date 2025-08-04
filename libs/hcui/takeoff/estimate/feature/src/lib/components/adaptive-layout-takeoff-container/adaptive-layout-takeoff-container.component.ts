@@ -15,12 +15,13 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
-import { ToolbarOptions, TakeoffContainersStorage } from '@hcworkspace/takeoff/estimate/ui';
+import { TakeoffContainersStorage, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { IOutputData } from 'angular-split';
 import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 const DEFAULT_AREA_SIZE = 50;
 const DEFAULT_COLLAPSE_SIZE_PERCENT = 4.58; // 4.58% of the total height
@@ -35,6 +36,8 @@ const DEFAULT_COLLAPSE_SIZE_PERCENT = 4.58; // 4.58% of the total height
 export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterViewInit {
   private readonly localStorageService = inject(LocalStorageService);
 
+  // Note: The type mismatch warning in HTML between TakeoffContainerType and ToolbarOptions
+  // is intentionally not addressed as this relates to legacy layout mode scheduled for removal.
   activeContainer = input<TakeoffContainerType>();
   isPanelOpen = input<boolean>(true);
   isQuantityReadOnly = input<boolean>(false);
@@ -203,9 +206,9 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
     this.splitConfig.isContainerVisible = true;
   }
 
-  onDragEnd(e: { sizes: number[] }) {
+  onDragEnd(e: IOutputData) {
     this.splitConfig.isContainerVisible = true;
-    this.splitConfig.size = e.sizes[0];
+    this.splitConfig.size = (e.sizes[0] as number) || DEFAULT_AREA_SIZE;
     this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig);
   }
 }
