@@ -4,7 +4,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { ObservableWithSubscriptions } from 'jest-marbles/typings';

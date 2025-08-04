@@ -12,7 +12,7 @@ import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe(WbsRowComponent.name, () => {

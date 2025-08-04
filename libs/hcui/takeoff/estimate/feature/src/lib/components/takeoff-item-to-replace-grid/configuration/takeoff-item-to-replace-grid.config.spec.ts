@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of, ReplaySubject } from 'rxjs';
 import { TakeoffItemToReplaceGridColumnDefinition } from './takeoff-item-to-replace-grid-column-definition';
 import { TakeoffItemToReplaceGridConfig } from './takeoff-item-to-replace-grid.config';

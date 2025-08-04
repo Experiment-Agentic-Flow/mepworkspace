@@ -7,7 +7,7 @@ import { BsComboBoxComponent } from "@hcworkspace/ecui/ui-common";
 import { DropdownItem } from "@hcworkspace/ecui/ui-common";
 import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
 import { FieldPath, FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 
 export class ImportEstimateData {
   sourceProjectId: string;

@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/sxui/manage-contractors/model';
 import { combineLatest, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SelectionChangedEvent } from 'devextreme/ui/tag_box';
 import { isEqual } from 'lodash';

@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { DistributorPricingComponent } from './containers/distributor-pricing/distributor-pricing.component';
 import { Route, RouterModule } from '@angular/router';
 import { PriceSettingsComponent } from './components/price-settings/price-settings.component';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule} from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
@@ -14,7 +14,7 @@ import { SharedContentDistributorSharedLegacyUiModule } from '@hcworkspace/share
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedContentDistributorManagementFeatureModule } from '@hcworkspace/shared/content/distributor/management/feature';
 import { DistributorPriceCellTemplateComponent } from './templates/distributor-price-cell-template.component';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SharedContentDistributorPricingStatusModule } from './shared-content-distributor-pricing-status.module';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { MenuTypeResolverService } from './services/menu-type-resolver.service';

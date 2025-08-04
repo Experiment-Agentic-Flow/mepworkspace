@@ -16,7 +16,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Subject } from '@microsoft/signalr';
-import { TranslocoDirective, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 import { MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';

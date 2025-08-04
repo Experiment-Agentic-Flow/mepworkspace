@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { Formula, FormulaDto, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { Subject } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Router } from '@angular/router';
 import {
   BsSimpleModalComponent,

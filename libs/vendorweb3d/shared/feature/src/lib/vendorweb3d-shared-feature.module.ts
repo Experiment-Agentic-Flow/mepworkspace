@@ -88,6 +88,7 @@ import { FittingIssueStatusClassPipe } from './pipes/fitting-issue-status-class.
 import { FittingIssueTypesPipe } from './pipes/fitting-issue-types.pipe';
 import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
 import { DownloadDropdownComponent } from './components/download-dropdown/download-dropdown.component';
+import { DownloadInProgressPopupComponent } from './components/download-inprogress-popup/download-inprogress-popup.component';
 
 @NgModule({
   imports: [
@@ -163,6 +164,7 @@ import { DownloadDropdownComponent } from './components/download-dropdown/downlo
     RequestStatusPopupGridComponent,
     ToggleButtonComponent,
     DownloadDropdownComponent,
+    DownloadInProgressPopupComponent
   ],
   exports: [
     ProductTileComponent,
@@ -192,7 +194,8 @@ import { DownloadDropdownComponent } from './components/download-dropdown/downlo
     RequestStatusPopupGridComponent,
     ReportFittingIssuesPopupComponent,
     ToggleButtonComponent,
-    DownloadDropdownComponent
+    DownloadDropdownComponent,
+    DownloadInProgressPopupComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
