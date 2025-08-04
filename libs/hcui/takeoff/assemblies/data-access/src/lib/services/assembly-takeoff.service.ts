@@ -30,35 +30,11 @@ export class AssemblyTakeoffService {
     assemblyCount: number,
     assemblyItems: AssemblyItem[]
   ): Observable<AssemblyPriceLabor> {
-    if ((!assemblyLength && !assemblyCount) || assemblyItems.length === 0) {
-      // TODO: Can remove this when the service call below handles zeros
-      return of(<AssemblyPriceLabor>{ unitLabor: 0, unitPrice: 0, totalLabor: 0, totalPrice: 0 });
-    }
-
-    // This is the calculation that happens in the service call... or pretty close :)
-    // We could avoid the service call and do the calculation here.
-    //
-    // let unitPrice = 0;
-    // let unitLabor = 0;
-    // let totalPrice = 0;
-    // let totalLabor = 0;
-    //
-    // assemblyItems.forEach((child) => {
-    //
-    //   const calculationBase = GetCalculationBase(child); // This is a helper function that gets the calculation base or converts the measureType to calculation base
-    //   const price = (child.unitPrice ?? 0) / (child.priceQuantity ?? 1);
-    //   const labor = (child.laborHours ?? 0) / (child.laborQuantity ?? 1);
-    //
-    //   // Absolute items are not multiplied by the assembly count or length, they are not part of the unit price
-    //   if(!calculationBase === CalculationBaseType.Absolute){
-    //    unitPrice += price * ((child.quantity ?? 1) / (child.frequency ?? 1));
-    //    unitLabor += labor * ((child.quantity ?? 1) / (child.frequency ?? 1));
-    //   }
-    //
-    //   totalPrice += price * child.totalQuantity;
-    //   totalLabor += labor * child.totalQuantity;
-    // });
-
+    // if ((!assemblyLength && !assemblyCount) || assemblyItems.length === 0) {
+    //   // TODO: Can remove this when the service call below handles zeros
+    //   return of(<AssemblyPriceLabor>{ unitLabor: 0, unitPrice: 0, totalLabor: 0, totalPrice: 0 });
+    // }
+    
     // return of(<AssemblyPriceLabor>{unitLabor: unitLabor, unitPrice: unitPrice, totalLabor: totalLabor, totalPrice: totalPrice});
     const request = <CalculateAssemblyPriceLaborRequest>{
       assemblyCount: assemblyCount,
