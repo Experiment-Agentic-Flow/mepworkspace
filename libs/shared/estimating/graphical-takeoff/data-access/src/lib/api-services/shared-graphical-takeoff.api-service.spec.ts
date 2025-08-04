@@ -19,10 +19,12 @@ import { EMPTY, of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ExportService } from '../services/export.service';
 import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
+import { SelectionRectangleService } from '../services/selection-rectangle.service';
 
 describe('SharedGraphicalTakeoffApiService', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let exportService: ExportService;
+  let selectionRectangleService: SelectionRectangleService;
 
   beforeEach(() => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -62,6 +64,10 @@ describe('SharedGraphicalTakeoffApiService', () => {
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    selectionRectangleService = MockService(SelectionRectangleService, {
+      cancelSelectionRectangle: jest.fn().mockName('cancelSelectionRectangle'),
+      hideSelectionRectangl
 
     exportService = MockService(ExportService, {
       exportDrawings() {

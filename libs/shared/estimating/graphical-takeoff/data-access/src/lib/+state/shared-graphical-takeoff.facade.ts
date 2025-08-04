@@ -186,8 +186,6 @@ export class SharedGraphicalTakeoffFacade {
 
   readonly canvasTooltip = signal<CanvasTooltipInfo>(null);
 
-  
-
   readonly leftCanvasPanelContext = signal<LeftCanvasPanelContext>({ type: LeftCanvasPanelType.None });
   readonly rightCanvasPanelData = signal<RightCanvasPanelData>(undefined);
 
@@ -612,6 +610,4 @@ export class SharedGraphicalTakeoffFacade {
   displayCanvasTooltip(tooltipInfo: CanvasTooltipInfo) {
     this.canvasTooltip.set(tooltipInfo);
   }
-
-  
 }
