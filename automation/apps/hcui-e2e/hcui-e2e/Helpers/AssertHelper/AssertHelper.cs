@@ -33,7 +33,7 @@ namespace hcui_e2e.Helpers.AssertHelper
     private SettingsStylesPage _settingsStylesPage;
     private Spinners _spinner;
     private SummaryPage _summaryPage;
-    private int index = 0;
+    private int index = 2;
     private AddItemsToFavoritesListsPage _addItemsToFavoritesListsPage;
 
     public AssertHelper(AddItemsToFavoritesListsPage addItemsToFavoritesListsPage, AuditTrailPage auditTrailPage, DrawingsPage drawingsPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, SettingsStylesPage settingsStylesPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
@@ -378,11 +378,12 @@ namespace hcui_e2e.Helpers.AssertHelper
 
     public void VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowIndex)
     {
-      WaitForWhiteAndTinySpinners();
+      //WaitForWhiteAndTinySpinners();
 
-      _contentSearchPage.ClickAuditTrailLink();
+      //_contentSearchPage.ClickAuditTrailLink();
 
-      WaitForWhiteAndTinySpinners();
+      //WaitForWhiteAndTinySpinners();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
       AssertHelper_AuditTrailGrid(regionIndustry, estimateLineItemData, lineItemRowIndex);
 

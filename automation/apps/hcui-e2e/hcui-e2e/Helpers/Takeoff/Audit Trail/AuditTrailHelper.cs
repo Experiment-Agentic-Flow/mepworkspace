@@ -54,7 +54,7 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void ClickOnDuplicateIconForSelectingMultipleItems()
     {
-      _auditTrailPage.ClickAuditTrailLink();
+      //_auditTrailPage.ClickAuditTrailLink();
       _auditTrailPage.ClickOnMultiDuplicateAllItems();
       _auditTrailPage.ClickDuplicateButton();
     }
@@ -71,8 +71,8 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void MultiDuplicateSelectedItemsInAuditTrail(int noofLineItems)
     {
-      _waitHelper.PowerNap("large");
-      _auditTrailPage.ClickAuditTrailLink();
+      //_waitHelper.PowerNap("large");
+      //_auditTrailPage.ClickAuditTrailLink();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
       _auditTrailPage.ClickDuplicateButton();
@@ -184,7 +184,7 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void EditCountAndLengthQuantityFromAuditTrail(string countQuantity, string lengthQuantity, int index)
     {
-      _contentSearchPage.ClickAuditTrailLink();
+      //_contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailPage.ClickOnCountQuantity(index);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -198,7 +198,7 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void EditCountQuantityFromAuditTrail(string quantity, int index)
     {
-      _contentSearchPage.ClickAuditTrailLink();
+      //_contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailPage.ClickOnCountQuantity(index);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -208,7 +208,7 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void EditLengthQuantityFromAuditTrail(string quantity, int index)
     {
-      _contentSearchPage.ClickAuditTrailLink();
+      //_contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailPage.ClickOnLengthQuantity(index);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -218,7 +218,7 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void EditWbsFromAuditTrail(string newWbs)
     {
-      _contentSearchPage.ClickAuditTrailLink();
+      //_contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailPage.SelectWbs(newWbs);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -226,14 +226,14 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void NavigateToAuditTrailAndWait()
     {
-      _contentSearchPage.ClickAuditTrailLink();
+      //_contentSearchPage.ClickAuditTrailLink();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     }
 
     public void SelectAnAssemblyToEdit(int index)
     {
-      _contentSearchPage.ClickAuditTrailLink();
+      //_contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailPage.ClickOnLineItem(index);
       _auditTrailPage.WaitForEditAssemblyIconToBeClickableAndVisible();

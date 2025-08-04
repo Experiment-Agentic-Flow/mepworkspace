@@ -145,11 +145,20 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the estimator selects the item in audit trail and click on delete icon")]
     public void WhenTheEstimatorSelectsTheItemInAuditTrailAndClickOnDeleteIcon()
     {
-      _auditTrailPage.ClickAuditTrailLink();
+      //_auditTrailPage.ClickAuditTrailLink();
       _contentSearchPage.ClickColumnPicker();
       _contentSearchPage.ClickColumnPicker();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _auditTrailHelper.DeleteItemsFromAuditTrail(1);
+    }
+
+    [When(@"the estimator selects the custom item in audit trail and click on delete icon")]
+    public void WhenTheEstimatorSelectsTheCustomItemInAuditTrailAndClickOnDeleteIcon()
+    {
+      _contentSearchPage.ClickColumnPicker();
+      _contentSearchPage.ClickColumnPicker();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _auditTrailHelper.DeleteItemsFromAuditTrail(2);
     }
 
     [When(@"the estimator selects scale as OneSixteenthToOne")]
