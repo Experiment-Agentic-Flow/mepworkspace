@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit, Signal, LOCALE_ID } from '@angular/core';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -12,12 +12,13 @@ import {
   applyLoadChanges,
   getLoadOptions,
 } from '@hcworkspace/electricaldomain/load/data-access';
-import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { Observable, of, Subscription } from 'rxjs';
 import { loader } from '../../transloco.scope';
 import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
+import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
 
 defineCustomElements();
 @Component({
@@ -44,6 +45,12 @@ defineCustomElements();
             loader: loader,
         }),
         { provide: LoadFacade },
+        LocaleService,
+        {
+            provide: LOCALE_ID,
+            useFactory: (localeService: LocaleService) => localeService.getLocale(),
+            deps: [LocaleService]
+        }
     ]
 })
 export class LoadComponent implements OnDestroy {

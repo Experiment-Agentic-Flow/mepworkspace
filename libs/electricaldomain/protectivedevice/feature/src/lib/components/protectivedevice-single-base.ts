@@ -1,7 +1,7 @@
 import { Injectable, OnDestroy, OnInit, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Params } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 import { ProtectivedeviceFacade } from '../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceUseCase, NavigationServiceAction } from '../../../../../common/data-access/src/lib/common.models';

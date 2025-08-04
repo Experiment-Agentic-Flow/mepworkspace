@@ -5,7 +5,7 @@ import { SupplyFacade, ViewSupply } from '@hcworkspace/electricaldomain/supply/d
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ElectricalConnectionType, SpecificPhase, SelectionOptions, NumberOptions, PhaseConductorSizingMode, VoltageDropMode, VoltageDropSupplyType, VoltageDropSettingsOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { signal } from '@angular/core';
 
 describe('SupplyConnectionVoltageComponent', () => {

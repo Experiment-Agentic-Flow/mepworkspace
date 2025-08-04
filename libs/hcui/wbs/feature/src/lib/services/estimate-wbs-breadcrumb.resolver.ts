@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { combineLatest, filter, map, take } from 'rxjs';
 
 @Injectable({

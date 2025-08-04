@@ -1,5 +1,5 @@
 import { NgModel, ValidationErrors } from '@angular/forms';
-import { TranslocoService, isNumber } from "@ngneat/transloco";
+import { TranslocoService, isNumber } from "@jsverse/transloco";
 import { Observable, throwError } from "rxjs";
 import { DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, ProviderUiConfig, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
 import { supportedClientCfgs, UICONFIG_TOKEN } from './common.constants';
@@ -236,8 +236,8 @@ export const numberValidationErrorShort = (propertyName: string, numberOptions: 
   
   // Convert to strings with proper locale formatting
   // This will use the browser's locale by default, or a specific locale if provided
-  const minValueStr = minValueNumber.toLocaleString(undefined, { useGrouping: false });
-  const maxValueStr = maxValueNumber.toLocaleString(undefined, { useGrouping: false });
+  const minValueStr = minValueNumber.toLocaleString(undefined, { useGrouping: true });
+  const maxValueStr = maxValueNumber.toLocaleString(undefined, { useGrouping: true });
   
   return `${minValueStr} ${minComparison} ${propertyName} ${maxComparison} ${maxValueStr}`;
 };

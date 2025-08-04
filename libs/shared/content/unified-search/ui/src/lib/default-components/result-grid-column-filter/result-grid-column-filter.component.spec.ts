@@ -5,7 +5,7 @@ import { Component, EventEmitter, Input, Output, NO_ERRORS_SCHEMA } from '@angul
 import { Observable, of } from 'rxjs';
 import { SimpleChange } from '@angular/core';
 import { Position } from 'devextreme/common';
-import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 
 // Mock for Guid.create to make tests deterministic

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { SummaryFacade } from '@hcworkspace/hcui/takeoff/summary/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { NotificationService } from './notification.service';
 

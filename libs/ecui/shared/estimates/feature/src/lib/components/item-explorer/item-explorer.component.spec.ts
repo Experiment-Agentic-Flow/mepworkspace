@@ -4,7 +4,7 @@ import {
   ItemRow, ItemRowCollections
 } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { of, throwError } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { UnitsFacade, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';

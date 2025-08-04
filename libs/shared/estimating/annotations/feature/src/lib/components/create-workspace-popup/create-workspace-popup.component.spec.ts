@@ -14,7 +14,7 @@ import {
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';

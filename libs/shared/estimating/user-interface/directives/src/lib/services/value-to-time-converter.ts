@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { ValueToTimeDetail } from '../models/value-to-time-detail';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable({
   providedIn: 'root',

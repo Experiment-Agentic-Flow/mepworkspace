@@ -4,7 +4,7 @@ import {
   DxPopupTestDoubleComponent,
   DxTemplateTestDoubleDirective,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockDirective, MockService } from 'ng-mocks';
 import { ExportOverlayPopupComponent } from './export-overlay-popup.component';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';

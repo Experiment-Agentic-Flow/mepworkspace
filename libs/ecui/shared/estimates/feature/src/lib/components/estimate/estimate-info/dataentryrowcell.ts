@@ -16,6 +16,7 @@ export interface DataEntryCell {
     maxTextLength?: number;
     minNumericValue?: number;
     maxNumericValue?: number;
+    dateTimeValidator?: (date: Date) => boolean
 }
 
 export interface DataEntryRow {
