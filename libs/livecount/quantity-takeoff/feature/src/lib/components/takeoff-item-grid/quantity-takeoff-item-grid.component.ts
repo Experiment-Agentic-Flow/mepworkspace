@@ -785,7 +785,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   async publishTakeoffData() {
-    this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
+    this.beginCustomLoading();
 
     const publishTakeoffDataRequest: TakeoffDataPublishRequest = this.buildPublishTakeoffDataRequest();
 
@@ -1274,15 +1274,15 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   onGroupingDefinitionUpdated() {
     this.groupingDefinitionsChanged = true;
-    this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
+    this.beginCustomLoading();
   }
 
   beginCustomLoading() {
-    this.mepGrid.dxGrid?.instance?.beginCustomLoading('');
+    this.mepGrid.dxGrid?.instance?.instance().beginCustomLoading('');
   }
 
   endCustomLoading() {
-    this.mepGrid.dxGrid?.instance?.endCustomLoading();
+    this.mepGrid.dxGrid?.instance?.instance().endCustomLoading();
   }
 }
 
