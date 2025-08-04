@@ -59,7 +59,7 @@ export class SharedGraphicalTakeoffFacade {
     private readonly estimatesApi: EstimatesApi,
     private readonly featureFlagsApi: FeatureFlagsApi,
     private readonly sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
-    private readonly store: Store
+    private readonly store: Store,
   ) {}
 
   readonly adderOrElevationValue = computed(() => {
@@ -186,7 +186,7 @@ export class SharedGraphicalTakeoffFacade {
 
   readonly canvasTooltip = signal<CanvasTooltipInfo>(null);
 
-  readonly selectionRectangleButtons = signal<any>(null);
+  
 
   readonly leftCanvasPanelContext = signal<LeftCanvasPanelContext>({ type: LeftCanvasPanelType.None });
   readonly rightCanvasPanelData = signal<RightCanvasPanelData>(undefined);
@@ -395,7 +395,6 @@ export class SharedGraphicalTakeoffFacade {
 
   saveSelectionRectangle(rectangleToSave: FabricSelectionRectangle) {
     this.store.dispatch(SharedGraphicalTakeoffActions.saveSelectionRectangle({ rectangleToSave: { groupId: rectangleToSave.groupId } }));
-    this.displaySelectionRectangleButtons(rectangleToSave);
   }
 
   cancelSelectionRectangle() {
@@ -614,11 +613,5 @@ export class SharedGraphicalTakeoffFacade {
     this.canvasTooltip.set(tooltipInfo);
   }
 
-  displaySelectionRectangleButtons(annotation: any) {
-    this.selectionRectangleButtons.set({...annotation});
-  }
-
-   hideSelectionRectangleButtons() {
-    this.selectionRectangleButtons.set(null);
-  }
+  
 }

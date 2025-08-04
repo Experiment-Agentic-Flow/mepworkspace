@@ -11,6 +11,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { CanvasToolHandler } from './tool.handler';
+import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 
 @Injectable({
   providedIn: 'root',
@@ -23,7 +24,9 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
     private calculate: Calculate,
     private objectFactory: ObjectFactory,
     private utilities: Utilities,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private selectionRectangleService: SelectionRectangleService,
+
   ) {
     super(sharedGraphicalTakeoffFacade);
   }
@@ -46,7 +49,7 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
       return;
     }
 
-    this.sharedGraphicalTakeoffFacade.hideSelectionRectangleButtons();
+    this.selectionRectangleService.hideSelectionRectangleButtons();
     this.mouseStartCoord = this.canvas.getPointer(event.e);
     this.options.groupId = ObjectUtils.generateGuid();
     this.selectionRectangle = this.objectFactory.buildRectangle(
@@ -73,8 +76,7 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
         this.selectionRectangle.setCoords();
 
         this.utilities.moveToMainCanvas(this.selectionRectangle);
-        this.sharedGraphicalTakeoffFacade.saveSelectionRectangle(this.selectionRectangle);
-        this.sharedGraphicalTakeoffFacade.displaySelectionRectangleButtons(this.selectionRectangle);
+        this.selectionRectangleService.saveSelectionRectangle(this.selectionRectangle);
         this.resetToolState();
       }
     }

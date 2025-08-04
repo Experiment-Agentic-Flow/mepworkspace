@@ -1,5 +1,5 @@
 import { Component, effect } from '@angular/core';
-import { SelectionRectangleService, SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SelectionRectangleService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 @Component({
   selector: 'mep-selection-rectangle-buttons',
@@ -19,12 +19,11 @@ export class SelectionRectangleButtonsComponent {
   buttonsList: { id: string; label: string; action: string }[] = [];
 
   constructor(
-    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private selectionRectangleService: SelectionRectangleService,
   ) {
 
       effect(() => {
-        const annotation = this.sharedGraphicalTakeoffFacade.selectionRectangleButtons();
+        const annotation = this.selectionRectangleService.selectionRectangle();
 
         if (annotation?.groupType === MiscFabricGroupType.selectionRectangle) {
           this.showPanel(annotation);
