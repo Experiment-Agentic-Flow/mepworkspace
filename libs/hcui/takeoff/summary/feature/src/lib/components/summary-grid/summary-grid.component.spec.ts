@@ -839,9 +839,30 @@ describe('SummaryGridComponent', () => {
 
       expect(cellElement.classList.contains('read-only-cell')).toBe(false);
     });
+
+    it('should not add read-only-cell class when supplier column for designation item', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cellElement = document.createElement('div');
+      const cellPreparedEvent = <any>{
+        rowType: 'data',
+        column: {
+          allowEditing: true,
+          dataField: 'supplier',
+        },
+        data: { isDesignation: true },
+        cellElement: cellElement,
+      };
+
+      mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
+
+      expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+    });
   });
 
-  describe('Discount Multiplier Editing', () => {
+  describe('Editor Preparing', () => {
     it('should cancel discount multiplier edit when unit price is zero', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
@@ -883,6 +904,91 @@ describe('SummaryGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
+        component: { cancelEditData() {} },
+      };
+      jest.spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
+    });
+
+    it('should cancel discount multiplier edit for designation items', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'discountMultiplier',
+        row: { data: { isDesignation: true } },
+        component: { cancelEditData() {} },
+      };
+      jest.spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+    });
+
+    it('should cancel netPrice edit for designation items', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'netPrice',
+        row: { data: { isDesignation: true } },
+        component: { cancelEditData() {} },
+      };
+      jest.spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+    });
+
+    it('should cancel labor edit for designation items', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'labor',
+        row: { data: { isDesignation: true } },
+        component: { cancelEditData() {} },
+      };
+      jest.spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+    });
+
+    it('should not cancel netPrice edit for non-designation items', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'netPrice',
+        row: { data: { isDesignation: false } },
+        component: { cancelEditData() {} },
+      };
+      jest.spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
+    });
+
+    it('should not cancel labor edit for non-designation items', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'labor',
+        row: { data: { isDesignation: false } },
         component: { cancelEditData() {} },
       };
       jest.spyOn(editingEvent.component, 'cancelEditData');

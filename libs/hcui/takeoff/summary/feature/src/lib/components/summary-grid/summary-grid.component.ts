@@ -365,12 +365,30 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   };
 
   private onCellPrepared = (event) => {
-    if (event.rowType === 'data' && event.column.allowEditing && event.data.isDesignation) {
+    if (
+      event.rowType === 'data' &&
+      event.column.allowEditing &&
+      event.data.isDesignation &&
+      event.column.dataField !== 'supplier'
+    ) {
       event.cellElement.classList.add('read-only-cell');
     }
   };
 
   private onEditorPreparing = (event) => {
+    if (event.dataField === 'discountMultiplier' && event.row?.data?.isDesignation) {
+      event.component.cancelEditData();
+    }
+
+    if (event.dataField === 'netPrice' && event.row?.data?.isDesignation) {
+      event.component.cancelEditData();
+    }
+
+    if (event.dataField === 'labor' && event.row?.data?.isDesignation) {
+      event.component.cancelEditData();
+    }
+
+    // Existing logic for discount multiplier
     if (event.dataField === 'discountMultiplier' && event.row?.data.unitPrice === 0) {
       event.component.cancelEditData();
     }
