@@ -10,7 +10,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule } from '@jsverse/transloco';
 import { DxPopupModule } from 'devextreme-angular';
 
 @Component({

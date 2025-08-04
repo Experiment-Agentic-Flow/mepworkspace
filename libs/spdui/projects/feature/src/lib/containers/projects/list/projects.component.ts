@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedProjectsDesktopUiProjectsFacade } from '@hcworkspace/spdui/projects/data-access';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject } from 'rxjs';
 import { combineLatest } from 'rxjs/operators';
 

@@ -2,7 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { ToolbarOptions } from '../models/toolbar-options';

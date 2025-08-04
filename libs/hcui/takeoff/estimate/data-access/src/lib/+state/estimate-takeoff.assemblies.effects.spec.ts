@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';

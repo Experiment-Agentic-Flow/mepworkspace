@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ModelGridComponent } from './model-grid.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

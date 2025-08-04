@@ -4,7 +4,7 @@ import {
   DxSliderTestDoubleComponent,
   DxoTooltipTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
 import { MaximumZoomLevelComponent } from './maximum-zoom-level.component';
 

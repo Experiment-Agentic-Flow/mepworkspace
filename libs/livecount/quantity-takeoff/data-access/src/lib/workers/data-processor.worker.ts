@@ -20,7 +20,7 @@ import {
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { SegregatedConnectFileItems } from '../models/data-processor';
-import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_PRODUCT_NAME_FIELD } from '../constants/constants';
+import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_PRODUCT_NAME_FIELD } from '../constants/connect-file.constants';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 // Initialize processor instance
@@ -91,10 +91,10 @@ self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage
 
       case DataProcessorMessageType.ProcessConnectFileData: {
         // Process full dataset from multiple connect files
-        const processConnectFileData = payload as ProcessConnectFileDataRequest;
+        const request = payload as ProcessConnectFileDataRequest;
 
         // Process the data and get the results
-        const { parentItems, childItems } = processConnectFileDataForModels(processConnectFileData);
+        const { parentItems, childItems } = processConnectFileDataForModels(request);
 
         // Send processed data back to main thread
         sendResponse<ProcessConnectFileDataResponse>(
@@ -140,17 +140,17 @@ function applyFieldProjection(items: ConnectFileItem[], projectFields: (keyof Co
 
 /**
  * Process connect file data for multiple models
- * @param processConnectFileData - The request containing connect file data and model configurations
+ * @param request - The request containing connect file data and model configurations
  * @returns Segregated connect file items (parent items and child items by parent ID)
  */
 function processConnectFileDataForModels(
-  processConnectFileData: ProcessConnectFileDataRequest
+  request: ProcessConnectFileDataRequest
 ): SegregatedConnectFileItems {
   // Create a model processing configuration map
-  const modelProcessingConfigMap = createModelProcessingConfigMap(processConnectFileData.modelsList);
+  const modelProcessingConfigMap = createModelProcessingConfigMap(request.modelsList);
 
   // Process and aggregate items from all models
-  const allItems = processAllModels(processConnectFileData, modelProcessingConfigMap);
+  const allItems = processAllModels(request, modelProcessingConfigMap);
 
   // Segregate items by parentId
   return connectFileProcessor.segregateItemsByParentId(allItems);
@@ -177,12 +177,12 @@ function createModelProcessingConfigMap(modelsList: Model3D[]): ModelProcessingC
 
 /**
  * Process all models and collect grouped items
- * @param processConnectFileData - The request containing connect file data and model configurations
+ * @param request - The request containing connect file data and model configurations
  * @param modelProcessingConfigMap - Map of model processing configurations
  * @returns Array of processed connect file items
  */
 function processAllModels(
-  processConnectFileData: ProcessConnectFileDataRequest,
+  request: ProcessConnectFileDataRequest,
   modelProcessingConfigMap: ModelProcessingConfigMap
 ): ConnectFileItem[] {
   let allItems: ConnectFileItem[] = [];
@@ -190,9 +190,9 @@ function processAllModels(
   // Process each model by ID
   Object.keys(modelProcessingConfigMap).forEach((modelId) => {
     const { connectFileId, groupingDefinition, selectedItemTypes } = modelProcessingConfigMap[modelId];
-    const items = processConnectFileData.connectFilesData[connectFileId];
+    const items = request.connectFilesData[connectFileId];
     const psetDefinitions =
-      processConnectFileData.psetDefinitionsForConnectFileIds.find((def) => def.connectFileId === connectFileId)
+      request.psetDefinitionsForConnectFileIds.find((def) => def.connectFileId === connectFileId)
         ?.pSetDefinitions || [];
 
     if (!items?.length) return;
@@ -206,8 +206,8 @@ function processAllModels(
       Items: filteredItems,
       groupBy: groupByFields,
       modelId,
-      isMetricJob: processConnectFileData.isMetricJob,
-      changeSetDetails: processConnectFileData.changeSetDetails,
+      isMetricJob: request.isMetricJob,
+      changeSetDetails: request.changeSetDetails,
       psetDefinitions,
     };
     // Converts item propert values based on the unit of measurement

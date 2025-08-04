@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DistributionBoardFacade, DiversityMode } from '@hcworkspace/electricaldomain/distributionboard/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { DistributionboardDemandthresholdComponent } from './distributionboard-demandthreshold.component';
@@ -197,6 +197,6 @@ describe('DistributionboardDemandthresholdComponent', () => {
 
   it('should update local demand threshold not be called', () => {
     var errorMessage = component.getLocalDemandThresholdError('Local Demand Threshold', numberOptions);
-    expect(errorMessage).toBe("1 ≤ Local Demand Threshold ≤ 1000");
+    expect(errorMessage).toBe("1 ≤ Local Demand Threshold ≤ 1,000");
   });
 });

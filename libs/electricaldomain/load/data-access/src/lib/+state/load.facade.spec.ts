@@ -13,7 +13,7 @@ import * as LoadSelectors from './load.selectors';
 import { HttpClientModule } from '@angular/common/http';
 import { LoadDataAccessConfig } from '../config/load.config';
 import { Observable } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 interface TestSchema {
   load: LoadState;

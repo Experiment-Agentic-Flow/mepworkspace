@@ -11,7 +11,7 @@ import { TrimbleContentExplorerEffects } from './trimble-content-explorer.effect
 import { TrimbleContentExplorerFacade } from './trimble-content-explorer.facade';
 import { Action } from '@ngrx/store';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 describe('TrimbleContentExplorerEffects', () => {
   let actions$: Observable<Action>;

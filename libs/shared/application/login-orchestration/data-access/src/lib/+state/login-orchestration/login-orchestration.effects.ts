@@ -8,7 +8,7 @@ import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/dat
 
 import { MepFeatureService } from '@hcworkspace/shared/feature-flags/data-access';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserCultureLang } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';

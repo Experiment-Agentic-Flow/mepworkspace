@@ -1,6 +1,6 @@
 import { EventEmitter} from "@angular/core";
-import { TranslocoService } from '@ngneat/transloco';
-import { EstimateInfoSectionClient, EstimateInfoSectionEstimate } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { TranslocoService } from '@jsverse/transloco';
+import { EstimateInfoSectionClient, EstimateInfoSectionJobEstimate } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { TextInputLogicMode } from "@hcworkspace/ecui/ui-common";
 import { DataTypeUtils, FieldPath, FieldUtils, TextInputRules } from "@hcworkspace/ecui/utils-common";
@@ -60,20 +60,55 @@ export class EstimateInfoData  {
         this.estimateStatusValueToTextMap.splice(0, 0, new ValueToText("", ""));
         this.bidStatusValueToTextMap.splice(0, 0, new ValueToText("", ""));
 
-        this.estimateDataEntryRows = this.createRowsForProjectTab();
+        this.estimateDataEntryRows = this.createRowsForEstimateTab();
         this.clientDataEntryRows = this.createRowsForClientTab();
         this.clientDataEntryWideRows = this.createWideRowsForClientTab();
     }
 
-    createRowsForProjectTab(): DataEntryRow[] {
-        const pathPrefix = FieldPath.nameof<EstimateInfo>("sections") + "." + FieldPath.nameof<EstimateInfoSections>("estimate") + ".";
-        const translocoPrefix = "estimate.";        
+    bidDueDateValidator(bidDueDate: Date): boolean {
+        const startDate = this.estimateInfo.sections.jobEstimate.startDate;
+
+        if (!startDate) {
+            return true;
+        }
+
+        let startDateString = "";
+        if (startDate instanceof Date) {
+            startDateString = startDate.toISOString();
+        } else if (typeof startDate === "string") {
+            startDateString = startDate;
+        }
+
+        return startDateString != "" && bidDueDate.toISOString() < startDateString;
+    }
+
+    startDateValidator(startDate: Date): boolean {
+        const bidDueDate = this.estimateInfo.sections.jobEstimate.bidDueDate;
+
+        if (!bidDueDate) {
+            return true;
+        }
+
+        let bidDueDateString = "";
+        if (bidDueDate instanceof Date) {
+            bidDueDateString = bidDueDate.toISOString();
+        } else if (typeof bidDueDate === "string") {
+            bidDueDateString = bidDueDate;
+        }
+        
+        return bidDueDateString != "" && startDate.toISOString() > bidDueDateString;
+    }    
+
+
+    createRowsForEstimateTab(): DataEntryRow[] {
+        const pathPrefix = FieldPath.nameof<EstimateInfo>("sections") + "." + FieldPath.nameof<EstimateInfoSections>("jobEstimate") + ".";
+        const translocoPrefix = "jobEstimate.";        
         const estimateDataEntryRows: DataEntryRow[] = [
             { dataEntryCells: 
                 [
                     {
-                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectSize"),
-                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectSize"),
+                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobSize"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobSize"),
                     fieldDisplayName: "", 
                     dataType: DataType.Number,
                     format: 'V8',
@@ -81,8 +116,8 @@ export class EstimateInfoData  {
                     textInputLogicMode: TextInputLogicMode.FloatingPoint
                     },
                     {
-                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectUnit"),
-                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectUnit"),
+                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobUnit"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobUnit"),
                     fieldDisplayName: "", 
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.UnitAutoComplete,
@@ -94,8 +129,8 @@ export class EstimateInfoData  {
             { dataEntryCells:
                 [
                     {
-                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectCode"),
-                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectCode"),
+                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobCode"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobCode"),
                     fieldDisplayName: "", 
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.TextInput,
@@ -103,8 +138,8 @@ export class EstimateInfoData  {
                     maxTextLength: 50                    
                     },
                     {
-                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectDuration"),
-                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("projectDuration"),
+                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobDuration"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobDuration"),
                     fieldDisplayName: "", 
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.TextInput,
@@ -116,8 +151,8 @@ export class EstimateInfoData  {
             { dataEntryCells:
                 [
                     {
-                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("estimatorName"),
-                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("estimatorName"),
+                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("estimatorName"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("estimatorName"),
                     fieldDisplayName: "", 
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.TextInput,
@@ -129,16 +164,16 @@ export class EstimateInfoData  {
             { dataEntryCells:
                 [
                     {
-                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("estimateType"),
-                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("estimateType"),
+                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("estimateType"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("estimateType"),
                     fieldDisplayName: "", 
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.ComboBox,
                     valueToTextMap: this.estimateTypeValueToTextMap
                     },
                     {
-                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("estimateStatus"),
-                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("estimateStatus"),
+                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("estimateStatus"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("estimateStatus"),
                     fieldDisplayName: "", 
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.ComboBox,
@@ -149,20 +184,21 @@ export class EstimateInfoData  {
             { dataEntryCells:
                 [
                     {
-                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("startDate"),
-                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("startDate"),
+                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("bidDueDate"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("bidDueDate"),
                     fieldDisplayName: "", 
                     dataType: DataType.String,
-                    format: 'D',
+                    format: 'D:T',
                     dataEntryMode: DataEntryMode.DateTimePicker,
+                    dateTimeValidator: (date: Date) => this.bidDueDateValidator(date)
                     },
                 ],
             },
             { dataEntryCells:
                 [
                     {
-                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("bidStatus"),
-                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("bidStatus"),
+                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("bidStatus"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("bidStatus"),
                     fieldDisplayName: "", 
                     dataType: DataType.String,
                     dataEntryMode: DataEntryMode.ComboBox,
@@ -180,12 +216,13 @@ export class EstimateInfoData  {
             { dataEntryCells:
                 [
                     {
-                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("bidDueDate"),
-                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionEstimate>("bidDueDate"),
+                    labelTranslocoKey: translocoPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("startDate"),
+                    fieldName: pathPrefix + FieldPath.nameof<EstimateInfoSectionJobEstimate>("startDate"),
                     fieldDisplayName: "", 
                     dataType: DataType.String,
-                    format: 'D:T',
+                    format: 'D',
                     dataEntryMode: DataEntryMode.DateTimePicker,
+                    dateTimeValidator: (date: Date) => this.startDateValidator(date)                    
                     },
                 ],
             },
@@ -333,6 +370,8 @@ export class EstimateInfoData  {
             cell.valueToTextMap
         );
         
+        entry.dateTimeValidator = cell.dateTimeValidator;
+
         const value = FieldUtils.getFieldValue(this.estimateInfo, cell.fieldName) ?? DataTypeUtils.defaultValueFromDataType(cell.dataType);
         const elementId = "estinfo-id:" + cell.fieldName;
 

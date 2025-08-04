@@ -1,7 +1,7 @@
 import { ProjectDistributorsGridColumnDefinition } from './project-distributors-grid-column-definition';
 import { TestBed } from '@angular/core/testing';
 import { ProjectDistributorsGridConfig } from './project-distributors-grid-config';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('ProjectDistributorsGridConfig', () => {
   beforeEach(() => {

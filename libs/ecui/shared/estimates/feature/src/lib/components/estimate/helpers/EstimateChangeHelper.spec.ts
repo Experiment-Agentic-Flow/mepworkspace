@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import {
     FieldPath, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord, HistoryFieldChange, 
     ChangeModel, RepositoryById
@@ -88,8 +88,8 @@ describe(EstimateChangeHelper.name, () => {
     it('should work for estimate', () => {
         [
             {name: 'name', value: 'Est Name'},
-            {name: 'info.projectSize', value: 1000},
-            {name: 'info.projectUnit', value: 'm2'}
+            {name: 'info.jobSize', value: 1000},
+            {name: 'info.jobUnit', value: 'm2'}
         ].forEach(pair => {
             const fieldName = pair.name;
             const tcu = new TrackableChangeUpdate(eid, eid, Estimate.typeId, fieldName);
@@ -173,12 +173,12 @@ describe(EstimateChangeHelper.name, () => {
 
     describe('stringifyFields', () => {
         it('should load trackableChange correctly for different records', () => {
-            const projectSizeKey = "sections.estimate.projectSize";
-            const trackableChangeUpdate1 = new TrackableChangeUpdate("1", "1", TypeId.EstimateInfo, projectSizeKey, 0, 1000);
+            const jobSizeKey = "sections.jobEstimate.jobSize";
+            const trackableChangeUpdate1 = new TrackableChangeUpdate("1", "1", TypeId.EstimateInfo, jobSizeKey, 0, 1000);
             const trackableChangeUpdate2 = new TrackableChangeUpdate("1", "1", EstimateItem.typeId, 'costItemsByCode', {}, {Labor: {}});
             const trackableChangeUpdate3 = new TrackableChangeUpdate("1", "1", TotalsPageItem.typeId, 'restrictToCostTypes', {}, {Labor: {}});
             EstimateChangeHelper.stringifyFields(trackableChangeUpdate1);
-            const fromValue1 = trackableChangeUpdate1.fromValues[projectSizeKey];
+            const fromValue1 = trackableChangeUpdate1.fromValues[jobSizeKey];
             expect(typeof fromValue1).not.toBe("string");
 
             EstimateChangeHelper.stringifyFields(trackableChangeUpdate2);

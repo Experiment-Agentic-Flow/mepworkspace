@@ -39,8 +39,8 @@ describe(EstDataCloner.name, () => {
         allRootWbsTypes = [sysWt1];
 
         const payload = new MEPEstimateCustomPayload();
-        payload.estimate.projectSize = 10000;
-        payload.estimate.projectUnit = 'sqft';
+        payload.jobEstimate.jobSize = 10000;
+        payload.jobEstimate.jobUnit = 'sqft';
         payload.wbs.alternateWbsTypeIds = [sysWt1.id];
         mepEst.customPayload = payload.toString();
 
@@ -68,8 +68,8 @@ describe(EstDataCloner.name, () => {
         allRootWbsTypes = [estWt1, estWt2, estWt3, sysWt1];
 
         let payload = new MEPEstimateCustomPayload();
-        payload.estimate.projectSize = 10000;
-        payload.estimate.projectUnit = 'sqft';
+        payload.jobEstimate.jobSize = 10000;
+        payload.jobEstimate.jobUnit = 'sqft';
         payload.wbs.attributeWbsTypeIds = [estWt1.id, sysWt1.id];
         payload.wbs.alternateWbsTypeIds = [estWt1.id];  // Switch between above to test
 
