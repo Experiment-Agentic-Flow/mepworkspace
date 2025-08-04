@@ -116,14 +116,34 @@ describe(SpreadsheetComponent.name, () => {
     expect(component.insertColumnModalStyle).toBeDefined();
   });
 
-  it('columnHeaderBackgroundColor', () => {
+  describe('columnHeaderBackgroundColor, rowHeaderBackgroundColor', () => {
     setupViewColumns();
     setupRows(3);
 
-    component.flexGrid.select(0, 2);
-    fixture.detectChanges();
-    expect(component.columnHeaderBackgroundColor(2)).toBe('#DDDDDD');
-    expect(component.columnHeaderBackgroundColor(3)).toBe('#EEEEEE');
+    it ('should highlight row, col for selected cell, not highlight unselected', () => {
+      component.flexGrid.select(0, 2);
+      fixture.detectChanges();
+      expect(component.columnHeaderBackgroundColor(2)).toBe(component.headerHighlightBackgroundColor);
+      expect(component.columnHeaderBackgroundColor(3)).toBe(component.headerNormalBackgroundColor);
+      expect(component.rowHeaderBackgroundColor(0)).toBe(component.headerHighlightBackgroundColor);
+      expect(component.rowHeaderBackgroundColor(1)).toBe(component.headerNormalBackgroundColor);
+    });
+
+    it ('row selection', () => {
+      const range = new CellRange(2, undefined, 4, undefined);
+      component.flexGrid.select(range);
+      fixture.detectChanges();
+      expect(component.rowHeaderBackgroundColor(1)).toBe(component.headerNormalBackgroundColor);
+      expect(component.rowHeaderBackgroundColor(2)).toBe(component.headerSelectionBackgroundColor);
+    });
+
+    it ('column selection', () => {
+      let event = { shiftKey: false, ctrlKey: false } as MouseEvent;
+      component.columnHeaderWasClicked(event, 2);
+      fixture.detectChanges();
+      expect(component.columnHeaderBackgroundColor(1)).toBe(component.headerNormalBackgroundColor);
+      expect(component.columnHeaderBackgroundColor(2)).toBe(component.headerSelectionBackgroundColor);
+    });
   });
 
   it('should edit column', () => {
