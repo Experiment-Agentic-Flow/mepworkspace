@@ -382,4 +382,29 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       expect(localStorageService.set).toHaveBeenCalled();
     });
   });
+
+  describe('bottomPanelSize getter', () => {
+    it('should calculate correctly when container is visible', () => {
+      // Arrange
+      component.splitConfig = {
+        isContainerVisible: true,
+        size: 60,
+      };
+
+      // Act & Assert
+      expect(component.bottomPanelSize).toBe(40); // 100 - 60 = 40
+    });
+F
+    it('should calculate correctly when container is not visible', () => {
+      // Arrange
+      component.splitConfig = {
+        isContainerVisible: false,
+        size: 60,
+      };
+      component.collapsedSize = 15;
+
+      // Act & Assert
+      expect(component.bottomPanelSize).toBe(85); // 100 - 15 = 85
+    });
+  });
 });
