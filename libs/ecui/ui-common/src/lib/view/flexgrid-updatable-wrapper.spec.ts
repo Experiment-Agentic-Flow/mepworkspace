@@ -5,6 +5,11 @@ import { ViewState } from './view-state';
 import { ViewColumnInfo } from "./view-info";
 import { TestBed } from '@angular/core/testing';
 import { ViewRow } from './view-row';
+import {
+    HitTestInfo,
+    CellType,
+    FlexGrid
+  } from '@mescius/wijmo.grid';
 
 describe('FlexGridUpdatableWrapper', () => {
     it('should be created', () => {
@@ -78,5 +83,87 @@ describe('FlexGridUpdatableWrapper', () => {
         expect(flexGridUpdatableWrapper.getSelectedRowIndexes()).toEqual([]);
         expect(flexGridUpdatableWrapper.getSelectedColumns()).toEqual([]);
         expect(flexGridUpdatableWrapper.getSelectedColumnIndexes()).toEqual([]);
-    })
+    });
+
+    describe('contextMenuHitTest',()=> {
+        const viewState = new ViewState();
+        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
+        it('should hitTest CellType.RowHeader', () => {
+            const hitTest1 = { row: 1, cellType: CellType.RowHeader } as HitTestInfo;
+            const hitTest2 = { row: 2, cellType: CellType.RowHeader } as HitTestInfo;
+            jest.spyOn(flexGridUpdatableWrapper, 'getSelectedRowIndexes').mockReturnValue([2]);
+            const spy = jest.spyOn(flexGridUpdatableWrapper, 'setSelectionToRow').mockImplementation(() => { return;} );
+            flexGridUpdatableWrapper.contextMenuHitTest(hitTest2);
+            expect(spy).toHaveBeenCalledTimes(0);
+            flexGridUpdatableWrapper.contextMenuHitTest(hitTest1);
+            expect(spy).toHaveBeenCalledWith(hitTest1.row);
+        });
+
+        it('should hitTest CellType.ColumnHeader', () => {
+            const hitTest1 = { col: 1, cellType: CellType.ColumnHeader } as HitTestInfo;
+            const hitTest2 = { col: 2, cellType: CellType.ColumnHeader } as HitTestInfo;
+            jest.spyOn(flexGridUpdatableWrapper, 'getSelectedColumnIndexes').mockReturnValue([2]);
+            const spy = jest.spyOn(flexGridUpdatableWrapper, 'setSelectionToColumn').mockImplementation(() => { return;} );
+            flexGridUpdatableWrapper.contextMenuHitTest(hitTest2);
+            expect(spy).toHaveBeenCalledTimes(0);
+            flexGridUpdatableWrapper.contextMenuHitTest(hitTest1);
+            expect(spy).toHaveBeenCalledWith(hitTest1.col);
+        });
+
+        it('should hitTest CellType.Cell', () => {
+            const hitTest1 = { row: 1, col: 1, cellType: CellType.Cell } as HitTestInfo;
+            const hitTest2 = { row: 2, col: 2, cellType: CellType.Cell } as HitTestInfo;
+            jest.spyOn(flexGridUpdatableWrapper, 'getSelectedCells').mockReturnValue([{ rowIndex: 2, colIndex: 2}]);
+            const spy = jest.spyOn(flexGridUpdatableWrapper, 'setSelectionToCell').mockImplementation(() => { return; } );
+            flexGridUpdatableWrapper.contextMenuHitTest(hitTest2);
+            expect(spy).toHaveBeenCalledTimes(0);
+            flexGridUpdatableWrapper.contextMenuHitTest(hitTest1);
+            expect(spy).toHaveBeenCalledWith(hitTest1.row, hitTest1.col);
+        });
+    });
+
+    describe('columnClicked',()=> {
+        const viewState = new ViewState();
+        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
+
+        it('should click', () => {
+            const spy = jest.spyOn(flexGridUpdatableWrapper, 'setSelectionToColumn').mockImplementation(() => { return;} );
+            flexGridUpdatableWrapper.lastSelectedColumnIndex = 0;
+            flexGridUpdatableWrapper.columnClicked(2, false, false);
+            expect(spy).toHaveBeenCalledWith(2, true);
+        });
+
+        it('should shift click', () => {
+            const spy = jest.spyOn(flexGridUpdatableWrapper, 'setSelectionToColumnRange').mockImplementation(() => { return;} );
+            flexGridUpdatableWrapper.lastSelectedColumnIndex = 0;
+            flexGridUpdatableWrapper.columnClicked(2, true, false);
+            expect(spy).toHaveBeenCalledWith(0, 2, true);
+        });
+    });
+
+    describe('setSelectionToColumnRange',()=> {
+        const viewState = new ViewState();
+        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
+
+        const grid = { selectedRanges: [],  rows: [], scrollIntoView: () => {}} as unknown as FlexGrid;
+        jest.spyOn(flexGridUpdatableWrapper, 'grid', 'get').mockReturnValue(grid);
+
+        it('should setSelectionToColumnRange', () => {
+            const spy = jest.spyOn(flexGridUpdatableWrapper, 'selectionChanging').mockImplementation(() => {});
+            flexGridUpdatableWrapper.setSelectionToColumnRange(1, 3, false);
+            expect(spy).toHaveBeenCalled();
+            expect(flexGridUpdatableWrapper.grid.selectedRanges.length).toBe(1);
+        });
+
+        it('should setSelectionToColumn', () => {
+            const spy = jest.spyOn(flexGridUpdatableWrapper, 'selectionChanging').mockImplementation(() => {});
+            flexGridUpdatableWrapper.setSelectionToColumn(3, false);
+            expect(spy).toHaveBeenCalled();
+            expect(flexGridUpdatableWrapper.grid.selectedRanges.length).toBe(1);
+        });      
+    });
+
+
+    
+
 });
