@@ -47,9 +47,12 @@
 }
 
 .user-email {
-  word-break: break-word;
+  white-space: nowrap;
   font-size: $font-size-12;
   margin-bottom: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 185px; 
 }
 
 .user-settings-button {

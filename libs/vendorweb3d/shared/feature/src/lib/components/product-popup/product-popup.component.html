@@ -7,8 +7,8 @@
     <mep-product-popup-files
       *ngIf="productFilesList.length; else noData"
       [files]="productFilesList"
-      [isAltchaStatusVisible]="isAltchaStatusVisible$ | async"
       [hasExtendedAccess]="hasExtendedAccess"
+      [isDownloading]="isDownloading"
       (add)="addFilesToDownloadList($event)"
       (download)="initiateFileDownload($event)"
     ></mep-product-popup-files>
@@ -18,8 +18,8 @@
           *ngIf="productFilesList.length"
           class="actions"
           [hasExtendedAccess]="hasExtendedAccess"
-          [isAltchaStatusVisible]="(isAltchaStatusVisible$ | async) && !selectedFileId"
-          [downloading]="downloading"
+          [isDownloading]="isDownloading"
+          [isDownloadingSingleFile]="isDownloadingSingleFile"
           (add)="addFilesToDownloadList($event)"
           (download)="initiateFileDownload($event)"
         ></mep-product-popup-actions>
@@ -32,16 +32,6 @@
         (reviewHistory)="openDownloadHistory()"
       >
       </mep-toast>
-      <altcha-widget
-        #altchaWidget
-        auto="off"
-        challengeurl="{{ challengeUrl }}"
-        ngDefaultControl
-        floating
-        hidelogo
-        hidefooter
-        (statechange)="onAltchaComplete($event)"
-      ></altcha-widget>
     </div>
   </div>
 </mep-base-popup>

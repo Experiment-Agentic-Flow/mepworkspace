@@ -33,8 +33,8 @@ import {
   Cost as CostVM,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostType, CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import {
   WbsType, 
   WbsItem,

@@ -9,12 +9,21 @@ import { EMPTY } from 'rxjs';
 import * as SupplyActions from '../../../../../data-access/src/lib/+state/supply.actions';
 import { SupplyComponent } from './supply.component';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { signal } from '@angular/core';
+import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
+
 
 interface TestSchema {
   supply: SupplyState;
 }
+
+// Create a mock for the LocaleService
+const mockLocaleService = {
+  getLocale: () => 'en-US',
+  registerAllLocales: () => {}
+};
+
 
 describe('SupplyComponent', () => {
   let component: SupplyComponent;
@@ -51,7 +60,11 @@ describe('SupplyComponent', () => {
           }
         })
       ],
-      providers: [{ provide: SupplyFacade, useValue: supplyFacade }, provideMockStore<SupplyEntity>()]
+      providers: [
+        { provide: SupplyFacade, useValue: supplyFacade },
+        provideMockStore<SupplyEntity>(),
+        { provide: LocaleService, useValue: mockLocaleService },
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(SupplyComponent);

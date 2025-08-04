@@ -22,7 +22,7 @@ import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platf
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
 import { Observable, EMPTY, of } from 'rxjs';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserCultureLang } from '@jsverse/transloco';
 
 describe('LoginOrchestrationEffects', () => {
   let actions$: Observable<unknown>;

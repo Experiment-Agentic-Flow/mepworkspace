@@ -20,8 +20,8 @@ import {
 } from 'devextreme-angular';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SendQuoteComponent } from './components/send-quote/send-quote.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';

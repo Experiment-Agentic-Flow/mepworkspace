@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { PriceFileProcessingListGridColumnDefinition } from './price-file-processing-list-grid-column-definition';
 import { MockService } from 'ng-mocks';
 import { PriceFileProcessingListGridConfig } from './price-file-processing-list-grid-config';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 describe('PriceFileProcessingListGridConfig', () => {
   beforeEach(() => {
     const priceFileProcessingListGridColumnDefinition = MockService(PriceFileProcessingListGridColumnDefinition, {

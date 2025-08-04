@@ -2,11 +2,9 @@ import { Injectable } from '@angular/core';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import * as EstimateTakeoffBroadcastActions from '@hcworkspace/takeoff/estimate/data-access';
-import { TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, switchMap } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 import * as SplitWindowDrawingBroadcastActions from './split-window-drawing-broadcast.actions';
 import * as SplitWindowDrawingActions from './split-window-drawing.actions';
 
@@ -108,16 +106,14 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateLineItemByChangingAnnotationGroup$ = createEffect(
+  broadcastUpdateLineItemsByChangingAnnotationGroups$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitWindowDrawingActions.updateLineItemByChangingAnnotationGroup),
+        ofType(SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups),
         map((action) =>
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
-              itemIds: action.payload.itemIds,
-              annotationDetails: action.payload.annotationDetails,
-              actionType: action.payload.actionType,
+            SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
+              batchToSend: action.payload.batchToSend,
             })
           )
         )
@@ -125,16 +121,16 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateAnnotationGroupSuccess$ = createEffect(() =>
+  broadcastUpdateAnnotationGroupsSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess),
+      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupsSuccess),
       map((action) => {
         this.toastService.success(
           this.translocoService.translate(
             'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess'
           )
         );
-        return AnnotationCommands.syncSavedAnnotationGroup(action.payload.annotationGroup);
+        return AnnotationCommands.syncSavedAnnotationGroups(action.payload.annotationGroups);
       })
     )
   );
@@ -169,10 +165,10 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastUpdateLineItemByChangingAnnotationGroupFailure$ = createEffect(
+  broadcastUpdateLineItemsByChangingAnnotationGroupsFailure$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure),
+        ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure),
         map(() => {
           this.toastService.error(
             this.translocoService.translate(
@@ -357,29 +353,6 @@ export class SplitWindowDrawingBroadcastEffects {
             })
           )
         )
-      ),
-    { dispatch: false }
-  );
-
-  broadcastUpdateTakeoffByScaleChangeSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess),
-      map(() => AnnotationCommands.reloadAnnotationGroups())
-    )
-  );
-
-  // TO DO:
-  // After TruEst_DEV_ScaleChange is deleted, the broadcastRefreshAuditTrailGrid$ effect needs to be removed.
-  broadcastRefreshAuditTrailGrid$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(TakeoffOrchestratorEvents.updateScaleSuccess),
-        switchMap((action) => [
-          this.broadcastService.publish(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid()),
-          this.broadcastService.publish(
-            EstimateTakeoffBroadcastActions.broadcastRefreshDetailedAuditTrailGrid({ drawingId: action.drawingId })
-          ),
-        ])
       ),
     { dispatch: false }
   );

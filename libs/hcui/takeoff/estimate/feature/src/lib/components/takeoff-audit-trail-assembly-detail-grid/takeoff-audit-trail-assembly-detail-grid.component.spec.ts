@@ -4,18 +4,24 @@ import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TakeoffAuditTrailAssemblyDetailGridConfig } from './configuration/takeoff-audit-trail-assembly-detail-grid.config';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 describe('TakeoffAuditTrailAssemblyDetailGridComponent ', () => {
-  let component: TakeoffAuditTrailAssemblyDetailGridComponent ;
+  let component: TakeoffAuditTrailAssemblyDetailGridComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailAssemblyDetailGridComponent>;
   const estimateTakeoffFacade = MockService(EstimateTakeoffFacade, {
     auditTrailExpandedRowDetails$: EMPTY,
   });
 
-  const takeoffAuditTrailAssemblyDetailGridConfig = MockService(TakeoffAuditTrailAssemblyDetailGridConfig);
-
+  const takeoffAuditTrailAssemblyDetailGridConfig = MockService(TakeoffAuditTrailAssemblyDetailGridConfig, {
+    getGridOptions: jest.fn().mockReturnValue({
+      columns: [],
+      width: 100,
+      height: 100,
+    }),
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -28,10 +34,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridComponent ', () => {
           },
         }),
       ],
-      declarations: [
-        TakeoffAuditTrailAssemblyDetailGridComponent,
-        MockComponent(MEPGridComponent),
-       ],
+      declarations: [TakeoffAuditTrailAssemblyDetailGridComponent, MockComponent(MEPGridComponent)],
       providers: [
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
         { provide: TakeoffAuditTrailAssemblyDetailGridConfig, useValue: takeoffAuditTrailAssemblyDetailGridConfig },
@@ -53,16 +56,16 @@ describe('TakeoffAuditTrailAssemblyDetailGridComponent ', () => {
   describe('ngOnInit', () => {
     describe('auditTrailExpandedRowDetails$', () => {
       it(`should set the datasource to the value emited from auditTrailExpandedRowDetails$ and call refreshGrid,
-        if the rowUpdated flag is set to false and the assembly line item is in the list, 
+        if the rowUpdated flag is set to false and the assembly line item is in the list,
         and the dataLoaded flag is false and gridoptions is not null`, () => {
         const auditTrailExpandedRowDetails = <any>[
           {
-            lineItemId : '123456',
+            lineItemId: '123456',
             lineItems: [{ id: '2' }],
             rowUpdated: false,
           },
         ];
-        
+
         initComponent();
         component.refreshGrid = jest.fn();
         component.dataLoaded = false;
@@ -74,86 +77,114 @@ describe('TakeoffAuditTrailAssemblyDetailGridComponent ', () => {
         fixture.detectChanges();
 
         component.ngOnInit();
-  
+
         expect(component.gridOptions.dataSource).toEqual([{ id: '2' }]);
         expect(component.refreshGrid).toHaveBeenCalled();
         expect(estimateTakeoffFacade.getAssemblyLineItemsDetails).not.toHaveBeenCalled();
       });
-     
-      it(`should not set the datasource to the value emited from auditTrailExpandedRowDetails$ 
-        observable and reload the data if from the service if the rowUpdated flag is true `, () => {
-          const auditTrailExpandedRowDetails = <any>[
-            {
-              lineItemId : '123456',
-              lineItems: [{ id: '2' }],
-              rowUpdated: true,
-            },
-          ];
-          
-          initComponent();
-          component.refreshGrid = jest.fn();
-          component.dataLoaded = false;
-          component.assemblyLineItemId = '123456';
-          component.gridOptions = { columns: [], width: 100, height: 100 };
-          jest.spyOn(component, 'refreshGrid');
-          jest.spyOn(estimateTakeoffFacade, 'getAssemblyLineItemsDetails');
-          estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(auditTrailExpandedRowDetails);
-          fixture.detectChanges();
-  
-          component.ngOnInit();
-    
-          expect(component.gridOptions.dataSource).toEqual([]);
-          expect(component.refreshGrid).not.toHaveBeenCalled();
-          expect(estimateTakeoffFacade.getAssemblyLineItemsDetails).toHaveBeenCalled();
+
+      it(`should set the datasource to the value emitted from auditTrailExpandedRowDetails$ ordered by PriceOrigin`, () => {
+        const auditTrailExpandedRowDetails = <any>[
+          {
+            lineItemId: '123456',
+            lineItems: [
+              { id: '1', priceOrigin: PriceOrigin.CompanyDefined },
+              { id: '2', priceOrigin: PriceOrigin.Quoted },
+            ],
+            rowUpdated: false,
+          },
+        ];
+
+        initComponent();
+        component.refreshGrid = jest.fn();
+        component.dataLoaded = false;
+        component.assemblyLineItemId = '123456';
+        component.gridOptions = { columns: [], width: 100, height: 100 };
+        estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(auditTrailExpandedRowDetails);
+        fixture.detectChanges();
+
+        component.ngOnInit();
+
+        expect(component.gridOptions.dataSource).toEqual([
+          { id: '2', priceOrigin: PriceOrigin.Quoted },
+          { id: '1', priceOrigin: PriceOrigin.CompanyDefined },
+        ]);
       });
 
-      it(`should not set the datasource to the value emited from auditTrailExpandedRowDetails$ 
+      it(`should not set the datasource to the value emited from auditTrailExpandedRowDetails$
+        observable and reload the data if from the service if the rowUpdated flag is true `, () => {
+        const auditTrailExpandedRowDetails = <any>[
+          {
+            lineItemId: '123456',
+            lineItems: [{ id: '2' }],
+            rowUpdated: true,
+          },
+        ];
+
+        initComponent();
+        component.refreshGrid = jest.fn();
+        component.dataLoaded = false;
+        component.assemblyLineItemId = '123456';
+        component.gridOptions = { columns: [], width: 100, height: 100 };
+        jest.spyOn(component, 'refreshGrid');
+        jest.spyOn(estimateTakeoffFacade, 'getAssemblyLineItemsDetails');
+        estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(auditTrailExpandedRowDetails);
+        fixture.detectChanges();
+
+        component.ngOnInit();
+
+        expect(component.gridOptions.dataSource).toEqual([]);
+        expect(component.refreshGrid).not.toHaveBeenCalled();
+        expect(estimateTakeoffFacade.getAssemblyLineItemsDetails).toHaveBeenCalled();
+      });
+
+      it(`should not set the datasource to the value emited from auditTrailExpandedRowDetails$
         observable but instead load the data from the service if the data is not already loaded but the auditTrailExpandedRowDetails is null `, () => {
-          const auditTrailExpandedRowDetails =  null;
-          
-          initComponent();
-          component.refreshGrid = jest.fn();
-          component.dataLoaded = false;
-          component.assemblyLineItemId = '123456';
-          component.gridOptions = { columns: [], width: 100, height: 100 };
-          jest.spyOn(component, 'refreshGrid');
-          jest.spyOn(estimateTakeoffFacade, 'getAssemblyLineItemsDetails');
-          estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(auditTrailExpandedRowDetails);
-          fixture.detectChanges();
-  
-          component.ngOnInit();
-    
-          expect(component.dataLoaded).toEqual(false);  
-          expect(component.gridOptions.dataSource).toEqual([]);
-          expect(component.refreshGrid).not.toHaveBeenCalled();
-          expect(estimateTakeoffFacade.getAssemblyLineItemsDetails).toHaveBeenCalled();
+        const auditTrailExpandedRowDetails = null;
+
+        initComponent();
+        component.refreshGrid = jest.fn();
+        component.dataLoaded = false;
+        component.assemblyLineItemId = '123456';
+        component.gridOptions = { columns: [], width: 100, height: 100 };
+        jest.spyOn(component, 'refreshGrid');
+        jest.spyOn(estimateTakeoffFacade, 'getAssemblyLineItemsDetails');
+        estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(auditTrailExpandedRowDetails);
+        fixture.detectChanges();
+
+        component.ngOnInit();
+
+        expect(component.dataLoaded).toEqual(false);
+        expect(component.gridOptions.dataSource).toEqual([]);
+        expect(component.refreshGrid).not.toHaveBeenCalled();
+        expect(estimateTakeoffFacade.getAssemblyLineItemsDetails).toHaveBeenCalled();
       });
     });
 
     describe('grid options', () => {
       it(`should set the gridoptions and call createGridOptions `, () => {
-        takeoffAuditTrailAssemblyDetailGridConfig.options = { 
-          columns: [], 
-          width: 100, 
-          height: 100, 
-          selection: {showRowSelector : true} 
-        };
+        const gridConfig = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridConfig);
+        jest.spyOn(gridConfig, 'getGridOptions').mockReturnValue({
+          columns: [],
+          width: 100,
+          height: 100,
+          selection: { showRowSelector: true },
+        });
         initComponent();
         component.gridOptions = null;
         component.ngOnInit();
-  
-        expect(component.gridOptions.editing.mode).toEqual('cell');  
+
+        expect(component.gridOptions.editing.mode).toEqual('cell');
         expect(component.gridOptions.selection.showRowSelector).toEqual(false);
       });
     });
-   
   });
 
   describe('refresh grid', () => {
     it('should refresh the grid when refreshGrid is called', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailAssemblyDetailGridComponent);
       const component = fixture.componentInstance;
-     
+
       fixture.detectChanges();
 
       component.assemblyDetailGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };

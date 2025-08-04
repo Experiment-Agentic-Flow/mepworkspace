@@ -5,8 +5,8 @@ import {
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxTemplateModule } from 'devextreme-angular';
-import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { CommonModule } from '@angular/common';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { featureScopeFactory } from '../../../../transloco.scope';

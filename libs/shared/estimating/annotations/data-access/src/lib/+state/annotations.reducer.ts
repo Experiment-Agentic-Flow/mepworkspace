@@ -62,8 +62,8 @@ import {
   unlinkTakeoffsSuccess,
   updateAnnotationBaseFilters,
   updateAnnotationFilterCategories,
-  updateAnnotationGroup,
-  updateAnnotationGroupSuccess,
+  updateAnnotationGroups,
+  updateAnnotationGroupsSuccess,
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   updateAnnotationScale,
   updateAnnotationScaleFailure,
@@ -93,7 +93,7 @@ export interface AnnotationsState {
   annotationGroupsBeingSaved: AnnotationGroup[];
   currentAnnotation: AnnotationGroup;
   promptDeleteLinkedGroupId: string;
-  isAnnotationGroupUpdated: boolean;
+  isAnnotationGroupsUpdated: boolean;
   isAnnotationGroupDeleted: boolean;
   isAnnotationGroupError: boolean;
   isAnnotationScaleUpdated: boolean;
@@ -134,7 +134,7 @@ export const initialState: AnnotationsState = {
   annotationGroupsBeingSaved: [],
   currentAnnotation: null,
   promptDeleteLinkedGroupId: null,
-  isAnnotationGroupUpdated: false,
+  isAnnotationGroupsUpdated: false,
   isAnnotationGroupDeleted: false,
   isAnnotationGroupError: false,
   isAnnotationScaleUpdated: false,
@@ -218,8 +218,8 @@ export function annotationsReducer(
     }
 
     case commitPendingAnnotationGroupsSuccess.type:
-    case AnnotationCommands.syncSavedAnnotationGroup.type: {
-      const savedGroups = 'payload' in action ? [action.payload] : action.groups;
+    case AnnotationCommands.syncSavedAnnotationGroups.type: {
+      const savedGroups = 'payload' in action ? action.payload : action.groups;
 
       const saveObjects = savedGroups.map(
         (annotationGroup): AnnotationGroupSaveObject => ({
@@ -229,22 +229,18 @@ export function annotationsReducer(
         })
       );
 
-      const intermediateState = onSave(state, saveObjects);
-
-      saveObjects.forEach((saveObject) => {
-        updateMultiPageGroups(intermediateState.annotationGroups, saveObject.annotationGroup);
-      });
-
-      state = intermediateState;
-
+      state = onSave(state, saveObjects);
       break;
     }
 
     case setPendingAnnotationGroups.type: {
       const pendingAnnotationGroups = { ...state.pendingAnnotationGroupsById };
-      action.groups.forEach((group) => {
-        pendingAnnotationGroups[group.id] = group;
+      action.groups.forEach((currentGroup) => {
+        // Add the current annotation group to pendingAnnotationGroupsById
+        pendingAnnotationGroups[currentGroup.id] = currentGroup;
       });
+
+      updateMultiPagePendingAnnotations(action.groups, pendingAnnotationGroups);
       state = {
         ...state,
         pendingAnnotationGroupsById: pendingAnnotationGroups,
@@ -509,26 +505,8 @@ export function annotationsReducer(
       };
       break;
     }
-    case updateAnnotationGroupSuccess.type: {
-      const group = action.payload;
-      const updatedList = [...state.annotationGroups];
-
-      const replacedAnnotationGroups: AnnotationGroup[] = [];
-      const groupIndex = updatedList.findIndex((x) => x.id === group.id);
-      if (groupIndex > -1) {
-        const replaced = updatedList.splice(groupIndex, 1);
-        replacedAnnotationGroups.push(replaced[0]);
-      }
-
-      updateMultiPageGroups(updatedList, action.payload);
-
-      state = {
-        ...state,
-        annotationGroups: [...updatedList, action.payload],
-        annotationsSaved: buildAnnotationsSaved([group.id], group.drawingId, replacedAnnotationGroups),
-        isAnnotationGroupUpdated: true,
-        currentAnnotation: null,
-      };
+    case updateAnnotationGroupsSuccess.type: {
+      state = { ...onSave(state, action.payload), isAnnotationGroupsUpdated: true };
       break;
     }
     case updateLinkedViewAnnotationSuccess.type: {
@@ -548,11 +526,11 @@ export function annotationsReducer(
       };
       break;
     }
-    case updateAnnotationGroup.type: {
+    case updateAnnotationGroups.type: {
       state = {
         ...state,
         isAnnotationGroupError: false,
-        isAnnotationGroupUpdated: false,
+        isAnnotationGroupsUpdated: false,
       };
       break;
     }
@@ -1026,7 +1004,8 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
         if (saveObject.annotationGroup.estimateLineItemId) {
           savedTakeoffIds.push(saveObject.annotationGroup.estimateLineItemId);
         }
-
+        // update first any multi-page groups associated with the saved group
+        updateMultiPageGroups(annotationGroups, saveObject.annotationGroup);
         annotationGroups[existingIndex] = saveObject.annotationGroup;
       }
     } else {
@@ -1035,7 +1014,9 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
       } else {
         // if save
         if (saveObject.annotationGroup.drawingId === previousState.drawingId) {
-          // only show annotations for the current drawing
+          // update first any multi-page groups associated with the current drawing and saved group
+          updateMultiPageGroups(annotationGroups, saveObject.annotationGroup);
+          // set the annotation groups only for the current drawing
           annotationGroups.push(saveObject.annotationGroup);
         }
 
@@ -1076,4 +1057,61 @@ function onSave(previousState: AnnotationsState, saveObjects: AnnotationGroupSav
     filterTakeoffIds,
   };
   return nextState;
+}
+
+function updateMultiPagePendingAnnotations(
+  currentGroups: AnnotationGroup[],
+  pendingAnnotationGroups: { [groupId: string]: AnnotationGroup }
+) {
+  currentGroups.forEach((currentGroup) => {
+    // Handle multi-page groups
+    if (currentGroup.multiPageId) {
+      // Find all continuation points (annotations with multiDrawingLink)
+      const continuationPoints = currentGroup.annotations.filter(
+        (annotation: Annotation) =>
+          'multiDrawingLink' in annotation &&
+          annotation.multiDrawingLink != null &&
+          annotation.multiDrawingLink.linkPointId !== 'PENDING'
+      );
+
+      continuationPoints.forEach((continuationPoint: any) => {
+        // Find the pending group with matching links to update
+        const pendingGroupToUpdate = cloneDeep(
+          Object.values(pendingAnnotationGroups).find(
+            (pendingGroup) =>
+              pendingGroup.id !== currentGroup.id &&
+              pendingGroup.id === continuationPoint.multiDrawingLink.linkGroupId &&
+              pendingGroup.multiPageId === currentGroup.multiPageId &&
+              pendingGroup.annotations.some(
+                (annotation) => annotation.id === continuationPoint.multiDrawingLink.linkPointId
+              ) &&
+              pendingGroup.annotations.some(
+                (annotation) =>
+                  'multiDrawingLink' in annotation && annotation.multiDrawingLink.linkPointId === 'PENDING'
+              )
+          )
+        );
+
+        if (!pendingGroupToUpdate) {
+          return;
+        }
+
+        // Update the pending links
+        pendingGroupToUpdate.annotations.forEach((annotation: any) => {
+          if (
+            'multiDrawingLink' in annotation &&
+            annotation.multiDrawingLink != null &&
+            annotation.multiDrawingLink.linkPointId === 'PENDING'
+          ) {
+            annotation.multiDrawingLink.linkPointId = continuationPoint.id;
+            annotation.multiDrawingLink.linkGroupId = currentGroup.id;
+            annotation.multiDrawingLink.linkRevisionId = continuationPoint.multiDrawingLink.thisRevisionId;
+            annotation.multiDrawingLink.linkDrawingName = continuationPoint.multiDrawingLink.thisDrawingName;
+          }
+        });
+        // Update the pending group in the pendingAnnotationGroups
+        pendingAnnotationGroups[pendingGroupToUpdate.id] = pendingGroupToUpdate;
+      });
+    }
+  });
 }

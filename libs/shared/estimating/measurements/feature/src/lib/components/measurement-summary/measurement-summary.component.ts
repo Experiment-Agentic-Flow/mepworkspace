@@ -18,7 +18,7 @@ import {
   MEPGridComponent,
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { DxPopupModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import { ContextMenuPreparingEvent, FilterRow } from 'devextreme/ui/data_grid';

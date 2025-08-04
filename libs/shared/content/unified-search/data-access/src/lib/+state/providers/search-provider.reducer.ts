@@ -14,7 +14,7 @@ export const initialSearchProviderState: SearchProviderState = {
 
 const reducer = createReducer<SearchProviderState>(
   initialSearchProviderState,
-  on(SearchProviderActions.searchProviderAdded, (state, action) => {
+  on(SearchProviderActions.addSearchProvider, (state, action) => {
     const isExisting = state.searchProviders.find((provider) => provider.name === action.provider.name);
     return {
       ...state,
@@ -25,13 +25,6 @@ const reducer = createReducer<SearchProviderState>(
     return {
       ...state,
       selectedProviderId: action.providerId,
-    };
-  }),
-  on(SearchProviderActions.removeSearchProviders, SearchActions.clearState, (state, action) => {
-    return {
-      ...state,
-      selectedProviderId: '',
-      searchProviders: [],
     };
   })
 );

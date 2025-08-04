@@ -14,7 +14,7 @@ import {
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import {
   HubAction,
@@ -60,7 +60,7 @@ export class TakeoffOrchestratorEffects {
         const onTakeoffCreated$ = hub
           .on<{
             estimateLineItems: EstimateLineItem[];
-            annotationGroup: AnnotationGroup;
+            annotationGroups: AnnotationGroup[];
           }>('CreateLineItemsAnnotationCompleted')
           .pipe(
             map((takeoffInformation) => {
@@ -184,19 +184,15 @@ export class TakeoffOrchestratorEffects {
             })
           );
 
-        const onUpdateByScaleChangeError$ = hub
-          .on<{ errorMessage: string; newScaleName: string; drawingId: string }>('UpdateByScaleChangeError')
-          .pipe(
-            mergeMap((updateErrorInformation) => {
-              this.toastService.error(
-                this.translocoService.translate('drawings.editDrawingScale') + updateErrorInformation.newScaleName
-              );
-              return of(
-                DrawingCommands.updateTakeoffByScaleChangeFailed({ drawingId: updateErrorInformation.drawingId }),
-                TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
-                  errorMessage: updateErrorInformation.errorMessage,
-                })
-              );
+        const onUpdateByScaleChangeError$ = hub.on<{ errorMessage: string, newScaleName: string, drawingId: string }>('UpdateByScaleChangeError').pipe(
+          mergeMap((updateErrorInformation) => {
+            this.toastService.error(this.translocoService.translate('drawings.editDrawingScale') + updateErrorInformation.newScaleName);
+            return of(
+              TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
+                errorMessage: updateErrorInformation.errorMessage,
+                drawingId: updateErrorInformation.drawingId,
+              })
+            );
             })
           );
 
@@ -600,7 +596,7 @@ export class TakeoffOrchestratorEffects {
               return EMPTY;
             }),
             catchError((error) => {
-              return of(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ errorMessage: error }));
+              return of(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ errorMessage: error, drawingId: action.updateByScaleChange.drawingId }));
             })
           )
       )
@@ -635,7 +631,6 @@ export class TakeoffOrchestratorEffects {
       })
     )
   );
-
   hubDisconnected$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrDisconnected),
@@ -654,7 +649,7 @@ export class TakeoffOrchestratorEffects {
           this.takeoffOrchestratorApi.createTakeoffHubConnection(
             action.estimateId,
             this.authenticateApi.userId(),
-            Guid.create().toString()
+            Guid.create().toString(),
           );
         })
       ),
@@ -680,10 +675,16 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess),
       map((action) => {
-        return TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({
-          drawingId: action.updateInformation.drawingId,
-          newScale: action.updateInformation.newScale,
-        });
+        return TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId: action.updateInformation.drawingId, newScale: action.updateInformation.newScale });
+      })
+    )
+  );
+
+  updateTakeoffByScaleChangeFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed),
+      map((action) => {
+        return TakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed({ drawingId: action.drawingId });
       })
     )
   );

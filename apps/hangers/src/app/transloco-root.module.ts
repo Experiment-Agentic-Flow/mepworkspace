@@ -3,7 +3,7 @@ import {
   Translation,
   TranslocoLoader,
   translocoConfig,
-} from '@ngneat/transloco';
+} from '@jsverse/transloco';
 import { Injectable } from '@angular/core';
 import { environment } from '../environments/environment';
 import { EMPTY, Observable, of } from 'rxjs';

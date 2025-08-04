@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ReplaySubject } from 'rxjs';
 import { TakeoffAuditTrailTypicalDetailGridConfig } from './takeoff-audit-trail-typical-detail-grid.config';
 import { TakeoffAuditTrailTypicalDetailGridColumnDefinition } from './takeoff-audit-trail-typical-detail-grid-column-definition';

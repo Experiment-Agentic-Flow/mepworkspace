@@ -72,7 +72,9 @@
     background-color: inherit;
     border-bottom: transparent 6px solid;
     border-radius: 0;
-    transition: color ease-in-out 0.3s, border-color ease-in-out 0.3s;
+    transition:
+      color ease-in-out 0.3s,
+      border-color ease-in-out 0.3s;
 
     ::ng-deep path {
       fill: $col_gray_8 !important;
@@ -130,7 +132,9 @@
   height: 46px;
   margin-bottom: 0px;
   border-bottom: transparent 2px solid;
-  transition: color ease-in-out 0.3s, border-color ease-in-out 0.3s;
+  transition:
+    color ease-in-out 0.3s,
+    border-color ease-in-out 0.3s;
 
   &.active {
     background-color: unset;
@@ -165,4 +169,20 @@
 #combinePrimaryDrawingBtn {
   height: 100%;
   padding-top: 10px;
+  .align-combine-button  ::ng-deep #btnCombinePrimaryDwg {
+    margin-right: 50px;
+  }
+}
+
+#expandCollapseBtn {
+  height: 100%;
+  .modus-icons {
+    margin-left: auto;
+    background-color: $col_gray_half;
+    height: 100%;
+    padding: 0 8px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
 }

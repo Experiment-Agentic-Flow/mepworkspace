@@ -34,7 +34,7 @@ import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AssembliesHelper } from './assemblies.helper';
 import { Guid } from 'guid-typescript';
 import { UpdateAssemblyRequest } from '../models/update-assembly-request';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { CreateAssemblyAndItemsRequest } from '../models/create-assembly-and-items-request';
 

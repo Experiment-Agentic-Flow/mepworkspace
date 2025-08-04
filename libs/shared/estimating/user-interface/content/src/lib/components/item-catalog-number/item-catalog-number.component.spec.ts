@@ -1,6 +1,6 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ItemCatalogNumberComponent } from './item-catalog-number.component';
 import { NG_VALUE_ACCESSOR } from '@angular/forms';
 

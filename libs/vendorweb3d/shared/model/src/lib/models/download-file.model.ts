@@ -27,22 +27,26 @@ export interface FileDownloadItem {
 }
 
 export interface FileDownloadResult {
-  blob: Blob;
   path: string;
   fileName: string;
   fileType: string;
   applicationVersion?: number;
   productId: number;
-  imageBlob?: Blob;
+  fileUrl: string,
+  imageUrl: string
 }
 
 export interface DownloadState {
   screenType: string;
   isDownloading: boolean;
+  isDownloadingSingleFile: boolean;
+  isCancelingDownload: boolean;
+  progressPercent: number;
 }
 
 export interface DownloadFilesData {
   screenType: string;
+  message?: string;
   filesIds: string[];
   productsIds?: number[];
 }
@@ -62,4 +66,17 @@ export interface ScreenDownloads {
 export interface DownloadPath {
   basic: string;
   advanced: string;
+}
+
+export interface DownloadScreenState {
+  isDownloading: boolean;
+  files: ProductDetailsFile[];
+  processedFilesCount: number;
+  skipExistingFiles: boolean;
+  replaceExistingFiles: boolean;
+  successedDownloadedFilesIds: string[];
+  successedDownloadedProductsIds: number[];
+  failedDownloadedFilesIds: string[];
+  failedDownloadedProductsIds: number[];
+  isCancelingDownload: boolean;
 }

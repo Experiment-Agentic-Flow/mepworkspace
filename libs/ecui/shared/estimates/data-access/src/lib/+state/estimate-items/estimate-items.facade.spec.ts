@@ -10,9 +10,7 @@ import { EstimateItemsFacade } from './estimate-items.facade';
 import { EstimateItemsState, estimateItemsReducer, initialEstimateItemsState } from './estimate-items.reducer';
 import { HttpClientModule } from '@angular/common/http';
 import { SelectEstimateItems,  ClearEstimateItemsState, SelectEstimateItem, } from './estimate-items.actions';
-import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
 import { EstimatesConfig } from '../../config/estimate.config';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 interface TestSchema {
   estimateItems: EstimateItemsState;
@@ -24,24 +22,6 @@ describe('EstimateItemsFacade', () => {
   let facade: EstimateItemsFacade;
   let store: Store<TestSchema>;
   let dispatchSpy: jasmine.Spy;
-
-  const createEstimateItem = (
-    groupId: string,
-    groupOrder: number = 0,
-    itemId: string = '',
-    auditType: string = 'Takeoff',
-    primaryPayload: string = '[]',
-    secondaryPayload: string = '',
-    payload = null
-  ): MEPAuditViewEstimateItemDto => ({
-    groupId,
-    groupOrder,
-    itemId,
-    auditType,
-    primaryPayload,
-    secondaryPayload,
-    payload
-  });
 
   beforeEach(() => {
     @NgModule({
