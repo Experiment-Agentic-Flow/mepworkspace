@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { ManagePropertyContainerComponent } from './components/manage-property-container/manage-property-container.component';
 import { AngularSplitModule } from 'angular-split';

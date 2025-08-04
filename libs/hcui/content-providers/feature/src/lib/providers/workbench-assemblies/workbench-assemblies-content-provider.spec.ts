@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
@@ -382,11 +382,14 @@ describe('WorkbenchAssembliesContentProvider', () => {
               productType: 'undefined',
               calculationType: 'Count',
               manufacturerName: 'component-manufacturer',
+              installationType: 'component-installationType',
+              material: 'component-material',
+              color: 'component-color',
+              finish: 'component-finish',
               componentName: 'component-size',
               catalogNumber: 'component-catalog-number',
               catalog: catalog,
               quantity: 12,
-              material: 'component-material',
               measureType: 'count',
               traser: {
                 column3Price: 10,
@@ -414,6 +417,10 @@ describe('WorkbenchAssembliesContentProvider', () => {
                 itemId: 'component-id',
                 itemType: 'component-type',
                 manufacturerName: 'component-manufacturer',
+                installationType: 'component-installationType',
+                material: 'component-material',
+                color: 'component-color',
+                finish: 'component-finish',
                 size: 'component-size',
                 itemDescription: 'component-name',
                 measureType: ItemMeasureType.Count,

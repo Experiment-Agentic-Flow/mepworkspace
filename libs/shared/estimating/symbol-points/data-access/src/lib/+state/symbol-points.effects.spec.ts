@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { JSend, SymbolPoint, SymbolPointCompanySetting } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';

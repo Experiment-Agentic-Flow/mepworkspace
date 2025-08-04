@@ -8,7 +8,7 @@ import {
   WbsTypeClients
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 // import { EstimateDataAccess } from 'libs/ecui/shared/estimates/feature/src/lib/services/EstimateDataAccess';
 // import {

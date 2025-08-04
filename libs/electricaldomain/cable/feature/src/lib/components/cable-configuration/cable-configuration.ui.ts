@@ -5,7 +5,7 @@ import { CableConfig, CableFacade } from '@hcworkspace/electricaldomain/cable/da
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { FormsModule } from '@angular/forms';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { CableConduittrunkingMaterialComponent } from '../cable-conduittrunking-material/cable-conduittrunking-material.component';
 
 @Component({

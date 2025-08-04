@@ -17,8 +17,8 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { defaultCustomButtonToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of, ReplaySubject, Subject } from 'rxjs';

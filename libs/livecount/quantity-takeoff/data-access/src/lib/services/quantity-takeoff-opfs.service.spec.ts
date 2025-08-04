@@ -16,7 +16,7 @@ import { of, throwError, Subject } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { DataProcessorMessage, DataProcessorMessageType } from '../models/data-processor';
 import * as workerUtil from '../utils/data-processor-worker.util';
-import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
+import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/connect-file.constants';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';

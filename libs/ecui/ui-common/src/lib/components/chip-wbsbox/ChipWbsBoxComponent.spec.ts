@@ -4,8 +4,8 @@ import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 
 import { ElementRef, QueryList, SimpleChange } from '@angular/core';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TestHelper } from '../../test-helper';
 import { ChipComponent, ChipItem, ChipSelectionLogic, CostCenterErrorCodes, FilterChipConfig, InputChipConfig, InputChipItem } from '../chip/chip.component';
 import { KeyboardEventKey } from '../common/keyboard';

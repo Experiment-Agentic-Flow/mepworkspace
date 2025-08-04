@@ -1,7 +1,6 @@
-import { EstimateInfoSectionWbs, EstimateInfoSectionEstimate, EstimateInfoSectionClient } from '../dto/estimate';
+import { EstimateInfoSectionWbs, EstimateInfoSectionJobEstimate, EstimateInfoSectionClient } from '../dto/estimate';
 
 // these are settings that exist in the EstCon estimate but not in the MEPEstimate
-
 
 export class MEPEstimateCustomPayloadMisc {
   createdBy: string = "";
@@ -13,7 +12,7 @@ export class MEPEstimateCustomPayloadMisc {
 export class MEPEstimateCustomPayload {
   misc = new MEPEstimateCustomPayloadMisc();
   wbs = new EstimateInfoSectionWbs();
-  estimate = new EstimateInfoSectionEstimate();
+  jobEstimate = new EstimateInfoSectionJobEstimate();
   client = new EstimateInfoSectionClient();
 
   constructor(stringPayload?: string) {
@@ -26,8 +25,8 @@ export class MEPEstimateCustomPayload {
     const json = JSON.parse(payloadString);
     if (json.misc)
       Object.assign(this.misc, json.misc);
-    if (json.estimate)
-      Object.assign(this.estimate, json.estimate);
+    if (json.jobEstimate)
+      Object.assign(this.jobEstimate, json.jobEstimate);
     if (json.client)
       Object.assign(this.client, json.client);
     if (json.wbs)
@@ -35,7 +34,7 @@ export class MEPEstimateCustomPayload {
   }
 
   toString(): string {
-    const json = { misc: {}, estimate: {}, client: {}, wbs: {} };
+    const json = { misc: {}, jobEstimate: {}, client: {}, wbs: {} };
     const sectionkeys = Object.keys(json);
     sectionkeys.forEach((sectionkey) => {
       if (this[sectionkey]) {

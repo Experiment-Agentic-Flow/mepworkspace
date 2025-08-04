@@ -11,7 +11,7 @@ import {
   VerticalLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule } from '@ngrx/store';
 import { DxTabPanelModule } from 'devextreme-angular';
 import { MockComponent, MockDirective } from 'ng-mocks';

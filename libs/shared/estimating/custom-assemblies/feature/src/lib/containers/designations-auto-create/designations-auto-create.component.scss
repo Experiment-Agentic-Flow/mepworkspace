@@ -14,7 +14,7 @@
 }
 
 .thumbnails {
-  width:210px;
+  width: 236px;
   height: 100%;
   border-right: 1px solid $col_neutral_gray_0;
 }
@@ -25,8 +25,39 @@
   width: calc(100% - 210px);
 }
 
+//Keep for now as waiting on ux to see if this is needed
+// ::ng-deep .left-split-area.as-split-area {
+//   background: $col_white;
+// }
+
+// ::ng-deep .left-split-area aside {
+//   background: $col_white !important;
+//   border-right: 1px solid $col_neutral_gray_0;
+//   & > header {
+//     background: $col_white !important;
+//     border-bottom: 1px solid $col_neutral_gray_0;
+//   }
+// }
+
+// ::ng-deep as-split.horizontal-split > [role="separator"].as-split-gutter{
+//  background: $col_white !important;
+// }
+
 ::ng-deep .dx-popup-content {
   padding: 0;
+}
+
+.canvas-layout{
+  width:100%;
+}
+
+.preview-panel-closed {
+  left: 210px;
+  z-index: 1;
+}
+
+.preview-panel-open {
+  left: 0;
 }
 
 #noDrawingSelectedContainer {

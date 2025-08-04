@@ -1,7 +1,7 @@
 import { BomCellTemplateComponent } from './../templates/bom-cell-template.component';
 import { PurchaseOrderCellTemplateComponent } from './../templates/purchase-order-cell-template.component';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Injectable } from '@angular/core';
 import { OrderStatusCellTemplateComponent } from '../templates/order-status-cell-template.components';
 import { OrderProjectNameCellTemplateComponent } from '../templates/order-project-name-cell-template.component';

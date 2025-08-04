@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConnectionTypeComponent } from './connection-type.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ElectricalConnectionType } from '../../../../../data-access/src/lib/common.models';
 
 describe('ConnectionTypeComponent', () => {

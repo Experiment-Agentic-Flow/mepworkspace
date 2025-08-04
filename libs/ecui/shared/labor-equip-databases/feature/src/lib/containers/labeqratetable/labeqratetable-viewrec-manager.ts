@@ -11,7 +11,7 @@ import {
   UndoableChangeDeleteRecord,
   ValueToText
  } from '@hcworkspace/ecui/utils-common-model';
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { BaseRateColumn, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, MemberBaseRate, MemberUserRate, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 export enum LabEqTypeId {

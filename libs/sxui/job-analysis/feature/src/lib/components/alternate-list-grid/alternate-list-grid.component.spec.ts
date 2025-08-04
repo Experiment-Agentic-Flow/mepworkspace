@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AlternateListGridComponent } from './alternate-list-grid.component';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
 import { MEPDialogOptions, MepDialogService, defaultDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';

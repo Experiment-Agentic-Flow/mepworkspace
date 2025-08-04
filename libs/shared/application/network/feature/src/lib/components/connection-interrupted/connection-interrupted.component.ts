@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, computed, effect, ElementRef, input, ViewChild } from '@angular/core';
-import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NetworkService } from '../../services/network.service';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
 

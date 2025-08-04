@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 import { ProtectivedeviceSingleBaseComponent } from './protectivedevice-single-base';
 import { ProtectivedeviceFacade } from '../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
@@ -57,8 +57,26 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
                 { provide: TranslocoService, useClass: MockTranslocoService },
                 {
                     provide: ActivatedRoute,
-                    useValue: { snapshot: { queryParamMap: { get: () => 'en' } } },
-                },
+                    useValue: {
+                      params: of({ projectId: 'project1', ownerId: 'owner1', locationId: 'location1' }),
+                      snapshot: {
+                        paramMap: new Map([
+                          ['projectId', 'testProject'],
+                          ['ownerId', 'testOwner'],
+                          ['locationId', 'testLocation'],
+                          ['lang', 'en'],
+                        ]),
+                        queryParamMap: {
+                          get: jest.fn((key: string) => {
+                            if (key === 'lang') {
+                              return 'en'; // Mock language parameter
+                            }
+                            return null;
+                          }),
+                        },
+                      },
+                    },
+                  },
                 TestProtectivedeviceSingleComponent, // Provide the concrete implementation
             ],
         });
@@ -78,7 +96,7 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
     });
 
     it('should initialize but not get combination options if action is not Select', () => {
-        navigationService.action = NavigationServiceAction.NoAction;
+        navigationService.action = NavigationServiceAction.NoAction;        
         component.ngOnInit();
         expect(protectivedeviceFacade.getCombinationOptions).not.toHaveBeenCalledWith('project1', 'owner1', 'location1');
     });
