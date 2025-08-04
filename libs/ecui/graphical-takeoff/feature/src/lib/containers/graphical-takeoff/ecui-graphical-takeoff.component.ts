@@ -6,7 +6,7 @@ import { MultiWindowManager, RepositoryByKey } from '@hcworkspace/ecui/utils-com
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 import { Message } from 'ngx-multi-window';
 import { Subject } from 'rxjs';

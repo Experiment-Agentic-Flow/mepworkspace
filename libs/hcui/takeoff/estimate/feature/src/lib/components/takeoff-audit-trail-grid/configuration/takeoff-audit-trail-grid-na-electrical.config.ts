@@ -2,7 +2,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { AssemblyCategory, Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject, combineLatest } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 import { takeUntil, take } from 'rxjs/operators';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';

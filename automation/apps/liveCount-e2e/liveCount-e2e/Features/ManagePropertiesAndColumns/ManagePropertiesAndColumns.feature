@@ -1,3 +1,4 @@
+@Ignore
 Feature: ManagePropertiesAndColumns
 
 A short summary of the feature

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsSelectComponent } from './wbs-select.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';

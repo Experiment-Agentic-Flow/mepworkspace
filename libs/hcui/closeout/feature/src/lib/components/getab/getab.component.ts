@@ -5,7 +5,7 @@ import { map, take } from 'rxjs/operators';
 import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/shared/legacy/utils-common';
 import { GeneralExpensePayloadModel, GeneralExpenseViewModel } from '@hcworkspace/hcui/closeout/data-access';
-import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
+import { getBrowserCultureLang, TranslocoService } from '@jsverse/transloco';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({

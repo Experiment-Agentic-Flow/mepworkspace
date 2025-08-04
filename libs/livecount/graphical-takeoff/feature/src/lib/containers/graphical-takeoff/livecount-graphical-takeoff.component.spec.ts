@@ -12,7 +12,7 @@ import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/gra
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { LinkTakeoffComponent } from '../link-takeoff/link-takeoff.component';

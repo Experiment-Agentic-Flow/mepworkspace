@@ -6,7 +6,7 @@ import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinePattern, LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable } from 'rxjs';

@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { BaseRateColumn, LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, UserRateColumn } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { BreadcrumbItem, SnackbarService, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { LabEqItem } from '../../models/labeqitemrow';

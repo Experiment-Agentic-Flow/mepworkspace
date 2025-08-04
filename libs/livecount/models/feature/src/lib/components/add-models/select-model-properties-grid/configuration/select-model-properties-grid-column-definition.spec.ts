@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockModule } from 'ng-mocks';
 import { SelectModelPropertiesColumnDefinition } from './select-model-properties-grid-column-definition';
 import { SelectModelPropertiesRowSelectorCellTemplate } from './select-model-properties-row-selector-cell-template/select-model-properties-row-selector-cell-template';

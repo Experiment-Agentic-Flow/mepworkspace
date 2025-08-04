@@ -1,7 +1,7 @@
 import { HttpErrorResponse, HttpEventType, HttpResponse } from '@angular/common/http';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { ProfilesService, ProjectsService } from '@hcworkspace/shared/platform/projects/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of, ReplaySubject, throwError, TimeoutError } from 'rxjs';

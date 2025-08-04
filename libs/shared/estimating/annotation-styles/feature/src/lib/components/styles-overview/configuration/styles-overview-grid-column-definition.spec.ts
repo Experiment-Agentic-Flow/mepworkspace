@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { StylesOverviewGridColumnDefinition } from './styles-overview-grid-column-definition';
 import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 
