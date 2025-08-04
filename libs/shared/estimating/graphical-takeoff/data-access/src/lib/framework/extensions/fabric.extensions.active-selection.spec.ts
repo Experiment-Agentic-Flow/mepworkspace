@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';

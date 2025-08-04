@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 @Component({

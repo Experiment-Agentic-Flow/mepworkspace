@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 import { ProtectivedeviceSingleBaseComponent } from './protectivedevice-single-base';
 import { ProtectivedeviceFacade } from '../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';

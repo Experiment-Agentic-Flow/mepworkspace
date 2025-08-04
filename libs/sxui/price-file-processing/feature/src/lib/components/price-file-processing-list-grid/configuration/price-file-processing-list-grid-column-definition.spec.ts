@@ -1,6 +1,6 @@
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { PriceFileProcessingListGridColumnDefinition } from './price-file-processing-list-grid-column-definition';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TestBed } from '@angular/core/testing';
 import { PriceFileProcessingHeaderCustomCellTemplateComponent } from '../templates/price-file-processing-header-custom-cell-template';
 import { PriceFileProcessingDateCellTemplateComponent } from '../templates/price-file-processing-date-cell-template.component';

@@ -7,8 +7,8 @@ import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { canActivateWithFeatureFlag, SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import {
   DxButtonModule,
   DxDataGridModule,

@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/shared/estimating/wbs/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { combineLatest, Observable, of, switchMap } from 'rxjs';

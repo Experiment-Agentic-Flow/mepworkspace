@@ -12,8 +12,8 @@ import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';

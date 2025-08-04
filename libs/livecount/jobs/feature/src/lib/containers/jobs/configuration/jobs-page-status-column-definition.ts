@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { StatusCellTemplateComponent } from './templates/status-cell-template/status-cell-template.component';
 
 @Injectable({ providedIn: 'root' })

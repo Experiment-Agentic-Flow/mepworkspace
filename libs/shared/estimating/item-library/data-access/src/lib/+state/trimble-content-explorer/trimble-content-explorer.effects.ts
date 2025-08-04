@@ -7,7 +7,7 @@ import { TrimbleContentExplorerActions } from './trimble-content-explorer.action
 import { TrimbleContentExplorerFacade } from './trimble-content-explorer.facade';
 import { TrimbleContentProps } from '../../models/trimble-content-list-item.model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable()
 export class TrimbleContentExplorerEffects {

@@ -1,5 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, Input, ViewChild } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { BaseRateColumn, LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ModalAdapterComponent, SearchProvider, SuggestionSelection, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { ChooseCrewState } from './choose-crew-state';

@@ -25,7 +25,7 @@ import {
 import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { DialogRef, DialogService } from '@ngneat/dialog';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { DxFileUploaderComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Observable, Subject, takeUntil } from 'rxjs';

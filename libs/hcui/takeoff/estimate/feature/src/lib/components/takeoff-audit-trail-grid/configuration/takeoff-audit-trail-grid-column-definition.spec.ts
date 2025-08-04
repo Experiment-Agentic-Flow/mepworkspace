@@ -13,7 +13,7 @@ import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model'
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { FeatureFlags } from '../../../../../../takeoff-flags';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
