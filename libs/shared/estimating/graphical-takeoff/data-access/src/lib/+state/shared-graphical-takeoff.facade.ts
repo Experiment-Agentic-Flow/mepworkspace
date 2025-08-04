@@ -395,6 +395,7 @@ export class SharedGraphicalTakeoffFacade {
 
   saveSelectionRectangle(rectangleToSave: FabricSelectionRectangle) {
     this.store.dispatch(SharedGraphicalTakeoffActions.saveSelectionRectangle({ rectangleToSave: { groupId: rectangleToSave.groupId } }));
+    this.displaySelectionRectangleButtons(rectangleToSave);
   }
 
   cancelSelectionRectangle() {
