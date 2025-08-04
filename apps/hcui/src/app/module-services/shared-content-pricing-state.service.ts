@@ -4,7 +4,7 @@ import { map, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '@hcworkspace/shared/content/distributor/pricing/feature';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { environment } from '../../environments/environment';
 

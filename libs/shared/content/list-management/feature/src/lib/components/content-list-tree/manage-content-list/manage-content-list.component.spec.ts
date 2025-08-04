@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject } from 'rxjs';

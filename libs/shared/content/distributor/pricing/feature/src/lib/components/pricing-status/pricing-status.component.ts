@@ -2,7 +2,7 @@ import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/cor
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { PricingStatuses } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { PricingStatusService } from '../../services/pricing-status.service';
 

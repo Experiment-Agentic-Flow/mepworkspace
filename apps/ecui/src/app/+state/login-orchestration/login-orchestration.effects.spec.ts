@@ -27,7 +27,7 @@ import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-acce
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserCultureLang } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import * as OrchestrationActions from '../orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';

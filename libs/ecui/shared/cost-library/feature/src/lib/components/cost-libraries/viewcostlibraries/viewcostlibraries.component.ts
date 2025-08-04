@@ -3,7 +3,7 @@ import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-
 import { CostLibraryDto, CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import {

@@ -364,6 +364,7 @@ describe('Data Processor Worker', () => {
                 propertyType: 5,
                 quantityTakeoffId: null,
                 value: 'A',
+                unit: ''
               },
               count: {
                 value: 0,
@@ -386,6 +387,7 @@ describe('Data Processor Worker', () => {
                 propertyType: 5,
                 quantityTakeoffId: null,
                 value: 'B',
+                unit: ''
               },
               count: {
                 value: 0,
@@ -408,6 +410,7 @@ describe('Data Processor Worker', () => {
                 propertyType: 5,
                 quantityTakeoffId: null,
                 value: 'C',
+                unit: ''
               },
               count: {
                 value: 0,
@@ -433,6 +436,7 @@ describe('Data Processor Worker', () => {
                 propertyType: 5,
                 quantityTakeoffId: null,
                 value: 'A',
+                unit: ''
               },
               id: 'model1_item1',
               itemDescription: 'A (1)',
@@ -451,6 +455,7 @@ describe('Data Processor Worker', () => {
                 propertyType: 5,
                 quantityTakeoffId: null,
                 value: 'B',
+                unit: ''
               },
               id: 'model1_item2',
               itemDescription: 'B (1)',
@@ -469,6 +474,7 @@ describe('Data Processor Worker', () => {
                 propertyType: 5,
                 quantityTakeoffId: null,
                 value: 'C',
+                unit: ''
               },
               id: 'model2_item3',
               itemDescription: 'C (1)',

@@ -1,4 +1,4 @@
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TestBed } from '@angular/core/testing';
 import { BomListGridColumnDefinition } from './bom-list-grid-column-definition';
 

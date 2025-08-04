@@ -1,5 +1,5 @@
 import { CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, computed, effect, Input, OnDestroy, signal, TemplateRef, ViewChild } from '@angular/core';
+import { Component, computed, effect, Input, OnDestroy, signal, TemplateRef, ViewChild, input, Signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -9,13 +9,14 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 
 type AnnotationDetailsSection = {
   id: string;
-  headerTitle: string;
+  headerTitleKey: string;
+  headerTitle: Signal<string | undefined>;
   templateRef: TemplateRef<any>;
   collapsed: boolean;
 };
@@ -31,6 +32,7 @@ export const annotationDetailsSectionsOrder_settingsKey = 'annotationDetailsSect
 export const STYLE_SECTION_ID = 'annotation-details-style-section';
 export const LAYER_SECTION_ID = 'annotation-details-layer-section';
 export const ANNOTATION_PROPERTIES_SECTION_ID = 'annotation-details-properties-section';
+export const ANNOTATION_CUSTOM_SECTION_ID = 'annotation-details-custom-section';
 
 @Component({
   selector: 'mep-annotation-properties',
@@ -43,13 +45,15 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   @Input() showPointText = false;
   @Input() showAddersElevation = false;
   @Input() isIsometric = false;
-  @Input() customPanel: TemplateRef<any>;
+  
+  readonly customPanel = input<{ template: TemplateRef<unknown>; title: Signal<string> } | undefined>(undefined);
 
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
   @ViewChild('rightCanvasPanelHeaderTemplate') rightCanvasPanelHeaderTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsStyleTemplate') annotationDetailsStyleTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsLayerTemplate') annotationDetailsLayerTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsPropertiesTemplate') annotationDetailsPropertiesTemplate: TemplateRef<any>;
+  @ViewChild('annotationDetailsCustomTemplate') annotationDetailsCustomTemplate: TemplateRef<any>;
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -76,16 +80,35 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     ANNOTATION_PROPERTIES_SECTION_ID,
   ];
   private readonly annotationDetailsSectionsOrder = computed(() => {
+    // The user settings are saved per user and application, so there will be no overlap with other applications 
+    // (e.g. changing the order of panels in one application won't affect another).
     const userSettings = this.userSettingsApi.userSettings();
-    return signal<string[]>(
-      userSettings?.[annotationDetailsSectionsOrder_settingsKey] ?? this.defaultAnnotationDetailsSectionsOrder
-    );
+    if (!(userSettings?.[annotationDetailsSectionsOrder_settingsKey])) {
+      // If the user settings are not available, use the default order
+      let sectionsOrder = [...this.defaultAnnotationDetailsSectionsOrder];
+      if (this.customPanel()) {
+        sectionsOrder.push(ANNOTATION_CUSTOM_SECTION_ID);
+      }
+      return signal<string[]>(sectionsOrder);
+    }
+
+    // Backwards compatibility for old user settings which did not include the custom section
+    let sectionsOrder = userSettings[annotationDetailsSectionsOrder_settingsKey];
+    if (this.customPanel() && !sectionsOrder.includes(ANNOTATION_CUSTOM_SECTION_ID)) {
+      // If the custom panel order is not in the user settings, add the custom panel last
+      sectionsOrder = [...sectionsOrder, ANNOTATION_CUSTOM_SECTION_ID];
+    } else if (!this.customPanel() && sectionsOrder.includes(ANNOTATION_CUSTOM_SECTION_ID)) {
+      // If the custom panel is not provided, but available in the user settings, remove it. At the moment this doesn't happen.
+      sectionsOrder = sectionsOrder.filter((sectionId) => sectionId !== ANNOTATION_CUSTOM_SECTION_ID);
+    }
+    return signal<string[]>(sectionsOrder);
   });
 
   private readonly annotationDetailsSectionsCollapsed = signal<AnnotationDetailsSectionCollapsed[]>([
     { id: STYLE_SECTION_ID, collapsed: false },
     { id: LAYER_SECTION_ID, collapsed: false },
     { id: ANNOTATION_PROPERTIES_SECTION_ID, collapsed: false },
+    { id: ANNOTATION_CUSTOM_SECTION_ID, collapsed: false },
   ]);
 
   readonly annotationDetailsSections = computed(() => {
@@ -96,22 +119,33 @@ export class AnnotationPropertiesComponent implements OnDestroy {
         case STYLE_SECTION_ID:
           return {
             id: sectionId,
-            headerTitle: 'style',
+            headerTitleKey: 'style',
+            headerTitle: signal(undefined),
             templateRef: this.annotationDetailsStyleTemplate,
             collapsed: section.collapsed,
           };
         case LAYER_SECTION_ID:
           return {
             id: sectionId,
-            headerTitle: 'layer',
+            headerTitleKey: 'layer',
+            headerTitle: signal(undefined),
             templateRef: this.annotationDetailsLayerTemplate,
             collapsed: section.collapsed,
           };
         case ANNOTATION_PROPERTIES_SECTION_ID:
           return {
             id: sectionId,
-            headerTitle: 'annotationProperties',
+            headerTitleKey: 'annotationProperties',
+            headerTitle: signal(undefined),
             templateRef: this.annotationDetailsPropertiesTemplate,
+            collapsed: section.collapsed,
+          };
+        case ANNOTATION_CUSTOM_SECTION_ID:
+          return {
+            id: sectionId,
+            headerTitleKey: 'customPanel', // This isn't translated since if the custom panel is provided, it should have its own title
+            headerTitle: this.customPanel()?.title,
+            templateRef: this.annotationDetailsCustomTemplate,
             collapsed: section.collapsed,
           };
       }

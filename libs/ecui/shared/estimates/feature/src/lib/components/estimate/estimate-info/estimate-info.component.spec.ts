@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { SimpleChanges, SimpleChange } from "@angular/core";
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateInfoComponent } from './estimate-info.component';
 import { EstimateError, EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
@@ -72,8 +72,8 @@ describe(EstimateInfoComponent.name, () => {
     fixture = TestBed.createComponent(EstimateInfoComponent);
     component = fixture.componentInstance;
     component.estimate = new Estimate('1', 'test');
-    component.estimate.estimateInfo.sections.estimate.projectSize = 1000;
-    component.estimate.estimateInfo.sections.estimate.projectUnit = 'm2';
+    component.estimate.estimateInfo.sections.jobEstimate.jobSize = 1000;
+    component.estimate.estimateInfo.sections.jobEstimate.jobUnit = 'm2';
     fixture.detectChanges();
   });
 

@@ -1,6 +1,6 @@
 import { Component, Inject, Input, Signal } from '@angular/core';
 import { AngularSplitModule } from 'angular-split';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { AssembliesFacade  } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';

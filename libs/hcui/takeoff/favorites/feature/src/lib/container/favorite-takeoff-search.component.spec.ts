@@ -9,7 +9,7 @@ import {
   ContentSearchProviderConfig
 } from '@hcworkspace/shared/content/unified-search/feature';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AssemblyTakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { LibraryTakeoffPanelComponent } from '@hcworkspace/hcui/takeoff/library/feature';
 import { MockComponent, MockService } from 'ng-mocks';
