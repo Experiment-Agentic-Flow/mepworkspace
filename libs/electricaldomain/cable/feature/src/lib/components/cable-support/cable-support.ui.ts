@@ -3,7 +3,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
-import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';

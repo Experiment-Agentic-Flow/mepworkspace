@@ -3,7 +3,7 @@ import { Estimate } from "./Estimate";
 import { EstimatingEntity } from "./TwineRec";
 import { TypeId } from "./TypeId";
 import { TotalsPageItemDto } from '../data/totalspageitemdto';
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { Guid } from 'guid-typescript';
 import { EstimateDataAccess } from "../services/EstimateDataAccess";
 import { ViewConditionInfo } from "@hcworkspace/ecui/ui-common";

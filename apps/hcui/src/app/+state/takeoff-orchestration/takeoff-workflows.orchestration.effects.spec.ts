@@ -9,7 +9,7 @@ import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
 import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jest-marbles';
 import { EMPTY, Observable, of } from 'rxjs';

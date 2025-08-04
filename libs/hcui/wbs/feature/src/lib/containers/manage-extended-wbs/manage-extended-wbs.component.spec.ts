@@ -8,7 +8,7 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { CustomRule, RequiredRule, ValidationCallbackData } from 'devextreme/ui/validation_rules';
 import { Guid } from 'guid-typescript';
 import { using } from 'jasmine-test-cases';

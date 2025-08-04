@@ -6,7 +6,7 @@ import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 import { UniqueItemNameDirective } from '@hcworkspace/shared/legacy/ui';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { StateService } from '../../application-services/state.service';

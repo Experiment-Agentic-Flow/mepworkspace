@@ -11,7 +11,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { RightCanvasPanelData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of } from 'rxjs';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';

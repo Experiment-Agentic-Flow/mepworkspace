@@ -29,7 +29,7 @@ import { Currency } from '@hcworkspace/shared/legacy/utils-common';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/projects/utilities/connect-folder-name-validator';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { locale } from 'devextreme/localization';
 import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';

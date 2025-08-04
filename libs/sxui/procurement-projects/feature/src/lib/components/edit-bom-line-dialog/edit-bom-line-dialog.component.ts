@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';
 import { UpdateBomLineRequest } from '@hcworkspace/sxui/procurement-projects/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 

@@ -1,5 +1,5 @@
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Injectable } from '@angular/core';
 import { PriceFileProcessingDateCellTemplateComponent } from '../templates/price-file-processing-date-cell-template.component';
 import { PriceFileProcessingHeaderCustomCellTemplateComponent } from '../templates/price-file-processing-header-custom-cell-template';

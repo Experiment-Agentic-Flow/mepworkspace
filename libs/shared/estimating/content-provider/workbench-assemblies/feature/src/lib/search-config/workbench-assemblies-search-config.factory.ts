@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { Observable, forkJoin } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';

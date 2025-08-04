@@ -27,4 +27,8 @@
   .data-entry-row {
     margin-top: 15px;
     margin-bottom: 0px;
-  }  
+  }
+
+  .data-entry-rows {
+    margin-bottom: 50px;
+  }    

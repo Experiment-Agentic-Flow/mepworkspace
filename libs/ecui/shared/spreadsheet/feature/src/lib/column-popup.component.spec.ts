@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ColumnInfoOperations, ColumnPopupComponent } from './column-popup.component';
 import { FieldFormat, FieldFormatMode } from "@hcworkspace/ecui/utils-common";
 import { AlignText, DataType } from "@hcworkspace/ecui/utils-common-model";

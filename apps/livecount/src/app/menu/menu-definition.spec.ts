@@ -1,5 +1,5 @@
 import { TestBed, inject } from '@angular/core/testing';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MenuDefinition } from './menu-definition';
 
 describe('Service: MenuDefinition', () => {

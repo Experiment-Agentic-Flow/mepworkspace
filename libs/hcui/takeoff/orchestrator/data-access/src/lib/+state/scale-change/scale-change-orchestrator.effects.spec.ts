@@ -4,7 +4,7 @@ import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';

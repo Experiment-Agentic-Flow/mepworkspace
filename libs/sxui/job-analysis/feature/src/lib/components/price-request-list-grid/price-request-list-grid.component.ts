@@ -5,13 +5,13 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
 import mockData from './../../assets/json/mockdata.json';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { JobAnalysisFacade } from "@hcworkspace/sxui/job-analysis/data-access";
 import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from "@hcworkspace/shared/user-interface/mep-grid";
 import { PriceRequestListGridConfig } from "./configuration/price-request-list-grid.config";
 import { PriceRequestListGridColumnDefinition } from "./configuration/price-request-list-grid-column-definition";
 import { MEPToolbarItem } from "@hcworkspace/shared/user-interface/mep-toolbar";
-import { TranslocoLocaleService } from "@ngneat/transloco-locale";
+import { TranslocoLocaleService } from "@jsverse/transloco-locale";
 
 @Component({
   selector: 'mep-price-request-list-grid',

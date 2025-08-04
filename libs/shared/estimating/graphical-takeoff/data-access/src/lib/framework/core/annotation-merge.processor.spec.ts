@@ -5,7 +5,7 @@ import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations
 import { FabricObject, FabricObjectWith } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { Subject } from 'rxjs';
 import ActiveCanvas from '../+state/active-canvas';

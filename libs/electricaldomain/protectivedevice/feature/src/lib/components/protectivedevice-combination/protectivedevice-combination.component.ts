@@ -3,7 +3,7 @@ import { Component, OnDestroy, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Params } from '@angular/router';
-import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity, NavigationServiceAction } from '../../../../../../common/data-access/src/lib/common.models';
 import { Observable, Subscription } from 'rxjs';
 import { ProtectionComponent } from '../../../../../../common/components/protection/src/lib/protection/protection.component';

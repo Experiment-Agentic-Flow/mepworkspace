@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, ViewChild, OnDestroy, AfterViewChecked, OnChanges, SimpleChanges } from "@angular/core";
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from "rxjs/operators";
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
@@ -37,7 +37,7 @@ export class EstimateInfoComponent implements OnChanges, OnDestroy, AfterViewChe
 
     estimateInfoData: EstimateInfoData;
 
-    estimateTabLabel = "";
+    jobEstimateTabLabel = "";
     clientTabLabel = "";
     customTabLabel = "";
 
@@ -107,7 +107,7 @@ export class EstimateInfoComponent implements OnChanges, OnDestroy, AfterViewChe
     }
 
     languageChanged() {
-        this.estimateTabLabel = this.translation.translate("estimateInfo.tabName.estimate");
+        this.jobEstimateTabLabel = this.translation.translate("estimateInfo.tabName.jobEstimate");
         this.clientTabLabel = this.translation.translate("estimateInfo.tabName.client");
         this.customTabLabel = this.translation.translate("estimateInfo.tabName.custom");
         if (this.estimateInfoData) {

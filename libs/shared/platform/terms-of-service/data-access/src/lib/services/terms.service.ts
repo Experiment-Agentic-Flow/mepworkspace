@@ -1,5 +1,5 @@
 import { Injectable, Inject } from '@angular/core';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserCultureLang } from '@jsverse/transloco';
 import { HttpClient } from '@angular/common/http';
 import { Terms } from '../models/terms.model';
 import { Observable } from 'rxjs';
