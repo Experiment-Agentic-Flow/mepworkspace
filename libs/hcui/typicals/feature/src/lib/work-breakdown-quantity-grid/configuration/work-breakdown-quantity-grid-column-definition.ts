@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, createCustomRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';

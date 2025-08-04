@@ -1,8 +1,8 @@
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QuoteAndOrderListComponent } from './quote-and-order-list.component';
 import { By } from '@angular/platform-browser';

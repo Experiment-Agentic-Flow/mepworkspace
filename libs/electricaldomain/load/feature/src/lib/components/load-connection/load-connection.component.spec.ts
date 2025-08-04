@@ -4,7 +4,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
 import { ElectricalConnectionType, SelectionOptions } from '../../../../../../common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { signal } from '@angular/core';
 
 describe('LoadConnectionComponent', () => {

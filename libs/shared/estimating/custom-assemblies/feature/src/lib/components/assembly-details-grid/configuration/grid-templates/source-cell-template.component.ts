@@ -11,8 +11,8 @@ import {
   MEPExtensionMethods,
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoDirective } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxTemplateModule } from 'devextreme-angular';
 

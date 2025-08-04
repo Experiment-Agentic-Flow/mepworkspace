@@ -18,7 +18,7 @@ import {
   SnackbarEntryMessageType,
   SnackbarService
 } from '@hcworkspace/ecui/ui-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   AnnotationsChange,
   TakeoffCalculatorResult,

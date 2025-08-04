@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsHierarchy, WbsItem, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { ItemRow, GrandCostItem, Item, WbsType, ItemRowContainerComponent } from '@hcworkspace/ecui/shared/cost-library/feature';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { CostCenter, CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   SnackbarService,

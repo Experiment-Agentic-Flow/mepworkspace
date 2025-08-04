@@ -3,7 +3,7 @@ import { Subject, take } from 'rxjs';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DialogRef } from '@ngneat/dialog';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
 import { SearchedDistributor } from '@hcworkspace/shared/content/distributor/management/model';
 
