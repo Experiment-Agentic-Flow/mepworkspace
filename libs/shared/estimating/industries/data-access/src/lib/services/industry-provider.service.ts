@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { IndustriesConfigService } from '@hcworkspace/shared/estimating/industries/api';
 import { Industry, IndustryData } from '@hcworkspace/shared/estimating/industries/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 /**
  * A service that provides consistent industries across multiple features in the application

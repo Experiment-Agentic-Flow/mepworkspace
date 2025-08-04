@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, createRangeRule, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { OrderItemsCellTemplateComponent } from '../templates/order-items-cell-template.component';
 import { OrderItemsResolutionCellTemplateComponent } from '../templates/order-items-resolution-cell-template/order-items-resolution-cell-template.component';
 import { TotalCostCellTemplateComponent } from '../templates/total-cost-cell-template.component';

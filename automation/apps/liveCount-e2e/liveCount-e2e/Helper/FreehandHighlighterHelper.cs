@@ -45,7 +45,7 @@ namespace liveCount_e2e.Helper
 
     public void DrawBasicFreehandHighlighter()
     {
-      RectangleCoords xyRectangleCoords = new(85, 85, 85, 300);
+      RectangleCoords xyRectangleCoords = new(85, 85, 200, 85);
 
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationRectangle("FreehandHighlighter", xyRectangleCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();

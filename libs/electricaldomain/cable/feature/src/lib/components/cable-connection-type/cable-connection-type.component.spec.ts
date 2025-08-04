@@ -3,7 +3,7 @@ import { CableConnectionTypeComponent } from './cable-connection-type.component'
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { signal, Signal } from '@angular/core';
 
 describe('CableConnectionTypeComponent', () => {

@@ -17,7 +17,10 @@
   "linkButtonTooltip": "Artikel mit Anmerkung verknüpfen",
   "automaticBendUnlinkButtonToolTip": "Um die Verknüpfung dieses Artikels aufzuheben, wählen Sie das entsprechende Längenelement",
   "disabledLinkButtonTooltip": "Um den Artikel mit der Anmerkung zu verknüpfen, wählen Sie einen unverknüpften Artikel aus",
-  "takeoff": "Stückliste",
+  "takeoff": "Aufmaß",
+  "search": "Suche",
+  "auditTrail": "Audit Trail",
+  "maximizeAuditTrail": "Prüfpfad maximieren",
   "grid": {
     "source": "Quelle",
     "catalogueNumber": "Katalognummer",
@@ -53,7 +56,8 @@
     "drawing": "Zeichnung",
     "noDrawing": "Keine Zeichnung",
     "origin": "Ursprung",
-    "blank" : "(Blank)"
+    "blank" : "(Blank)",
+    "quotedItem": "Quoted?"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",

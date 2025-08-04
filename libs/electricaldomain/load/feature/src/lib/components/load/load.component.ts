@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit, Signal } from '@angular/core';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import {
   LoadEntity,
   LoadFacade,
@@ -12,10 +12,10 @@ import {
   applyLoadChanges,
   getLoadOptions,
 } from '@hcworkspace/electricaldomain/load/data-access';
-import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { Observable, of } from 'rxjs';
+import { Observable, of, Subscription } from 'rxjs';
 import { loader } from '../../transloco.scope';
 import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
 
@@ -46,7 +46,7 @@ defineCustomElements();
         { provide: LoadFacade },
     ]
 })
-export class LoadComponent implements OnInit {
+export class LoadComponent implements OnDestroy {
   public loadId: string;
   public projectId: string;
   isLoaded$: Observable<boolean>;
@@ -60,11 +60,12 @@ export class LoadComponent implements OnInit {
 
    isApplyEnabledSignal: Signal<boolean>;
    isApplying$: Observable<boolean>;
+   subscriptions: Subscription[] = [];
 
   constructor(
     private loadFacade: LoadFacade,
     private readonly store: Store<LoadEntity>,
-    private route: ActivatedRoute,
+    route: ActivatedRoute,
     translocoService: TranslocoService) {
     this.loadId = route.snapshot.paramMap.get('loadId') ?? '';
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
@@ -83,17 +84,21 @@ export class LoadComponent implements OnInit {
     let lang = route.snapshot.queryParamMap.get('lang') ?? "";
     setupTransloco(translocoService, lang);
     console.log('Load Language set to: ', translocoService.getActiveLang());
+
+    this.subscriptions.push(this.loadFacade.isLoaded$.subscribe((isloaded) => (this.loaded = isloaded)));
+    this.subscriptions.push(route.params.subscribe((routeParams) => this.routeChangesHandler(routeParams)));
   }
 
-  ngOnInit(): void {
-    this.loadFacade.isLoaded$.subscribe((isloaded) => (this.loaded = isloaded));
-    this.route.params.subscribe((routeParams) => {
-      this.isLoaded$ = this.loadFacade.isLoaded$;
+  ngOnDestroy(): void {
+    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
+  }
+
+  private routeChangesHandler(routeParams: Params): void {
+    this.isLoaded$ = this.loadFacade.isLoaded$;
       this.projectId = routeParams['projectId'];
       this.loadId = routeParams['loadId'];
       console.log('InitializeLoad Params:' + 'ProjectId:', this.projectId + ' LoadId:' + this.loadId);
       this.initializeLoad(this.projectId, this.loadId);
-    });
   }
 
   initializeLoad(prjId: string, ldId: string): void {

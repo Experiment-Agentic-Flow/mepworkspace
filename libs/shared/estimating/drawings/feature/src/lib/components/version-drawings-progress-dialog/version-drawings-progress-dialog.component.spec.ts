@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent, DxTemplateDirective } from 'devextreme-angular';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { VersionDrawingsProgressDialogComponent } from './version-drawings-progress-dialog.component';

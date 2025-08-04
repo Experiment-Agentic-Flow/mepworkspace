@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { selectionInfo, SourceInfo } from './selection-model';
 import { ModalAdapterComponent } from '@hcworkspace/ecui/ui-common';
 

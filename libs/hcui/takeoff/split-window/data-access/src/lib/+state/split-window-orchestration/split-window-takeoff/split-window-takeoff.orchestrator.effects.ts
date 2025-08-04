@@ -177,7 +177,7 @@ export class SplitWindowTakeOffOrchestratorEffects {
         map(([action, _]) => {
           this.broadcastService.publish(
             SplitWindowBroadcastActions.broadcastTakeoffCreated({
-              annotationGroup: action.takeoffInformation.annotationGroup,
+              annotationGroups: action.takeoffInformation.annotationGroups,
             })
           );
         })

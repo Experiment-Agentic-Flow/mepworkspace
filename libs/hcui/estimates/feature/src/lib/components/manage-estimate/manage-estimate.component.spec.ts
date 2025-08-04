@@ -13,7 +13,7 @@ import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projec
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DevExtremeModule, DxPopupComponent } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { Guid } from 'guid-typescript';

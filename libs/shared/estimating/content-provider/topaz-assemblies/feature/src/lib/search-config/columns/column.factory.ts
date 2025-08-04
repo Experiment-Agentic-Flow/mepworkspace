@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { GridColumn } from '@hcworkspace/shared/content/unified-search/ui';
-import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';

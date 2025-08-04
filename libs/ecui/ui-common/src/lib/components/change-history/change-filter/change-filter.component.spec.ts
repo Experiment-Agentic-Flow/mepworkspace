@@ -2,7 +2,7 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ChangeHistoryGroup } from '@hcworkspace/ecui/utils-common-model';
 import { ChangeFilterComponent } from './change-filter.component';
 import { SuggestionSelection, NameSearchType } from '../../autoComplete/search-providers';

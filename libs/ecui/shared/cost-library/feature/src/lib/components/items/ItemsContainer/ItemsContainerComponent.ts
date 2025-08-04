@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsHierarchy, WbsItem, WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { ItemRow, GrandCostItem, Item, WbsType, ItemRowContainerComponent } from '@hcworkspace/ecui/shared/cost-library/feature';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { CostCenter, CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   SnackbarService,
@@ -19,11 +19,8 @@ import {
   DropdownItem,
   EmptyStateData,
   SearchState,
-  KeyboardEventKey,
 } from '@hcworkspace/ecui/ui-common';
 import {
-  LocalizationManager,
-  //TwineCommon,
   nameof,
   RowHelper,
   FocusHelper,
@@ -964,31 +961,11 @@ export class ItemsContainerComponent implements OnInit, AfterViewChecked {
     );
   }
 
-  public showSnackbarError(
-    messageId: string,
-    messageArgs: string[],
-    actionType: SnackbarEntryActionType,
-    action?: (data: any) => void,
-    data?: any
-  ) {
-    this.snackbarService.show(
-      'items-container',
-      SnackbarEntryMessageType.Error,
-      LocalizationManager.getElementText(messageId, messageArgs),
-      actionType,
-      (data) => {
-        if (action) action(data);
-      },
-      data
-    );
-  }
-
   public onSnackbarUndo(data: any) {
     if (data.action === MoreKeys.Delete) {
       // Restore soft-deleted
       this.itemService.restore(data.item.id).subscribe(
         () => this.onItemRestored(data.item),
-        // TODO: Call showSnackbarError?
         (error) => {
           this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
           console.log('Error restoring item ' + data.item.id, error);

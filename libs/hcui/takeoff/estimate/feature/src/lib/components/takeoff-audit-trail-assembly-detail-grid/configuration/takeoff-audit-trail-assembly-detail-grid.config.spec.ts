@@ -1,29 +1,25 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { of, ReplaySubject } from 'rxjs';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoTestingModule } from '@jsverse/transloco'
 import { TakeoffAuditTrailAssemblyDetailGridConfig } from './takeoff-audit-trail-assembly-detail-grid.config';
 import { TakeoffAuditTrailAssemblyDetailGridColumnDefinition } from './takeoff-audit-trail-assembly-detail-grid-column-definition';
 
 describe('TakeoffAuditTrailAssemblyDetailGridConfig', () => {
-  let currencySymbolSubject: ReplaySubject<string>;
-  let userIdSubject: ReplaySubject<string>;
   beforeEach(() => {
-    currencySymbolSubject = new ReplaySubject(1);
-    userIdSubject = new ReplaySubject(1);
 
     const columnDefinitionsStub = {
       catalogNumber: { dataField: 'catalogNumber', name: 'catalogNumber' },
       itemDescription: { dataField: 'itemDescription', name: 'itemDescription' },
       size: { dataField: 'sizeString', name: 'sizeString' },
-      installationType: { dataField: 'installationType', name: 'installationType'},
+      installationType: { dataField: 'installationType', name: 'installationType' },
       manufacturer: { dataField: 'manufacturer', name: 'manufacturer' },
-      material: { dataField: 'material', name: 'material'},
-      color: { dataField: 'color', name: 'color'},
-      finish: { dataField: 'finish', name: 'finish'},
+      material: { dataField: 'material', name: 'material' },
+      color: { dataField: 'color', name: 'color' },
+      finish: { dataField: 'finish', name: 'finish' },
       length: { dataField: length, name: 'length' },
       count: { dataField: 'count', name: 'count' },
-      source: {dataField: 'catalog', name: 'source'},       
+      source: { dataField: 'catalog', name: 'source' },
+      quotedItem: { dataField: 'quotedItem', name: 'quotedItem' },
     };
 
     TestBed.configureTestingModule({
@@ -32,8 +28,8 @@ describe('TakeoffAuditTrailAssemblyDetailGridConfig', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -43,7 +39,7 @@ describe('TakeoffAuditTrailAssemblyDetailGridConfig', () => {
     });
   });
 
-  it('should provide the right columns to TakeoffAuditTrailAssemblyDetail grid', () => {
+  it('should provide the right columns to TakeoffAuditTrailAssemblyDetail grid for AssemblyCategory.Assembly', () => {
     const columnNames = [
       'catalogNumber',
       'itemDescription',
@@ -60,13 +56,33 @@ describe('TakeoffAuditTrailAssemblyDetailGridConfig', () => {
 
     const config = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridConfig);
 
-    expect(config.options.columns.length).toEqual(columnNames.length);
+    expect(config.getGridOptions(AssemblyCategory.Assembly).columns.length).toEqual(columnNames.length);
     columnNames.forEach((name, index) => {
-      expect(config.options.columns[index].name).toEqual(name);
+      expect(config.getGridOptions(AssemblyCategory.Assembly).columns[index].name).toEqual(name);
     });
   });
 
- 
+  it('should provide the right columns to TakeoffAuditTrailAssemblyDetail grid for AssemblyCategory.Designation', () => {
+    const columnNames = [
+      'quotedItem',
+      'catalogNumber',
+      'itemDescription',
+      'sizeString',
+      'installationType',
+      'manufacturer',
+      'material',
+      'color',
+      'finish',
+      'length',
+      'count',
+      'source',
+    ];
 
-   
+    const config = TestBed.inject(TakeoffAuditTrailAssemblyDetailGridConfig);
+
+    expect(config.getGridOptions(AssemblyCategory.Designation).columns.length).toEqual(columnNames.length);
+    columnNames.forEach((name, index) => {
+      expect(config.getGridOptions(AssemblyCategory.Designation).columns[index].name).toEqual(name);
+    });
+  });
 });

@@ -1,9 +1,67 @@
-<div id="designationsAutoCreateContainer">
+<div id="designationsAutoCreateContainer" *transloco="let t; read: 'assemblies.designationsAutoCreate'">
     <div id="mainContent">
-        <div class="thumbnails"></div>
-        <div class="selected-drawing-view"></div>
+        <div class="thumbnails">
+         <mep-designations-drawing-thumbnails-list
+          (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
+         ></mep-designations-drawing-thumbnails-list>
+         <mep-canvas-lasso-toolbar  *ngIf="!showPreviewPanel()" id="canvasLassoToolbar" class="preview-panel-closed"></mep-canvas-lasso-toolbar>
+        </div>
+
+         
+        <mep-canvas-layout
+          [leftPanelTitle]="showPreviewPanel() ? t('listPreview') : ''"
+          (leftPanelClose)="onCloseSchedulesPanel()"
+          class="canvas-layout"
+         >
+           <mep-canvas-lasso-toolbar  *ngIf="showPreviewPanel()" id="canvasLassoToolbar" class="preview-panel-open"></mep-canvas-lasso-toolbar>
+
+            <div class="selected-drawing-view">
+              <ng-container *ngIf="!selectedDrawing">
+                  <div id="noDrawingSelectedContainer">
+                    <div id="noDrawingSelectedCard">
+                      <div id="noDrawingSelectedMessage">
+                        {{ t('selectDrawingMessage') }}
+                      </div>
+                      <div id="noDrawingSelectedDescription">
+                      {{ t('selectDrawingDescription') }}
+                      </div>
+                    </div>
+                  </div>
+                </ng-container>
+              </div>
+        </mep-canvas-layout>
+       
     </div>
     <div id="footer">
+        <div id="buttonsContainer">
+          <button
+            id="importMockDataButton"
+            type="submit"
+            class="theme-button-primary submit-button"
+            (click)="onImportMockDataButtonClicked($event)"        
+          >
+            Import mock data
+          </button>
+
+            <button
+                id="cancelButton"
+                type="button"
+                class="theme-button-outline"
+                (click)="onCancelButtonClicked($event)"
+            >
+                {{ t('cancel') }}
+            </button>
+            <button
+                id="createDesignationsButton"
+                data-test-button="commit"
+                type="submit"
+                class="theme-button-primary submit-button"        
+                form="takeoffPanelForm"
+                data-product-id="commitButton"
+                [disabled]="createDesignationsButtonDisabled"
+            >
+                {{ t('createDesignationsButton') }}
+            </button>
+        </div>
     </div>
-       
 </div>

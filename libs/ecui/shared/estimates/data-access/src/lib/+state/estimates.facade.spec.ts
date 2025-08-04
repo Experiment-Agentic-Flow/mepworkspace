@@ -75,7 +75,6 @@ describe('EstimatesFacade', () => {
     contentLanguage: string,
     isModelBased: boolean,
     projectName: string,
-    firstDrawingRotation?: number,
     firstDrawingThumbUri?: string,
     version?: number,
     subJobs?: SubJob[]
@@ -104,7 +103,6 @@ describe('EstimatesFacade', () => {
     contentLanguage,
     isModelBased,
     projectName,
-    firstDrawingRotation,
     firstDrawingThumbUri,
     version,
     subJobs,
@@ -199,7 +197,6 @@ describe('EstimatesFacade', () => {
       '',
       false,
       'projectName',
-      1,
       '',
       1,
       []

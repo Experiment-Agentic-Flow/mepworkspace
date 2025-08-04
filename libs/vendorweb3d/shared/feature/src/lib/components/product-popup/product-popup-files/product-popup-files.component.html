@@ -7,6 +7,7 @@
       [dataSource]="dataSource"
       keyExpr="fileName"
       [showBorders]="false"
+      [disabled]="isDownloading"
     >
       <dxi-column
         [allowEditing]="false"
@@ -191,7 +192,7 @@
           </dx-drop-down-box>
 
           <dx-tooltip
-            *ngIf="!isDownloadExpanded"
+            *ngIf="!isDownloadExpanded && !isDownloading"
             target="#download-file-icon-{{ mkc.data.id }}"
             showEvent="mouseenter"
             hideEvent="mouseleave"
@@ -204,11 +205,6 @@
           >
             <div *dxTemplate="let data = data of 'content'">Download</div>
           </dx-tooltip>
-
-          <mep-altcha-status
-            *ngIf="isAltchaStatusVisible && mkc.data.id === selectedFileId"
-            [altchaStatusConfig]="altchaStatusConfig"
-          ></mep-altcha-status>
         </div>
       </dxi-column>
     </dx-data-grid>

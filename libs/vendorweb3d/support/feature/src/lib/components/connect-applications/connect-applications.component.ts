@@ -27,7 +27,8 @@ export class ConnectApplicationsComponent implements OnInit, OnDestroy {
   connectApplications: ConnectApplicationItem[];
   isFabricationExpanded: boolean = false;
   isRevitExpanded: boolean = false;
-  areApplicationLoading = true;
+  isDownloadInProgress: boolean = false;
+  areApplicationsLoading: boolean = true;
 
   constructor(private connectApplicationService: ConnectApplicationService) {}
 
@@ -37,12 +38,16 @@ export class ConnectApplicationsComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((response) => {
         this.connectApplications = response.appConnectors;
-        this.areApplicationLoading = false;
+        this.areApplicationsLoading = false;
       });
   }
 
   onLoadingStateChange(isLoading: boolean): void {
-    this.areApplicationLoading = isLoading;
+    this.isDownloadInProgress = isLoading;
+
+    Object.keys(this.appConnectors).forEach(key => {
+      this.appConnectors[key].isExpanded = false;
+    });
   }
 
   ngOnDestroy(): void {

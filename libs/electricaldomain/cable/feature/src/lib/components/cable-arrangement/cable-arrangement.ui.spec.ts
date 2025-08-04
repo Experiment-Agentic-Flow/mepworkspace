@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableArrangementUi } from './cable-arrangement.ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, GroupingArrangement } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';

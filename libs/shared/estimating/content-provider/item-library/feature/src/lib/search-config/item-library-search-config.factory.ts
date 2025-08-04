@@ -5,7 +5,7 @@ import {
   createExtensionMethods,
   createGridOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../transloco.scope';
@@ -15,6 +15,7 @@ import { ITEM_LIBRARY_PROVIDER_KEY } from '@hcworkspace/shared/estimating/conten
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { Column } from 'devextreme/ui/data_grid';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Injectable({ providedIn: 'root' })
 export class ItemLibrarySearchConfigFactory {
@@ -27,6 +28,7 @@ export class ItemLibrarySearchConfigFactory {
     private translocoService: TranslocoService,
     private columnFactory: ColumnFactory,
     private regionService: RegionService,
+    private authenticateApi: AuthenticateApi,
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
@@ -51,7 +53,7 @@ export class ItemLibrarySearchConfigFactory {
         );
         searchAdapter.keywordSearchSupported = true;
         const currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(region);
-
+        const gridStoreKey = `item-library-content-search-grid-user-state-${this.authenticateApi.userId()}`;
         const config = {
           searchAdapter: searchAdapter,
           providerName,
@@ -62,9 +64,20 @@ export class ItemLibrarySearchConfigFactory {
                 gridOptions: createGridOptions({
                   columns,
                   currencySymbol,
+                  allowColumnReordering: true,
                   extensionMethods: createExtensionMethods({
                     showCellNotification: this.showSanitizedDataCellNotification,
                   }),
+                  stateStoring: {
+                    enabled: true,
+                    type: 'custom',
+                    customSave: (state) => {
+                      this.customSave(state, gridStoreKey);
+                    },
+                    customLoad: () => {
+                      return this.customLoad(gridStoreKey);
+                    },
+                  },
                 }),
               },
             },
@@ -92,4 +105,17 @@ export class ItemLibrarySearchConfigFactory {
       }
     }
   };
+  
+  private customLoad(gridStoreKey: string): any {
+    const storedState = localStorage.getItem(gridStoreKey);
+    const state = JSON.parse(storedState);
+    if (state) delete state.pageIndex; // Delete pageIndex for the users that have it stored already to avoid issues with pagination
+    return state;
+  };
+
+  private customSave(state: any, gridStoreKey: string) {
+    state.selectedRowKeys = []; // Empties selected row keys before state is saved
+    localStorage.setItem(gridStoreKey, JSON.stringify(state));
+  };
+
 }

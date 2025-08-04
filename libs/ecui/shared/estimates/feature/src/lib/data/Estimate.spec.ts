@@ -3,7 +3,7 @@ import { Estimate } from './Estimate';
 import { WbsType } from './WbsType';
 import { EstimateDataSource, EstimateDataSourceParts } from './EstimateDataSource';
 import { CostType } from './CostType';
-import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { MEPEstimateCustomPayload, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { CostCenter } from './CostCenter';
 import { TypeId } from './TypeId';
 import { CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -136,16 +136,18 @@ describe('Estimate', () => {
     expect(wt).toBeTruthy();
   });
 
-  it('to DTO', () => {
+  it('should setMepEstimateDto', () => {
     const estDTO = new MEPEstimateDto();
-    estDTO.customPayload = '1';
+    const payload = new MEPEstimateCustomPayload();    
+    payload.jobEstimate.jobCode = 'projectCode';
+    payload.wbs.alternateBaseEstimateName = 'alternateBaseEstimateName';
+    payload.client.address1 = 'address1';
+    estDTO.customPayload = payload.toString();
 
-    estimate.toMepEstimateDto(estDTO);
-    expect(estimate.getWbsTypeByCode('')).toBeUndefined();
-    //expect(estimate.keyWbsTypeFieldName).toBe('wbsItemsByCode.Minorcode');
-    //expect(estimate.keyWbsTypeFieldName).toBe('wbsItemsByCode.Minorcode');
-
-    expect(estimate.estimateItemsMustBeUnique).toBeFalsy();
+    estimate.setMepEstimateDto(estDTO);
+    expect(estimate.estimateInfo.sections.jobEstimate.jobCode).toBe('projectCode');
+    expect(estimate.estimateInfo.sections.wbs.alternateBaseEstimateName).toBe('alternateBaseEstimateName');
+    expect(estimate.estimateInfo.sections.client.address1).toBe('address1');
   });
 
   it('connect CostItem To CostCenter', () => {
@@ -367,7 +369,7 @@ describe('Estimate', () => {
     expect(estimate.estimateItemTotalsFieldNames).toBeDefined();
     expect(estimate.estimateItemTotalsFieldNames).toBeDefined();
 
-    estimate.fromMepEstimateDto(undefined);
+    estimate.setMepEstimateDto(undefined);
     spyOn(estimate, 'getKeyWbsType').and.returnValue(undefined as any);
     expect(estimate.keyWbsTypeFieldName).toBe('');
 

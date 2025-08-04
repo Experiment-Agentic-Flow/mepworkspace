@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, ViewChild } from "@angular/core";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { Subject, take, takeUntil } from "rxjs";
 import { AllBomsGridComponent } from "../all-boms-grid/all-boms-grid.component";
 import { BomLineInterface, BomModel, SourceEnum } from "@hcworkspace/sxui/procurement-projects/model";

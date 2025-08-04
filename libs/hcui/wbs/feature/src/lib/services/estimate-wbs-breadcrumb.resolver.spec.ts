@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';

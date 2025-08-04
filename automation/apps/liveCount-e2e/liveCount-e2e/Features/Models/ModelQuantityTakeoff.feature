@@ -1,4 +1,4 @@
-@ignore
+@Ignore
 Feature: ModelQuantityTakeoff
 
 Takeoff Quantities Aggregation and Undo Functionality

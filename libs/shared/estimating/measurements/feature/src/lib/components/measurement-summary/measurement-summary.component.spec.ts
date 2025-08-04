@@ -17,7 +17,7 @@ import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoDirective, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import { Column, ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
 import { MockDirective, MockModule, MockService } from 'ng-mocks';

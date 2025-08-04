@@ -15,4 +15,11 @@ export abstract class CustomAssembliesApi {
   * Return the list of ContentListItem objects for the given item ids
   */
   abstract getContentListItemsDetails(itemIds: string[]): Observable<ContentListItem[]>;
+
+
+  /**
+   * 
+   * @param show - Show or hide the AI Schedules preview panel
+   */
+  abstract onShowHideAISChedulesPreviewPanelClicked(): void;
 }

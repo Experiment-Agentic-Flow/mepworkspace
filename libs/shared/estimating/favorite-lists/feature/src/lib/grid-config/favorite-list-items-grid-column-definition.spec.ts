@@ -1,5 +1,5 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { FavoriteItemsGridColumnDefinition } from './favorite-list-items-grid-column-definition';
 import { MockService } from 'ng-mocks';
 import { StateService } from '../application-services/state.service';

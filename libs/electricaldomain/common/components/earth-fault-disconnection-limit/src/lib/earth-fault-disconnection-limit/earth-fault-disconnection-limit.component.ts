@@ -6,9 +6,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { provideTranslocoScope, TranslocoDirective } from '@ngneat/transloco';
+import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, MaxDisconnectionTimeMode } from '../../../../../data-access/src/lib/common.models';
 import { loader } from '../transloco.scope';
+import { NumberWithUnitsPipe } from '../../../../../../common/pipes/numberWithUnits.pipe';
 
 @Component({
     selector: 'mep-earth-fault-disconnection-limit',
@@ -20,7 +21,8 @@ import { loader } from '../transloco.scope';
         MatInputModule,
         MatSelectModule,
         MatTooltipModule,
-        TranslocoDirective
+        TranslocoDirective,
+        NumberWithUnitsPipe
     ],
     templateUrl: './earth-fault-disconnection-limit.component.html',
     styleUrls: ['./earth-fault-disconnection-limit.component.scss', '../../../../../styles/common.styles.scss'],

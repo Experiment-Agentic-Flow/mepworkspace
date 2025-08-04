@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateCloseoutQuotesGridColumnDefinition } from './estimate-closeout-quotes-grid-column-definition';
 import { ValidationRule } from 'devextreme/common';
 
@@ -53,44 +53,54 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
           allowFiltering: false,
+          allowEditing: true,
           width: '15%',
-          cssClass: 'read-only-cell',
         },
       },
       {
         propertyName: 'cost',
         expected: {
           dataField: 'cost',
+          dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
-          allowEditing: false,
-          cssClass: 'read-only-cell',      
+          allowEditing: true,
+          validationRules: [
+            { type: 'required', message: 'caption' },
+            { type: 'range', min: 0.00, message: 'caption' },
+          ] as ValidationRule[],     
         },
       },
       {
         propertyName: 'costAdjPercent',
         expected: {
           dataField: 'costAdjPercent',
+          dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
-          allowEditing: false,
-          cssClass: 'read-only-cell',      
+          allowEditing: true,
+          validationRules: [
+            { type: 'range', min: 0.00, message: 'caption' },
+          ] as ValidationRule[],     
         },
       },
       {
         propertyName: 'costAdjAmount',
         expected: {
           dataField: 'costAdjAmount',
+          dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
-          allowEditing: false,
-          cssClass: 'read-only-cell',      
+          allowEditing: true,
+          validationRules: [
+            { type: 'range', min: 0.00, message: 'caption' },
+          ] as ValidationRule[],       
         },
       },
       {
