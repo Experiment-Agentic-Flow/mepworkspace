@@ -235,7 +235,7 @@ export class AssemblyTakeoffEffects {
       ),
       debounceTime(100), // Length/count can both be updated simultaneously for length/count assemblies. We only want to make one request if possible
       withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState)),
-      filter(([_, state]) => state.assemblyCategory != AssemblyCategory.Designation),
+      filter(([_, state]) => state.assemblyItems?.length > 0 && state.assemblyCategory != AssemblyCategory.Designation),
       switchMap(([_, state]) => {
         return this.assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor(state.assemblyLength, state.assemblyCount, state.assemblyItems).pipe(
           map((response) =>
