@@ -10,11 +10,13 @@ import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
 import { MOUSE_EVENT_BUTTON, MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Utilities from '../core/utilities';
 import PanZoomEventsProcessor from './pan-zoom-events.processor';
+import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 
 describe('PanZoomEventsProcessor', () => {
   let panZoomEventsProcessor: PanZoomEventsProcessor;
   let utilities: Utilities;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let selectionRectangleService: SelectionRectangleService;
 
   beforeEach(() => {
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
@@ -31,6 +33,11 @@ describe('PanZoomEventsProcessor', () => {
       },
     });
 
+    selectionRectangleService = MockService(SelectionRectangleService, {
+      selectionRectangle: signal(null)
+    });
+    spyOnAllFunctions(selectionRectangleService);
+
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
     Utilities.setCursors = jest.fn();
@@ -39,6 +46,7 @@ describe('PanZoomEventsProcessor', () => {
       providers: [
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
+        { provide: SelectionRectangleService, useValue: selectionRectangleService}
       ],
     }).inject(PanZoomEventsProcessor);
   });
@@ -282,6 +290,21 @@ describe('PanZoomEventsProcessor', () => {
       expect(Utilities.setCursors).not.toHaveBeenCalled();
       expect(utilities.resetCursorForActiveMode).not.toHaveBeenCalled();
     });
+
+    it(`should call repositionSelectionRectangleButtons if a selection rectangle is in progress`, () => {
+      let e: MouseEvent;
+      const testRectangle = {id: 'test-id', groupId: 'test-group-id', canvas: ActiveCanvas.canvas, groupType: 'selectionRectangle'};
+      
+      // Create a custom mock implementation
+      const mockSelectionRectangle = jest.fn(() => testRectangle);
+      Object.defineProperty(selectionRectangleService, 'selectionRectangle', {
+        value: mockSelectionRectangle
+      });
+      
+      panZoomEventsProcessor.onMouseUp(e);
+
+      expect(selectionRectangleService.repositionSelectionRectangleButtons).toHaveBeenCalled();
+    });
   });
 
   describe('onMouseUpAfter', () => {
@@ -446,6 +469,27 @@ describe('PanZoomEventsProcessor', () => {
       panZoomEventsProcessor.onMouseWheel(e);
 
       expect(ActiveCanvas.zoomToPoint).toHaveBeenCalledWith(new fabric.Point(2, 3), 2.88);
+    });
+
+     it(`should call repositionSelectionRectangleButtons if a selection rectangle is in progress`, () => {
+      const e = {
+        offsetX: 2,
+        offsetY: 3,
+        wheelDelta: -120,
+        preventDefault: jest.fn(),
+        stopPropagation: jest.fn(),
+      } as any as WheelEvent;
+      const testRectangle = {id: 'test-id', groupId: 'test-group-id', canvas: ActiveCanvas.canvas, groupType: 'selectionRectangle'};
+      
+      // Create a custom mock implementation
+      const mockSelectionRectangle = jest.fn(() => testRectangle);
+      Object.defineProperty(selectionRectangleService, 'selectionRectangle', {
+        value: mockSelectionRectangle
+      });
+      
+      panZoomEventsProcessor.onMouseWheel(e);
+
+      expect(selectionRectangleService.repositionSelectionRectangleButtons).toHaveBeenCalled();
     });
   });
 });
