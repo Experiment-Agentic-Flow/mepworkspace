@@ -992,6 +992,28 @@ describe('AssemblyTakeoffEffects', () => {
         // Assert
         expect(emits[0]).toEqual(CoreTakeoffAction.priceAndLaborCalculatedFailure());
       }));
+
+      it('should calculate when assembly is of category "designation"', fakeAsync(() => {
+        const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+        jest
+          .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+          .mockReturnValue(of({} as AssemblyPriceLabor));
+
+        const assemblyState = {
+          assemblyCategory: AssemblyCategory.Designation,
+        } as AssemblyTakeoffState;
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, assemblyState);
+        const effect = TestBed.inject(AssemblyTakeoffEffects);
+        effect.calculateAssemblyPriceLabor$.subscribe();
+
+        // Act
+        actions$.next(testCase.action);
+        tick(100);
+
+        // Assert
+        expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
+      }));
     });
 
     it('should throttle when multiple actions are received in quick succession to limit price labor calculation updates', fakeAsync(() => {
