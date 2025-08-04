@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, Input, OnInit, ViewChild } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { map, Observable } from 'rxjs';
@@ -10,7 +10,6 @@ import { FormsModule } from '@angular/forms';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@jsverse/transloco';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
-import dxDataGrid from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-contact-select-cell-template',
@@ -31,13 +30,13 @@ import dxDataGrid from 'devextreme/ui/data_grid';
 export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponent implements OnInit {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
+
   @ViewChild('contactSelect') contactSelect: NgSelectComponent;
+  @ViewChild('contactSearch') contactSearchInput: ElementRef<HTMLInputElement>;
   
   private contactsFacade = inject(ContactsFacade);
 
   activeDropdownCellId: string = null;
-  lastActiveCellId: string = null;
-  currentActiveCell: string = null;
   filteredContacts: Contact[] = [];
   searchTerm: string = '';
   
@@ -154,22 +153,12 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   
   onContactChange(contact: Contact, cell: any, event?: Event): void {
     this.activeDropdownCellId = null;
-    console.log('onContactChange called with contact:', contact);
-    console.log('cell data before update:', cell.data);
-
-    // if (event) {
-    //   event.stopPropagation();
-    //   event.preventDefault();
-    // }
     
     if (contact) {
       // this.contactSelected.emit({ contact, cell });
       
       // Update the cell value through the grid API
       if (cell.component) {
-        // Store the contact ID, not just the formatted name
-        console.log('Storing contact ID in cell:', contact.id);
-        
         // First ensure the grid is in edit mode for this cell
         if (!cell.isEditing) {
           try {
@@ -184,13 +173,9 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
 
         // Create a custom object with both ID and display value
         const displayObj = {
-          // Store the ID as a standard property
           contactId: contact.id,
-          // Store the display name for easy access
           supplierName: formattedName,
-          // Add toString method for immediate display in the grid
           toString: () => formattedName,
-          // Add value property to match with the column's customizeText
           value: contact.id
         };
         
@@ -265,441 +250,33 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   }
   
   onOpen(cell: any): void {
-    const gridInstance: dxDataGrid = cell.component;
-    const test = gridInstance.hasEditData()
-    console.log('-------------------------Grid has edit data:', test);
-    // Handle dropdown open event
-    console.log('Dropdown opened with cell:', cell);
-
-    // const row = cell?.row;
-    // if (row) {
-    //   for (const cell of row.cells) {
-    //     if (cell.validationStatus !== 'valid') {
-    //       console.warn('Row has invalid cells, cannot open dropdown:', row);
-    //       // Prevent dropdown from opening
-    //       this.activeDropdownCellId = null;
-    //       this.isRowInvalid = true;
-    //       return;
-    //     }
-    //   }
-    // }
-    console.log('Dropdown opened with cell:', cell);
-
-    console.log('CHECK', gridInstance.isRowSelected(cell.rowIndex));
-    
-    // Check if any row in the grid is currently in an invalid state
-    // const hasInvalidRows = this.hasInvalidRows(gridInstance);
-    
-    // // If there are invalid rows and it's not the current row, prevent dropdown from opening
-    // if (hasInvalidRows && !this.isCurrentRowInvalid(gridInstance, cell.rowIndex)) {
-    //   console.warn('Cannot open dropdown - another row has validation errors');
-      
-    //   // Prevent dropdown from opening by setting activeDropdownCellId to null
-    //   this.activeDropdownCellId = null;
-      
-    //   // Close the dropdown that was just opened
-    //   setTimeout(() => {
-    //     const ngSelectElement = document.querySelector('.ng-select.ng-select-opened');
-    //     if (ngSelectElement) {
-    //       (ngSelectElement as HTMLElement).click();
-    //     }
-    //   }, 0);
-      
-    //   return;
-    // }
-    
-    // Set the current active cell when the dropdown is opened
-    if (cell) {
-      // Store the cell ID to identify which dropdown is open
-      this.activeDropdownCellId = this.getCellUniqueId(cell);
-      // this.lastActiveCellId = this.activeDropdownCellId;
-
-      if (cell.row.cells.some((c: any) => c.validationStatus !== 'valid')) {
-        console.log('Cell is already in edit mode:', cell.row.cells.find((c: any) => c.validationStatus !== 'valid'));
-      }
-
-      this.currentActiveCell = cell;
-      console.log('Current active cell set in onOpen:', this.currentActiveCell);
-    } else {
-      console.warn('No cell provided to onOpen');
-    }
-    
-    // Reset search term when opening the dropdown
+    this.activeDropdownCellId = this.getCellUniqueId(cell);
     this.searchTerm = '';
     this.updateSearch('');
-
-          ///////
-    const row = cell?.row;
-    if (row) {
-      for (const cell of row.cells) {
-        if (cell.validationStatus !== 'valid') {
-          console.warn('onOPEN Row has invalid cells, cannot open dropdown:', row);
-          // Prevent dropdown from opening
-          // this.activeDropdownCellId = null;
-          this.lastActiveCellId = this.activeDropdownCellId;
-          return;
-        }
-      }
-    }
-    ///////
-    
-    // Focus on the search input after dropdown opens
-    setTimeout(() => {
-      const searchInput = document.querySelector('.ng-dropdown-panel .search-input') as HTMLInputElement;
-      if (searchInput) {
-        searchInput.focus();
-      }
-    }, 100);
   }
 
-  onClear(cell: any): void {
-    // Clear the selected contact for the cell
-    if (cell) {
-      cell.data = null;
-      cell.component.refresh();
-      // /(click)="clear(item)" 
-    }
-  }
-
-  onClose(cell: any): void {
-    // Reset the active dropdown cell ID
+  onClose(): void {
     this.activeDropdownCellId = null;
   }
   
-  // Helper method to get a unique ID for a cell
   getCellUniqueId(cell: any): string {
-    if (!cell) return '';
-    // Create a unique ID using row and column indexes
-    // return `${cell.rowIndex}-${cell.columnIndex}`;
     return `${cell.key}`;
   }
 
-  onAddSearchTermAsContact(name: string, unusedCell: any, event?: Event): void {
+  onAddSearchTermAsContact(name: string, cell: any): void {
     this.activeDropdownCellId = null;
-    
-    if (event) {
-      event.stopPropagation();
-    }
-    
-    // First try using the stored currentActiveCell
-    if (this.currentActiveCell) {
-      console.log('Using stored active cell:', this.currentActiveCell);
-      this.applySearchTermToCell(name, this.currentActiveCell);
-      return;
-    }
-    
-    // Find all cells for the supplier column
-    const allCells = document.querySelectorAll('[data-test-field="supplier"]');
-    
-    let activeCell: any = null;
-    
-    allCells.forEach((cellElement) => {
-      // Get the cell data
-      const cellData = (cellElement as any).dxTemplateData;
-      if (cellData) {
-        console.log('Checking cell:', cellData);
-        if (cellData.isEditing) {
-          activeCell = cellData;
-          console.log('Found editing cell:', cellData);
-          return;
-        }
-      }
-    });
-    
-    if (!activeCell) {
-      console.error('No active cell found for adding search term');
-      
-      // As a last resort, use the first supplier cell
-      if (allCells.length > 0) {
-        const firstCell = (allCells[0] as any).dxTemplateData;
-        if (firstCell) {
-          console.log('Using first available cell as fallback:', firstCell);
-          // Try to put it in edit mode
-          try {
-            firstCell.component.editCell(firstCell.rowIndex, firstCell.column.dataField);
-            activeCell = firstCell;
-          } catch (error) {
-            console.error('Failed to put cell in edit mode:', error);
-          }
-        }
-      }
-      
-      if (!activeCell) {
-        console.error('No suitable cell found at all, cannot continue');
-        return;
-      }
-    }
-    
-    // Apply the search term to the found cell
-    this.applySearchTermToCell(name, activeCell);
-    
-    // Store this cell for future use
-    this.currentActiveCell = activeCell;
-  }
-  
-  // Helper method to apply search term to a cell
-  private applySearchTermToCell(name: string, cell: any): void {
+
     const displayObj = {
       contactId: null,
       supplierName: name,
       toString: () => name,
-      display: name,
-      text: name,
       value: name
     };
-    
-    // Update the cell value with our display object
-    try {
-      console.log('Updating cell value with:', displayObj);
-      
-      // First ensure the cell is in edit mode
-      if (!cell.isEditing && cell.component && cell.component.editCell) {
-        try {
-          cell.component.editCell(cell.rowIndex, cell.column.dataField);
-          // Add a short delay to ensure edit mode is applied
-          setTimeout(() => this.updateCellDisplay(cell, displayObj, name), 50);
-          return;
-        } catch (error) {
-          console.warn('Error setting cell to edit mode:', error);
-          // Continue with update even if edit mode failed
-        }
-      }
-      
-      this.updateCellDisplay(cell, displayObj, name);
-    } catch (error) {
-      console.error('Error updating cell value:', error);
+
+    cell.component.cellValue(cell.rowIndex, cell.column.dataField, displayObj);
+
+    if (cell.data) {
+      cell.data.supplier = displayObj;
     }
-  }
-  
-  // Handle the actual cell value update and display refresh
-  private updateCellDisplay(cell: any, displayObj: any, name: string): void {
-    try {
-      // Update the cell value using the grid API
-      cell.component.cellValue(cell.rowIndex, cell.column.dataField, displayObj);
-      
-      // Also update the data object directly
-      if (cell.data) {
-        cell.data.supplier = displayObj;
-      }
-      
-      // Force the cell to exit edit mode and redraw
-      if (cell.component) {
-        // First, try to end editing on this specific cell
-        try {
-          cell.component.closeEditCell();
-        } catch (e) {
-          console.warn('Error closing edit cell:', e);
-        }
-        
-        // Force a refresh of the specific cell
-        try {
-          cell.component.repaintRows([cell.rowIndex]);
-        } catch (e) {
-          console.warn('Error repainting row:', e);
-        }
-      }
-      
-      // Close the dropdown
-      const ngSelectElement = document.querySelector('.ng-select.ng-select-opened');
-      if (ngSelectElement) {
-        (ngSelectElement as HTMLElement).click();
-      }
-      
-      console.log('Successfully updated cell value to:', name);
-      
-      // After updating and closing the dropdown, let's ensure the display is updated
-      // by forcing a manual update of the DOM element if needed
-      setTimeout(() => {
-        // Try to find the actual cell element in the DOM
-        const cellElement = document.querySelector(`[data-test-row="${cell.rowIndex}"][data-test-field="${cell.column.dataField}"]`);
-        if (cellElement) {
-          // Force a repaint on the cell element
-          (cellElement as HTMLElement).style.display = 'none';
-          setTimeout(() => {
-            (cellElement as HTMLElement).style.display = '';
-          }, 0);
-        }
-      }, 100);
-    } catch (error) {
-      console.error('Error in updateCellDisplay:', error);
-    }
-  }
-  
-  // Handle cell clicking to ensure the dropdown is interactive
-  onCellClick(cell: any, event: Event): void {
-    event.stopPropagation();
-    event.preventDefault();
-    console.log('Cell clicked', cell);
-    
-    const gridInstance: dxDataGrid = cell.component;
-    
-    // Check if any row is in an invalid state before proceeding
-    if (this.hasInvalidRows(gridInstance) && !this.isCurrentRowInvalid(gridInstance, cell.rowIndex)) {
-      console.warn('Cannot open dropdown - another row has validation errors');
-      return;
-    }
-    
-    // Store reference to the current active cell
-    this.currentActiveCell = cell;
-    
-    // Ensure we're in edit mode if needed
-    if (cell.component && !cell.isEditing) {
-      try {
-        cell.component.editCell(cell.rowIndex, cell.column.dataField);
-      } catch (error) {
-        console.warn('Error setting cell to edit mode:', error);
-      }
-    }
-    
-    // After ensuring the cell is in edit mode, toggle the dropdown
-    // Wait a moment to ensure edit mode has been applied
-    setTimeout(() => {
-      const ngSelectElement = event.target instanceof Element ? 
-        event.target.closest('.contact-select-wrapper')?.querySelector('.ng-select-container') : null;
-      
-      if (ngSelectElement) {
-        (ngSelectElement as HTMLElement).click();
-      }
-    }, 0);
-  }
-  
-  /**
-   * Checks if any rows in the grid have validation errors
-   * @param gridInstance The DevExtreme DataGrid instance
-   * @returns True if any row has validation errors, false otherwise
-   */
-  private hasInvalidRows(gridInstance: dxDataGrid): boolean {
-    if (!gridInstance) return false;
-    
-    try {
-      // Check if the grid is in edit mode - this is more reliable
-      const isEditing = gridInstance.hasEditData();
-      
-      if (isEditing) {
-        // Get the current editing row key
-        const editRowKey = gridInstance.option('editing.editRowKey');
-        return editRowKey !== undefined;
-      }
-      
-      return false;
-    } catch (error) {
-      console.warn('Error checking for invalid rows:', error);
-      return false; // Default to false if we can't determine
-    }
-  }
-  
-  /**
-   * Checks if the specified row has validation errors
-   * @param gridInstance The DevExtreme DataGrid instance
-   * @param rowIndex The index of the row to check
-   * @returns True if the specified row has validation errors, false otherwise
-   */
-  private isCurrentRowInvalid(gridInstance: dxDataGrid, rowIndex: number): boolean {
-    if (!gridInstance) return false;
-    
-    try {
-      // Get the editing options
-      const editingOptions = gridInstance.option('editing');
-      if (!editingOptions) return false;
-      
-      // Check if this specific row is being edited
-      const editRowKey = gridInstance.option('editing.editRowKey');
-      
-      if (editRowKey !== undefined) {
-        // Get the key for the current row
-        const visibleRows = gridInstance.getVisibleRows();
-        if (visibleRows && visibleRows[rowIndex]) {
-          const rowData = visibleRows[rowIndex].data;
-          const currentRowKey = gridInstance.keyOf(rowData);
-          
-          // Compare the keys
-          return JSON.stringify(editRowKey) === JSON.stringify(currentRowKey);
-        }
-      }
-      
-      // Alternative check - see if any cell in this row is being edited
-      const editColumnIndex = gridInstance.option('editing.editColumnIndex');
-      const visibleRows = gridInstance.getVisibleRows();
-      const isRowEdited = editColumnIndex !== undefined && 
-                          visibleRows && 
-                          visibleRows[rowIndex] && 
-                          visibleRows[rowIndex].isEditing;
-                          
-      return !!isRowEdited;
-    } catch (error) {
-      console.warn('Error checking if current row is invalid:', error);
-      return false;
-    }
-  }
-  
-  getSelectedContactName(cellData: any): string {
-    if (!cellData) {
-      console.log('cellData is null or undefined');
-      return '';
-    }
-    
-    // Check for our custom display object with supplierName property
-    if (typeof cellData === 'object' && cellData.supplierName) {
-      return cellData.supplierName;
-    }
-    
-    // Check if cellData has a toString method (our custom display object)
-    if (typeof cellData === 'object' && cellData.toString !== Object.prototype.toString) {
-      try {
-        const displayValue = cellData.toString();
-        if (displayValue !== '[object Object]') {
-          return displayValue;
-        }
-      } catch (e) {
-        console.warn('Error calling toString on cellData', e);
-      }
-    }
-    
-    // If cellData is a string and not a contact ID, it might be the display name already
-    if (typeof cellData === 'string') {
-      // Check if this string might be a contact ID
-      const contacts = this.contactsFacade.contacts();
-      if (contacts) {
-        const contact = contacts.find(c => c.id === cellData);
-        if (contact) {
-          return this.getContactFormattedName(contact);
-        }
-      }
-      return cellData; // Return as-is if not found as ID
-    }
-    
-    // If cellData is an object that looks like a contact (has id, firstName, etc.)
-    if (cellData && typeof cellData === 'object' && cellData.id) {
-      // Check if it has enough properties to be treated as a contact
-      if (cellData.firstName !== undefined || cellData.lastName !== undefined || 
-          cellData.email !== undefined || cellData.company !== undefined) {
-        return this.getContactFormattedName(cellData as Contact);
-      }
-      
-      // Otherwise, try to find the contact by ID
-      const contactId = cellData.id;
-      const contacts = this.contactsFacade.contacts();
-      if (contacts) {
-        const contact = contacts.find(c => c.id === contactId);
-        if (contact) {
-          return this.getContactFormattedName(contact);
-        }
-      }
-    }
-    
-    // If cellData is an object with supplier property (which should be the contact ID)
-    if (cellData.supplier) {
-      const contactId = cellData.supplier;
-      const contacts = this.contactsFacade.contacts();
-      if (contacts) {
-        const contact = contacts.find(c => c.id === contactId);
-        if (contact) {
-          return this.getContactFormattedName(contact);
-        }
-      }
-      return cellData.supplierDisplay || ''; // Fall back to display property if available
-    }
-    
-    return '';
   }
 }

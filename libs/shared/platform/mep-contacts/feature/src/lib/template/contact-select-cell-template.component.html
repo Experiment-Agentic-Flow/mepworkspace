@@ -2,7 +2,6 @@
   *dxTemplate="let cell of 'contactSelectTemplate'"
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
-  (click)="onCellClick(cell, $event)"
 >
   <div *transloco="let t; read: 'sharedPlatformMepContactsFeature'" class="contact-select-wrapper dropdown-field">
     <ng-select 
@@ -80,7 +79,7 @@
       </ng-template>
       
       <ng-template ng-footer-tmp>
-        <div *ngIf="searchTerm" class="ng-tag-label footer-action add-action" (click)="onAddSearchTermAsContact(searchTerm, null, $event); $event.stopPropagation()">
+        <div *ngIf="searchTerm" class="ng-tag-label footer-action add-action" (click)="onAddSearchTermAsContact(searchTerm, cell); $event.stopPropagation()">
           {{ t('addAs') }} "{{ searchTerm }}"
         </div>
         <div class="ng-tag-label footer-action create-action" (click)="onCreateNewContact()">
