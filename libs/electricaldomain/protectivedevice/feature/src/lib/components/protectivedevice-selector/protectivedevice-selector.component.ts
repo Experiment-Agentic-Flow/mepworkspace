@@ -12,7 +12,7 @@ import { ProtectivedeviceSelectorNavigationService } from '../../../../../../com
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
 import { DeviceData, FilterResponseOption, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
 import { loader } from '../../transloco.scope';
-import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
+import { LocaleService } from '../../../../../../common/data-access/src/lib/i18n/locale.service';
 
 @Component({
     selector: 'mep-protectivedevice-selector',
