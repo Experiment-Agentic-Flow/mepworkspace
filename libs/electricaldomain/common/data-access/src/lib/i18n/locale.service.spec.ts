@@ -1,4 +1,4 @@
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserCultureLang } from '@jsverse/transloco';
 import { LocaleService } from './locale.service';
 import { registerLocaleData } from '@angular/common';
 
@@ -6,7 +6,7 @@ jest.mock('@angular/common/locales/en', () => ({}));
 jest.mock('@angular/common/locales/de', () => ({}));
 jest.mock('@angular/common/locales/nl', () => ({}));
 
-jest.mock('@ngneat/transloco', () => ({
+jest.mock('@jsverse/transloco', () => ({
   getBrowserCultureLang: jest.fn(),
 }));
 
