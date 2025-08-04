@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateCloseoutQuotesGridColumnDefinition } from './estimate-closeout-quotes-grid-column-definition';
 import { ValidationRule } from 'devextreme/common';
+import { ContactSelectCellTemplateComponent } from '@hcworkspace/shared-platform-mep-contacts-feature';
 
 describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
   beforeEach(() => {
@@ -51,10 +52,14 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           dataField: 'supplier',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
-          allowFiltering: false,
+          allowSorting: true,
+          allowFiltering: true,
           allowEditing: true,
           width: '15%',
+          customCellTemplate: {
+            templateName: 'contactSelectTemplate',
+            component: ContactSelectCellTemplateComponent,
+          },
         },
       },
       {

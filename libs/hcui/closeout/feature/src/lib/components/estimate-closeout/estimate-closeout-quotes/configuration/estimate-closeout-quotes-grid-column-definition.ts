@@ -7,8 +7,7 @@ import { ContactSelectCellTemplateComponent } from '@hcworkspace/shared-platform
   providedIn: 'root',
 })
 export class EstimateCloseoutQuotesGridColumnDefinition {
-  constructor(
-    private translocoService: TranslocoService) { }
+  constructor(private translocoService: TranslocoService) { }
 
   description = createColumnOptions({
     dataField: 'description',
@@ -32,13 +31,9 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     allowEditing: true,
     width: '15%',
     customCellTemplate: {
-      templateName: 'sourceTemplate',
+      templateName: 'contactSelectTemplate',
       component: ContactSelectCellTemplateComponent,
     },
-    // customEditCellTemplate: {
-    //   templateName: 'sourceTemplate',
-    //   component: ContactSelectCellTemplateComponent,
-    // },
   });
 
   cost = createColumnOptions({    

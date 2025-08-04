@@ -8,7 +8,7 @@ import { CommonModule } from '@angular/common';
 import { DxTemplateModule } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule } from '@jsverse/transloco';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import dxDataGrid from 'devextreme/ui/data_grid';
 
@@ -32,44 +32,24 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
   @ViewChild('contactSelect') contactSelect: NgSelectComponent;
-
-
-  // Track which specific dropdown is open by cell ID
-  activeDropdownCellId: string | null = null;
-  isRowInvalid: boolean = false;
-  invalidRowId: string | null = null;
-  lastActiveCellId: string | null = null;
-
-  constructor() {
-    super();
-  }
-  
-  // @Output() createContact = new EventEmitter<any>();
-  // @Output() contactSelected = new EventEmitter<{contact: Contact, cell: any}>();
   
   private contactsFacade = inject(ContactsFacade);
-  // Keep a reference to the contacts signal for synchronous access
-  contactOptions = this.contactsFacade.contacts();
+
+  activeDropdownCellId: string = null;
+  lastActiveCellId: string = null;
+  currentActiveCell: string = null;
+  filteredContacts: Contact[] = [];
+  searchTerm: string = '';
   
-  // Create an observable with sorted contacts that auto-unsubscribes
   contacts$: Observable<Contact[]> = this.contactsFacade.contacts$.pipe(
+    takeUntilDestroyed(),
     map(contacts => {
       if (!contacts) return [];
-      // Create a sorted copy of the contacts array
       return [...contacts].sort((a, b) => this.compareContacts(a, b));
-    }),
-    takeUntilDestroyed() // This is correct usage - in a field initializer
+    })
   );
   
-  // For custom search in the header
-  searchTerm = '';
-  filteredContacts: Contact[] = [];
-  
-  // Store reference to the current active cell
-  currentActiveCell: any = null;
-  
   ngOnInit(): void {
-    // Load contacts and sort them by our custom compare function
     this.contactsFacade.loadContacts();
     
     // Set initial filtered contacts from current contacts
@@ -357,8 +337,6 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
           // Prevent dropdown from opening
           // this.activeDropdownCellId = null;
           this.lastActiveCellId = this.activeDropdownCellId;
-          this.invalidRowId = this.activeDropdownCellId;
-          this.isRowInvalid = true;
           return;
         }
       }
@@ -383,33 +361,6 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     }
   }
 
-  //(click)="onClick(cell); $event.stopPropagation()"
-  onClick(cell: any): void {
-    // this.onOpen(cell);
-    // cell.refresh();
-    console.log('Dropdown clicked with onClick:');
-    if (cell) {
-      // Store the cell ID to identify which dropdown is open
-      // this.activeDropdownCellId = this.getCellUniqueId(cell);
-
-      ///////
-      const row = cell?.row;
-      if (row) {
-        for (const cell of row.cells) {
-          if (cell.validationStatus !== 'valid') {
-            console.warn('onCLICK Row has invalid cells, cannot open dropdown:', row);
-            // Prevent dropdown from opening
-            // this.activeDropdownCellId = null;
-            // this.invalidRowId = this.activeDropdownCellId;
-            this.isRowInvalid = true;
-            this.contactSelect.open();
-            return;
-          }
-        }
-      }
-    }
-  }
-
   onClose(cell: any): void {
     // Reset the active dropdown cell ID
     this.activeDropdownCellId = null;
@@ -425,7 +376,6 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
 
   onAddSearchTermAsContact(name: string, unusedCell: any, event?: Event): void {
     this.activeDropdownCellId = null;
-    console.log('onAddSearchTermAsContact called with search term:', name);
     
     if (event) {
       event.stopPropagation();
@@ -438,12 +388,8 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
       return;
     }
     
-    // If currentActiveCell is not set, try to find an active cell in edit mode
-    console.log('No active cell stored, trying to find one...');
-    
     // Find all cells for the supplier column
     const allCells = document.querySelectorAll('[data-test-field="supplier"]');
-    console.log('Found', allCells.length, 'supplier cells');
     
     let activeCell: any = null;
     
@@ -493,19 +439,12 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   
   // Helper method to apply search term to a cell
   private applySearchTermToCell(name: string, cell: any): void {
-    // Create a display object with all necessary properties for proper display
     const displayObj = {
-      // Store the ID as a standard property (null for manually added values)
       contactId: null,
-      // Store the display name for easy access (IMPORTANT: this is used for display)
       supplierName: name,
-      // Add toString method that DevExtreme might use for rendering
       toString: () => name,
-      // Add display property that some templates might look for
       display: name,
-      // Add text property that grid might use for display
       text: name,
-      // Add value property to match with the column's customizeText
       value: name
     };
     
@@ -693,11 +632,6 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     }
   }
   
-  /**
-   * Gets the formatted name of the selected contact for display in the cell
-   * @param cellData The data object for the current cell
-   * @returns Formatted contact name or empty string
-   */
   getSelectedContactName(cellData: any): string {
     if (!cellData) {
       console.log('cellData is null or undefined');
