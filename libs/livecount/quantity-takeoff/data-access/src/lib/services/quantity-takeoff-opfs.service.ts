@@ -328,10 +328,10 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   getEstimateItemOrElementById(
-    estimateId: string,
     recordId: string,
     filename: string
   ): Observable<ConnectFileItem | null> {
+    const estimateId = this.estimatesApi.selectedEstimateId();
     return from(this.opfsService.getEstimateItemOrElementById(estimateId, recordId, filename)).pipe(
       switchMap((item) => {
         return of(item);
