@@ -4,6 +4,7 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
+  MiscFabricGroupType,
   MODES,
   MultiPageRunInfo,
   PendingCalibration,
@@ -90,13 +91,14 @@ describe('SharedGraphicalTakeoff Reducer', () => {
   });
 
   describe('saveSelectionRectangle', () => {
-    it('should save the selection rectangles coordinantes and group id', () => {      
+    it('should save the selection rectangles groupType and group id', () => {      
 
       const action =  SharedGraphicalTakeoffActions.saveSelectionRectangle({rectangleToSave: {groupId: '123456'}});
       const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
 
       expect(result.selectionRectangle).toEqual({
         groupId: '123456',
+        groupType: MiscFabricGroupType.selectionRectangle,
       });
     });
   });
@@ -106,7 +108,7 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       const action = SharedGraphicalTakeoffActions.cancelSelectionRectangle();
       const state  = {
         ...initialSharedGraphicalTakeoffState,
-        selectionRectangle: { coords: { tl: {}, tr: {}, bl: {}, br: {} }, groupId: '123456' },
+        selectionRectangle: { groupType: MiscFabricGroupType.selectionRectangle, groupId: '123456' },
       };
 
       const result = sharedGraphicalTakeoffReducer(state, action);

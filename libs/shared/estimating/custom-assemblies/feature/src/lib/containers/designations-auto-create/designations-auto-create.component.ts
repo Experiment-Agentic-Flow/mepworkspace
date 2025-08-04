@@ -9,6 +9,7 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
 import { of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SelectionRectangleService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Component({
     selector: 'mep-designations-auto-create',
@@ -46,14 +47,12 @@ export class DesignationsAutoCreateComponent {
   constructor(
     private aiDesignationsFacade: AiDesignationsFacade,
     private authenticateApi: AuthenticateApi,
-    private selectionRectangleService: SelectionRectangleService
-  ) {
-  }
-  
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+  ) { }
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
     this.aiDesignationsFacade.aiDrawingSelected(drawing);
-    this.selectionRectangleService.cancelSelectionRectangle();
+    this.sharedGraphicalTakeoffApi.cancelSelectionRectangle();
   }
 
   onCancelButtonClicked(e){
