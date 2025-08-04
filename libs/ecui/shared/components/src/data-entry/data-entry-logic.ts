@@ -38,6 +38,7 @@ export class DataEntryLogic {
     dateTimeShowShort = true;
     dateTimeShowDate = true;
     dateTimeShowTime = true;
+    dateTimeValidator = (date: Date) => true;
     
     public fieldLostFocus: (id: string, fieldName: string) => void;
 
@@ -68,7 +69,7 @@ export class DataEntryLogic {
                 // Let the autocomplete show error since textInput may not wrap long message
                 this.textInputLogic.showError = false;
             }
-        }
+        } 
 
         this.dataEntryMode = dataEntryMode;
 
@@ -88,6 +89,10 @@ export class DataEntryLogic {
         }
 
         if (dataEntryMode === DataEntryMode.DateTimePicker) {
+            if (dataEntryInfo.dateTimeValidator) {
+                this.dateTimeValidator = dataEntryInfo.dateTimeValidator
+            }
+            
             if (value instanceof Date)
                 this.dateTimeValue = value;
             else if (typeof value === "string") {
@@ -524,7 +529,8 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     textInputRules?: TextInputRules;
     required: boolean;
     valueToTextMap?: ValueToText[];
-
+    dateTimeValidator?: (date: Date) => boolean;
+    
     constructor(
         dataEntryMode: DataEntryMode,
         fieldName: string,

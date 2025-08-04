@@ -16,7 +16,7 @@ import { FieldInfoHeaderMode, FieldInfoSelectionMode } from '@hcworkspace/ecui/u
 import { TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { RepriceMode } from './helpers/reprice-mode';
 import { RepriceDetails } from './helpers/RepriceEstimateItem';
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { ModalAdapterComponent } from '@hcworkspace/ecui/ui-common';
 
 @Component({

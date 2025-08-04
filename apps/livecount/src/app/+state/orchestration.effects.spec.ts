@@ -27,7 +27,7 @@ import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';

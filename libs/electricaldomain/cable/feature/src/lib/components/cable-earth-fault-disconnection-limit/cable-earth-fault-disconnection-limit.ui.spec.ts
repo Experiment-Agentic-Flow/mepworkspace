@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableEarthFaultDisconnectionLimitUiComponent } from './cable-earth-fault-disconnection-limit.ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, ViewCable } from '@hcworkspace/electricaldomain/cable/data-access';
 import { provideMockStore } from '@ngrx/store/testing';
 import { of } from 'rxjs';

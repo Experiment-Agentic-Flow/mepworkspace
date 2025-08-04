@@ -3,10 +3,15 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { AssemblyCategory, AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -17,24 +22,19 @@ import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-flags';
+import { ContentViewTypeService } from '../../services/content-view-type.service';
+import { featureScopeName } from '../../transloco.scope';
 import { UnableToEditAssemblyPopup } from '../unable-to-edit-assembly-pop-up/unable-to-edit-assembly-pop-up.component';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
-import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
-import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { ContentViewTypeService } from '../../services/content-view-type.service';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { featureScopeName } from '../../transloco.scope';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
+import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
@@ -54,6 +54,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       },
       paging: {
         pageSize: undefined,
+      },
+      sorting : {
+        mode: 'none',
       },
       onContentReady: undefined,
       onEditingStart: undefined,
@@ -109,7 +112,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     spyOnAllFunctions(takeoffOrchestratorFacade);
 
     const annotationsApiStub = MockService(AnnotationsApi, {
-      get isAnnotationGroupUpdated$() {
+      get isAnnotationGroupsUpdated$() {
         return of(false);
       },
 
@@ -643,22 +646,22 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     [
-      { updateScaleSuccess: true, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: false },
-      { updateScaleSuccess: false, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: false },
-      { updateScaleSuccess: false, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: true },
-      { updateScaleSuccess: true, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: false },
-      { updateScaleSuccess: false, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: true },
-      { updateScaleSuccess: true, isAnnotationGroupUpdated: false, isAnnotationGroupDeleted: true },
-      { updateScaleSuccess: true, isAnnotationGroupUpdated: true, isAnnotationGroupDeleted: true },
+      { updateScaleSuccess: true, isAnnotationGroupsUpdated: false, isAnnotationGroupDeleted: false },
+      { updateScaleSuccess: false, isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: false },
+      { updateScaleSuccess: false, isAnnotationGroupsUpdated: false, isAnnotationGroupDeleted: true },
+      { updateScaleSuccess: true, isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: false },
+      { updateScaleSuccess: false, isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: true },
+      { updateScaleSuccess: true, isAnnotationGroupsUpdated: false, isAnnotationGroupDeleted: true },
+      { updateScaleSuccess: true, isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: true },
     ].forEach((testCase) => {
-      it(`should refresh grid when ${testCase.updateScaleSuccess} or ${testCase.isAnnotationGroupUpdated} or ${testCase.isAnnotationGroupDeleted}`, () => {
+      it(`should refresh grid when ${testCase.updateScaleSuccess} or ${testCase.isAnnotationGroupsUpdated} or ${testCase.isAnnotationGroupDeleted}`, () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const annotationsApi = TestBed.inject(AnnotationsApi);
         const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
         takeoffOrchestratorApi.updateScaleInformation$ = of({ success: testCase.updateScaleSuccess });
         jest
-          .spyOn(annotationsApi, 'isAnnotationGroupUpdated$', 'get')
-          .mockReturnValue(of(testCase.isAnnotationGroupUpdated));
+          .spyOn(annotationsApi, 'isAnnotationGroupsUpdated$', 'get')
+          .mockReturnValue(of(testCase.isAnnotationGroupsUpdated));
         jest
           .spyOn(annotationsApi, 'isAnnotationGroupDeleted$', 'get')
           .mockReturnValue(of(testCase.isAnnotationGroupDeleted));
@@ -700,7 +703,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it(`should NOT refresh grid when annotation group was not updated`, () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const annotationsApi = TestBed.inject(AnnotationsApi);
-      jest.spyOn(annotationsApi, 'isAnnotationGroupUpdated$', 'get').mockReturnValue(of(false));
+      jest.spyOn(annotationsApi, 'isAnnotationGroupsUpdated$', 'get').mockReturnValue(of(false));
 
       const component = fixture.componentInstance;
       component.refreshGrid = jest.fn();

@@ -433,7 +433,7 @@ describe('AnnotationsApiService', () => {
       expect(commitPendingAnnotationGroupsByMultiPageIdSpy).toHaveBeenCalledWith(multiPageId);
     });
   });
-  
+
   describe('discardPendingAnnotationGroupsByMultiPageId', () => {
     it('should discard pending annotation groups by multi page id', () => {
       const annotationsApi = TestBed.inject(AnnotationsApiService);

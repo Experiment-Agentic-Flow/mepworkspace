@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MeasureTypeCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable()
 export class TakeoffItemToReplaceGridColumnDefinition {
