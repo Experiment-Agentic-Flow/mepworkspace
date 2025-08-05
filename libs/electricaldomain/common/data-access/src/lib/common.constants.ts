@@ -1,6 +1,12 @@
 import { InjectionToken } from "@angular/core";
 import { ProviderUiConfig } from "./common.models";
 
+// Supported languages
+export const languageDutch = 'nl';
+export const languageGerman = 'de';
+export const languageEnglishGB = 'en-GB';
+export const languageEnglish = 'en';
+
 export const customerConfigRoute = "custcfg";
 export const UICONFIG_TOKEN = new InjectionToken<ProviderUiConfig>('');
 export const supportedClientCfgs = ["nova"];

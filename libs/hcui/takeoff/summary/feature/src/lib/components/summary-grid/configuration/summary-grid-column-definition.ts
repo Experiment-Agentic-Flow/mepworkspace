@@ -324,6 +324,9 @@ export class SummaryGridColumnDefinition implements OnDestroy {
         templateName: 'summaryPricePerUnitTemplate',
         component: SummaryPricePerUnitCellTemplateComponent,
       },
+      calculateCellValue: (data) => {
+        return data.isDesignation ? 1 : data.laborQuantity;
+      },
     });
   }
 

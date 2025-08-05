@@ -508,7 +508,7 @@ describe('SummaryGridColumnDefinition', () => {
 
         const result = definitions.discountMultiplier.calculateCellValue(data);
 
-          expect(result).toBe(1);
+        expect(result).toBe(1);
       });
 
       it('should return the value when isDesignation is false', () => {
@@ -578,6 +578,26 @@ describe('SummaryGridColumnDefinition', () => {
         const result = definitions.priceTotal.calculateCellValue(data);
 
         expect(result).toEqual(150.5);
+      });
+    });
+
+    describe('laborQuantity column', () => {
+      it('should return 1 when isDesignation is true', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { laborQuantity: 200, isDesignation: true };
+
+        const result = definitions.laborUnit.calculateCellValue(data);
+
+        expect(result).toBe(1);
+      });
+
+      it('should return the value when isDesignation is false', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { laborQuantity: 200, isDesignation: false };
+
+        const result = definitions.laborUnit.calculateCellValue(data);
+
+        expect(result).toEqual(200);
       });
     });
   });
