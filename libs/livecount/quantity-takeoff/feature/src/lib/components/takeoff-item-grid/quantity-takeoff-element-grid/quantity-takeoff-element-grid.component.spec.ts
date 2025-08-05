@@ -267,6 +267,14 @@ describe('TakeoffElementGridComponent', () => {
             type: 'custom',
             enabled: true,
           }),
+          remoteOperations: expect.objectContaining({
+            sorting: true,
+            filtering: true,
+          }),
+          paging: expect.objectContaining({
+            enabled: true,
+            pageSize: 50,
+          }),
         })
       );
 
