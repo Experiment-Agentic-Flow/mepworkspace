@@ -347,6 +347,14 @@ export class OPFSService {
     }
   }
 
+  async getEstimateElementById(estimateId: string, elementId: string): Promise<ConnectFileItem | null> {
+    return this.getEstimateRecordById(estimateId, elementId, 'elements.json');
+  }
+
+  async getEstimateItemById(estimateId: string, itemId: string): Promise<ConnectFileItem | null> {
+    return this.getEstimateRecordById(estimateId, itemId, 'items.json');
+  }
+
   /**
    * Gets a specific item or element by ID from an estimate file
    * @param estimateId The ID of the estimate
@@ -354,7 +362,7 @@ export class OPFSService {
    * @param filename The filename to read from (e.g., 'items.json' or 'elements.json')
    * @returns Promise resolving to the found item/element or null if not found
    */
-  async getEstimateItemOrElementById(
+  private async getEstimateRecordById(
     estimateId: string,
     recordId: string,
     filename: string

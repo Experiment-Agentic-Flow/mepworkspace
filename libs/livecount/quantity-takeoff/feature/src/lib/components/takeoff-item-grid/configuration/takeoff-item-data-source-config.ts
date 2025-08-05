@@ -111,8 +111,8 @@ export class TakeoffItemDataSourceConfig {
     // Select the appropriate data source based on whether we're loading
     // parent items or child elements
     const dataObservable = parentId
-      ? this.quantityTakeoffOPFSService.loadEstimateElements(selectedEstimateId, parentId, fieldsToLoad)
-      : this.quantityTakeoffOPFSService.loadEstimateItems(selectedEstimateId, fieldsToLoad);
+      ? this.quantityTakeoffOPFSService.loadEstimateElements(parentId, fieldsToLoad)
+      : this.quantityTakeoffOPFSService.loadEstimateItems(fieldsToLoad);
 
     // Convert observable to promise and handle results
     return firstValueFrom(dataObservable)
@@ -165,7 +165,7 @@ export class TakeoffItemDataSourceConfig {
 
     return lastValueFrom(this.quantityTakeoffService.updateTakeoffItem(updateRequest)).then(async (response) => {
       if (response) {
-        return await this.applyItemUpdate(selectedEstimateId, parentId, key, values);
+        return await this.applyItemUpdate(parentId, key, values);
       } else {
         throw new Error('Update failed');
       }
@@ -181,9 +181,7 @@ export class TakeoffItemDataSourceConfig {
   private async handleGridDelete(key: string, selectedEstimateId: string): Promise<void> {
     try {
       // Try to find the item in items.json or elements.json
-      const item =
-        (await this.getItemFromOPFS(key, this.itemsFileName)) ||
-        (await this.getItemFromOPFS(key, this.elementsFileName));
+      const item = (await this.getItemFromOPFS(key)) || (await this.getElementFromOPFS(key));
 
       if (!item) {
         console.warn(`Item with key ${key} not found for deletion`);
@@ -267,21 +265,19 @@ export class TakeoffItemDataSourceConfig {
 
   /**
    * Handles the update of a takeoff item or element
-   * @param selectedEstimateId The ID of the currently selected estimate
    * @param parentId Optional ID of the parent item if updating an element
    * @param key The unique identifier of the item to update
    * @param values The new values to apply to the item
    * @returns Promise resolving to true if update was successful, false otherwise
    */
   private async applyItemUpdate(
-    selectedEstimateId: string,
     parentId: string,
     key: string,
     values: Record<string, { value: any }>
   ): Promise<boolean> {
     // Find the item to update
 
-    const item = await this.getItemFromOPFS(key, parentId ? this.elementsFileName : this.itemsFileName);
+    const item = parentId ? await this.getElementFromOPFS(key) : await this.getItemFromOPFS(key);
     if (!item) {
       return false;
     }
@@ -298,7 +294,6 @@ export class TakeoffItemDataSourceConfig {
     // Apply the update to the item
     const prevValue = this.updateItemProperty(item, propertyUpdated, existingProperty, newValue);
     let updateSuccess = await this.updateEstimateItemOrElementOnOPFS(
-      selectedEstimateId,
       item,
       propertyUpdated,
       parentId ? true : false
@@ -309,7 +304,7 @@ export class TakeoffItemDataSourceConfig {
     }
     if (parentId) {
       // Handle parent item updates if needed
-      return await this.handleParentItemUpdate(selectedEstimateId, parentId, propertyUpdated, newValue, prevValue);
+      return await this.handleParentItemUpdate(parentId, propertyUpdated, newValue, prevValue);
     }
 
     // Persist the update
@@ -317,14 +312,21 @@ export class TakeoffItemDataSourceConfig {
   }
 
   /**
-   * get the item to be updated in the appropriate array (items or elements)
+   * get the item to be updated in the appropriate array
    * @param key The ID of the item to find
-   * @param parentId Optional parent ID indicating whether to look in elements or items
-   * @param selectedEstimateId The ID of the currently selected estimate
    * @returns The found item or undefined if not found
    */
-  private async getItemFromOPFS(key: string, fileName: string): Promise<ConnectFileItem | undefined> {
-    return await firstValueFrom(this.quantityTakeoffOPFSService.getEstimateItemOrElementById(key, fileName));
+  private async getItemFromOPFS(key: string): Promise<ConnectFileItem | undefined> {
+    return await firstValueFrom(this.quantityTakeoffOPFSService.getEstimateItemById(key));
+  }
+
+   /**
+   * get the element to be updated in the appropriate array
+   * @param key The ID of the item to find
+   * @returns The found item or undefined if not found
+   */
+  private async getElementFromOPFS(key: string): Promise<ConnectFileItem | undefined> {
+    return await firstValueFrom(this.quantityTakeoffOPFSService.getEstimateElementById(key));
   }
 
   /**
@@ -424,7 +426,6 @@ export class TakeoffItemDataSourceConfig {
    * @returns The updated parent item or undefined if not applicable
    */
   private async handleParentItemUpdate(
-    selectedEstimateId: string,
     parentId: string | undefined,
     propertyName: string,
     newValue: any,
@@ -434,10 +435,10 @@ export class TakeoffItemDataSourceConfig {
       return false;
     }
 
-    const parentItem = await this.getItemFromOPFS(parentId, this.itemsFileName);
+    const parentItem = await this.getItemFromOPFS(parentId);
     if (parentItem) {
-      this.updateParentItemOnElementUpdate(selectedEstimateId, parentItem, propertyName, newValue, prevValue);
-      return await this.updateEstimateItemOrElementOnOPFS(selectedEstimateId, parentItem, propertyName, false);
+      await this.updateParentItemOnElementUpdate(parentItem, propertyName, newValue, prevValue);
+      return await this.updateEstimateItemOrElementOnOPFS(parentItem, propertyName, false);
     }
 
     return false;
@@ -465,7 +466,6 @@ export class TakeoffItemDataSourceConfig {
    * @param prevValue The previous value of the property
    */
   private async updateParentItemOnElementUpdate(
-    selectedEstimateId: string,
     parentItem: ConnectFileItem | undefined,
     prop: string,
     newValue: number | string,
@@ -482,7 +482,7 @@ export class TakeoffItemDataSourceConfig {
     if (!parentItem[prop]) {
       parentItem[prop] = this.createNewPropertyDetail(newValue, false, propertyType);
       if (!isQuantitative) {
-        await this.updateDescriptiveProperty(selectedEstimateId, parentItem, prop);
+        await this.updateDescriptiveProperty(parentItem, prop);
       }
       return;
     }
@@ -493,7 +493,7 @@ export class TakeoffItemDataSourceConfig {
         parentItem[prop].originalValue = parentItem[prop].value;
         parentItem[prop].value = Number(parentItem[prop].value) + (Number(newValue) - Number(prevValue));
       } else {
-        await this.updateDescriptiveProperty(selectedEstimateId, parentItem, prop);
+        await this.updateDescriptiveProperty(parentItem, prop);
       }
       // No further action needed
       return;
@@ -516,14 +516,13 @@ export class TakeoffItemDataSourceConfig {
    * Handles update logic for descriptive properties (non-quantitative)
    */
   private async updateDescriptiveProperty(
-    selectedEstimateId: string,
     parentItem: ConnectFileItem,
     prop: string
   ): Promise<void> {
     const fieldsToLoad = this.getFieldsToProject();
 
     const childElementsOfParent = await firstValueFrom(
-      this.quantityTakeoffOPFSService.loadEstimateElements(selectedEstimateId, parentItem.id, fieldsToLoad)
+      this.quantityTakeoffOPFSService.loadEstimateElements(parentItem.id, fieldsToLoad)
     );
     if (!childElementsOfParent.length) {
       // No children to aggregate, do not update parent
@@ -533,7 +532,6 @@ export class TakeoffItemDataSourceConfig {
     parentItem[prop].originalValue = parentItem[prop].value;
 
     const childPropertyValues = childElementsOfParent.map((child) => child[prop]?.value);
-
     // Determine the new value for the parent property.
     const firstVal = childPropertyValues[0];
     const allSame = childPropertyValues.every((v) => v === firstVal);
@@ -546,14 +544,12 @@ export class TakeoffItemDataSourceConfig {
 
   /**
    * Updates the estimate item or element on OPFS
-   * @param selectedEstimateId The ID of the currently selected estimate
    * @param item The item to update
    * @param parentId Optional ID of the parent item if updating an element
    * @param parentItem Optional parent item if updating an element
    * @returns Promise resolving to true if update was successful, false otherwise
    */
   private async updateEstimateItemOrElementOnOPFS(
-    selectedEstimateId: string,
     item: ConnectFileItem,
     propertyUpdated: string,
     isElementUpdate: boolean
@@ -561,14 +557,12 @@ export class TakeoffItemDataSourceConfig {
     // Persist the update
     if (isElementUpdate) {
       return await this.quantityTakeoffOPFSService.updateEstimateElement(
-        selectedEstimateId,
         item.id,
         propertyUpdated,
         item[propertyUpdated]
       );
     } else {
       return await this.quantityTakeoffOPFSService.updateEstimateItem(
-        selectedEstimateId,
         item.id,
         propertyUpdated,
         item[propertyUpdated]
