@@ -42,10 +42,16 @@ export class TopazComponentSearchConfig implements ContentSearchProviderConfig {
   private customLoad(gridStoreKey: string): any {
     const storedState = localStorage.getItem(gridStoreKey);
     const state = JSON.parse(storedState);
-    if (state && typeof state === 'object' && 'pageIndex' in state) {
-      delete state.pageIndex; // Delete pageIndex to avoid issues with pagination
-      delete state.pageSize;
+    if (!state || typeof state !== 'object') {
+      return state;
     }
+    if ('pageIndex' in state) {
+      delete state.pageIndex; // Delete pageIndex to avoid issues with pagination
+    }
+    if ('pageSize' in state) {
+      delete state.pageSize; // Delete pageSize to ensure it uses the default value from the grid options
+    }
+
     return state;
   }
 
