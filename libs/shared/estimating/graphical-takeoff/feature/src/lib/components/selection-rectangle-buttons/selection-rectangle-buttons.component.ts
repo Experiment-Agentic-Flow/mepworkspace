@@ -32,12 +32,6 @@ export class SelectionRectangleButtonsComponent {
           this.hidePanel();
         }
       });
-    // Initialize with default buttons or load from configuration
-    this.buttonsList = [
-      { id: 'btn-1', label: 'Annotate', action: 'annotate' },
-      { id: 'btn-2', label: 'Edit', action: 'edit' },
-      { id: 'btn-3', label: 'Delete', action: 'delete' }
-    ];
   }
 
   onOkButtonClicked(event: MouseEvent): void {

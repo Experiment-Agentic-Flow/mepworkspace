@@ -1,54 +1,32 @@
-import { ApplicationRef, signal } from '@angular/core';
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
-import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SelectionRectangleService, SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LeftCanvasPanelType, MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, firstValueFrom, of } from 'rxjs';
+import { EMPTY, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { LassoToolbarButtonsConfig } from './lasso-toolbar-buttons.config';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 
 describe('LassoToolbarButtonsConfig', () => {
-  let annotationsApi: AnnotationsApi;
-  let drawingsApi: DrawingsApi;
-  let drawingCompareApi: DrawingCompareApi;
-  let drawingViewsApi: DrawingViewsApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
   let translocoService: TranslocoService;
-  let customAssembliesApi: CustomAssembliesApi
+  let customAssembliesApi: CustomAssembliesApi;
+  let selectionRectangleService: SelectionRectangleService;
 
   beforeEach(() => {
-    annotationsApi = MockService(AnnotationsApi, {
-      get annotationGroups$() {
-        return of([]);
-      },
-    });
-
     customAssembliesApi = MockService(CustomAssembliesApi, {
       onShowHideAISChedulesPreviewPanelClicked() {},
       aiDesignationsSelectedDrawing$: EMPTY,
     });
 
-    drawingsApi = MockService(DrawingsApi, {
-      rotateSelectedDrawing() {},
+    selectionRectangleService = MockService(SelectionRectangleService, {
+      repositionSelectionRectangleButtons: jest.fn(),
     });
-    spyOnAllFunctions(drawingsApi);
-
-    drawingCompareApi = MockService(DrawingCompareApi, {
-      isAlignmentInProgress: signal(false),
-    });
-
-    drawingViewsApi = MockService(DrawingViewsApi, {});
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canvasMode: signal(MODES.select),
@@ -72,6 +50,7 @@ describe('LassoToolbarButtonsConfig', () => {
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
         { provide : CustomAssembliesApi, useValue: customAssembliesApi },
+        { provide: SelectionRectangleService, useValue: selectionRectangleService },
       ],
     });
   });
@@ -141,9 +120,12 @@ describe('LassoToolbarButtonsConfig', () => {
   });
 
   describe('zoomIn', () => {
-    it('should zoom canvas with positive step', () => {
+    it('should zoom canvas with positive step and reposition the selection rectangle buttons', () => {
       const { zoomIn } = config();
+      
       zoomIn.onClick();
+
+      expect(selectionRectangleService.repositionSelectionRectangleButtons).toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(1.25);
     });
 
@@ -161,9 +143,12 @@ describe('LassoToolbarButtonsConfig', () => {
   });
 
   describe('zoomOut', () => {
-    it('should zoom canvas with negative step', () => {
+    it('should zoom canvas with negative step and reposition the selection rectangle buttons', () => {
       const { zoomOut } = config();
+      
       zoomOut.onClick();
+
+      expect(selectionRectangleService.repositionSelectionRectangleButtons).toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(-1.25);
     });
 

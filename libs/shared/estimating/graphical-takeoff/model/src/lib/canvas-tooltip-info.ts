@@ -1,5 +1,4 @@
 import { AnnotationGroupType, LinkedView, MultiDrawingLink } from '@hcworkspace/shared/estimating/annotations/model';
-import { MiscFabricGroupType } from './fabric-objects/fabric.group-type';
 
 export interface CanvasTooltipInfo {
   display: boolean;
