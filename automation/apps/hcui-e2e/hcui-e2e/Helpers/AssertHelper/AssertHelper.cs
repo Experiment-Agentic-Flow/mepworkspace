@@ -376,16 +376,14 @@ namespace hcui_e2e.Helpers.AssertHelper
       }
     }
 
-    public void VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowIndex)
+    public void VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowIndex, bool necessaryOnlyGraphical = false)
     {
-      //WaitForWhiteAndTinySpinners();
+      if (necessaryOnlyGraphical)
+        _contentSearchPage.ClickAuditTrailLink();
 
-      //_contentSearchPage.ClickAuditTrailLink();
-
-      //WaitForWhiteAndTinySpinners();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
-      AssertHelper_AuditTrailGrid(regionIndustry, estimateLineItemData, lineItemRowIndex);
+      AssertHelper_AuditTrailGrid(regionIndustry, estimateLineItemData, lineItemRowIndex, necessaryToMultiDuplicate:true);
 
       _projectHelper.DeleteAllProjects();
     }

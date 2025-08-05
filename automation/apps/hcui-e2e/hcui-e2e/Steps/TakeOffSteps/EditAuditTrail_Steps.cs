@@ -145,7 +145,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the estimator selects the item in audit trail and click on delete icon")]
     public void WhenTheEstimatorSelectsTheItemInAuditTrailAndClickOnDeleteIcon()
     {
-      //_auditTrailPage.ClickAuditTrailLink();
       _contentSearchPage.ClickColumnPicker();
       _contentSearchPage.ClickColumnPicker();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();

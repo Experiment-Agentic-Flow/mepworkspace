@@ -345,8 +345,8 @@ public class DuplicateEstimateSteps
   {
     _estimatesPage.DoubleClickFirstEstimateDisplayed();
     _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedAssembly, 0, false, "Area 1", true, true);
-    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryDataFullscreen, 1);
+    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedAssembly, 0, companyWBS: false, "Area 1", scrollRequired: false, necessaryToMultiDuplicate: true);
+    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryDataFullscreen, 1, scrollRequired: false, necessaryToMultiDuplicate: true);
     //_assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedTradeServiceContent, 1);
     _projectHelper.DeleteAllProjects();
   }
