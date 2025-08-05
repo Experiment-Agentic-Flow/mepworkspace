@@ -1,12 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
+import { LocalStorageService, VERTICAL_SIZES_STORAGE_KEY } from '@hcworkspace/shared/utilities/web-storage';
 import { IOutputData, SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import {
-  CanvasLayoutComponent,
-  HORIZONTAL_SIZES_STORAGE_KEY,
-  VERTICAL_SIZES_STORAGE_KEY,
-} from './canvas-layout.component';
+import { CanvasLayoutComponent, HORIZONTAL_SIZES_STORAGE_KEY } from './canvas-layout.component';
 
 describe('CanvasLayoutComponent', () => {
   let localStorageService: LocalStorageService;

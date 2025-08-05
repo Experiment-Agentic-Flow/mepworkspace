@@ -25,6 +25,7 @@
         [showCloseButton]="false"
         [hideOnOutsideClick]="true"
         [visible]="isColumnPickerVisible()"
+        (onHidden)="onColumnPickerHidden()"
       >
         <dxo-position my="top left" at="left bottom" [of]="columnPickerButton"></dxo-position>
         <mep-grid-column-picker
@@ -65,10 +66,12 @@
       <i data-test-id="close-measurement-summary" class="modus-icons" (click)="close()">close</i>
     </div>
   </div>
+
   <mep-grid
     class="mep-grid-compact"
     [gridOptions]="gridOptions()"
     [isLoadPanelDisabled]="true"
     (onContextMenuPreparing)="onContextMenuPreparing($event)"
+    (onDxGridInitialized)="onMepGridInit($event)"
   ></mep-grid>
 </ng-container>

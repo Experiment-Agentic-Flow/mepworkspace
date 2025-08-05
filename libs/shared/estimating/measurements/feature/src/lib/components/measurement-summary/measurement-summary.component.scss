@@ -83,6 +83,10 @@
   }
   .dx-treeview-item {
     padding: 0px;
+
+    label:hover {
+      font-weight: 400 !important;
+    }
   }
   .dx-popup-title {
     div {
