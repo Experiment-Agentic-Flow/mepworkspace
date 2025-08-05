@@ -27,6 +27,7 @@ import {
   CanvasTool,
   CanvasTooltipInfo,
   DrawingViewport,
+  FabricSelectionRectangle,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
   LeftCanvasPanelContext,
@@ -103,6 +104,8 @@ export class SharedGraphicalTakeoffFacade {
   pointText$ = this.store.select(SharedGraphicalTakeoffSelectors.getPointText);
   pointText = toSignal(this.pointText$);
 
+  selectionRectangle$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangle);
+
   loadedAnnotations = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedAnnotations));
 
   areAnnotationsHidden$ = this.store.select(SharedGraphicalTakeoffSelectors.getAreAnnotationsHidden);
@@ -148,6 +151,7 @@ export class SharedGraphicalTakeoffFacade {
   showAddImageNoProjectPopup$ = this.store.select(SharedGraphicalTakeoffSelectors.getShowAddImageNoProjectPopup);
 
   canvasMode = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getCanvasMode));
+  canvasMode$ = this.store.select(SharedGraphicalTakeoffSelectors.getCanvasMode);
 
   loadedDrawing$ = this.store.select(SharedGraphicalTakeoffSelectors.getLoadedDrawing);
   loadedDrawing = toSignal(this.loadedDrawing$);
@@ -388,6 +392,14 @@ export class SharedGraphicalTakeoffFacade {
         false
       );
     }
+  }
+
+  saveSelectionRectangle(rectangleToSave: FabricSelectionRectangle) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.saveSelectionRectangle({ rectangleToSave: { groupId: rectangleToSave.groupId } }));
+  }
+
+  cancelSelectionRectangle() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.cancelSelectionRectangle());
   }
 
   changeCanvasMode(mode: MODES) {
