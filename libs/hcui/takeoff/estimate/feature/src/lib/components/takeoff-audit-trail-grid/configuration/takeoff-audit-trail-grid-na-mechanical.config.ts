@@ -53,6 +53,7 @@ export class TakeoffAuditTrailGridNaMechanicalConfig implements OnDestroy {
       this.columnDefinitions.totalLabor,
       this.columnDefinitions.origin,
       this.columnDefinitions.source,
+      this.columnDefinitions.createdDate,
     ];
 
     return columns;

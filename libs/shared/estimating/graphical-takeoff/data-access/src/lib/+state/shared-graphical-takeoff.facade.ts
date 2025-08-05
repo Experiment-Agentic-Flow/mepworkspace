@@ -254,6 +254,10 @@ export class SharedGraphicalTakeoffFacade {
     this.annotationsApi.resetCurrentAnnotationGroup();
   }
 
+  endRun() {
+    this.store.dispatch(SharedGraphicalTakeoffActions.endRun());
+  }
+
   clearSelectedAnnotations() {
     this.annotationsApi.clearSelectedAnnotations();
   }

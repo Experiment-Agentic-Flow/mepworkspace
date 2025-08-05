@@ -401,4 +401,12 @@ describe('SharedGraphicalTakeoffApiService', () => {
       expect(sharedGraphicalTakeoffFacade.cancelSelectionRectangle).toHaveBeenCalled();
     });
   });
+  
+  it('endRun should call sharedGraphicalTakeoffFacade.endRun', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.endRun();
+
+    expect(sharedGraphicalTakeoffFacade.endRun).toHaveBeenCalled();
+  });
 });

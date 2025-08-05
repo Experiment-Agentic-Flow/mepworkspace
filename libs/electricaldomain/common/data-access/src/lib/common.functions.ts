@@ -236,8 +236,8 @@ export const numberValidationErrorShort = (propertyName: string, numberOptions: 
   
   // Convert to strings with proper locale formatting
   // This will use the browser's locale by default, or a specific locale if provided
-  const minValueStr = minValueNumber.toLocaleString(undefined, { useGrouping: false });
-  const maxValueStr = maxValueNumber.toLocaleString(undefined, { useGrouping: false });
+  const minValueStr = minValueNumber.toLocaleString(undefined, { useGrouping: true });
+  const maxValueStr = maxValueNumber.toLocaleString(undefined, { useGrouping: true });
   
   return `${minValueStr} ${minComparison} ${propertyName} ${maxComparison} ${maxValueStr}`;
 };
@@ -479,7 +479,7 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string): st
   if (!namesAreFalsy && !ratingIsFalsy) {
     pdName += device.isAutoRating
       ? auto
-      : (device.rating + " A");
+      : (device.rating.toLocaleString(undefined, { useGrouping: true }) + " A");
   }
 
   return pdName;
