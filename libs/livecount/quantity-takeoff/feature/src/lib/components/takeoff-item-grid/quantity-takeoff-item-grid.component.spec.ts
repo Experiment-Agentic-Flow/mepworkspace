@@ -1037,6 +1037,24 @@ describe(TakeoffItemGridComponent.name, () => {
             dialogResult.afterClosed$.next(true);
           });
 
+          it('should not delete the item if confirmation is provided from the dialog but the grid is not initialised yet', (done) => {
+            component.selectedRow = selectedRow;
+            component.isOnlyRemainingElement = false; // Ensure this is set correctly
+            const consoleSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+            component.mepGrid = {
+              dxGrid: undefined as any,
+            } as any;
+            component.deleteTakeoffItem();
+
+
+            dialogResult.afterClosed$.pipe(take(1)).subscribe(() => {
+              expect(consoleSpy).toHaveBeenCalled(); // Assert warning is logged
+              done();
+            });
+
+            dialogResult.afterClosed$.next(true);
+          });
+
           it('should NOT delete the item if delete is canceled on confirmation prompt', (done) => {
             component.selectedRow = selectedRow;
             component.deleteTakeoffItem();
@@ -1100,7 +1118,16 @@ describe(TakeoffItemGridComponent.name, () => {
             reload: jest.fn().mockReturnValue(reloadPromise),
             items: jest.fn().mockReturnValue([]),
           } as any;
-
+          component.mepGrid = {
+            dxGrid: {
+              instance: {
+                instance: jest.fn().mockReturnValue({
+                  beginCustomLoading: jest.fn(),
+                  endCustomLoading: jest.fn(),
+                }),
+              },
+            },
+          } as any;
           // Trigger the events in the correct order
           (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
           (quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$ as Subject<string[]>).next([]);
