@@ -8,6 +8,7 @@ import { ActivatedRoute, Params, RouterModule } from '@angular/router';
 import { applyCableChanges, getCableOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
+import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { Observable, Subscription } from 'rxjs';
@@ -87,12 +88,12 @@ export class CableComponent implements OnDestroy {
 
     this.isApplyEnabled$ = cableFacade.applyEnabled$;
 
-    translocoService.setFallbackLangForMissingTranslation({ fallbackLang: 'en' });
-    translocoService.setDefaultLang('en');
+    translocoService.setFallbackLangForMissingTranslation({ fallbackLang: languageEnglish });
+    translocoService.setDefaultLang(languageEnglish);
     let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
     if (!translocoService.isLang(lang)) {
       console.log("Language does not exist:", lang);
-      lang = 'en';
+      lang = languageEnglish;
     }
     translocoService.setActiveLang(lang);
 
