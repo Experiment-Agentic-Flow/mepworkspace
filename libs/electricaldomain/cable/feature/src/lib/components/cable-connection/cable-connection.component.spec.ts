@@ -49,7 +49,7 @@ describe('CableConnectionComponent', () => {
     await TestBed.configureTestingModule({
       imports: [CableConnectionComponent,
         TranslocoTestingModule.forRoot({
-          langs: { [languageEnglish]: {} }, translocoConfig: { availableLangs: [languageEnglish], defaultLang: languageEnglish }
+          langs: { en: {} }, translocoConfig: { availableLangs: [languageEnglish], defaultLang: languageEnglish }
         })],
       providers: [{ provide: CableFacade, useValue: cableFacade }, provideMockStore<CableEntity>({})]
     }).compileComponents();
