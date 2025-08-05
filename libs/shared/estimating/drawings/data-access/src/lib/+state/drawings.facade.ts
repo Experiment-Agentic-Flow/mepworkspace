@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
-import { DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DocumentToConvert,
   Drawing,
@@ -18,6 +17,7 @@ import {
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { firstValueFrom, merge, Observable } from 'rxjs';
 import { delay, map, take, withLatestFrom } from 'rxjs/operators';
@@ -31,8 +31,7 @@ import {
   deleteDrawings,
   dismissFailedConversionSummary,
   editDrawingMatrix,
-  editDrawingName,
-  editDrawingNumberText,
+  editDrawingNameAndNumber,
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
@@ -56,8 +55,8 @@ import {
   saveDrawingOverlay,
   saveLegend,
   scaleChange,
-  scaleChangeSuccess,
   scaleChangeFailed,
+  scaleChangeSuccess,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -70,7 +69,6 @@ import {
   updateDrawingOverlay,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
-import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',
@@ -276,12 +274,14 @@ export class DrawingsFacade {
     this.store.dispatch(editDrawingMatrix({ drawingId, matrix }));
   }
 
-  editDrawingName(drawingId: string, newName: string, oldName: string) {
-    this.store.dispatch(editDrawingName({ drawingId, newName, oldName }));
-  }
-
-  editDrawingNumberText(drawingId: string, newNumberText: string, oldNumberText: string) {
-    this.store.dispatch(editDrawingNumberText({ drawingId, newNumberText, oldNumberText }));
+  editDrawingNameAndNumber(
+    drawingId: string,
+    newName: string,
+    oldName: string,
+    newNumberText: string,
+    oldNumberText: string
+  ) {
+    this.store.dispatch(editDrawingNameAndNumber({ drawingId, newName, oldName, newNumberText, oldNumberText }));
   }
 
   editDrawingVersionText(drawingId: string, newVersionText: string, oldVersionText: string) {

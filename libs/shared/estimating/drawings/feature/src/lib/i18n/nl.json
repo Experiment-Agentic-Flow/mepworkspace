@@ -27,9 +27,9 @@
     "conversionsFailed": "conversies mislukt",
     "drawingsFailedConversion": "tekeningen konden niet worden geconverteerd.",
     "drawingsFailedConversionPopover": "Deze tekeningen konden niet worden geconverteerd",
-    "editDrawingNumberTextUpdateError": "Tekeningnummer kon niet worden bijgewerkt naar {{numberText}}",
     "editDrawingVersionTextUpdateError": "Tekeningversie niet bijgewerkt naar {{versionText}}",
-    "dismiss": "Afwijzen"
+    "dismiss": "Afwijzen",
+    "editDrawingNameAndNumberFailed": "Het is niet gelukt om het tekeningnummer en/of de naam bij te werken"
   },
   "takeoff": {
     "uploadNewDrawing": "Nieuwe tekening uploaden",
@@ -151,7 +151,7 @@
     "search": "Zoeken",
     "drawingNameRequired": "Tekeningnaam is vereist",
     "noScaleSelected": "Geen schaal geselecteerd",
-    "uniqueNameValidation": "Voer een unieke tekeningnaam in",
+    "uniqueNameValidation": "De combinatie van tekeningnummer en naam moet uniek zijn",
     "drawingStatus": {
       "none": "Geen",
       "inProgress": "In uitvoering",

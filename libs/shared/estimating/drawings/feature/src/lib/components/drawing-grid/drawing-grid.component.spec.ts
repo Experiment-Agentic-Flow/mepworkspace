@@ -161,7 +161,7 @@ describe('DrawingGridComponent', () => {
       drawingsConverted$: EMPTY,
       totalDrawingsToConvert$: EMPTY,
       isScaleChangeInProgress$: new BehaviorSubject<boolean>(false),
-      showSpinnerDuringScaleChange: true
+      showSpinnerDuringScaleChange: true,
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -823,8 +823,7 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      const editDrawingSpy = jest.spyOn(drawingsFacade, 'editDrawingName');
+      const editDrawingSpy = jest.spyOn(drawingsFacade, 'editDrawingNameAndNumber').mockImplementation();
 
       const rowUpdateArgs = <any>{
         newData: { name: 'drawing name', id: 1 },
@@ -842,8 +841,7 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      const editDrawingSpy = jest.spyOn(drawingsFacade, 'editDrawingVersionText');
+      const editDrawingSpy = jest.spyOn(drawingsFacade, 'editDrawingVersionText').mockImplementation();
 
       const rowUpdateArgs = <any>{
         newData: { versionText: 'drawing versionText', id: 1 },
@@ -861,8 +859,7 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      const editDrawingSpy = jest.spyOn(drawingsFacade, 'editDrawingNumberText');
+      const editDrawingSpy = jest.spyOn(drawingsFacade, 'editDrawingNameAndNumber').mockImplementation();
 
       const rowUpdateArgs = <any>{
         newData: { numberText: 'drawing numberText', id: 1 },
@@ -2784,12 +2781,11 @@ describe('DrawingGridComponent', () => {
   describe('isBusy$ state', () => {
     beforeEach(() => {
       drawingsFacade.busy$ = of(false);
-      drawingsFacade.isScaleChangeInProgress$.next(false);
+      (drawingsFacade.isScaleChangeInProgress$ as BehaviorSubject<boolean>).next(false);
     });
 
     it('should be true when isScaleChangeInProgress$ is true', (done) => {
       drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(true);
-      drawingsFacade.showSpinnerDuringScaleChange = true;
 
       createComponent();
 
@@ -2801,7 +2797,7 @@ describe('DrawingGridComponent', () => {
         error: (err) => {
           fail('Should not error: ' + err);
           done();
-        }
+        },
       });
     });
 
@@ -2820,7 +2816,7 @@ describe('DrawingGridComponent', () => {
         error: (err) => {
           fail('Should not error: ' + err);
           done();
-        }
+        },
       });
     });
 
@@ -2838,7 +2834,7 @@ describe('DrawingGridComponent', () => {
         error: (err) => {
           fail('Should not error: ' + err);
           done();
-        }
+        },
       });
     });
 
@@ -2857,7 +2853,7 @@ describe('DrawingGridComponent', () => {
         error: (err) => {
           fail('Should not error: ' + err);
           done();
-        }
+        },
       });
     });
 
@@ -2877,7 +2873,7 @@ describe('DrawingGridComponent', () => {
         error: (err) => {
           fail('Should not error: ' + err);
           done();
-        }
+        },
       });
     });
   });

@@ -1,3 +1,4 @@
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   ConvertedDrawingStatus,
   Drawing,
@@ -8,7 +9,6 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { isEqual } from 'lodash';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   beginConversionError,
   clearDrawings,
@@ -23,11 +23,8 @@ import {
   dismissFailedConversionSummary,
   drawingsLoaded,
   editDrawingMatrixSuccess,
-  editDrawingName,
-  editDrawingNameError,
-  editDrawingNumberText,
-  editDrawingNumberTextError,
-  editDrawingNumberTextSuccess,
+  editDrawingNameAndNumberError,
+  editDrawingNameAndNumberSuccess,
   editDrawingOrder,
   editDrawingOrderError,
   editDrawingRotation,
@@ -54,11 +51,16 @@ import {
   realignDrawingOverlaySuccess,
   refreshDrawingsSuccess,
   replaceDrawingOverlaySuccess,
+  resetDrawingsConverted,
+  resetTotalDrawingsToConvert,
   saveAndSwapDrawingOverlaySuccess,
   saveDocumentToConvert,
   saveDocumentToConvertError,
   saveDrawingOverlaySuccess,
   saveLegend,
+  scaleChange,
+  scaleChangeFailed,
+  scaleChangeSuccess,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -71,11 +73,6 @@ import {
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlaySuccess,
-  resetDrawingsConverted,
-  resetTotalDrawingsToConvert,
-  scaleChange,
-  scaleChangeFailed,
-  scaleChangeSuccess,
 } from './drawings.actions';
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
@@ -247,11 +244,11 @@ const reducer = createReducer(
       return {
         ...state,
         totalDrawingsToConvert: 0,
-      }
+      };
     } else {
       return {
         ...state,
-      }
+      };
     }
   }),
   on(resetDrawingsConverted, (state) => {
@@ -281,13 +278,13 @@ const reducer = createReducer(
         totalDrawingsToConvert: 0,
         convertingList: [],
         drawingsConverted: [],
-      }
+      };
     }
     return {
       ...state,
       drawingsList: [],
       selectedDrawingIds: [],
-    }
+    };
   }),
   on(refreshDrawingsSuccess, (state, action) => {
     const changes = state.idsOfDrawingsWithAnnotations.map((drawingId) => {
@@ -451,22 +448,36 @@ const reducer = createReducer(
       nextSelectedIds,
     };
   }),
-  on(editDrawingName, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.drawingId, 'name', action.newName),
-  })),
-  on(editDrawingNameError, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.drawingId, 'name', action.oldName),
-  })),
-  on(editDrawingNumberText, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.drawingId, 'numberText', action.newNumberText),
-  })),
-  on(editDrawingNumberTextError, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.drawingId, 'numberText', action.oldNumberText),
-  })),
+  on(editDrawingNameAndNumberSuccess, (state, action) => {
+    const changes = [
+      {
+        drawingId: action.drawingId,
+        changes: [
+          { property: <keyof Drawing>'name', value: action.newName },
+          { property: <keyof Drawing>'numberText', value: action.newNumberText },
+        ],
+      },
+    ];
+    return {
+      ...state,
+      drawingsList: setProperties(state.drawingsList, changes),
+    };
+  }),
+  on(editDrawingNameAndNumberError, (state, action) => {
+    const changes = [
+      {
+        drawingId: action.drawingId,
+        changes: [
+          { property: <keyof Drawing>'name', value: action.oldName },
+          { property: <keyof Drawing>'numberText', value: action.oldNumberText },
+        ],
+      },
+    ];
+    return {
+      ...state,
+      drawingsList: setProperties(state.drawingsList, changes),
+    };
+  }),
   on(editDrawingVersionText, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'versionText', action.newVersionText),
@@ -738,7 +749,7 @@ const reducer = createReducer(
     };
     return state;
   }),
- on(scaleChange, (state, action) => {
+  on(scaleChange, (state, action) => {
     const changes = [
       {
         drawingId: action.drawing.id,

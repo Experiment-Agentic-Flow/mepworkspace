@@ -1019,7 +1019,7 @@
   },
   "passes": {
     "nothingtoAdd": "There is nothing to Add.  Try entering one or more Variable Values.",
-    "nothingtoSubtract": "There is nothing to Subtract.  Try entering one or more Variable Values.",    
+    "nothingtoSubtract": "There is nothing to Subtract.  Try entering one or more Variable Values.",
     "conversionErrorSnackbar": "Could not apply the change to the Takeoff Quantity because of a unit conversion error.",
     "linkedToCanvas": "(2D Link)",
     "passPreviousButton": "Previous Pass",
@@ -1350,7 +1350,7 @@
     "cannotMoveEstimate": {
       "title": "Cannot move this Estimate",
       "noProjects": "There are no Projects available to move into."
-    },    
+    },
     "takeoffItem": {
       "enterItemDescriptionPlaceholder": "Enter a description for Item",
       "enterAssemblyNamePlaceholder": "Enter a description for Assembly Header",
@@ -1718,7 +1718,6 @@
   "drawings": {
     "title": "Drawings",
     "convertDrawing": "Failed to process drawing",
-    "editDrawingName": "Failed to update the drawing name to ",
     "physicalDrawing": "Physical Drawing",
     "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
     "drawingExportError": "The drawing could not be downloaded. Please try again.",

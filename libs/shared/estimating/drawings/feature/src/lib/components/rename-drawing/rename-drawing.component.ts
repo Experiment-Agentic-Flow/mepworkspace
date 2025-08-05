@@ -1,8 +1,8 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { Subject, Subscription } from 'rxjs';
+import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 @Component({
@@ -11,27 +11,27 @@ import { takeUntil } from 'rxjs/operators';
   styleUrls: ['./rename-drawing.component.scss'],
   standalone: false,
 })
-export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit {
+export class RenameDrawingComponent implements OnDestroy, AfterViewInit {
   @ViewChild('numberText') numberText: ElementRef<HTMLInputElement>;
   readonly unsubscribe$ = new Subject<void>();
-  renameDrawingForm: FormGroup;
+  renameDrawingForm: FormGroup<{
+    numberText: FormControl<string>;
+    drawingName: FormControl<string>;
+  }>;
   submitted = false;
   duplicateName = false;
   selectedDrawing: Drawing;
   unchangedValue = true;
-  private renameDrawingFormValueChangesSubscription: Subscription | undefined;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
-    private drawingsService: DrawingsService,
-    public formBuilder: FormBuilder
-  ) {}
-
-  ngOnInit(): void {
-    this.renameDrawingForm = this.formBuilder.group({
-      numberText: [''],
-      drawingName: ['', [Validators.required]],
+    private drawingsService: DrawingsService
+  ) {
+    this.renameDrawingForm = new FormGroup({
+      numberText: new FormControl(''),
+      drawingName: new FormControl('', [Validators.required]),
     });
+
     // Populating the input value with the selected drawing's name
     this.drawingsFacade.selectedDrawing$.pipe(takeUntil(this.unsubscribe$)).subscribe((drawing) => {
       this.selectedDrawing = drawing;
@@ -41,26 +41,19 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
       });
     });
 
-    this.renameDrawingForm
-      .get('drawingName')
-      ?.valueChanges.pipe(takeUntil(this.unsubscribe$))
-      .subscribe((newDrawingName) => {
-        const hasDrawingNameChanged = newDrawingName !== this.selectedDrawing.name;
+    this.renameDrawingForm.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      const newDrawingName = this.renameDrawingForm.value.drawingName;
+      const hasDrawingNameChanged = newDrawingName !== this.selectedDrawing.name;
 
-        if (hasDrawingNameChanged) {
-          this.duplicateName = false;
-        }
-      });
-
-    this.renameDrawingFormValueChangesSubscription = this.renameDrawingForm.valueChanges.subscribe(
-      (renamedDrawingFormValues) => {
-        const newDrawingNumberText = renamedDrawingFormValues.numberText;
-        const hasNumberTextChanged = newDrawingNumberText !== this.selectedDrawing.numberText;
-        const hasDrawingNameChanged = renamedDrawingFormValues.drawingName !== this.selectedDrawing.name;
-
-        this.unchangedValue = !(hasNumberTextChanged || hasDrawingNameChanged);
+      if (hasDrawingNameChanged) {
+        this.duplicateName = false;
       }
-    );
+
+      const newDrawingNumberText = this.renameDrawingForm.value.numberText;
+      const hasNumberTextChanged = newDrawingNumberText !== this.selectedDrawing.numberText;
+
+      this.unchangedValue = !(hasNumberTextChanged || hasDrawingNameChanged);
+    });
   }
 
   public get showErrorForDuplicateName() {
@@ -76,10 +69,6 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
     this.unsubscribe$.next();
   }
 
-  get formControls(): { [key: string]: AbstractControl } {
-    return this.renameDrawingForm.controls;
-  }
-
   onClose(event: Event) {
     this.submitted = false;
     // Closing the window
@@ -89,11 +78,16 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
 
   onCommit(event: Event) {
     this.submitted = true;
-    const newDrawingName: string = this.renameDrawingForm.value.drawingName;
-    const newDrawingNumberText: string = this.renameDrawingForm.value.numberText;
+    const newDrawingName: string = this.renameDrawingForm.value.drawingName?.trim();
+    const newDrawingNumberText: string = this.renameDrawingForm.value.numberText?.trim();
 
     this.drawingsService
-      .drawingNameExists(this.selectedDrawing.estimateId, newDrawingName)
+      .drawingNameAndNumberExists(
+        this.selectedDrawing.estimateId,
+        this.selectedDrawing.id,
+        newDrawingName,
+        newDrawingNumberText
+      )
       .subscribe((duplicateName: boolean) => {
         this.duplicateName = duplicateName;
         if (this.duplicateName && this.selectedDrawing.name != newDrawingName) {
@@ -102,13 +96,11 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
           this.duplicateName = false;
         }
 
-        if (this.selectedDrawing.name != newDrawingName) {
-          this.drawingsFacade.editDrawingName(this.selectedDrawing.id, newDrawingName, this.selectedDrawing.name);
-        }
-
-        if (this.selectedDrawing.numberText != newDrawingNumberText) {
-          this.drawingsFacade.editDrawingNumberText(
+        if (this.selectedDrawing.name != newDrawingName || this.selectedDrawing.numberText !== newDrawingNumberText) {
+          this.drawingsFacade.editDrawingNameAndNumber(
             this.selectedDrawing.id,
+            newDrawingName,
+            this.selectedDrawing.name,
             newDrawingNumberText,
             this.selectedDrawing.numberText
           );
