@@ -30,7 +30,7 @@ import { UnitBase, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-acce
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe(ItemFormCostRowComponent.name, () => {

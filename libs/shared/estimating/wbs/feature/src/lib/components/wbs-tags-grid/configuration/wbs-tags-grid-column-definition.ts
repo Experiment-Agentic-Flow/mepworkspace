@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { createColumnOptions, createCustomRule, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { featureScopeName } from '../../../transloco.scope';

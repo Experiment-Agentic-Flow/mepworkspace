@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-interface/directives';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { ContactSelectComponent } from './contact-select.component';
 

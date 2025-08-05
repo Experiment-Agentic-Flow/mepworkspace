@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges, OnChange
 import { NameSearchProvider, SuggestionSelection, TextInputLogic, TextInputLogicMode, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FocusHelper, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
 import { TotalsPageEditItem, TpiUndoHelper } from '../manage-totalspageitem.component';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { TotalsPageItem } from '../../../../data/totalspageitem';
 
 @Component({

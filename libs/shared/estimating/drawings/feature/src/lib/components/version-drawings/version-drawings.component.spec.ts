@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent } from 'ng-mocks';
 import { VersionDrawingsConfig } from './configuration/version-drawings.config';
 import { VersionDrawingsComponent } from './version-drawings.component';

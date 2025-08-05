@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
-import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { FormGroup } from '@angular/forms';
 

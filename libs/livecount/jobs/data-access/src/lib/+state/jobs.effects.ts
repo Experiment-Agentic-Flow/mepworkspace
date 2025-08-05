@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { EstimateActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { catchError, map, switchMap } from 'rxjs/operators';

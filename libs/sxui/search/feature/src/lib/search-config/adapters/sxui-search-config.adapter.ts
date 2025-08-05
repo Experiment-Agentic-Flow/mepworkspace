@@ -6,7 +6,7 @@ import {
 } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { forkJoin, of} from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { DiscoverySearchAdapterFactory} from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import {
   ResultFilterFactory, featureScopeName, SourceFilterFactory, TopazComponentSearchConfig

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DistributorAddressCellTemplateComponent } from '@hcworkspace/shared/content/distributor/shared/ui';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DistributorsSelectGridColumnDefinition } from './distributors-select-grid-column-defenition';
 
 describe('DistributorsSelectGridColumnDefinition', () => {

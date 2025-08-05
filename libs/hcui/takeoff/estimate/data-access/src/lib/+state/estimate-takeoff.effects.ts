@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of, zip } from 'rxjs';
 import { catchError, concatMap, map, switchMap } from 'rxjs/operators';

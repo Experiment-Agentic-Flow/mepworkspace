@@ -5,7 +5,7 @@ import { map, first} from 'rxjs/operators';
 import { Assembly } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { AssemblyDto, CostLibraryAssemblyService } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Router } from '@angular/router';
 import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from '@hcworkspace/ecui/ui-common';
 

@@ -6,8 +6,8 @@ import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulaMetaData } from '@hcworkspace/ecui/shared/formulas/model';
 import { KeyboardEventKey, MoreKeys, UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of } from 'rxjs';
 import { FormulaRowComponent } from './formula-row.component';
 
