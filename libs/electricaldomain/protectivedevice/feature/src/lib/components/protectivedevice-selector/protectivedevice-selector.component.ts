@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, LOCALE_ID, OnDestroy, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
@@ -12,6 +12,7 @@ import { ProtectivedeviceSelectorNavigationService } from '../../../../../../com
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
 import { DeviceData, FilterResponseOption, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
 import { loader } from '../../transloco.scope';
+import { LocaleService } from '../../../../../../common/data-access/src/lib/i18n/locale.service';
 import { noExternalNavRequired } from '../../../../../../common/data-access/src/lib/common.constants';
 
 @Component({
@@ -31,6 +32,12 @@ import { noExternalNavRequired } from '../../../../../../common/data-access/src/
             scope: 'pd',
             loader: loader,
         }),
+         LocaleService,
+        {
+            provide: LOCALE_ID,
+            useFactory: (localeService: LocaleService) => localeService.getLocale(),
+            deps: [LocaleService]
+        }
     ]
 })
 export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
@@ -263,7 +270,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
         return this.translocoService.translate("pd.general.auto");
       }
       if (this.currentlySelectedDevice?.ratings?.includes(rating)) {
-        return rating.toString();
+        return rating.toLocaleString(undefined, { useGrouping: true });
       }
     }
     return this.translocoService.translate("pd.general.auto");
