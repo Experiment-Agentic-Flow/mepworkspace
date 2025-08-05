@@ -259,6 +259,8 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract closeRightCanvasPanel(idOfPanelToClose?: string): void;
 
   abstract exportDrawings(drawingIds: string[], estimateName: string): Promise<void>;
+
+  abstract cancelSelectionRectangle(): void;
 }
 
 /**
