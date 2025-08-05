@@ -155,7 +155,7 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyAction.takeoffCommitted),
       withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState), this.store.select(CoreTakeoffQuery.getTakeoff)),
-      map(([_, assemblyTakeoff, coreTakeoff]) => {
+      map(([action, assemblyTakeoff, coreTakeoff]) => {
         // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
         const line: Partial<EstimateLineItem> =
         {
@@ -169,7 +169,7 @@ export class AssemblyTakeoffEffects {
           isAssembly: true
         };
 
-        return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
+        return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line, annotationGroups: action?.annotationGroups });
       })
     )
   );

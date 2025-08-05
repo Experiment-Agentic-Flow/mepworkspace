@@ -688,4 +688,17 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       });
     });
   });
+
+  describe('endRun$', () => {
+    it('should end the run with false parameter', () => {
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.endRun(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      expect(effects.endRun$).toSatisfyOnFlush(() => {
+        expect(canvasManager.endRun).toHaveBeenCalledWith(false);
+      });
+    });
+  });
 });

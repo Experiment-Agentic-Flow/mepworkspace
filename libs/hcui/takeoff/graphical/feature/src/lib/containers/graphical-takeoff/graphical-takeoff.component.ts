@@ -158,12 +158,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((data) => {
-        if (
-          data.groupsToCreate.length === 1 &&
-          data.groupsToUpdate.length === 0 &&
-          data.groupIdsToDelete.length === 0
-        ) {
-          this.coreTakeoffFacade.commitTakeoff();
+        if (data.groupsToCreate.length >= 1 && data.groupsToUpdate.length === 0 && data.groupIdsToDelete.length === 0) {
+          this.coreTakeoffFacade.commitTakeoff(data.groupsToCreate);
         } else {
           this.saveAnnotationGroups(data);
         }
@@ -173,6 +169,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.coreTakeoffFacade.takeoffStarted$.pipe(takeUntil(this.unsubscribe$)).subscribe((takeoff) => {
       this.disableGraphicalTakeoff = takeoff.isLinked || takeoff.mode === TakeoffMode.Edit;
+      this.coreTakeoffFacade.setGraphicalTakeoff(true);
     });
 
     // Takeoff / Annotations orchestration streams.
@@ -181,6 +178,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.resetRunOnTakeoffMeasureChanged();
     this.resetRunOnTakeoffQuantityCleared();
     this.resetOnTakeoffFinished();
+    this.endRun();
     this.updateTakeoffCountOnAnnotationDrawn();
     this.updateTakeoffLengthOnAnnotationDrawn();
 
@@ -366,6 +364,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       this.sharedGraphicalTakeoffApi.cancelRun(true);
       this.takeoffAutomaticFittingService.finalizeFittingGeneration();
     });
+  }
+
+  private endRun() {
+    this.coreTakeoffFacade.panelCommitted$
+      .pipe(takeUntil(this.unsubscribe$), withLatestFrom(this.coreTakeoffFacade.activeTakeoff$))
+      .subscribe(([_, activeTakeoff]) => {
+        if (activeTakeoff.isLinked && activeTakeoff.mode === TakeoffMode.Add) {
+          this.sharedGraphicalTakeoffApi.endRun();
+        } else {
+          this.coreTakeoffFacade.commitTakeoff();
+        }
+      });
   }
 
   private resetRunOnTakeoffMeasureChanged() {
@@ -781,6 +791,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId, this.transactionId);
+    this.coreTakeoffFacade.setGraphicalTakeoff(false);
     this.unsubscribe$.next();
   }
 }
