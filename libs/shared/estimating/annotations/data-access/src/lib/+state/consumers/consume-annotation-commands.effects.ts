@@ -17,19 +17,6 @@ export class ConsumeAnnotationCommandsEffects {
     private annotationsFacade: AnnotationsFacade
   ) {}
 
-  syncDeletedAnnotationGroups$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AnnotationCommands.syncDeletedAnnotationGroups),
-        map(() => {
-          this.toastService.success(
-            this.translocoService.translate('sharedAnnotationsDataAccess.deleteTakeoff.successDelete')
-          );
-        })
-      ),
-    { dispatch: false }
-  );
-
   syncLinkedAnnotationGroup$ = createEffect(
     () =>
       this.actions$.pipe(
