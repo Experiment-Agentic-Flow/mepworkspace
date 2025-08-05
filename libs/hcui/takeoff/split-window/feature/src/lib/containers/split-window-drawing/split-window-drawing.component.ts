@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { ActionType, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
+import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -160,9 +160,21 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       actionType: allData.actionType,
     };
 
+    const updateLineItemsAnnotationGroupsBatch: {
+      annotationGroup: AnnotationGroup;
+      idsToDelete: string[];
+      actionType?: any;
+      qty: Quantities;
+    }[] = [];
+
     allData.groupsToCreate.forEach((groupToCreate) => {
       if (groupToCreate.estimateLineItemId) {
-        this.saveLinkedAnnotationGroup(groupToCreate, allData.takeoffIdsToDelete, allData.actionType);
+        updateLineItemsAnnotationGroupsBatch.push({
+          annotationGroup: groupToCreate,
+          idsToDelete: allData.takeoffIdsToDelete,
+          actionType: allData.actionType,
+          qty: this.annotationQuantityProcessor.getGroupQuantities(groupToCreate),
+        });
       } else {
         unlinkedPersistenceData.groupsToCreate.push(groupToCreate);
       }
@@ -170,28 +182,19 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
 
     allData.groupsToUpdate.forEach((groupToUpdate) => {
       if (groupToUpdate.estimateLineItemId) {
-        this.saveLinkedAnnotationGroup(groupToUpdate, allData.takeoffIdsToDelete, allData.actionType);
+        updateLineItemsAnnotationGroupsBatch.push({
+          annotationGroup: groupToUpdate,
+          idsToDelete: allData.takeoffIdsToDelete,
+          actionType: allData.actionType,
+          qty: this.annotationQuantityProcessor.getGroupQuantities(groupToUpdate),
+        });
       } else {
         unlinkedPersistenceData.groupsToUpdate.push(groupToUpdate);
       }
     });
 
+    this.updateLineItemsAnnotationGroups(updateLineItemsAnnotationGroupsBatch);
     this.annotationsApi.persistGroups(unlinkedPersistenceData);
-  }
-
-  private saveLinkedAnnotationGroup(
-    annotationGroup: AnnotationGroup,
-    lineItemIdsToDelete: string[],
-    actionType?: ActionType
-  ) {
-    const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup as AnnotationGroup);
-    this.updateLineItemAnnotationGroup({
-      annotationGroup: annotationGroup as AnnotationGroup,
-      countedCount: qty.countedCount,
-      countedLength: qty.countedLength,
-      idsToDelete: lineItemIdsToDelete,
-      actionType: actionType,
-    });
   }
 
   private deleteLinkedAnnotationGroup(annotationGroup: AnnotationGroup) {
@@ -304,13 +307,32 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     this.splitWindowDrawingFacade.cancelLinkAnnotation();
   }
 
-  private updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete, actionType }) {
-    const annotationDetails = {
-      annotationGroup: annotationGroup,
-      countedCount: countedCount,
-      countedLength: countedLength,
-    };
-    this.splitWindowDrawingFacade.updateLineItemByChangingAnnotationGroup(idsToDelete, annotationDetails, actionType);
+  private updateLineItemsAnnotationGroups(
+    updateLineItemsAnnotationGroupsBatch: {
+      annotationGroup: AnnotationGroup;
+      idsToDelete: string[];
+      actionType?: any;
+      qty: Quantities;
+    }[]
+  ) {
+    const batchToSend: {
+      itemIds: string[];
+      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+      actionType: ActionType;
+    }[] = [];
+
+    updateLineItemsAnnotationGroupsBatch.forEach((data) => {
+      batchToSend.push({
+        itemIds: data.idsToDelete,
+        annotationDetails: {
+          annotationGroup: data.annotationGroup,
+          countedCount: data.qty.countedCount,
+          countedLength: data.qty.countedLength,
+        },
+        actionType: data.actionType,
+      });
+    });
+    this.splitWindowDrawingFacade.updateLineItemsByChangingAnnotationGroups(batchToSend);
   }
 
   private setTakeoffTool(measureType: ItemMeasureType, itemDescription: string) {

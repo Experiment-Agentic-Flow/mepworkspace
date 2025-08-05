@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockModule } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';

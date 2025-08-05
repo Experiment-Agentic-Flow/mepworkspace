@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AssemblyItemSearchComponent } from './assembly-item-search.component';

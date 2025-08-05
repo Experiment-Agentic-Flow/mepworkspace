@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormsModule } from '@angular/forms';
 
 import { EventEmitter } from "@angular/core";
-import { TranslocoTestingModule } from "@ngneat/transloco";
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { TranslocoTestingModule } from "@jsverse/transloco";
+import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
 import { KeyboardEventKey } from "../common/keyboard";
 import { InputLabelComponent } from "../input-label/input-label.component";
 import { TextInputLogic } from "../textinput/logic/text-input-logic";
@@ -100,7 +100,7 @@ describe(AutoCompleteComponent.name, () => {
   it('on textinput KeyUp', () => {
     component.textInput.value = "";
     component.shouldGetSuggestions = false;
-    const gotSuggestionsSpy = jest.spyOn(component,'gotSuggestions' as any); // TODOSS
+    const gotSuggestionsSpy = jest.spyOn(component,'gotSuggestions' as any);
     component.onKeyUp({key: KeyboardEventKey.ArrowLeft} as KeyboardEvent);
     expect(gotSuggestionsSpy).toHaveBeenCalled();
     component.id = "ac";
@@ -202,7 +202,7 @@ describe(AutoCompleteComponent.name, () => {
     expect(component.keyIndex).toBe(1);
 
     component.tabPressed = false;
-    const enterSuggestionSpy= jest.spyOn(component, 'enterSuggestion' as any); // TODOSS
+    const enterSuggestionSpy= jest.spyOn(component, 'enterSuggestion' as any);
     component.onKeyDown({key: KeyboardEventKey.Tab} as KeyboardEvent)
     expect(enterSuggestionSpy).toHaveBeenCalled();
     expect(component.textInput.value).toBe(component.searchProvider.suggestions[0].text);

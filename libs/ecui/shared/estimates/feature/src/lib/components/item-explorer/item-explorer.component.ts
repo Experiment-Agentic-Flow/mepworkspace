@@ -8,7 +8,7 @@ import {
   WbsTypeClients
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 // import { EstimateDataAccess } from 'libs/ecui/shared/estimates/feature/src/lib/services/EstimateDataAccess';
 // import {
@@ -286,14 +286,6 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
 
 
   updateEstimateItem() {
-    // const estimateDataAccess: EstimateDataAccess = new EstimateDataAccess(
-    //   this.estimateService,
-    //   this.estimateItemsService,
-    //   this.mepEstimate,
-    //   this.estimate,
-    //   this.estimateTotalsService
-    // );
-
     if (this.memo !== this.estimateItem.memo) {
       this.memo = this.memo.trim();
       this.estimateItem.memo = this.memo;

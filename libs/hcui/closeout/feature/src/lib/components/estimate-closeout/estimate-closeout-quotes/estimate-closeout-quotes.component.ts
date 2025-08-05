@@ -2,7 +2,7 @@ import { Component, OnInit, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { CloseoutQuote, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
@@ -65,9 +65,9 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
       e.data = {
         id: null,
         estimateId: this.estimatesApi.selectedEstimateId(),
-        description: '',
+        description: undefined,
         supplier: null,
-        cost: null,
+        cost: undefined,
         costAdjPercent: null,
         costAdjAmount: null,
         netCost: null,

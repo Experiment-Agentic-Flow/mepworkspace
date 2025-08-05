@@ -41,7 +41,6 @@ describe('Estimates Selectors', () => {
     contentLanguage: string,
     isModelBased: boolean,
     projectName: string,
-    firstDrawingRotation?: number,
     firstDrawingThumbUri?: string,
     version?: number,
     subJobs?: SubJob[]
@@ -70,7 +69,6 @@ describe('Estimates Selectors', () => {
     contentLanguage,
     isModelBased,
     projectName,
-    firstDrawingRotation,
     firstDrawingThumbUri,
     version,
     subJobs,
@@ -105,7 +103,6 @@ describe('Estimates Selectors', () => {
             '',
             false,
             'projectName',
-            1,
             '',
             1,
             []
@@ -135,7 +132,6 @@ describe('Estimates Selectors', () => {
             '',
             false,
             'projectName',
-            1,
             '',
             1,
             []
@@ -220,7 +216,6 @@ describe('Estimates Selectors', () => {
       '',
       false,
       'projectName',
-      1,
       '',
       1,
       []

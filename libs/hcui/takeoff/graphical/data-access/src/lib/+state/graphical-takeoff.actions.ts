@@ -12,24 +12,23 @@ export const saveAnnotationsFailure = createAction(
   props<{ error: any }>()
 );
 
-export const updateAnnotationGroup = createAction(
-  '[GraphicalTakeoff] Update Annotation Group',
-  props<{ annotationGroup: AnnotationGroup; quantity: number }>()
+export const updateAnnotationGroupsSuccess = createAction(
+  '[GraphicalTakeoff] Update Annotation Groups Success',
+  props<{ annotationGroups: AnnotationGroup[] }>()
 );
 
-export const updateAnnotationGroupSuccess = createAction(
-  '[GraphicalTakeoff] Update Annotation Group Success',
-  props<{ annotationGroup: AnnotationGroup }>()
-);
-
-export const updateAnnotationGroupFailure = createAction(
-  '[GraphicalTakeoff] Update Annotation Group Failure',
+export const updateAnnotationGroupsFailure = createAction(
+  '[GraphicalTakeoff] Update Annotation Groups Failure',
   props<{ message: any }>()
 );
 
-export const updateLineItemAnnotationGroup = createAction(
-  '[GraphicalTakeoff] Update Line Item Annotation Group',
-  props<{ annotationGroup: AnnotationGroup; count: number; length: number }>()
+export const updateLineItemsAnnotationGroups = createAction(
+  '[GraphicalTakeoff] Update Line Items Annotation Groups',
+  props<{
+    updateLineItemsBatch: {
+      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+    }[];
+  }>()
 );
 
 export const deleteLineItemsByAnnotationGroup = createAction(
@@ -41,15 +40,17 @@ export const deleteLineItemsByAnnotations = createAction(
   '[GraphicalTakeoff] Delete Line Items By Annotations',
   props<{
     itemIds: string[];
-    annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+    annotationsDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number }[];
   }>()
 );
 
-export const updateLineItemByChangingAnnotationGroup = createAction(
-  '[GraphicalTakeoff] Update Line Item By Changing Annotation Group',
+export const updateLineItemsByChangingAnnotationGroups = createAction(
+  '[GraphicalTakeoff] Update Line Items By Changing Annotation Groups',
   props<{
-    itemIds: string[];
-    annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+    updateLineItemsBatch: {
+      itemIds: string[];
+      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+    }[];
   }>()
 );
 

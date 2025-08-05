@@ -35,7 +35,7 @@
                         <div matColumnDef="voltage">
                             <th mat-header-cell *matHeaderCellDef>{{t('supply.voltageDropSetting.voltage')}} (V)</th>
                             <td id="voltage" mat-cell class="table-cell"
-                                *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.voltage}} </td>
+                                *matCellDef="let limitsTableDataSource"> {{limitsTableDataSource.voltage | number}} </td>
                         </div>
                         <tr mat-header-row *matHeaderRowDef="['limit','percentage', 'voltage']"></tr>
                         <tr mat-row *matRowDef="let limitsTableDataSource; columns: ['limit','percentage', 'voltage'];"></tr>

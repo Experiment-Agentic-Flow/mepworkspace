@@ -1,5 +1,5 @@
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Currency } from '@hcworkspace/shared/legacy/utils-common';

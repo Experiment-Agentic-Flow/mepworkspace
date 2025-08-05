@@ -109,6 +109,20 @@ describe('TopazComponentSearchConfig', () => {
       expect(loadedState.pageIndex).toBeUndefined();
     });
 
+    it('should handle null state', () => {
+      jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
+
+      localStorage.getItem.mockImplementation(() => null);
+
+      let searchConfig = TestBed.inject(TopazComponentSearchConfig);
+      const gridOptions = searchConfig.components.resultsComponent.componentConfig.gridOptions;
+
+      const loadedState = gridOptions.stateStoring.customLoad();
+
+      // Expect customLoad method can handle cases where the stored state is missing, without throwing errors
+      expect(loadedState).toBeNull();
+    });
+
     it('should remove pageSize from loaded state', () => {
       jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
 

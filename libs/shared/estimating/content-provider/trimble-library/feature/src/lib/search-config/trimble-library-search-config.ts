@@ -42,8 +42,10 @@ export class TrimbleLibrarySearchConfig implements ContentSearchProviderConfig {
   private customLoad(gridStoreKey: string): any {
     const storedState = localStorage.getItem(gridStoreKey);
     const state = JSON.parse(storedState);
-    delete state.pageIndex; // Delete pageIndex for the users that have it stored already to avoid issues with pagination
-    delete state.pageSize; // Delete pageSize to ensure it uses the default value from the grid options
+    if (state && typeof state === 'object' && 'pageIndex' in state) {
+      delete state.pageIndex; // Delete pageIndex to avoid issues with pagination
+      delete state.pageSize; // Delete pageSize to ensure it uses the default value from the grid options
+    }
     return state;
   }
 

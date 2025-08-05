@@ -1,7 +1,7 @@
 import { CloseoutState, FinalPricingPayloadModel, RateType } from '@hcworkspace/hcui/closeout/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
+import { TranslocoService } from '@jsverse/transloco';
 import { FinalPricingSheetTemplate } from '../../../../models/estimate-export-sheet.model';
 import { getCurrencySymbol } from '@angular/common';
 import { Injectable } from '@angular/core';

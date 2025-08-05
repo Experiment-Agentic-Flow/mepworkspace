@@ -14,7 +14,7 @@ import {
   createRequiredRule,
   getDateFormatter,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
 import { ScaleSelectCellTemplateComponent } from '../templates/scale-select-template/scale-select-cell-template.component';

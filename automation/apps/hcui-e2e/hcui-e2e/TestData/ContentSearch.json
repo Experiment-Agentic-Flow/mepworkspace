@@ -669,7 +669,7 @@
     "DiscountMultiplier": "1.000",
     "Drawing": "No drawing",
     "ItemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
-    "Labor": "0.455",
+    "Labor": "0.519",
     "Length": "20.00",
     "Manufacturer": "",
     "MeasureType": "LnC",
@@ -680,7 +680,7 @@
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "20.00",
-    "TotalLabor": "9.095",
+    "TotalLabor": "10.375",
     "Size": "",
     "Source": "Trimble Assemblies",
     "TotalPrice": "284.76",
@@ -2007,5 +2007,29 @@
     "Area": "",
     "Supplier": "",
     "QuoteRequest": ""
+  },
+  // 85 Assert a count based Assembly for Copy Estimate
+  {
+    "AssemblyDescription": "30A 600V Fusible Safety Switch NEMA 1",
+    "CatalogNumber": "",
+    "Count": "2.00",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "SinglePage",
+    "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1",
+    "Labor": "1.540",
+    "MeasureType": "Count Based",
+    "NetPrice": "799.10",
+    "NoData": "Your Audit Trail is Currently Empty",
+    "Origin": "Manual",
+    "Price": "799.10",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "Quantity": "10.00",
+    "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
+    "Size": "",
+    "Source": "Trimble Assemblies",
+    "TotalLabor": "3.080",
+    "TotalPrice": "1,598.21",
+    "Area": ""
   }
 ]

@@ -1,6 +1,6 @@
 import { Component, HostListener, Output, EventEmitter, Input } from '@angular/core';
 import { NgClass } from '@angular/common';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 
 @Component({

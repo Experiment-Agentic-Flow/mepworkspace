@@ -1,11 +1,11 @@
-import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Injectable } from '@angular/core';
-import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
 import * as EstimateTakeoffActions from '@hcworkspace/takeoff/estimate/data-access';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { filter, map, withLatestFrom } from 'rxjs/operators';
+import * as SplitWindowDrawingBroadcastActions from '../split-window-drawing-broadcast.actions';
+import { SplitWindowDrawingFacade } from '../split-window-drawing.facade';
 
 @Injectable()
 export class SplitWindowUpdateOrchestratorEffects {
@@ -15,16 +15,16 @@ export class SplitWindowUpdateOrchestratorEffects {
     private splitWindowDrawingFacade: SplitWindowDrawingFacade
   ) {}
 
-  updateAnnotationGroupSuccess$ = createEffect(
+  updateAnnotationGroupsSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(GraphicalTakeoffActions.updateAnnotationGroupSuccess),
+        ofType(GraphicalTakeoffActions.updateAnnotationGroupsSuccess),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action]) => {
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess({
-              annotationGroup: action.annotationGroup,
+            SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupsSuccess({
+              annotationGroups: action.annotationGroups,
             })
           );
         })
@@ -62,36 +62,19 @@ export class SplitWindowUpdateOrchestratorEffects {
     { dispatch: false }
   );
 
-  updateLineItemByChangingAnnotationGroupFailure$ = createEffect(
+  updateLineItemsByChangingAnnotationGroupsFailure$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(
           EstimateTakeoffActions.estimateTakeoffError,
-          GraphicalTakeoffActions.updateAnnotationGroupFailure,
+          GraphicalTakeoffActions.updateAnnotationGroupsFailure,
           GraphicalTakeoffActions.updateTakeoffFailed
         ),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => {
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure()
-          );
-        })
-      ),
-    { dispatch: false }
-  );
-
-  updateTakeoffByScaleChangeSuccess$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess),
-        withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
-        filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
-        map(([action, _]) => {
-          this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess({
-              drawingId: action.drawingId,
-            })
+            SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure()
           );
         })
       ),
