@@ -74,7 +74,7 @@ describe('getDeviceName', () => {
     });
 
     it('should format decimal separator as comma for de', () => {
-        const locale = 'de';
+        const locale = languageGerman;
         registerLocaleData(localeDe, locale);
         
         const device = createTestDevice();
@@ -86,7 +86,7 @@ describe('getDeviceName', () => {
     });
 
     it('should format decimal separator as point for en-GB', () => {
-        const locale = 'en-GB';
+        const locale = languageEnglishGB;
         registerLocaleData(localeEN, locale);
         
         const device = createTestDevice();
@@ -98,7 +98,7 @@ describe('getDeviceName', () => {
     });
 
     it('should format decimal separator as comma for nl', () => {
-        const locale = 'nl';
+        const locale = languageDutch;
         registerLocaleData(localeNl, locale);
         
         const device = createTestDevice();
