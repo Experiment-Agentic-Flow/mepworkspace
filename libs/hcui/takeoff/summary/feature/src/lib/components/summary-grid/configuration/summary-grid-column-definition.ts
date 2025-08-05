@@ -233,7 +233,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       },
       allowEditing: true,
       calculateCellValue: (data) => {
-        return data.isDesignation ? null : data.discountMultiplier;
+        return data.isDesignation ? 1 : data.discountMultiplier;
       },
       editorOptions: { format: '#0.000', step: 0, showClearButton: true },
       validationRules: [
@@ -309,7 +309,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
         component: SummaryPricePerUnitCellTemplateComponent,
       },
       calculateCellValue: (data) => {
-        return data.isDesignation ? null : data.priceQuantity;
+        return data.isDesignation ? 1 : data.priceQuantity;
       },
     });
   }

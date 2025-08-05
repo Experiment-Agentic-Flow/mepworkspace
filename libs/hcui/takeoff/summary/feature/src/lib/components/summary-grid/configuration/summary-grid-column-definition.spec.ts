@@ -502,13 +502,13 @@ describe('SummaryGridColumnDefinition', () => {
     });
 
     describe('discountMultiplier column', () => {
-      it('should return null when isDesignation is true', () => {
+      it('should return 1 when isDesignation is true', () => {
         const definitions = TestBed.inject(SummaryGridColumnDefinition);
         const data = { discountMultiplier: 0.85, isDesignation: true };
 
         const result = definitions.discountMultiplier.calculateCellValue(data);
 
-        expect(result).toBeNull();
+          expect(result).toBe(1);
       });
 
       it('should return the value when isDesignation is false', () => {
@@ -542,13 +542,13 @@ describe('SummaryGridColumnDefinition', () => {
     });
 
     describe('priceUnit column', () => {
-      it('should return null when isDesignation is true', () => {
+      it('should return 1 when isDesignation is true', () => {
         const definitions = TestBed.inject(SummaryGridColumnDefinition);
         const data = { priceQuantity: 200, isDesignation: true };
 
         const result = definitions.priceUnit.calculateCellValue(data);
 
-        expect(result).toBeNull();
+        expect(result).toBe(1);
       });
 
       it('should return the value when isDesignation is false', () => {
