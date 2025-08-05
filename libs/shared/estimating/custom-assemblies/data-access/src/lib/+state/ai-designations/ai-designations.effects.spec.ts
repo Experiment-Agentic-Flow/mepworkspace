@@ -6,10 +6,10 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { ReplaySubject } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AssembliesService } from '../../services/assemblies.service';
 import * as AiDesignationsActions from './ai-designations.actions';
 import { AiDesignationsEffects } from './ai-designations.effects';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('AiDesignationsEffects', () => {
   let actions$: ReplaySubject<any>;
