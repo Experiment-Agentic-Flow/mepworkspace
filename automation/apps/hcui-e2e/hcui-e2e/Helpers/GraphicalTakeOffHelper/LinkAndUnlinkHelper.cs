@@ -103,8 +103,6 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
 
-      _contentSearchPage.ClickAuditTrailLink();
-
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
 
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
