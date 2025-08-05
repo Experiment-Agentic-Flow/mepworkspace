@@ -5,12 +5,18 @@
 
 import { Injectable } from '@angular/core';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { SegregatedConnectFileItems } from '../models/data-processor';
-import { getCovertedPropertyValue } from '../utils/quantity-conversion.util';
-import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
+import {
+  AggregatedPropertyDetails,
+  ConnectFileProcessingRequest,
+  PropertyValuesMap,
+  SegregatedConnectFileItems,
+} from '../models/data-processor';
+import { getCovertedPropertyValue, getUnitForPropertyType } from '../utils/unit-conversion.util';
 import { PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ChangeSetDetails } from '../models/change-set-details';
+import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, PRIMITIVE_FIELDS } from '../constants/connect-file.constants';
 
 @Injectable({
   providedIn: 'root',
@@ -23,29 +29,27 @@ export class ConnectFileProcessor {
    * @param modelId ID of the model to assign to the jobModelId field
    * @returns Flat array of ConnectFileItems with parent-child relationships
    */
-  convertAndAggregateItemsByGroup(
-    connectFileItems: ConnectFileItem[],
-    groupBy: Array<keyof ConnectFileItem>,
-    modelId: string,
-    isMetricJob: boolean,
-    psetDefinitions: PsetDefinition[]
-  ): ConnectFileItem[] {
+  convertAndAggregateItemsByGroup(processingRequest: ConnectFileProcessingRequest): ConnectFileItem[] {
     // Early return if no data
-    if (!connectFileItems?.length) {
+    if (!processingRequest.Items?.length) {
       return [];
     }
 
-    // Group items by composite key
-    const groups = this.normalizeUnitsAndGroupItemsByProperties(
-      connectFileItems,
-      groupBy,
-      modelId,
-      isMetricJob,
-      psetDefinitions
+    // Prepare psetDefinitions for lookup
+    const psetDefMap = new Map(
+      processingRequest.psetDefinitions.map((pset) => [`${pset.propertyName},${pset.pSetName}`, pset])
     );
 
+    // Group items by composite key
+    const groups = this.normalizeUnitsAndGroupItemsByProperties(processingRequest, psetDefMap);
+
     // Create result array with headers and children
-    return this.createHeadersAndChildItems(groups, modelId);
+    return this.createHeadersAndChildItems(
+      groups,
+      processingRequest.modelId,
+      processingRequest.changeSetDetails,
+      psetDefMap
+    );
   }
 
   /**
@@ -58,20 +62,14 @@ export class ConnectFileProcessor {
    * @returns Map of grouped items by composite key
    */
   private normalizeUnitsAndGroupItemsByProperties(
-    items: ConnectFileItem[],
-    groupBy: Array<keyof ConnectFileItem>,
-    modelId: string,
-    isMetricJob: boolean,
-    psetDefinitions: PsetDefinition[]
+    processingRequest: ConnectFileProcessingRequest,
+    psetDefMap: Map<string, PsetDefinition>
   ): Map<string, ConnectFileItem[]> {
     let groups = new Map<string, ConnectFileItem[]>();
 
-    // Prepare psetDefinitions for lookup
-    const psetDefMap = new Map(psetDefinitions.map((pset) => [`${pset.propertyName},${pset.pSetName}`, pset]));
-
-    for (const item of items) {
-      const convertedItem = this.convertItemPropertyValues(item, isMetricJob, psetDefMap);
-      groups = this.addItemToGroup(convertedItem, groupBy, modelId, groups);
+    for (const item of processingRequest.Items) {
+      const convertedItem = this.convertItemPropertyValues(item, processingRequest.isMetricJob, psetDefMap);
+      groups = this.addItemToGroup(convertedItem, processingRequest.groupBy, processingRequest.modelId, groups);
     }
 
     // Group converted items by composite key
@@ -114,6 +112,7 @@ export class ConnectFileProcessor {
             hasAnnotation: false,
             originalValue: null,
             isManuallyEdited: false,
+            unit: getUnitForPropertyType(propertyType, isMetricJob)
           } as PropertyDetail;
         }
       }
@@ -142,7 +141,9 @@ export class ConnectFileProcessor {
       groups.set(compositeKey, []);
     }
 
-    // Add model ID
+    // const estimateId = this.estimatesApi.selectedEstimateId();
+
+    // Add model ID and estimate ID to the item
     const itemWithModelId = modelId ? { ...item, jobModelId: modelId } : item;
 
     // Add to group
@@ -151,72 +152,160 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Creates header records and child items for each group
+   * Creates header records and child items for each group with optimized change set application
    * @param groups Grouped items by composite key
    * @param modelId Model ID to assign
+   * @param changeSetDetails Change sets to apply
+   * @param psetDefMap Map of property definitions
    * @returns Flat array with header and child items
    */
-  private createHeadersAndChildItems(groups: Map<string, ConnectFileItem[]>, modelId: string): ConnectFileItem[] {
+  private createHeadersAndChildItems(
+    groups: Map<string, ConnectFileItem[]>,
+    modelId: string,
+    changeSetDetails: ChangeSetDetails[],
+    psetDefMap: Map<string, PsetDefinition>
+  ): ConnectFileItem[] {
+    // Early return for empty data
+    if (!groups.size) {
+      return [];
+    }
+
+    // Create change set lookup map for O(1) access
+    const changeSetMap = this.buildChangeSetMap(changeSetDetails);
+    // Create result arrays for headers and children
     const result: ConnectFileItem[] = [];
+    const headerRecords: ConnectFileItem[] = [];
 
-    groups.forEach((items, compositeKey) => {
-      const firstItem = items[0];
+    // Process each group once
+    groups.forEach((items, groupKey) => {
+      const parentId = modelId ? `${modelId}_${groupKey}` : groupKey;
+      // Process child items
+      const childItems = items.map((item, index) => {
+        const childItem = {
+          ...item,
+          id: modelId ? `${modelId}_${item.id}` : item.id,
+          parentId,
+          itemDescription: `${groupKey} (${index + 1})`,
+        };
 
-      let totalCountValue = 0;
-      const propertyValuesMap: { [key: string]: PropertyDetail[] } = {};
+        // Apply change set to child item inline
+        this.applyChangeSetToItem(childItem, changeSetMap.get(childItem.id), psetDefMap);
+        return childItem;
+      });
+      // Add child items to result
+      result.push(...childItems);
 
-      // Single pass: sum count and collect property values
-      for (const item of items) {
-        totalCountValue += item.count ? this.parseCountValue(item.count.value) : 0;
-        for (const key in item) {
-          if (DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key)) continue;
-          const value = item[key];
-          if (value && typeof value === 'object' && 'propertyType' in value && 'value' in value) {
-            if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
-            propertyValuesMap[key].push(value);
-          }
-        }
-      }
-
-      // Create header record
-      const parentId = modelId ? `${modelId}_${compositeKey}` : compositeKey;
-
-      const headerRecord: ConnectFileItem = {
-        id: parentId,
-        parentId: null,
-        itemDescription: compositeKey,
-        itemType: firstItem.itemType,
-        referenceId: firstItem.referenceId,
-        origin: firstItem.origin,
-        count: { value: totalCountValue },
-        estimateId: firstItem.estimateId,
-        jobModelId: modelId || firstItem.jobModelId,
-        ...this.aggregateItemProperties(propertyValuesMap),
-      };
-
-      // Map child items with parent reference
-      const childItems = items.map((item, index) => ({
-        ...item,
-        id: modelId ? `${modelId}_${item.id}` : item.id,
-        parentId: parentId,
-        itemDescription: `${compositeKey} (${index + 1})`,
-      }));
-
-      // Add header and children to result array
-      result.push(headerRecord, ...childItems);
+      const headerRecord = this.createHeaderRecord(childItems, groupKey, modelId);
+      // Add header to headerRecords for later change set application
+      headerRecords.push(headerRecord);
     });
 
+    // Apply change sets to header records
+    headerRecords.forEach((header) => {
+      this.applyChangeSetToItem(header, changeSetMap.get(header.id), psetDefMap);
+    });
+    result.push(...headerRecords);
     return result;
   }
 
+  
+  private createHeaderRecord(childItems: ConnectFileItem[], groupKey: string, modelId: string): ConnectFileItem {
+    const firstItem = childItems[0];
+    const aggregatedProperties = this.aggregateItemProperties(childItems);
+    return {
+      id: modelId ? `${modelId}_${groupKey}` : groupKey,
+      parentId: null,
+      itemDescription: groupKey,
+      itemType: firstItem.itemType,
+      referenceId: firstItem.referenceId,
+      origin: firstItem.origin,
+      count: { value: aggregatedProperties.totalCountValue },
+      estimateId: firstItem.estimateId,
+      jobModelId: modelId || firstItem.jobModelId,
+      ...aggregatedProperties.otherAggregatedProperties,
+    };
+  }
+
+  private buildChangeSetMap(changeSetDetails: ChangeSetDetails[]): Map<string, ChangeSetDetails> {
+    const map = new Map<string, ChangeSetDetails>();
+    changeSetDetails?.forEach((cs) => cs?.id && map.set(cs.id, cs));
+    return map;
+  }
   /**
-   * Aggregates properties from multiple ConnectFileItems
-   * @param propertyValuesMap A map where keys are property names and values are arrays of PropertyDetail
-   * @returns An object with aggregated properties
+   * Applies a change set to a single item (helper method to avoid redundant code)
+   * @param item The item to update
+   * @param changeSet The change set to apply
+   * @param psetDefMap Map of property definitions
    */
-  aggregateItemProperties(propertyValuesMap: { [key: string]: PropertyDetail[] }): { [key: string]: PropertyDetail } {
-    // Aggregate properties
-    const aggregatedProperties: { [key: string]: PropertyDetail } = {};
+  private applyChangeSetToItem(
+    item: ConnectFileItem,
+    changeSet: ChangeSetDetails | undefined,
+    psetDefMap: Map<string, PsetDefinition>
+  ): void {
+    if (!changeSet?.changesets?.length) {
+      return;
+    }
+
+    for (const change of changeSet.changesets) {
+      if (!change) continue;
+
+      const fieldName = change.fieldName;
+      const value = isNaN(Number(change.value)) ? change.value : Number(change.value);
+
+      // Special handling for PRIMITIVE_FIELDS
+      if (PRIMITIVE_FIELDS.includes(fieldName)) {
+        item[fieldName] = value;
+        continue;
+      }
+
+      // For other fields, handle as PropertyDetail objects
+      if (!item[fieldName]) {
+        // Create new PropertyDetail if it doesn't exist
+        item[fieldName] = {
+          value,
+          isManuallyEdited: true,
+          quantityTakeoffId: null,
+          annotationId: null,
+          hasAnnotation: false,
+          originalValue: null,
+          propertyType: psetDefMap.has(fieldName) ? psetDefMap.get(fieldName)?.propertyType : null,
+        } as PropertyDetail;
+      } else if (typeof item[fieldName] === 'object') {
+        // Update existing PropertyDetail
+        const property = item[fieldName] as PropertyDetail;
+        const existingValue = property.value;
+        property.value = value;
+        property.isManuallyEdited = true;
+        property.originalValue = existingValue;
+      }
+    }
+  }
+
+  /**
+   * Aggregates item properties from a list of ConnectFileItems
+   * @param items The ConnectFileItems to aggregate
+   * @returns An object with aggregated property details and total count value
+   */
+  aggregateItemProperties(items: ConnectFileItem[]): AggregatedPropertyDetails {
+    const propertyValuesMap: PropertyValuesMap = {};
+    let totalCountValue = 0;
+
+    // Single pass: sum count and collect property values
+    for (const item of items) {
+      totalCountValue += item.count ? this.parseCountValue(item.count.value) : 0;
+      for (const key in item) {
+        if (DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key)) continue;
+        const value = item[key];
+        if (value && typeof value === 'object' && 'propertyType' in value && 'value' in value) {
+          if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
+          value.isManuallyEdited = false; // Reset manual edit flag from child items, so that the Item properties are not marked as manually edited
+          propertyValuesMap[key].push(value);
+        }
+      }
+    }
+
+    // Aggregate other properties
+    const otherAggregatedProperties: { [key: string]: PropertyDetail } = {};
     for (const key in propertyValuesMap) {
       const values = propertyValuesMap[key];
       if (values.length === 0) continue;
@@ -228,16 +317,16 @@ export class ConnectFileProcessor {
       ) {
         // Sum all values
         const sum = values.reduce((acc, v) => acc + (typeof v.value === 'number' ? v.value : 0), 0);
-        aggregatedProperties[key] = { ...values[0], value: sum };
+        otherAggregatedProperties[key] = { ...values[0], value: sum };
       } else {
         // For other types, check if all values are the same
         const firstVal = values[0].value;
         const allSame = !values.some((v) => v.value !== firstVal);
-        aggregatedProperties[key] = { ...values[0], value: allSame ? firstVal : 'Varies' };
+        otherAggregatedProperties[key] = { ...values[0], value: allSame ? firstVal : 'Varies' };
       }
     }
 
-    return aggregatedProperties;
+    return { totalCountValue, otherAggregatedProperties };
   }
   /**
    * Segregates ConnectFileItems into parent and child items based on parentId
@@ -270,7 +359,7 @@ export class ConnectFileProcessor {
 
     const typeSet = new Set(selectedItemTypes);
 
-    return items.filter(item => typeSet.has(item.itemType));
+    return items.filter((item) => typeSet.has(item.itemType));
   }
 
   /**

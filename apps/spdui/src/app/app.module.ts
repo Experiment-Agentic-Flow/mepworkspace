@@ -38,8 +38,8 @@ import {
   StateService as ProjectSharedFeatureStateServiceInterface,
 } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { provideTransloco } from '@ngneat/transloco';
-import { provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { provideTransloco } from '@jsverse/transloco';
+import { provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { StoreModule, Store } from '@ngrx/store';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ChangeMethod, ColumnInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, GroupRow } from '@mescius/wijmo.grid';
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
@@ -623,7 +623,7 @@ describe(SpreadsheetComponent.name, () => {
     const column2 = new ViewColumnInfo('description', 'Description', DataType.String);
     const column3 = new ViewColumnInfo('takeoffQuantity', 'Qty', DataType.Number);
     const column4 = new ViewColumnInfo('takeoffUnit', 'Unit', DataType.String);
-    column4.dataEntryMode = DataEntryMode.UnitComboBox;
+    column4.dataEntryMode = DataEntryMode.UnitAutoComplete;
 
     const column5 = new ViewColumnInfo('formulaId', 'Formula', DataType.String);
     column5.dataEntryMode = DataEntryMode.ComboBox;

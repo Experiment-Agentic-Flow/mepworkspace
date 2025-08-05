@@ -9,8 +9,8 @@ import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { EMPTY, of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api'

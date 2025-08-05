@@ -1,6 +1,5 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import {
-  AltchaStatusConfig,
   DEFAULT_IMAGE,
   DownloadsPopupContentType,
   MAX_SELECTION_LIMIT,
@@ -20,7 +19,7 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
   styleUrl: './downloads-files.component.scss',
   standalone: false,
 })
-export class DownloadsFilesComponent implements OnChanges {
+export class DownloadsFilesComponent {
   @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
   @Input()
   set files(value: ProductDetailsFile[]) {
@@ -30,7 +29,7 @@ export class DownloadsFilesComponent implements OnChanges {
       this.toggleCheckboxesDisabledState();
     });
   }
-  @Input() isAltchaStatusVisible: boolean;
+  @Input() isDownloading: boolean;
   @Output() selectFile: EventEmitter<ProductDetailsFile[]> = new EventEmitter<ProductDetailsFile[]>();
   @Output() deleteFile: EventEmitter<number> = new EventEmitter<number>();
   // eslint-disable-next-line max-len
@@ -46,13 +45,6 @@ export class DownloadsFilesComponent implements OnChanges {
   selectedRowKeys: number[] = [];
   showToastNotification: boolean;
   toastConfig: ToastConfig;
-  selectedFileId: number;
-  altchaStatusConfig: AltchaStatusConfig = {
-    top: '40px',
-    left: '-75px',
-    width: '110px',
-    arrowPosition: 'top',
-  };
 
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
@@ -61,18 +53,12 @@ export class DownloadsFilesComponent implements OnChanges {
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade
   ) {}
 
-  ngOnChanges({ isAltchaStatusVisible }: SimpleChanges): void {
-    if (!isAltchaStatusVisible?.currentValue) {
-      this.selectedFileId = null;
-    }
-  }
 
   onDelete(event: RowClickEvent) {
     this.deleteFile.emit(event.data.id);
   }
 
   onLoad(event: RowClickEvent) {
-    this.selectedFileId = event.data.id;
     this.loadFile.emit(event.data.id);
   }
 
