@@ -293,7 +293,7 @@ describe('PanZoomEventsProcessor', () => {
 
     it(`should call repositionSelectionRectangleButtons if a selection rectangle is in progress`, () => {
       let e: MouseEvent;
-      const testRectangle = {id: 'test-id', groupId: 'test-group-id', canvas: ActiveCanvas.canvas, groupType: 'selectionRectangle'};
+      const testRectangle = {id: 'test-id', groupId: 'test-group-id', groupType: 'selectionRectangle'};
       
       // Create a custom mock implementation
       const mockSelectionRectangle = jest.fn(() => testRectangle);
@@ -479,7 +479,7 @@ describe('PanZoomEventsProcessor', () => {
         preventDefault: jest.fn(),
         stopPropagation: jest.fn(),
       } as any as WheelEvent;
-      const testRectangle = {id: 'test-id', groupId: 'test-group-id', canvas: ActiveCanvas.canvas, groupType: 'selectionRectangle'};
+      const testRectangle = {id: 'test-id', groupId: 'test-group-id', groupType: 'selectionRectangle'};
       
       // Create a custom mock implementation
       const mockSelectionRectangle = jest.fn(() => testRectangle);
