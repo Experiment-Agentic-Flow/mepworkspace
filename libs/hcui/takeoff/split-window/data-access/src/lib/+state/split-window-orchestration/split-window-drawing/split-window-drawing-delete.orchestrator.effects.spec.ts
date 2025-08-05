@@ -1,18 +1,34 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
-import { SplitWindowDrawingDeleteOrchestratorEffects } from './split-window-drawing-delete.orchestrator.effects';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
-import { SplitWindowActions } from '../../split-window-drawing.actions';
+import { MockService } from 'ng-mocks';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
+import { SplitWindowActions } from '../../split-window-drawing.actions';
+import { SplitWindowDrawingDeleteOrchestratorEffects } from './split-window-drawing-delete.orchestrator.effects';
 
 describe('SplitWindowDrawingDeleteOrchestratorEffects', () => {
   let actions$;
   let effects: SplitWindowDrawingDeleteOrchestratorEffects;
+  let mepToastServiceStub: MepToastService;
+  let translocoServiceStub: TranslocoService;
 
   beforeEach(async () => {
+    translocoServiceStub = MockService(TranslocoService);
+
+    mepToastServiceStub = MockService(MepToastService);
+    spyOnAllFunctions(mepToastServiceStub);
+
     await TestBed.configureTestingModule({
-      providers: [SplitWindowDrawingDeleteOrchestratorEffects, provideMockActions(() => actions$)],
+      providers: [
+        SplitWindowDrawingDeleteOrchestratorEffects,
+        provideMockActions(() => actions$),
+        { provide: MepToastService, useValue: mepToastServiceStub },
+        { provide: TranslocoService, useValue: translocoServiceStub },
+      ],
     });
 
     effects = TestBed.inject(SplitWindowDrawingDeleteOrchestratorEffects);
@@ -35,7 +51,11 @@ describe('SplitWindowDrawingDeleteOrchestratorEffects', () => {
   });
 
   describe('broadcastDeleteTakeoffSuccess$', () => {
-    it('should call syncDeletedAnnotationGroups from AnnotationCommands', () => {
+    it('should call syncDeletedAnnotationGroups from AnnotationCommands and show success toast', () => {
+      const successMessage = 'delete success message';
+      const translationKey = 'takeoffSplitWindowDataAccess.deleteTakeoff.successDelete';
+      const translateSpy = jest.spyOn(translocoServiceStub, 'translate').mockReturnValue(successMessage);
+
       actions$ = hot('a', {
         a: SplitWindowBroadcastActions.broadcastDeleteTakeoffSuccess({
           annotationGroupIdList: ['annotationGroupId1'],
@@ -48,6 +68,8 @@ describe('SplitWindowDrawingDeleteOrchestratorEffects', () => {
 
       expect(effects.broadcastDeleteTakeoffSuccess$).toSatisfyOnFlush(() => {
         expect(effects.broadcastDeleteTakeoffSuccess$).toBeObservable(expected);
+        expect(mepToastServiceStub.success).toHaveBeenCalledWith(successMessage);
+        expect(translateSpy).toHaveBeenCalledWith(translationKey);
       });
     });
   });
@@ -70,9 +92,9 @@ describe('SplitWindowDrawingDeleteOrchestratorEffects', () => {
   });
 
   describe('broadcastEditTypicalSuccess$', () => {
-    it('should call syncDeletedTypicalAnnotationGroups from AnnotationCommands with annotation group IDs', () => {
+    it('should call syncDeletedAnnotationGroups from AnnotationCommands with annotation group IDs and show success toast', () => {
       const annotationGroupIds = ['group1', 'group2', 'group3'];
-      
+
       actions$ = hot('a', {
         a: SplitWindowBroadcastActions.broadcastEditTypicalSuccess({
           annotationGroupIdList: annotationGroupIds,
@@ -80,7 +102,7 @@ describe('SplitWindowDrawingDeleteOrchestratorEffects', () => {
       });
 
       const expected = hot('a', {
-        a: AnnotationCommands.syncDeletedTypicalAnnotationGroups(annotationGroupIds),
+        a: AnnotationCommands.syncDeletedAnnotationGroups(annotationGroupIds),
       });
 
       expect(effects.broadcastEditTypicalSuccess$).toSatisfyOnFlush(() => {

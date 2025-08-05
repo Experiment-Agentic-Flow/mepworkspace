@@ -3,8 +3,7 @@ import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/a
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { EMPTY, of } from 'rxjs';
-import { map, mergeMap, withLatestFrom } from 'rxjs/operators';
+import { map, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from '../annotations.actions';
 import { AnnotationsFacade } from '../annotations.facade';
 

@@ -4325,46 +4325,6 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('editTypicalSuccess', () => {
-    it('should remove the deleted annotation group with the passed in id', () => {
-      const deletedAnnotationGroupId = '156';
-      const state = {
-        ...initialState,
-        annotationGroups: [
-          {
-            id: '111',
-            annotations: [],
-            drawingId: '222',
-            estimateId: '333',
-            estimateLineItemId: '999',
-            order: 1,
-          },
-          {
-            id: deletedAnnotationGroupId,
-            annotations: [],
-            drawingId: '222',
-            estimateId: '333',
-            estimateLineItemId: '123456',
-          },
-        ],
-      } as AnnotationsState;
-
-      const action = annotationsActions.editTypicalSuccess([deletedAnnotationGroupId]);
-      const result: AnnotationsState = annotationsReducer(state, action);
-      expect(result).toBeDefined();
-      expect(result.annotationGroups).toEqual([
-        {
-          id: '111',
-          annotations: [],
-          drawingId: '222',
-          estimateId: '333',
-          estimateLineItemId: '999',
-          order: 1,
-        },
-      ]);
-    });
-  });
-
   describe('syncDeletedAnnotationGroups', () => {
     it('should remove the deleted annotation group with the passed in id', () => {
       const deletedAnnotationGroupId = '156';
@@ -4392,48 +4352,6 @@ describe('Annotations Reducer', () => {
       } as AnnotationsState;
 
       const action = AnnotationCommands.syncDeletedAnnotationGroups([deletedAnnotationGroupId]);
-      const result: AnnotationsState = annotationsReducer(state, action);
-      expect(result).toBeDefined();
-      expect(result.annotationGroups).toEqual([
-        {
-          id: '111',
-          annotations: [],
-          drawingId: '222',
-          estimateId: '333',
-          estimateLineItemId: '999',
-          order: 1,
-        },
-      ]);
-    });
-  });
-  
-  describe('syncDeletedTypicalAnnotationGroups', () => {
-    it('should remove the deleted annotation group with the passed in id', () => {
-      const deletedAnnotationGroupId = '156';
-      const state = {
-        ...initialState,
-        annotationGroups: [
-          {
-            id: '111',
-            annotations: [],
-            drawingId: '222',
-            estimateId: '333',
-            estimateLineItemId: '999',
-            order: 1,
-          },
-          {
-            id: deletedAnnotationGroupId,
-            annotations: [],
-            drawingId: '222',
-            estimateId: '333',
-            estimateLineItemId: '123456',
-            order: 2,
-          },
-        ],
-        selectedAnnotationGroupId: deletedAnnotationGroupId,
-      } as AnnotationsState;
-
-      const action = AnnotationCommands.syncDeletedTypicalAnnotationGroups([deletedAnnotationGroupId]);
       const result: AnnotationsState = annotationsReducer(state, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual([
