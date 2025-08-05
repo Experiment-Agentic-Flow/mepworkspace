@@ -48,7 +48,7 @@ defineCustomElements();
     provideUiConfig(...providerUiConfig),
   ],
 })
-export class DistributionBoardComponent implements OnDestroy {
+export class DistributionBoardComponent {
   projectId: string;
   dbId: string;
   distributionBoard: ViewDistributionBoard;
@@ -99,11 +99,7 @@ export class DistributionBoardComponent implements OnDestroy {
     if (configKey.length > 0) {
       this.uiConfigReaderService.setClientConfiguration(configKey);
     }
-    this.subscriptions.push(route.params.subscribe((params) => this.routeChangesHandler(params)));
-  }
-  
-  ngOnDestroy(): void {
-    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
+    route.params.pipe(takeUntilDestroyed()).subscribe((params) => this.routeChangesHandler(params));
   }
 
   private routeChangesHandler(params: Params): void {

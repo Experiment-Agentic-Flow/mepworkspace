@@ -40,7 +40,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byDuplicateTakeoffButton = By.Id("duplicateTakeoffButton");
     private By _byDuplicateMultipleItems = By.Id("btnDuplicateMultipleItems");
     private By _byDuplicateAllItems = By.CssSelector("div[aria-label=\"Select all\"]");
-    private By _byEditAssemblyIcon = By.Id("editAssemblyOrTypical");
+    private By _byEditAssemblyIcon = By.Id("editAssemblyDesignationOrTypical");
     private By _byEstimateAssembliesLink = By.Id("estimateAssembliesTakeoff");
     private By _byFavoritesLink = By.Id("favoritesTakeoff");
     private By _byFreeSpace = By.ClassName("dx-freespace-row");

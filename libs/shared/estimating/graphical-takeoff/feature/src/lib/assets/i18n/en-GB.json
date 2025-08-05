@@ -138,7 +138,7 @@
     "measurementSummary": "Measurement Summary",
     "addImage": "Add Image",
     "downloadActiveDrawing": "Download Active Drawing",
-    "lasso": "lasso",
+    "lasso": "Enable lasso mode to select a schedule table",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"

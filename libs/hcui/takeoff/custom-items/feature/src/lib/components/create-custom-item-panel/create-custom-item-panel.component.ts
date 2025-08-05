@@ -3,6 +3,7 @@ import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-it
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../custom-items-flags';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-create-custom-item-panel',
@@ -31,7 +32,7 @@ export class CreateCustomItemPanelComponent implements OnInit {
     this.currency = this.estimatesApi.currency;
   }
 
-  onTakeoffCommitted() {
-    this.customItemsPanelFacade.takeoffCommitted();
+  onTakeoffCommitted(annotationGroups: AnnotationGroup[]) {
+    this.customItemsPanelFacade.takeoffCommitted(annotationGroups);
   }
 }
