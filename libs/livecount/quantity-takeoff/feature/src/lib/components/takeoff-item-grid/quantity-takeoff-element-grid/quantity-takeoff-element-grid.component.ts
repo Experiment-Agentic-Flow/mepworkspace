@@ -133,7 +133,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions.disabled = false;
     this.gridOptions.sorting.mode = 'multiple';
     this.gridOptions.remoteOperations = {
-      sorting: true,
       filtering: true,
     };
     this.gridOptions.dataSource = this.buildStore();
