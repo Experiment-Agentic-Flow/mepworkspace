@@ -1,16 +1,17 @@
 
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, LOCALE_ID } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, LOCALE_ID, OnDestroy } from '@angular/core';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Params, RouterModule } from '@angular/router';
 import { applyCableChanges, getCableOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
+import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { CableEntity, ViewCable } from "../../../../../data-access/src/lib/+state/cable.models";
 import { loader, providerUiConfig } from '../../transloco.scope';
@@ -18,7 +19,9 @@ import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { ElectricalDomainAuthService } from 'libs/electricaldomain/common/data-access/src/lib/auth.services';
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 defineCustomElements();
 
@@ -54,7 +57,7 @@ defineCustomElements();
     ]
 })
 
-export class CableComponent implements OnInit {
+export class CableComponent {
 
   projectId: string;
   cableId: string;
@@ -70,7 +73,7 @@ export class CableComponent implements OnInit {
   isApplyEnabled$: Observable<boolean>;
 
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, route: ActivatedRoute, private translocoService: TranslocoService,
-    private saveService: ProtectivedeviceSaveService, private uiConfigReaderService: UiConfigReaderService) {
+    private saveService: ProtectivedeviceSaveService, private uiConfigReaderService: UiConfigReaderService, authService: ElectricalDomainAuthService) {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.cableId = route.snapshot.paramMap.get('cableId') ?? '';
     this.cable = {} as ViewCable;
@@ -84,12 +87,12 @@ export class CableComponent implements OnInit {
 
     this.isApplyEnabled$ = cableFacade.applyEnabled$;
 
-    translocoService.setFallbackLangForMissingTranslation({ fallbackLang: 'en' });
-    translocoService.setDefaultLang('en');
+    translocoService.setFallbackLangForMissingTranslation({ fallbackLang: languageEnglish });
+    translocoService.setDefaultLang(languageEnglish);
     let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
     if (!translocoService.isLang(lang)) {
       console.log("Language does not exist:", lang);
-      lang = 'en';
+      lang = languageEnglish;
     }
     translocoService.setActiveLang(lang);
 
@@ -99,10 +102,13 @@ export class CableComponent implements OnInit {
       this.uiConfigReaderService.setClientConfiguration(configKey);
     }
 
+    route.params.pipe(takeUntilDestroyed()).subscribe(params => this.routeChangesHandler(params));
   }
 
-  ngOnInit(): void {
-    console.log('InitializeCable Params:' + 'ProjectId:', this.projectId + ' CableId:' + this.cableId);
+  private routeChangesHandler(params: Params): void {
+    console.log('ProjectId:', params['projectId'], 'CableId:', params['cableId']);
+    this.projectId = params['projectId'] ?? '';
+    this.cableId = params['cableId'] ?? '';
     this.initializeCable(this.projectId, this.cableId);
   }
 

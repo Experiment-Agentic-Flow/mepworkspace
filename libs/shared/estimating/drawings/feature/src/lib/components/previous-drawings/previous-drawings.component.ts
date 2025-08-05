@@ -4,11 +4,11 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
 import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { PreviousDrawingsGridConfig } from './configuration/previous-drawings-grid.config';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-previous-drawings',

@@ -5,7 +5,7 @@ import { SupplyEntity, SupplyFacade, setPhaseConductorSizingMode } from '@hcwork
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
     selector: 'mep-supply-phase-conductor-sizing',

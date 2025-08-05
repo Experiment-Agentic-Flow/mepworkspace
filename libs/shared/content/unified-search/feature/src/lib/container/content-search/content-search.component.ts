@@ -7,6 +7,7 @@ import {
   ResultFilterFacade,
   ScopedStore,
   ScopeService,
+  SearchAdapterRegistryService,
   SearchEffects,
   SearchFacade,
   SearchFilterEffects,
@@ -36,6 +37,7 @@ import { IOutputData } from 'angular-split';
     SearchEffects,
     ResultFilterFacade,
     ResultFilterEffects,
+    SearchAdapterRegistryService
   ],
   standalone: false
 })

@@ -8,7 +8,7 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ImageService, ImageToSvgConverter } from '@hcworkspace/shared/utilities/image';
 import { PdfLoader, PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockDirective, MockModule, MockService } from 'ng-mocks';
 import { SymbolPointCreateComponent } from './symbol-point-create.component';
 

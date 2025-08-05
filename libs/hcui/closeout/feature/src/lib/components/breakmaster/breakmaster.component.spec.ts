@@ -8,7 +8,7 @@ import { BreaksystemComponent } from '../breaksystem/breaksystem.component';
 import { BreakdrawingComponent } from '../breakdrawing/breakdrawing.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { of } from 'rxjs';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { BreakWorkBreakdownStructureComponent } from '../break-work-breakdown-structure/break-work-breakdown-structure.component';
 import { By } from '@angular/platform-browser';
 import { BreakpanelComponent } from '../breakpanel/breakpanel.component';

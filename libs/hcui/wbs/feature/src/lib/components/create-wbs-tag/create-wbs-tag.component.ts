@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, inject, ViewChild, ElementRef, effect, input, output } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormGroup, Validators, FormBuilder, AbstractControl } from '@angular/forms';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { DxPopupModule, DxTemplateModule } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';

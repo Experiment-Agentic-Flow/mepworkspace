@@ -14,7 +14,7 @@ import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 

@@ -17,6 +17,7 @@ import {
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { firstValueFrom, merge, Observable } from 'rxjs';
@@ -79,6 +80,7 @@ export class DrawingsFacade {
   constructor(
     private readonly store: Store<any>,
     private readonly estimatesApi: EstimatesApi,
+    private readonly featureFlagsApi: FeatureFlagsApi,
     private readonly trimbleConversionService: TrimbleConversionService,
     private readonly sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private readonly actions$: Actions,
@@ -100,6 +102,9 @@ export class DrawingsFacade {
       )
     );
   }
+  private readonly runTitleBlockExtraction = this.featureFlagsApi.getFlagStatus(
+    'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo'
+  );
 
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
@@ -208,6 +213,7 @@ export class DrawingsFacade {
         documentId,
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: runScaleDetection,
+        runTitleBlockExtraction: this.runTitleBlockExtraction(),
       });
     });
   }

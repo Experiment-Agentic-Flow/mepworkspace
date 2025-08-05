@@ -42,6 +42,11 @@ export enum FieldFormatDateMode {
     FullTime = "T0",
 }
 
+export enum FieldFormatDateOrder {
+    DayMonthYear = "DMY",
+    MonthDayYear = "MDY",
+    YearMonthDay = "YMD"
+}
 
 // This is a represenation of formatting string like "N0" or "C2", but considerably
 // extended.  We won't use all capabilities immediately, but it will allow us in the future

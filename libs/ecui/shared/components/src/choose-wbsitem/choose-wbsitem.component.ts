@@ -1,5 +1,5 @@
 import { Component, OnInit, EventEmitter, Input, Output, ViewChild, ElementRef, OnDestroy, OnChanges, SimpleChanges } from '@angular/core';
-import { HashMap, TranslocoService } from '@ngneat/transloco';
+import { HashMap, TranslocoService } from '@jsverse/transloco';
 import { Subject, of } from 'rxjs';
 import { takeUntil, take } from 'rxjs/operators';
 import { 

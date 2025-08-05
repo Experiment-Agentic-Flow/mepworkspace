@@ -7,8 +7,8 @@ import { take } from 'rxjs/operators';
 import { provideHttpClient } from '@angular/common/http';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { NavigationEnd, Router, RouterModule, Routes, UrlTree } from '@angular/router';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
@@ -18,7 +18,6 @@ import { Location } from '@angular/common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   ComboTitleComponent,
-  HeaderComponent,
   IconButtonComponent,
   PrimaryButtonComponent,
   SnackbarComponent,
@@ -233,7 +232,6 @@ describe('AppComponent', () => {
         MepActiveUserStubComponent,
         MepParentNavStubComponent,
         SnackbarComponent,
-        HeaderComponent,
         IconButtonComponent,
         UserAvatarComponent,
         PrimaryButtonComponent,

@@ -16,7 +16,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
-    private By _byAnnotationCanvas = By.CssSelector("#annotation-canvas-container .upper-canvas");
+    private By _byAnnotationCanvas = By.Id("canvasContainer");
     private By _byAreaAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolArea']");
     private By _byArrowAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolArrow']");
     private By _byAutoCountAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolAutoCount']");
@@ -69,7 +69,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public IWebElement AnnotationCanvas()
     {
-      IWebElement element = WaitHelper.WaitUntilElementIsVisible(_byAnnotationCanvas);
+      IWebElement element = WaitHelper.WaitUntilElementIsClickable(_byAnnotationCanvas);
       return element;
     }
 

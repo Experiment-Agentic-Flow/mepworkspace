@@ -7,7 +7,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
 import { BomListGridComponent } from './bom-list-grid.component';
 import { BomListGridConfig } from './configuration/bom-list-grid-config';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { By } from '@angular/platform-browser';
 import {
   ContentProcurementSignalrReceiverService,

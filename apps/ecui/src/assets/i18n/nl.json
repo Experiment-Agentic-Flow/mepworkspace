@@ -1337,8 +1337,8 @@
     "createEstimate": {
       "title": "nl - Create New Estimate",
       "estimateName": "nl - Estimate name",
-      "projectSize": "nl - Project Size",
-      "projectSizePlaceholder": "nl - Optional",
+      "jobSize": "nl - Job Size",
+      "jobSizePlaceholder": "nl - Optional",
       "untitled": "nl - Estimate"
     },
     "cannotMoveEstimate": {
@@ -1391,6 +1391,40 @@
       "costLibraryItemsBatchUpdateSecondRequestFailure": "nl - Failed to completely update {{failedCount}} cost library items out of {{totalCount}}",
       "costLibraryItemsBatchUpdateCompleteFailure": "nl - Failed to update any cost library items. Error message {{errorMessage}}"
     }
+  },
+
+  "estimateInfo": {
+    "dropList": {
+      "bidStatus": {
+        "cancelled": "nl - Cancelled",
+        "lost": "nl - Lost",
+        "submitted": "nl - Submitted",
+        "won": "nl - Won"
+      },
+      "estimateStatus": {
+        "approved": "nl - Approved",
+        "cancelled": "nl - Cancelled",
+        "draft": "nl - Draft",
+        "pending": "nl - Pending",
+        "submitted": "nl - Submitted",
+        "workInProgress": "nl - Work In Progress"
+      },
+      "estimateType": {
+        "commercial": "nl - Commercial",
+        "residential": "nl - Residential",
+        "industrial": "nl - Industrial",
+        "government": "nl - Government",
+        "other": "nl - Other"
+      }        
+    },
+    "tabName": {
+      "jobEstimate": "nl - Job/Estimate",  
+      "client": "nl - Client",  
+      "custom": "nl - Custom"  
+    },
+    "errorMessage": {
+      "updateFailedSectionFieldName": "nl - Update to \"{{section}} {{fieldName}}\" failed."
+    }    
   },
 
   "fieldDisplayNames": {
@@ -1446,10 +1480,43 @@
       "isDeleted": "nl - Is Deleted"
     },
     "estimate": {
-      "name": "nl - Name",
-      "info_projectSize": "nl - Project Size",
-      "info_projectUnit": "nl - Project Unit"
+      "name": "nl - Name"
     },
+    "estimateInfo": {
+      "section": {
+        "jobEstimate": "nl - Job/Estimate",
+        "client": "nl - Client",
+        "wbs": "nl - WBS",
+        "misc": "nl - Miscellaneous"
+      },            
+      "jobEstimate": {
+        "name": "nl - Name",
+        "jobSize": "nl - Job Size",
+        "jobUnit": "nl - Job Unit",
+        "jobCode": "nl - Job Code",
+        "jobDuration": "nl - Job Duration",
+        "estimateType": "nl - Estimate Type",
+        "estimateStatus": "nl - Estimate Status",
+        "estimatorName": "nl - Estimator",
+        "startDate": "nl - Job Start Date",
+        "bidDueDate": "nl - Bid Due Date and Time",
+        "bidStatus": "nl - Bid Status"
+      },
+      "client": {
+        "name": "nl - Name",
+        "contact": "nl - Contact",
+        "address1": "nl - Address 1",
+        "address2": "nl - Address 2",
+        "city": "nl - City",
+        "stateOrProvince": "nl - State or Province",
+        "postalCode": "nl - ZIP/Postal Code",
+        "country": "nl - Country",
+        "phoneNumber": "nl - Phone Number",
+        "emailAddress": "nl - Email Address",
+        "websiteAddress": "nl - Website Address",
+        "faxNumber": "nl - Fax Number"
+      }
+    },    
     "estimateItem": {
       "id": "nl - Id",
       "parentItemId": "nl - Parent Id",

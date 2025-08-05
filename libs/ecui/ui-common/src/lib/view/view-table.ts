@@ -188,7 +188,7 @@ export class ViewTable {
         this._rowCreatedNotify = callback;
     }
 
-   public set orderOverride(callback: (record: object, fieldNme: string, dataType: DataType, value: any) => number) {
+   public set orderOverride(callback: (record: object, fieldName: string, dataType: DataType, value: any) => number) {
         this._orderOverride = callback;
     }
 

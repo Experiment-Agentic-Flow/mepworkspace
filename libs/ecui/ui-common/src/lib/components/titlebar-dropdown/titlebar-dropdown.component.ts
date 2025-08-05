@@ -1,7 +1,7 @@
 import { Component, Input, EventEmitter, Output, OnInit, OnDestroy } from "@angular/core";
 import { Subject } from "rxjs";
 import { BaseDropdown } from "../bs-dropdown/base-dropdown/base-dropdown";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 
 export interface TitleBarItem {
   id: string; 

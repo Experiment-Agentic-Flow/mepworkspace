@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ModelPropertiesFilterType } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({

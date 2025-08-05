@@ -7,6 +7,7 @@ import { TextInputRules } from "@hcworkspace/ecui/utils-common";
 import { FormulaSearchProvider } from "./formula-search-provider";
 
 export class DataEntryLogic {
+    dataEntryMode: DataEntryMode;
     textInputLogic: TextInputLogic;
     textInputEscapeKeyReverts: boolean;
     textInputRestoreFocusOnError: boolean;
@@ -14,7 +15,7 @@ export class DataEntryLogic {
     autoCompleteInitialSelectedIndex = 0;
     comboBoxTextFieldName: string; // optional
     comboBoxSource: { id: string }[];
-    comboBoxSelectedId: string = undefined;
+    comboBoxSelectedId: string;
     checkBoxComboBoxSelectedIds: string[] = [];
     checkBoxComboBoxHasOkCancel = false;
     includeMagicLabel: boolean;
@@ -32,16 +33,22 @@ export class DataEntryLogic {
     shouldCompactSpaces = true;
     isBubbleErrorToolTip = false;
     isCustomCheckBoxChecked= false;
-
+    colClassNumber: number;
+    dateTimeValue: Date;
+    dateTimeShowShort = true;
+    dateTimeShowDate = true;
+    dateTimeShowTime = true;
+    dateTimeValidator = (date: Date) => true;
+    
     public fieldLostFocus: (id: string, fieldName: string) => void;
 
     constructor(public id: string, public value: string | number | boolean | object | undefined, public dataEntryInfo: DataEntryInfo, public dataChanged: (id: string, fieldName: string, dataType: DataType, value: any) => void) {
         const dataEntryMode = dataEntryInfo.dataEntryMode;
-        if (dataEntryMode === DataEntryMode.TextInput || dataEntryMode === DataEntryMode.AutoComplete) {
-            let mode = TextInputLogicMode.Text;
+        if (dataEntryMode === DataEntryMode.TextInput || dataEntryMode === DataEntryMode.AutoComplete  || dataEntryMode === DataEntryMode.UnitAutoComplete) {
+            let mode = dataEntryInfo.textInputLogicMode ?? TextInputLogicMode.Text;
             let valueStringOrNumber: string | number;
             if (dataEntryInfo.dataType === DataType.Number) {
-                mode = TextInputLogicMode.FloatingPoint;
+                mode = dataEntryInfo.textInputLogicMode ?? TextInputLogicMode.FloatingPoint;
                 valueStringOrNumber = typeof value === "number" ? value : 0;
             } else {
                 valueStringOrNumber = typeof value === "string" ? value : (value ? value.toString() : "");
@@ -57,18 +64,14 @@ export class DataEntryLogic {
                 this.textInputLogic.validatorKey = () => this.validateTextInputOnKey();
                 this.textInputLogic.validatorBlur = () => this.validateTextInputOnBlur();
             }
-            else{
-                // TextInput does validation itself, no need to here
-                // if (dataEntryInfo.dataType === DataType.Number) {
-                //     this.textInputLogic.validatorKey = () => this.validateNumberTextInputOnKey();
-                // }
-            }
 
-            if (dataEntryMode === DataEntryMode.AutoComplete) {
-                // Let AC show error since TI may not wrap long message
+            if (dataEntryMode === DataEntryMode.AutoComplete || dataEntryMode === DataEntryMode.UnitAutoComplete) {
+                // Let the autocomplete show error since textInput may not wrap long message
                 this.textInputLogic.showError = false;
             }
-        }
+        } 
+
+        this.dataEntryMode = dataEntryMode;
 
         // defaults
         this.includeMagicLabel = true;
@@ -84,6 +87,21 @@ export class DataEntryLogic {
         if (dataEntryMode === DataEntryMode.CheckboxComboBox) {
             this.comboBoxSource = [];
         }
+
+        if (dataEntryMode === DataEntryMode.DateTimePicker) {
+            if (dataEntryInfo.dateTimeValidator) {
+                this.dateTimeValidator = dataEntryInfo.dateTimeValidator
+            }
+            
+            if (value instanceof Date)
+                this.dateTimeValue = value;
+            else if (typeof value === "string") {
+                if ( ! value)
+                    this.dateTimeValue = undefined;
+                else
+                    this.dateTimeValue = new Date(value);
+            }
+        }        
     }
 
     private textInputErrorStateChanged = (inErrorState: boolean) => {
@@ -94,7 +112,7 @@ export class DataEntryLogic {
 
     update(value: string | number | boolean | Date | undefined) {
         const dataEntryMode = this.dataEntryInfo.dataEntryMode;
-        if (dataEntryMode === DataEntryMode.TextInput || dataEntryMode === DataEntryMode.AutoComplete) {
+        if (dataEntryMode === DataEntryMode.TextInput || dataEntryMode === DataEntryMode.AutoComplete || dataEntryMode === DataEntryMode.UnitAutoComplete) {
             let valueStringOrNumber: string | number;
             if (this.dataEntryInfo.dataType === DataType.Number) {
                 valueStringOrNumber = typeof value === "number" ? value : 0;
@@ -144,10 +162,11 @@ export class DataEntryLogic {
                 }
              case TextInputRulesCharacterTest.isAlphaNumericSpecials3: {
                  if ( !value.isAlphaNumericSpecials3())
-                     errorCode = "FieldDataError_FieldMustBeSpecial3";
+                     errorCode = "fieldMustBeSpecial3";
 
                  break;
                  }
+              
             }
 
         return errorCode;
@@ -169,7 +188,7 @@ export class DataEntryLogic {
             }
         }
 
-        if (!errorCode && this.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete && this.textInputLogic.hasValue) {
+        if (!errorCode && (this.dataEntryInfo.dataEntryMode === DataEntryMode.AutoComplete || this.dataEntryInfo.dataEntryMode === DataEntryMode.UnitAutoComplete) && this.textInputLogic.hasValue) {
           const ret = this.autoCompleteProvider.suggest(this.textInputLogic.value);
           if (ret === 0) {
               errorCode = "noMatchesFound";
@@ -235,7 +254,7 @@ export class DataEntryLogic {
             this.comboBoxSource = source;
     }
 
-    setUpUnits(units: {code: string}[]) {
+    setUpUnitAutoComplete(units: {code: string}[]) {
         const provider = new UnitSearchProvider();
         this.autoCompleteProvider = provider;
 
@@ -285,17 +304,15 @@ export class DataEntryLogic {
       }
     }
 
-
-
-  setUpKeyQuantityTypes(keyQuantityTypes: {name: string}[]) {
+    setupByNameAutoComplete(namedObjects: {name: string}[]) {
       const provider = new NameSearchProvider();
       this.autoCompleteProvider = provider;
 
-      if (keyQuantityTypes) {
-          provider.setItems(keyQuantityTypes);
+      if (namedObjects) {
+          provider.setItems(namedObjects);
           provider.reloadSuggestions();
       }
-  }
+    }
 
     // formulaId is the assigned formula
     setUpFormulas(formulas: { id: string, name: string}[]) {
@@ -407,6 +424,15 @@ export class DataEntryLogic {
             this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, this.checkBoxComboBoxSelectedIds);
         }
     }
+
+    onDateValueChanged(date: Date) {
+        let value: string; 
+        if (date instanceof Date)
+            value = date.toISOString();
+
+        this.dataChanged(this.id, this.dataEntryInfo.fieldName, this.dataEntryInfo.dataType, value);
+    }
+
     // it is not the job of DataEntryLogic to do number validation, TextInputComponent does it
     /*
     validateNumberTextInputOnKey() {
@@ -425,7 +451,7 @@ export class DataEntryLogic {
     
     get comboBoxText() {
         let text = "";
-        if (this.comboBoxSelectedId) {
+        if (this.comboBoxSelectedId != undefined) {
             const found = this.comboBoxSource.find(item => item.id === this.comboBoxSelectedId);
             if (found) {
                 const fieldName = this.comboBoxTextFieldName ? this.comboBoxTextFieldName : "name";
@@ -491,6 +517,7 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     dataType: DataType;
     align: AlignText;
     width: any;
+    colClassNumber: number;
     format: string;
     isReadOnly: boolean;
     nonEditable: boolean; // is this column typeable into, based on the data
@@ -498,10 +525,12 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
     visible: boolean;
     locked: boolean; // has the user locked out editing, even though the data type allows it
     dataEntryMode: DataEntryMode;
+    textInputLogicMode?: TextInputLogicMode;
     textInputRules?: TextInputRules;
     required: boolean;
-    valueToTextMap: ValueToText[];
-
+    valueToTextMap?: ValueToText[];
+    dateTimeValidator?: (date: Date) => boolean;
+    
     constructor(
         dataEntryMode: DataEntryMode,
         fieldName: string,
@@ -510,6 +539,7 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
         width: any = 60,
         align: AlignText = "left",
         format?: string,
+        textInputLogicMode?: TextInputLogicMode,
         textInputRules?: TextInputRules,
         isReadOnly: boolean = false,
         valueToTextMap?: ValueToText[]) {
@@ -527,6 +557,7 @@ export class DataEntryInfo { // TODO: restore: implements ColumnInfo {
         this.locked = false;
         this.visible = true;
         this.textInputRules = textInputRules;
+        this.textInputLogicMode = textInputLogicMode,
         this.valueToTextMap = valueToTextMap;
     }
 }

@@ -17,7 +17,7 @@
     <div class="tree-container-wrapper" #treeContainer>
       <div *ngIf="toggleTreeView" class="tree-container">
         <mep-tree-view
-          [isBasicTreeStucture]="isBasicTreeStucture"
+          [isBasicTreeStructure]="isBasicTreeStructure"
           (treeViewChanged)="onTreeViewChanged()"
         ></mep-tree-view>
       </div>
@@ -53,18 +53,15 @@
               ></mep-multi-select-checkbox>
             </ng-container>
 
-            <ng-container *ngIf="!selectedProducts.length">
-              <p class="total-result-count">{{ totalResultCount }} results</p>
-            </ng-container>
+            <p class="items-count">{{ itemsCountText }}</p>
 
-            <ng-container *ngIf="selectedProducts.length">
-              <mep-multi-download-toolbar
-                [selectedProducts]="selectedProducts"
-                [isMaxSelectionReached]="isMaxSelectionReached"
-                [totalResultCount]="totalResultCount"
-                [isBasicTreeStucture]="isBasicTreeStucture"
-              ></mep-multi-download-toolbar>
-            </ng-container>
+            <mep-multi-download-toolbar
+              class="multi-download-toolbar"
+              [selectedProducts]="selectedProducts"
+              [isMaxSelectionReached]="isMaxSelectionReached"
+              [totalResultCount]="totalResultCount"
+              [isBasicTreeStructure]="isBasicTreeStructure"
+            ></mep-multi-download-toolbar>
           </div>
           <div class="view-toggle-container">
             <div
@@ -183,20 +180,17 @@
     </div>
   </div>
 </div>
-<mep-product-popup *ngIf="isProductPopupVisible$ | async" [isBasicTreeStucture]="isBasicTreeStucture">
+<mep-product-popup *ngIf="isProductPopupVisible$ | async" [isBasicTreeStructure]="isBasicTreeStructure">
 </mep-product-popup>
-<mep-downloads-popup
-  *ngIf="isDownloadsPopupVisible$ | async"
-  [isBasicTreeStucture]="isBasicTreeStucture"
-></mep-downloads-popup>
+<mep-downloads-popup *ngIf="isDownloadsPopupVisible$ | async"></mep-downloads-popup>
 <mep-sign-in-popup *ngIf="isSignInPopupVisible$ | async"></mep-sign-in-popup>
 <mep-route-folder-popup
   *ngIf="routePopupData.visible"
   [screenType]="routePopupData.screenType"
-  [isBasicTreeStucture]="isBasicTreeStucture"
 ></mep-route-folder-popup>
 <mep-guest-popup *ngIf="isGuestPopupVisible$ | async"></mep-guest-popup>
 <mep-file-replacement-popup *ngIf="isFileReplacePopupVisible$ | async"></mep-file-replacement-popup>
 <mep-confirm-download-popup *ngIf="isConfirmDownloadPopupVisible$ | async"></mep-confirm-download-popup>
 <mep-report-fitting-issues-popup *ngIf="isReportFittingIssuesPopupVisible$ | async"></mep-report-fitting-issues-popup>
 <mep-request-status-popup *ngIf="isRequestStatusPopupVisible$ | async"></mep-request-status-popup>
+<mep-download-inprogress-popup *ngIf="isDownloadInProgressPopupVisible$ | async"></mep-download-inprogress-popup>
