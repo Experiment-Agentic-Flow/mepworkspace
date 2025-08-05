@@ -7,6 +7,7 @@ import DataSource from 'devextreme/data/data_source';
 import { take, tap } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { AuditTrailUpdateService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +20,8 @@ export class CustomItemDataSourceBuilderService {
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private stateService: StateService
+    private stateService: StateService,
+    private auditTrailUpdateService: AuditTrailUpdateService
   ) {
     this.stateService.selectedEstimateId$.subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
@@ -48,6 +50,13 @@ export class CustomItemDataSourceBuilderService {
       },
       loadUrl: loadUrl,
       updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
+      onUpdated: (key, values) => {
+        // Notify audit trail only when an item is successfully updated
+       if (key) {
+          this.auditTrailUpdateService.notifyEstimateItemUpdate();
+        }
+        return values;
+      },
       errorHandler: (error) => errorHandler(error),
     };
 
