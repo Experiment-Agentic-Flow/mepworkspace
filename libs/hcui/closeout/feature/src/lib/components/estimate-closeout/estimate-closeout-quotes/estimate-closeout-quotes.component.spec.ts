@@ -7,10 +7,11 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
-import { CloseoutQuote, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { signal } from '@angular/core';
 import CustomStore from 'devextreme/data/custom_store';
+import { of } from 'rxjs';
 
 describe('EstimateCloseoutQuotesComponent', () => {
 
@@ -41,6 +42,17 @@ describe('EstimateCloseoutQuotesComponent', () => {
     const estimateApi = MockService(EstimatesApi, {
       selectedEstimateId: signal('estimateId'),
     });
+
+    const facadeStub = MockService(CloseoutQuotesFacade, {
+      quoteCreated: jest.fn(),
+      quoteCreatedSuccess$: signal(null),
+      quoteUpdatedSuccess$: of({
+        quoteId: 'quoteId',
+        cost: 100,
+        netCost: 100,
+        quoteTotal: 100,
+      }),
+    } as any);
    
     TestBed.configureTestingModule({
       declarations: [
@@ -61,6 +73,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
         { provide: EstimateCloseoutQuotesGridConfig, useValue: estimateCloseoutQuotesGridConfig },
         { provide: CustomStoreProviderService, useFactory: () => customStoreProviderService },
         { provide: EstimatesApi, useFactory: () => estimateApi },
+        { provide: CloseoutQuotesFacade, useFactory: () => facadeStub },
       ],
     })
     .overrideComponent(EstimateCloseoutQuotesComponent, {
