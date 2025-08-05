@@ -121,6 +121,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.cancelRun(isExternal);
   }
 
+  endRun(): void {
+    this.sharedGraphicalTakeoffFacade.endRun();
+  }
+
   enableTakeoffEditing(): void {
     this.sharedGraphicalTakeoffFacade.enableTakeoffEditing();
   }
