@@ -18,7 +18,7 @@ import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimatin
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store, StoreModule } from '@ngrx/store';
@@ -662,6 +662,7 @@ describe('DrawingsEffects', () => {
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
         runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: false,
       };
 
       actions$ = hot('-a-|', {
@@ -689,6 +690,7 @@ describe('DrawingsEffects', () => {
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
         runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: false,
       };
 
       actions$ = hot('-a-|', {
@@ -2155,7 +2157,7 @@ describe('DrawingsEffects', () => {
       });
     });
 
-    it('when handleScaleChange is undefined, should call only facade.editDrawingScale if scaleMultiplier is 1', () => {
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale and not dispatch if scaleMultiplier is 1', () => {
       const invalidScaleMultiplier = 1;
 
       const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
@@ -2175,13 +2177,14 @@ describe('DrawingsEffects', () => {
         }),
       });
 
+      expect(drawingsEffects.scaleChange$).toBeObservable(hot('-'));
       expect(drawingsEffects.scaleChange$).toSatisfyOnFlush(() => {
         expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, mockScale, mockDrawing.scaleId);
         expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
       });
     });
 
-    it('when handleScaleChange is undefined, should call only facade.editDrawingScale if scaleMultiplier is Infinity', () => {
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale and not dispatch if scaleMultiplier is Infinity', () => {
       jest.clearAllMocks();
       const infiniteScaleMultiplier = Infinity;
 
@@ -2202,13 +2205,14 @@ describe('DrawingsEffects', () => {
         }),
       });
 
+      expect(drawingsEffects.scaleChange$).toBeObservable(hot('-'));
       expect(drawingsEffects.scaleChange$).toSatisfyOnFlush(() => {
         expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, mockScale, mockDrawing.scaleId);
         expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
       });
     });
 
-    it('when handleScaleChange is undefined, should call only facade.editDrawingScale if newScale type is NoScale', () => {
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale and not dispatch if newScale type is NoScale', () => {
       jest.clearAllMocks();
       const noScaleType = { ...mockScale, scaleType: ScaleType.NoScale };
 
@@ -2229,13 +2233,14 @@ describe('DrawingsEffects', () => {
         }),
       });
 
+      expect(drawingsEffects.scaleChange$).toBeObservable(hot('-'));
       expect(drawingsEffects.scaleChange$).toSatisfyOnFlush(() => {
         expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, noScaleType, mockDrawing.scaleId);
         expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
       });
     });
 
-    it('when handleScaleChange is undefined, should call only facade.editDrawingScale if drawing.scale.scaleType is NoScale', () => {
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale if drawing.scale.scaleType and not dispatch is NoScale', () => {
       jest.clearAllMocks();
       const drawingWithNoScale = {
         ...mockDrawing,
@@ -2259,6 +2264,7 @@ describe('DrawingsEffects', () => {
         }),
       });
 
+      expect(drawingsEffects.scaleChange$).toBeObservable(hot('-'));
       expect(drawingsEffects.scaleChange$).toSatisfyOnFlush(() => {
         expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(
           drawingWithNoScale.id,
@@ -2269,7 +2275,7 @@ describe('DrawingsEffects', () => {
       });
     });
 
-    it('when handleScaleChange is undefined, should not call any service methods if newScale is null', () => {
+    it('when handleScaleChange is undefined, should not call any service methods or dispatch if newScale is null', () => {
       const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
         handleScaleChange: undefined,
       });
@@ -2287,13 +2293,14 @@ describe('DrawingsEffects', () => {
         }),
       });
 
+      expect(drawingsEffects.scaleChange$).toBeObservable(hot('-'));
       expect(drawingsEffects.scaleChange$).toSatisfyOnFlush(() => {
         expect(drawingsFacade.editDrawingScale).not.toHaveBeenCalled();
         expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
       });
     });
 
-    it('when handleScaleChange is undefined, should not call any service methods if drawing is null', () => {
+    it('when handleScaleChange is undefined, should not call any service methods or dispatch if drawing is null', () => {
       const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
         handleScaleChange: undefined,
       });
@@ -2311,6 +2318,7 @@ describe('DrawingsEffects', () => {
         }),
       });
 
+      expect(drawingsEffects.scaleChange$).toBeObservable(hot('-'));
       expect(drawingsEffects.scaleChange$).toSatisfyOnFlush(() => {
         expect(drawingsFacade.editDrawingScale).not.toHaveBeenCalled();
         expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();

@@ -1,6 +1,6 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { SharedUserInterfaceMepToolbarModule } from './shared-user-interface-mep-toolbar.module';
-import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 
 describe('SharedUserInterfaceMepToolbarModule', () => {
   beforeEach(waitForAsync(() => {

@@ -1,10 +1,10 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable } from 'rxjs';
 import { CableFacade, GenericCpcConductor, GenericCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { FormsModule } from '@angular/forms';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 defineCustomElements();
 
 @Component({
@@ -18,10 +18,12 @@ export class CableSheathedCpcComponent {
 
   sheathedCpc$: Observable<GenericCpcConductor | undefined>;
   sheathedCpcOpts$: Observable<GenericCpcConductorOptions | undefined>;
+  isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private cableFacade: CableFacade) {
     this.sheathedCpc$ = cableFacade.sheathedCpc$;
     this.sheathedCpcOpts$ = cableFacade.sheathedCpcOpts$;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   updateSheathedCpc(sheathedCpc: GenericCpcConductor, isChecked: boolean) : void {

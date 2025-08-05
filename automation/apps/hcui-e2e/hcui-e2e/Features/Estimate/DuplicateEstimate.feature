@@ -1,4 +1,3 @@
-@Ignore
 Feature: DuplicateEstimate
 
 Scenario: Duplicate Estimate Details
@@ -92,6 +91,56 @@ Scenario: Duplicate Estimate with multiple drawings
   And the estimator navigates to all estimates page
   When the estimator duplicates the estimate
   Then the data for drawings is displayed correctly in the duplicated estimate
+
+Examples:
+    | regionIndustry |
+    | USElec         |
+
+Scenario: Duplicate Estimate with new style
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a project, estimate and uploads a drawing
+  And the estimator adds a new style
+  And the estimator navigates to all estimates page
+  When the estimator duplicates the estimate
+  Then the data for styles is displayed correctly in the duplicated estimate
+
+  Examples:
+    | regionIndustry |
+    | USElec         |
+
+Scenario: Duplicate Estimate with new layer
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator has created an estimate with drawing  
+  And the estimator creates a new layer with default style
+  And the estimator navigates to all estimates page
+  When the estimator duplicates the estimate
+  Then the data for layer is displayed correctly in the duplicated estimate
+
+Examples:
+    | regionIndustry |
+    | USElec         |
+
+Scenario: Duplicate Estimate with annotations and estimate line items in Graphical
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a Count based Item Library item in Graphical Takeoff
+  And the estimator takeoff a Count only Assembly item in Graphical Takeoff for Copy Estimate
+  And the estimator takeoff a Length based Custom item in Graphical Takeoff for Copy Estimate
+  And the estimator navigates to all estimates page
+  When the estimator duplicates the estimate
+  Then the data for annotations and estimate line items is displayed correctly in the duplicated estimate
+
+Examples:
+    | regionIndustry |
+    | USElec         |
+
+Scenario: Duplicate Estimate with estimate line items in Fullscreen
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a Count based Item Library item from Favorites in Full screen Takeoff
+  #And the estimator takeoff a count based Trade Service item in Fullscreen Takeoff for Copy Estimate
+  And the estimator takeoff a Length only Assembly item in Fullscreen Takeoff for Copy Estimate
+  And the estimator navigates to all estimates page
+  When the estimator duplicates the estimate
+  Then the data for estimate line items is displayed correctly in the duplicated estimate
 
 Examples:
     | regionIndustry |

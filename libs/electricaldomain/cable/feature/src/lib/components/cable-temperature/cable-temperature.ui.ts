@@ -1,9 +1,9 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
 import { filter, Observable, pairwise } from 'rxjs';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 import { CableFacade, CableThermalProperties, CableThermalPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { OverrideButtonsComponent } from "@hcworkspace/electricaldomain/common/components/override-buttons";
@@ -33,6 +33,8 @@ export class CableTemperatureUi implements OnInit {
 
   overrideCa: number | null = null;
 
+  isInputEnabledSignal: Signal<boolean>; 
+
   private isTempValid: boolean;
   private isOverrideCaValid: boolean;
 
@@ -42,6 +44,7 @@ export class CableTemperatureUi implements OnInit {
     this.calculatedCa$ = cableFacade.fetchedCalculatedCa$;
     this.isTempValid = true;
     this.isOverrideCaValid = true; 
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
 
     cableFacade.thermalSettings$.pipe(takeUntilDestroyed()).subscribe(ctp => this.overrideCa = ctp?.overrideCa ?? null);
 

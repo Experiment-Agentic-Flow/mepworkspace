@@ -1,8 +1,8 @@
 import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule, TranslocoLocaleService, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule, TranslocoLocaleService, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { Store } from '@ngrx/store';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -288,6 +288,36 @@ describe('AppComponent', () => {
       const initLogRocketSpy = jest.spyOn(logRocketService, 'initLogRocket').mockImplementation(() => {});
       app.ngOnInit();
       expect(initLogRocketSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('Window storage event listener', () => {
+    it('should dispatch Storage action when event key is not WBS_FEATURE_KEY or URL is not /primary-drawing', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      const event = new StorageEvent('storage', {
+        key: 'someKey',
+        url: 'http://example.com/some-path',
+      });
+
+      window.dispatchEvent(event);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(new Storage('someKey'));
+    });
+
+    it('should not dispatch Storage action when event key is WBS_FEATURE_KEY and URL is /primary-drawing', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      const event = new StorageEvent('storage', {
+        key: WBS_FEATURE_KEY,
+        url: 'http://example.com/primary-drawing',
+      });
+
+      window.dispatchEvent(event);
+
+      expect(dispatchSpy).not.toHaveBeenCalled();
     });
   });
 });

@@ -11,7 +11,7 @@ import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-int
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTemplateDirective, DxTreeListComponent } from 'devextreme-angular';
 import { DxiColumnComponent, DxoRowDraggingComponent, DxoSelectionComponent } from 'devextreme-angular/ui/nested';
 import ArrayStore from 'devextreme/data/array_store';
@@ -203,6 +203,60 @@ describe('ContentListTreeComponent', () => {
           expect.objectContaining({
             template: 'addAction',
             location: 'after',
+          })
+        );
+      });
+
+      it('should use an addDropDownButton with the addAction in the drop down aswell as any custom actions, if any custom add actions have been set', () => {
+        initComponent();
+        component.customAddActions = [
+           {
+            id: 'addListFromSchedules',
+            text: "Add List From Schedules",
+          },
+        ]
+
+        component.ngOnInit();
+
+        expect(component.toolbarItems.length).toBe(5);
+        expect(component.toolbarItems[0]).toEqual(
+          expect.objectContaining({
+            template: 'customAction',
+            location: 'before',
+          })
+        );
+        expect(component.toolbarItems[1]).toEqual(
+          expect.objectContaining({
+            template: 'customAction',
+            location: 'before',
+          })
+        );
+        expect(component.toolbarItems[2]).toEqual(
+          expect.objectContaining({
+            template: 'deleteAction',
+            location: 'after',
+          })
+        );
+        expect(component.toolbarItems[3]).toEqual(
+          expect.objectContaining({
+            template: 'editAction',
+            location: 'after',
+          })
+        );
+        expect(component.toolbarItems[4]).toEqual(
+          expect.objectContaining({
+            template: 'addDropDownButtonAction',
+            location: 'after',
+            items: [
+              expect.objectContaining({
+                id: 'addList',
+                text: 'listManagement.contentListsTree.toolbar.createList',
+              }),
+              expect.objectContaining({
+                id: 'addListFromSchedules',
+                text: "Add List From Schedules",
+              }),
+            ]
           })
         );
       });

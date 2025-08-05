@@ -26,7 +26,7 @@ EstimateItemGroupRow,
 EstimateItemParentFooter,
 } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { CostCategory, CostLibraryItemService, ItemsPatchChunk } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
 RepriceDetails,
@@ -43,7 +43,7 @@ import { StateService } from '../../../application-services/state.service';
 import { Pass } from '../../../data/pass';
 import { WbsChooser } from '../helpers/WbsChooser';
 import { CostItem } from '../../../data/CostItem';
-import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { UserAppSettingsReprice } from '@hcworkspace/ecui/ui-common-model';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { WbsItem } from '../../../data/wbs-hierarchy-type-item';

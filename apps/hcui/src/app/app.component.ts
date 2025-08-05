@@ -6,16 +6,17 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-access';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { WBS_FEATURE_KEY } from '@hcworkspace/hcui/wbs/data-access';
+import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { Store } from '@ngrx/store';
-import { validateDevExtremeLicense } from 'devextreme-validator';
 import { locale } from 'devextreme/localization';
 import { Subject, combineLatest } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { AppState, Storage } from './+state/app.reducer';
 import { menuType } from './menu/menu-type';
+import { validateDevExtremeLicense } from 'devextreme-validator';
 
 validateDevExtremeLicense();
 
@@ -98,6 +99,17 @@ export class AppComponent implements OnInit, OnDestroy {
       });
 
     this.renderer.listen('window', 'storage', (event) => {
+      // This if is a workaround for the issue where the windows storage event is triggered to sync the WBS_FEATURE state
+      // of the primary drawing tab with WBS_FEATURE state of the split window tab that result with the deleting of the activeNodes
+      // in the WBS_FEATURE state of the split window tab because in the primary drawing the WBS_FEATURE state is null.
+      // Task: HON-32246
+      if (event.url) {
+        const sourceUrl = new URL(event.url);
+
+        if (sourceUrl.pathname === '/primary-drawing' && event.key == WBS_FEATURE_KEY) {
+          return;
+        }
+      }
       this.store.dispatch(new Storage(event.key));
     });
 

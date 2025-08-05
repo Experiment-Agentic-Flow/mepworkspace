@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DataLoadErrorComponent } from './data-load-error.component';
 
 describe('DataLoadErrorComponentComponent', () => {

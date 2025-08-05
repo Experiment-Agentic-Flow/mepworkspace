@@ -27,6 +27,7 @@
 }
 
 ::ng-deep .user-profile-popup {
+  position: fixed !important;
   .dx-overlay-content {
     background-color: $primary-prog-grey8;
     border-radius: 4px !important;
@@ -46,9 +47,12 @@
 }
 
 .user-email {
-  word-break: break-word;
+  white-space: nowrap;
   font-size: $font-size-12;
   margin-bottom: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 185px; 
 }
 
 .user-settings-button {

@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, Output } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, Output, input } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 
 defineCustomElements()
@@ -21,6 +21,7 @@ export class OverrideButtonsComponent {
   @Input() shouldOverride! : boolean;
   @Input() lockBtnToolTip: string | undefined | null;
   @Input() unlockBtnToolTip: string | undefined | null;
+  @Input() isInputEnabledValue: boolean = true;
 
   @Output() updateOverride: EventEmitter<boolean> = new EventEmitter();
 

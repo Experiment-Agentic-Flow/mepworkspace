@@ -20,7 +20,7 @@ import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimatin
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 
@@ -47,7 +47,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     return assemblyDetails$.pipe(
       map((assembly) => {
         const item: ContentItem = {
-          assemblyType: null, // Will be calculated right after
+          assemblyType: assembly.assemblyType,
           assemblyCategory: assembly.assemblyCategory ?? AssemblyCategory.Assembly, // Default to Assembly if not specified
           itemId: assembly.assemblyId ? assembly.assemblyId : assemblyId,
           itemDescription: assembly.name,
@@ -68,16 +68,9 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           },
         };
 
-        let childrenCalculationTypes: CalculationBaseType[] = [];
-        item.children.forEach((child) => {
-          childrenCalculationTypes.push(child.assemblyItemCalculationBase);
-        });
-
-        item.assemblyType = childrenCalculationTypes.includes(CalculationBaseType.Count)
-          ? childrenCalculationTypes.includes(CalculationBaseType.Length)
-            ? AssemblyType.LengthAndCount
-            : AssemblyType.Count
-          : AssemblyType.Length;
+        if (item.children.length > 0) {
+          item.assemblyType = this.determineAssemblyTypeFromChildren(item.children);
+        }
 
         switch (item.assemblyType) {
           case AssemblyType.Count: {
@@ -113,6 +106,10 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           itemDescription: component.productName,
           itemType: component.productClass,
           manufacturerName: component.manufacturerName,
+          installationType: component.installationType,
+          material: component.material,
+          color: component.color,
+          finish: component.finish,
           size: this.determineSize(component.componentName),
           catalogNumber: component.catalogNumber,
           quantity: component.quantity,
@@ -128,7 +125,7 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           assemblyItemCalculationBase: component.calculationType,
           itemProps: {
             isQuotedItem: component.isQuotedItem,
-          }
+          },
         }
     );
     return mappedItems;
@@ -165,5 +162,25 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
     return isCustomLibrary
       ? this.laborHelperService.getCustomItemLaborValueFromLaborValues(laborHours, laborValues, this.laborUnits)
       : discoveryItemMapper.laborHoursFromLaborValue(laborHours, laborValues, this.laborUnits);
+  }
+
+  private determineAssemblyTypeFromChildren(children: ContentItem[]): AssemblyType {
+    // Extract calculation types from children
+    const childrenCalculationTypes: CalculationBaseType[] = children.map(
+      (child) => child.assemblyItemCalculationBase
+    );
+
+    // Check for presence of Count and Length calculation types
+    const hasCount = childrenCalculationTypes.includes(CalculationBaseType.Count);
+    const hasLength = childrenCalculationTypes.includes(CalculationBaseType.Length);
+
+    // Determine assembly type based on calculation types
+    if (hasCount && hasLength) {
+      return AssemblyType.LengthAndCount;
+    } else if (hasCount) {
+      return AssemblyType.Count;
+    } else {
+      return AssemblyType.Length;
+    }
   }
 }

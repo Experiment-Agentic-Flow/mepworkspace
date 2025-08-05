@@ -2,7 +2,7 @@ import { Component, EventEmitter, signal, ViewChild } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { SvgIconComponent } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
@@ -223,6 +223,26 @@ describe('ToolbarTemplatesComponent', () => {
 
       const toolbarItem = {
         template: 'dropDownButtonAction',
+        items: [{ id: 'test_item', itemClicked: jest.fn() }],
+      };
+      component.toolbarItems = [toolbarItem];
+
+      fixture.detectChanges();
+
+      const button = fixture.debugElement.nativeElement.querySelector(`#test_item`) as HTMLElement;
+      button.click();
+
+      expect(toolbarItem.items[0].itemClicked).toHaveBeenCalledWith(toolbarItem.items[0]);
+    });
+  });
+
+   describe('addDropDownButtonAction', () => {
+    it(`should invoke the addDropDownButton items click event handler when an item in the dropdown is clicked`, () => {
+      const fixture = TestBed.createComponent(WrapperComponent);
+      const component = fixture.componentInstance;
+
+      const toolbarItem = {
+        template: 'addDropDownButtonAction',
         items: [{ id: 'test_item', itemClicked: jest.fn() }],
       };
       component.toolbarItems = [toolbarItem];

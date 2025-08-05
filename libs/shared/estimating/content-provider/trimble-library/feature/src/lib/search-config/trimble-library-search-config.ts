@@ -40,7 +40,12 @@ export class TrimbleLibrarySearchConfig implements ContentSearchProviderConfig {
   }
 
   private customLoad(gridStoreKey: string): any {
-    return JSON.parse(localStorage.getItem(gridStoreKey));
+    const storedState = localStorage.getItem(gridStoreKey);
+    const state = JSON.parse(storedState);
+    if (state && typeof state === 'object' && 'pageIndex' in state) {
+      delete state.pageIndex; // Delete pageIndex to avoid issues with pagination
+    }
+    return state;
   }
 
   private customSave(state: any, gridStoreKey: string) {

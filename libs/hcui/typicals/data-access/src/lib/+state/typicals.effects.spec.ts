@@ -1,18 +1,23 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
+import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TakeoffOrchestratorCommands } from '@hcworkspace/takeoff/orchestrator/api';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { cold, hot } from 'jasmine-marbles';
+import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
 import { TypicalsService } from '../services/typicals.service';
 import * as TypicalsActions from './typicals.actions';
 import { TypicalsEffects } from './typicals.effects';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { cold, hot } from 'jasmine-marbles';
-import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
-import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('TypicalsEffects', () => {
   let actions$: Observable<any>;
   let effects: TypicalsEffects;
+  let featureFlagsApi: FeatureFlagsApi;
 
   let typicalsServiceStub: TypicalsService = <any>{
     createTypical() {},
@@ -28,6 +33,10 @@ describe('TypicalsEffects', () => {
   };
 
   beforeEach(() => {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -43,8 +52,11 @@ describe('TypicalsEffects', () => {
         { provide: TypicalsService, useFactory: () => typicalsServiceStub },
         { provide: MepToastService, useValue: toastServiceStub },
         provideMockActions(() => actions$),
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
+
+    jest.clearAllMocks();
   });
 
   it('should be created', () => {
@@ -81,7 +93,7 @@ describe('TypicalsEffects', () => {
 
       effects.createTypical$.subscribe((result) => resultData.push(result));
 
-      expect(serviceSpy).toHaveBeenCalledTimes(2);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(resultData[0]).toEqual(TypicalsActions.typicalError());
     });
 
@@ -154,10 +166,18 @@ describe('TypicalsEffects', () => {
   });
 
   describe('editTypicals$', () => {
-    it('should call editTypical() method and dispatch typicalEditSuccess action when service result is Ok on edit and deletedLineItemIdsWithLinkedAnnotations is not valid', () => {
+    it('should call editTypical() method and dispatch typicalEditSuccess action when service result is Ok on edit and deletedLineItemIdsWithLinkedAnnotations is not valid and TruEst_DEV_FaultToleranceUpdate FF is false', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_DEV_FaultToleranceUpdate') {
+          return signal(false);
+        }
+      });
+
       const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
       const deletedLineItemIdsWithLinkedAnnotations = [];
-      actions$ = of(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations }));
+      const estimateId = '123';
+      actions$ = of(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations, estimateId }));
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const serviceSpy = jest.spyOn(typicalsServiceStub, 'editTypical').mockReturnValue(of(true));
@@ -172,10 +192,18 @@ describe('TypicalsEffects', () => {
       expect(resultData[0]).toEqual(TypicalsActions.editTypicalSuccess({ typicalHeaderId: '111' }));
     });
 
-    it('should call editTypical() method and dispatch deleteAnnotationGroupsByItemIdsFromTypical action when service result is Ok and deletedLineItemIdsWithLinkedAnnotations is valid', () => {
+    it('should call editTypical() method and dispatch deleteAnnotationGroupsByItemIdsFromTypical action when service result is Ok and deletedLineItemIdsWithLinkedAnnotations is valid and TruEst_DEV_FaultToleranceUpdate FF is false', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_DEV_FaultToleranceUpdate') {
+          return signal(false);
+        }
+      });
+
       const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
       const deletedLineItemIdsWithLinkedAnnotations = ['1', '2', '3'];
-      actions$ = of(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations }));
+      const estimateId = '123';
+      actions$ = of(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations, estimateId }));
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const serviceSpy = jest.spyOn(typicalsServiceStub, 'editTypical').mockReturnValue(of(true));
@@ -186,11 +214,18 @@ describe('TypicalsEffects', () => {
 
       effects.editTypical$.subscribe((result) => resultData.push(result));
 
-      expect(serviceSpy).toHaveBeenCalledTimes(2);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(resultData[0]).toEqual(AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical(['1', '2', '3']));
     });
 
-    it('should call editTypical() method and dispatch typicalError action when service result is not Ok on edit', () => {
+    it('should call editTypical() method and dispatch typicalError action when service result is not Ok on edit and TruEst_DEV_FaultToleranceUpdate FF is false', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_DEV_FaultToleranceUpdate') {
+          return signal(false);
+        }
+      });
+
       actions$ = of(TypicalsActions.editTypical);
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
@@ -202,7 +237,7 @@ describe('TypicalsEffects', () => {
 
       effects.editTypical$.subscribe((result) => resultData.push(result));
 
-      expect(serviceSpy).toHaveBeenCalledTimes(3);
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
       expect(resultData[0]).toEqual(TypicalsActions.typicalError());
     });
 
@@ -210,6 +245,7 @@ describe('TypicalsEffects', () => {
       const action = TypicalsActions.editTypical({
         typicalData: <TypicalDefinition>{ typicalHeaderId: 'typicalHeaderId', typicalHeaderName: 'edit typical' },
         deletedLineItemIdsWithLinkedAnnotations: ['1', '2', '3'],
+        estimateId: '123',
       });
       const error = new Error('Error');
       const outcome = TypicalsActions.typicalError();
@@ -222,6 +258,40 @@ describe('TypicalsEffects', () => {
       effects = TestBed.inject(TypicalsEffects);
 
       expect(effects.editTypical$).toBeObservable(expected);
+    });
+
+    it('should dispatch TakeoffOrchestratorCommands.editTypical() action when TruEst_DEV_FaultToleranceUpdate FF is true', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_DEV_FaultToleranceUpdate') {
+          return signal(true);
+        }
+      });
+
+      const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
+      const deletedLineItemIdsWithLinkedAnnotations = ['1', '2', '3'];
+      const estimateId = '123';
+      actions$ = of(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations, estimateId }));
+
+      const typicalsServiceStub = TestBed.inject(TypicalsService);
+      const serviceSpy = jest.spyOn(typicalsServiceStub, 'editTypical');
+
+      const effects = TestBed.inject(TypicalsEffects);
+
+      const resultData: any = [];
+
+      effects.editTypical$.subscribe((result) => resultData.push(result));
+
+      expect(serviceSpy).not.toHaveBeenCalled();
+      expect(resultData[0]).toEqual(
+        TakeoffOrchestratorCommands.editTypical({
+          editTypicalRequest: {
+            editTypicalData: typicalData,
+            deletedLineItemIdsWithLinkedAnnotations: deletedLineItemIdsWithLinkedAnnotations,
+            estimateId: estimateId,
+          },
+        })
+      );
     });
   });
 
@@ -270,7 +340,9 @@ describe('TypicalsEffects', () => {
 
   describe('addItemsToTypical$', () => {
     it('should call addItemsToTypical() method and dispatch addItemsToTypicalSuccess action when service result is Ok', () => {
-      actions$ = of(TypicalsActions.addItemsToTypical({typicalInfo: { typicalHeaderId: '111', typicalDefinitionIds: ['1', '2'] }}));
+      actions$ = of(
+        TypicalsActions.addItemsToTypical({ typicalInfo: { typicalHeaderId: '111', typicalDefinitionIds: ['1', '2'] } })
+      );
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const serviceSpy = jest.spyOn(typicalsServiceStub, 'addItemsToTypical').mockReturnValue(of(true));

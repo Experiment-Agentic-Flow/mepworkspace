@@ -5,7 +5,7 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   TextInputComponent,
   DropdownItem,

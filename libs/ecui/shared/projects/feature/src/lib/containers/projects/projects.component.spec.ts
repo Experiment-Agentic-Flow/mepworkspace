@@ -1,9 +1,9 @@
 import { waitForAsync, ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { ProjectsComponent } from './projects.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { FormsModule } from '@angular/forms';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of, throwError } from 'rxjs';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -12,7 +12,7 @@ import { ProjectService, ProjectDto, ProjectConfig } from '@hcworkspace/ecui/sha
 import { MockComponent } from 'ng-mocks';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ProjectEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { NonDeletedPipe } from '@hcworkspace/ecui/utils-common';
+import { NonDeletedPipe, FormatDatePipe } from '@hcworkspace/ecui/utils-common';
 import {
   ComboTitleComponent,
   PrimaryButtonComponent,
@@ -25,7 +25,6 @@ import {
   SnackbarService,
 } from '@hcworkspace/ecui/ui-common';
 import { ProjectServiceStub } from '../../shared-projects-feature.module.spec';
-import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 
 describe('ProjectsComponent', () => {
   let component: ProjectsComponent;

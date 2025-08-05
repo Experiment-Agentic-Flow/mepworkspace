@@ -968,17 +968,18 @@ describe('Discovery Item Mapper', () => {
     });
 
     it('should map all properties correctly including measure type', () => {
-      const topazRespnseItem: DiscoveryItemResponse = {
+      const topazResponseItem: DiscoveryItemResponse = {
         componentId: '517185',
         componentName: 'Topaz Item',
         references: { catalogNumber: 'SCH16B' } as DiscoveryReference,
-        attributes: { material: 'Metal', measureType: "Count" } as DiscoveryAttributes,
+        attributes: { material: 'Metal', color: 'Color', finish: 'Finish', measureType: "Count" } as DiscoveryAttributes,
         componentGroup: 'topaz group',
         product: {
           name: 'topaz item name',
           class: 'topaz item class',
           type: 'topaz item type',
           line: 'topaz item line',
+          installationType: 'topaz item installation type',
           manufacturerName: 'topaz item manufacturer name',
         } as DiscoveryProduct,
         contributors: [
@@ -1011,9 +1012,12 @@ describe('Discovery Item Mapper', () => {
         componentGroup: 'topaz group',
         productClass: 'topaz item class',
         productType: 'topaz item type',
+        installationType: 'topaz item installation type',
         measureType: "Count",
         productLine: 'topaz item line',
         material: 'Metal',
+        color: 'Color',
+        finish: 'Finish',
         manufacturerName: 'topaz item manufacturer name',
         pricing: {
           provider: 'traser',
@@ -1029,7 +1033,7 @@ describe('Discovery Item Mapper', () => {
         } as LaborData
       };
 
-      const result = discoveryItemMapper.mapFromDiscoveryItemResponse(topazRespnseItem, assemblyComponentSummary);
+      const result = discoveryItemMapper.mapFromDiscoveryItemResponse(topazResponseItem, assemblyComponentSummary);
 
       expect(result).toEqual(expectedResult);
     });

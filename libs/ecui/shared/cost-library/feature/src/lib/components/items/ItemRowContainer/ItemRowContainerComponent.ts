@@ -10,7 +10,7 @@ import {
   Cost as CostItem,
   CostLibraryItemService,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { HashMap, TranslocoService } from '@ngneat/transloco';
+import { HashMap, TranslocoService } from '@jsverse/transloco';
 
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -24,7 +24,8 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils, nameof, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { ChooseCrewComponent, ChooseCrewResult, LabEqAllData } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { ChooseCrewComponent, LabEqAllData } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqCrewDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Component({

@@ -1,7 +1,11 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { AuthorizationClaims, MepAuthenticateFacade, TokenParserService } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { Component, OnDestroy, OnInit} from '@angular/core';
+import {
+  AuthorizationClaims,
+  MepAuthenticateFacade,
+  TokenParserService,
+} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
-import { Observable, Subject, take, combineLatest, takeUntil } from 'rxjs';
+import { Subject, combineLatest, takeUntil } from 'rxjs';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 
@@ -15,19 +19,19 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   isVisible = false;
   userDetails: AuthorizationClaims;
-  userEmail$: Observable<string>;
   hasExtendedAccess: boolean;
+  userEmail: string = '';
 
   get userNameInitials(): string {
     if (this.userDetails) {
-      return (this.userDetails.given_name[0] + this.userDetails.family_name[0]);
+      return this.userDetails.given_name[0] + this.userDetails.family_name[0];
     }
     return '';
   }
 
   get userName(): string {
     if (this.userDetails) {
-      return (this.userDetails.given_name + ' ' + this.userDetails.family_name);
+      return this.userDetails.given_name + ' ' + this.userDetails.family_name;
     }
     return '';
   }
@@ -36,21 +40,27 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private licenseFacade: LicenseFacade,
     private popupControlService: PopupControlService,
-    private tokenParserService: TokenParserService
+    private tokenParserService: TokenParserService,
   ) {}
 
   ngOnInit(): void {
     this.checkUserAccess();
 
-    this.userEmail$ = this.mepAuthenticateFacade.userEmail$;
+    this.mepAuthenticateFacade.userEmail$.pipe(takeUntil(this.unsubscribe$)).subscribe((email) => {
+      this.userEmail = email;
+    });
 
     this.mepAuthenticateFacade.sessionToken$.pipe(takeUntil(this.unsubscribe$)).subscribe((sessionToken) => {
-        this.userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
+      this.userDetails = this.tokenParserService.decodeJwtClaims(sessionToken.jwt);
     });
   }
 
   toggle() {
     this.isVisible = !this.isVisible;
+  }
+
+  onHidden() {
+    this.isVisible = false;
   }
 
   logout() {
@@ -59,6 +69,7 @@ export class UserSettingsComponent implements OnInit, OnDestroy {
 
   openRequestStatusPopup() {
     this.popupControlService.switchPopup(true, PopupType.RequestStatus);
+    this.isVisible = false;
   }
 
   private checkUserAccess(): void {

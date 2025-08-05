@@ -229,7 +229,8 @@
                       *ngSwitchCase="'estimateInfo'"
                       [estimate]="estimate"
                       [sidePanelVisible]="sidePanel.isVisible"
-                      (updated)="updateEstimate($event)"
+                      (estimateUpdated)="updateEstimate($event)"
+                      (estimateInfoUpdated)="updateEstimateInfo($event)"
                   ></estimate-info>
 
                   <ng-container *ngSwitchCase="'estimateWbs'">
@@ -373,8 +374,8 @@
           *ngIf="showAddItemScreen"
           [id]="'add-item-estimate'"
           [attributeWbsTypeIds]="attributeWbsTypeIds"
-          [estimateId]="mepEst?.id"
-          [projectId]="mepEst?.projectId"
+          [estimateId]="estimate?.id"
+          [projectId]="estimate?.projectId"
           (okClicked)="closeEstimateAddItemPopup($event, true)"
           (cancelClicked)="closeEstimateAddItemPopup($event, false)"
           #estimateAddItem
@@ -399,7 +400,7 @@
       <twineworkspace-choose-box
           #chooseBoxComponent
           [id]="'choose-box'"
-          (close)="closeChooseBoxDialog($event)">
+          (close)="onCloseChooseBoxDialog($event)">
       </twineworkspace-choose-box>
     </twineworkspace-bs-component-modal>
 
@@ -414,8 +415,8 @@
       <twineworkspace-choose-crew 
         #chooseCrewComponent 
         [id]="'choose-crew-dialog'" 
-        (onClickOK)="closeChooseCrewDialog($event)" 
-        (onClickCancel)="closeChooseCrewDialog()"
+        (confirmClicked)="onCloseChooseCrewDialog($event)" 
+        (cancelClicked)="onCloseChooseCrewDialog()"
       ></twineworkspace-choose-crew>
     </twineworkspace-bs-component-modal>
   </div>
@@ -480,7 +481,7 @@
   <view-popup
     #viewPopup
     [id]="'view-popup'"
-    [projectId]="mepEst?.projectId"
+    [projectId]="estimate?.projectId"
     [getCopyOfName]="getCopyOfViewName"
     (close)="closeViewModal($event)"
   ></view-popup>

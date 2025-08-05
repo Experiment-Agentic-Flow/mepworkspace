@@ -7,6 +7,8 @@
     "count": "Count"
   },
   "itemTypes": {
+    "importItemTypesHeader": "Import item types",
+    "selectAllCheckbox": "Select all",
     "other": "Other",
     "beam": "Beam",
     "column": "Column",
@@ -86,6 +88,11 @@
   "downloadTakeoffData": {
     "tooltip": "Download Takeoff Data",
     "label": "Takeoff Items"
+  },
+  "publishTakeoffData": {
+    "tooltip": "Sync data for WinEst",
+    "successMessage": "Data successfully synced",
+    "failureMessage": "Failed to sync data"
   },
   "varies": "Varies",
   "cancel": "Cancel"

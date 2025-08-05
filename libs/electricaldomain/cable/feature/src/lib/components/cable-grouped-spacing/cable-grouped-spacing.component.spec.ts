@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableGroupedSpacingComponent } from './cable-grouped-spacing.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { NumberWithOptions, SpacingOptions, SpacingOptionsMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -35,6 +35,7 @@ describe('CableGroupedSpacingComponent', () => {
   let cableFacade: Partial<CableFacade> = {
     spacing$ : of(0.25),
     spacingOpts$ : of(spacingOpts),
+    inputEnabledSignal: signal(true),
     spacingWithRangeOptionsSignal : signal<NumberWithOptions>({value: 1, options: defNumberOptions}),
     updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { }
   }

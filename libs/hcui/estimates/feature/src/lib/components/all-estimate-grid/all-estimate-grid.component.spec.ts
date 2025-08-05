@@ -14,10 +14,9 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
@@ -28,7 +27,6 @@ describe('HcuiAllEstimateGridComponent', () => {
   let component: HcuiAllEstimateGridComponent;
   let fixture: ComponentFixture<HcuiAllEstimateGridComponent>;
   let estimatesFacade: HcuiEstimatesFacade;
-  let stateService: StateService;
   let projectsApi: ProjectsApi;
   let authenticateApi: AuthenticateApi;
   let router: Router;
@@ -114,7 +112,6 @@ describe('HcuiAllEstimateGridComponent', () => {
       providers: [
         { provide: AllEstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: StateService, useFactory: () => stateService },
         {
           provide: ActivatedRoute,
           useValue: {

@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
 import { DocumentToConvert, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { EMPTY, NEVER, of } from 'rxjs';
@@ -791,6 +791,8 @@ export class DrawingsEffects implements OnInitEffects {
           // TO DO:
           // After TruEst_DEV_ScaleChange is deleted, the DrawingsEvents.scaleChanged action need to be removed.
           return of(DrawingsEvents.scaleChanged({ drawingId: drawing.id, scaleMultiplierRatio: scaleMultiplier }));
+        } else {
+          return EMPTY;
         }
       })
     )

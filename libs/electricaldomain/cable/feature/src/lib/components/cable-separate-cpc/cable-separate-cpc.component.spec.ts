@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CableSeparateCpcComponent } from './cable-separate-cpc.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, SeparateCpcConductor, SeparateCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
+import { signal } from '@angular/core';
 
 describe('CableSeparateCpcComponent', () => {
   let component: CableSeparateCpcComponent;
@@ -17,7 +18,8 @@ describe('CableSeparateCpcComponent', () => {
 
   let cableFacade : Partial<CableFacade> = {
     separateCpc$ : of(sepCpc),
-    separateCpcOpts$ : of(sepCpcOpts)
+    separateCpcOpts$ : of(sepCpcOpts),
+    inputEnabledSignal: signal(true),
   }
 
   beforeEach(() => {

@@ -11,15 +11,20 @@
   "enabledReplaceButtonTooltip": "Replace item",
   "disabledReplaceButtonTooltip": "To replace an item, select one row",
   "disabledReplaceAssemblyTooltip": "Assemblies cannot be replaced",
+  "disabledReplaceTypicalTooltip": "Typicals cannot be replaced",
+  "disabeldReplaceDesignationTooltip": "Designations cannot be replaced",
   "unlinkButtonTooltip": "Unlink item from annotation",
   "disabledUnlinkButtonTooltip": "To unlink one item from its annotation, select one linked item",
   "automaticBendUnlinkButtonToolTip": "To unlink this item, select the related length item",
   "linkButtonTooltip": "Link item to annotation",
   "disabledLinkButtonTooltip": "To link one item to an annotation, select one unlinked item",
+  "disabledEditAssemblyDesignationOrTypicalButtonTooltip": "To edit an assembly, typical or designation, select one",
+  "disabledEditAssemblyOrDesignationButtonTooltip": "To edit an assembly or designation, select one",
+  "disabledEditAssemblyOrTypicalButtonTooltip": "To edit an assembly or typical, select one",
+  "disabledEditAssemblyButtonTooltip": "To edit an assembly, select one",
+  "editTypicalButtonTooltip": "Edit typical",
   "editAssemblyButtonTooltip": "Edit assembly",
-  "disabledEditAssemblyButtonTooltip": "To edit an assembly, select one row",
-  "editAssemblyOrTypicalButtonTooltip": "Edit assembly or typical",
-  "disabledEditAssemblyOrTypicalButtonTooltip": "To edit an assembly or typical, select one assembly or typical",
+  "editDesignationButtonTooltip": "Edit designation",
   "typicalsButtonTooltip": "Create or add to a typical",
   "disabledTypicalsButtonTooltip": "To create or add to a typical, select only items and assemblies on the Audit Trail",
   "deleteButtonTooltip": "Delete item",
@@ -28,6 +33,9 @@
   "disabledMultipleDeleteButtonTooltip": "To delete item(s), select one or more rows",
   "createNewTypicals": "Create New Typical",
   "takeoff": "Takeoff",
+  "search": "Search",
+  "auditTrail": "Audit Trail",
+  "maximizeAuditTrail": "Maximize Audit Trail",
   "grid": {
     "source": "Source",
     "catalogueNumber": "Catalog Number",
@@ -65,7 +73,8 @@
     "drawing": "Drawing",
     "noDrawing": "No drawing",
     "origin": "Origin",
-    "blank" : "(Blank)"
+    "blank" : "(Blank)",
+    "quotedItem": "Quoted?"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
@@ -143,5 +152,9 @@
   "typicalItemsGrid": {
     "noDataTitle": "No Typical Items",
     "noDataDescription": "To add items and assemblies to this Typical, select them on the Audit Trail and select <b>Add to Existing Typical</b>"
+  },
+  "updateEstimateLineItemsWbs": {
+    "updateSuccess": "Successfully updated the Audit Trail",
+    "updateFailure": "Failed to update the Audit Trail"
   }
 }

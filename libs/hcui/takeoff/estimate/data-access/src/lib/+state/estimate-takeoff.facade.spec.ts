@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
+import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -113,16 +114,6 @@ describe('EstimateTakeoffFacade', () => {
     });
   });
 
-  it('updateLineItemQuantity() should dispatch an updateLineItemQuantity() action to update the EstimateLineItem', () => {
-    jest.spyOn(storeMock, 'dispatch');
-
-    subject.updateLineItemQuantity('123456', 194.34);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.updateLineItemQuantity({ itemId: '123456', quantity: 194.34 })
-    );
-  });
-
   it('deleteLineItem() should dispatch a deleteLineItem() action to update the EstimateLineItem', () => {
     jest.spyOn(storeMock, 'dispatch');
 
@@ -174,12 +165,12 @@ describe('EstimateTakeoffFacade', () => {
       countedLength: 2,
     };
 
-    subject.deleteLineItemsByAnnotations(['id1', 'id2'], annotationDetails);
+    subject.deleteLineItemsByAnnotations(['id1', 'id2'], [annotationDetails]);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       EstimateTakeoffActions.deleteLineItemsByAnnotations({
         itemIds: ['id1', 'id2'],
-        annotationDetails: annotationDetails,
+        annotationDetails: [annotationDetails],
       })
     );
   });
@@ -189,15 +180,6 @@ describe('EstimateTakeoffFacade', () => {
 
     const emits = [];
     subject.isLineItemCreated$.subscribe((result) => emits.push(result));
-
-    expect(emits[0]).toBeTruthy();
-  });
-
-  it('isLineItemQuantityUpdated$ should return true if estimateLineItem has been updated', () => {
-    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemQuantityUpdated, true);
-
-    const emits = [];
-    subject.isLineItemQuantityUpdated$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toBeTruthy();
   });
@@ -239,22 +221,26 @@ describe('EstimateTakeoffFacade', () => {
     expect(emits[0]).toBeTruthy();
   });
 
-  it('isLineItemQuantitiesUpdated$ should return true if line item has been updated', () => {
-    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemQuantitiesUpdated, true);
+  it('isLineItemsQuantitiesUpdated$ should return true if line item has been updated', () => {
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsLineItemsQuantitiesUpdated, true);
 
     const emits = [];
-    subject.isLineItemQuantitiesUpdated$.subscribe((result) => emits.push(result));
+    subject.isLineItemsQuantitiesUpdated$.subscribe((result) => emits.push(result));
 
     expect(emits[0]).toEqual(true);
   });
 
-  it('updateLineItemQuantities() should dispatch an updateLineItemQuantities() action to update the EstimateLineItem', () => {
+  it('updateLineItemsQuantities() should dispatch an updateLineItemsQuantities() action to update the EstimateLineItem', () => {
     jest.spyOn(storeMock, 'dispatch');
 
-    subject.updateLineItemQuantities('123456', 15, 2.36);
+    const batchData = [{ itemId: '123456', count: 15, length: 2.36 }];
+
+    subject.updateLineItemsQuantities(batchData);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.updateLineItemQuantities({ itemId: '123456', count: 15, length: 2.36 })
+      EstimateTakeoffActions.updateLineItemsQuantities({
+        estimateLineItemsDataBatch: batchData,
+      })
     );
   });
 
@@ -382,5 +368,44 @@ describe('EstimateTakeoffFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       EstimateTakeoffActions.loadItemsForTypicalDialog({ selectedItems: selectedItems })
     );
+  });
+
+  it('updateEstimateLineItemsWbs() should dispatch an updateEstimateLineItemsWbs() action to update WBS for estimate line items', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    const wbsUpdateRequest: WbsUpdate = {
+      estimateId: 'test-estimate-id',
+      lineIds: ['line1', 'line2', 'line3'],
+      workBreakdown1: { value: 'WBS1', action: WbsUpdateAction.Set },
+      workBreakdown2: { value: 'WBS2', action: WbsUpdateAction.Set },
+      workBreakdown3: { value: 'WBS3', action: WbsUpdateAction.Set },
+      workBreakdown4: { value: 'WBS4', action: WbsUpdateAction.Set },
+    };
+
+    subject.updateEstimateLineItemsWbs(wbsUpdateRequest);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.updateEstimateLineItemsWbs({ wbsUpdateRequest })
+    );
+  });
+
+  it('resetIsUpdatedWbsSuccessfully() should dispatch a resetIsUpdatedWbsSuccessfully() action to reset the WBS update success flag', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    subject.resetIsUpdatedWbsSuccessfully();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.resetIsUpdatedWbsSuccessfully());
+  });
+
+  it('isWbsUpdatedSuccessfully should return whether WBS update completed successfully', () => {
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsWbsUpdatedSuccessfully, true);
+    storeMock.refreshState();
+
+    expect(subject.isWbsUpdatedSuccessfully()).toBe(true);
+
+    storeMock.overrideSelector(EstimateTakeoffSelectors.getIsWbsUpdatedSuccessfully, false);
+    storeMock.refreshState();
+
+    expect(subject.isWbsUpdatedSuccessfully()).toBe(false);
   });
 });

@@ -9,6 +9,7 @@ import {
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 
+
 // Mock the entire worker file so we can control `self` and its interactions
 // This is important because the worker file directly uses `self`
 let postMessageSpy: jest.SpyInstance;
@@ -274,8 +275,8 @@ describe('Data Processor Worker', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          itemTypes: [],
-          modelProperties: [],
+          selectedItemTypes: [],
+          activeProperties: [],
         },
         {
           id: 'model2',
@@ -286,8 +287,8 @@ describe('Data Processor Worker', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          itemTypes: [],
-          modelProperties: [],
+          selectedItemTypes: [],
+          activeProperties: [],
         },
       ];
 
@@ -340,6 +341,7 @@ describe('Data Processor Worker', () => {
         modelsList: mockModelsList,
         isMetricJob: false,
         psetDefinitionsForConnectFileIds: mockPsetDefinitionsForConnectFileIds,
+        changeSetDetails: [],
       };
 
       await simulateWorkerMessage({
@@ -354,6 +356,16 @@ describe('Data Processor Worker', () => {
         payload: {
           parentItems: [
             {
+              'Product Name,Product': {
+                annotationId: null,
+                hasAnnotation: false,
+                isManuallyEdited: false,
+                originalValue: null,
+                propertyType: 5,
+                quantityTakeoffId: null,
+                value: 'A',
+                unit: ''
+              },
               count: {
                 value: 0,
               },
@@ -367,6 +379,16 @@ describe('Data Processor Worker', () => {
               referenceId: undefined,
             },
             {
+              'Product Name,Product': {
+                annotationId: null,
+                hasAnnotation: false,
+                isManuallyEdited: false,
+                originalValue: null,
+                propertyType: 5,
+                quantityTakeoffId: null,
+                value: 'B',
+                unit: ''
+              },
               count: {
                 value: 0,
               },
@@ -380,6 +402,16 @@ describe('Data Processor Worker', () => {
               referenceId: undefined,
             },
             {
+              'Product Name,Product': {
+                annotationId: null,
+                hasAnnotation: false,
+                isManuallyEdited: false,
+                originalValue: null,
+                propertyType: 5,
+                quantityTakeoffId: null,
+                value: 'C',
+                unit: ''
+              },
               count: {
                 value: 0,
               },
@@ -404,6 +436,7 @@ describe('Data Processor Worker', () => {
                 propertyType: 5,
                 quantityTakeoffId: null,
                 value: 'A',
+                unit: ''
               },
               id: 'model1_item1',
               itemDescription: 'A (1)',
@@ -422,6 +455,7 @@ describe('Data Processor Worker', () => {
                 propertyType: 5,
                 quantityTakeoffId: null,
                 value: 'B',
+                unit: ''
               },
               id: 'model1_item2',
               itemDescription: 'B (1)',
@@ -440,6 +474,7 @@ describe('Data Processor Worker', () => {
                 propertyType: 5,
                 quantityTakeoffId: null,
                 value: 'C',
+                unit: ''
               },
               id: 'model2_item3',
               itemDescription: 'C (1)',
@@ -461,6 +496,7 @@ describe('Data Processor Worker', () => {
         modelsList: [],
         isMetricJob: false,
         psetDefinitionsForConnectFileIds: [],
+        changeSetDetails: [],
       };
 
       await simulateWorkerMessage({
@@ -499,8 +535,8 @@ describe('Data Processor Worker', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          itemTypes: [],
-          modelProperties: [],
+          selectedItemTypes: [],
+          activeProperties: [],
         },
       ];
 
@@ -509,6 +545,7 @@ describe('Data Processor Worker', () => {
         modelsList: mockModelsList,
         isMetricJob: false,
         psetDefinitionsForConnectFileIds: [],
+        changeSetDetails: [],
       };
 
       await simulateWorkerMessage({
@@ -543,8 +580,8 @@ describe('Data Processor Worker', () => {
           thumbnailPath: '',
           createdDate: '',
           status: '',
-          itemTypes: [],
-          modelProperties: [],
+          selectedItemTypes: [],
+          activeProperties: [],
         },
       ];
 
@@ -557,6 +594,7 @@ describe('Data Processor Worker', () => {
         modelsList: mockModelsList,
         isMetricJob: false,
         psetDefinitionsForConnectFileIds: [],
+        changeSetDetails: [],
       };
 
       await simulateWorkerMessage({

@@ -32,11 +32,12 @@ import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { RowHelperColors, UtilsCommonModule, TrackableChangeUpdate, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { EventEmitter } from '@angular/core';
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LabEqRateTableDto, LabEqType, LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { ChooseCrewComponent, ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { ChooseCrewComponent } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 describe(ItemRowContainerComponent.name, () => {

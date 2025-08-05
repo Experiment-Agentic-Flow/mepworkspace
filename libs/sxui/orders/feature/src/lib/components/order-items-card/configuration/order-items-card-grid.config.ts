@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { OrderItemsCardGridColumnDefinitions } from './order-items-card-grid-column-definition';
-import { TranslocoLocaleService } from "@ngneat/transloco-locale";
+import { TranslocoLocaleService } from "@jsverse/transloco-locale";
 
 @Injectable()
 export class OrderItemsCardGridConfig {

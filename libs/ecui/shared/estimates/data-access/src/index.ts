@@ -10,6 +10,7 @@ export * from './lib/config/estimate.config';
 export * from './lib/models/estimate-model';
 export * from './lib/models/search-text-min-length';
 export * from './lib/models/viewmodel/takeoffservice-estimateitem'
+export * from './lib/models/viewmodel/estimate-custompayload'
 export * from './lib/services/project-estimate.service';
 export * from './lib/services/shared-estimate.service'
 export * from './lib/models/estimate-model';
@@ -19,7 +20,6 @@ export * from './lib/+state/estimate-items/estimate-items.actions';
 export * from './lib/+state/estimate-items/estimate-items.effects';
 export * from './lib/+state/estimate-items/estimate-items.reducer';
 export * from './lib/+state/estimate-items/estimate-items.selectors';
-export * from './lib/models/dto/estimate-item';
 export * from './lib/models/model';
 export * from './lib/services/estimatetotals.service';
 export * from './lib/services/estimate-item-history.service';

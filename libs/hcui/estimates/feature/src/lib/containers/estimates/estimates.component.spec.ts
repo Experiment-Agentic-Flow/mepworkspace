@@ -9,13 +9,13 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { hot } from 'jest-marbles';
 import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { EstimatesComponent } from './estimates.component';
 import { MockService } from 'ng-mocks';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 class MockRouter {
   public navigate() {}
@@ -33,8 +33,8 @@ class ViewEstimatesStubComponent {
 describe('EstimatesComponent', () => {
   let estimateFacadeStub: Partial<HcuiEstimatesFacade>;
   let activatedRouteStub: Partial<ActivatedRoute>;
-  let stateServiceStub: Partial<StateService>;
   let projectsApiStub: Partial<ProjectsApi>;
+  let authenticateApiStub: Partial<AuthenticateApi>
 
   beforeEach(async () => {
     estimateFacadeStub = MockService(HcuiEstimatesFacade, {
@@ -58,24 +58,24 @@ describe('EstimatesComponent', () => {
       },
     };
 
-    stateServiceStub = <StateService>{
+    authenticateApiStub = <AuthenticateApi>{
       get isAuthenticated$() {
-        return of({});
-      },
-      get selectedProjectId$() {
-        return of({});
-      },
-      get allUserProjects$() {
         return of({});
       },
       get userId$() {
         return of({});
       },
-      setProjectId(projectId) {},
     };
 
     projectsApiStub = <ProjectsApi>{
+      get selectedProjectId$() {
+        return of({});
+      },
+      get allProjects$() {
+        return of({});
+      },
       setProjectWithoutAccess(projectId: string) {},
+      selectProject(projectId: string) {},
     };
 
     await TestBed.configureTestingModule({
@@ -95,10 +95,10 @@ describe('EstimatesComponent', () => {
       providers: [
         Store,
         { provide: HcuiEstimatesFacade, useFactory: () => estimateFacadeStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: ActivatedRoute, useValue: activatedRouteStub },
         { provide: Router, useClass: MockRouter },
         { provide: ProjectsApi, useFactory: () => projectsApiStub },
+        { provide: AuthenticateApi, useFactory: () => authenticateApiStub },
       ],
     }).compileComponents();
   });
@@ -115,7 +115,7 @@ describe('EstimatesComponent', () => {
       estimateFacadeStub.allEstimatesInfo$ = of([{ id: 'estimate-id' } as Estimate]);
       estimateFacadeStub.loaded$ = of(true);
 
-      jest.spyOn(stateServiceStub, 'isAuthenticated$', 'get').mockReturnValue(hot('-a--', { a: true }));
+      jest.spyOn(authenticateApiStub, 'isAuthenticated$', 'get').mockReturnValue(hot('-a--', { a: true }));
 
       const testfixture = TestBed.createComponent(EstimatesComponent);
       testfixture.detectChanges();
@@ -131,7 +131,7 @@ describe('EstimatesComponent', () => {
 
     it('should NOT display the estimates list view when user is not authenticated', () => {
       estimateFacadeStub.allEstimatesInfo$ = of([]);
-      jest.spyOn(stateServiceStub, 'isAuthenticated$', 'get').mockReturnValue(hot('-a--', { a: false }));
+      jest.spyOn(authenticateApiStub, 'isAuthenticated$', 'get').mockReturnValue(hot('-a--', { a: false }));
 
       const testfixture = TestBed.createComponent(EstimatesComponent);
       testfixture.detectChanges();
@@ -213,15 +213,15 @@ describe('EstimatesComponent', () => {
         .spyOn(activatedRouteStub, 'url', 'get')
         .mockReturnValue(of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]));
 
-      stateServiceStub.setProjectId = jest.fn().mockImplementation();
-      jest.spyOn(stateServiceStub, 'selectedProjectId$', 'get').mockReturnValue(of('test'));
+      projectsApiStub.setProjectWithoutAccess = jest.fn().mockImplementation();
+      jest.spyOn(projectsApiStub, 'selectedProjectId$', 'get').mockReturnValue(of('test'));
 
       const fixture = TestBed.createComponent(EstimatesComponent);
       const component = fixture.componentInstance;
 
       fixture.detectChanges();
       expect(component.projectId).toBe('test');
-      expect(stateServiceStub.setProjectId).not.toHaveBeenCalled();
+      expect(projectsApiStub.setProjectWithoutAccess).not.toHaveBeenCalled();
     });
 
     it('should call setProjectId with the projectId if the projectId is found in the loaded projects', () => {
@@ -237,8 +237,8 @@ describe('EstimatesComponent', () => {
         .spyOn(activatedRouteStub, 'url', 'get')
         .mockReturnValue(of([{ path: 'something' }, { path: 'estimate' }] as UrlSegment[]));
 
-      jest.spyOn(stateServiceStub, 'setProjectId');
-      jest.spyOn(stateServiceStub, 'allUserProjects$', 'get').mockReturnValue(
+      jest.spyOn(projectsApiStub, 'selectProject');
+      jest.spyOn(projectsApiStub, 'allProjects$', 'get').mockReturnValue(
         of([
           { id: 'id1', name: 'name1' },
           { id: 'id2', name: 'name2' },
@@ -248,7 +248,7 @@ describe('EstimatesComponent', () => {
       const fixture = TestBed.createComponent(EstimatesComponent);
 
       fixture.detectChanges();
-      expect(stateServiceStub.setProjectId).toHaveBeenCalledWith('id1');
+      expect(projectsApiStub.selectProject).toHaveBeenCalledWith('id1');
     });
 
     it('should call setProjectWithoutAccess with the projectId if the projectId is not found in the loaded projects because is a project without access', () => {
@@ -265,7 +265,7 @@ describe('EstimatesComponent', () => {
         .mockReturnValue(of([{ path: 'something' }, { path: 'estimates' }] as UrlSegment[]));
 
       jest.spyOn(projectsApiStub, 'setProjectWithoutAccess');
-      jest.spyOn(stateServiceStub, 'allUserProjects$', 'get').mockReturnValue(
+      jest.spyOn(projectsApiStub, 'allProjects$', 'get').mockReturnValue(
         of([
           { id: 'id1', name: 'name1' },
           { id: 'id2', name: 'name2' },

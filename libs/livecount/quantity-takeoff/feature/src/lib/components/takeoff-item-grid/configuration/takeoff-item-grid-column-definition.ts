@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
 import { StateService } from '../../../application-services/state.service';
 import { CustomCellTemplateComponent } from '../templates/custom-cell-template/custom-cell-template.component';
@@ -11,10 +11,9 @@ import { CellValidationEditTemplateComponent } from '../templates/cell-validatio
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
-
-  public static descriptionCustomValidation = function(cellData: ValidationCallbackData) {
-    return stripInvisibleUnicodeCharacters(cellData.value ?? '') !== ''
-  }
+  public static descriptionCustomValidation = function (cellData: ValidationCallbackData) {
+    return stripInvisibleUnicodeCharacters(cellData.value ?? '') !== '';
+  };
 
   constructor(
     private translocoService: TranslocoService,
@@ -22,7 +21,7 @@ export class TakeoffItemGridColumnDefinition {
   ) {}
 
   itemDescription = createColumnOptions({
-    width:200,
+    width: 200,
     dataField: 'itemDescription',
     name: 'itemDescription',
     dataType: 'string',
@@ -44,13 +43,13 @@ export class TakeoffItemGridColumnDefinition {
       {
         type: 'custom',
         validationCallback: TakeoffItemGridColumnDefinition.descriptionCustomValidation,
-        message: this.translocoService.translate('quantityTakeoffFeature.validations.itemDescription.isRequired')
-      }
+        message: this.translocoService.translate('quantityTakeoffFeature.validations.itemDescription.isRequired'),
+      },
     ],
   });
 
   itemType = createColumnOptions({
-    width:70,
+    width: 70,
     dataField: 'itemType',
     name: 'itemType',
     dataType: 'string',
@@ -71,7 +70,7 @@ export class TakeoffItemGridColumnDefinition {
   });
 
   origin = createColumnOptions({
-    width:55,
+    width: 55,
     dataField: 'origin',
     name: 'origin',
     dataType: 'string',
@@ -88,7 +87,7 @@ export class TakeoffItemGridColumnDefinition {
   });
 
   documentName = createColumnOptions({
-    width:80,
+    width: 80,
     dataField: 'jobModelId',
     name: 'documentName',
     dataType: 'string',
@@ -123,18 +122,19 @@ export class TakeoffItemGridColumnDefinition {
     },
   });
 
- getPropertiesColumnConfigurations(columnName: string, unitSuffix: string) {
+  getPropertiesColumnConfigurations(columnName: string, unitSuffix: string) {
     return createColumnOptions({
       width: 85,
       dataField: columnName + '.value',
       name: columnName,
-      dataType: 'string',
+      dataType: unitSuffix ? 'number' : 'string',
       visible: true,
       caption: columnName.split(',')[0] + unitSuffix,
       allowEditing: true,
       allowSorting: true,
       allowSearch: true,
       allowFiltering: true,
+      cellTemplate: 'cellValidationTemplate' as any,
       customCellTemplate: {
         templateName: 'cellValidationTemplate',
         component: CellValidationComponent,

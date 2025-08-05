@@ -19,6 +19,8 @@ import { Logger } from '../../utils/logger';
 import {
   lcInternalJobsV1ApiUrl,
   lcInternalJobsV1ApiUrls,
+  lcInternalMeasurementsV1ApiUrl,
+  lcInternalMeasurementsV1ApiUrls,
   lcLegacyApiUrl,
   lcLegacyApiUrls,
   lcSignalrUrl,
@@ -27,9 +29,10 @@ import {
   livecountUrls,
 } from '../../utils/studio-env';
 import { JsonTableComponent } from '../json-table.component';
+import { PaginatedRequestComponent } from '../paginated-request.component';
 
 @Component({
-  imports: [RouterModule, FormsModule, JsonTableComponent],
+  imports: [RouterModule, FormsModule, JsonTableComponent, PaginatedRequestComponent],
   selector: 'lcs-main',
   templateUrl: './main.component.html',
   styleUrl: './main.component.scss',
@@ -41,8 +44,11 @@ export class MainComponent {
   readonly livecountUrls = livecountUrls;
   readonly livecountUrl = livecountUrl;
 
-  readonly lcInternalApiUrls = lcInternalJobsV1ApiUrls;
-  readonly lcInternalApiUrl = lcInternalJobsV1ApiUrl;
+  readonly lcInternalJobsApiUrls = lcInternalJobsV1ApiUrls;
+  readonly lcInternalJobsApiUrl = lcInternalJobsV1ApiUrl;
+
+  readonly lcInternalMeasurementsApiUrls = lcInternalMeasurementsV1ApiUrls;
+  readonly lcInternalMeasurementsApiUrl = lcInternalMeasurementsV1ApiUrl;
 
   readonly lcLegacyApiUrls = lcLegacyApiUrls;
   readonly lcLegacyApiUrl = lcLegacyApiUrl;
@@ -64,7 +70,8 @@ export class MainComponent {
 
   readonly internalApi = new LiveCountInternalApi();
 
-  readonly jsonDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonDialog');
+  readonly jsonJobsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonJobsDialog');
+  readonly jsonMeasurementsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonMeasurementsDialog');
 
   constructor(private sanitizer: DomSanitizer) {
     console.log('session exp date', tidAccessTokenExpirationDate());
@@ -112,24 +119,38 @@ export class MainComponent {
       });
   }
 
-  readonly getJobsRequest = signal<RequestResult<any[]>>({ status: 'none' });
+  readonly jobsInitialRequest = (page: { index: number; size: number }) => {
+    return this.internalApi.getJobs(page).then(async (response) => {
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+      const jobs = await response.json();
+      return jobs;
+    });
+  };
 
-  getJobs() {
+  showJobsDialog() {
+    this.jsonJobsDialog()?.nativeElement.showModal();
+  }
+
+  readonly getMeasurementsRequest = signal<RequestResult<any[]>>({ status: 'none' });
+
+  getMeasurements() {
     this.internalApi
-      .getJobs()
+      .getMeasurements(this.jobId())
       .then(async (response) => {
         if (!response.ok) {
           throw new Error(await response.text());
         }
-        const jobs = await response.json();
-        this.getJobsRequest.set({ status: 'success', data: jobs });
+        const measurements = await response.json();
+        this.getMeasurementsRequest.set({ status: 'success', data: measurements });
       })
       .catch((error) => {
-        this.getJobsRequest.set({ status: 'error', message: error?.message || String(error) });
+        this.getMeasurementsRequest.set({ status: 'error', message: error?.message || String(error) });
       });
 
-    this.getJobsRequest.set({ status: 'pending' });
-    this.jsonDialog()?.nativeElement.showModal();
+    this.getMeasurementsRequest.set({ status: 'pending' });
+    this.jsonMeasurementsDialog()?.nativeElement.showModal();
   }
 }
 

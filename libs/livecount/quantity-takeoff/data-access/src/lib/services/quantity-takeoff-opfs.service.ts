@@ -1,5 +1,5 @@
-import { Injectable, OnDestroy } from '@angular/core';
-import { Observable, Subject, from, of, forkJoin } from 'rxjs';
+import { Injectable, OnDestroy, Signal } from '@angular/core';
+import { Observable, Subject, from, of, forkJoin, firstValueFrom } from 'rxjs';
 import { map, catchError, takeUntil, switchMap } from 'rxjs/operators';
 
 /**
@@ -29,19 +29,19 @@ import { Model3D } from '@hcworkspace/livecount/models/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { OPFSService } from './opfs.service';
 import { createDataProcessorWorker } from '../utils/data-processor-worker.util';
-import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/constants';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ChangeSetDetails } from '../models/change-set-details';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/connect-file.constants';
 
 /**
  * Quantity Takeoff OPFS Service
  * Provides an interface to interact with the OPFS for file operations
  * and the data processor worker for CPU-intensive processing
  */
-@Injectable({
-  providedIn: 'root',
-})
+@Injectable()
 export class QuantityTakeoffOPFSService implements OnDestroy {
   private dataProcessorWorker: Worker | null = null;
   private pendingRequests = new Map<string, Subject<unknown>>();
@@ -50,10 +50,15 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   constructor(
     private estimatesApi: EstimatesApi,
     private opfsService: OPFSService,
-    private quantityTakeoffService: QuantityTakeoffService
+    private quantityTakeoffService: QuantityTakeoffService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
-    this.initializeOPFS();
-    this.initializeWorker();
+    const isFeatureEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff');
+
+    if (isFeatureEnabled()) {
+      this.initializeOPFS();
+      this.initializeWorker();
+    }
   }
 
   /**
@@ -295,7 +300,71 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       })
     );
   }
+  /**
+   * Project specific fields of connect file items using the data processor worker
+   * @param items The items to project
+   * @param projectFields The fields to include in the result
+   * @returns Observable of projected items
+   */
+  getAllEstimateElements(estimateId: string): Observable<ConnectFileItem[]> {
+    return from(this.opfsService.loadEstimateElements(estimateId)).pipe(
+      switchMap((elements) => {
+        return of(elements);
+      })
+    );
+  }
+  /**
+   * Project specific fields of connect file items using the data processor worker
+   * @param items The items to project
+   * @param projectFields The fields to include in the result
+   * @return Observable of projected items
+   */
+  getAllEstimateItems(estimateId: string): Observable<ConnectFileItem[]> {
+    return from(this.opfsService.loadEstimateItems(estimateId)).pipe(
+      switchMap((items) => {
+        return of(items);
+      })
+    );
+  }
 
+  /**
+   * Update an estimate item (parent item) in OPFS
+   * @param estimateId The ID of the estimate
+   * @param updatedItem The updated item data
+   * @returns Observable of boolean indicating whether the update was successful
+   */
+  async updateEstimateItem(estimateId: string, itemId: string, propertyName: string, propertyValue: any): Promise<boolean> {
+    // 1. Load all items
+    const items = await firstValueFrom(this.getAllEstimateItems(estimateId));
+    // 2. Find and update the item
+    const index = items.findIndex((item) => item.id === itemId);
+    if (index === -1) {
+      throw new Error('Item not found');
+    }
+    items[index][propertyName] = propertyValue;
+    // 3. Save the updated array back to OPFS
+    return await firstValueFrom(this.saveEstimateItems(estimateId, items));
+  }
+
+  /**
+   * Update an estimate element (child item) in OPFS
+   * @param estimateId The ID of the estimate
+   * @param updatedItem The updated element data
+   * @param parentId The parent ID to which this element belongs
+   * @returns Observable of boolean indicating whether the update was successful
+   */
+  async updateEstimateElement(estimateId: string, elementId: string, propertyName: string, propertyValue: any): Promise<boolean> {
+    // 1. Load all elements
+    const elements = await firstValueFrom(this.getAllEstimateElements(estimateId));
+    // 2. Find and update the element
+    const index = elements.findIndex((item) => item.id === elementId);
+    if (index === -1) {
+      throw new Error('Element not found');
+    }
+    elements[index][propertyName] = propertyValue;
+    // 3. Save the updated array back to OPFS
+    return await firstValueFrom(this.saveEstimateElements(estimateId, elements));
+  }
   /**
    * Download connect models from provided model list and save them to OPFS
    * First deletes the estimate subdirectory to ensure clean data
@@ -427,19 +496,31 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     const estimateId = this.estimatesApi.selectedEstimateId();
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
 
-    // Main processing pipeline with smaller focused operations
-    return this.quantityTakeoffService
-      .getPsetDefinitions(connectFileIds)
-      .pipe(
-        switchMap((psetDefinitionsForConnectFileIds) =>
-          this.loadConnectFilesForProcessing(connectFileIds).pipe(
-            switchMap((connectFilesData) =>
-              this.processDataInWorker(connectFilesData, jobModelsList, isMetricJob, psetDefinitionsForConnectFileIds)
-            ),
-            switchMap((processedData) => this.saveProcessedData(estimateId, processedData))
-          )
+    // Call both services in parallel
+    return forkJoin({
+      psetDefinitionsForConnectFileIds: this.quantityTakeoffService.getPsetDefinitions(connectFileIds),
+      ChangeSetDetails: this.quantityTakeoffService.getChangeSetsForEstimate(estimateId).pipe(
+        catchError((error) => {
+          console.error('Error loading change sets:', error);
+          return of([] as ChangeSetDetails[]); // Return empty array on error
+        })
+      ),
+    }).pipe(
+      switchMap(({ psetDefinitionsForConnectFileIds, ChangeSetDetails }) =>
+        this.loadConnectFilesForProcessing(connectFileIds).pipe(
+          switchMap((connectFilesData) =>
+            this.processDataInWorker({
+              connectFilesData,
+              modelsList: jobModelsList,
+              isMetricJob,
+              psetDefinitionsForConnectFileIds,
+              changeSetDetails: ChangeSetDetails // pass change set details for processing
+            })
+          ),
+          switchMap((processedData) => this.saveProcessedData(estimateId, processedData))
         )
-      );
+      )
+    );
   }
 
   /**
@@ -457,20 +538,10 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @param modelsList List of models with metadata
    * @returns Observable of processed parent and child items
    */
-  private processDataInWorker(
-    connectFilesData: Record<string, ConnectFileItem[]>,
-    modelsList: Model3D[],
-    isMetricJob: boolean,
-    psetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[]
-  ): Observable<ProcessConnectFileDataResponse> {
+  private processDataInWorker(request: ProcessConnectFileDataRequest): Observable<ProcessConnectFileDataResponse> {
     return this.sendToDataProcessor<ProcessConnectFileDataResponse, ProcessConnectFileDataRequest>(
       DataProcessorMessageType.ProcessConnectFileData,
-      {
-        connectFilesData,
-        modelsList,
-        isMetricJob,
-        psetDefinitionsForConnectFileIds,
-      }
+      request
     ).pipe(
       catchError((error) => {
         console.error('Error processing data in worker:', error);
@@ -487,12 +558,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   private saveProcessedData(estimateId: string, processedData: ProcessConnectFileDataResponse): Observable<boolean> {
     const { parentItems, childItems } = processedData;
-
-    // If no items were processed, return early
-    if (!parentItems.length && !childItems.length) {
-      console.warn('No items were found or processed from connect files');
-      return of(false);
-    }
 
     // Save data using the OPFS manager
     return forkJoin({

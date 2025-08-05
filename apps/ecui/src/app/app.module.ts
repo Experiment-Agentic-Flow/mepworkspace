@@ -114,8 +114,8 @@ import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import { WjGridModule } from '@mescius/wijmo.angular2.grid';
 import { WjInputModule } from '@mescius/wijmo.angular2.input';
-import { TranslocoModule, TranslocoService, getBrowserCultureLang, provideTransloco } from '@ngneat/transloco';
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoModule, TranslocoService, getBrowserCultureLang, provideTransloco } from '@jsverse/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
@@ -130,6 +130,7 @@ import { environment } from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { OrchestrationEffects } from './+state/orchestration.effects';
+import { CompanySetupEffects } from './+state/company-setup/company-setup.effects';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -174,6 +175,7 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { TermsStateService } from './module-services/terms-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { COMPANY_SETUP_FEATURE_KEY, companySetupReducer, initialCompanySetupState } from './+state/company-setup/company-setup.reducer';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -308,8 +310,8 @@ const env = browserWindow['__environment'] || {};
       keyPrefix: 'ngxmw_',
       heartbeat: 1000,
       newWindowScan: 5000,
-      messageTimeout: 10000,
-      windowTimeout: 15000,
+      messageTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the messages from being discarded
+      windowTimeout: 90000, // setInterval for inactive tabs will not actually execute on the heartbeat time, can actually go up to a minute, prevent the window from being discarded
       windowSaveStrategy: WindowSaveStrategy.NONE,
     }),
     UtilsCommonModule,
@@ -330,6 +332,7 @@ const env = browserWindow['__environment'] || {};
         strictActionSerializability: false,
       },
     }),
+    StoreModule.forFeature(COMPANY_SETUP_FEATURE_KEY, companySetupReducer, { initialState: initialCompanySetupState }),
     StoreRouterConnectingModule.forRoot(),
     StoreDevtoolsModule.instrument({ connectInZone: true }), // I've turned this on full time because the new way of setting config values isn't getting production set correctly.
     AppRoutingModule,
@@ -359,7 +362,7 @@ const env = browserWindow['__environment'] || {};
     WjGridModule,
     WjInputModule,
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthConfig),
-    EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
+    EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects, CompanySetupEffects]),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedMepLicenseFeatureModule,
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
@@ -372,6 +375,7 @@ const env = browserWindow['__environment'] || {};
   ],
   bootstrap: [AppComponent],
 })
+
 export class AppModule {
   constructor(service: TranslocoService) {
     let cultureLanguage = getBrowserCultureLang();

@@ -12,7 +12,7 @@ import {
 import { ActivatedRoute, Router } from '@angular/router';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { forkJoin, Subject, Subscription } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ContextMenu } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { LabEqRateTableStatusBar } from './labeqratetable-statusbar';
 import {
@@ -77,7 +77,6 @@ import {
   FindCommandExecuter,
   SpreadsheetColumnCommandNames,
 } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { DataEntryLogic, DataEntryInfo } from '@hcworkspace/ecui/shared/components';
 import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 import { HostListener } from '@angular/core';
@@ -265,19 +264,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.acquireAllData(newRateTableId);
     }
   };
-
-  tablesDataEntryInfo = new DataEntryInfo(
-    DataEntryMode.ComboBox,
-    FieldPath.nameof<LabEqRateTableDto>('id'),
-    DataType.String,
-    'Rate Tables'
-  );
-  tableListlogic = new DataEntryLogic(
-    'list-of-tables',
-    this.labEqRateTable.id,
-    this.tablesDataEntryInfo,
-    this.rateTablesDropListChanged
-  );
 
   toolbarItems = [
     //new ToolbarItem('refresh', 'refresh', SpreadsheetRowCellCommandNames.Refresh),
@@ -1051,9 +1037,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
     this.titleBarService.setTitleBarItem(this.labEqRateTable);
 
     this.tradeCheckboxes = this.allLabEqTradeDtos.map((trade) => new TradePieceListCheckBox(trade));
-
-    this.tableListlogic.comboBoxSource = this.allLabEqRateTableDtos;
-    this.tableListlogic.comboBoxSelectedId = rateTableDto.id;
 
     if (!this.labEqRateTable.labEqRateTableDto.baseRateColumns) {
       this.labEqRateTable.labEqRateTableDto.baseRateColumns = [new BaseRateColumn()];

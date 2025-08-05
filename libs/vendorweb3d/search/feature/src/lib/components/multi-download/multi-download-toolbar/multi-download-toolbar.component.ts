@@ -1,6 +1,5 @@
 import {
   Component,
-  ElementRef,
   EventEmitter,
   Input,
   OnChanges,
@@ -8,18 +7,14 @@ import {
   OnInit,
   Output,
   SimpleChanges,
-  ViewChild,
 } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Vendorweb3dDownloadFilesFacade, ChallengeService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import {
   DownloadFilesService,
   PopupControlService,
-  AltchaVerificationService,
 } from '@hcworkspace/vendorweb3d/shared/feature';
 import {
-  AltchaState,
-  AltchaStatusConfig,
   DownloadOptions,
   DownloadScreenType,
   DownloadState,
@@ -31,7 +26,7 @@ import {
   ProductDetailsFile,
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { filter, map, Observable, Subject, takeUntil } from 'rxjs';
+import { filter, Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-multi-download-toolbar',
@@ -40,11 +35,10 @@ import { filter, map, Observable, Subject, takeUntil } from 'rxjs';
   standalone: false,
 })
 export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChanges {
-  @ViewChild('altchaWidget') altchaWidget: ElementRef;
   @Input() selectedProducts: ProductDetails[];
   @Input() totalResultCount: number;
   @Input() isMaxSelectionReached: boolean;
-  @Input() isBasicTreeStucture: boolean;
+  @Input() isBasicTreeStructure: boolean;
   @Output() addedToDownloads = new EventEmitter<void>();
 
   private unsubscribe$ = new Subject<void>();
@@ -57,51 +51,41 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   downloadOption: string;
   applicationVersion?: number;
   isDownloading: boolean;
+  downloadProgressPercent: number;
+  isDownloadingSingleFile: boolean;
+  isCancelingDownload: boolean;
   onlyITMOptionAvailable: boolean;
   onlyRFAOptionAvailable: boolean;
   isAllOptionAvailable: boolean;
   itmSelectedCount: number;
   rfaSelectedCount: number;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
-  challengeUrl: string;
-  isAltchaStatusVisible$: Observable<boolean>;
-  altchaStatusConfig: AltchaStatusConfig = {
-    top: '35px',
-    left: '0',
-    width: '165px',
-    arrowPosition: 'top',
-  };
 
   constructor(
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private searchFacade: Vendorweb3dSearchFacade,
     private popupControlService: PopupControlService,
     private fileDownloadService: DownloadFilesService,
-    private challengeService: ChallengeService,
-    private altchaVerificationService: AltchaVerificationService
-  ) {}
+  ) { }
 
   ngOnChanges({ selectedProducts }: SimpleChanges): void {
     this.updateFileTypeAvailability(selectedProducts.currentValue);
   }
 
   ngOnInit(): void {
-    this.challengeUrl = this.challengeService.getChallengeUrl();
-    this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
-      filter(
-        (altchaStatusVisibility) =>
-          altchaStatusVisibility.screenType === DownloadScreenType.ProductView || !altchaStatusVisibility.screenType
-      ),
-      map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
-    );
-
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
     this.subscribeToRoutePopupDoNotShow();
     this.subscribeToDownloading();
+    this.fileDownloadService.checkDownloadingProgress(DownloadScreenType.ProductView);
   }
 
   async download(event: DownloadOptions): Promise<void> {
+    if (this.fileDownloadService.isDownloadInProgress()) {
+      this.popupControlService.switchPopup(true, PopupType.DownloadInProgress);
+      return;
+    }
+
     const filesCount =
       event.downloadOption === MultiDownloadOptions.ITM ? this.itmSelectedCount : this.rfaSelectedCount;
     this.isDownloadExpanded = false;
@@ -127,25 +111,29 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     this.addedToDownloads.emit();
   }
 
-  cancelDownloading(): void {
-    this.fileDownloadService.stopDownloading();
+  cancelDownload(): void {
+    this.isCancelingDownload = true;
+    this.fileDownloadService.cancelDownload(DownloadScreenType.ProductView);
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
 
-  onAltchaComplete(event: CustomEvent): void {
-    this.altchaVerificationService.setStatus(event?.detail?.state);
-    const eventState = event?.detail?.state;
-    if (eventState === AltchaState.VERIFIED) {
-      this.fileDownloadService.challenge.next(event.detail.payload);
+  get downloadStatusMessage(): string {
+    if (this.isCancelingDownload) {
+      return 'Cancelling Download...';
     }
 
-    if (eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
-      const element = this.altchaWidget.nativeElement;
-      element.reset();
+    if (this.isDownloadingSingleFile) {
+      return 'Downloading File...';
     }
+
+    if (this.downloadProgressPercent > 0) {
+      return `Downloading Files... (${this.downloadProgressPercent.toFixed(2)}%)`;
+    }
+
+    return 'Downloading Files...';
   }
 
   private populateSelectedFilesList(
@@ -242,8 +230,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
           this.fileDownloadService.initDownloadFiles(
             this.populateSelectedFilesList(this.selectedProducts, this.downloadOption, this.applicationVersion),
             DownloadScreenType.ProductView,
-            this.altchaWidget,
-            this.isBasicTreeStucture
+            this.isBasicTreeStructure
           );
         }
       });
@@ -257,6 +244,9 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
       )
       .subscribe((downloadState: DownloadState) => {
         this.isDownloading = downloadState.isDownloading;
+        this.isDownloadingSingleFile = downloadState.isDownloadingSingleFile;
+        this.isCancelingDownload = downloadState.isCancelingDownload;
+        this.downloadProgressPercent = downloadState.progressPercent;
       });
   }
 

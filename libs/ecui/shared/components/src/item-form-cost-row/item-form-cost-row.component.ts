@@ -6,21 +6,20 @@ import { CostType } from "@hcworkspace/ecui/shared/cost-types/data-access";
 import { CostLibraryItemService, ItemDto, Item as CLItem, Cost as CLCostItem, CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { RecalcOnChanges } from "./recalc-on-changes";
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ConversionUnitKey, CostItem as EstimateCostItem, CostItemValueToTextMaps, AdjustmentMethod } from "libs/ecui/shared/estimates/feature/src/lib/data/CostItem";
 import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem";
 import { DataEntryLogic, DataEntryInfo } from '../data-entry/data-entry-logic';
-import { TextInputLogicMode } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
+import { TextInputLogicMode } from  "@hcworkspace/ecui/ui-common";
 import { TextInputRules } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataEntryMode } from '@hcworkspace/ecui/utils-common-model';
 import { TranslationLanguageChanged, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from "@hcworkspace/ecui/ui-common";
-import { Item, ItemRow, ItemUpdate, RecalcedChanges } from "libs/ecui/shared/cost-library/feature/src/lib/item-row";
+import { Item, ItemRow, ItemUpdate, RecalcedChanges } from "@hcworkspace/ecui/shared/cost-library/feature";
 import { LabEqCrewDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { ChooseCrewResult } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
-import { LabEqService } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/utils/labeq-service";
+import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Component({
     selector: "item-form-cost-row",
@@ -58,8 +57,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     
     constructor(public itemService: CostLibraryItemService,
         private readonly translation: TranslocoService,
-        private readonly _snackbarService: SnackbarService,
-        private labeqService: LabEqService) {
+        private readonly _snackbarService: SnackbarService) {
         this.prodUnits = [{ id: ConversionUnitKey.TimePerQty, name: "Time/Qty" },
         { id: ConversionUnitKey.QtyPerTime, name: "Qty/Time" }];
         this.label = "";
@@ -254,7 +252,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                     if (isJcc) {
                         this.setupJobCostCategory(logic);
                     } else if (entry.fieldName === FieldPath.nameof<CLCostItem>("unit")) {
-                        logic.setUpUnits(this.itemRow.collections.units);
+                        logic.setUpUnitAutoComplete(this.itemRow.collections.units);
                     } else if (entry.fieldName === FieldPath.nameof<CLCostItem>("conversionUnit")) {
                       this.setUpProdUnits(logic);
                     } else if (entry.fieldName === FieldPath.nameof<EstimateCostItem>("costAdjustmentMethod")) {
@@ -547,7 +545,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     setUpAdjustmentMethods(logic: DataEntryLogic) {
       const costItem: EstimateCostItem = this.costItem as unknown as EstimateCostItem;
       if (logic && logic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox) {
-        logic.comboBoxSource = logic.dataEntryInfo.valueToTextMap.map(vtt => { return { id: vtt.value.toString(), name: vtt.text}});
+        logic.comboBoxSource = logic.dataEntryInfo.valueToTextMap ? logic.dataEntryInfo.valueToTextMap.map(vtt => { return { id: vtt.value.toString(), name: vtt.text}}) : [];
         logic.comboBoxSelectedId = costItem?.costAdjustmentMethod ? costItem.costAdjustmentMethod.toString() : AdjustmentMethod.Multiply.toString();
       }
   }

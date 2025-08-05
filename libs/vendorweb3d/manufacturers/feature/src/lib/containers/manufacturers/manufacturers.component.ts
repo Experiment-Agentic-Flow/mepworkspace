@@ -31,6 +31,7 @@ export class ManufacturersComponent implements OnInit {
   isFileReplacePopupVisible$: Observable<boolean>;
   isReportFittingIssuesPopupVisible$: Observable<boolean>;
   isRequestStatusPopupVisible$: Observable<boolean>;
+  isDownloadInProgressPopupVisible$: Observable<boolean>;
   redirectLink = '/search';
   manufacturersPageNum = 1;
   manufacturersPageSize = 100;
@@ -57,11 +58,12 @@ export class ManufacturersComponent implements OnInit {
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
     this.isReportFittingIssuesPopupVisible$ = this.popupControlService.showReportFittingIssuesPopup;
     this.isRequestStatusPopupVisible$ = this.popupControlService.showRequestStatusPopup;
+    this.isDownloadInProgressPopupVisible$ = this.popupControlService.showDownloadInProgressPopup;
   }
 
   startSearchProcess(searchQuery: string) {
     if (searchQuery.trim()) {
-      this.searchFacade.loadProducts(SearchLoadTypes.New, searchQuery, 1, DEFAULT_RECORD_COUNT);
+      this.searchFacade.loadProducts(SearchLoadTypes.New, searchQuery, DEFAULT_RECORD_COUNT, 1);
 
       this.router.navigateByUrl(`/search?searchKey=${searchQuery}&mode=${SearchViewModes.Filter}`);
     }

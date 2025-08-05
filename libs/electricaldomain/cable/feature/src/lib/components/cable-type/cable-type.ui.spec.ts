@@ -1,9 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { CableTypeUi } from './cable-type.ui';
 import { CableFacade, CableTypeOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MatSelectChange } from '@angular/material/select';
 import { of } from 'rxjs';
+import { signal } from '@angular/core';
 
 describe('CableTypeUi', () => {
   let component: CableTypeUi;
@@ -45,7 +47,8 @@ describe('CableTypeUi', () => {
   let cableFacade: Partial<CableFacade> = {
     cableTypeId$: of(123),
     fetchedCableTypeOptions$: of(cableTypeOpts),
-    typeIdChanged: jasmine.createSpy('typeIdChanged')
+    typeIdChanged: jasmine.createSpy('typeIdChanged'),
+    inputEnabledSignal: signal(true)
   }
 
   beforeEach(async () => {
@@ -54,8 +57,8 @@ describe('CableTypeUi', () => {
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
+            availableLangs: [languageEnglish],
+            defaultLang: languageEnglish,
           }
         })],
       providers: [{ provide: CableFacade, useValue: cableFacade }]

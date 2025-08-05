@@ -29,7 +29,7 @@ import { CableDistanceUi } from '../cable-distance/cable-distance.ui';
         CableComplianceRuleUi,
         CableDepthOfLayUi,
         CableSoilThermalResistivityUi,
-        CableDistanceUi
+        CableDistanceUi,
     ],
     templateUrl: './cable-details.component.html',
     styleUrls: ['./cable-details.component.scss']

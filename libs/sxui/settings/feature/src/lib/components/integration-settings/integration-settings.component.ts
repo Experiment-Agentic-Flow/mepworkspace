@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import mockData from './../../assets/json/mockdata.json';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { distinctUntilChanged, take } from 'rxjs/operators';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';

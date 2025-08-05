@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AltItemsSearchConfig } from './alt-items-search.config';
-import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
 import { featureScopeName } from '../transloco.scope';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 
