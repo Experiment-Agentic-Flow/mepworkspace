@@ -1,6 +1,7 @@
 import { registerLocaleData } from '@angular/common';
 import { getDeviceName } from './common.functions';
 import { ProtectiveDevice } from './common.models';
+import { languageGerman, languageEnglishGB, languageDutch } from './common.constants';
 
 import localeDe from '@angular/common/locales/de';
 import localeEN from '@angular/common/locales/en-GB';
