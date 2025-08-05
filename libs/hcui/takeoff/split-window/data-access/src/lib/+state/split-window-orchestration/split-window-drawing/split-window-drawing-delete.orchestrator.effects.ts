@@ -42,7 +42,7 @@ export class SplitWindowDrawingDeleteOrchestratorEffects {
     this.actions$.pipe(
       ofType(SplitWindowBroadcastActions.broadcastEditTypicalSuccess),
       map((action) => {
-        return AnnotationCommands.syncDeletedTypicalAnnotationGroups(action.annotationGroupIdList);
+        return AnnotationCommands.syncDeletedAnnotationGroups(action.annotationGroupIdList);
       })
     )
   );
