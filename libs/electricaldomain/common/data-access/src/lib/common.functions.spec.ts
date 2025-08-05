@@ -1,6 +1,7 @@
 import { registerLocaleData } from '@angular/common';
 import { getDeviceName } from './common.functions';
 import { ProtectiveDevice } from './common.models';
+import { languageGerman, languageEnglishGB, languageDutch } from './common.constants';
 
 import localeDe from '@angular/common/locales/de';
 import localeEN from '@angular/common/locales/en-GB';
@@ -74,7 +75,7 @@ describe('getDeviceName', () => {
     });
 
     it('should format decimal separator as comma for de', () => {
-        const locale = 'de';
+        const locale = languageGerman;
         registerLocaleData(localeDe, locale);
         
         const device = createTestDevice();
@@ -86,7 +87,7 @@ describe('getDeviceName', () => {
     });
 
     it('should format decimal separator as point for en-GB', () => {
-        const locale = 'en-GB';
+        const locale = languageEnglishGB;
         registerLocaleData(localeEN, locale);
         
         const device = createTestDevice();
@@ -98,7 +99,7 @@ describe('getDeviceName', () => {
     });
 
     it('should format decimal separator as comma for nl', () => {
-        const locale = 'nl';
+        const locale = languageDutch;
         registerLocaleData(localeNl, locale);
         
         const device = createTestDevice();
