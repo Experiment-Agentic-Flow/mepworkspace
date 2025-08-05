@@ -16,6 +16,8 @@ import { AssembliesContentSearchProviders } from './services/assemblies-content-
 import { WorkbenchAssemblyItemConverterService } from './services/workbbench-assembly-item-converter.service';
 import { AssembliesOrchestratorEffects } from './+state/assemblies-orchestrator.effects';
 import { SignalREffects } from 'ngrx-signalr-core';
+import { AiDesignationsEffects } from './+state/ai-designations/ai-designations.effects';
+import { AiDesignationsFacade } from './+state/ai-designations/ai-designations.facade';
 
 @NgModule({
   imports: [
@@ -23,11 +25,12 @@ import { SignalREffects } from 'ngrx-signalr-core';
     StoreModule.forFeature(fromAssemblies.ASSEMBLIES_FEATURE_KEY, fromAssemblies.reducer, {
       initialState: fromAssemblies.initialState,
     }),
-    EffectsModule.forFeature([AssembliesEffects, AssembliesOrchestratorEffects, SignalREffects]),
+    EffectsModule.forFeature([AssembliesEffects, AssembliesOrchestratorEffects, SignalREffects, AiDesignationsEffects]),
   ],
   providers: [
     AssembliesService, 
     AssembliesFacade,
+    AiDesignationsFacade,
     ContentListManagerService,
     ItemConverterFactoryService,
     ItemLibraryConverterService,
