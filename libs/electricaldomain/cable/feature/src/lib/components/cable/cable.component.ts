@@ -8,6 +8,7 @@ import { ActivatedRoute, Params, RouterModule } from '@angular/router';
 import { applyCableChanges, getCableOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
+import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { Observable, Subscription } from 'rxjs';
@@ -20,6 +21,7 @@ import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/li
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { ElectricalDomainAuthService } from 'libs/electricaldomain/common/data-access/src/lib/auth.services';
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 defineCustomElements();
 
@@ -55,7 +57,7 @@ defineCustomElements();
     ]
 })
 
-export class CableComponent implements OnDestroy {
+export class CableComponent {
 
   projectId: string;
   cableId: string;
@@ -67,8 +69,6 @@ export class CableComponent implements OnDestroy {
   hasConnectionValidationErrorsSignal: Signal<boolean>;
   hasGroupingValidationErrorsSignal: Signal<boolean>;
   hasCpcValidationErrorsSignal: Signal<boolean>;
-
-  routeSubscription: Subscription | undefined;
 
   isApplyEnabled$: Observable<boolean>;
 
@@ -87,12 +87,12 @@ export class CableComponent implements OnDestroy {
 
     this.isApplyEnabled$ = cableFacade.applyEnabled$;
 
-    translocoService.setFallbackLangForMissingTranslation({ fallbackLang: 'en' });
-    translocoService.setDefaultLang('en');
+    translocoService.setFallbackLangForMissingTranslation({ fallbackLang: languageEnglish });
+    translocoService.setDefaultLang(languageEnglish);
     let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
     if (!translocoService.isLang(lang)) {
       console.log("Language does not exist:", lang);
-      lang = 'en';
+      lang = languageEnglish;
     }
     translocoService.setActiveLang(lang);
 
@@ -102,14 +102,7 @@ export class CableComponent implements OnDestroy {
       this.uiConfigReaderService.setClientConfiguration(configKey);
     }
 
-    this.routeSubscription = route.params.subscribe(params => this.routeChangesHandler(params));
-  }
-
-  ngOnDestroy(): void {
-    if (this.routeSubscription) {
-      this.routeSubscription.unsubscribe();
-    }
-
+    route.params.pipe(takeUntilDestroyed()).subscribe(params => this.routeChangesHandler(params));
   }
 
   private routeChangesHandler(params: Params): void {

@@ -11,6 +11,7 @@ export abstract class AuthenticateApi {
   abstract accessToken$: Observable<string>;
   abstract accessToken: Signal<string>;
   abstract userName$: Observable<string>;
+  abstract userName: Signal<string>;
   abstract userEmail: Signal<string>;
   abstract hasIdToken$: Observable<boolean>;
   abstract validAuthentication$: Observable<boolean>;
