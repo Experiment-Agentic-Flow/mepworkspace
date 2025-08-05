@@ -70,7 +70,8 @@ export const broadcastFinishTakeoffFromSplitTakeoff = createAction(
 );
 
 export const broadcastCommitTakeoffFromSplitDrawing = createAction(
-  '[Split Window Drawing Broadcast] Commit Takeoff From Split Drawing'
+  '[Split Window Drawing Broadcast] Commit Takeoff From Split Drawing',
+  (payload: AnnotationGroup[]) => ({ payload })
 );
 
 export const broadcastCancelTakeoffFromSplitDrawing = createAction(
@@ -199,6 +200,10 @@ export const broadcastUpdateTakeoffByScaleChangeFailed = createAction(
   props<{ drawingId: string }>()
 );
 
+export const broadcastEndRunThroughCanvasManager = createAction(
+  '[Split Window Drawing Broadcast] End Run Through Canvas Manager'
+);
+
 export const SplitWindowBroadcastActions = {
   broadcastCombineWindowDrawing,
   broadcastLinkAnnotation,
@@ -237,5 +242,6 @@ export const SplitWindowBroadcastActions = {
   broadcastUpdateAnnotationGroupsSuccess,
   broadcastUpdateTakeoffSuccess,
   broadcastUpdateTakeoffByScaleChangeSuccess,
-  broadcastUpdateTakeoffByScaleChangeFailed
+  broadcastUpdateTakeoffByScaleChangeFailed,
+  broadcastEndRunThroughCanvasManager,
 };

@@ -76,6 +76,7 @@ describe('SplitWindowTakeoffComponent', () => {
       takeoffStarted$: EMPTY,
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
       takeoffError$: takeoffErrorSubject.asObservable(),
+      panelCommitted$: EMPTY,
     });
     spyOnAllFunctions(coreTakeoffFacade);
 
@@ -300,6 +301,7 @@ describe('SplitWindowTakeoffComponent', () => {
         expect(splitWindowDrawingFacade.setIsWindowDrawingDisabled).toHaveBeenCalledWith(
           testCase.expectedWindowDrawingStatus
         );
+        expect(coreTakeoffFacade.setGraphicalTakeoff).toHaveBeenCalledWith(true);
       });
     });
 
@@ -410,4 +412,50 @@ describe('SplitWindowTakeoffComponent', () => {
       });
     });
   });
+
+   describe('panelCommitted$', () => {
+     const panelCommittedSubject = new Subject<void>();
+     const activeTakeoffSubject = new Subject<ActiveTakeoff>();
+
+     beforeEach(() => {
+       coreTakeoffFacade.panelCommitted$ = panelCommittedSubject.asObservable();
+       coreTakeoffFacade.activeTakeoff$ = activeTakeoffSubject.asObservable();
+     });
+
+     it('should call endRunThroughCanvasManager when takeoff is linked and in Add mode', () => {
+       component.ngOnInit();
+       activeTakeoffSubject.next({ isLinked: true, mode: TakeoffMode.Add } as ActiveTakeoff);
+       panelCommittedSubject.next();
+
+       expect(splitWindowDrawingFacade.endRunThroughCanvasManager).toHaveBeenCalled();
+       expect(coreTakeoffFacade.commitTakeoff).not.toHaveBeenCalled();
+     });
+
+     it('should call commitTakeoff when takeoff is not linked and in Add mode', () => {
+       component.ngOnInit();
+       activeTakeoffSubject.next({ isLinked: false, mode: TakeoffMode.Add } as ActiveTakeoff);
+       panelCommittedSubject.next();
+
+       expect(splitWindowDrawingFacade.endRunThroughCanvasManager).not.toHaveBeenCalled();
+       expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
+     });
+
+     it('should call commitTakeoff when takeoff is linked but in Edit mode', () => {
+       component.ngOnInit();
+       activeTakeoffSubject.next({ isLinked: true, mode: TakeoffMode.Edit } as ActiveTakeoff);
+       panelCommittedSubject.next();
+
+       expect(splitWindowDrawingFacade.endRunThroughCanvasManager).not.toHaveBeenCalled();
+       expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
+     });
+
+     it('should call commitTakeoff when takeoff is not linked and in Edit mode', () => {
+       component.ngOnInit();
+       activeTakeoffSubject.next({ isLinked: false, mode: TakeoffMode.Edit } as ActiveTakeoff);
+       panelCommittedSubject.next();
+
+       expect(splitWindowDrawingFacade.endRunThroughCanvasManager).not.toHaveBeenCalled();
+       expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
+     });
+   });
 });
