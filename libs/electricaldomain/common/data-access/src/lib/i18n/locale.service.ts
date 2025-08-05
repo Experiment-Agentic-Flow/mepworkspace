@@ -7,13 +7,11 @@ import localeEn from '@angular/common/locales/en';
 import localeDe from '@angular/common/locales/de';
 import localeNl from '@angular/common/locales/nl';
 
-// Supported locales
-const LOCALE_DUTCH = 'nl';
-const LOCALE_GERMAN = 'de';
-const LOCALE_ENGLISH = 'en-GB';
+// Import locale constants
+import { languageDutch, languageGerman, languageEnglishGB } from '../common.constants';
 
-// Array of supported languages 
-const SUPPORTED_LANGUAGES = [LOCALE_DUTCH, LOCALE_GERMAN, LOCALE_ENGLISH] as const;
+// Array of supported languages
+const SUPPORTED_LANGUAGES = [languageDutch, languageGerman, languageEnglishGB] as const;
 
 /**
  * Service responsible for handling locale settings across ElectricalDomain components
@@ -34,9 +32,9 @@ export class LocaleService {
    */
   private registerAllLocales(): void {
     // Register locale data for different languages
-    registerLocaleData(localeEn, LOCALE_ENGLISH);
-    registerLocaleData(localeDe, LOCALE_GERMAN);
-    registerLocaleData(localeNl, LOCALE_DUTCH);
+    registerLocaleData(localeEn, languageEnglishGB);
+    registerLocaleData(localeDe, languageGerman);
+    registerLocaleData(localeNl, languageDutch);
     
     console.log('LocaleService: All locales registered successfully');
   }
@@ -45,8 +43,8 @@ export class LocaleService {
    * Returns the browser language or defaults to English
    */
   getLocale(): string {
-    const lang = getBrowserLang() || LOCALE_ENGLISH;
+    const lang = getBrowserLang() || languageEnglishGB;
 
-    return SUPPORTED_LANGUAGES.includes(lang as any) ? lang : LOCALE_ENGLISH;
+    return SUPPORTED_LANGUAGES.includes(lang as any) ? lang : languageEnglishGB;
   }
 }
