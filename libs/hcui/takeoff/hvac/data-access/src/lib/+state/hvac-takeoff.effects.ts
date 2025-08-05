@@ -40,11 +40,11 @@ export class HvacTakeoffEffects {
     this.actions$.pipe(
       ofType(HvacTakeoffAction.takeoffCommitted),
       withLatestFrom(this.store.select(HvacTakeoffQuery.getHvacTakeoffState)),
-      map(([_, state]) => {
+      map(([action, state]) => {
         const line: Partial<EstimateLineItem> = {
           catalog: Catalog.Custom
         };
-        return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
+        return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line, annotationGroups: action?.annotationGroups });
       })
     )
   );

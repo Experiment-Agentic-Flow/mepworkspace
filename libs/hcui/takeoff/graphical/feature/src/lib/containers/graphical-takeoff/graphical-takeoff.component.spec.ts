@@ -101,10 +101,12 @@ describe('GraphicalTakeoffComponent', () => {
       activeTakeoff$: takeoffSubject.asObservable(),
       takeoffStarted$: takeoffSubject.asObservable(),
       measureTypeChanged$: measureTypeChangedSubject.asObservable(),
+      panelCommitted$: EMPTY,
       takeoffQuantityCleared$: takeoffQtyClearedSubject.asObservable(),
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
     });
     mepAuthenticationApi = MockService(AuthenticateApi, { userId: signal('12345') });
+    spyOnAllFunctions(coreTakeoffFacade);
 
     stateService = MockService(StateService, {
       currentAnnotation$: of({ id: '12345' } as AnnotationGroup),
@@ -203,6 +205,7 @@ describe('GraphicalTakeoffComponent', () => {
       clearTakeoffInProgress: jest.fn(() => 'clearTakeoffInProgress'),
       startTakeoff: jest.fn(() => 'startTakeoff'),
       cancelRun: jest.fn(() => 'cancelRun'),
+      endRun: jest.fn(() => 'endRun'),
     });
 
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
@@ -669,6 +672,62 @@ describe('GraphicalTakeoffComponent', () => {
 
         expect(updateLengthSpy).toHaveBeenCalledWith(1);
         expect(updateLengthSpy).toHaveBeenCalledWith(2);
+      });
+    });
+
+    describe('endRun', () => {
+      let panelCommittedSubject: Subject<void>;
+      let activeTakeoffSubject: Subject<ActiveTakeoff>;
+
+      beforeEach(() => {
+        panelCommittedSubject = new Subject<void>();
+        activeTakeoffSubject = new Subject<ActiveTakeoff>();
+
+        const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
+        coreTakeoffFacade.panelCommitted$ = panelCommittedSubject.asObservable();
+        coreTakeoffFacade.activeTakeoff$ = activeTakeoffSubject.asObservable();
+        jest.spyOn(coreTakeoffFacade, 'commitTakeoff');
+
+        createComponent();
+      });
+
+      it('should call endRun when takeoff is linked and in add mode', () => {
+        const activeTakeoff = {
+          isLinked: true,
+          mode: TakeoffMode.Add,
+        } as ActiveTakeoff;
+
+        activeTakeoffSubject.next(activeTakeoff);
+        panelCommittedSubject.next();
+
+        expect(sharedGraphicalTakeoffApi.endRun).toHaveBeenCalled();
+        expect(coreTakeoffFacade.commitTakeoff).not.toHaveBeenCalled();
+      });
+
+      it('should call commitTakeoff when takeoff is not linked', () => {
+        const activeTakeoff = {
+          isLinked: false,
+          mode: TakeoffMode.Add,
+        } as ActiveTakeoff;
+
+        activeTakeoffSubject.next(activeTakeoff);
+        panelCommittedSubject.next();
+
+        expect(sharedGraphicalTakeoffApi.endRun).not.toHaveBeenCalled();
+        expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
+      });
+
+      it('should call commitTakeoff when takeoff is not in add mode', () => {
+        const activeTakeoff = {
+          isLinked: true,
+          mode: TakeoffMode.Edit,
+        } as ActiveTakeoff;
+
+        activeTakeoffSubject.next(activeTakeoff);
+        panelCommittedSubject.next();
+
+        expect(sharedGraphicalTakeoffApi.endRun).not.toHaveBeenCalled();
+        expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
       });
     });
   });
@@ -1373,6 +1432,40 @@ describe('GraphicalTakeoffComponent', () => {
       );
 
       expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call commitTakeoff on coreTakeoffFacade there is a multi page run', () => {
+      const annotationGroups: AnnotationGroup[] = [
+        {
+          id: 'annotationGroupId',
+          estimateId: 'estimateId',
+          estimateLineItemId: 'estimateLineItemId',
+        } as AnnotationGroup,
+        {
+          id: 'annotationGroupId',
+          estimateId: 'estimateId',
+          estimateLineItemId: 'estimateLineItemId',
+        } as AnnotationGroup,
+      ];
+
+      const annotationGroupPersistenceData = {
+        groupsToCreate: annotationGroups,
+        groupsToUpdate: [],
+        groupIdsToDelete: [],
+      };
+
+      const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
+      jest.spyOn(coreTakeoffFacade, 'commitTakeoff');
+
+      createComponent();
+
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
+        annotationGroupPersistenceData as AnnotationGroupPersistenceData
+      );
+
+      expect(coreTakeoffFacade.commitTakeoff).toHaveBeenLastCalledWith(annotationGroups);
     });
 
     describe('when there is more than 1 group to create', () => {

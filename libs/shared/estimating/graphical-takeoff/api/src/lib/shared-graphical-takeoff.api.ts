@@ -224,6 +224,8 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract cancelRun(isExternal: boolean): void;
 
+  abstract endRun(): void;
+
   /**
    * Enable takeoff editing.p
    */
@@ -257,6 +259,8 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract closeRightCanvasPanel(idOfPanelToClose?: string): void;
 
   abstract exportDrawings(drawingIds: string[], estimateName: string): Promise<void>;
+
+  abstract cancelSelectionRectangle(): void;
 }
 
 /**
