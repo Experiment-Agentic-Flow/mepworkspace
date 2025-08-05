@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { ValidationCallbackData } from 'devextreme/common';
 import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

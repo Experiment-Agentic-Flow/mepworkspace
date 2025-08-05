@@ -5,7 +5,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Vector } from '@hcworkspace/takeoff/graphical/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 
 @Injectable({ providedIn: 'root' })

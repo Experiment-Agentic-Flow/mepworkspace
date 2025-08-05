@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 
 export enum MeasurementType {
   Length,

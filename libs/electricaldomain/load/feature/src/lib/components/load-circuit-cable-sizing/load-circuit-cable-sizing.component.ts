@@ -8,7 +8,7 @@ import { getSelectionOptionDisplayValue, getSelectionOptionValue } from 'libs/el
 import { setMaxCableSize } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.actions';
 import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
 import { CableSizing, CableSizingOptions, LoadEntity } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
     selector: 'mep-load-circuit-cable-sizing',

@@ -10,7 +10,7 @@ import {
   getDateFormatter,
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ValidationCallbackData } from 'devextreme/common';
 import { firstValueFrom, of } from 'rxjs';
 import { map, take, takeWhile } from 'rxjs/operators';

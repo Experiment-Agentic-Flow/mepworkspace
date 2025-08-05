@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed, waitForAsync } from "@angular/core/testing";
 import { MockComponent, MockService } from "ng-mocks";
 import { EMPTY, of, Subject } from "rxjs";
-import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
-import { provideTranslocoLocale, TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
+import { provideTranslocoLocale, TranslocoLocaleModule } from "@jsverse/transloco-locale";
 import {
   ErpSync,
   OrderLineResponse,

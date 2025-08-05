@@ -6,7 +6,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PatternUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DxScrollViewTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

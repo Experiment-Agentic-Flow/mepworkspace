@@ -8,8 +8,8 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxPopupModule } from 'devextreme-angular';
 import { SymbolPointCreateComponent } from './components/symbol-point-create/symbol-point-create.component';
 import { SymbolPointSelectorComponent } from './components/symbol-point-selector/symbol-point-selector.component';

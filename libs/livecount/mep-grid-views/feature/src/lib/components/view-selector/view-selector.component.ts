@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import { View, ViewGroup } from '@hcworkspace/livecount/mep-grid-views/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Observable, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';

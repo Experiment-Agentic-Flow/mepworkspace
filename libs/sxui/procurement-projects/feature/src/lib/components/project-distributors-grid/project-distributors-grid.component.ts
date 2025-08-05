@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Properties } from 'devextreme/ui/button';
 import { custom } from 'devextreme/ui/dialog';
 import { BehaviorSubject, Subject } from 'rxjs';

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { featureScopeName } from '../../../../transloco.scope';
 import { DrawingsSelectionGridColumnDefinition } from './drawings-selection-grid-column-definition';
 

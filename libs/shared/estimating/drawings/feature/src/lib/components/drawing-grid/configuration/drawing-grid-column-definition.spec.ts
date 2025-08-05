@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { ValidationCallbackData } from 'devextreme/common';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

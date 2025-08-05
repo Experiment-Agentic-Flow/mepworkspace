@@ -3,7 +3,7 @@ import { Component, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatChip, MatChipsModule } from '@angular/material/chips';
 import { SupplyEntity, SupplyFacade, setFrequency } from '@hcworkspace/electricaldomain/supply/data-access';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyConnectionTypeComponent } from '../supply-connection-type/supply-connection-type.component';

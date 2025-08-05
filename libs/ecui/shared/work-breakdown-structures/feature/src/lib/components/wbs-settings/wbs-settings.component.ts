@@ -3,7 +3,7 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   WbsTypeClients,
   WbsHierarchy, 

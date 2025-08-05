@@ -3,7 +3,7 @@ import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-a
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxButtonComponent, DxMenuComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

@@ -97,7 +97,7 @@ describe('DrawingsFacade', () => {
     });
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: () => signal(false),
+      getFlagStatus: jest.fn().mockReturnValue(signal(false)),
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -467,6 +467,7 @@ describe('DrawingsFacade', () => {
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: false,
       });
     });
 
@@ -494,6 +495,7 @@ describe('DrawingsFacade', () => {
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.YesMetric,
+        runTitleBlockExtraction: false,
       });
     });
 
@@ -521,6 +523,39 @@ describe('DrawingsFacade', () => {
         documentId: 'drawing-id',
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: RunScaleDetectionOption.YesImperial,
+        runTitleBlockExtraction: false,
+      });
+    });
+
+    [true, false].forEach((ff) => {
+      it('should use the value from featureFlagsApi.getFlagStatus when saving document to convert', async () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(ff));
+
+        const subject = TestBed.inject(DrawingsFacade);
+
+        jest.spyOn(subject, 'saveDocumentToConvert').mockImplementation();
+        jest.spyOn(trimbleConversionService, 'uploadFiles').mockImplementation(async (_files, callback) => {
+          await callback('file-name', 'drawing-id', Promise.resolve('connect-file-id'));
+          return;
+        });
+
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiScales').mockImplementation(signal(false));
+        estimatesApi.selectedEstimate$ = of({
+          id: '1111',
+          measurementSystem: MeasurementSystem.MetricScale,
+        } as Estimate);
+
+        await subject.uploadDrawings([], 'estimate-id');
+
+        expect(featureFlagsApi.getFlagStatus).toHaveBeenCalledWith('TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo');
+        expect(subject.saveDocumentToConvert).toHaveBeenCalledWith('file-name', {
+          estimateId: 'estimate-id',
+          connectFileId: 'connect-file-id',
+          documentId: 'drawing-id',
+          scaleId: NOT_SET_SCALE_ID,
+          runScaleDetectionOption: RunScaleDetectionOption.No,
+          runTitleBlockExtraction: ff,
+        });
       });
     });
   });
@@ -537,6 +572,7 @@ describe('DrawingsFacade', () => {
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
         runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: false,
       };
       subject.saveDocumentToConvert('file-name', documentToConvert);
 

@@ -1,6 +1,6 @@
 import { formatDate } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 
 import { SearchResultService } from './search-result.service';
 
