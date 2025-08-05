@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { languageEnglish } from '../../../../../../common/data-access/src/lib/common.constants';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
