@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { DeviceDataId, NavigationServiceAction } from '../../../../../../common/data-access/src/lib/common.models';
@@ -9,6 +9,14 @@ import { ProtectivedeviceSelectorNavigationService } from '../../../../../../com
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { PdSelectorAction, SelectionDevice } from '../../../../../data-access/src/lib/+state/protectivedevice.models';
 import { ProtectivedeviceSelectorComponent } from './protectivedevice-selector.component';
+import { LocaleService } from '../../../../../../common/data-access/src/lib/i18n/locale.service';
+
+
+// Create a mock for the LocaleService
+const mockLocaleService = {
+  getLocale: () => 'en-US',
+  registerAllLocales: () => {}
+};
 
 describe('ProtectivedeviceSelectorComponent', () => {
   let component: ProtectivedeviceSelectorComponent;
@@ -31,7 +39,9 @@ describe('ProtectivedeviceSelectorComponent', () => {
         })],
       providers: [{ provide: ProtectivedeviceFacade, protectivedeviceFacadeStub },
       provideMockStore(),
-        ProtectivedeviceSelectorNavigationService]
+        ProtectivedeviceSelectorNavigationService,
+        { provide: LocaleService, useValue: mockLocaleService }
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProtectivedeviceSelectorComponent);

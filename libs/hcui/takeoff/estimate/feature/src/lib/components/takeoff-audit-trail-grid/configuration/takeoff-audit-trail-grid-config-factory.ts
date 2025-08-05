@@ -4,7 +4,7 @@ import { OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { take } from 'rxjs/operators';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-grid-na-mechanical.config';

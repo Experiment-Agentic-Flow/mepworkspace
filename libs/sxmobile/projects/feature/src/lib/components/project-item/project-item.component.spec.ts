@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectItemComponent } from './project-item.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('ProjectItemComponent', () => {

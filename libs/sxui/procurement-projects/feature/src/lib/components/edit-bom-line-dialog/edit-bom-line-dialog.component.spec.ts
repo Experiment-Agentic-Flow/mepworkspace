@@ -3,8 +3,8 @@ import { EditBomLineDialogComponent } from "./edit-bom-line-dialog.component"
 import { MockDirective, MockService } from "ng-mocks";
 import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
 import { EMPTY, Subject, of } from "rxjs";
-import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
+import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
 import { DevExtremeModule } from "devextreme-angular";
 import { FormsModule, ReactiveFormsModule } from "@angular/forms";
 import { SpinnerDirective } from "@hcworkspace/shared/user-interface/mep-spinner";

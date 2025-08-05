@@ -3,7 +3,7 @@ import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../snackbar/s
 import { SnackbarService } from '../snackbar/snackbar.service';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { FindCommandNames } from "./find-commandnames";
 
 export class FindState {

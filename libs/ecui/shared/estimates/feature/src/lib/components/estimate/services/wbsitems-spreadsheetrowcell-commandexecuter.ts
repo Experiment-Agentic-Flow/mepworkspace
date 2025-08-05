@@ -11,7 +11,7 @@ import { EstimatingEntity } from "../../../data/TwineRec";
 import { WbsItem } from "../../../data/WbsItem";
 import { EstimateViewRecManager } from "../../../data/EstimateViewRecManager";
 import { Estimate } from "../../../data/Estimate";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { ModalAdapter } from "@hcworkspace/ecui/ui-common";
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';

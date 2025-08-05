@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableGroupedDeratingComponent } from './cable-grouped-derating.component';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { BooleanOptions, ElectableNumberWithOptions, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { signal } from '@angular/core';

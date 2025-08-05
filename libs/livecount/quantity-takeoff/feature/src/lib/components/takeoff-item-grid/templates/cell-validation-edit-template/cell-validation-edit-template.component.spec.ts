@@ -3,10 +3,10 @@ import { CellValidationEditTemplateComponent } from './cell-validation-edit-temp
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { Component } from '@angular/core';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
-import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
 @Component({
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">

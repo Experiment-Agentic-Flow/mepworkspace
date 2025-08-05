@@ -2,9 +2,9 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { SummaryDiscountMultiplierCellTemplateComponent } from '../templates/summary-discount-multiplier-cell-template.component';
 import { SummaryPricePerUnitCellTemplateComponent } from '../templates/summary-price-per-unit-cell-template.component';
 import { createColumnOptions, createRangeRule, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { SummaryNotficationCellTemplateComponent } from '../templates/summary-notification-cell-template.component';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { filter, take, takeWhile } from 'rxjs/operators';
 import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-drawing-grouping-template.component';
@@ -56,7 +56,17 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       sortIndex: 99, // make the itemId column the last to be sorted by to maintain row position in grid.
       sortOrder: 'asc',
       visible: false,
-      allowSorting: true,
+      allowSorting: false,
+    });
+  }
+
+  get isDesignation(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'isDesignation',
+      sortIndex: 0,
+      sortOrder: 'desc',
+      allowSorting: false,
+      visible: false,
     });
   }
 
@@ -64,7 +74,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'itemType',
       caption: this.translocoService.translate('summary.grid.itemType'),
-      sortIndex: 0,
+      sortIndex: 1,
       sortOrder: 'asc',
       allowGrouping: true,
       allowFiltering: true,
@@ -102,7 +112,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
         component: SummaryDescriptionCellTemplateComponent,
       },
       width: 300,
-      sortIndex: 1,
+      sortIndex: 2,
       sortOrder: 'asc',
       allowFiltering: true,
     });
@@ -203,6 +213,9 @@ export class SummaryGridColumnDefinition implements OnDestroy {
         component: SummaryNotficationCellTemplateComponent,
       },
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
+      calculateCellValue: (data) => {
+        return data.isDesignation ? null : data.unitPrice;
+      },
       caption: `${this.translocoService.translate('summary.grid.price')} (${this.currencySymbol})`,
       allowFiltering: true,
       minWidth: 80,
@@ -219,6 +232,9 @@ export class SummaryGridColumnDefinition implements OnDestroy {
         component: SummaryDiscountMultiplierCellTemplateComponent,
       },
       allowEditing: true,
+      calculateCellValue: (data) => {
+        return data.isDesignation ? 1 : data.discountMultiplier;
+      },
       editorOptions: { format: '#0.000', step: 0, showClearButton: true },
       validationRules: [
         createRangeRule({
@@ -242,6 +258,9 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       customizeText: (cellInfo: { value: number }) => this.localizeNumber(cellInfo.value, 2, 2),
       caption: `${this.translocoService.translate('summary.grid.netPrice')} (${this.currencySymbol})`,
       allowEditing: true,
+      calculateCellValue: (data) => {
+        return data.isDesignation ? null : data.netPrice;
+      },
       editorOptions: { format: '#0.00', step: 0, showClearButton: true },
       validationRules: [
         createRangeRule({
@@ -289,6 +308,9 @@ export class SummaryGridColumnDefinition implements OnDestroy {
         templateName: 'summaryPricePerUnitTemplate',
         component: SummaryPricePerUnitCellTemplateComponent,
       },
+      calculateCellValue: (data) => {
+        return data.isDesignation ? 1 : data.priceQuantity;
+      },
     });
   }
 
@@ -312,6 +334,9 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       caption: `${this.translocoService.translate('summary.grid.totalPrice')} (${this.currencySymbol})`,
       cellTemplate: 'precisionTwoCell',
       allowFiltering: true,
+      calculateCellValue: (data) => {
+        return data.isDesignation ? null : data.priceTotal;
+      },
     });
   }
 

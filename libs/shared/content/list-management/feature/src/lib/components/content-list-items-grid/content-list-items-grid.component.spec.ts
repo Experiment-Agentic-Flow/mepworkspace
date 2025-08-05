@@ -13,7 +13,7 @@ import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-int
 import { amberCellNotificationOption, MEPGridComponent, RowMove } from '@hcworkspace/shared/user-interface/mep-grid';
 import { OperationToastService } from '../../services/operation-toast.service';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import dxDataGrid from 'devextreme/ui/data_grid';

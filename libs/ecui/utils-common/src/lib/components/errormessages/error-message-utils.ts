@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from "@angular/common/http";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 
 export class ErrorMessageUtils {
   static getStatusTextFromHttpErrorResponse(translation: TranslocoService, error: HttpErrorResponse): string {

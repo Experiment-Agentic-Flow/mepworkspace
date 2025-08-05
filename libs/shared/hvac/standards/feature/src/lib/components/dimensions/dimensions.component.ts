@@ -11,7 +11,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { DimensionPanelComponent } from './dimension-panel/dimension-panel.component';
 import { MeasurementType, UnitConversionService } from '../../services/unit-conversion.service';
 import { NgClass, NgIf, AsyncPipe } from '@angular/common';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule } from '@jsverse/transloco';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 @Component({

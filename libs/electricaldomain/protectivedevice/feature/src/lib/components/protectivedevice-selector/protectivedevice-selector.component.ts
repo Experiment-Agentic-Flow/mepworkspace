@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, LOCALE_ID, OnDestroy, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Params, Router } from '@angular/router';
-import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
 import { SelectorFilterComponent } from '../../../../../../common/components/selector-filter/src/lib/selector-filter/selector-filter.component';
 import { DefaultRegulation, DeviceDataId, DeviceUseCase, FilterOption, FilterOptions, NavigationServiceAction, Regulation, qpRegulation } from '../../../../../../common/data-access/src/lib/common.models';
@@ -12,6 +12,7 @@ import { ProtectivedeviceSelectorNavigationService } from '../../../../../../com
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
 import { DeviceData, FilterResponseOption, GetDeviceRequest, GetFilteredRequest, GetFilteredResponse, PdSelectorAction, ProtectivedeviceFacade, SelectionDevice } from '../../../../../data-access/src/';
 import { loader } from '../../transloco.scope';
+import { LocaleService } from '../../../../../../common/data-access/src/lib/i18n/locale.service';
 
 @Component({
     selector: 'mep-protectivedevice-selector',
@@ -30,6 +31,12 @@ import { loader } from '../../transloco.scope';
             scope: 'pd',
             loader: loader,
         }),
+         LocaleService,
+        {
+            provide: LOCALE_ID,
+            useFactory: (localeService: LocaleService) => localeService.getLocale(),
+            deps: [LocaleService]
+        }
     ]
 })
 export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
@@ -262,7 +269,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
         return this.translocoService.translate("pd.general.auto");
       }
       if (this.currentlySelectedDevice?.ratings?.includes(rating)) {
-        return rating.toString();
+        return rating.toLocaleString(undefined, { useGrouping: true });
       }
     }
     return this.translocoService.translate("pd.general.auto");

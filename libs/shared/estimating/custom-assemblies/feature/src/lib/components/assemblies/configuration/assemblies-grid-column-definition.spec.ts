@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { AssembliesGridColumnDefinition } from './assemblies-grid-column-definition';
 import { de } from 'date-fns/locale';
 
