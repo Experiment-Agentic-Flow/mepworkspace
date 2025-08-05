@@ -3,23 +3,23 @@ import CustomStore from 'devextreme/data/custom_store';
 import { Observable, Observer, of } from 'rxjs';
 import { filter, map, raceWith, take, tap } from 'rxjs/operators';
 import { CloseoutQuote } from '../models';
-import { CloseoutFacade } from '../+state/closeout.facade';
+import { CloseoutQuotesFacade } from '../+state/closeout-quotes/closeout-quotes.facade';
 
 @Injectable()
 export class CustomStoreProviderService {
   public cachedItems: CloseoutQuote[] = [];
 
   constructor(
-    private closeoutFacade: CloseoutFacade,
+    private closeoutQuotesFacade: CloseoutQuotesFacade,
   ) {}
 
   createCustomStore(estimateId: string): CustomStore {
     const dataSource = new CustomStore({
       key: 'id',
       insert: (newQuote: CloseoutQuote) => {
-        this.closeoutFacade.quoteCreated(newQuote);
-        const success$ = this.closeoutFacade.quoteCreatedSuccess$.pipe(filter((quote) => !!quote));
-        const failure$ = this.closeoutFacade.quoteCreatedFailure$.pipe(filter((failure) => failure === newQuote));
+        this.closeoutQuotesFacade.quoteCreated(newQuote);
+        const success$ = this.closeoutQuotesFacade.quoteCreatedSuccess$.pipe(filter((quote) => !!quote));
+        const failure$ = this.closeoutQuotesFacade.quoteCreatedFailure$.pipe(filter((failure) => failure === newQuote));
 
         return this.convertToPromise(success$, failure$);
       },
@@ -27,9 +27,9 @@ export class CustomStoreProviderService {
         const quoteToUpdate = this.cachedItems.find((quote) => quote.id === key);
 
         const updateQuoteId = quoteToUpdate ? quoteToUpdate.id : null;
-        if(values.cost) {
+        if (updateQuoteId && values.cost) {
           quoteToUpdate.cost = values.cost; // Updates on front end immediately
-          this.closeoutFacade.updateQuoteCost(estimateId, updateQuoteId, values.cost);
+          this.closeoutQuotesFacade.updateQuoteCost(estimateId, updateQuoteId, values.cost);
         }
 
         // Add update functionality in follow up ticket
@@ -38,9 +38,9 @@ export class CustomStoreProviderService {
         return this.convertToPromise(success$, failure$);
       },
       load: (loadOptions) => {
-        this.closeoutFacade.loadQuotes(estimateId);
+        this.closeoutQuotesFacade.loadQuotes(estimateId);
 
-        const success$ = this.closeoutFacade.quoteLoadedSuccess$.pipe(
+        const success$ = this.closeoutQuotesFacade.quoteLoadedSuccess$.pipe(
           map((quotes) => {
             if (!quotes) {
               this.cachedItems = [];
@@ -50,7 +50,7 @@ export class CustomStoreProviderService {
             return { data: quotes, totalCount: quotes.length };
           })
         );
-        const failure$ = this.closeoutFacade.quoteLoadedFailure$.pipe(
+        const failure$ = this.closeoutQuotesFacade.quoteLoadedFailure$.pipe(
           tap(() => (this.cachedItems = [])),
           map(() => {
             return { data: [], totalCount: 0 };
