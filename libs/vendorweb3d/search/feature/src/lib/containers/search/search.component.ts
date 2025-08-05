@@ -96,6 +96,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   recordCount = DEFAULT_RECORD_COUNT;
   hasAlreadySelectedAll: boolean;
   maxPageSizeCount = 10000;
+  productSuggestions: string[] = [];
 
   previousSelectedIndex: Record<number, number> = {};
 
@@ -129,6 +130,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToQueryParams();
     this.subscribeToSchedule();
     this.subscribeToProducts();
+    this.subscribeToProductSuggestions();
     this.subscribeToFilters();
     this.subscribeToProductSelection();
     this.subscribeToRouteFolderPopup();
@@ -184,6 +186,14 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
           this.selectionService.selectAllProductsOnPage(selectedIdsOnPage, this.pageNumber);
         }
       });
+  }
+
+  subscribeToProductSuggestions(): void {
+    this.searchFacade.productSuggestions$
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe(suggestions => {
+      this.productSuggestions = suggestions.map(item => item.description);
+    });
   }
 
   subscribeToFilters(): void {
@@ -320,6 +330,10 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     );
   }
 
+  findProductSuggestions(searchQuery: string): void {
+    this.searchFacade.loadProductSuggestions(searchQuery.trim());
+  }
+
   startSearchProcess(searchQuery: string) {
     const searchKey = searchQuery.trim();
     this.searchControlService.setIgnoreToggle(false);
@@ -330,6 +344,33 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     }
     this.searchKey = searchKey;
     this.queryParamsService.setFilterQuery('searchKey', searchKey || null);
+  }
+
+  onSuggestionSelected(selectedSuggestion: string): void {
+    let foundKey: keyof Filters | undefined;
+    let foundValue: string | undefined;
+
+    Object.entries(this.filtersData).forEach(([key, subFilters]) => {
+      if (Array.isArray(subFilters)) {
+        const match = subFilters.find(item => item.name === selectedSuggestion);
+        if (match) {
+          foundKey = key as keyof Filters;
+          foundValue = match.value;
+        }
+      }
+    });
+
+    if (foundKey && foundValue) {
+      const newFiltersState: FiltersState = {
+        ...this.filtersState,
+        [foundKey]: foundValue,
+        touched: true,
+      };
+      this.searchFacade.setFiltersState(newFiltersState);
+      this.queryParamsService.setFilterQuery(foundKey, foundValue);
+    } else {
+      this.startSearchProcess(selectedSuggestion);
+    }
   }
 
   setDefaultFilters(): void {

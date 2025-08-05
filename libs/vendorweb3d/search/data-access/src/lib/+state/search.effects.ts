@@ -70,4 +70,20 @@ export class Vendorweb3dSearchEffects {
       })
     )
   );
+
+  loadProductSuggestions$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SearchActions.loadProductSuggestions),
+      concatMap((action) =>
+        this.searchService.getItems(action.searchWords, 5, 1, null).pipe(
+          map((response) =>
+            SearchActions.loadProductSuggestionsSuccess({
+              suggestions: response.items ?? [],
+            })
+          ),
+          // catchError((error)
+        )
+      )
+    )
+  );
 }

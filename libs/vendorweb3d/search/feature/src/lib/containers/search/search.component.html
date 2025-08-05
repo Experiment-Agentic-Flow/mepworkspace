@@ -8,7 +8,11 @@
       <mep-search-bar
         [searchQuery]="searchKey"
         [placeHolder]="defaultSearchPlaceholder"
+        [filters]="filtersData"
+        [productSuggestions]="productSuggestions"
         (startSearch)="startSearchProcess($event)"
+        (findProductSuggestions)="findProductSuggestions($event)"
+        (suggestionSelected)="onSuggestionSelected($event)"
       >
       </mep-search-bar>
     </mep-general-page-header>
