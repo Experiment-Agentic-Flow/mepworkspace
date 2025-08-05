@@ -10,6 +10,7 @@ import {
   MOCK_RECORD_COUNT,
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
+  ProductDetails,
   PRODUCTS_EMPTY_STATE,
   PRODUCTS_PAGINATED_OBJECT,
 } from '@hcworkspace/vendorweb3d/shared/model';
@@ -21,6 +22,7 @@ import {
   TreeNode,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { Store } from '@ngrx/store';
+import { initialState } from './search.reducer';
 
 interface SearchServiceModel {
   getTree(): Observable<TreeNode[]>;
@@ -32,26 +34,22 @@ describe('SearchEffects', () => {
   let actions$: ReplaySubject<unknown>;
   let effects: Vendorweb3dSearchEffects;
   let service: SearchService;
+  let storeStub: { select: jest.Mock };
 
   beforeEach(() => {
     const mockSearchFacade = {};
     actions$ = new ReplaySubject(1);
 
     const serviceStub: SearchServiceModel = {
-      getTree() {
-        return of([]);
-      },
-      getItems() {
-        return of(null);
-      },
-      getFilters() {
-        return of([]);
-      },
+      getTree: jest.fn(),
+      getItems: jest.fn(),
+      getFilters: jest.fn(),
     };
 
-    const storeStub = {
-      select() {},
+    storeStub = {
+      select: jest.fn(),
     };
+    storeStub.select.mockReturnValue(of({}));
 
     TestBed.configureTestingModule({
       imports: [],
@@ -60,7 +58,7 @@ describe('SearchEffects', () => {
         { provide: Vendorweb3dSearchFacade, useFactory: () => mockSearchFacade },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         { provide: SearchService, useFactory: () => serviceStub },
-        { provide: Store, useFactory: () => storeStub },
+        { provide: Store, useValue: storeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -82,6 +80,29 @@ describe('SearchEffects', () => {
     it('should dispatch searchEffectsInit action', () => {
       const action = effects.ngrxOnInitEffects();
       expect(action).toEqual({ type: SearchActions.searchEffectsInit.type });
+    });
+  });
+
+  describe('initEffect$', () => {
+    it('should dispatch updateProjectsState with the restored state', () => {
+      const currentState = {
+        ...initialState
+      };
+
+      const restoredState = {
+        ...initialState
+      };
+
+      jest.spyOn(effects['stateRestoreService'], 'restoreState').mockReturnValue(restoredState);
+
+      jest.spyOn(storeStub, 'select').mockReturnValue(of(currentState));
+
+      let result: any;
+      effects.initEffect$.subscribe((action) => (result = action));
+
+      actions$.next(SearchActions.searchEffectsInit());
+
+      expect(result).toEqual(SearchActions.updateSearchState({ restoredState }));
     });
   });
 
@@ -214,6 +235,50 @@ describe('SearchEffects', () => {
             pressureClass: [],
           },
         })
+      );
+    });
+  });
+
+  describe('loadProductSuggestions$', () => {
+    it('should fetch product suggestions and dispatch loadProductSuggestionsSuccess', () => {
+      const mockSuggestions: ProductDetails[] = [
+        { id: 1, description: 'Desc1' } as ProductDetails,
+        { id: 2, description: 'Desc2' } as ProductDetails,
+      ];
+    
+      const mockResponse = { items: mockSuggestions };
+
+      (service.getItems as jest.Mock).mockReturnValue(of(mockResponse));
+      let result;
+      effects.loadProductSuggestions$.subscribe(action => (result = action));
+
+      actions$.next(SearchActions.loadProductSuggestions({ searchWords: 'test' }));
+
+      expect(service.getItems).toHaveBeenCalledWith('test', 5, 1, null);
+      expect(result).toEqual(
+        SearchActions.loadProductSuggestionsSuccess({ suggestions: mockSuggestions })
+      );
+    });
+
+    it('should dispatch loadProductSuggestionsSuccess with empty array if no items', () => {
+      let mockResponse: any = { items: [] };
+      (service.getItems as jest.Mock).mockReturnValue(of(mockResponse));
+      let result: any;
+      effects.loadProductSuggestions$.subscribe(action => (result = action));
+      actions$.next(SearchActions.loadProductSuggestions({ searchWords: 'test' }));
+      expect(service.getItems).toHaveBeenCalledWith('test', 5, 1, null);
+      expect(result).toEqual(
+        SearchActions.loadProductSuggestionsSuccess({ suggestions: [] })
+      );
+
+      mockResponse = {};
+      (service.getItems as jest.Mock).mockReturnValue(of(mockResponse));
+      result = undefined;
+      effects.loadProductSuggestions$.subscribe(action => (result = action));
+      actions$.next(SearchActions.loadProductSuggestions({ searchWords: 'test' }));
+      expect(service.getItems).toHaveBeenCalledWith('test', 5, 1, null);
+      expect(result).toEqual(
+        SearchActions.loadProductSuggestionsSuccess({ suggestions: [] })
       );
     });
   });

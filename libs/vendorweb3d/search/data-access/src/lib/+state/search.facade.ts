@@ -17,6 +17,7 @@ export class Vendorweb3dSearchFacade {
   filtersState$ = this.store.select(searchQuery.getFiltersState);
   filtersData$ = this.store.select(searchQuery.getFiltersData);
   selectProductsWithFiles$ = this.store.select(searchQuery.getSelectProductsWithFiles);
+  productSuggestions$ = this.store.select(searchQuery.getProductSuggestions);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
@@ -49,6 +50,10 @@ export class Vendorweb3dSearchFacade {
 
   loadProducts(mode: string, searchWords: string, pageSize: number, pageNumber: number, filters?: FilterParam[]) {
     this.store.dispatch(SearchActions.loadProducts({ mode, searchWords, pageSize, pageNumber, filters }));
+  }
+
+  loadProductSuggestions(searchWords: string) {
+    this.store.dispatch(SearchActions.loadProductSuggestions({ searchWords }));
   }
 
   clearSearchResults(): void {

@@ -89,6 +89,7 @@ import { FittingIssueTypesPipe } from './pipes/fitting-issue-types.pipe';
 import { ToggleButtonComponent } from './components/toggle-button/toggle-button.component';
 import { DownloadDropdownComponent } from './components/download-dropdown/download-dropdown.component';
 import { DownloadInProgressPopupComponent } from './components/download-inprogress-popup/download-inprogress-popup.component';
+import { HighlightTextPipe } from './pipes/highlight-text.pipe';
 
 @NgModule({
   imports: [
@@ -113,6 +114,7 @@ import { DownloadInProgressPopupComponent } from './components/download-inprogre
     FittingIssueStatusIconPipe,
     FittingIssueStatusClassPipe,
     FittingIssueTypesPipe,
+    HighlightTextPipe,
     DxTooltipModule,
     DxTagBoxModule,
     DxTextAreaModule,

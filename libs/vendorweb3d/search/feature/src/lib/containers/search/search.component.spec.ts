@@ -89,8 +89,10 @@ describe('SearchComponent', () => {
       removeSelectedProductsWithFiles: jest.fn(),
       clearSelectedProductsWithFiles: jest.fn(),
       loadTreeData: jest.fn(),
-      filtersState$: of({ touched: true, ...FILTER_INITIAL_STATE }),
+      filtersState$: of({ touched: false, ...FILTER_INITIAL_STATE }),
       filtersData$: of(FILTERS_TEST_DATA_MOCK),
+      productSuggestions$: of([]),
+      loadProductSuggestions: jest.fn(),
     };
 
     const searchServiceStub = {
@@ -224,6 +226,7 @@ describe('SearchComponent', () => {
     const subscribeToQueryParamsSpy = jest.spyOn(component, 'subscribeToQueryParams');
     const subscribeToProductsSpy = jest.spyOn(component, 'subscribeToProducts');
     const subscribeToFiltersSpy = jest.spyOn(component, 'subscribeToFilters');
+    const subscribeToProductSuggestionsSpy = jest.spyOn(component, 'subscribeToProductSuggestions');
 
     component.ngOnInit();
 
@@ -237,6 +240,7 @@ describe('SearchComponent', () => {
     expect(subscribeToQueryParamsSpy).toHaveBeenCalled();
     expect(subscribeToProductsSpy).toHaveBeenCalled();
     expect(subscribeToFiltersSpy).toHaveBeenCalled();
+    expect(subscribeToProductSuggestionsSpy).toHaveBeenCalled();
   });
 
   describe('subscribeToToggleTreeViewBasicStructure - onInit', () => {
@@ -339,12 +343,54 @@ describe('SearchComponent', () => {
     expect(searchFacade.loadProducts).not.toHaveBeenCalled();
   });
 
+  describe('onSuggestionSelected', () => {
+    beforeEach(() => {
+      component.filtersData = {
+        categories: [
+          { name: 'Accessories', value: 'accessories' },
+          { name: 'Adapters', value: 'adapters' }
+        ],
+        manufacturers: [
+          { name: 'ABB', value: 'abb' }
+        ]
+      } as any;
+      component.filtersState = { touched: false } as any;
+      jest.spyOn(component, 'startSearchProcess').mockImplementation();
+    });
+
+    it('should set filter state and query param if suggestion matches a filter', () => {
+      component.onSuggestionSelected('Accessories');
+      expect(searchFacade.setFiltersState).toHaveBeenCalledWith(expect.objectContaining({
+        categories: 'accessories',
+        touched: true,
+      }));
+      expect(queryParamsService.setFilterQuery).toHaveBeenCalledWith('categories', 'accessories');
+      expect(component.startSearchProcess).not.toHaveBeenCalled();
+    });
+
+    it('should call startSearchProcess if suggestion does not match any filter', () => {
+      component.onSuggestionSelected('NonExisting');
+      expect(component.startSearchProcess).toHaveBeenCalledWith('NonExisting');
+      expect(searchFacade.setFiltersState).not.toHaveBeenCalled();
+      expect(queryParamsService.setFilterQuery).not.toHaveBeenCalled();
+    });
+
+    it('should set correct filter if suggestion matches a manufacturer', () => {
+      component.onSuggestionSelected('ABB');
+      expect(searchFacade.setFiltersState).toHaveBeenCalledWith(expect.objectContaining({
+        manufacturers: 'abb',
+        touched: true,
+      }));
+      expect(queryParamsService.setFilterQuery).toHaveBeenCalledWith('manufacturers', 'abb');
+    });
+  });
+
   it('should transform filters correctly', () => {
     const filtersState = { ...FILTER_INITIAL_STATE, manufacturers: 'test' };
     const transformedFilters = component.transformToFilters(filtersState);
     expect(transformedFilters).toEqual([{ property: 'Manufacturer', values: ['test'] }]);
   });
-
+  
   describe('fetchAndShowProductDetails', () => {
     it('should call loadProductDetails with product id and showProductViewPopup with result', () => {
       const product = { id: 123 } as any;
@@ -478,6 +524,22 @@ describe('SearchComponent', () => {
 
     expect(component.pageNumber).toBe(1);
     expect(component.loadProducts).toHaveBeenCalledWith('test', 1, 100);
+  });
+
+  describe('findProductSuggestions', () => {
+    it('should call searchFacade.loadProductSuggestions with trimmed query', () => {
+      const searchFacade = component['searchFacade'];
+      const spy = jest.spyOn(searchFacade, 'loadProductSuggestions');
+      component.findProductSuggestions('  test query  ');
+      expect(spy).toHaveBeenCalledWith('test query');
+    });
+
+    it('should call searchFacade.loadProductSuggestions with empty string if only spaces', () => {
+      const searchFacade = component['searchFacade'];
+      const spy = jest.spyOn(searchFacade, 'loadProductSuggestions');
+      component.findProductSuggestions('   ');
+      expect(spy).toHaveBeenCalledWith('');
+    });
   });
 
   it('should call deselectAll when event is false', () => {
@@ -946,35 +1008,6 @@ describe('SearchComponent', () => {
         component.pageNumber
       );
     });
-
-    // it('should call showWarningSelectionTost when max selection reached', () => {
-    //   const selectedProducts = Array.from({ length: 50000 }, (_, i) => ({
-    //     id: i + 1,
-    //     manufacturer: 'Material',
-    //     description: 'ABB',
-    //     productLine: 'Line',
-    //     image: '',
-    //     path: '',
-    //     downloadPath: {
-    //       advanced: '',
-    //       basic: '',
-    //     },
-    //     isFergusonApproved: false,
-    //     material: 'Test material',
-    //       files: [
-    //           {
-    //           fileName: 'file1',
-    //           image: 'image1',
-    //           fileType: 'itm',
-    //           applicationVersion: null,
-    //         }
-    //       ],
-    //   }));
-    //   searchFacade.selectProductsWithFiles$ = of(selectedProducts);
-    //   component.subscribeToProductSelection();
-
-    //   expect(component.showToastNotification).toBe(true);
-    // });
   });
 
   it('should call loadTreeData on searchFacade when onTreeViewChanged is called', () => {

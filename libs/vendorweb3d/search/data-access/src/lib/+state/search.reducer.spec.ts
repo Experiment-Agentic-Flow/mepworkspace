@@ -19,6 +19,7 @@ describe('Search Reducer', () => {
     const action = {} as Action;
     const result = searchReducer(
       {
+        ...initialState,
         treeData: [],
         isBasicTreeStructure: false,
         selectedSchedule: { path: '', schedulePath: '' },
