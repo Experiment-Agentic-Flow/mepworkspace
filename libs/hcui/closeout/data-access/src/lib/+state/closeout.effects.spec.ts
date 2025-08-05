@@ -7,7 +7,7 @@ import { StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import {
   AllLaborPayloadModel,
   BreakdownsPayload,
@@ -23,18 +23,12 @@ import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
 import { CloseoutFacade } from './closeout.facade';
 import { LaborSection } from './closeout.reducer';
-import { CLOSEOUT_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/closeout/tokens';
 import { CloseoutEffects } from './closeout.effects';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
   let effects: CloseoutEffects;
   let closeoutService: CloseoutService;
-
-  const closeoutHubStub = {
-    hubName: 'QuotesHub',
-    url: 'http://closeout.service/quotes',
-  };
 
   beforeEach(() => {
     const fp: FinalPricingPayloadModel = <any>{
@@ -108,7 +102,6 @@ describe('CloseoutEffects', () => {
         { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
         provideMockActions(() => actions),
         provideMockStore({ initialState }),
-        { provide: CLOSEOUT_HUB_HOST_URI_BASE, useFactory: () => closeoutHubStub },
       ],
     });
 
