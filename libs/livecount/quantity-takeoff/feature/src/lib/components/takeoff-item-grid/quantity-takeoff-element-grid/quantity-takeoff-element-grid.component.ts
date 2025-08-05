@@ -126,13 +126,16 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       enabled: false,
     };
     this.gridOptions.paging = {
-      pageSize: 50,
       enabled: true,
+      pageSize: 50,
     };
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.disabled = false;
     this.gridOptions.sorting.mode = 'multiple';
-    this.gridOptions.remoteOperations = true;
+    this.gridOptions.remoteOperations = {
+      sorting: true,
+      filtering: true,
+    };
     this.gridOptions.dataSource = this.buildStore();
     this.gridOptions.editing.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
