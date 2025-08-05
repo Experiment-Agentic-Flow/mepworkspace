@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { DrawingGridColumnDefinition } from '@hcworkspace/shared/estimating/drawings/feature';
 import { ScalesWithoutDropdownCellTemplateComponent, DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 import { createGridOptions, createToolbarOptions, MEPColumnOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable()
 export class CompareDrawingsListGridConfig {

@@ -3,7 +3,7 @@ import { FormGroup, FormGroupDirective, FormsModule, ReactiveFormsModule } from 
 import { By } from '@angular/platform-browser';
 import { TakeoffMeasureComponent } from '@hcworkspace/hcui/takeoff/core/feature';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule } from '@ngrx/store';
 import { MockComponent } from 'ng-mocks';
 import { HvacTakeoffTabComponent } from './hvac-takeoff-tab.component';

@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, AfterViewChecked } from "@angular/core";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { FieldPath, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { DataType, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
 

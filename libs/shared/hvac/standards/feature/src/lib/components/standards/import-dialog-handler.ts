@@ -1,7 +1,7 @@
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';
 import { CreateStandardRequest, ShopStandard, UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { Subject, BehaviorSubject, of } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 export class ImportDialogHandler {
   shopId: string;

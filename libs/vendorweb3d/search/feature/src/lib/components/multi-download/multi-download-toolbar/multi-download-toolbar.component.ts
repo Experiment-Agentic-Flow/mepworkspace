@@ -66,7 +66,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     private searchFacade: Vendorweb3dSearchFacade,
     private popupControlService: PopupControlService,
     private fileDownloadService: DownloadFilesService,
-  ) {}
+  ) { }
 
   ngOnChanges({ selectedProducts }: SimpleChanges): void {
     this.updateFileTypeAvailability(selectedProducts.currentValue);
@@ -81,6 +81,11 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   }
 
   async download(event: DownloadOptions): Promise<void> {
+    if (this.fileDownloadService.isDownloadInProgress()) {
+      this.popupControlService.switchPopup(true, PopupType.DownloadInProgress);
+      return;
+    }
+
     const filesCount =
       event.downloadOption === MultiDownloadOptions.ITM ? this.itmSelectedCount : this.rfaSelectedCount;
     this.isDownloadExpanded = false;

@@ -21,7 +21,7 @@ import {
   TranslocoConfig,
   TranslocoService,
   TranslocoTestingModule,
-} from '@ngneat/transloco';
+} from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { AutocountImageService } from '../../application-services/autocount-image.service';

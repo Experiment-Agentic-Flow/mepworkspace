@@ -1,4 +1,4 @@
-import { Injectable, Signal } from '@angular/core';
+import { Injectable, Signal, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import {
@@ -6,7 +6,7 @@ import {
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { BehaviorSubject, combineLatest, filter, map, pairwise, take } from 'rxjs';
+import { BehaviorSubject, combineLatest, filter, map, pairwise } from 'rxjs';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../takeoff-flags';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -14,16 +14,15 @@ import { AutomaticFittingsApi } from '@hcworkspace/takeoff/automatic-fittings/ap
 
 @Injectable()
 export class TakeoffAutomaticFittingService {
+  private featureFlagsApi = inject(FeatureFlagsApi);
+  private annotationsApi = inject(AnnotationsApi);
+  private automaticFittingsApi = inject(AutomaticFittingsApi);
   private isTakeoffItemAssembly = false;
   private automaticFittingsProcessEnabled = false;
   private shouldGenerateFittings$ = new BehaviorSubject<boolean>(false);
   readonly isAutomaticFittingsFeature: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_AutomaticFittings);
 
-  constructor(
-    private featureFlagsApi: FeatureFlagsApi,
-    private annotationsApi: AnnotationsApi,
-    private automaticFittingsApi: AutomaticFittingsApi
-  ) {
+  constructor() {
     combineLatest([this.automaticFittingsApi.isFittingGenerationEnabled$, this.shouldGenerateFittings$])
       .pipe(
         filter(([isFittingGenerationEnabled, _]) => isFittingGenerationEnabled != null),
@@ -92,16 +91,64 @@ export class TakeoffAutomaticFittingService {
     }
   }
 
-  //undo of a line segment
-  private updateConnectorsOnAnnotationUndo(previousAnnotation: AnnotationGroup, currentAnnotation: AnnotationGroup) {
-    if ((previousAnnotation?.annotations?.length || -1) > (currentAnnotation?.annotations?.length || -1)) {
-      const length = previousAnnotation.annotations.length;
-      const connector = previousAnnotation.annotations[length - 1] as LengthTakeoffCircleAnnotation;
-      const line = previousAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
+  /**
+   * Process undo operations on annotations by removing connectors if needed
+   */
+  private updateConnectorsOnAnnotationUndo(previousGroup: AnnotationGroup, currentGroup: AnnotationGroup) {
+    if (!this.wasAnnotationRemoved(previousGroup, currentGroup)) {
+      return;
+    }
 
-      if (connector?.counted && line?.counted) {
-        this.automaticFittingsApi.removeLastConnector();
-      }
+    const length = previousGroup.annotations.length;
+    const connector = previousGroup.annotations[length - 1] as LengthTakeoffCircleAnnotation;
+    const line = previousGroup.annotations[length - 2] as LengthTakeoffLineAnnotation;
+
+    if (!connector?.counted || !line?.counted) {
+      return;
+    }
+
+    this.processConnectorRemoval(previousGroup, length, line);
+  }
+
+  /**
+   * Check if an annotation was removed during undo
+   */
+  private wasAnnotationRemoved(previousGroup: AnnotationGroup, currentGroup: AnnotationGroup): boolean {
+    return (previousGroup?.annotations?.length || -1) > (currentGroup?.annotations?.length || -1);
+  }
+
+  /**
+   * Process connector removal based on annotation pattern
+   */
+  private processConnectorRemoval(annotationGroup: AnnotationGroup, length: number, line: LengthTakeoffLineAnnotation): void {
+    if (this.hasSufficientAnnotationsForBend(length)) {
+      this.processBendConnector(annotationGroup, length, line);
+    } else {
+      this.automaticFittingsApi.removeLastConnector();
+    }
+  }
+
+  /**
+   * Check if there are enough annotations to form a bend
+   */
+  private hasSufficientAnnotationsForBend(length: number): boolean {
+    return length >= 5;
+  }
+
+  /**
+   * Process a potential bend connector
+   */
+  private processBendConnector(annotationGroup: AnnotationGroup, length: number, line: LengthTakeoffLineAnnotation): void {
+    const previousLine = annotationGroup.annotations[length - 4] as LengthTakeoffLineAnnotation;
+
+    if (!previousLine?.counted) {
+      return;
+    }
+
+    const bendAngle = this.automaticFittingsApi.getBendAngle(previousLine, line);
+
+    if (bendAngle > 0) {
+      this.automaticFittingsApi.removeLastConnector();
     }
   }
 }

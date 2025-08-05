@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AddItemToBomPopupComponent } from './add-item-to-bom-popup.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { FormBuilder } from '@angular/forms';
 import { of } from 'rxjs';
 import { BomModel } from '@hcworkspace/sxui/search/model';
