@@ -6,7 +6,7 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
 
 import { ManageProcurementProjectComponent } from './components/manage-procurement-project/manage-procurement-project.component';

@@ -6,7 +6,7 @@ import { HvacTakeoffFacade } from '@hcworkspace/hcui/takeoff/hvac/data-access';
 import {
   ContentSearchProviderConfig
 } from '@hcworkspace/shared/content/unified-search/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TakeoffHvacFeatureStateServiceInterface } from '../../application-services/state.service';

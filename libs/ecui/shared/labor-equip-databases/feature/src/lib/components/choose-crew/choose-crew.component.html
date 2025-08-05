@@ -165,7 +165,7 @@
         [title]="cancelButtonText"
         height="2.5em"
         isButtonMedium="true"
-        (onButton)="clickedCancel()"
+        (onButton)="onClickedCancel()"
         style="margin-right: 8px"
       ></secondary-button>
       <tertiary-button
@@ -174,7 +174,7 @@
         [title]="clearAllFieldsButtonText"
         height="2.5em"
         isButtonMedium="true"
-        (onButton)="clickedClearAllFields()"
+        (onButton)="onClickedClearAllFields()"
         style="margin-right: 8px"
       ></tertiary-button>
       <primary-button
@@ -184,7 +184,7 @@
         [rightIcon]="false"
         isButtonMedium="true"
         height="2.5em"
-        (onButton)="clickedOk()"
+        (onButton)="onClickedOk()"
         [disabled]="false"
       ></primary-button>
     </div>

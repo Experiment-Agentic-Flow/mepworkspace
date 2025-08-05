@@ -25,8 +25,8 @@ import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { HcuiTakeoffEstimateDataAccessModule } from '@hcworkspace/takeoff/estimate/data-access';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import {
   DxButtonModule,
@@ -43,6 +43,7 @@ import { TakeoffAuditTrailGridComponent } from './components/takeoff-audit-trail
 import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
 import { TakeoffContainerComponent } from './components/takeoff-container/takeoff-container.component';
+import { AdaptiveLayoutTakeoffContainerComponent } from './components/adaptive-layout-takeoff-container/adaptive-layout-takeoff-container.component';
 import { TakeoffItemToReplaceGridComponent } from './components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { CountLengthCellTemplateComponent } from './components/templates/count-length-cell-template/count-length-cell-template.component';
@@ -60,6 +61,8 @@ import { TakeoffAuditTrailAssemblyDetailGridComponent } from './components/takeo
 import { TakeoffAuditTrailTypicalDetailGridComponent } from './components/takeoff-audit-trail-typical-detail-grid/takeoff-audit-trail-typical-detail-grid.component';
 import { MepNoDataPlaceholderComponent } from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
 import { TakeoffChangeWorkBreakdownsComponent } from './components/takeoff-change-work-breakdowns/takeoff-change-work-breakdowns.component';
+import { AngularSplitModule } from 'angular-split';
+import { TakeoffContainerSwitcherComponent } from './components/takeoff-container-switcher/takeoff-container-switcher.component';
 
 @NgModule({
   imports: [
@@ -109,7 +112,8 @@ import { TakeoffChangeWorkBreakdownsComponent } from './components/takeoff-chang
     TakeoffDuplicateMultipleItemsComponent,
     TakeoffChangeWorkBreakdownsComponent,
     WbsTagSelectCellTemplateComponent,
-    MepNoDataPlaceholderComponent
+    MepNoDataPlaceholderComponent,
+    AngularSplitModule
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -124,10 +128,12 @@ import { TakeoffChangeWorkBreakdownsComponent } from './components/takeoff-chang
     CountLengthEditCellTemplateComponent,
     SourceCellTemplateComponent,
     TakeoffContainerComponent,
+    AdaptiveLayoutTakeoffContainerComponent,
     UnableToEditAssemblyPopup,
     TakeoffAuditTrailMasterDetailFactoryComponent,
     TakeoffAuditTrailAssemblyDetailGridComponent,
-    TakeoffAuditTrailTypicalDetailGridComponent
+    TakeoffAuditTrailTypicalDetailGridComponent,
+    TakeoffContainerSwitcherComponent
   ],
   providers: [
     TakeoffAuditTrailGridConfigFactory,
@@ -141,7 +147,9 @@ import { TakeoffChangeWorkBreakdownsComponent } from './components/takeoff-chang
     TakeoffAuditTrailComponent,
     TakeoffReplaceItemComponent,
     TakeoffContainerComponent,
+    AdaptiveLayoutTakeoffContainerComponent,
     EstimateTakeoffComponent,
+    TakeoffContainerSwitcherComponent
   ],
 })
 export class HcuiTakeoffEstimateFeatureModule {}

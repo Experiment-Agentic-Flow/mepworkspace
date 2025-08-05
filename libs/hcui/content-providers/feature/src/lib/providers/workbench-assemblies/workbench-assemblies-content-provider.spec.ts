@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
@@ -25,7 +25,7 @@ import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/m
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
-import test from 'node:test';
+
 describe('WorkbenchAssembliesContentProvider', () => {
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
   let estimatesApi: EstimatesApi;
@@ -279,6 +279,31 @@ describe('WorkbenchAssembliesContentProvider', () => {
       });
     });
 
+    [
+      { assemblyType: AssemblyType.Count, measureType: ItemMeasureType.Count },
+      { assemblyType: AssemblyType.Length, measureType: ItemMeasureType.Length },
+      { assemblyType: AssemblyType.LengthAndCount, measureType: ItemMeasureType.Length },
+    ].forEach((testCase) => {
+      it('should determine measureType based on assembly detail assemblyType not based on items', () => {
+        const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
+        const assemblyDetails: LengthCountAssemblyDetail = {
+          assemblyId: '42336',
+          name: '100A 480V SERVICE',
+          components: [],
+          assemblyType: testCase.assemblyType,
+        };
+        searchServiceNew.getAssemblyDetails = jasmine
+          .createSpy('getAssemblyDetails')
+          .and.returnValue(of(assemblyDetails));
+        const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
+
+        const emits = [];
+        subject.getContentDetails('42336').subscribe((assemblyDetail) => emits.push(assemblyDetail));
+
+        expect(emits[0].measureType).toEqual(testCase.measureType);
+      });
+    });
+
     it('should lookup the details of the selected assembly from the assembly service when no cached result exists', (done) => {
       const searchService = TestBed.inject(AssemblyLibrarySearchService);
       const assemblyDetails: AssemblyDetail = {
@@ -357,11 +382,14 @@ describe('WorkbenchAssembliesContentProvider', () => {
               productType: 'undefined',
               calculationType: 'Count',
               manufacturerName: 'component-manufacturer',
+              installationType: 'component-installationType',
+              material: 'component-material',
+              color: 'component-color',
+              finish: 'component-finish',
               componentName: 'component-size',
               catalogNumber: 'component-catalog-number',
               catalog: catalog,
               quantity: 12,
-              material: 'component-material',
               measureType: 'count',
               traser: {
                 column3Price: 10,
@@ -389,6 +417,10 @@ describe('WorkbenchAssembliesContentProvider', () => {
                 itemId: 'component-id',
                 itemType: 'component-type',
                 manufacturerName: 'component-manufacturer',
+                installationType: 'component-installationType',
+                material: 'component-material',
+                color: 'component-color',
+                finish: 'component-finish',
                 size: 'component-size',
                 itemDescription: 'component-name',
                 measureType: ItemMeasureType.Count,

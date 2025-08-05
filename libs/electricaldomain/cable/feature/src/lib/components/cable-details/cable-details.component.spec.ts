@@ -1,7 +1,7 @@
 import { NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import {
   AllowanceType,
   CableConfig,
@@ -403,6 +403,7 @@ describe('CableDetailsComponent', () => {
     overrideCgOpts$: undefined,
     spacing$: undefined,
     spacingOpts$: undefined,
+    inputEnabledSignal: signal(true),
     conduitTrunkingMaterial$: of(ConduitTrunkingMaterial.Metal),
     conduitTrunkingMaterialOpts$: of(cndTrnkMatOpts),
     distanceWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),

@@ -121,7 +121,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     const drilldownFilters = [
       {
         filterKey: ProductClassification.componentGroup,
-        filterHeading: 'Component Group',
+        filterHeading: 'Item Categories',
         filterValue: undefined,
         id: Guid.create().toString(),
         hasChildren: true,

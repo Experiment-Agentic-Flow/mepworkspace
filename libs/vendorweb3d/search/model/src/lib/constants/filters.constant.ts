@@ -6,6 +6,8 @@ export const FILTERS_TYPES = [
   'materials',
   'installTypes',
   'productTypes',
+  'materialSchedule',
+  'pressureClass',
   'fergusonFeatured',
 ];
 
@@ -16,6 +18,8 @@ export const FILTERS_API_MAPPER_OBJ = {
   installTypes: 'InstallType',
   productTypes: 'ProductType',
   fergusonFeatured: 'FergusonApproved',
+  materialSchedule: 'MaterialSchedule',
+  pressureClass: 'PressureClass',
   path: 'path',
 };
 
@@ -25,6 +29,8 @@ export const FILTER_INITIAL_STATE = {
   materials: 'all',
   installTypes: 'all',
   productTypes: 'all',
+  materialSchedule: 'all',
+  pressureClass: 'all',
   path: '',
   touched: false,
 };

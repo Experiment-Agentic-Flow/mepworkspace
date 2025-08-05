@@ -65,7 +65,6 @@ export class TypicalsService {
       loadUrl: loadUrl,
       loadParams: {
         estimateId: this.selectedEstimateId,
-        orderBy: ['ItemDescription'],
       }
     };
 
@@ -74,6 +73,7 @@ export class TypicalsService {
     dataSource = new DataSource({
       store: store,
       filter: this.buildFilter(),
+      sort: {selector: 'ItemDescription', desc: false },
       reshapeOnPush: true,
     });
 

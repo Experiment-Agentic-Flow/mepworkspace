@@ -10,7 +10,7 @@ import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/g
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AutomateSearchCategoryComponent } from './automate-search-category.component';
@@ -40,7 +40,7 @@ describe('AutomateSearchCategoryComponent', () => {
     });
 
     sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
-      aiSwitches: signal(false),
+      aiTakeoffAll: signal(false),
     });
 
     TestBed.configureTestingModule({
@@ -93,8 +93,8 @@ describe('AutomateSearchCategoryComponent', () => {
 
       expect(component.AICategories).toEqual([
         {
-          id: AutocountAICategory.ReceptacleRecognition,
-          name: 'drawingsFeature.runAIOnDrawings.receptacleRecognition',
+          id: AutocountAICategory.OutletsAndReceptacles,
+          name: 'drawingsFeature.runAIOnDrawings.categories.outletsAndReceptacles',
           checked: true,
         },
         {
@@ -106,34 +106,64 @@ describe('AutomateSearchCategoryComponent', () => {
       ]);
     });
 
-    it('should initialize AICategories with switchRecognition', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSwitches').mockImplementation(signal(true));
+    it('should initialize AICategories with aiTakeoffAll', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffAll').mockImplementation(signal(true));
 
       createComponent();
 
       expect(component.AICategories).toEqual([
         {
-          id: AutocountAICategory.ReceptacleRecognition,
-          name: 'drawingsFeature.runAIOnDrawings.receptacleRecognition',
+          id: AutocountAICategory.OutletsAndReceptacles,
+          name: 'drawingsFeature.runAIOnDrawings.categories.outletsAndReceptacles',
           checked: true,
         },
         {
-          id: AutocountAICategory.SwitchRecognition,
-          name: 'drawingsFeature.runAIOnDrawings.switchRecognition',
+          id: AutocountAICategory.SwitchesAndSensors,
+          name: 'drawingsFeature.runAIOnDrawings.categories.switchesAndSensors',
+          checked: true,
+        },
+        {
+          id: AutocountAICategory.LightingFixtures,
+          name: 'drawingsFeature.runAIOnDrawings.categories.lightingFixtures',
+          checked: true,
+        },
+        {
+          id: AutocountAICategory.FireAlarm,
+          name: 'drawingsFeature.runAIOnDrawings.categories.fireAlarm',
+          checked: true,
+        },
+        {
+          id: AutocountAICategory.Communications,
+          name: 'drawingsFeature.runAIOnDrawings.categories.communications',
+          checked: true,
+        },
+        {
+          id: AutocountAICategory.MotorsAndControls,
+          name: 'drawingsFeature.runAIOnDrawings.categories.motorsAndControls',
+          checked: true,
+        },
+        {
+          id: AutocountAICategory.MotorizedAndHVACEquipment,
+          name: 'drawingsFeature.runAIOnDrawings.categories.motorizedAndHVACEquipment',
+          checked: true,
+        },
+        {
+          id: AutocountAICategory.PowerDistributionEquipment,
+          name: 'drawingsFeature.runAIOnDrawings.categories.powerDistributionEquipment',
           checked: true,
         },
       ]);
     });
 
-    it('should not initialize AICategories with switchRecognition when feature is disabled', () => {
-      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiSwitches').mockImplementation(signal(false));
+    it('should not initialize AICategories with aiTakeoffAll when feature is disabled', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffAll').mockImplementation(signal(false));
 
       createComponent();
 
       expect(component.AICategories).toEqual([
         {
-          id: AutocountAICategory.ReceptacleRecognition,
-          name: 'drawingsFeature.runAIOnDrawings.receptacleRecognition',
+          id: AutocountAICategory.OutletsAndReceptacles,
+          name: 'drawingsFeature.runAIOnDrawings.categories.outletsAndReceptacles',
           checked: true,
         },
       ]);
@@ -146,8 +176,8 @@ describe('AutomateSearchCategoryComponent', () => {
 
       expect(component.AICategories).toEqual([
         {
-          id: AutocountAICategory.ReceptacleRecognition,
-          name: 'drawingsFeature.runAIOnDrawings.receptacleRecognition',
+          id: AutocountAICategory.OutletsAndReceptacles,
+          name: 'drawingsFeature.runAIOnDrawings.categories.outletsAndReceptacles',
           checked: true,
         },
       ]);
@@ -214,7 +244,7 @@ describe('AutomateSearchCategoryComponent', () => {
       expect(autocountApi.runAIForSelectedDrawings).toHaveBeenCalledExactlyOnceWith(
         '1',
         ['path'],
-        [AutocountAICategory.ReceptacleRecognition]
+        [AutocountAICategory.OutletsAndReceptacles]
       );
     });
 

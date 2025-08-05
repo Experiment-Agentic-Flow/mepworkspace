@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
 import { StateService } from '../../../application-services/state.service';
@@ -129,13 +129,14 @@ describe('TakeoffItemGridColumnDefinition', () => {
       expect(columnConfigurations.width).toEqual(85);
       expect(columnConfigurations.dataField).toEqual(columnName +'.value');
       expect(columnConfigurations.name).toEqual(columnName);
-      expect(columnConfigurations.dataType).toEqual('string');
+      expect(columnConfigurations.dataType).toEqual('number');
       expect(columnConfigurations.caption).toEqual('Length (ft)');
       expect(columnConfigurations.allowEditing).toBeTrue();
       expect(columnConfigurations.allowFiltering).toBeTrue();
       expect(columnConfigurations.allowSorting).toBeTrue();
       expect(columnConfigurations.allowSearch).toBeTrue();
       expect(columnConfigurations.visible).toBeTrue();
+      expect(columnConfigurations.cellTemplate).toEqual('cellValidationTemplate');
       expect(columnConfigurations.customCellTemplate.templateName).toEqual('cellValidationTemplate');
       expect(columnConfigurations.customCellTemplate.component).toEqual(CellValidationComponent);
       expect(columnConfigurations.customEditCellTemplate.templateName).toEqual('cellValidationEditTemplate');

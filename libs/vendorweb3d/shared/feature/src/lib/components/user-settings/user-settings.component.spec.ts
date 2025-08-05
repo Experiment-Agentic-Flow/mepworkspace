@@ -81,14 +81,20 @@ describe('UserSettingsComponent', () => {
     expect(component.isVisible).toBe(false);
   });
 
+  it('should hide popup', () => {
+    component.isVisible = true;
+    component.onHidden();
+    expect(component.isVisible).toBe(false);
+  });
+
   it('should call logout method from facade', () => {
     component.logout();
     expect(mepAuthenticateFacade.logout).toHaveBeenCalled();
   });
 
-  it('should set userEmail$ observable', () => {
+  it('should set userEmail from mepAuthenticateFacade.userEmail$', () => {
     component.ngOnInit();
-    component.userEmail$.subscribe((email) => {
+    mepAuthenticateFacade.userEmail$.subscribe((email) => {
       expect(email).toBe('sean.roanan@example.com');
     });
   });

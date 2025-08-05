@@ -15,7 +15,7 @@ import {
 import { SymbolPointsApi } from '@hcworkspace/shared/estimating/symbol-points/api';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { MepCanvas } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';

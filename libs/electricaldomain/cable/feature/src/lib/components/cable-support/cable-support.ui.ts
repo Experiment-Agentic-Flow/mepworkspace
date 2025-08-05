@@ -1,9 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
-import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
@@ -23,12 +23,14 @@ export class CableSupportUi {
   noOfSupportsOpts$: Observable<SelectionOptions<number> | undefined>;
   noInGroup$: Observable<number | undefined>;
   isNoOfSupportsValid: boolean;
+  isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private cableFacade: CableFacade, private tlService: TranslocoService) {
     this.noOfSupports$ = cableFacade.groupedNoOfSupports$;
     this.noOfSupportsOpts$ = cableFacade.groupedNoOfSupportsOpts$;
     this.noInGroup$ = cableFacade.groupedNoInGroup$;
     this.isNoOfSupportsValid = true;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   onUpdateNoOfSupports(event: MatSelectChange): void {

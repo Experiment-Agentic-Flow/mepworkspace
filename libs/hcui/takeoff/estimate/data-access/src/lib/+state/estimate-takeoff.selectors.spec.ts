@@ -28,18 +28,11 @@ describe('EstimateTakeoff Selectors', () => {
     expect(result).toBe(true);
   });
 
-  it("getIsLineItemQuantityUpdated() should return the value of 'isEstimateUpdated'", () => {
-    const storeState = { estimateTakeoff: { isEstimateItemQuantityUpdated: true } };
-    const result = estimateTakeoffQuery.getIsLineItemQuantityUpdated(storeState);
-
-    expect(result).toBe(true);
-  });
-
   it("getAuditTrailExpandedRowDetails () should return the value of 'auditTrailExpandedRowDetails'", () => {
-    const storeState = { estimateTakeoff: { auditTrailExpandedRowDetails: [{drawingId: "56789"}] }};
+    const storeState = { estimateTakeoff: { auditTrailExpandedRowDetails: [{ drawingId: '56789' }] } };
     const result = estimateTakeoffQuery.getAuditTrailExpandedRowDetails(storeState);
 
-    expect(result).toEqual([{drawingId: "56789"}]);
+    expect(result).toEqual([{ drawingId: '56789' }]);
   });
 
   it("getIsLineItemDeleted() should return the value of 'isEstimateItemDeleted'", () => {
@@ -78,9 +71,9 @@ describe('EstimateTakeoff Selectors', () => {
     expect(result).toBe(true);
   });
 
-  it("getIsLineItemQuantitiesUpdated() should return the value of 'isLineItemQuantitiesUpdated'", () => {
-    const storeState = { estimateTakeoff: { isLineItemQuantitiesUpdated: true } };
-    const result = estimateTakeoffQuery.getIsLineItemQuantitiesUpdated(storeState);
+  it("getIsLineItemsQuantitiesUpdated () should return the value of 'isLineItemsQuantitiesUpdated'", () => {
+    const storeState = { estimateTakeoff: { isLineItemsQuantitiesUpdated: true } };
+    const result = estimateTakeoffQuery.getIsLineItemsQuantitiesUpdated(storeState);
 
     expect(result).toBe(true);
   });
@@ -91,4 +84,11 @@ describe('EstimateTakeoff Selectors', () => {
 
     expect(result).toBe(true);
   });
+});
+
+it("getIsWbsUpdatedSuccessfully() should return the value of 'isUpdatedWbsSuccessfully'", () => {
+  const storeState = { estimateTakeoff: { isUpdatedWbsSuccessfully: true } };
+  const result = estimateTakeoffQuery.getIsWbsUpdatedSuccessfully(storeState);
+
+  expect(result).toBe(true);
 });

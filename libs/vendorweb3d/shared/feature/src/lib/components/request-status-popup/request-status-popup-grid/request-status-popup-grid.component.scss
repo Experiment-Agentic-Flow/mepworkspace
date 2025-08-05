@@ -9,6 +9,11 @@
   padding: 10px;
 }
 
+::ng-deep .dx-header-filter-menu .dx-dropdowneditor-overlay .dx-scrollable-container {
+  height: fit-content !important;
+  max-height: 250px !important;
+}
+
 .grid-container ::ng-deep {
   margin: 18px 24px;
   position: relative;
@@ -77,6 +82,7 @@
       border-radius: 12px;
     }
 
+    .manufacturer-cell,
     .description-cell,
     .user-email-cell {
       height: 24px;
@@ -102,6 +108,12 @@
 
     .dx-texteditor-input {
       color: $col_neutral_gray_6;
+    }
+
+    .dx-overlay .dx-invalid-message .dx-invalid-message-content{
+      height:  auto !important;
+      border-radius: 4px !important;
+      font-size: 11px;
     }
   }
 

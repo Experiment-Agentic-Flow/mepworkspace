@@ -12,7 +12,6 @@ import { SplitWindowBroadcastActions } from './split-window-drawing-broadcast.ac
 import { SplitWindowActions } from './split-window-drawing.actions';
 import { WindowDrawingPartialState } from './split-window-drawing.reducer';
 import { windowDrawingQuery } from './split-window-drawing.selector';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 
@@ -46,6 +45,9 @@ export class SplitWindowDrawingFacade {
   broadcastedSetIsWindowDrawingLoaded$: Observable<{
     isWindowDrawingLoaded: boolean;
   }>;
+
+  broadcastEndRunThroughCanvasManager$ = this.actions$.pipe(
+    ofType(SplitWindowBroadcastActions.broadcastEndRunThroughCanvasManager));
 
   constructor(
     private store: Store<WindowDrawingPartialState>,
@@ -116,22 +118,18 @@ export class SplitWindowDrawingFacade {
     );
   }
 
-  updateLineItemByChangingAnnotationGroup(
-    itemIds: string[],
-    annotationDetails: {
-      annotationGroup: AnnotationGroup;
-      countedCount: number;
-      countedLength: number;
-    },
-    actionType: ActionType
+  updateLineItemsByChangingAnnotationGroups(
+    batchToSend: {
+      itemIds: string[];
+      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+      actionType: ActionType;
+    }[]
   ) {
-    this.store.dispatch(
-      SplitWindowActions.updateLineItemByChangingAnnotationGroup({ itemIds, annotationDetails, actionType })
-    );
+    this.store.dispatch(SplitWindowActions.updateLineItemsByChangingAnnotationGroups({ batchToSend }));
   }
 
-  commitTakeoff() {
-    this.store.dispatch(SplitWindowActions.commitTakeoff());
+  commitTakeoff(annotationGroups: AnnotationGroup[] | null) {
+    this.store.dispatch(SplitWindowActions.commitTakeoff({annotationGroups}));
   }
 
   cancelTakeoff() {
@@ -168,5 +166,9 @@ export class SplitWindowDrawingFacade {
         selectedLineItemId,
       })
     );
+  }
+
+  endRunThroughCanvasManager() {
+    this.store.dispatch(SplitWindowActions.endRunThroughCanvasManager());
   }
 }

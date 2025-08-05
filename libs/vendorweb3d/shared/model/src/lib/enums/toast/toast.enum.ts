@@ -13,7 +13,7 @@ export enum LinkMessage {
 export enum ToastMessage {
   DownloadList = 'been added to the Download List',
   DownloadHistory = 'been downloaded',
-  DownloadFailed = 'failed to download',
+  DownloadFailed = 'failed to be downloaded',
   BrowserNotSupport = 'Your browser does not support file system access. Please try using a different browser.',
   ReportIssue = 'Issue report submitted successfully',
 }

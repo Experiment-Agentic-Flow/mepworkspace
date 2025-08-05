@@ -1,11 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
 import { NumberOptions, SpacingOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { FormsModule, NgModel } from '@angular/forms';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 
 @Component({
@@ -22,11 +22,13 @@ export class CableGroupedSpacingComponent implements OnInit {
   spacing$: Observable<number | undefined>;
   spacingOpts$: Observable<SpacingOptions | undefined>;
   isSpacingValid: boolean;
+  isInputEnabledSignal: Signal<boolean>; 
 
   constructor(private cableFacade: CableFacade) {
     this.spacing$ = cableFacade.spacing$;
     this.spacingOpts$ = cableFacade.spacingOpts$;
     this.isSpacingValid = true;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
   }
 
   ngOnInit() {

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from "@angular/router/testing"
 import { FormsModule } from '@angular/forms';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { MockComponent } from 'ng-mocks';
 import { KeyboardEventKey, TextInputComponent, PrimaryButtonComponent, MoreMenuComponent, BsConfirmModalComponent } from '@hcworkspace/ecui/ui-common';

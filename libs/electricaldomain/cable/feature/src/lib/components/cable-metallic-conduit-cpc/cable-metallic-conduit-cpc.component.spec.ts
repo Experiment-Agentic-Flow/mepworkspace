@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CableMetallicConduitCpcComponent } from './cable-metallic-conduit-cpc.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, GenericCpcConductor, GenericCpcConductorOptions, metallicConduitCpc } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
+import { signal } from '@angular/core';
 
 describe('CableMetallicConduitCpcComponent', () => {
   let component: CableMetallicConduitCpcComponent;
@@ -12,7 +13,8 @@ describe('CableMetallicConduitCpcComponent', () => {
   let mtcCpcOpts : GenericCpcConductorOptions = { isUsed: {available: true, notAvailableReason: ""} };
   let cableFacade : Partial<CableFacade> = {
     metallicConduitCpc$: of(mtcCpc),
-    metallicConduitCpcOpts$: of(mtcCpcOpts)
+    metallicConduitCpcOpts$: of(mtcCpcOpts),
+    inputEnabledSignal: signal(true)
   }
 
   beforeEach(() => {

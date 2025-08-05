@@ -7,8 +7,8 @@ import { CommonCellTemplatesComponent } from './components/mep-grid/templates/co
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
 import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import {
   DxCheckBoxModule,
   DxContextMenuModule,
@@ -25,7 +25,7 @@ import { featureScopeFactory } from './transloco.scope';
 import { GroupingSelectionComponent } from './components/grouping-selection/grouping-selection.component';
 import { GroupItemSelectorComponent } from './components/grouping-selection/group-item-selector/group-item-selector.component';
 import { DxTreeViewModule } from 'devextreme-angular';
-import { GridItemsCountTemplateComponent } from './components/mep-grid/templates/common/toolbar/grid-items-count-template/grid-items-count-template.component';
+import { GridItemsCountComponent } from './components/grid-items-count/grid-items-count.component';
 
 @NgModule({
   imports: [
@@ -42,7 +42,7 @@ import { GridItemsCountTemplateComponent } from './components/mep-grid/templates
     SharedUserInterfaceMepInfographicModule,
     DxTreeViewModule,
     DxTooltipModule,
-    GridItemsCountTemplateComponent
+    GridItemsCountComponent
   ],
   declarations: [
     MEPGridComponent,

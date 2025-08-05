@@ -140,6 +140,7 @@ export class GlobalConstants {
   public static SYSTEM_NAME_DOES_NOT_EXIST = 'systemNameDoesNotExist';
   public static FEATURE_MAY_NOT_WORK_WITH_SELECTION = 'featureDoesNotWorkWithSelection';
   public static SELECT_CONDUIT_CABLE_TRAY_FITTING = 'selectConduitCableTrayFitting';
+  public static DOCK_RELEASE_VERSION_LICENSE_STATUS = 'dockReleaseVersionLicenseStatus';
   
   //#region Electrical Settings
 

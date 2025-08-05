@@ -5,7 +5,7 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AiErrorIcon } from '@hcworkspace/shared/user-interface/icons';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
 import { isDetectedScaleInUse, isDetectedScaleNotFound } from '../../services/scale-detection.utils';
 

@@ -1,6 +1,6 @@
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { LabEqRateTableMemberRow, LabEqRateTable, LabEqRateTableViewRecManager } from "./labeqratetable-viewrec-manager";
-import { RowCellCommandExecuter } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/services/rowcell-command-executer";
+import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { SpreadsheetClipboard, SpreadsheetClipboardCell } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { CommandState, ModalAdapter, SnackbarService, ViewRow, ViewState, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";

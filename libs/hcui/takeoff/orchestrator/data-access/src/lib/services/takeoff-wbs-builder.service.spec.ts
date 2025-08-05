@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { WbsMetadata, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { WbsMetadata, WbsNodeExtended, WbsUpdateAction, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { TakeoffWbsBuilderService } from './takeoff-wbs-builder.service';
 
 describe('TakeoffWbsBuilderService', () => {
@@ -184,9 +184,9 @@ describe('TakeoffWbsBuilderService', () => {
             workBreakdown2: 'node1',
             workBreakdown3: 'node2',
           },
-         ] as EstimateLineItem[],
-         isAssembly: true,
-         wbsMetadata: {
+        ] as EstimateLineItem[],
+        isAssembly: true,
+        wbsMetadata: {
           workBreakdown2: {
             nodeId: '9999',
             forestId: 'forestId',
@@ -202,7 +202,7 @@ describe('TakeoffWbsBuilderService', () => {
         } as Record<string, WbsMetadata>,
         workBreakdown2: 'node1',
         workBreakdown3: 'node2',
-      }  as EstimateLineItem;
+      } as EstimateLineItem;
 
       takeoffWbsBuilderService.setWbsPropertiesForLineItem(estimateLineItem, nodes);
 
@@ -260,7 +260,7 @@ describe('TakeoffWbsBuilderService', () => {
 
     it('should set wbsMetadata even selected nodes are empty ', () => {
       const estimateLineItem: EstimateLineItem = {
-        estimateId: '123',        
+        estimateId: '123',
         workBreakdown2: null,
         workBreakdown3: null,
       } as EstimateLineItem;
@@ -291,8 +291,7 @@ describe('TakeoffWbsBuilderService', () => {
       } as EstimateLineItem;
 
       expect(estimateLineItem).toEqual(expectedEstimateLineItem);
-
-    })
+    });
 
     it('should not change wbs properties and wbs metadata for trees where tags have Multiple values ', () => {
       const estimateLineItem: EstimateLineItem = {
@@ -558,6 +557,293 @@ describe('TakeoffWbsBuilderService', () => {
       const actualTags = takeoffWbsBuilderService.getWbsTagsForLineItems(estimateLineItems, wbsTreeList);
 
       expect(actualTags).toEqual(expectedTags);
+    });
+  });
+  describe('setWbsDataForUpdate', () => {
+    it('should return undefined when nodes array is null', () => {
+      const estimateId = '123';
+      const estimateLineItems: EstimateLineItem[] = [
+        {
+          id: 'line1',
+          estimateId: '123',
+        } as EstimateLineItem,
+      ];
+
+      const result = takeoffWbsBuilderService.setWbsDataForUpdate(estimateId, estimateLineItems, null);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should return undefined when nodes array is empty', () => {
+      const estimateId = '123';
+      const estimateLineItems: EstimateLineItem[] = [
+        {
+          id: 'line1',
+          estimateId: '123',
+        } as EstimateLineItem,
+      ];
+
+      const result = takeoffWbsBuilderService.setWbsDataForUpdate(estimateId, estimateLineItems, []);
+
+      expect(result).toBeUndefined();
+    });
+
+    it('should set WbsUpdate with Set action for selected nodes', () => {
+      const estimateId = '123';
+      const estimateLineItems: EstimateLineItem[] = [
+        {
+          id: 'line1',
+          estimateId: '123',
+          wbsMetadata: {},
+        } as EstimateLineItem,
+      ];
+
+      const node1: WbsNodeExtended = {
+        id: '9999',
+        nodeName: 'node1',
+        isSelected: true,
+        treeName: 'WorkBreakdown2',
+        forestId: 'forestId',
+        treeId: 'treeId',
+      } as WbsNodeExtended;
+
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockReturnValue('workBreakdown2');
+
+      const result = takeoffWbsBuilderService.setWbsDataForUpdate(estimateId, estimateLineItems, [node1]);
+
+      expect(result).toEqual({
+        estimateId: '123',
+        lineIds: ['line1'],
+        workBreakdown1: null,
+        workBreakdown2: {
+          action: WbsUpdateAction.Set,
+          value: 'node1',
+          metadata: {
+            nodeId: '9999',
+            forestId: 'forestId',
+            treeId: 'treeId',
+            categoryName: 'workBreakdown2',
+          },
+        },
+        workBreakdown3: null,
+        workBreakdown4: null,
+      });
+    });
+
+    it('should set WbsUpdate with Clear action for nodes to be removed', () => {
+      const estimateId = '123';
+      const estimateLineItems: EstimateLineItem[] = [
+        {
+          id: 'line1',
+          estimateId: '123',
+          wbsMetadata: {
+            workBreakdown2: {
+              nodeId: '9999',
+              forestId: 'forestId',
+              treeId: 'treeId',
+              categoryName: 'workBreakdown2',
+            },
+          } as Record<string, WbsMetadata>,
+        } as EstimateLineItem,
+      ];
+
+      const nodeToRemove: WbsNodeExtended = {
+        id: null,
+        isSelected: false,
+        treeName: 'WorkBreakdown2',
+        forestId: 'forestId',
+        treeId: 'treeId',
+      } as WbsNodeExtended;
+
+      const result = takeoffWbsBuilderService.setWbsDataForUpdate(estimateId, estimateLineItems, [nodeToRemove]);
+
+      expect(result).toEqual({
+        estimateId: '123',
+        lineIds: ['line1'],
+        workBreakdown1: null,
+        workBreakdown2: {
+          action: WbsUpdateAction.Clear,
+        },
+        workBreakdown3: null,
+        workBreakdown4: null,
+      });
+    });
+
+    it('should handle multiple line items and set their ids in lineIds array', () => {
+      const estimateId = '123';
+      const estimateLineItems: EstimateLineItem[] = [
+        {
+          id: 'line1',
+          estimateId: '123',
+          wbsMetadata: {},
+        } as EstimateLineItem,
+        {
+          id: 'line2',
+          estimateId: '123',
+          wbsMetadata: {},
+        } as EstimateLineItem,
+      ];
+
+      const node1: WbsNodeExtended = {
+        id: '9999',
+        nodeName: 'node1',
+        isSelected: true,
+        treeName: 'WorkBreakdown2',
+        forestId: 'forestId',
+        treeId: 'treeId',
+      } as WbsNodeExtended;
+
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockReturnValue('workBreakdown2');
+
+      const result = takeoffWbsBuilderService.setWbsDataForUpdate(estimateId, estimateLineItems, [node1]);
+
+      expect(result.lineIds).toEqual(['line1', 'line2']);
+    });
+
+    it('should not include nodes that already exist in all line items', () => {
+      const estimateId = '123';
+      const estimateLineItems: EstimateLineItem[] = [
+        {
+          id: 'line1',
+          estimateId: '123',
+          wbsMetadata: {
+            workBreakdown2: {
+              nodeId: '9999',
+              forestId: 'forestId',
+              treeId: 'treeId',
+              categoryName: 'workBreakdown2',
+            },
+          } as Record<string, WbsMetadata>,
+        } as EstimateLineItem,
+        {
+          id: 'line2',
+          estimateId: '123',
+          wbsMetadata: {
+            workBreakdown2: {
+              nodeId: '9999',
+              forestId: 'forestId',
+              treeId: 'treeId',
+              categoryName: 'workBreakdown2',
+            },
+          } as Record<string, WbsMetadata>,
+        } as EstimateLineItem,
+      ];
+
+      const node1: WbsNodeExtended = {
+        id: '9999',
+        nodeName: 'node1',
+        isSelected: true,
+        treeName: 'WorkBreakdown2',
+        forestId: 'forestId',
+        treeId: 'treeId',
+      } as WbsNodeExtended;
+
+      const result = takeoffWbsBuilderService.setWbsDataForUpdate(estimateId, estimateLineItems, [node1]);
+
+      expect(result).toEqual({
+        estimateId: '123',
+        lineIds: ['line1', 'line2'],
+        workBreakdown1: null,
+        workBreakdown2: null,
+        workBreakdown3: null,
+        workBreakdown4: null,
+      });
+    });
+
+    it('should handle nodes with Multiple Values id', () => {
+      const estimateId = '123';
+      const estimateLineItems: EstimateLineItem[] = [
+        {
+          id: 'line1',
+          estimateId: '123',
+          wbsMetadata: {},
+        } as EstimateLineItem,
+      ];
+
+      const node1: WbsNodeExtended = {
+        id: 'Multiple Values',
+        nodeName: 'Multiple Values',
+        isSelected: true,
+        treeName: 'WorkBreakdown2',
+        forestId: 'forestId',
+        treeId: 'treeId',
+      } as WbsNodeExtended;
+
+      const result = takeoffWbsBuilderService.setWbsDataForUpdate(estimateId, estimateLineItems, [node1]);
+
+      expect(result).toEqual({
+        estimateId: '123',
+        lineIds: ['line1'],
+        workBreakdown1: null,
+        workBreakdown2: null,
+        workBreakdown3: null,
+        workBreakdown4: null,
+      });
+    });
+
+    it('should correctly handle multiple nodes for different WBS properties', () => {
+      const estimateId = '123';
+      const estimateLineItems: EstimateLineItem[] = [
+        {
+          id: 'line1',
+          estimateId: '123',
+          wbsMetadata: {},
+        } as EstimateLineItem,
+      ];
+
+      const node1: WbsNodeExtended = {
+        id: '9999',
+        nodeName: 'node1',
+        isSelected: true,
+        treeName: 'WorkBreakdown2',
+        forestId: 'forestId',
+        treeId: 'treeId',
+      } as WbsNodeExtended;
+
+      const node2: WbsNodeExtended = {
+        id: '8888',
+        nodeName: 'node2',
+        isSelected: true,
+        treeName: 'WorkBreakdown3',
+        forestId: 'forestId',
+        treeId: 'treeId2',
+      } as WbsNodeExtended;
+
+      const translocoService = TestBed.inject(TranslocoService);
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((key) => (key === 'workBreakdown2' ? 'workBreakdown2' : 'workBreakdown3'));
+
+      const result = takeoffWbsBuilderService.setWbsDataForUpdate(estimateId, estimateLineItems, [node1, node2]);
+      
+      expect(result).toEqual({
+        estimateId: '123',
+        lineIds: ['line1'],
+        workBreakdown1: null,
+        workBreakdown2: {
+          action: WbsUpdateAction.Set,
+          value: 'node1',
+          metadata: {
+            nodeId: '9999',
+            forestId: 'forestId',
+            treeId: 'treeId',
+            categoryName: 'workBreakdown2',
+          },
+        },
+        workBreakdown3: {
+          action: WbsUpdateAction.Set,
+          value: 'node2',
+          metadata: {
+            nodeId: '8888',
+            forestId: 'forestId',
+            treeId: 'treeId2',
+            categoryName: 'workBreakdown3',
+          },
+        },
+        workBreakdown4: null,
+      });
     });
   });
 });

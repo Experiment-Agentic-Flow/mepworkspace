@@ -19,14 +19,9 @@ export const getIsDuplicatedSuccessfully = createSelector(
   (state: EstimateTakeoffState) => state.isDuplicatedSuccessfully
 );
 
-export const getIsLineItemQuantityUpdated = createSelector(
+export const getIsLineItemsQuantitiesUpdated = createSelector(
   getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.isEstimateItemQuantityUpdated
-);
-
-export const getIsLineItemQuantitiesUpdated = createSelector(
-  getEstimateTakeoffState,
-  (state: EstimateTakeoffState) => state.isLineItemQuantitiesUpdated
+  (state: EstimateTakeoffState) => state.isLineItemsQuantitiesUpdated
 );
 
 export const getIsLineItemDeleted = createSelector(
@@ -63,11 +58,15 @@ export const getIsLineItemReplaced = createSelector(
   (state: EstimateTakeoffState) => state.isEstimateItemReplaced
 );
 
+export const getIsWbsUpdatedSuccessfully = createSelector(
+  getEstimateTakeoffState,
+  (state: EstimateTakeoffState) => state.isUpdatedWbsSuccessfully
+);
+
 export const estimateTakeoffQuery = {
   getSelectedLineItem,
-  getIsLineItemQuantitiesUpdated,
+  getIsLineItemsQuantitiesUpdated,
   getIsLineItemCreated,
-  getIsLineItemQuantityUpdated,
   getIsLineItemDeleted,
   getIsDuplicatedSuccessfully,
   getIsLineItemError,
@@ -76,4 +75,5 @@ export const estimateTakeoffQuery = {
   getIsAuditTrailLoaded,
   getIsLineItemReplaced,
   getAuditTrailExpandedRowDetails,
+  getIsWbsUpdatedSuccessfully,
 };

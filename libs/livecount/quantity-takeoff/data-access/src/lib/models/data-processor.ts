@@ -1,6 +1,7 @@
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
-import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ConnectFilePsetDefinition, PropertyDetail, PsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ChangeSetDetails } from './change-set-details';
 
 export enum DataProcessorMessageType {
   // Core Operations
@@ -34,6 +35,7 @@ export interface DataProcessorMessage {
 export interface ModelProcessingConfig {
   connectFileId: string;
   groupingDefinition: Array<keyof ConnectFileItem>; // Fields to group model items by
+  selectedItemTypes: string[]; // Item types to include in the model processing
 }
 
 /**
@@ -47,6 +49,7 @@ export interface ProcessConnectFileDataRequest {
   modelsList: Model3D[]; // Replace metadataMap with the full models list
   isMetricJob: boolean;
   psetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[];
+  changeSetDetails: ChangeSetDetails[]; // Array of change set details to process
 }
 
 // Project Fields Request
@@ -82,4 +85,22 @@ export interface ErrorResponse {
 export interface SegregatedConnectFileItems {
   parentItems: ConnectFileItem[];
   childItems: ConnectFileItem[];
+}
+
+export interface AggregatedPropertyDetails {
+  totalCountValue: number;
+  otherAggregatedProperties: { [key: string]: PropertyDetail };
+}
+
+export interface PropertyValuesMap {
+  [key: string]: PropertyDetail[];
+}
+
+export interface ConnectFileProcessingRequest {
+  Items: ConnectFileItem[];
+  groupBy: Array<keyof ConnectFileItem>;
+  modelId: string;
+  isMetricJob: boolean;
+  psetDefinitions: PsetDefinition[];
+  changeSetDetails: ChangeSetDetails[];
 }

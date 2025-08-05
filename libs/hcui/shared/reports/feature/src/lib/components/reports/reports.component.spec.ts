@@ -5,26 +5,24 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Currency } from '@hcworkspace/shared/utilities/region';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import * as pbi from 'powerbi-client';
 import { IPaginatedReportLoadConfiguration } from 'powerbi-models';
 import { BehaviorSubject } from 'rxjs';
 import { ReportsComponent } from './reports.component';
-import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { signal } from '@angular/core';
-import { CLOSEOUT_CONFIG_BASE_URI } from '@hcworkspace/hcui/closeout/tokens';
-import { REPORTS_MANAGER_SERVICE_BASE_URI } from '@hcworkspace/hcui/shared/reports/tokens';
+import { ActivatedRoute } from '@angular/router';
+import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 
 describe('ReportsComponent', () => {
   let component: ReportsComponent;
   let reportsFacade: ReportsFacade;
   let estimatesApi: EstimatesApi;
-  const mockEstimateLineItemBaseURI = 'https://test-eli-url.com/api';
-  const mockCloseoutBaseURI = 'https://test-closeout-url.com/api';
-  const mockReportsBaseURI = 'https://test-reports-url.com/api';
+  let activatedRoute: ActivatedRoute;
+
   beforeEach(() => {
     reportsFacade = MockService(ReportsFacade);
     reportsFacade.reportConfiguration$ = new BehaviorSubject<ReportConfiguration>(null);
@@ -45,6 +43,10 @@ describe('ReportsComponent', () => {
       },
     };
 
+    activatedRoute = {
+      queryParams: new BehaviorSubject({}),
+    } as any;
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -60,15 +62,8 @@ describe('ReportsComponent', () => {
         { provide: ReportsFacade, useValue: reportsFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
-        { provide: ESTIMATE_LINE_ITEM_BASE_URI, useValue: mockEstimateLineItemBaseURI },
-        {
-          provide: CLOSEOUT_CONFIG_BASE_URI,
-          useValue: mockCloseoutBaseURI,
-        },
-        {
-          provide: REPORTS_MANAGER_SERVICE_BASE_URI,
-          useValue: mockReportsBaseURI,
-        },
+        { provide: ActivatedRoute, useValue: activatedRoute },
+
       ],
     }).compileComponents();
     component = TestBed.inject(ReportsComponent);
@@ -98,6 +93,8 @@ describe('ReportsComponent', () => {
 
   describe('on reportConfiguration$ emit', () => {
     it('should update report configuration with response', () => {
+      (activatedRoute.queryParams as BehaviorSubject<any>).next({});
+
       const response = {
         embedToken: {
           token: 'token',
@@ -129,13 +126,11 @@ describe('ReportsComponent', () => {
         { name: 'Language', value: 'en-US' },
         { name: 'EstimateId', value: '1111' },
         { name: 'AccessToken', value: 'mock-access-token' },
-        { name: 'EliURL', value: mockEstimateLineItemBaseURI },
-        { name: 'CloseoutURL', value: mockCloseoutBaseURI },
-        { name: 'ReportsURL', value: mockReportsBaseURI },
         { name: 'Currency', value: '$' },
         { name: 'UserEstimateId', value: 'userEstimateId' },
         { name: 'TotalPrice', value: '100' },
         { name: 'EstimateName', value: 'test' },
+        { name: 'WbsCategory', value: null },
       ]);
       expect(component.reportConfiguration.accessToken).toEqual('token');
     });
@@ -165,15 +160,7 @@ describe('ReportsComponent', () => {
               { provide: ReportsFacade, useValue: reportsFacade },
               { provide: EstimatesApi, useValue: estimatesApi },
               { provide: AuthenticateApi, useValue: authenticateApi },
-              { provide: ESTIMATE_LINE_ITEM_BASE_URI, useValue: mockEstimateLineItemBaseURI },
-              {
-                provide: CLOSEOUT_CONFIG_BASE_URI,
-                useValue: mockCloseoutBaseURI,
-              },
-              {
-                provide: REPORTS_MANAGER_SERVICE_BASE_URI,
-                useValue: mockReportsBaseURI,
-              },
+              { provide: ActivatedRoute, useValue: activatedRoute },
             ],
           }).compileComponents();
         });
@@ -203,13 +190,11 @@ describe('ReportsComponent', () => {
             { name: 'Language', value: testCase.lang },
             { name: 'EstimateId', value: '1111' },
             { name: 'AccessToken', value: 'mock-access-token' },
-            { name: 'EliURL', value: mockEstimateLineItemBaseURI },
-            { name: 'CloseoutURL', value: mockCloseoutBaseURI },
-            { name: 'ReportsURL', value: mockReportsBaseURI },
             { name: 'Currency', value: '$' },
             { name: 'UserEstimateId', value: 'userEstimateId' },
             { name: 'TotalPrice', value: '100' },
             { name: 'EstimateName', value: 'test' },
+            { name: 'WbsCategory', value: null },
           ]);
         });
       });
@@ -253,6 +238,92 @@ describe('ReportsComponent', () => {
       reportsFacade.closeoutFinalPrice$ = new BehaviorSubject<number>(100);
 
       expect(component.isSpinnerVisible).toBeFalsy();
+    });
+
+    describe('WbsCategory query parameter', () => {
+      it('should set wbsCategory from valid BreakdownType query parameter', () => {
+        (activatedRoute.queryParams as BehaviorSubject<any>).next({ type: BreakdownType.System });
+
+        const response = {
+          embedToken: {
+            token: 'token',
+          } as EmbedToken,
+          id: 'id',
+          embedUrl: 'url',
+        } as ReportConfiguration;
+
+        (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
+          id: '1111',
+          name: 'test',
+          estimateid: 'userEstimateId',
+          physicalDrawings: [],
+          version: 2,
+          currency: Currency.USD,
+        } as Estimate);
+
+        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+
+        expect(component.reportConfiguration.parameterValues).toContainEqual({
+          name: 'WbsCategory',
+          value: BreakdownType.System,
+        });
+      });
+
+      it('should set wbsCategory to null for invalid BreakdownType query parameter', () => {
+        (activatedRoute.queryParams as BehaviorSubject<any>).next({ type: 'InvalidType' });
+
+        const response = {
+          embedToken: {
+            token: 'token',
+          } as EmbedToken,
+          id: 'id',
+          embedUrl: 'url',
+        } as ReportConfiguration;
+
+        (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
+          id: '1111',
+          name: 'test',
+          estimateid: 'userEstimateId',
+          physicalDrawings: [],
+          version: 2,
+          currency: Currency.USD,
+        } as Estimate);
+
+        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+
+        expect(component.reportConfiguration.parameterValues).toContainEqual({
+          name: 'WbsCategory',
+          value: null,
+        });
+      });
+
+      it('should set wbsCategory to null when no type query parameter is provided', () => {
+        (activatedRoute.queryParams as BehaviorSubject<any>).next({});
+
+        const response = {
+          embedToken: {
+            token: 'token',
+          } as EmbedToken,
+          id: 'id',
+          embedUrl: 'url',
+        } as ReportConfiguration;
+
+        (estimatesApi.selectedEstimate$ as BehaviorSubject<Estimate>).next({
+          id: '1111',
+          name: 'test',
+          estimateid: 'userEstimateId',
+          physicalDrawings: [],
+          version: 2,
+          currency: Currency.USD,
+        } as Estimate);
+
+        (reportsFacade.reportConfiguration$ as BehaviorSubject<ReportConfiguration>).next(response);
+
+        expect(component.reportConfiguration.parameterValues).toContainEqual({
+          name: 'WbsCategory',
+          value: null,
+        });
+      });
     });
   });
 
@@ -329,7 +400,7 @@ describe('ReportsComponent', () => {
       formatToParts: mockFormatToParts,
     });
 
-    global.Intl.NumberFormat = mockNumberFormat as any;
+    window.Intl.NumberFormat = mockNumberFormat as any;
 
     const authenticateApi = TestBed.inject(AuthenticateApi);
     jest.spyOn(authenticateApi, 'accessToken').mockImplementation(signal('mock-access-token'));

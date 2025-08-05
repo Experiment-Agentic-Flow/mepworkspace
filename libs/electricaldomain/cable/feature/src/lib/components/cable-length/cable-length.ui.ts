@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { AllowanceType, CableFacade, CableLength, CableLengthOptions } from '@hcworkspace/electricaldomain/cable/data-access';
@@ -8,13 +8,15 @@ import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/
 import { FormsModule, NgModel } from '@angular/forms';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { MatChipsModule } from '@angular/material/chips';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { UiconfigDirective } from 'electricaldomain-common-directives';
 
 defineCustomElements();
 
 @Component({
     selector: 'mep-cable-length-ui',
-    imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatChipsModule, TranslocoDirective],
+    imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatChipsModule, TranslocoDirective, UiconfigDirective],
     templateUrl: './cable-length.ui.html',
     styleUrls: ['./cable-length.ui.scss'],
     schemas: [CUSTOM_ELEMENTS_SCHEMA]
@@ -29,18 +31,23 @@ export class CableLengthUi implements OnInit {
   lengthOptions$: Observable<CableLengthOptions | undefined>;
   isDesignLengthValid: boolean = true;
   isDesignAllowanceValid: boolean = true;
+  isInputEnabledSignal: Signal<boolean>; 
 
   private calcDesignAllowance: number;
   //private totalLength: number;
 
-  constructor(private cableFacade: CableFacade) {
+  constructor(private cableFacade: CableFacade, private uiconfigReaderService: UiConfigReaderService) {
     this.length$ = cableFacade.length$;
     this.lengthOptions$ = cableFacade.fetchedLengthOptions$;
     this.calcDesignAllowance = 0;
+    this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
     // this.totalLength = 0;
   }
   
   ngOnInit() {
+      if(!this.uiconfigReaderService.getUiConfig('cable.navigation.details.designAllowance').visible){
+        return;
+      }
       const cableLengthWithOptions = this.cableFacade.cableLengthWithOptionsSignal();
 
       if(cableLengthWithOptions.options){

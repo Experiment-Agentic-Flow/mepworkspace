@@ -9,9 +9,10 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   it('should return takeoffCreated action', () => {
-    expect(TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: undefined }).type).toBe(
-      '[TakeoffOrchestrator] Takeoff Created'
-    );
+    expect(
+      TakeoffOrchestratorActions.takeoffCreated({ takeoffInformation: { estimateLineItems: [], annotationGroups: [] } })
+        .type
+    ).toBe('[TakeoffOrchestrator] Takeoff Created');
   });
 
   it('should return takeoffError action', () => {
@@ -20,13 +21,13 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
-  it('should return createLineItemsAnnotations action', () => {
+  it('should return createComponentLineItemsAnnotations action', () => {
     expect(
-      TakeoffOrchestratorActions.createLineItemsAnnotations({
-        annotationGroup: {} as any,
+      TakeoffOrchestratorActions.createComponentLineItemsAnnotations({
+        annotationGroups: [{} as any],
         lineItems: [{} as any],
       }).type
-    ).toBe('[TakeoffOrchestrator] Create Line Items Annotations');
+    ).toBe('[TakeoffOrchestrator] Create Component Line Items Annotations');
   });
 
   it('should return createAssemblyLineItemAnnotation action', () => {
@@ -291,8 +292,53 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   it('should return updateTakeoffByScaleChangeFailed action', () => {
-    expect(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ errorMessage: 'error' }).type).toBe(
-      '[TakeoffOrchestrator] Update Takeoff By Scale Change Failed'
-    );
+    const errorMessage = 'scale change failed error';
+    const drawingId = 'drawing-123';
+    const action = TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
+      errorMessage: errorMessage,
+      drawingId: drawingId
+    });
+
+    expect(action.type).toBe('[TakeoffOrchestrator] Update Takeoff By Scale Change Failed');
+    expect(action.errorMessage).toBe(errorMessage);
+    expect(action.drawingId).toBe(drawingId);
+  });
+
+  describe('Edit Typical actions', () => {
+    it('should return editTypical action', () => {
+      expect(
+        TakeoffOrchestratorActions.editTypical({
+          editTypicalRequest: {
+            estimateId: 'estimateId',
+            editTypicalData: {
+              typicalHeaderId: 'typicalHeaderId',
+              typicalHeaderName: 'Test Typical',
+              categoryId: 'categoryId',
+              categoryName: 'categoryName',
+              items: [],
+              tags: []
+            },
+            deletedLineItemIdsWithLinkedAnnotations: ['item1', 'item2']
+          },
+        }).type
+      ).toBe('[TakeoffOrchestrator] Edit Typical');
+    });
+
+    it('should return editTypicalSuccess action', () => {
+      expect(
+        TakeoffOrchestratorActions.editTypicalSuccess({
+          success: true,
+          typicalHeaderId: 'typicalHeaderId',
+        }).type
+      ).toBe('[TakeoffOrchestrator] Edit Typical Success');
+    });
+
+    it('should return editTypicalFailed action', () => {
+      expect(
+        TakeoffOrchestratorActions.editTypicalFailed({
+          errorMessage: 'Failed to edit typical',
+        }).type
+      ).toBe('[TakeoffOrchestrator] Edit Typical Failed');
+    });
   });
 });

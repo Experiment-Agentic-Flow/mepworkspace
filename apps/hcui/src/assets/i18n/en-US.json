@@ -487,7 +487,11 @@
       "expenses": "Expenses",
       "finalTotalMarkup": "Final Total Markups and Taxes",
       "estimateExportButton": "Download Estimate",
-      "estimateGenerateQuotationButton": "Generate Quotation"
+      "estimateGenerateQuotationButton": "Generate Quotation",
+      "quotationCategory": {
+        "WorkBreakdown4": "Quotation By Area",
+        "WorkBreakdown2": "Quotation By System"
+      }
     },
     "grid": {
       "noData": "No data"
@@ -1247,7 +1251,7 @@
     "projects": "Projects",
     "allEstimates": "All Estimates",
     "companyWBS": "Work Breakdown",
-    "estimateWBS": "Work Breakdown"
+    "estimateWBS": "Work Breakdowns"
   },
   "invalidLicense": {
     "title": "Uh-oh. No license was found.",

@@ -67,17 +67,15 @@ export const selectHasFaultConditionsValidationErrors = createSelector(
 
 export const isInputEnabled = createSelector(
     isLoaded,
-    isApplying,
     selectError,
-    (isLoaded, isApplying, error) => isLoaded && !isApplying && (error === null)
+    (isLoaded, error) => isLoaded && (error === null)
 );
 
 export const isApplyEnabled = createSelector(
-    isLoaded,
-    selectError,
+    isInputEnabled,
     selectValidationErrors,
-    (isLoaded, error, validationErrors) =>
-        isLoaded && (error === null) && 
+    (isInputEnabledValue, validationErrors) =>
+        isInputEnabledValue && 
         Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0)
 );
 

@@ -1,8 +1,8 @@
 import { Component, Input, Output, EventEmitter, OnInit } from "@angular/core";
-import { TranslocoService } from "@ngneat/transloco";
-import { NameSearchProvider, TextInputLogic, TextInputLogicMode, TextInputValidator, TitleBarService } from "../../../../../../../../ui-common/src";
-import { FocusHelper } from "../../../../../../../../utils-common/src";
-import { LabEqRateTableDto, LabEqType } from "../../../../../../data-access/src";
+import { TranslocoService } from "@jsverse/transloco";
+import { NameSearchProvider, TextInputLogic, TextInputLogicMode, TextInputValidator, TitleBarService } from "@hcworkspace/ecui/ui-common";
+import { FocusHelper } from "@hcworkspace/ecui/utils-common";
+import { LabEqRateTableDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { LabEqRateTable } from "../labeqratetable-viewrec-manager";
 
 @Component({

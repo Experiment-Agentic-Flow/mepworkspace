@@ -2,7 +2,6 @@
   <div class="col d-flex flex-column h-100">
     <div id="header" class="row" *ngIf="!isModal" style="background-color: #FFFFFF; height: 39px;">
       <div class="col-auto">
-        <!-- <twine-header></twine-header> -->
         <div
           *ngIf="(isSidebarShown$ | async)"
           class="hamburger float-left"
@@ -153,10 +152,14 @@
     </div>
   </div>
 </div>
+<!-- Spinner should be invisible on shared (customers) pages as it will overlap with the shared spinner  -->
 <twineworkspace-spinner
   [loading]="
-    !isSignOut &&
-    ((customerLoaded$ | async) === false) &&
-    ((authSessionAcquired$ | async) === false)
+    !isCustomersPage && (
+      (importInProgress$ | async) ||
+      (!isSignOut &&
+      ((customerLoaded$ | async) === false) &&
+      ((authSessionAcquired$ | async) === false))
+    )
   "
 ></twineworkspace-spinner>

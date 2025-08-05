@@ -1,4 +1,4 @@
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ChoiceSelected, ChooseBoxAccept, ChooseBoxChooser, ChooseBoxData, ChooseBoxSelection, GetChooseBoxData } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';

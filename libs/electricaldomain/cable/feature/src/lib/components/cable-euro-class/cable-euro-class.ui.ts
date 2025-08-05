@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
@@ -7,7 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { MatSelect, MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { Observable, of } from 'rxjs';
 import { CableEuroClassification, CableEuroClassificationOptions, CableFacade, EuroClass } from '@hcworkspace/electricaldomain/cable/data-access';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 defineCustomElements();
 @Component({
@@ -22,9 +22,12 @@ export class CableEuroClassUi {
   euroClass$: Observable<CableEuroClassification|undefined>;
   euroClassOpts$: Observable<CableEuroClassificationOptions|undefined>;
 
+  isInputEnabledSignal: Signal<boolean>;
+
   constructor(private cableFacade: CableFacade) {
     this.euroClassOpts$ = this.cableFacade.fetchedEuroClassificationOptions$;
     this.euroClass$ = this.cableFacade.cableEuroClass$;
+    this.isInputEnabledSignal = this.cableFacade.inputEnabledSignal;
   }
 
   get euroClassTooltipText(): string {

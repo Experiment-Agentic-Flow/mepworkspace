@@ -102,8 +102,8 @@ import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
-import { provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
+import { provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
@@ -336,9 +336,9 @@ import { TranslocoHttpLoader } from './transloco.loader';
         feature_debugPanel: featureFlagsApi.getFlagStatus('LC_DebugTools'),
         feature_mergeSplit: signal(true),
         feature_multiPage: signal(true),
-        feature_ai_takeoff: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoff'),
-        feature_ai_switches: computed(
-          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffSwitches')()
+        feature_ai_takeoff_receptacles: featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffReceptacles'),
+        feature_ai_takeoff_all: computed(
+          () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffAll')()
         ),
         feature_ai_scales: computed(
           () => !disableAiFeatures() && featureFlagsApi.getFlagStatus('TruEst_LC_2DCanvas_AutomateTakeoffScales')()

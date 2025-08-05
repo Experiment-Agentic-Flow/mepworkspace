@@ -1,0 +1,23 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+.item-count-container {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 8px;
+}
+
+.item-count-display {
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  flex: 1;
+  margin-right: 4px;
+}
+
+.btn-clear-selection {
+  display: flex;
+  align-items: center;
+  height: fit-content;
+  white-space: nowrap;
+}

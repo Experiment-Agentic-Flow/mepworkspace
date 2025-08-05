@@ -1,6 +1,7 @@
 export * from './lib/utils-common.module';
 export * from './lib/directives/busy.directive';
 export * from './lib/services/modal-url/modal-url-service';
+export * from './lib/services/multi-window/multi-window-manager';
 export * from './lib/components/common/nameof';
 
 export * from './lib/components/common/twineexception';
@@ -45,7 +46,7 @@ export * from './lib/components/localization/translation-utils';
 export * from './lib/components/localization/datetimeformats';
 export * from './lib/components/localization/formatparse';
 export * from './lib/components/localization/formatvalue';
-export * from './lib/components/localization/LocalizationManager';
+export * from './lib/components/localization/localeid';
 export * from './lib/components/pipes/pipe';
 export * from './lib/components/pipes/search.pipe';
 export * from './lib/components/pipes/format-date.pipe';

@@ -16,13 +16,13 @@
                     <label class="label-text-normal" style="width: 270px; line-height: 32px;">Cg</label>
                     <div class="override-button-container">
                         <mep-electricaldomain-override-button [shouldOverride]="cgSettings.shouldOverrideCg"
-                            (updateOverride)="onUpdateShouldOverrideCg($event)">
+                            [isInputEnabledValue]="isInputEnabledSignal()" (updateOverride)="onUpdateShouldOverrideCg($event)">
                         </mep-electricaldomain-override-button>
                     </div>
                 </div>
 
                 <div class="modus-text-input" [ngClass]="{'readonly' : cgSettings.shouldOverrideCg === false}"
-                    *transloco="let t" style="padding: 0px;width: 276px;">
+                    *transloco="let t" style="padding: 0px;width: 276px;" [class.disabled]="!isInputEnabledSignal()" >
 
                     @if (cgSettings.shouldOverrideCg) {
                         <div class="input-container medium cable-temp-input-text modus-text-input-custom" 
@@ -41,8 +41,8 @@
                         </div>
                         <label *ngIf="!checkIfCgValid(cgModel.value, cgSettings.overrideCgOpts)"
                             class="sub-text error">{{t('cable.details.errors.overriddenDeratingFactor',
-                            {deratingFactor:'Cg', min:cgSettings.overrideCgOpts.minValue,
-                            max:cgSettings.overrideCgOpts.maxValue})}}
+                            {deratingFactor:'Cg', min:cgSettings.overrideCgOpts.minValue | number,
+                            max:cgSettings.overrideCgOpts.maxValue | number})}}
                         </label>
                     }
                     @else {

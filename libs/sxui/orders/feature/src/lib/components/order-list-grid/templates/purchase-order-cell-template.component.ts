@@ -2,7 +2,7 @@ import { StateService } from '../../../application-services/state.service';
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { map, take } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { OrderSummaryResponse } from '@hcworkspace/sxui/orders/model';
 
 @Component({

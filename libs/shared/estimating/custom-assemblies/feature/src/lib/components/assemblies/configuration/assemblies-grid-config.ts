@@ -15,10 +15,33 @@ export class AssembliesGridConfig {
   });
 
   private getGridColumns(assemblyCategory: string) {
+    var isDesignation = assemblyCategory === AssemblyCategory.Designation;
+
+    return isDesignation
+      ? this.getGridColumnsDesignation()
+      : this.getGridColumnsAssembly();
+  }
+
+  private getGridColumnsDesignation() {
+    var columns = [
+      this.columnDefinitions.designationDescription,
+      this.columnDefinitions.assemblyTakeoffType,
+      this.columnDefinitions.creationDate,
+      this.columnDefinitions.modificationDate,
+    ];
+
+    columns.forEach(col => {
+      col.width = '25%';
+    });
+    
+    return columns;
+  };
+
+  private getGridColumnsAssembly() {
     return [
-      assemblyCategory === AssemblyCategory.Designation ? this.columnDefinitions.designationDescription : this.columnDefinitions.assemblyDescription,
-      this.columnDefinitions.creationDate,      
-      this.columnDefinitions.modificationDate,      
+      this.columnDefinitions.assemblyDescription,
+      this.columnDefinitions.creationDate,
+      this.columnDefinitions.modificationDate,
     ];
   }
 }

@@ -30,26 +30,45 @@
 
   <hr />
 
-  <h4>LiveCount Internal API</h4>
+  <h4 style="margin-bottom: 0">LiveCount Internal API</h4>
+
+  <h5>Jobs</h5>
   <label>
-    <select [(ngModel)]="lcInternalApiUrl">
-      @for (url of lcInternalApiUrls; track url) {
+    <select [(ngModel)]="lcInternalJobsApiUrl">
+      @for (url of lcInternalJobsApiUrls; track url) {
         <option [value]="url">{{ url }}</option>
       }
     </select>
   </label>
-  <button (click)="getJobs()" [disabled]="getJobsRequest().status === 'pending'">Get jobs</button>
+  <button (click)="showJobsDialog()">Get jobs</button>
 
-  <dialog #jsonDialog>
-    <button type="button" (click)="jsonDialog.close()">X</button>
-    @if (getJobsRequest(); as req) {
+  <dialog #jsonJobsDialog>
+    <button type="button" (click)="jsonJobsDialog.close()">X</button>
+    <lcs-paginated-request [initialRequest]="jobsInitialRequest"></lcs-paginated-request>
+  </dialog>
+
+  <h5>Measurements</h5>
+  <label>
+    <select [(ngModel)]="lcInternalMeasurementsApiUrl">
+      @for (url of lcInternalMeasurementsApiUrls; track url) {
+        <option [value]="url">{{ url }}</option>
+      }
+    </select>
+  </label>
+  <button (click)="getMeasurements()" [disabled]="getMeasurementsRequest().status === 'pending'">
+    Get Measurements for selected JobId
+  </button>
+
+  <dialog #jsonMeasurementsDialog>
+    <button type="button" (click)="jsonMeasurementsDialog.close()">X</button>
+    @if (getMeasurementsRequest(); as req) {
       @if (req.status === 'success') {
         <lcs-json-table [json]="req.data" />
       } @else if (req.status === 'error') {
-        <h3>Failed to get jobs.</h3>
+        <h3>Failed to get measurements.</h3>
         <pre>{{ req.message }}</pre>
       } @else {
-        <h3>Getting jobs...</h3>
+        <h3>Getting measurements...</h3>
       }
     }
   </dialog>

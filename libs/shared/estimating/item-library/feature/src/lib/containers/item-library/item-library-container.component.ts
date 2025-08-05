@@ -4,12 +4,13 @@ import { ContentListOptions, createContentListOptions } from '@hcworkspace/share
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { FeatureFlags } from '../../../../../item-library-flags';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../../feature-scope';
 import { ItemLibraryGridColumnDefinition } from '../../grid-config/item-library-grid-column-definition';
 import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
 import { featureScopeName } from '../../transloco.scope';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 @Component({
   selector: 'mep-item-library-container',
@@ -30,7 +31,8 @@ export class ItemLibraryContainerComponent {
     private importItemsFacade: ImportItemsFacade,
     private featureFlagsApi: FeatureFlagsApi,
     private toastService: MepToastService,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private authenticateApi: AuthenticateApi,
   ) {
     this.contentListOptions = createContentListOptions({
       scope: FEATURE_SCOPE_IDENTIFIER,
@@ -42,6 +44,7 @@ export class ItemLibraryContainerComponent {
         columnOptions: this.isUkLicense()
           ? this.itemLibraryGridColumnDefinition.getUKColumns()
           : this.itemLibraryGridColumnDefinition.getNAColumns(),
+        storageKey: `item-library-container-content-search-grid-user-state-${this.authenticateApi.userId()}`,
       },
     });
 

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableGroupedDeratingComponent } from './cable-grouped-derating.component';
 import { CableFacade } from '@hcworkspace/electricaldomain/cable/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { BooleanOptions, ElectableNumberWithOptions, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { signal } from '@angular/core';
@@ -33,6 +33,7 @@ describe('CableGroupedDeratingComponent', () => {
     overrideCgOpts$: of(overrideCgOpts),
     shouldOverrideCg$: of(false),
     shouldOverrideCgOpts$: of(shouldOverrideCgOpts),
+    inputEnabledSignal: signal(true),
     overrideCgWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
     updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { }
   }

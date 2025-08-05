@@ -1,6 +1,35 @@
 @use 'trimbleThemes/theme.scss' as *;
 @use 'ferguson-colors.scss' as *;
 
+.loading-spinner-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  width: 100vw;
+  position: fixed;
+  top: 0;
+  left: 0;
+
+  .mep-spinner {
+    div {
+      border-color: $primary-prog-grey7 transparent transparent transparent;
+      width: 96px !important;
+      height: 96px !important;
+    }
+  }
+  .loading-spinner-text {
+    font-size: $font-size-18;
+    color: $primary-prog-grey9;
+    margin-top: 150px;
+    margin-left: 10px;
+    position: static;
+    display: block;
+    text-align: center;
+  }
+}
+
 .connect-applications {
   width: 858px;
   margin: 0 auto;
@@ -99,14 +128,6 @@
       }
     }
   }
-
-  .mep-spinner {
-    div {
-      border-color: $primary-prog-grey7 transparent transparent transparent;
-      width: 96px !important;
-      height: 96px !important;
-    }
-  }
 }
 
 :host ::ng-deep {
@@ -127,15 +148,13 @@
   }
 }
 
-::ng-deep {
-  .dx-dropdowneditor-overlay .dx-state-focused.dx-overlay-content {
-    border: 1px solid $primary-prog-grey6;
-  }
+::ng-deep .connect-apptications-dropdown-box-overlay .dx-overlay-content.dx-state-focused {
+  border: 1px solid $primary-prog-grey6;
+}
 
-  .dx-dropdowneditor-overlay .dx-overlay-content .dx-popup-content {
-    height: 96px !important;
-    padding: 12px;
-  }
+::ng-deep .connect-apptications-dropdown-box-overlay .dx-popup-content {
+  height: 96px !important;
+  padding: 12px;
 }
 
 :host ::ng-deep {

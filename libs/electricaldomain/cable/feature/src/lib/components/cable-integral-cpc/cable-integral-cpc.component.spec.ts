@@ -3,7 +3,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableIntegralCpcComponent } from './cable-integral-cpc.component';
 import { CableFacade, GenericCpcConductor, IntegralCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { signal } from '@angular/core';
 
 describe('CableIntegralCpcComponent', () => {
   let component: CableIntegralCpcComponent;
@@ -13,7 +14,8 @@ describe('CableIntegralCpcComponent', () => {
                                                    isInteractable: true, unInteractableReason: ''  }
 	let cableFacade: Partial<CableFacade> = {
     integralCpc$: of(intCpc),
-    integralCpcOpts$: of(intCpcOpts)
+    integralCpcOpts$: of(intCpcOpts),
+    inputEnabledSignal: signal(true),
   }											  
 
   beforeEach(() => {

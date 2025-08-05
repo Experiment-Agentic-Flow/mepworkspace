@@ -3,7 +3,7 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DETECTED_SCALE_NAME_NOT_FOUND, Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { AiErrorIcon } from '@hcworkspace/shared/user-interface/icons';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockModule } from 'ng-mocks';
 import { DrawingScaleSelectComponent } from './drawing-scale-select.component';
 

@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableConfigurationUi } from './cable-configuration.ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableConfig, CableFacade, ConduitTrunkingMaterialOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
+import { signal } from '@angular/core';
 
 describe('CableConfigurationUi', () => {
   let component: CableConfigurationUi;
@@ -26,6 +27,7 @@ describe('CableConfigurationUi', () => {
     cableConfig$: of(cableConfig),
     fetchedConfigurationOptions$: of(cableConfigOpts),
     conduitTrunkingMaterialOpts$: of(cndTrnkMatOpts),
+    inputEnabledSignal: signal(true),
   }
 
   beforeEach(async () => {

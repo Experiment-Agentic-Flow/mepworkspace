@@ -19,9 +19,10 @@
                         <label class="details-section-dropdown-header-label-text">{{t('cable.details.method')}}</label>
                     </div>
                     <div class="details-section-dropdown-container">
-                        <div class="details-section-dropdown-input-container">
+                        <div class="details-section-dropdown-input-container" [class.disabled]="!isInputEnabledSignal()">
                             <mat-select id="reducedNeutral" class="details-section-dropdown-input-text dropdown-icon-16"
-                                [(ngModel)]="nsc.setting.reducedNeutral" (selectionChange)="onUpdateReducedNeutral($event)">
+                                [(ngModel)]="nsc.setting.reducedNeutral" (selectionChange)="onUpdateReducedNeutral($event)"
+                                [disabled]="!isInputEnabledSignal()">
                                 <mat-option class="details-section-dropdown-input-text dropdown-option-notick"
                                     *ngFor="let item of nsc.opts.reducedNeutral.availableOptions"
                                     [value]="item.value">{{item.displayValue}}</mat-option>
@@ -36,16 +37,17 @@
                         <label class="details-section-dropdown-header-label-text">{{t('cable.details.size')}}</label>
                     </div>
                     <div class="details-section-dropdown-container">
-                        <div class="details-section-dropdown-input-container"
-                            [ngClass]="{'disabled' : nsc.opts.reducedNeutralSizeId.available === false}">
+                        @let isDisabled = nsc.opts.reducedNeutralSizeId.available === false || !isInputEnabledSignal();
+                        <div class="details-section-dropdown-input-container"          
+                            [ngClass]="{'disabled' : isDisabled}">
                             <mat-select id="reducedNeutralSizeId" class="details-section-dropdown-input-text dropdown-icon-16"
                                 [ngClass]="{'disabled' : nsc.opts.reducedNeutralSizeId.available === false}"
                                 [(ngModel)]="nsc.setting.reducedNeutralSizeId"
                                 (selectionChange)="onUpdateReducedNeutralSize($event)"
-                                [disabled]="nsc.opts.reducedNeutralSizeId.available === false">
+                                [disabled]= isDisabled>
                                 <mat-option class="details-section-dropdown-input-text dropdown-option-notick"
                                     *ngFor="let item of nsc.opts.reducedNeutralSizeId.availableOptions"
-                                    [value]="item.value">{{item.displayValue}}</mat-option>
+                                    [value]="item.value">{{item.displayValue | numberWithUnits }}</mat-option>
                             </mat-select>
                         </div>
                     </div>
