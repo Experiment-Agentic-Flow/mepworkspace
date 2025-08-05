@@ -21,20 +21,27 @@
   }
 }
 
-:host ::ng-deep .summary-grid-container .dx-datagrid .dx-datagrid-content {
-  tr.dx-data-row {
-    td.dx-editor-cell {
-      padding: 0;
+:host ::ng-deep .summary-grid-container .dx-datagrid {
+  .dx-datagrid-content {
+    tr.dx-data-row {
+      td.dx-editor-cell {
+        padding: 0;
 
-      div.dx-texteditor {
-        width: 100%;
-        height: 100%;
+        div.dx-texteditor {
+          width: 100%;
+          height: 100%;
+        }
       }
+    }
+
+    tr.dx-freespace-row > td {
+      border: 0;
     }
   }
 
-  tr.dx-freespace-row > td {
-    border: 0;
+  /* Hide the sort icon within the header of columns with 'hide-sort-icon' class */
+  .dx-datagrid-headers .dx-header-row .hide-sort-icon .dx-column-indicators .dx-sort {
+    display: none !important;
   }
 }
 
