@@ -11,24 +11,20 @@ import { EMPTY, Observable, of, throwError } from 'rxjs';
 import {
   AllLaborPayloadModel,
   BreakdownsPayload,
-  CloseoutQuote,
-  CloseoutQuoteResponse,
   FinalPricingAdjustmentResponse,
   FinalPricingPayloadModel,
   FinalPricingTOMmodel,
   LaborPayloadModel,
   LaborPricingModel,
   MaterialPricingModel,
-  QuoteType,
   RentalEquipmentPricingModel,
 } from '../models';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
-import { CloseoutEffects, ngrxSignalr } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';
 import { LaborSection } from './closeout.reducer';
 import { CLOSEOUT_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/closeout/tokens';
-import { ISignalRHub, signalrHubUnstarted } from 'ngrx-signalr-core';
+import { CloseoutEffects } from './closeout.effects';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
@@ -102,7 +98,10 @@ describe('CloseoutEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [
+        StoreModule.forRoot({}), 
+        EffectsModule.forRoot([])
+      ],
       providers: [
         CloseoutEffects,
         { provide: CloseoutService, useValue: closeoutService },
@@ -1689,286 +1688,5 @@ describe('CloseoutEffects', () => {
     }, 0);
   });
 
-  describe('loadQuotes$', () => {
-    it('should dispatch an action to loadQuotesSuccess when loading quotes is successful', () => {
-      const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-      const responseStub = cold('a', { a: [{ id: 'quoteId', description: 'quote', estimateId: 'estimateId' }] });
-      jest.spyOn(serviceStub, 'getQuotes').mockReturnValue(responseStub);
-
-      actions = hot('-a', {
-        a: CloseoutActions.loadQuotes({
-          estimateId: 'estimateId',
-        }),
-      }) as any;
-
-      expect(subject.loadQuotes$).toBeObservable(
-        hot('-a', {
-          a: CloseoutActions.loadQuotesSuccess({
-            quotes: [{
-              id: 'quoteId',
-              description: 'quote',
-              cost: undefined,
-              costAdjAmount: undefined,
-              costAdjPercent: undefined,
-              estimateId: 'estimateId',
-              markup: undefined,
-              netCost: undefined,
-              overhead: undefined,
-              supplier: undefined,
-              supplierId: undefined,
-              tax: undefined,
-              total: undefined
-            }] as CloseoutQuote[]
-          })
-        })
-      );
-    });
-
-    it('should dispatch an action to loadQuotesFailure when there has been error loading quotes', () => {
-      const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-      const errorResponse = new HttpErrorResponse({
-        error: '404 error',
-        status: 404,
-        statusText: 'Not Found',
-      });
-
-      const quoteResponse = cold('#', {}, errorResponse);
-      jest.spyOn(serviceStub, 'getQuotes').mockReturnValue(quoteResponse);
-      actions = hot('-a', {
-        a: CloseoutActions.loadQuotes({
-          estimateId: 'estimateId',
-        }),
-      }) as any;
-
-      expect(subject.loadQuotes$).toBeObservable(hot('-a', { a: CloseoutActions.loadQuotesFailure(errorResponse) }));
-    });
-  });
-
-   describe('quoteCreated$', () => {
-    it('should dispatch an action to quoteCreatedSuccess when creating the quote is successful', () => {
-      const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-
-      const quote: CloseoutQuote = {
-        id: 'quoteId',
-        estimateId: 'estimateId',
-        description: 'quote',
-        supplier: null,
-        supplierId: null,
-        cost: null,
-        costAdjPercent: null,
-        costAdjAmount: null,
-        netCost: null,
-        tax: null,
-        overhead: null,
-        markup: null,
-        total: null
-      };
-
-       const quoteResponse: CloseoutQuoteResponse = {
-        id: 'quoteId',
-        estimateId: 'estimateId',
-        description: 'quote',
-        supplier: null,
-        supplierId: null,
-        cost: null,
-        costAdjPercent: null,
-        costAdjAmount: null,
-        netCost: null,
-        tax: null,
-        overhead: null,
-        markup: null,
-        total: null,
-        quoteType: QuoteType.Standard,
-      };
-
-      jest.spyOn(serviceStub, 'createQuote').mockReturnValue(of(quoteResponse));
-
-      actions = hot('-a', {
-        a: CloseoutActions.quoteCreated({ quote }),
-      }) as any;
-
-      expect(subject.quoteCreated$).toBeObservable(
-        hot('-a', {
-          a: CloseoutActions.quoteCreatedSuccess({ quote })
-        })
-      );
-    });
-
-    it('should dispatch an action to quoteCreatedFailure when there has been error creating the quote', () => {
-      const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-      const errorResponse = new HttpErrorResponse({
-        error: '404 error',
-        status: 404,
-        statusText: 'Not Found',
-      });
-
-      const quote: CloseoutQuote = {
-        id: 'quoteId',
-        estimateId: 'estimateId',
-        description: 'quote',
-        supplier: null,
-        cost: null,
-        costAdjPercent: null,
-        costAdjAmount: null,
-        netCost: null,
-        tax: null,
-        overhead: null,
-        markup: null,
-        total: null
-      };
-
-      const quoteResponse = cold('#', {}, errorResponse);
-      jest.spyOn(serviceStub, 'createQuote').mockReturnValue(quoteResponse);
-      actions = hot('-a', {
-        a: CloseoutActions.quoteCreated({ quote }),
-      }) as any;
-
-      expect(subject.quoteCreated$).toBeObservable(
-        hot('-a', { 
-          a: CloseoutActions.quoteCreatedFailure({ quote }) 
-        })
-      );
-    });
-  });
-
-  describe('createCloseoutQuotesHub$', () => {
-    it('should call and return createSignalRHub with the correct parameters', () => {
-      const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-
-      actions = hot('-a', {
-        a: CloseoutActions.createQuotesSignalR({ estimateId: 'estId' }),
-      }) as any;
-
-      expect(subject.createCloseoutQuotesHub$).toBeObservable(
-        hot('-a', {
-          a: {
-            automaticReconnect: true,
-            hubName: 'QuotesHub',
-            type: '@ngrx/signalr/createHub',
-            url: 'http://closeout.service/quotes?estimateId=estId'
-          },
-        })
-      );
-    });
-  });
-
-  describe('updateQuoteCost$', () => {
-    it('should dispatch an action to updateQuoteCostSuccess when updating the quote cost is successful', () => {
-      const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-
-      const quoteId = 'quoteId';
-      const estimateId = 'estimateId';
-      const cost = 100;
-
-      jest.spyOn(serviceStub, 'updateQuoteCost').mockReturnValue(of(<any>{}));
-
-      actions = hot('-a', {
-        a: CloseoutActions.updateQuoteCost({ quoteId, estimateId, cost }),
-      }) as any;
-
-      expect(subject.updateQuoteCost$).toBeObservable(
-        hot('-a', {
-          a: CloseoutActions.updateQuoteCostSent({ quoteId, cost }),
-        })
-      );
-    });
-
-    it('should dispatch an action to updateQuoteCostFailure when there has been error updating the quote cost', () => {
-      const serviceStub = TestBed.inject(CloseoutService);
-      const subject = TestBed.inject(CloseoutEffects);
-      const errorResponse = new HttpErrorResponse({
-        error: '404 error',
-        status: 404,
-        statusText: 'Not Found',
-      });
-
-      const quoteId = 'quoteId';
-      const estimateId = 'estimateId';
-      const cost = 100;
-
-      const quoteResponse = cold('#', {}, errorResponse);
-      jest.spyOn(serviceStub, 'updateQuoteCost').mockReturnValue(throwError(() => errorResponse));
-      actions = hot('-a', {
-        a: CloseoutActions.updateQuoteCost({ quoteId, estimateId, cost }),
-      }) as any;
-
-      expect(subject.updateQuoteCost$).toBeObservable(
-        hot('-a', {
-          a: CloseoutActions.updateQuoteCostFailure({ quoteId, error: errorResponse }),
-        })
-      );
-    });
-  });
-
-  describe('listenToQuoteUpdates$', () => {
-    it('should filter the hub', () => {
-      jest.spyOn(ngrxSignalr, 'switchMapHubToAction');
-      jest.spyOn(ngrxSignalr, 'startSignalRHub');
-
-      actions = hot('a|', {
-        a: signalrHubUnstarted({ hubName: 'QuotesHub', url: 'http://closeout.service/quotes' }),
-      });
-
-      const closeoutEffects = TestBed.inject(CloseoutEffects);
-      let result = [];
-      closeoutEffects.listenToQuoteUpdates$.subscribe((e) => result.push(e));
-      expect(result[0]).toBeUndefined();
-    });
-
-    it('should start hub and handle "QuoteCostUpdated" event', () => {
-      const updateResult:{ quoteId: string; cost: number; netCost: number; quoteTotal: number } = {
-        quoteId: 'quoteId',
-        cost: 100,
-        netCost: 100,
-        quoteTotal: 100,
-      };
-
-      const hub: any = {
-        on: jest.fn(),
-      };
-
-      hub.on.mockImplementation((eventName) => {
-        if (eventName === 'QuoteCostUpdated') {
-          return of(updateResult);
-        } else {
-          return EMPTY;
-        }
-      });
-
-      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
-        const result = callback({ hub });
-        return () => result;
-      }) as any);
-
-      jest.spyOn(ngrxSignalr, 'signalrHubUnstarted').mockImplementation(((_hub: ISignalRHub) => {
-        return {
-          type: "@ngrx/signalr/startHub",
-          hub: _hub,
-        };
-      }) as any);
-      
-
-      actions = hot('a|', {
-        a: signalrHubUnstarted({
-          hubName: closeoutHubStub.hubName,
-          url: closeoutHubStub.url,
-        }),
-      });
-
-      const subject = TestBed.inject(CloseoutEffects);
-
-      expect(subject.listenToQuoteUpdates$).toBeObservable(
-        hot('(ab|)', {
-          a: CloseoutActions.updateQuoteCostSuccess({ quoteId: updateResult.quoteId, cost: updateResult.cost, netCost: updateResult.netCost, quoteTotal: updateResult.quoteTotal }),
-          b: expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
-        })
-      );
-    });
-  });
+  
 });

@@ -3,10 +3,8 @@ import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-inter
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { CloseoutFacade, CloseoutQuote, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Store } from '@ngrx/store';
-import DataSource from 'devextreme/data/data_source';
 import CustomStore from 'devextreme/data/custom_store';
 
 @Component({
@@ -25,7 +23,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     private estimatesApi: EstimatesApi,
     private gridConfig: EstimateCloseoutQuotesGridConfig,
     private translocoService: TranslocoService,
-    private closeoutFacade: CloseoutFacade,
+    private closeoutQuotesFacade: CloseoutQuotesFacade,
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(this.estimatesApi.selectedEstimateId());
@@ -34,7 +32,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.configureGridOptions();
     this.subscribeToQuoteUpdates();
-    this.closeoutFacade.startQuotesSignalR(this.estimatesApi.selectedEstimateId());
+    this.closeoutQuotesFacade.startQuotesSignalR(this.estimatesApi.selectedEstimateId());
   }
 
   private configureGridOptions() {
@@ -88,7 +86,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   }
 
   private subscribeToQuoteUpdates() {
-    this.closeoutFacade.quoteUpdatedSuccess$.subscribe((updatedQuoteValues) => {
+    this.closeoutQuotesFacade.quoteUpdatedSuccess$.subscribe((updatedQuoteValues) => {
       console.log('Updating quote totals on UI:', updatedQuoteValues);
 
       (this.gridOptions.dataSource as CustomStore).push([{ 
