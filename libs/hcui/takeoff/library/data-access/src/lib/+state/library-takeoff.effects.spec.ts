@@ -389,10 +389,12 @@ describe('LibraryTakeoffEffects', () => {
         laborType: LaborUnits.TrimbleLabor,
       } as LibraryTakeoffState;
 
+      const testAnnotationGroups = [{ id: 'group1' }, { id: 'group2' }] as AnnotationGroup[];
+
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(LibraryTakeoffQuery.getLibraryTakeoffState, takeoffState);
 
-      actions$.next(LibraryTakeoffAction.takeoffCommitted);
+      actions$.next(LibraryTakeoffAction.takeoffCommitted({ annotationGroups: testAnnotationGroups }));
       const effect = TestBed.inject(LibraryTakeoffEffects);
 
       const emits = [];
@@ -420,6 +422,7 @@ describe('LibraryTakeoffEffects', () => {
         expect.objectContaining(
           TakeoffOrchestratorAction.generateLineItem({
             estimateLineItem: expectedLineItem,
+            annotationGroups: testAnnotationGroups
           })
         )
       );
