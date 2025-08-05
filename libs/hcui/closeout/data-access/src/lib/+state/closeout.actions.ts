@@ -6,7 +6,6 @@ import {
   Breakdown,
   BreakdownPayloadModel,
   BreakdownsPayload,
-  CloseoutQuote,
   ContractPayloadModel,
   EquipmentPayloadModel,
   FinalPricingAdjustmentResponse,
@@ -93,10 +92,6 @@ export enum CloseoutActionTypes {
   LoadLaborDetailFromLineItem = '[Closeout] Load Labor Detail From Line Item',
   LoadLaborDetailFromLineItemSuccess = '[Closeout] Load Labor Detail From Line Item Success',
   LoadLineItemError = '[Closeout] Load Line Item Error',
-  UpdateQuoteCost = '[Closeout] Update Quote Cost',
-  UpdateQuoteCostSent = '[Closeout] Update Quote Cost Sent',
-  UpdateQuoteCostSuccess = '[Closeout] Update Quote Cost Success',
-  UpdateQuoteCostFailure = '[Closeout] Update Quote Cost Failure',
 }
 
 export class ApiErrorCloseout implements Action {
