@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, Input, OnInit, ViewChild } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
-import { map, Observable } from 'rxjs';
+import { map } from 'rxjs';
 import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -40,35 +40,20 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   filteredContacts: Contact[] = [];
   searchTerm: string = '';
   
-  contacts$: Observable<Contact[]> = this.contactsFacade.contacts$.pipe(
-    takeUntilDestroyed(),
-    map(contacts => {
-      if (!contacts) return [];
-      return [...contacts].sort((a, b) => this.compareContacts(a, b));
-    })
-  );
-  
   ngOnInit(): void {
     this.contactsFacade.loadContacts();
-    
-    // Set initial filtered contacts from current contacts
-    const initialContacts = this.contactsFacade.contacts();
-    if (initialContacts && initialContacts.length > 0) {
-      this.filteredContacts = [...initialContacts].sort((a, b) => this.compareContacts(a, b));
-    }
-    
-    
-    // Subscribe to contacts$ to ensure filteredContacts is always updated
-    this.contacts$.subscribe(contacts => {
+
+    this.contactsFacade.contacts$.pipe(
+      takeUntilDestroyed(),
+      map(contacts => {
+        if (!contacts) return [];
+        return [...contacts].sort((a, b) => this.compareContacts(a, b));
+      })
+    ).subscribe(contacts => {
       this.filteredContacts = contacts;
-      
-      // Ensure the selected contact is in the filtered contacts
-      // This helps with initial display when a contact is already selected
-      this.ensureSelectedContactIsIncluded();
     });
   }
   
-  // Update search results as user types
   updateSearch(term: string): void {
     this.searchTerm = term;
     
@@ -103,89 +88,25 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
       
       console.log(`Found ${this.filteredContacts.length} contacts for term "${term}"`);
     }
-    
-    // Always ensure selected contact is included in filtered results
-    this.ensureSelectedContactIsIncluded();
   }
   
-  // Ensure that the currently selected contact is included in filteredContacts
-  ensureSelectedContactIsIncluded(): void {
-    // Check for cells with selected contacts
-    const allCells = document.querySelectorAll('[data-test-field="supplier"]');
-    
-    allCells.forEach(cellElement => {
-      // Get the cell data
-      const cell = (cellElement as any).dxTemplateData;
-      if (!cell || !cell.data) return;
-      
-      // Get the contact ID from the supplier data
-      // It could be a string ID, or our custom object with contactId property
-      let contactId;
-      const supplierData = cell.data.supplier;
-      
-      if (!supplierData) return;
-      
-      if (typeof supplierData === 'string') {
-        contactId = supplierData;
-      } else if (typeof supplierData === 'object') {
-        contactId = supplierData.contactId || supplierData.id || supplierData.value;
-      } else {
-        return; // Unrecognized format
-      }
-      
-      if (!contactId) return;
-      
-      // Check if the contact is already in filteredContacts
-      const isIncluded = this.filteredContacts.some(c => c.id === contactId);
-      if (isIncluded) return;
-      
-      // If not included, find the contact in the full list and add it
-      const allContacts = this.contactsFacade.contacts();
-      if (!allContacts) return;
-      
-      const contact = allContacts.find(c => c.id === contactId);
-      if (contact) {
-        // Add the missing contact to filtered contacts
-        this.filteredContacts = [...this.filteredContacts, contact];
-      }
-    });
-  }
-  
-  onContactChange(contact: Contact, cell: any, event?: Event): void {
+  onContactChange(contact: Contact, cell: any): void {
     this.activeDropdownCellId = null;
     
-    if (contact) {
-      // this.contactSelected.emit({ contact, cell });
-      
-      // Update the cell value through the grid API
-      if (cell.component) {
-        // First ensure the grid is in edit mode for this cell
-        if (!cell.isEditing) {
-          try {
-            cell.component.editCell(cell.rowIndex, cell.column.dataField);
-          } catch (error) {
-            console.warn('Error setting cell to edit mode:', error);
-          }
-        }
-        
-        // Format the contact name
-        const formattedName = this.getContactFormattedName(contact);
+    if (contact && cell.component) {
+      const formattedName = this.getContactFormattedName(contact);
 
-        // Create a custom object with both ID and display value
-        const displayObj = {
-          contactId: contact.id,
-          supplierName: formattedName,
-          toString: () => formattedName,
-          value: contact.id
-        };
-        
-        // Update the cell value with our display object
-        cell.component.cellValue(cell.rowIndex, cell.column.dataField, displayObj);
-        
-        // Also update cell.data for direct data binding
-        if (cell.data) {
-          cell.data.supplier = displayObj;
-        }
+      const displayObj = {
+        contactId: contact.id,
+        supplierName: formattedName,
+        toString: () => formattedName,
+        value: contact.id
+      };
+      
+      cell.component.cellValue(cell.rowIndex, cell.column.dataField, displayObj);
+      
+      if (cell.data) {
+        cell.data.supplier = displayObj;
       }
     }
   }
@@ -230,22 +151,16 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     return nameA.localeCompare(nameB);
   }
   
-  // Compare function for ng-select to match selected contact with options
+  // Determines currently selected contact
   compareContactIds = (contact1: any, contact2: any): boolean => {
-    // Safety check - if either is falsy, they're not equal
     if (!contact1 || !contact2) return false;
-    
-    // Get IDs from both objects, handling different formats
-    const id1 = typeof contact1 === 'string' ? contact1 : 
-               (contact1.id ? contact1.id : 
-               (contact1.contactId ? contact1.contactId : 
-               (contact1.value ? contact1.value : contact1)));
+
+    const id1 = contact1.contactId ? contact1.contactId : 
+               (contact1.supplierName ? contact1.supplierName : contact1);
                
-    const id2 = typeof contact2 === 'string' ? contact2 : 
-               (contact2.id ? contact2.id : 
-               (contact2.contactId ? contact2.contactId : 
-               (contact2.value ? contact2.value : contact2)));
-    
+    const id2 = contact2.contactId ? contact2.contactId : 
+                (contact2.supplierName ? contact2.supplierName : contact2);
+                
     return id1 === id2;
   }
   

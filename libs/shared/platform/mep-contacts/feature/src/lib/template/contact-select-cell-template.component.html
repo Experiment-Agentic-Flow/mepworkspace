@@ -5,7 +5,7 @@
 >
   <div *transloco="let t; read: 'sharedPlatformMepContactsFeature'" class="contact-select-wrapper dropdown-field">
     <ng-select 
-      [items]="filteredContacts.length ? filteredContacts : (contacts$ | async)" 
+      [items]="filteredContacts" 
       bindValue="id"
       [bindLabel]="'company'"
       [searchable]="false"
