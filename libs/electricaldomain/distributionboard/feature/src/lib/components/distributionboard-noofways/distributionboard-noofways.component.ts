@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, Signal } from '@angular/core';
 import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
 import { Observable } from 'rxjs/internal/Observable';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { isNumberValid, numberValidationErrorShort, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';

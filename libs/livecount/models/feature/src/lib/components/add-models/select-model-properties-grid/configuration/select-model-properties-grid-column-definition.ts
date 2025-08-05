@@ -4,7 +4,7 @@ import {
   createColumnOptions,
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../../../transloco.scope';
 import { SelectModelPropertiesRowSelectorCellTemplate } from './select-model-properties-row-selector-cell-template/select-model-properties-row-selector-cell-template';
 

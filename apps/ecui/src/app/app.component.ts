@@ -16,7 +16,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { CompanySetupFacade } from './+state/company-setup/company-setup.facade';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
+import { TranslocoEvents, TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from './app.constants';
@@ -26,6 +26,7 @@ import { Message, MultiWindowService } from 'ngx-multi-window';
 import { LabEqRateTable } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { validateWijmoLicense } from 'wijmo-validator';
+import * as wijmoInput from '@mescius/wijmo.input';
 
 validateDevExtremeLicense();
 validateWijmoLicense(environment);
@@ -148,6 +149,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private navigationFacade: NavigationFacade,
     private estimatesFacade: EstimatesFacade,
   ) {
+    this.wijmoSetup();
+
     this.estimatesFacade.allEstimates$
       .pipe(
         filter((allEstimates) => !!allEstimates),
@@ -211,6 +214,29 @@ export class AppComponent implements OnInit, OnDestroy {
 
       if (this.titleBarService.titleBarMode === TitleBarMode.Estimate) this.setTitleBarItem(undefined);
     });
+  }
+
+  wijmoSetup() {
+    // The Wijmo Date Picker has a a drop-arrow to show display calendar selector UI, but the Date-Time picker shows a nice calendar icon
+    // (as well as a time icon) to display the calendar selector UI.  We would like to show the calendar icon for the Date Picker too.
+    // This is Wijmo's suggest solution for this. (see https://developer.mescius.com/wijmo/demos/Input/InputDate/Customization/angular)
+
+    wijmoInput.InputDate.controlTemplate =
+      '<div style="position:relative" class="wj-template">' +
+      '<div class="wj-input">' +
+      '<div class="wj-input-group wj-input-btn-visible">' +
+      '<input wj-part="input" type="text" class="wj-form-control"/>' +
+      '<span wj-part="btn" class="wj-input-group-btn" tabindex="-1">' +
+      '<button class="wj-btn wj-btn-default" type="button" tabindex="-1">' +
+      '<span class="wj-glyph-calendar"></span>' +
+      '</button>' +
+      '</span>' +
+      '</div>' +
+      '</div>' +
+      '<div wj-part="dropdown" class="wj-content wj-dropdown-panel" ' +
+      'style="display:none;position:absolute;z-index:100">' +
+      '</div>' +
+      '</div>';    
   }
 
   titleBarItemChanged(titleBarItem) {
@@ -370,7 +396,6 @@ export class AppComponent implements OnInit, OnDestroy {
 
     // Listen estimate grid info name changes and update 2d takeoff page state and title bar
     this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: Message) => {
-      console.log("App component received message:", value);
       if (value.event === 'renameEstimate') {
         let estimate: MEPEstimateDto = value.data.estimate;
         this.estimatesFacade.updateEstimate(estimate);
@@ -642,8 +667,8 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   setLanguage(lang: string) {
-    this.translation.setActiveLang(lang);
     FormatParse.setLocale(lang);
+    this.translation.setActiveLang(lang);
   }
 
   setTitleBarMode(titleBarMode: TitleBarMode) {
@@ -670,7 +695,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   dumpTranslocoDifferences(event: TranslocoEvents) {
-    if (event) {
+    if (event?.payload && event?.payload.scope === null) {
       let langNames = this.translation.getAvailableLangs();
       let otherNameLang = event.payload.langName;
       let baseLangName: string = '';

@@ -372,6 +372,9 @@
   </ng-template>
 </wj-flex-grid>
 
+<!== the spreadsheet loses focus momentarily when a custom editor completes and focus will jump to the side panel 'close' button, so this will catch the focus ==>
+<div id="temporary-focus-holder" tabindex="0" style="height: 0px;"></div>
+
 <twineworkspace-bs-component-modal [id]="'grid-settings-modal'" #gridOptionsModal [style]="columnModalStyle">
   <grid-options-popup
     #gridOptionsPopup

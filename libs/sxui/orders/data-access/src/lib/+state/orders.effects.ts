@@ -4,7 +4,7 @@ import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { forkJoin, of } from 'rxjs';
 import { catchError, map, switchMap, mergeMap, concatMapTo, withLatestFrom, take, concatMap, filter } from 'rxjs/operators';
 import { OrderService } from '../services/order.service';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import * as OrdersActions from './orders.actions';
 import { OrdersFacade } from './orders.facade';
 import { StateService } from '../application-services/state.service';

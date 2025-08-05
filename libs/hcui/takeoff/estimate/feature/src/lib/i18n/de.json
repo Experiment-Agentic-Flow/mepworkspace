@@ -56,7 +56,8 @@
     "drawing": "Zeichnung",
     "noDrawing": "Keine Zeichnung",
     "origin": "Ursprung",
-    "blank" : "(Blank)"
+    "blank" : "(Blank)",
+    "quotedItem": "Quoted?"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",

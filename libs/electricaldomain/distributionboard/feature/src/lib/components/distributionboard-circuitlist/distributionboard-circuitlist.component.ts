@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Observable } from 'rxjs';
-import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
 import { getDeviceName } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { DeviceCombinationEntityByLocationId, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';

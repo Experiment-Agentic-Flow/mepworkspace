@@ -46,7 +46,7 @@ export * from './lib/components/localization/translation-utils';
 export * from './lib/components/localization/datetimeformats';
 export * from './lib/components/localization/formatparse';
 export * from './lib/components/localization/formatvalue';
-export * from './lib/components/localization/LocalizationManager';
+export * from './lib/components/localization/localeid';
 export * from './lib/components/pipes/pipe';
 export * from './lib/components/pipes/search.pipe';
 export * from './lib/components/pipes/format-date.pipe';

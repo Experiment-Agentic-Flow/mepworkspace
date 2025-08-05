@@ -4,7 +4,7 @@ import { CostType as CostTypeVM, CosttypeService } from '@hcworkspace/ecui/share
 import { Subject, Subscription } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import {
   SidePanelComponent,
