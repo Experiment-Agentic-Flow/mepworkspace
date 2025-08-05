@@ -329,9 +329,9 @@ public class DuplicateEstimateSteps
     _estimatesPage.DoubleClickFirstEstimateDisplayed();
     _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     _linkAndUnlinkAnnotationPage.VerifyLinkAnnotationIsPresent();
-    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0, scrollRequired: false, necessaryToMultiDuplicate:true);
-    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedAssembly, 1, false, "wbs", scrollRequired: false, necessaryToMultiDuplicate: true);
-    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryDataGraphical, 2, scrollRequired: false, necessaryToMultiDuplicate: true);
+    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0);
+    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedAssembly, 1, false, "wbs", true, true);
+    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryDataGraphical, 2);
     _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
     _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
     Assert.True(_graphicalTakeoffAnnotationSidePanelPage.IsAnnotationDetailsSidePanelOpen());
@@ -343,8 +343,8 @@ public class DuplicateEstimateSteps
   {
     _estimatesPage.DoubleClickFirstEstimateDisplayed();
     _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedAssembly, 0, companyWBS: false, "Area 1", scrollRequired: false, necessaryToMultiDuplicate: true);
-    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryDataFullscreen, 1, scrollRequired: false, necessaryToMultiDuplicate: true);
+    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthBasedAssembly, 0, companyWBS: false, "Area 1", scrollRequired: false, necessarToScrollRight: true, scrollFullscreenAndSplitWindows: true);
+    _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, itemlibraryDataFullscreen, 1, scrollRequired: false, necessarToScrollRight: true, scrollFullscreenAndSplitWindows: true);
     //_assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedTradeServiceContent, 1);
     _projectHelper.DeleteAllProjects();
   }
