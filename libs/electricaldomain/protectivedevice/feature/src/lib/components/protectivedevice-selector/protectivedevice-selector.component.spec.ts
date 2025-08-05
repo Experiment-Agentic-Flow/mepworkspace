@@ -36,7 +36,7 @@ describe('ProtectivedeviceSelectorComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ProtectivedeviceSelectorComponent, BrowserAnimationsModule, RouterModule.forRoot([]),
         TranslocoTestingModule.forRoot({
-          langs: { [languageEnglish]: {} }, translocoConfig: { availableLangs: [languageEnglish], defaultLang: languageEnglish }
+          langs: { en: {} }, translocoConfig: { availableLangs: [languageEnglish], defaultLang: languageEnglish }
         })],
       providers: [{ provide: ProtectivedeviceFacade, protectivedeviceFacadeStub },
       provideMockStore(),
