@@ -34,19 +34,6 @@
         ],
         "console": "integratedTerminal",
         "internalConsoleOptions": "neverOpen"
-      },
-      {
-        "type": "node",
-        "request": "launch",
-        "name": "Debug Nx Jest Specific",
-        "runtimeExecutable": "npx",
-        "runtimeArgs": [
-          "nx",
-          "test",
-          "hcui-closeout-data-access" // <-- your project name
-        ],
-        "console": "integratedTerminal",
-        "skipFiles": ["<node_internals>/**"]
       }
     ]
   }
