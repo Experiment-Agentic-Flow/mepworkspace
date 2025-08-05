@@ -1982,7 +1982,7 @@ describe('TakeoffOrchestratorEffects', () => {
   });
 
   describe('editTypicalSuccess$', () => {
-    it('should dispatch both TakeoffOrchestratorEvents.editTypicalSuccess and AnnotationCommands.editTypicalSuccess actions', () => {
+    it('should dispatch both TakeoffOrchestratorEvents.editTypicalSuccess and AnnotationCommands.syncDeletedAnnotationGroups actions', () => {
       const typicalHeaderId = 'typical123';
       const deletedAnnotationGroupIds = ['a1', 'a2'];
       const success = true;
@@ -1996,7 +1996,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(effect.editTypicalSuccess$).toBeObservable(
         hot('(ab)', {
           a: TakeoffOrchestratorEvents.editTypicalSuccess({ typicalHeaderId, deletedAnnotationGroupIds }),
-          b: AnnotationCommands.editTypicalSuccess(deletedAnnotationGroupIds)
+          b: AnnotationCommands.syncDeletedAnnotationGroups(deletedAnnotationGroupIds)
         })
       );
     });

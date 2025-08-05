@@ -68,24 +68,6 @@ describe('ConsumeAnnotationCommandsEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('syncDeletedAnnotationGroups$', () => {
-    it('should show delete success toast message on syncDeletedAnnotationGroups action', () => {
-      const successMessage = 'delete success message';
-      const args = 'sharedAnnotationsDataAccess.deleteTakeoff.successDelete';
-      const translateSpy = jest.spyOn(translocoServiceStub, 'translate').mockReturnValue(successMessage);
-
-      const deletedAnnotationGroupIds = ['test-id'];
-      actions$ = hot('a', {
-        a: AnnotationCommands.syncDeletedAnnotationGroups(deletedAnnotationGroupIds),
-      });
-
-      expect(effects.syncDeletedAnnotationGroups$).toSatisfyOnFlush(() => {
-        expect(mepToastServiceStub.success).toHaveBeenCalledExactlyOnceWith(successMessage);
-        expect(translateSpy).toHaveBeenCalledExactlyOnceWith(args);
-      });
-    });
-  });
-
   describe('broadcastedLinkAnnotationSuccess$', () => {
     it('should show link success toast message on broadcastedLinkAnnotationSuccess action', () => {
       const successMessage = 'link success message';
@@ -211,35 +193,6 @@ describe('ConsumeAnnotationCommandsEffects', () => {
       });
 
       expect(effects.reloadAnnotationGroups$).toBeObservable(expected);
-    });
-  });
-
-  describe('editTypicalSuccess$', () => {
-    it('should dispatch editTypicalSuccess action when deletedAnnotationGroupIds is not empty', () => {
-      const deletedAnnotationGroupIds = ['group1', 'group2'];
-
-      actions$ = hot('a', {
-        a: AnnotationCommands.editTypicalSuccess(deletedAnnotationGroupIds),
-      });
-
-      const expected = hot('a', {
-        a: AnnotationActions.editTypicalSuccess(deletedAnnotationGroupIds),
-      });
-
-      expect(effects.editTypicalSuccess$).toBeObservable(expected);
-    });
-
-    it('should not dispatch any action when deletedAnnotationGroupIds is empty', () => {
-      const emptyIds: string[] = [];
-
-      actions$ = hot('a', {
-        a: AnnotationCommands.editTypicalSuccess(emptyIds),
-      });
-
-      // Should not emit any actions
-      const expected = hot('-');
-
-      expect(effects.editTypicalSuccess$).toBeObservable(expected);
     });
   });
 });

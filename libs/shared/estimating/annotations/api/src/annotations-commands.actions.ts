@@ -66,7 +66,7 @@ export const AnnotationCommands = {
   deleteAnnotationGroupsByItemIdsFromTypical,
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,
-  reloadAnnotationGroups
+  reloadAnnotationGroups,
 };
 
 const allAnnotationCommands = union(AnnotationCommands);

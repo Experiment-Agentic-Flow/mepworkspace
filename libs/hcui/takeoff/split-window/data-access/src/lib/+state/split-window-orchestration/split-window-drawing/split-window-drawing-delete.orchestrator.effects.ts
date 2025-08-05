@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
 import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, tap } from 'rxjs';
-import { SplitWindowActions } from '../../split-window-drawing.actions';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
-import { TranslocoService } from '@jsverse/transloco';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { SplitWindowActions } from '../../split-window-drawing.actions';
 
 @Injectable()
 export class SplitWindowDrawingDeleteOrchestratorEffects {
@@ -51,7 +51,9 @@ export class SplitWindowDrawingDeleteOrchestratorEffects {
     this.actions$.pipe(
       ofType(SplitWindowBroadcastActions.broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess),
       map((action) => {
-        return AnnotationCommands.syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.deletedLineItemIdsWithLinkedAnnotations);
+        return AnnotationCommands.syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess(
+          action.deletedLineItemIdsWithLinkedAnnotations
+        );
       })
     )
   );
