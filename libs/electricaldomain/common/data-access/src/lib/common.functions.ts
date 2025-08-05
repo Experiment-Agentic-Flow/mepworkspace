@@ -479,7 +479,7 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string): st
   if (!namesAreFalsy && !ratingIsFalsy) {
     pdName += device.isAutoRating
       ? auto
-      : (device.rating + " A");
+      : (device.rating.toLocaleString(undefined, { useGrouping: true }) + " A");
   }
 
   return pdName;
