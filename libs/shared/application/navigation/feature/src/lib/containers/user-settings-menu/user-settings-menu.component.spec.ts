@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockProvider, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';

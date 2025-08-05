@@ -1,6 +1,6 @@
 ﻿import { Injectable } from '@angular/core';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable({ providedIn: 'root' })
 export class LinePatternProvider {

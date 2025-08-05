@@ -9,7 +9,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { hot } from 'jest-marbles';
 import { of } from 'rxjs';

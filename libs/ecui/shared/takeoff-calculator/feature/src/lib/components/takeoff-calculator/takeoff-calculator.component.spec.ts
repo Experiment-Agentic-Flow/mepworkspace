@@ -10,7 +10,7 @@ import { UnitDto, UnitRepository, UnitTypeDto, UnitWithCode } from '@hcworkspace
 import { SnackbarService, SuggestionSelection, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { RepositoryById, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule } from '@ngrx/store';
 import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
 import { Pass, PassType, PassValue, PassTable } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';

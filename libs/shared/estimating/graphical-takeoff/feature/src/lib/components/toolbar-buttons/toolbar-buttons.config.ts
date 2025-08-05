@@ -14,7 +14,7 @@ import {
 import { LeftCanvasPanelType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from './toolbar-buttons.component';

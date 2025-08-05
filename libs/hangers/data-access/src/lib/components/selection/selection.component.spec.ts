@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelectionComponent } from './selection.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DistributionRouter } from '../../distribution-router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SelectionService } from './selection.service';

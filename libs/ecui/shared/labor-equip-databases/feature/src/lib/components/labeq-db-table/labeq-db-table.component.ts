@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit } from '@angular/core';
 import { LabEqDbDto, LabEqDbsFacade, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { Subject } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   SnackbarService,
   TextInputLogic,

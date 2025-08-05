@@ -91,7 +91,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     private fileDownloadService: DownloadFilesService,
     private toastControlService: ToastControlService,
     private store: Store
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.historyLoading$ = this.store.select(getDownloadHistoryLoading);
@@ -152,6 +152,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   downloadCSV(): void {
+    this.downloadFilesFacade.clearDownloadCSV();
     this.downloadFilesFacade.downloadCSV();
   }
 
@@ -183,7 +184,12 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.showToastNotification = showToastNotification;
   }
 
-   initiateFileDownload(fileId: string | undefined = undefined): void {
+  initiateFileDownload(fileId: string | undefined = undefined): void {
+    if (this.fileDownloadService.isDownloadInProgress()) {
+      this.popupControlService.switchPopup(true, PopupType.DownloadInProgress);
+      return;
+    }
+
     this.selectedFileId = fileId;
 
     if (!this.hideRoutePopup) {
@@ -230,7 +236,6 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   initializeDownloadCSV(): void {
-    this.downloadFilesFacade.clearDownloadCSV();
     this.downloadFilesFacade.downloadCSV$.pipe(takeUntil(this.unsubscribe$)).subscribe((link) => {
       if (link) {
         this.fileDownloadService.saveCSV(link);
@@ -308,21 +313,10 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         if (downloadFilesData.filesIds.length) {
           const productIds = downloadFilesData.filesIds;
           this.toastFilesCount = productIds.length;
-          this.updateDownloadListFiles(productIds);
           this.showSuccessToastNotification(productIds.length);
           this.updateDownloadHistory();
         }
       });
-  }
-
-  private updateDownloadListFiles(productIds: string[]): void {
-    const remainingDownloadListFiles = this.downloadListFiles.filter((file) => !productIds.includes(file.id));
-    if (remainingDownloadListFiles.length > 0) {
-      this.downloadFilesFacade.clearDownloadsList();
-      this.downloadFilesFacade.addDownloads(remainingDownloadListFiles, DownloadScreenType.DownloadPopup);
-    } else {
-      this.downloadFilesFacade.clearDownloadsList();
-    }
   }
 
   private showSuccessToastNotification(downloadCount: number): void {
@@ -342,8 +336,9 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((downloadFilesData: DownloadFilesData) => {
-          this.toastConfig = this.toastControlService.getFailedToastConfig(downloadFilesData.filesIds.length, '720px');
-          this.displayToastNotification();
+        this.toastConfig = this.toastControlService.getFailedToastConfig(
+          downloadFilesData.filesIds.length, downloadFilesData.message, '720px');
+        this.displayToastNotification();
       });
   }
 

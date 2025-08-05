@@ -46,6 +46,7 @@ export interface DownloadState {
 
 export interface DownloadFilesData {
   screenType: string;
+  message?: string;
   filesIds: string[];
   productsIds?: number[];
 }
@@ -69,7 +70,7 @@ export interface DownloadPath {
 
 export interface DownloadScreenState {
   isDownloading: boolean;
-  totalFilesCount: number;
+  files: ProductDetailsFile[];
   processedFilesCount: number;
   skipExistingFiles: boolean;
   replaceExistingFiles: boolean;

@@ -7,8 +7,8 @@ namespace MEP.automation.core.Extensions
   {
     public static Actions MoveToElementFromTopLeft(this Actions actions, IWebElement webElement, int xFromLeft, int yFromTop)
     {
-      var width = int.Parse(webElement.GetDomProperty("width"));
-      var height = int.Parse(webElement.GetDomProperty("height"));
+      var width = webElement.Size.Width;
+      var height = webElement.Size.Height;
       actions.MoveToElement(webElement, xFromLeft - width / 2, yFromTop - height / 2);
       return actions;
     }

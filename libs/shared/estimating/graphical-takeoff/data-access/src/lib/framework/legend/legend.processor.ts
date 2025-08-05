@@ -14,7 +14,7 @@ import {
   FabricLegend,
   MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { cloneDeep, isArray, orderBy } from 'lodash';
 import { LegendAnnotationProcessor } from './legend.annotation.processor';

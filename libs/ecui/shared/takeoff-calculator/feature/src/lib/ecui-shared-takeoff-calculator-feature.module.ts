@@ -1,8 +1,8 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TakeoffCalculatorComponent } from './components/takeoff-calculator/takeoff-calculator.component';
-import { TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FormsModule } from '@angular/forms';
 

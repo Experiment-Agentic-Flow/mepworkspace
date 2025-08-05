@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TotalsPageEditItem } from '../manage-totalspageitem.component';
 import { ConditionCriteria, DataType, ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { EditMarkupComponent } from './edit-markup.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { NameSearchProvider, NameSearchType, SuggestionSelection, TextInputLogic, ViewConditionInfo, FilterModel, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { SimpleChange } from '@angular/core';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';

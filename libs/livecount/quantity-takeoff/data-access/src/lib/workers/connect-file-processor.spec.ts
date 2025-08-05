@@ -9,8 +9,9 @@ import {
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffService } from '../services/quantity-takeoff.service';
 import { of } from 'rxjs';
-import { getCovertedPropertyValue } from '../utils/quantity-conversion.util';
+import { getCovertedPropertyValue } from '../utils/unit-conversion.util';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { getUnitForPropertyType } from '../utils/unit-conversion.util';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { ConnectFileProcessingRequest } from '../models/data-processor';
 
@@ -375,6 +376,7 @@ describe('ConnectFileProcessor', () => {
           hasAnnotation: false,
           originalValue: null,
           isManuallyEdited: false,
+          unit: ''
         },
         parentId: 'TestProduct',
         itemDescription: 'TestProduct (1)',
@@ -393,6 +395,7 @@ describe('ConnectFileProcessor', () => {
           hasAnnotation: false,
           originalValue: null,
           isManuallyEdited: false,
+          unit: ''
         },
         parentId: 'TestProduct',
         itemDescription: 'TestProduct (2)',
@@ -443,6 +446,7 @@ describe('ConnectFileProcessor', () => {
         hasAnnotation: false,
         originalValue: null,
         isManuallyEdited: false,
+        unit: ''
       });
       expect(children[1]['Product Name,Product']).toEqual({
         quantityTakeoffId: null,
@@ -452,6 +456,7 @@ describe('ConnectFileProcessor', () => {
         hasAnnotation: false,
         originalValue: null,
         isManuallyEdited: false,
+        unit: ''
       });
     });
   });
@@ -620,6 +625,26 @@ describe('ConnectFileProcessor', () => {
       // value null
       expect(getCovertedPropertyValue(1, null, true)).toBe(0);
       expect(getCovertedPropertyValue(1, null, false)).toBe(0);
+    });
+
+  });
+
+  describe('getUnitForPropertyType', () => {
+    it('should return correct metric units for supported property types', () => {
+      expect(getUnitForPropertyType(PropertyType.LengthMeasure, true)).toBe('m');
+      expect(getUnitForPropertyType(PropertyType.AreaMeasure, true)).toBe('m²');
+      expect(getUnitForPropertyType(PropertyType.VolumeMeasure, true)).toBe('m³');
+    });
+
+    it('should return correct imperial units for supported property types', () => {
+      expect(getUnitForPropertyType(PropertyType.LengthMeasure, false)).toBe('ft');
+      expect(getUnitForPropertyType(PropertyType.AreaMeasure, false)).toBe('ft²');
+      expect(getUnitForPropertyType(PropertyType.VolumeMeasure, false)).toBe('ft³');
+    });
+
+    it('should return empty string for unsupported property types', () => {
+      expect(getUnitForPropertyType(PropertyType.StringValue, true)).toBe('');
+      expect(getUnitForPropertyType(PropertyType.StringValue, false)).toBe('');
     });
   });
 
@@ -822,7 +847,7 @@ describe('ConnectFileProcessor', () => {
     });
   });
 
-  describe('filterItemsByType', () => {
+describe('filterItemsByType', () => {
     const items: ConnectFileItem[] = [
       {
         id: '1',

@@ -3,7 +3,7 @@ import { Distributor } from '@hcworkspace/shared/content/distributor/management/
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorPriceCellTemplateComponent } from '../../../templates/distributor-price-cell-template.component';
 import { DistributorStockCellTemplateComponent } from '../../../templates/distributor-stock-cell-template.component';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { StateService } from '../../../application-services/state.service';
 
 @Injectable()
