@@ -2,6 +2,7 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   effect,
   ElementRef,
@@ -55,10 +56,9 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   @ViewChild('splitViewAuditTrail') splitViewAuditTrail: TakeoffAuditTrailComponent;
   @ViewChild('takeoffToolbar', { read: ElementRef }) takeoffToolbarRef: ElementRef;
   takeoffContainersStorageKey = '';
-
   takeoffLayoutModes = TakeoffLayoutMode;
   ToolbarOptions = ToolbarOptions;
-  splitConfig: TakeoffContainersStorage;
+  private _splitConfig = signal<TakeoffContainersStorage>(null);
   collapsedSize = DEFAULT_COLLAPSE_SIZE_PERCENT;
   isTakeoffContainerCollapsed = signal<boolean | undefined>(undefined);
 
@@ -80,12 +80,21 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
   readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
 
+  canvasSize = computed(() => {
+    console.log('Canvas size computed');
+    return this._splitConfig().isContainerVisible && this._splitConfig().size !== undefined
+      ? this._splitConfig().size
+      : this.collapsedSize;
+  });
+  bottomPanelSize = computed(() => 100 - this.canvasSize());
+
   constructor() {
     this.takeoffContainersStorageKey = `takeoff-containers-user-state-${this.mepAuthenticationApi.userId()}`;
-    this.splitConfig = this.localStorageService.get(this.takeoffContainersStorageKey) || {
+    const splitConfig: TakeoffContainersStorage = this.localStorageService.get(this.takeoffContainersStorageKey) || {
       isContainerVisible: true,
       size: DEFAULT_AREA_SIZE,
     };
+    this._splitConfig.set(splitConfig);
 
     effect(() => {
       if (
@@ -112,12 +121,12 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
       } else {
         this.expandTakeoffArea();
       }
-      this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig);
+      this.localStorageService.set(this.takeoffContainersStorageKey, this._splitConfig());
     });
   }
 
   ngAfterViewInit(): void {
-    this.isTakeoffContainerCollapsed.set(!this.splitConfig.isContainerVisible);
+    this.isTakeoffContainerCollapsed.set(!this._splitConfig().isContainerVisible);
   }
 
   ngOnInit(): void {
@@ -140,12 +149,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
       this.activeSearchToolbarItem = ToolbarOptions.Favorites;
     }
   }
-
-  get bottomPanelSize(): number {
-  return this.splitConfig.isContainerVisible
-    ? 100 - this.splitConfig.size
-    : 100 - this.collapsedSize;
-}
 
   onSelectItemId(id: string): void {
     this.selectItemIdFromAuditTrail.emit(id);
@@ -198,23 +201,31 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   collapseTakeoffArea(): void {
     const toolbarElement = this.takeoffToolbarRef?.nativeElement as HTMLElement | undefined;
     const splitContainerElement = toolbarElement?.closest('.split-container') as HTMLElement | undefined;
-
-    this.splitConfig.isContainerVisible = false;
     const percent = Math.min(
       100,
       Math.max(0, (toolbarElement.offsetHeight / splitContainerElement.offsetHeight) * 100)
     );
     this.collapsedSize = percent;
+
+    this._splitConfig.update((current) => ({
+      ...current,
+      isContainerVisible: false,
+    }));
     this.refreshAuditTrail();
   }
 
   expandTakeoffArea(): void {
-    this.splitConfig.isContainerVisible = true;
+    this._splitConfig.update((current) => ({
+      ...current,
+      isContainerVisible: true,
+    }));
   }
 
   onDragEnd(e: IOutputData) {
-    this.splitConfig.isContainerVisible = true;
-    this.splitConfig.size = (e.sizes[0] as number) || DEFAULT_AREA_SIZE;
-    this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig);
+    this._splitConfig.update((current) => ({
+      ...current,
+      size: (e.sizes[0] as number) || DEFAULT_AREA_SIZE,
+    }));
+    this.localStorageService.set(this.takeoffContainersStorageKey, this._splitConfig());
   }
 }
