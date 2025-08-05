@@ -21,6 +21,7 @@ import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/li
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { ElectricalDomainAuthService } from 'libs/electricaldomain/common/data-access/src/lib/auth.services';
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 defineCustomElements();
 
@@ -56,7 +57,7 @@ defineCustomElements();
     ]
 })
 
-export class CableComponent implements OnDestroy {
+export class CableComponent {
 
   projectId: string;
   cableId: string;
@@ -68,8 +69,6 @@ export class CableComponent implements OnDestroy {
   hasConnectionValidationErrorsSignal: Signal<boolean>;
   hasGroupingValidationErrorsSignal: Signal<boolean>;
   hasCpcValidationErrorsSignal: Signal<boolean>;
-
-  routeSubscription: Subscription | undefined;
 
   isApplyEnabled$: Observable<boolean>;
 
@@ -103,14 +102,7 @@ export class CableComponent implements OnDestroy {
       this.uiConfigReaderService.setClientConfiguration(configKey);
     }
 
-    this.routeSubscription = route.params.subscribe(params => this.routeChangesHandler(params));
-  }
-
-  ngOnDestroy(): void {
-    if (this.routeSubscription) {
-      this.routeSubscription.unsubscribe();
-    }
-
+    route.params.pipe(takeUntilDestroyed()).subscribe(params => this.routeChangesHandler(params));
   }
 
   private routeChangesHandler(params: Params): void {
