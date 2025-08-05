@@ -90,6 +90,15 @@ describe('TypicalsService', () => {
 
     expect(result).toBeDefined();
     expect(result.filter()).toEqual(expectedFilterOptions);
+    expect(result.sort()).toEqual({ selector: 'ItemDescription', desc: false });
+  });
+
+    it('getDataSourceConfiguration should set the sort on itemDescription', () => {
+    const typicalsService = TestBed.inject(TypicalsService);
+    const result = typicalsService.getDataSourceConfiguration(null);
+
+    expect(result).toBeDefined();
+    expect(result.sort()).toEqual({ selector: 'ItemDescription', desc: false });
   });
 
   it('should emit a true response when a typical exists', fakeAsync(() => {
