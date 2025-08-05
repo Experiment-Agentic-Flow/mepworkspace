@@ -79,17 +79,4 @@ export class ConsumeAnnotationCommandsEffects {
       map(([_, drawingId]) => AnnotationActions.loadDrawingAnnotations(drawingId))
     )
   );
-
-  editTypicalSuccess$ = createEffect(() => {
-    return this.actions$.pipe(
-      ofType(AnnotationCommands.editTypicalSuccess),
-      mergeMap((action) => {
-        if (action.deletedAnnotationGroupIds.length > 0) {
-          return of(AnnotationActions.editTypicalSuccess(action.deletedAnnotationGroupIds));
-        } else {
-          return EMPTY;
-        }
-      })
-    );
-  });
 }

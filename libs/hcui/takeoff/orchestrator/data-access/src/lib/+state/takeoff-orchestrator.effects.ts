@@ -644,7 +644,7 @@ export class TakeoffOrchestratorEffects {
             typicalHeaderId: action.typicalHeaderId,
             deletedAnnotationGroupIds: action.deletedAnnotationGroupIds,
           }),
-          AnnotationCommands.editTypicalSuccess(action.deletedAnnotationGroupIds),
+          AnnotationCommands.syncDeletedAnnotationGroups(action.deletedAnnotationGroupIds),
         ];
       })
     )
