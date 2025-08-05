@@ -1,4 +1,4 @@
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { LabEqRateTableMemberRow, LabEqRateTable, LabEqRateTableViewRecManager } from "./labeqratetable-viewrec-manager";
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { SpreadsheetClipboard, SpreadsheetClipboardCell } from '@hcworkspace/ecui/ui-common';

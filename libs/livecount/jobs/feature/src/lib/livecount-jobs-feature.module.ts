@@ -16,8 +16,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { SharedEstimatesIndustriesDataAccessModule } from '@hcworkspace/shared/estimating/industries/data-access';
 import { canDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { DxPopupModule, DxSelectBoxModule, DxTextBoxModule } from 'devextreme-angular';

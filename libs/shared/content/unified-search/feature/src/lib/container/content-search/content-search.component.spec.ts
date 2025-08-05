@@ -5,6 +5,7 @@ import {
   ResultFilterFacade,
   ScopedStore,
   ScopeService,
+  SearchAdapterRegistryService,
   SearchEffects,
   SearchFacade,
   SearchFilterEffects,
@@ -14,7 +15,7 @@ import {
 import { SearchInfographicComponent } from '@hcworkspace/shared/content/unified-search/ui';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ActionPanelComponent } from '../../components/content-panels/action-panel/action-panel.component';
@@ -74,6 +75,7 @@ describe('ContentSearchComponent', () => {
     const searchEffectsStub = MockService(SearchEffects);
     const filterEffectsStub = MockService(SearchFilterEffects);
     const resultFilterEffectsStub = MockService(ResultFilterEffects);
+    const searchAdapterRegistryServiceStub = MockService(SearchAdapterRegistryService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -113,6 +115,7 @@ describe('ContentSearchComponent', () => {
     TestBed.overrideProvider(SearchFilterEffects, { useFactory: () => filterEffectsStub });
     TestBed.overrideProvider(ResultFilterEffects, { useFactory: () => resultFilterEffectsStub });
     TestBed.overrideProvider(FeatureFlagsApi, { useFactory: () => featureFlagsApiStub });
+    TestBed.overrideProvider(SearchAdapterRegistryService, { useFactory: () => searchAdapterRegistryServiceStub });
   }));
 
   beforeEach(() => {

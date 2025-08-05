@@ -3,7 +3,7 @@ import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models
 import { AssemblyDetail, LaborValues, LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { AssembliesContentProvider } from './assemblies-content-provider';

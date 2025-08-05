@@ -1,20 +1,28 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  effect,
+  ElementRef,
   EventEmitter,
   inject,
-  Input,
+  input,
   OnInit,
   Output,
   ViewChild,
-  DestroyRef,
-  effect,
 } from '@angular/core';
-import { TakeoffBottomPanelType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
-import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
+import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
+import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
+
+export type TakeoffContainersStorage = {
+  isContainerVisible: boolean;
+  size: number;
+  collapsedSize?: number;
+};
 
 @Component({
   selector: 'mep-adaptive-layout-takeoff-container',
@@ -24,61 +32,63 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
-  @Input() activePanel: TakeoffBottomPanelType;
-  @Input() isPanelOpen = true;
-  @Input() isQuantityReadOnly: boolean;
-  @Input() showNextButton = false;
-  @Input() isAddTakeoffDisabled = false;
-  @Input() allowCombinePrimaryDrawing = false;
-  @Input() isTakeoffBottomPanelDisabled = false;
-  @Input() hasGraphicalTakeoff = false;
-  @Input() showHvacTakeoff: boolean;
-  @Input() showAssembliesTakeoff: boolean;
-  @Input() showEstimateAssembliesTakeoff: boolean;
-  @Input() showRecommendedTakeoff: boolean;
-  @Input() designationsEnabled: boolean;
+  activeContainer = input<TakeoffContainerType>();
+  isPanelOpen = input<boolean>(true);
+  isQuantityReadOnly = input<boolean>(false);
+  showNextButton = input<boolean>(false);
+  isAddTakeoffDisabled = input<boolean>(false);
+  allowCombinePrimaryDrawing = input<boolean>(false);
+  isTakeoffBottomPanelDisabled = input<boolean>(false);
+  hasGraphicalTakeoff = input<boolean>(false);
+  showExpandCollapseButton = input<boolean>(true);
 
-  @Input()
-  set isSplitAuditTrailMode(value: boolean) {
-    if (this._isSplitAuditTrailMode !== value) {
-      this._isSplitAuditTrailMode = value;
-      // Automatically update takeoff layout mode based on split audit trail mode
-      this.updateTakeoffLayoutMode();
-    }
-  }
-  get isSplitAuditTrailMode(): boolean {
-    return this._isSplitAuditTrailMode;
-  }
+  isSplitAuditTrailMode = input<boolean>(false);
 
-  @Output() takeoffToolbarMenuClicked = new EventEmitter<TakeoffBottomPanelType>();
+  @Output() takeoffToolbarMenuClicked = new EventEmitter<TakeoffContainerType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
 
   @ViewChild('splitViewAuditTrail') splitViewAuditTrail: TakeoffAuditTrailComponent;
+  @ViewChild('takeoffToolbar', { read: ElementRef }) takeoffToolbarRef: ElementRef;
 
   takeoffLayoutModes = TakeoffLayoutMode;
   ToolbarOptions = ToolbarOptions;
-  get activeSearchPanel(): TakeoffBottomPanelType {
-    return this.mapToolbarOptionToPanelType(this.activeSearchToolbarItem);
-  }
-  get takeoffBottomPanelType() {
-    return TakeoffBottomPanelType;
+  private readonly DEFAULT_AREA_SIZE = 50;
+  splitConfig: TakeoffContainersStorage = {
+    isContainerVisible: true,
+    size: this.DEFAULT_AREA_SIZE
+  };
+
+  get activeSearchContainer(): TakeoffContainerType {
+    return this.mapToolbarOptionToContainerType(this.activeSearchToolbarItem);
   }
 
   private coreTakeoffFacade: CoreTakeoffFacade = inject(CoreTakeoffFacade);
+  private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
   private destroyRef = inject(DestroyRef);
-  private _isSplitAuditTrailMode = false;
 
   activeTakeoffLayoutMode: TakeoffLayoutMode = TakeoffLayoutMode.Standard;
   activeSearchToolbarItem: ToolbarOptions = ToolbarOptions.Favorites;
 
+  readonly showHvacTakeoff = this.takeoffToolbarItemsService.showHvacTakeoff();
+  readonly showAssembliesTakeoff = this.takeoffToolbarItemsService.showAssembliesTakeoff();
+  readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
+  readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
+  readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
+
   constructor() {
     effect(() => {
       if (
-        this.activePanel === TakeoffBottomPanelType.AuditTrail &&
+        this.activeContainer() === TakeoffContainerType.AuditTrail &&
         this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail
       ) {
         queueMicrotask(() => this.refreshAuditTrail());
       }
+    });
+
+    effect(() => {
+      // This will run only when isSplitAuditTrailMode() changes
+      this.isSplitAuditTrailMode();
+      this.updateTakeoffLayoutMode();
     });
   }
 
@@ -86,12 +96,10 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     this.coreTakeoffFacade.takeoffSuccess$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.refreshAuditTrail();
     });
-
-    this.updateTakeoffLayoutMode();
   }
 
   private updateTakeoffLayoutMode(): void {
-    const takeoffLayoutMode = this.isSplitAuditTrailMode
+    const takeoffLayoutMode = this.isSplitAuditTrailMode()
       ? TakeoffLayoutMode.SplitAuditTrail
       : TakeoffLayoutMode.Standard;
     this.setActiveTakeoffLayoutMode(takeoffLayoutMode);
@@ -110,43 +118,68 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   }
 
   onStandardToolbarItemChange(toolbarItem: ToolbarOptions): void {
-    const panelType = this.mapToolbarOptionToPanelType(toolbarItem);
-    this.takeoffToolbarMenuClicked.emit(panelType);
+    const containerType = this.mapToolbarOptionToContainerType(toolbarItem);
+    this.takeoffToolbarMenuClicked.emit(containerType);
   }
 
   onSplitViewSearchItemChange(toolbarItem: ToolbarOptions): void {
     this.activeSearchToolbarItem = toolbarItem;
-    this.takeoffToolbarMenuClicked.emit(this.activeSearchPanel);
+    this.takeoffToolbarMenuClicked.emit(this.activeSearchContainer);
   }
 
-  mapToolbarOptionToPanelType(toolbarItem: ToolbarOptions): TakeoffBottomPanelType {
+  mapToolbarOptionToContainerType(toolbarItem: ToolbarOptions): TakeoffContainerType {
     switch (toolbarItem) {
       case ToolbarOptions.Favorites:
-        return TakeoffBottomPanelType.Favorites;
+        return TakeoffContainerType.Favorites;
       case ToolbarOptions.AuditTrail:
-        return TakeoffBottomPanelType.AuditTrail;
+        return TakeoffContainerType.AuditTrail;
       case ToolbarOptions.CustomItem:
-        return TakeoffBottomPanelType.CustomItem;
+        return TakeoffContainerType.CustomItem;
       case ToolbarOptions.Search:
-        return TakeoffBottomPanelType.Library;
+        return TakeoffContainerType.Library;
       case ToolbarOptions.Assemblies:
-        return TakeoffBottomPanelType.Assemblies;
+        return TakeoffContainerType.Assemblies;
       case ToolbarOptions.EstimateAssemblies:
-        return TakeoffBottomPanelType.EstimateAssemblies;
+        return TakeoffContainerType.EstimateAssemblies;
       case ToolbarOptions.HVAC:
-        return TakeoffBottomPanelType.HVAC;
+        return TakeoffContainerType.HVAC;
       case ToolbarOptions.Recommended:
-        return TakeoffBottomPanelType.Recommended;
+        return TakeoffContainerType.Recommended;
       case ToolbarOptions.Designations:
-        return TakeoffBottomPanelType.Designations;
+        return TakeoffContainerType.Designations;
       default:
-        return TakeoffBottomPanelType.Library;
+        return TakeoffContainerType.Library;
     }
   }
 
   refreshAuditTrail(): void {
     if (this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail && this.splitViewAuditTrail) {
       this.splitViewAuditTrail.refreshAuditTrail();
+    }
+  }
+
+  collapseTakeoffArea(): void {
+    const toolbarElement = this.takeoffToolbarRef?.nativeElement as HTMLElement | undefined;
+    const splitContainerElement = toolbarElement?.closest('.split-container') as HTMLElement | undefined;
+
+    this.splitConfig.isContainerVisible = false;
+    const percent = Math.min(
+      100,
+      Math.max(0, (toolbarElement.offsetHeight / splitContainerElement.offsetHeight) * 100)
+    );
+    this.splitConfig.collapsedSize = percent;
+    this.refreshAuditTrail();
+  }
+
+  expandTakeoffArea(): void {
+    this.splitConfig.isContainerVisible = true;
+  }
+
+  onToggleCollapseButton(isCollapsed: boolean): void {
+    if (isCollapsed) {
+      this.collapseTakeoffArea();
+    } else {
+      this.expandTakeoffArea();
     }
   }
 }

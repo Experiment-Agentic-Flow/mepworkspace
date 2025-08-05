@@ -39,7 +39,7 @@ export class Vendorweb3dSearchEffects {
     this.actions$.pipe(
       ofType(SearchActions.loadTreeData),
       switchMap(action =>
-        this.searchService.getTree(action.isBasicTreeStucture).pipe(
+        this.searchService.getTree(action.isBasicTreeStructure).pipe(
           map((nodes) => SearchActions.loadTreeDataSuccess({ nodes })),
           catchError((error) => of(SearchActions.loadTreeDataFailure({ errorMessage: error })))
         )

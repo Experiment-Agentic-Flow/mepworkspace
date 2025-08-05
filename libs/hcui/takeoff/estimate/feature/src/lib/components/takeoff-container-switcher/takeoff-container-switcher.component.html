@@ -1,47 +1,47 @@
 <div class="panel-container h-100">
-  @if (panelType === takeoffBottomPanelType.Favorites) {
+  @if (containerType === takeoffContainerType.Favorites) {
     <div id="favoritesTakeoffContainer" class="h-100">
       <mep-favorite-takeoff [isAutoFittingsEnabled]="isAutoFittingsEnabled()"></mep-favorite-takeoff>
     </div>
   }
-  @if (panelType === takeoffBottomPanelType.HVAC) {
+  @if (containerType === takeoffContainerType.HVAC) {
     <div id="hvacTakeoffContainer" class="h-100">
       <mep-hvac-takeoff></mep-hvac-takeoff>
     </div>
   }
-  @if (panelType === takeoffBottomPanelType.Assemblies) {
+  @if (containerType === takeoffContainerType.Assemblies) {
     <div id="assembliesTakeoffContainer" class="h-100">
       <mep-assembly-takeoff></mep-assembly-takeoff>
     </div>
   }
-  @if (panelType === takeoffBottomPanelType.Designations) {
+  @if (containerType === takeoffContainerType.Designations) {
     <div id="designationsTakeoffContainer" class="h-100">
       <mep-designation-takeoff></mep-designation-takeoff>
     </div>
   }
-  @if (panelType === takeoffBottomPanelType.Library) {
+  @if (containerType === takeoffContainerType.Library) {
     <div id="contentSearchContainer" class="h-100">
       <mep-library-takeoff [isAutoFittingsEnabled]="isAutoFittingsEnabled()"></mep-library-takeoff>
     </div>
   }
-  @if (panelType === takeoffBottomPanelType.CustomItem) {
+  @if (containerType === takeoffContainerType.CustomItem) {
     <div id="customItemsTakeoffContainer" class="h-100">
       <mep-custom-items-takeoff-search
         [isAutoFittingsEnabled]="isAutoFittingsEnabled()"
       ></mep-custom-items-takeoff-search>
     </div>
   }
-  @if (panelType === takeoffBottomPanelType.EstimateAssemblies) {
+  @if (containerType === takeoffContainerType.EstimateAssemblies) {
     <div id="estimateAssembliesTakeoffContainer" class="h-100">
       <mep-estimate-assemblies-takeoff-container></mep-estimate-assemblies-takeoff-container>
     </div>
   }
-  @if (panelType === takeoffBottomPanelType.Recommended) {
+  @if (containerType === takeoffContainerType.Recommended) {
     <div id="recommendedTakeoffContainer" class="h-100">
       <mep-recommended-takeoff></mep-recommended-takeoff>
     </div>
   }
-  @if (panelType === takeoffBottomPanelType.AuditTrail) {
+  @if (containerType === takeoffContainerType.AuditTrail) {
     <div id="auditTrailContainer" class="h-100">
       <mep-takeoff-audit-trail
         (selectedItemId)="onSelectItemId($event)"

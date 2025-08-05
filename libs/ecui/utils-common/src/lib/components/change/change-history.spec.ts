@@ -1,6 +1,6 @@
 import { of } from 'rxjs';
 import { TestBed } from "@angular/core/testing";
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { ChangeHelper, ChangeModel, HistoryFieldChange } from "./change-history";
 import { ChangeType, ChangeHistoryGroup, DataType, ValueToText } from "@hcworkspace/ecui/utils-common-model";
 

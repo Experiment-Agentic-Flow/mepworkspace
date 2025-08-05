@@ -1,7 +1,7 @@
 import { Component } from "@angular/core";
 import { PriceRequestDetails, AltItem } from '@hcworkspace/sxui/job-analysis/model';
 import { Router } from "@angular/router";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { Breadcrumb } from "@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs";
 
 @Component({

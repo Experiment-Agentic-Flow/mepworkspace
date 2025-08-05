@@ -3,7 +3,7 @@ import { By } from '@angular/platform-browser';
 import { ResultFilterItemComponent } from './result-filter-item.component';
 import { ResultFilterCategory } from '../../../models/result-filter-category';
 import { FormsModule } from '@angular/forms';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 

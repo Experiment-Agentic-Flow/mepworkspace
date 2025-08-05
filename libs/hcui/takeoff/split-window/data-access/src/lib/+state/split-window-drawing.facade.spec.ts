@@ -249,26 +249,37 @@ describe('WindowDrawingFacade', () => {
     });
   });
 
-  it('should dispatch updateLineItemByChangingAnnotationGroup action', () => {
+  it('should dispatch updateLineItemsByChangingAnnotationGroups action with batch array', () => {
     facade = TestBed.inject(SplitWindowDrawingFacade);
     const spy = jest.spyOn(store, 'dispatch');
     const actionType = ActionType.addToRun;
 
-    facade.updateLineItemByChangingAnnotationGroup(
-      ['1'],
+    const batchToSend = [
       {
-        annotationGroup: null,
-        countedCount: 10,
-        countedLength: 0,
+        itemIds: ['1'],
+        annotationDetails: {
+          annotationGroup: null,
+          countedCount: 10,
+          countedLength: 0,
+        },
+        actionType: actionType,
       },
-      actionType
-    );
+      {
+        itemIds: null,
+        annotationDetails: {
+          annotationGroup: {} as AnnotationGroup,
+          countedCount: 5,
+          countedLength: 15,
+        },
+        actionType: actionType,
+      },
+    ];
+
+    facade.updateLineItemsByChangingAnnotationGroups(batchToSend);
 
     expect(spy).toHaveBeenCalledWith(
-      SplitWindowDrawingActions.updateLineItemByChangingAnnotationGroup({
-        itemIds: ['1'],
-        annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
-        actionType,
+      SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups({
+        batchToSend,
       })
     );
   });

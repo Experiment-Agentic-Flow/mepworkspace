@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CustomItemGridConfigFactory } from './custom-item-grid-config-factory';
 import { CustomItemGridNaElectricalConfig } from './custom-item-grid-na-electrical.config';
 import { CustomItemGridNaMechanicalConfig } from './custom-item-grid-na-mechanical.config';
