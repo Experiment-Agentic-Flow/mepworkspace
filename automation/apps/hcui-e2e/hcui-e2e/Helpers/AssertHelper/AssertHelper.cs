@@ -701,7 +701,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(userValueData.TotalLabor, _summaryPage.ReturnTotalLaborInFooter());
     }
 
-    public void VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(string regionIndustry, EstimateLineItemData userValueData, bool graphicalTakeOff = false, bool validateTwoLines = false)
+    public void VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(string regionIndustry, EstimateLineItemData userValueData, bool graphicalTakeOff = false, bool validateTwoLines = false, bool scrollRequired = false, bool scrollFullscreenAndSplitWindows = false)
     {
       if (graphicalTakeOff)
       {
@@ -712,10 +712,24 @@ namespace hcui_e2e.Helpers.AssertHelper
         _navigationMenuPage.ClickTakeoffLink();
       }
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 0);
-      if (validateTwoLines)
+
+      if (scrollFullscreenAndSplitWindows)
       {
-        AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 1);
+        AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 0, companyWBS: false,
+                           wbsTag: "", scrollRequired: false, scrollFullscreenAndSplitWindows: true);
+        if (validateTwoLines)
+        {
+          AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 1, companyWBS: false,
+                             wbsTag: "", scrollRequired: false, scrollFullscreenAndSplitWindows: true);
+        }
+      }
+      else
+      {
+        AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 0);
+        if (validateTwoLines)
+        {
+          AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 1);
+        }
       }
     }
   }
