@@ -1362,20 +1362,15 @@ describe('TakeoffItemDataSourceConfig', () => {
       it('should successfully delete an item and dispatch success actions', async () => {
         // Setup mocks
         jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockItem);
-        jest.spyOn(config as any, 'deleteTakeoffItem').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteQuantityTakeoffItem').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteQuantityTakeoffElementByParentId').mockResolvedValue(true);
 
         // Get DataSource instance
         const ds = config.getDataSourceConfiguration(selectedEstimateId);
-
-        // Verify onRemoving is called before deletion
-        (ds as any).store().onRemoving();
-        expect(store.dispatch).toHaveBeenCalledWith(loadTakeoffManager());
-
         // Perform deletion
         await (ds as any).store().remove(mockItem.id);
 
         // Verify onRemoved is called after successful deletion
-        (ds as any).store().onRemoved();
         expect(store.dispatch).toHaveBeenCalledWith(takeoffManagerLoadedSuccess());
 
         // Verify facade was called to update state
@@ -1391,21 +1386,14 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Setup mocks
         jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(undefined);
         jest.spyOn(config as any, 'getElementFromOPFS').mockResolvedValue(mockElement);
-        jest.spyOn(config as any, 'deleteTakeoffElement').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteQuantityTakeoffElement').mockResolvedValue(true);
 
         const ds = config.getDataSourceConfiguration(selectedEstimateId);
-
-        // Verify onRemoving is called
-        (ds as any).store().onRemoving();
-        expect(store.dispatch).toHaveBeenCalledWith(loadTakeoffManager());
 
         // Perform deletion
         await (ds as any).store().remove(mockElement.id);
 
-        // Verify onRemoved is called
-        (ds as any).store().onRemoved();
-        expect(store.dispatch).toHaveBeenCalledWith(takeoffManagerLoadedSuccess());
-
+        expect(store.dispatch).toHaveBeenCalledWith(loadTakeoffManager());
         expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem).toHaveBeenCalledWith({
           id: mockElement.id,
           estimateId: selectedEstimateId,
@@ -1416,39 +1404,44 @@ describe('TakeoffItemDataSourceConfig', () => {
 
       it('should handle case when item is not found', async () => {
         // Setup mocks to return undefined for both item and element lookup
-        jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(undefined);
-        jest.spyOn(config as any, 'getElementFromOPFS').mockResolvedValue(undefined);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateItemById').mockReturnValue(of(undefined));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateElementById').mockReturnValue(of(undefined));
 
         const ds = config.getDataSourceConfiguration(selectedEstimateId);
 
         await (ds as any).store().remove('non-existent-id');
 
+        expect(store.dispatch).toHaveBeenCalledWith(loadTakeoffManager());
         expect(console.warn).toHaveBeenCalledWith('Item with key non-existent-id not found for deletion');
+        expect(store.dispatch).toHaveBeenCalledWith(takeoffManagerLoadedSuccess());
       });
 
       it('should handle deletion failure for item', async () => {
         // Setup mocks
         jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockItem);
-        jest.spyOn(config as any, 'deleteTakeoffItem').mockResolvedValue(false);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteQuantityTakeoffItem').mockResolvedValue(false);
 
         const ds = config.getDataSourceConfiguration(selectedEstimateId);
 
         await (ds as any).store().remove(mockItem.id);
 
+        expect(console.error).toHaveBeenCalledWith(`Failed to delete item with ID: ${mockItem.id}`);
         expect(console.error).toHaveBeenCalledWith(`Failed to delete item/element with ID: ${mockItem.id}`);
       });
 
       it('should handle deletion failure for element', async () => {
         // Setup mocks
-        jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(undefined);
-        jest.spyOn(config as any, 'getElementFromOPFS').mockResolvedValue(mockElement);
-        jest.spyOn(config as any, 'deleteTakeoffElement').mockResolvedValue(false);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateItemById').mockReturnValue(of(mockItem));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateElementById').mockReturnValue(of(undefined));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteQuantityTakeoffItem').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteQuantityTakeoffElementByParentId').mockResolvedValue(false);
 
         const ds = config.getDataSourceConfiguration(selectedEstimateId);
 
-        await (ds as any).store().remove(mockElement.id);
+        await (ds as any).store().remove(mockItem.id);
 
-        expect(console.error).toHaveBeenCalledWith(`Failed to delete item/element with ID: ${mockElement.id}`);
+        expect(console.error).toHaveBeenCalledWith(`Failed to delete child elements for item ${mockItem.id}`);
+        expect(console.error).toHaveBeenCalledWith(`Failed to delete item/element with ID: ${mockItem.id}`);
       });
 
       it('should handle unexpected errors during deletion', async () => {
@@ -1460,51 +1453,6 @@ describe('TakeoffItemDataSourceConfig', () => {
         await expect((ds as any).store().remove('any-id')).rejects.toThrow('Unexpected error');
 
         expect(console.error).toHaveBeenCalledWith('Error during grid item deletion:', expect.any(Error));
-      });
-    });
-
-    describe('deletion state management', () => {
-      it('should dispatch correct actions in proper order during successful deletion', async () => {
-        // Setup mocks for successful deletion
-        jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockItem);
-        jest.spyOn(config as any, 'deleteTakeoffItem').mockResolvedValue(true);
-
-        const ds = config.getDataSourceConfiguration(selectedEstimateId);
-
-        // Clear previous calls to dispatch
-        (store.dispatch as jest.Mock).mockClear();
-
-        // Execute the full deletion flow
-        (ds as any).store().onRemoving();
-        await (ds as any).store().remove(mockItem.id);
-        (ds as any).store().onRemoved();
-
-        // Verify dispatch order
-        expect(store.dispatch).toHaveBeenNthCalledWith(1, loadTakeoffManager());
-        expect(store.dispatch).toHaveBeenNthCalledWith(2, takeoffManagerLoadedSuccess());
-      });
-
-      it('should still dispatch onRemoved action even if deletion fails', async () => {
-        // Setup mocks for failed deletion
-        jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockItem);
-        jest.spyOn(config as any, 'deleteTakeoffItem').mockResolvedValue(false);
-
-        const ds = config.getDataSourceConfiguration(selectedEstimateId);
-
-        // Clear previous calls to dispatch
-        (store.dispatch as jest.Mock).mockClear();
-
-        // Execute the full deletion flow
-        (ds as any).store().onRemoving();
-        await (ds as any)
-          .store()
-          .remove(mockItem.id)
-          .catch(() => {});
-        (ds as any).store().onRemoved();
-
-        // Verify both actions were still dispatched
-        expect(store.dispatch).toHaveBeenCalledWith(loadTakeoffManager());
-        expect(store.dispatch).toHaveBeenCalledWith(takeoffManagerLoadedSuccess());
       });
     });
   });

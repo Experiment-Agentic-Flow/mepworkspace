@@ -1,4 +1,4 @@
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { of, ReplaySubject } from 'rxjs';
@@ -9,8 +9,9 @@ import {
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
+import { Model3D } from '@hcworkspace/livecount/models/model';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
+import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 
 describe('QuantityTakeoffManagerFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -85,9 +86,14 @@ describe('QuantityTakeoffManagerFacade', () => {
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.deleteQuantityTakeoffItem('1');
+      const request: ChangeSetUpdateRequest = {
+        id: '1',
+        estimateId: 'est1',
+        isDeleted: true,
+      };
+      subject.deleteQuantityTakeoffItem(request);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemDelete({ id: '1' }));
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.itemDelete({ deleteRequest: request }));
     });
   });
 

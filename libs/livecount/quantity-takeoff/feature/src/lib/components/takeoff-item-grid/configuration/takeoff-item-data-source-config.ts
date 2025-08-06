@@ -23,8 +23,6 @@ import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemDataSourceConfig {
   varies: string = 'Varies';
-  itemsFileName = 'items.json';
-  elementsFileName = 'elements.json';
   selectedEstimateMeasurementSystem: MeasurementSystem;
   private fieldsToProject: (keyof ConnectFileItem)[] = [];
   private active3DPropertiesList: ActivePropertiesInfo[] = [];
@@ -35,7 +33,6 @@ export class TakeoffItemDataSourceConfig {
     private store: Store<QuantityTakeoffPartialState>,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
   ) {
-    // Initialization logic can go here if needed
   }
 
   getDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
