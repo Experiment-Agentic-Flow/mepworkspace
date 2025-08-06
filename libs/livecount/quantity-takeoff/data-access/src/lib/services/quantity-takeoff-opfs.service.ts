@@ -330,6 +330,12 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     );
   }
 
+  /**
+   * get an estimate item by ID
+   * This method retrieves a specific item from the estimate's items.json file
+   * @param recordId The ID of the item to retrieve
+   * @returns Observable of the found item or null if not found
+   */
   getEstimateItemById(recordId: string): Observable<ConnectFileItem | null> {
     const estimateId = this.estimatesApi.selectedEstimateId();
     return from(this.opfsService.getEstimateItemById(estimateId, recordId)).pipe(
@@ -339,6 +345,12 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     );
   }
 
+  /**
+   * Get a specific item by ID from an estimate file
+   * This method retrieves a specific element from the estimate's elements.json file
+   * @param recordId The ID of the item to retrieve
+   * @return Observable of the found item or null if not found
+   */
   getEstimateElementById(recordId: string): Observable<ConnectFileItem | null> {
     const estimateId = this.estimatesApi.selectedEstimateId();
     return from(this.opfsService.getEstimateElementById(estimateId, recordId)).pipe(
@@ -387,26 +399,36 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     return await firstValueFrom(this.saveEstimateElements(this.estimatesApi.selectedEstimateId(), elements));
   }
 
-  async deleteQuantityTakeoffItem(itemId: string) {
+  /**
+   * Delete a quantity takeoff item by ID
+   * This method deletes the item from the estimate's items.json file
+   * @param itemId The ID of the item to delete
+   * @returns Observable of boolean indicating whether the deletion was successful
+   */
+  async deleteEstimateItem(itemId: string) {
     try {
       const estimateId = this.estimatesApi.selectedEstimateId();
       // Call the OPFS service to delete the item
-      return await firstValueFrom(from(this.opfsService.deleteQuantityTakeoffEntry(estimateId, itemId, 'items.json')));
+      return await firstValueFrom(from(this.opfsService.deleteEstimateEntry(estimateId, itemId, 'items.json')));
     } catch (error) {
-      console.error(`Failed to delete quantity takeoff item ${itemId}:`, error);
+      console.error(`Failed to delete estimate item ${itemId}:`, error);
       return false;
     }
   }
 
-  async deleteQuantityTakeoffElement(elementId: string) {
+  /**
+   * Delete a quantity takeoff element by ID
+   * This method deletes the element from the estimate's elements.json file
+   * @param elementId The ID of the element to delete
+   * @returns Observable of boolean indicating whether the deletion was successful
+   */
+  async deleteEstimateElement(elementId: string) {
     try {
       const estimateId = this.estimatesApi.selectedEstimateId();
       // Call the OPFS service to delete the element
-      return await firstValueFrom(
-        from(this.opfsService.deleteQuantityTakeoffEntry(estimateId, elementId, 'elements.json'))
-      );
+      return await firstValueFrom(from(this.opfsService.deleteEstimateEntry(estimateId, elementId, 'elements.json')));
     } catch (error) {
-      console.error(`Failed to delete quantity takeoff element ${elementId}:`, error);
+      console.error(`Failed to delete estimate element ${elementId}:`, error);
       return false;
     }
   }
@@ -416,15 +438,15 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @param projectFields The fields to include in the result
    * @returns Observable of projected items
    */
-  async deleteQuantityTakeoffElementByParentId(ParentId: string) {
+  async deleteEstimateElementByParentId(ParentId: string) {
     try {
       const estimateId = this.estimatesApi.selectedEstimateId();
       // Call the OPFS service to delete the element
       return await firstValueFrom(
-        from(this.opfsService.deleteQuantityTakeoffEntryByParentId(estimateId, ParentId, 'elements.json'))
+        from(this.opfsService.deleteEstimateEntryByParentId(estimateId, ParentId, 'elements.json'))
       );
     } catch (error) {
-      console.error(`Failed to delete quantity takeoff element ${ParentId}:`, error);
+      console.error(`Failed to delete estimate element ${ParentId}:`, error);
       return false;
     }
   }

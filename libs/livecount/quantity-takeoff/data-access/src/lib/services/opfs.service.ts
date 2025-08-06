@@ -174,14 +174,16 @@ export class OPFSService {
       return false;
     }
   }
+
   /**
-   * Delete a quantity takeoff item from the OPFS
+   * Delete a estimate entry by item ID
    * This method deletes the item from the estimate's items.json file
    * @param estimateId The ID of the estimate
    * @param itemId The ID of the item to delete
+   * @param filename The name of the file to operate on (e.g., 'items.json')
    * @returns Promise<boolean> indicating whether the deletion was successful
    */
-  async deleteQuantityTakeoffEntry(estimateId: string, itemId: string, filename: string): Promise<boolean> {
+  async deleteEstimateEntry(estimateId: string, itemId: string, filename: string): Promise<boolean> {
     const estimatesDirHandle = await this.getEstimatesDirectory();
     try {
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
@@ -212,13 +214,14 @@ export class OPFSService {
   }
 
   /**
-   * Delete a quantity takeoff item from the OPFS
-   * This method deletes the item from the estimate's items.json file
+   * Delete a estimate entry by parent ID
+   * This method deletes all items with the specified parentId from the estimate's items.json file
    * @param estimateId The ID of the estimate
-   * @param itemId The ID of the item to delete
+   * @param parentId The parent ID to match for deletion
+   * @param filename The name of the file to operate on (e.g., 'items.json')
    * @returns Promise<boolean> indicating whether the deletion was successful
    */
-  async deleteQuantityTakeoffEntryByParentId(estimateId: string, parentId: string, filename: string): Promise<boolean> {
+  async deleteEstimateEntryByParentId(estimateId: string, parentId: string, filename: string): Promise<boolean> {
     const estimatesDirHandle = await this.getEstimatesDirectory();
     try {
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
@@ -226,20 +229,12 @@ export class OPFSService {
       // Get the file handle
       const fileHandle = await estimateSubDirHandle.getFileHandle(filename);
       // Iterate through all estimates to find the item
-      const items: ConnectFileItem[] = await this.loadEstimateFile(estimateId, filename);
+      const elements: ConnectFileItem[] = await this.loadEstimateFile(estimateId, filename);
 
-      // Find and remove the item
-      const childElements = items.filter((it) => it.parentId == parentId);
-      if (childElements.length === 0) {
-        return false; // No items found with the given parentId
-      }
-      for (const item of childElements) {
-        const itemIndex = items.findIndex((it) => it.id === item.id);
-        if (itemIndex !== -1) {
-          items.splice(itemIndex, 1);
-        }
-      }
-      await this.writeJsonToFile(fileHandle, items, `updated items for estimate ${estimateId}`);
+      // Keep only elements that don't have the specified parentId
+      const remainingElements = elements.filter((it) => it.parentId !== parentId);
+
+      await this.writeJsonToFile(fileHandle, remainingElements, `updated items for estimate ${estimateId}`);
       return true; // Item deleted successfully
     } catch (err) {
       console.error(`Failed to delete item ${parentId}:`, err);
@@ -347,10 +342,22 @@ export class OPFSService {
     }
   }
 
+  /**
+   * Get a specific element by ID from an estimate file
+   * @param estimateId The ID of the estimate
+   * @param elementId The ID of the element to retrieve
+   * @returns Promise resolving to the found element or null if not found
+   */
   async getEstimateElementById(estimateId: string, elementId: string): Promise<ConnectFileItem | null> {
     return this.getEstimateRecordById(estimateId, elementId, 'elements.json');
   }
 
+  /**
+   * Get a specific item by ID from an estimate file
+   * @param estimateId The ID of the estimate
+   * @param itemId The ID of the item to retrieve
+   * @returns Promise resolving to the found item or null if not found
+   */
   async getEstimateItemById(estimateId: string, itemId: string): Promise<ConnectFileItem | null> {
     return this.getEstimateRecordById(estimateId, itemId, 'items.json');
   }
@@ -384,8 +391,8 @@ export class OPFSService {
       );
 
       // Find the specific item by ID
-      const foundItem = items.find(item => item.id === recordId);
-      
+      const foundItem = items.find((item) => item.id === recordId);
+
       // Return the found item or null if not found
       return foundItem || null;
     } catch (err) {

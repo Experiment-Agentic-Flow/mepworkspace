@@ -774,7 +774,7 @@ describe('OPFSService', () => {
   });
 
   describe('OPFS Delete Operations', () => {
-    describe('deleteQuantityTakeoffEntry', () => {
+    describe('deleteEstimateEntry', () => {
       const estimateId = 'test-estimate';
       const filename = 'items.json';
       const mockItems: ConnectFileItem[] = [
@@ -808,7 +808,7 @@ describe('OPFSService', () => {
       });
 
       it('should successfully delete a single item', async () => {
-        const result = await service.deleteQuantityTakeoffEntry(estimateId, 'item-1', filename);
+        const result = await service.deleteEstimateEntry(estimateId, 'item-1', filename);
 
         expect(result).toBe(true);
         expect(writableStream.write).toHaveBeenCalledWith(
@@ -818,7 +818,7 @@ describe('OPFSService', () => {
       });
 
       it('should return false when item is not found', async () => {
-        const result = await service.deleteQuantityTakeoffEntry(estimateId, 'non-existent', filename);
+        const result = await service.deleteEstimateEntry(estimateId, 'non-existent', filename);
 
         expect(result).toBe(false);
         expect(writableStream.write).not.toHaveBeenCalled();
@@ -829,7 +829,7 @@ describe('OPFSService', () => {
         estimatesDirectoryHandle.getDirectoryHandle.mockRejectedValue(new Error('Directory not found'));
         const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-        const result = await service.deleteQuantityTakeoffEntry(estimateId, 'item-1', filename);
+        const result = await service.deleteEstimateEntry(estimateId, 'item-1', filename);
 
         expect(result).toBe(false);
         expect(consoleErrorSpy).toHaveBeenCalledWith(
@@ -843,7 +843,7 @@ describe('OPFSService', () => {
         file.text.mockRejectedValue(new Error('Read failed'));
         const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-        const result = await service.deleteQuantityTakeoffEntry(estimateId, 'item-1', filename);
+        const result = await service.deleteEstimateEntry(estimateId, 'item-1', filename);
 
         expect(result).toBe(false);
         expect(consoleErrorSpy).toHaveBeenCalled();
@@ -851,7 +851,7 @@ describe('OPFSService', () => {
       });
     });
 
-    describe('deleteQuantityTakeoffEntryByParentId', () => {
+    describe('deleteEstimateEntryByParentId', () => {
       const estimateId = 'test-estimate';
       const filename = 'elements.json';
       const mockElements: ConnectFileItem[] = [
@@ -893,7 +893,7 @@ describe('OPFSService', () => {
       });
 
       it('should successfully delete all elements with matching parentId', async () => {
-        const result = await service.deleteQuantityTakeoffEntryByParentId(estimateId, 'parent-1', filename);
+        const result = await service.deleteEstimateEntryByParentId(estimateId, 'parent-1', filename);
 
         expect(result).toBe(true);
         expect(writableStream.write).toHaveBeenCalledWith(
@@ -903,7 +903,7 @@ describe('OPFSService', () => {
       });
 
       it('should return false when no elements found with parentId', async () => {
-        const result = await service.deleteQuantityTakeoffEntryByParentId(estimateId, 'non-existent', filename);
+        const result = await service.deleteEstimateEntryByParentId(estimateId, 'non-existent', filename);
 
         expect(result).toBe(false);
         expect(writableStream.write).not.toHaveBeenCalled();
@@ -913,7 +913,7 @@ describe('OPFSService', () => {
       it('should handle empty elements array', async () => {
         file.text.mockResolvedValue(JSON.stringify([]));
 
-        const result = await service.deleteQuantityTakeoffEntryByParentId(estimateId, 'parent-1', filename);
+        const result = await service.deleteEstimateEntryByParentId(estimateId, 'parent-1', filename);
 
         expect(result).toBe(false);
         expect(writableStream.write).not.toHaveBeenCalled();
@@ -923,7 +923,7 @@ describe('OPFSService', () => {
         estimatesDirectoryHandle.getDirectoryHandle.mockRejectedValue(new Error('Directory not found'));
         const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-        const result = await service.deleteQuantityTakeoffEntryByParentId(estimateId, 'parent-1', filename);
+        const result = await service.deleteEstimateEntryByParentId(estimateId, 'parent-1', filename);
 
         expect(result).toBe(false);
         expect(consoleErrorSpy).toHaveBeenCalledWith(
@@ -937,7 +937,7 @@ describe('OPFSService', () => {
         file.text.mockResolvedValue('invalid json');
         const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
 
-        const result = await service.deleteQuantityTakeoffEntryByParentId(estimateId, 'parent-1', filename);
+        const result = await service.deleteEstimateEntryByParentId(estimateId, 'parent-1', filename);
 
         expect(result).toBe(false);
         expect(consoleErrorSpy).toHaveBeenCalled();
@@ -957,7 +957,7 @@ describe('OPFSService', () => {
         ];
         file.text.mockResolvedValue(JSON.stringify(multipleElements));
 
-        const result = await service.deleteQuantityTakeoffEntryByParentId(estimateId, 'parent-1', filename);
+        const result = await service.deleteEstimateEntryByParentId(estimateId, 'parent-1', filename);
 
         expect(result).toBe(true);
         expect(writableStream.write).toHaveBeenCalledWith(
