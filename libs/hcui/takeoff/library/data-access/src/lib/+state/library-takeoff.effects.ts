@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -137,9 +136,12 @@ export class LibraryTakeoffEffects {
           unitPrice: state.unitPrice,
           laborOrigin: state.laborOrigin,
           laborType: state.laborType,
-          drawingId: action.annotationGroups?.[0]?.drawingId  // The line item will use the drawingId from the annotation group if available
+          drawingId: action.annotationGroups?.[0]?.drawingId, // The line item will use the drawingId from the annotation group if available
         };
-        return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line, annotationGroups: action?.annotationGroups });
+        return TakeoffOrchestratorAction.generateLineItem({
+          estimateLineItem: line,
+          annotationGroups: action?.annotationGroups,
+        });
       })
     )
   );

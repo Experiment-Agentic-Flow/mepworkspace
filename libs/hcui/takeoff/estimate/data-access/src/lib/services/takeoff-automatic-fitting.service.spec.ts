@@ -1,17 +1,17 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroup,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { AutomaticFittingsApi } from '@hcworkspace/takeoff/automatic-fittings/api';
+import { MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { TakeoffAutomaticFittingService } from './takeoff-automatic-fitting.service';
-import { MockService } from 'ng-mocks';
-import { signal } from '@angular/core';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AutomaticFittingsApi } from '@hcworkspace/takeoff/automatic-fittings/api';
 
 describe('AutomaticFittingService', () => {
   let automaticFittingService: TakeoffAutomaticFittingService;
@@ -24,7 +24,7 @@ describe('AutomaticFittingService', () => {
   let injectedAnnotationsApi: AnnotationsApi;
   let injectedAutomaticFittingsApi: AutomaticFittingsApi;
 
-  const featureFlagsApi = MockService(FeatureFlagsApi,{
+  const featureFlagsApi = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
 
@@ -32,30 +32,32 @@ describe('AutomaticFittingService', () => {
     automaticFittingsApi = MockService(AutomaticFittingsApi, {
       get isFittingGenerationEnabled$() {
         return of(false);
-      }
+      },
     });
     isFittingGenerationEnabledSubject = new Subject<boolean>();
-    jest.spyOn(automaticFittingsApi, 'isFittingGenerationEnabled$', 'get').mockReturnValue(isFittingGenerationEnabledSubject);
+    jest
+      .spyOn(automaticFittingsApi, 'isFittingGenerationEnabled$', 'get')
+      .mockReturnValue(isFittingGenerationEnabledSubject);
     automaticFittingsApi.removeLastConnector = jest.fn();
     automaticFittingsApi.addConnector = jest.fn();
     automaticFittingsApi.clearSolutionsFromState = jest.fn();
     automaticFittingsApi.getBendAngle = jest.fn().mockReturnValue(30);
     annotationsApi = MockService(AnnotationsApi, {
-          get currentAnnotation$() {
-            return EMPTY;
-          },
-        });
+      get currentAnnotation$() {
+        return EMPTY;
+      },
+    });
     currentAnnotationGroupSubject = new Subject<AnnotationGroup>();
-        jest
-          .spyOn(annotationsApi, 'currentAnnotation$', 'get')
-          .mockReturnValue(currentAnnotationGroupSubject.asObservable());
+    jest
+      .spyOn(annotationsApi, 'currentAnnotation$', 'get')
+      .mockReturnValue(currentAnnotationGroupSubject.asObservable());
 
     TestBed.configureTestingModule({
       providers: [
         TakeoffAutomaticFittingService,
         { provide: AutomaticFittingsApi, useValue: automaticFittingsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: AnnotationsApi, useValue: annotationsApi},
+        { provide: AnnotationsApi, useValue: annotationsApi },
       ],
     });
 
@@ -67,7 +69,7 @@ describe('AutomaticFittingService', () => {
   });
 
   it('should inject dependencies correctly using inject()', () => {
-     injectedFeatureFlagsApi = (automaticFittingService as any).featureFlagsApi;
+    injectedFeatureFlagsApi = (automaticFittingService as any).featureFlagsApi;
     injectedAnnotationsApi = (automaticFittingService as any).annotationsApi;
     injectedAutomaticFittingsApi = (automaticFittingService as any).automaticFittingsApi;
 
@@ -86,7 +88,7 @@ describe('AutomaticFittingService', () => {
         TakeoffAutomaticFittingService,
         { provide: AutomaticFittingsApi, useValue: automaticFittingsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: AnnotationsApi, useValue: annotationsApi},
+        { provide: AnnotationsApi, useValue: annotationsApi },
       ],
     });
     automaticFittingService = TestBed.inject(TakeoffAutomaticFittingService);
@@ -120,7 +122,7 @@ describe('AutomaticFittingService', () => {
           { id: 'c2', counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l3', counted: true } as LengthTakeoffLineAnnotation,
           { id: 'c3', counted: true } as LengthTakeoffCircleAnnotation,
-        ]
+        ],
       } as AnnotationGroup;
 
       currentAnnotation = {
@@ -131,7 +133,7 @@ describe('AutomaticFittingService', () => {
           { id: 'c1', counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
           { id: 'c2', counted: true } as LengthTakeoffCircleAnnotation,
-        ]
+        ],
       } as AnnotationGroup;
 
       currentAnnotationGroupSubject.next(previousAnnotation);
@@ -154,7 +156,7 @@ describe('AutomaticFittingService', () => {
           { id: 'c2', counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l3', counted: true } as LengthTakeoffLineAnnotation,
           { id: 'c3', counted: true } as LengthTakeoffCircleAnnotation,
-        ]
+        ],
       } as AnnotationGroup;
 
       currentAnnotation = {
@@ -165,7 +167,7 @@ describe('AutomaticFittingService', () => {
           { id: 'c1', counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
           { id: 'c2', counted: true } as LengthTakeoffCircleAnnotation,
-        ]
+        ],
       } as AnnotationGroup;
 
       currentAnnotationGroupSubject.next(previousAnnotation);
@@ -183,15 +185,13 @@ describe('AutomaticFittingService', () => {
           { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
           { id: 'c1', counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
-        ]
+        ],
       } as AnnotationGroup;
 
       currentAnnotation = {
         id: 'curr',
         description: 'curr desc',
-        annotations: [
-          { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
-        ]
+        annotations: [{ id: 'l1', counted: true } as LengthTakeoffLineAnnotation],
       } as AnnotationGroup;
 
       currentAnnotationGroupSubject.next(previousAnnotation);
@@ -210,7 +210,7 @@ describe('AutomaticFittingService', () => {
           { id: 'c1', type: 'circle', counted: true } as LengthTakeoffCircleAnnotation,
           { id: 'l2', type: 'line', counted: true } as LengthTakeoffLineAnnotation,
           { id: 'c2', type: 'circle', counted: true } as LengthTakeoffCircleAnnotation,
-        ]
+        ],
       } as AnnotationGroup;
 
       currentAnnotation = {
@@ -219,7 +219,7 @@ describe('AutomaticFittingService', () => {
         annotations: [
           { id: 'l1', type: 'line', counted: true } as LengthTakeoffLineAnnotation,
           { id: 'c1', type: 'circle', counted: true } as LengthTakeoffCircleAnnotation,
-        ]
+        ],
       } as AnnotationGroup;
 
       currentAnnotationGroupSubject.next(previousAnnotation);
@@ -244,22 +244,19 @@ describe('AutomaticFittingService', () => {
       previousAnnotation = {
         id: 'prev',
         description: 'prev desc',
-        annotations: annotationArray
+        annotations: annotationArray,
       } as AnnotationGroup;
 
       currentAnnotation = {
         id: 'curr',
         description: 'curr desc',
-        annotations: annotationArray.slice(0, 4)
+        annotations: annotationArray.slice(0, 4),
       } as AnnotationGroup;
 
       currentAnnotationGroupSubject.next(previousAnnotation);
       currentAnnotationGroupSubject.next(currentAnnotation);
 
-      expect(automaticFittingsApi.getBendAngle).toHaveBeenCalledWith(
-        annotationArray[1],
-        annotationArray[3]
-      );
+      expect(automaticFittingsApi.getBendAngle).toHaveBeenCalledWith(annotationArray[1], annotationArray[3]);
 
       expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalled();
     });
@@ -279,13 +276,13 @@ describe('AutomaticFittingService', () => {
       previousAnnotation = {
         id: 'prev',
         description: 'prev desc',
-        annotations: annotationArray
+        annotations: annotationArray,
       } as AnnotationGroup;
 
       currentAnnotation = {
         id: 'curr',
         description: 'curr desc',
-        annotations: annotationArray.slice(0, 4)
+        annotations: annotationArray.slice(0, 4),
       } as AnnotationGroup;
 
       currentAnnotationGroupSubject.next(previousAnnotation);
@@ -331,7 +328,7 @@ describe('AutomaticFittingService', () => {
         }assembly item with measureType ${testData.measureType}.`, () => {
           jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
           automaticFittingService.initFittingsGeneration(testData.measureType, testData.isAssemblyItemTakeoff);
-          ( automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+          (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
           currentAnnotationGroupSubject.next(testCase.previous);
           currentAnnotationGroupSubject.next(testCase.current);
 
@@ -341,7 +338,7 @@ describe('AutomaticFittingService', () => {
 
       it(`should be called when automatic fittings feature is enabled, fitting generation is enabled and initFittingsGeneration is called for not assembly item with measureType length`, () => {
         jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-        ( automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+        (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
 
         automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
 
@@ -361,7 +358,7 @@ describe('AutomaticFittingService', () => {
         currentAnnotationGroupSubject.next(testCase.current);
         setTimeout(() => {
           expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled();
-        },0);
+        }, 0);
       });
     });
   });
@@ -427,11 +424,10 @@ describe('AutomaticFittingService', () => {
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsApi.addConnector).toHaveBeenCalledWith(
-          expectedConnector,
-          expectedLine,
-          { id: expectedAnnotation.id, description: expectedAnnotation.description}
-        );
+        expect(automaticFittingsApi.addConnector).toHaveBeenCalledWith(expectedConnector, expectedLine, {
+          id: expectedAnnotation.id,
+          description: expectedAnnotation.description,
+        });
       });
 
       it(`should not be called when automatic fittings feature is disabled and initFittingsGeneration is called for not assembly item with measureType length.`, () => {
@@ -445,7 +441,7 @@ describe('AutomaticFittingService', () => {
 
         setTimeout(() => {
           expect(automaticFittingsApi.addConnector).not.toHaveBeenCalled();
-        },0);
+        }, 0);
       });
     });
   });
@@ -489,7 +485,7 @@ describe('AutomaticFittingService', () => {
 
         setTimeout(() => {
           expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalled();
-        },0);
+        }, 0);
       });
 
       it('should not be called when the automatic fittings generation is enabled, item is not assembly and measure type updates to count', () => {
@@ -586,11 +582,10 @@ describe('AutomaticFittingService', () => {
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-        expect(automaticFittingsApi.addConnector).toHaveBeenCalledWith(
-          expectedConnector,
-          expectedLine,
-          { id: expectedAnnotation.id, description: expectedAnnotation.description}
-        );
+        expect(automaticFittingsApi.addConnector).toHaveBeenCalledWith(expectedConnector, expectedLine, {
+          id: expectedAnnotation.id,
+          description: expectedAnnotation.description,
+        });
       });
 
       it('should not be called when the automatic fittings generation is enabled, item is not assembly and measure type updates to count', () => {
@@ -857,11 +852,10 @@ describe('AutomaticFittingService', () => {
         currentAnnotationGroupSubject.next(testCase.previous);
         currentAnnotationGroupSubject.next(testCase.current);
 
-       expect(automaticFittingsApi.addConnector).toHaveBeenCalledWith(
-          expectedConnector,
-          expectedLine,
-          { id: expectedAnnotation.id, description: expectedAnnotation.description}
-        );
+        expect(automaticFittingsApi.addConnector).toHaveBeenCalledWith(expectedConnector, expectedLine, {
+          id: expectedAnnotation.id,
+          description: expectedAnnotation.description,
+        });
       });
 
       it('should not be called when the automatic fittings generation is disabled from the toggle even takeoff item is not assembly and measure type is length', () => {
@@ -949,9 +943,8 @@ describe('AutomaticFittingService', () => {
         expect(automaticFittingsApi.addConnector).toHaveBeenCalledWith(
           testCase.expectedResult.connector,
           testCase.expectedResult.line,
-          {id: testCase.expectedResult.annotation.id, description: testCase.expectedResult.annotation.description } ,
+          { id: testCase.expectedResult.annotation.id, description: testCase.expectedResult.annotation.description }
         );
-
       });
     });
 
@@ -1142,6 +1135,114 @@ describe('AutomaticFittingService', () => {
         currentAnnotationGroupSubject.next(testCase.current);
 
         expect(automaticFittingsApi.removeLastConnector).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('isDrawingChange functionality', () => {
+    let previousAnnotation: AnnotationGroup;
+    let currentAnnotation: AnnotationGroup;
+
+    beforeEach(() => {
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
+      automaticFittingService.initFittingsGeneration(ItemMeasureType.Length, false);
+      (automaticFittingsApi.isFittingGenerationEnabled$ as Subject<boolean>).next(true);
+      jest.clearAllMocks();
+    });
+
+    it('should not process connectors when annotation groups have different drawingIds', () => {
+      const updateConnectorsDrawnSpy = jest.spyOn(automaticFittingService as any, 'updateConnectorsOnAnnotationDrawn');
+      const updateConnectorsUndoSpy = jest.spyOn(automaticFittingService as any, 'updateConnectorsOnAnnotationUndo');
+
+      previousAnnotation = {
+        id: 'prev',
+        description: 'prev desc',
+        drawingId: 'drawing1',
+        annotations: [
+          { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c1', counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
+        ],
+      } as AnnotationGroup;
+
+      currentAnnotation = {
+        id: 'curr',
+        description: 'curr desc',
+        drawingId: 'drawing2',
+        annotations: [
+          { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c1', counted: true } as LengthTakeoffCircleAnnotation,
+        ],
+      } as AnnotationGroup;
+
+      currentAnnotationGroupSubject.next(previousAnnotation);
+      currentAnnotationGroupSubject.next(currentAnnotation);
+
+      expect(updateConnectorsDrawnSpy).not.toHaveBeenCalled();
+      expect(updateConnectorsUndoSpy).not.toHaveBeenCalled();
+    });
+
+    it('should verify updateConnectorsOnAnnotationUndo is called when annotations are removed and drawingIds are the same', () => {
+      const updateConnectorsUndoSpy = jest.spyOn(automaticFittingService as any, 'updateConnectorsOnAnnotationUndo');
+      jest.spyOn(automaticFittingService as any, 'wasAnnotationRemoved').mockReturnValue(true);
+
+      previousAnnotation = {
+        id: 'prev',
+        description: 'prev desc',
+        drawingId: 'same-drawing-id',
+        annotations: [
+          { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c1', counted: true } as LengthTakeoffCircleAnnotation,
+          { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
+        ],
+      } as AnnotationGroup;
+
+      currentAnnotation = {
+        id: 'curr',
+        description: 'curr desc',
+        drawingId: 'same-drawing-id',
+        annotations: [{ id: 'l1', counted: true } as LengthTakeoffLineAnnotation],
+      } as AnnotationGroup;
+
+      currentAnnotationGroupSubject.next(previousAnnotation);
+      currentAnnotationGroupSubject.next(currentAnnotation);
+
+      expect(updateConnectorsUndoSpy).toHaveBeenCalledWith(previousAnnotation, currentAnnotation);
+      expect(automaticFittingsApi.removeLastConnector).toHaveBeenCalled();
+    });
+
+    it('should verify updateConnectorsOnAnnotationDrawn is called when annotations are added and drawingIds are the same', () => {
+      const updateConnectorsDrawnSpy = jest.spyOn(automaticFittingService as any, 'updateConnectorsOnAnnotationDrawn');
+
+      previousAnnotation = {
+        id: 'prev',
+        description: 'prev desc',
+        drawingId: 'same-drawing-id',
+        annotations: [{ id: 'l1', counted: true } as LengthTakeoffLineAnnotation],
+      } as AnnotationGroup;
+
+      currentAnnotation = {
+        id: 'curr',
+        description: 'curr desc',
+        drawingId: 'same-drawing-id',
+        annotations: [
+          { id: 'l1', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'l2', counted: true } as LengthTakeoffLineAnnotation,
+          { id: 'c1', counted: true } as LengthTakeoffCircleAnnotation,
+        ],
+      } as AnnotationGroup;
+
+      currentAnnotationGroupSubject.next(previousAnnotation);
+      currentAnnotationGroupSubject.next(currentAnnotation);
+
+      expect(updateConnectorsDrawnSpy).toHaveBeenCalledWith(previousAnnotation, currentAnnotation);
+
+      const connector = currentAnnotation.annotations[2] as LengthTakeoffCircleAnnotation;
+      const line = currentAnnotation.annotations[1] as LengthTakeoffLineAnnotation;
+
+      expect(automaticFittingsApi.addConnector).toHaveBeenCalledWith(connector, line, {
+        id: currentAnnotation.id,
+        description: currentAnnotation.description,
       });
     });
   });
