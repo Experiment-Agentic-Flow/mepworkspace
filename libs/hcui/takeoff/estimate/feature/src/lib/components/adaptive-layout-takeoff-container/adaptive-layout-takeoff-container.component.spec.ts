@@ -251,7 +251,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
     it('should set collapsedSize when toolbar reference is available', () => {
       // Arrange
       const mockSplitConfig = { isContainerVisible: true, size: 50 };
-      component['_splitConfig'].set(mockSplitConfig);
+      component['splitConfig'].set(mockSplitConfig);
       const mockToolbarElement = {
         offsetHeight: 50,
         closest: () => ({
@@ -266,7 +266,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
       // Assert
       expect(component.collapsedSize).toBe(10);
-      expect(component['_splitConfig']().isContainerVisible).toBe(false);
+      expect(component['splitConfig']().isContainerVisible).toBe(false);
     });
 
     it('should call refreshAuditTrail when collapseTakeoffArea is called', () => {
@@ -291,28 +291,28 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
     it('should set isContainerVisible to true when expandTakeoffArea is called', () => {
       // Arrange
       const mockSplitConfig = { isContainerVisible: false, size: 50 };
-      component['_splitConfig'].set(mockSplitConfig);
+      component['splitConfig'].set(mockSplitConfig);
 
       // Act
       component.expandTakeoffArea();
 
       // Assert
-      expect(component['_splitConfig']().isContainerVisible).toBe(true);
+      expect(component['splitConfig']().isContainerVisible).toBe(true);
     });
   });
   describe('OnDragEnd functionality', () => {
-    it('should update _splitConfig and save to localStorage and set isContainerVisible on true when onDragEnd is called', () => {
+    it('should update splitConfig and save to localStorage and set isContainerVisible on true when onDragEnd is called', () => {
       const mockSizes = { sizes: [25, 75] } as IOutputData;
       jest.spyOn(localStorageService, 'set');
 
       component.onDragEnd(mockSizes);
 
-      expect(component['_splitConfig']().size).toBe(25);
+      expect(component['splitConfig']().size).toBe(25);
       expect(localStorageService.set).toHaveBeenCalledWith(
         component.takeoffContainersStorageKey,
-        component['_splitConfig']()
+        component['splitConfig']()
       );
-      expect(component['_splitConfig']().isContainerVisible).toBe(true);
+      expect(component['splitConfig']().isContainerVisible).toBe(true);
     });
   });
 
@@ -326,7 +326,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       fixture = TestBed.createComponent(AdaptiveLayoutTakeoffContainerComponent);
       component = fixture.componentInstance;
 
-      expect(component['_splitConfig']()).toEqual({
+      expect(component['splitConfig']()).toEqual({
         isContainerVisible: true,
         size: 50, // DEFAULT_AREA_SIZE
       });
@@ -340,7 +340,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       fixture = TestBed.createComponent(AdaptiveLayoutTakeoffContainerComponent);
       component = fixture.componentInstance;
 
-      expect(component['_splitConfig']()).toEqual({
+      expect(component['splitConfig']()).toEqual({
         isContainerVisible: true,
         size: 150,
       });
@@ -358,7 +358,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       fixture = TestBed.createComponent(AdaptiveLayoutTakeoffContainerComponent);
       component = fixture.componentInstance;
       // Set up the initial state
-      component['_splitConfig'].set({
+      component['splitConfig'].set({
         isContainerVisible: true,
         size: 1000,
       });
@@ -409,7 +409,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
   describe('Canvas and bottomPanelSize calculations', () => {
     it('should set canvasSize and calculate bottomPanelSize correctly when container is visible', () => {
       // Arrange
-      component['_splitConfig'].set({
+      component['splitConfig'].set({
         isContainerVisible: true,
         size: 60,
       });
@@ -425,7 +425,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
     it('should set canvasSize and calculate bottomPanelSize correctly when container is not visible', fakeAsync(() => {
       // Arrange
       const mockSplitConfig = { isContainerVisible: true, size: 50 };
-      component['_splitConfig'].set(mockSplitConfig);
+      component['splitConfig'].set(mockSplitConfig);
       const mockToolbarElement = {
         offsetHeight: 50,
         closest: () => ({
