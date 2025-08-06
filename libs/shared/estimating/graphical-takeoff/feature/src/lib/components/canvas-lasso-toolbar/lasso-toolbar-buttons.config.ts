@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { SelectionRectangleService, SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { combineLatest, map, of, take } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
@@ -15,8 +15,7 @@ export class LassoToolbarButtonsConfig {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
     private customAssembliesApi: CustomAssembliesApi,
-    private translocoService: TranslocoService,
-    private selectionRectangleService: SelectionRectangleService
+    private translocoService: TranslocoService
   ) {}
  
    readonly showHidePreviewPanel: ToolbarButtonData = {
@@ -83,7 +82,6 @@ export class LassoToolbarButtonsConfig {
   readonly zoomIn: ToolbarButtonData = {
     onClick: () => {
       this.sharedGraphicalTakeoffFacade.zoomCanvasWithStep(1.25);
-      this.selectionRectangleService.repositionSelectionRectangleButtons();
     },
     isActive$: of(false),
    //TODO: Logic for disabled state
@@ -97,7 +95,6 @@ export class LassoToolbarButtonsConfig {
   readonly zoomOut: ToolbarButtonData = {
     onClick: () => {
       this.sharedGraphicalTakeoffFacade.zoomCanvasWithStep(-1.25);
-      this.selectionRectangleService.repositionSelectionRectangleButtons();
     },
     isActive$: of(false),
    //TODO: Logic for disabled state

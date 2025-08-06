@@ -7,7 +7,6 @@ import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-take
 import Config from '../config/config';
 import { CURSORS, MOUSE_EVENT_BUTTON, MOUSE_EVENT_BUTTONS } from '../config/constants';
 import Utilities from '../core/utilities';
-import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 
 @Injectable({
   providedIn: 'root',
@@ -21,8 +20,7 @@ export default class PanZoomEventsProcessor {
 
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private utilities: Utilities,
-    private selectionRectangleService: SelectionRectangleService
+    private utilities: Utilities
   ) {}
 
   private canPan(e: MouseEvent) {
@@ -116,11 +114,6 @@ export default class PanZoomEventsProcessor {
       this.mouseDown = false;
       this.utilities.resetCursorForActiveMode();
     }
-
-    //If a selection rectangle is in progress, reposition the buttons
-    if (this.selectionRectangleService.selectionRectangle()) {
-      this.selectionRectangleService.repositionSelectionRectangleButtons();
-    }
   }
 
   onMouseUpAfter() {
@@ -147,12 +140,6 @@ export default class PanZoomEventsProcessor {
 
     const point = new fabric.Point(e.offsetX, e.offsetY);
     ActiveCanvas.zoomToPoint(point, zoom);
-
-    //If a selection rectangle is in progress, reposition the buttons
-    if (this.selectionRectangleService.selectionRectangle()) {
-      this.selectionRectangleService.repositionSelectionRectangleButtons();
-    }
-
     e.preventDefault();
     e.stopPropagation();
   }

@@ -26,7 +26,6 @@ import DataSerializer from './data-serializer';
 import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
-import { select } from '@ngrx/store';
 
 @Injectable({
   providedIn: 'root',
@@ -157,6 +156,7 @@ export class AnnotationDeleteProcessor {
       if (objects[0]?.takeoffId) {
         this.annotationReverter.revert();
       }
+      this.annotationsApi.handleGroupDeletion(objects[0].groupId);
     }
 
     const isWorkspace =
