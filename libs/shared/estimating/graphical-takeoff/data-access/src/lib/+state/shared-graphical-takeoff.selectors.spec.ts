@@ -40,14 +40,13 @@ describe('SharedGraphicalTakeoff Selectors', () => {
           } as Scale,
         } as Drawing,
         takeoffEditingEnabled: false,
-        polarMode: false,
         isInitializedCanvasManager: false,
         isCanvasViewportSet: false,
-        isCrossHairEnabled: false,
         pointText: false,
         areAnnotationsHidden: false,
         takeoffInProgress: {} as TakeoffInProgress,
         multiPageRunInfo: {} as MultiPageRunInfo,
+        selectionRectangle: {groupId: '123456'}
       },
     };
   });
@@ -71,6 +70,11 @@ describe('SharedGraphicalTakeoff Selectors', () => {
   it('getShowAddImageNoProjectPopup() should return showAddImageNoProjectPopup value', () => {
     const result = SharedGraphicalTakeoffSelectors.getShowAddImageNoProjectPopup(state);
     expect(result).toBe(true);
+  });
+
+   it('getSelectionRectangle() should return the selection rectangle', () => {
+    const result = SharedGraphicalTakeoffSelectors.getSelectionRectangle(state);
+    expect(result).toEqual({groupId: '123456'});
   });
 
   it('getCanvasMode() should return canvasMode value', () => {
