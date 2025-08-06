@@ -467,6 +467,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           pointColor: baseVertexStroke,
           pointSize: radius,
           pointText,
+          annotationDescription,
           opacity,
         } = selectedStyle;
 
@@ -483,6 +484,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           styleId: action.selectedStyleId,
           circleStyle,
           radius,
+          customDescription: annotationDescription,
           opacity,
           pointText,
           symbolPointId: selectedStyle.symbolPointId,
