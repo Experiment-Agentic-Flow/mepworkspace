@@ -166,7 +166,8 @@ export class AssemblyTakeoffEffects {
           catalog: assemblyTakeoff.contentCatalog ? assemblyTakeoff.contentCatalog as Catalog : coreTakeoff.catalog as Catalog,
           // Need to modify the orchestrator which is a down stream consumer (as part of HON-23650) to remove casting below
           children: assemblyTakeoff.assemblyItems.map(this.assemblyMapperService.mapAssemblyItemToLineItem) as EstimateLineItem[],
-          isAssembly: true
+          isAssembly: true,
+          drawingId: action.annotationGroups?.[0]?.drawingId // In MPR we give the line item the drawingId of the first annotation group
         };
 
         return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line, annotationGroups: action?.annotationGroups });
@@ -178,7 +179,7 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyAction.takeoffEdited),
       withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState), this.store.select(CoreTakeoffQuery.getTakeoff)),
-      map(([_, assemblyTakeoff, coreTakeoff]) => {
+      map(([action, assemblyTakeoff, coreTakeoff]) => {
         // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
         const line: Partial<EstimateLineItem> =
         {
@@ -191,7 +192,8 @@ export class AssemblyTakeoffEffects {
           children: assemblyTakeoff.assemblyItems.map(this.assemblyMapperService.mapAssemblyItemToLineItem) as EstimateLineItem[],
           isAssembly: true,
           annotationGroupId: assemblyTakeoff.annotationGroupId,
-          id: coreTakeoff.id
+          id: coreTakeoff.id,
+          drawingId: action?.drawingId, // Use assembly drawingId that came from the action if available 
         };
         return TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line });
       })

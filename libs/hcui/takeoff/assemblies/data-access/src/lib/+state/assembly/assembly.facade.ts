@@ -43,7 +43,7 @@ export class AssemblyFacade {
     this.store.dispatch(AssemblyAction.takeoffCommitted({ annotationGroups }));
   }
 
-  takeoffEdited() {
-    this.store.dispatch(AssemblyAction.takeoffEdited());
+  takeoffEdited(drawingId: string) {
+  this.store.dispatch(AssemblyAction.takeoffEdited({ drawingId }));
   }
 }

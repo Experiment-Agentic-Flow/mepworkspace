@@ -76,8 +76,8 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
   }
 
   onTakeoffCommitted() {
-    this.assemblyFacade.takeoffEdited();
-  }
+  this.assemblyFacade.takeoffEdited(this.editItem.drawingId);
+}
 
   onAddAssemblyItemClicked() {
     this.isAssemblyItemSearchVisible = true;
