@@ -24,16 +24,11 @@ export class CustomStoreProviderService {
         return this.convertToPromise(success$, failure$);
       },
       update: (key, values: Partial<CloseoutQuote>) => {
-        const quoteToUpdate = this.cachedItems.find((quote) => quote.id === key);
-
-        const updateQuoteId = quoteToUpdate ? quoteToUpdate.id : null;
-        if (updateQuoteId && values.cost) {
-          quoteToUpdate.cost = values.cost; // Updates on front end immediately
-          this.closeoutQuotesFacade.updateQuoteCost(estimateId, updateQuoteId, values.cost);
+        if (key && values.cost) {
+          this.closeoutQuotesFacade.updateQuoteCost(estimateId, key, values.cost);
         }
 
-        // Add update functionality in follow up ticket
-        const success$ = of(quoteToUpdate);
+        const success$ = of({ 'id': key, ...values }); // Update immediately new values (without calcs) in UI
         const failure$ = of(false);
         return this.convertToPromise(success$, failure$);
       },
