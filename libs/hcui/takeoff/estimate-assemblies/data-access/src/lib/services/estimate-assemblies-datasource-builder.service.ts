@@ -8,6 +8,7 @@ import { lastValueFrom } from 'rxjs';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { AuditTrailUpdateService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -22,6 +23,7 @@ export class EstimateAssembliesDataSourceBuilderService {
     private translocoService: TranslocoService,    
     private estimatesApi: EstimatesApi,
     private authenticateApi: AuthenticateApi,
+    private auditTrailUpdateService: AuditTrailUpdateService
   ) {
     this.estimatesApi.selectedEstimateId$.subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
@@ -49,7 +51,14 @@ export class EstimateAssembliesDataSourceBuilderService {
         return await lastValueFrom(accessToken$);
       },
       loadUrl: loadUrl,
-      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,      
+      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,  
+      onUpdated: (key, values) => {
+        // Notify audit trail only when an item is successfully updated
+        if (key) {
+          this.auditTrailUpdateService.notifyEstimateItemUpdate();
+        }
+        return values;
+      },    
       errorHandler: (error) => errorHandler(error),
     };
 

@@ -11,6 +11,7 @@ import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { CustomItemDataSourceBuilderService } from './custom-item-datasource-builder.service';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { AuditTrailUpdateService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 jest.mock('devextreme-aspnet-data-nojquery', () => {
   return {
@@ -46,6 +47,7 @@ describe('CustomItemDataSourceBuilderService', () => {
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: AuditTrailUpdateService, useValue: MockService(AuditTrailUpdateService) },
         provideMockStore(),
       ],
     });
@@ -172,5 +174,33 @@ describe('CustomItemDataSourceBuilderService', () => {
     configuredOptions.errorHandler(<any>{ message: 'load error' });
 
     expect(toastService.error).toHaveBeenCalledWith('load error');
+  });
+
+  it('should notify audit trail update service when item is updated', () => {
+    // Arrange
+    const createStoreMock = jest.spyOn(AspNetData, 'createStore');
+    let configuredOptions: AspNetData.Options;
+    const store = new CustomStore({
+      load: () => Promise.resolve([]),
+    });
+    createStoreMock.mockImplementation((options) => {
+      configuredOptions = options;
+      return store;
+    });
+
+    const service = TestBed.inject(CustomItemDataSourceBuilderService);
+    const auditTrailUpdateService = TestBed.inject(AuditTrailUpdateService);
+    jest.spyOn(auditTrailUpdateService, 'notifyEstimateItemUpdate');
+
+    // Act
+    service.getDataSourceConfiguration(null);
+    const itemId = 'test-item-id';
+    const values = { name: 'Updated Item' };
+
+    // Simulate successful item update
+    configuredOptions.onUpdated(itemId, values);
+
+    // Assert
+    expect(auditTrailUpdateService.notifyEstimateItemUpdate).toHaveBeenCalled();
   });
 });

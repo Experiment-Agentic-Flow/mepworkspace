@@ -55,7 +55,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   private readonly DEFAULT_AREA_SIZE = 50;
   splitConfig: TakeoffContainersStorage = {
     isContainerVisible: true,
-    size: this.DEFAULT_AREA_SIZE
+    size: this.DEFAULT_AREA_SIZE,
   };
 
   get activeSearchContainer(): TakeoffContainerType {
@@ -76,15 +76,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
 
   constructor() {
-    effect(() => {
-      if (
-        this.activeContainer() === TakeoffContainerType.AuditTrail &&
-        this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail
-      ) {
-        queueMicrotask(() => this.refreshAuditTrail());
-      }
-    });
-
     effect(() => {
       // This will run only when isSplitAuditTrailMode() changes
       this.isSplitAuditTrailMode();
@@ -152,7 +143,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     }
   }
 
-  refreshAuditTrail(): void {
+  private refreshAuditTrail(): void {
     if (this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail && this.splitViewAuditTrail) {
       this.splitViewAuditTrail.refreshAuditTrail();
     }
