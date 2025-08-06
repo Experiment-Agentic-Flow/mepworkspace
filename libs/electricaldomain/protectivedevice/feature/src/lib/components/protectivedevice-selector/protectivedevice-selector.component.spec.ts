@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { languageEnglish } from '../../../../../../common/data-access/src/lib/common.constants';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { RouterModule } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -35,7 +36,7 @@ describe('ProtectivedeviceSelectorComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ProtectivedeviceSelectorComponent, BrowserAnimationsModule, RouterModule.forRoot([]),
         TranslocoTestingModule.forRoot({
-          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
+          langs: { en: {} }, translocoConfig: { availableLangs: [languageEnglish], defaultLang: languageEnglish }
         })],
       providers: [{ provide: ProtectivedeviceFacade, protectivedeviceFacadeStub },
       provideMockStore(),

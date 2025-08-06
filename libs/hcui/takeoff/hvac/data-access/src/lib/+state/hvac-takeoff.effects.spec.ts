@@ -12,6 +12,7 @@ import * as HvacTakeoffAction from './hvac-takeoff.actions';
 import { HvacTakeoffEffects } from './hvac-takeoff.effects';
 import { HvacTakeoffState, initialState } from './hvac-takeoff.reducer';
 import { getHvacTakeoffState } from './hvac-takeoff.selectors';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('HvacTakeoffEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -58,10 +59,14 @@ describe('HvacTakeoffEffects', () => {
         catalog: 'catalog',
       } as HvacTakeoffState;
 
+      const testAnnotationGroups = [{ id: 'group1' }, { id: 'group2' }] as AnnotationGroup[];
+      const testEstimateLineItem = <any>{
+        catalog: 'Custom',
+      }
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(getHvacTakeoffState, takeoffState);
 
-      actions$.next(HvacTakeoffAction.takeoffCommitted);
+      actions$.next(HvacTakeoffAction.takeoffCommitted({ annotationGroups: testAnnotationGroups }));
       const effect = TestBed.inject(HvacTakeoffEffects);
 
       const emits = [];
@@ -69,13 +74,11 @@ describe('HvacTakeoffEffects', () => {
 
       expect(emits[0]).toEqual(
         expect.objectContaining(
-          TakeoffOrchestratorAction.generateLineItem({
-            estimateLineItem: {
-              catalog: 'Custom',
-            },
-          } as any)
-        )
-      );
+          TakeoffOrchestratorAction.generateLineItem({ 
+            estimateLineItem: testEstimateLineItem, 
+            annotationGroups: testAnnotationGroups 
+          })
+      ));
     });
   });
 
