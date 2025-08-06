@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, effect, linkedSignal, signal } from '@angular/core';
+import { Component, computed, effect, ElementRef, linkedSignal, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -18,7 +18,6 @@ import {
   createGridOptions,
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { LocalStorageService, VERTICAL_SIZES_STORAGE_KEY } from '@hcworkspace/shared/utilities/web-storage';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { DxPopupModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
@@ -76,8 +75,8 @@ export class MeasurementSummaryComponent {
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
     private drawingsApi: DrawingsApi,
+    private elementRef: ElementRef<HTMLElement>,
     private estimatesApi: EstimatesApi,
-    private localStorageService: LocalStorageService,
     private measurementsFacade: MeasurementsFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private translocoService: TranslocoService,
@@ -455,9 +454,9 @@ export class MeasurementSummaryComponent {
       return;
     }
 
-    const verticalSizes = this.localStorageService.get(VERTICAL_SIZES_STORAGE_KEY) || ['*', 400];
-    const measurementSummaryHeight = verticalSizes[1] as number;
-    this.columnPickerMaxHeight.set(`${measurementSummaryHeight - this.columnPickerPaddingHeightOffset}px`);
+    this.columnPickerMaxHeight.set(
+      `${this.elementRef.nativeElement.clientHeight - this.columnPickerPaddingHeightOffset}px`
+    );
 
     this.setupColumnPickerItems();
   }
