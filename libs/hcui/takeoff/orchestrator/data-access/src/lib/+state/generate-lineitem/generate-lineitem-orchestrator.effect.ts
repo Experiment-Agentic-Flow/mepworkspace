@@ -88,7 +88,7 @@ export class GenerateLineItemOrchestratorEffects {
                   annotationGroup: annotationGroupsCopy[0], // Use first group for assembly
                 });
               }
-              
+
               return TakeoffOrchestratorAction.createComponentLineItemsAnnotations({
                 lineItems: [estimateLineItem, ...lineItemsFittings],
                 annotationGroups: annotationGroupsCopy,
@@ -176,7 +176,6 @@ export class GenerateLineItemOrchestratorEffects {
     estimateLineItem: EstimateLineItem,
     lineItemsfittings: Partial<EstimateLineItem>[]
   ) {
-    debugger
     lineItemsfittings.forEach((lineFitting: EstimateLineItem) => {
       lineFitting.itemDescription = lineFitting.itemDescription.concat(` | ${estimateLineItem.itemDescription}`);
       if (estimateLineItem.sizeString) {

@@ -1,16 +1,16 @@
 import { Injectable, Signal, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationGroup,
   LengthTakeoffCircleAnnotation,
   LengthTakeoffLineAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { BehaviorSubject, combineLatest, filter, map, pairwise } from 'rxjs';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../takeoff-flags';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AutomaticFittingsApi } from '@hcworkspace/takeoff/automatic-fittings/api';
+import { BehaviorSubject, combineLatest, filter, map, pairwise } from 'rxjs';
+import { FeatureFlags } from '../../../../takeoff-flags';
 
 @Injectable()
 export class TakeoffAutomaticFittingService {
@@ -48,7 +48,7 @@ export class TakeoffAutomaticFittingService {
         if (this.isDrawingChange(previousAnnotation, currentAnnotation)) {
           return;
         }
-        // Only process connectors if we're on the same drawing 
+        // Only process connectors if we're on the same drawing
         this.updateConnectorsOnAnnotationDrawn(previousAnnotation, currentAnnotation);
         this.updateConnectorsOnAnnotationUndo(previousAnnotation, currentAnnotation);
       });

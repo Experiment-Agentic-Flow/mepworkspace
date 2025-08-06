@@ -1,8 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import {
-  LengthTakeoffLineAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Vector } from '@hcworkspace/takeoff/graphical/model';
 import { TranslocoService } from '@jsverse/transloco';
@@ -18,7 +16,6 @@ export class AutomaticFittingsSolverService {
     annotationId: string,
     drawingId: string
   ): Partial<EstimateLineItem> {
-
     let itemDescription = `${this.translocoService.translate(
       'takeoffAutomaticFittings.automaticFittings.bend'
     )} ${bendAngle} ${this.translocoService.translate('takeoffAutomaticFittings.automaticFittings.degree')}`;
@@ -27,7 +24,7 @@ export class AutomaticFittingsSolverService {
       annotationGroupId: annotationGroupId,
       annotationId: annotationId,
       annotationProperties: {
-        annotationSourceName: null
+        annotationSourceName: null,
       },
       catalog: Catalog.Custom,
       discountMultiplier: 1,
@@ -51,7 +48,7 @@ export class AutomaticFittingsSolverService {
       quantity: 1,
       sizeString: null,
       sizes: [],
-      unitPrice: 0
+      unitPrice: 0,
     };
   }
 
