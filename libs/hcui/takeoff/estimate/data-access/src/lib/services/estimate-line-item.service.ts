@@ -19,6 +19,8 @@ import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { AuditTrailLoadService } from './audit-trail-load.service';
+import { AuditTrailUpdateService } from '@hcworkspace/hcui/takeoff/core/data-access';
+
 @Injectable({
   providedIn: 'root',
 })
@@ -33,7 +35,8 @@ export class EstimateLineItemService {
     private translocoService: TranslocoService,
     private store: Store<EstimateTakeoffPartialState>,
     private assemblyCalculationService: AssemblyCalculationService,
-    private authenticateApi: AuthenticateApi
+    private authenticateApi: AuthenticateApi,
+    private auditTrailUpdateService: AuditTrailUpdateService,
   ) {}
 
   createAssembly(assembly: EstimateLineItem) {
@@ -91,7 +94,14 @@ export class EstimateLineItemService {
   }
 
   replaceEstimateLineItem(request) {
-    return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/replace`, request);
+    return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/replace`, request).pipe(
+      tap(() => {
+        // Notify audit trail that an item was replaced
+        if (request && request.itemId) {
+          this.auditTrailUpdateService.notifyEstimateItemUpdate();
+        }
+      })
+    );
   }
 
   getItemsCount(estimateId: string, lineItemId: string, sizeString: string) {
