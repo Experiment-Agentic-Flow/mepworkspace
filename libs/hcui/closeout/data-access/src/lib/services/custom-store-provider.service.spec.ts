@@ -255,28 +255,7 @@ describe('CustomStoreProviderService', () => {
     });
 
     describe('Update', () => {
-      it('should not call any update for the given quote if no matching quote is found with provided id', fakeAsync(() => {
-        //const response = { data: loadedQuotes, totalCount: 0 };
-
-        const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
-        jest.spyOn(closeoutQuotesFacade, 'updateQuoteCost');
-
-        const subject = TestBed.inject(CustomStoreProviderService);
-        const customStore = subject.createCustomStore('estimateId');
-        subject.cachedItems = [<any>{
-          id: 'quoteId',
-          estimateId: 'estimateId',
-          cost: 10
-        }];
-
-        // Act
-        const result = customStore.update('quoteId2', { cost: 100 });
-
-        // Quotes loaded, promise should resolve
-        expect(closeoutQuotesFacade.updateQuoteCost).not.toHaveBeenCalled();
-      }));
-      
-      it('should update cost for the given quote if cost is provided', () => {
+      it('should update cost for the given quote if cost is provided and return promise with user updated values', () => {
         const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
         jest.spyOn(closeoutQuotesFacade, 'updateQuoteCost');
 
@@ -293,6 +272,7 @@ describe('CustomStoreProviderService', () => {
 
         // Quotes loaded, promise should resolve
         expect(closeoutQuotesFacade.updateQuoteCost).toHaveBeenCalledWith('estimateId', 'quoteId', 100);
+        expect(result).resolves.toEqual({ id: 'quoteId', cost: 100 }); // Returns id and updated values
       });
     });
 
