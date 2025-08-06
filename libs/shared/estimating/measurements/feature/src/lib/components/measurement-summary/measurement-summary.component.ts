@@ -16,6 +16,7 @@ import {
   ColumnPickerItem,
   createColumnOptions,
   createGridOptions,
+  MEPGridOptions,
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
@@ -319,14 +320,16 @@ export class MeasurementSummaryComponent {
     return userSettings?.[measurementSummary_hiddenColumns_settingsKey] ?? [];
   });
 
+  private readonly gridOptionsSorting: MEPGridOptions['sorting'] = { mode: 'multiple' };
+
   readonly gridOptions = computed(() => {
-    let gridOptions = createGridOptions({
+    const gridOptions = createGridOptions({
       columns: this.columns(),
     });
 
     gridOptions.selection.mode = 'single';
     gridOptions.editing.mode = 'cell';
-    gridOptions.sorting.mode = 'multiple';
+    gridOptions.sorting = this.gridOptionsSorting;
     gridOptions.scrolling.mode = 'virtual';
     gridOptions.filterRow.visible = true;
     gridOptions.filterRow.showOperationChooser = true;
