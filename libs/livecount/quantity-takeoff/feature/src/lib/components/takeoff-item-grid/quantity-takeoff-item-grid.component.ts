@@ -1160,7 +1160,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   deleteTakeoffItem() {
-    let deletedItem = this.selectedRow;
+    let deleteItemId = this.selectedRow.id;
 
     const dialogOptions = createDialogOptions({
       title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
@@ -1179,7 +1179,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.deleteRowFromGrid([deletedItem.id]);
+        this.deleteRowFromGrid([deleteItemId]);
       }
     });
   }

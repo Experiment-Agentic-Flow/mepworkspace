@@ -207,22 +207,32 @@ export class TakeoffItemDataSourceConfig {
     }
   }
 
+  /**
+   * Deletes a takeoff element by its ID
+   * @param elementId The ID of the element to delete
+   * @returns Promise resolving to deletion success
+   */
   private async deleteTakeoffElement(elementId: string): Promise<boolean> {
-    return await this.quantityTakeoffOPFSService.deleteQuantityTakeoffElement(elementId);
+    return await this.quantityTakeoffOPFSService.deleteEstimateElement(elementId);
   }
 
+  /**
+   * Deletes a takeoff item by its ID
+   * @param itemId The ID of the item to delete
+   * @returns Promise resolving to deletion success
+   */
   private async deleteTakeoffItem(itemId: string): Promise<boolean> {
     console.log(`Deleting item with ID: ${itemId} and its elements`);
 
     // Delete the parent item first
-    const itemDeleted = await this.quantityTakeoffOPFSService.deleteQuantityTakeoffItem(itemId);
+    const itemDeleted = await this.quantityTakeoffOPFSService.deleteEstimateItem(itemId);
     if (!itemDeleted) {
       console.error(`Failed to delete item with ID: ${itemId}`);
       return false;
     }
 
     // Delete all child elements associated with this item
-    const elementsDeleted = await this.quantityTakeoffOPFSService.deleteQuantityTakeoffElementByParentId(itemId);
+    const elementsDeleted = await this.quantityTakeoffOPFSService.deleteEstimateElementByParentId(itemId);
     if (!elementsDeleted) {
       console.error(`Failed to delete child elements for item ${itemId}`);
       return false;

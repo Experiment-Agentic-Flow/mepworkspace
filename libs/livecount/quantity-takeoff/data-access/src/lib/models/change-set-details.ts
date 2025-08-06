@@ -7,7 +7,7 @@ export interface ChangeSetDetails {
   id: string;
   estimateId: string;
   parentId?: string;
-  changesets: ChangeSet[];
+  changesets?: ChangeSet[];
   isDeleted?: boolean;
 }
 

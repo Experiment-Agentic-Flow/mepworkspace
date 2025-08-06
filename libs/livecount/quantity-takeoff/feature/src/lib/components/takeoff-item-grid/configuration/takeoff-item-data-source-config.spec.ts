@@ -1362,8 +1362,8 @@ describe('TakeoffItemDataSourceConfig', () => {
       it('should successfully delete an item and dispatch success actions', async () => {
         // Setup mocks
         jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockItem);
-        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteQuantityTakeoffItem').mockResolvedValue(true);
-        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteQuantityTakeoffElementByParentId').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateItem').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateElementByParentId').mockResolvedValue(true);
 
         // Get DataSource instance
         const ds = config.getDataSourceConfiguration(selectedEstimateId);
@@ -1386,7 +1386,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Setup mocks
         jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(undefined);
         jest.spyOn(config as any, 'getElementFromOPFS').mockResolvedValue(mockElement);
-        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteQuantityTakeoffElement').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateElement').mockResolvedValue(true);
 
         const ds = config.getDataSourceConfiguration(selectedEstimateId);
 
@@ -1419,7 +1419,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       it('should handle deletion failure for item', async () => {
         // Setup mocks
         jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockItem);
-        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteQuantityTakeoffItem').mockResolvedValue(false);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateItem').mockResolvedValue(false);
 
         const ds = config.getDataSourceConfiguration(selectedEstimateId);
 
@@ -1433,8 +1433,8 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Setup mocks
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateItemById').mockReturnValue(of(mockItem));
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateElementById').mockReturnValue(of(undefined));
-        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteQuantityTakeoffItem').mockResolvedValue(true);
-        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteQuantityTakeoffElementByParentId').mockResolvedValue(false);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateItem').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateElementByParentId').mockResolvedValue(false);
 
         const ds = config.getDataSourceConfiguration(selectedEstimateId);
 
