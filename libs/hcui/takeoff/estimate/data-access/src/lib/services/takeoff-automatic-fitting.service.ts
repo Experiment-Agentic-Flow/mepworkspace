@@ -20,7 +20,9 @@ export class TakeoffAutomaticFittingService {
   private isTakeoffItemAssembly = false;
   private automaticFittingsProcessEnabled = false;
   private shouldGenerateFittings$ = new BehaviorSubject<boolean>(false);
-  readonly isAutomaticFittingsFeature: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_AutomaticFittings);
+  readonly isAutomaticFittingsFeature: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_AutomaticFittings
+  );
 
   constructor() {
     combineLatest([this.automaticFittingsApi.isFittingGenerationEnabled$, this.shouldGenerateFittings$])
@@ -43,6 +45,10 @@ export class TakeoffAutomaticFittingService {
         takeUntilDestroyed()
       )
       .subscribe(([previousAnnotation, currentAnnotation]) => {
+        if (this.isDrawingChange(previousAnnotation, currentAnnotation)) {
+          return;
+        }
+        // Only process connectors if we're on the same drawing 
         this.updateConnectorsOnAnnotationDrawn(previousAnnotation, currentAnnotation);
         this.updateConnectorsOnAnnotationUndo(previousAnnotation, currentAnnotation);
       });
@@ -86,7 +92,10 @@ export class TakeoffAutomaticFittingService {
       const line = currentAnnotation.annotations[length - 2] as LengthTakeoffLineAnnotation;
 
       if (connector.counted && line.counted) {
-        this.automaticFittingsApi.addConnector(connector, line, {id: currentAnnotation.id, description: currentAnnotation.description});
+        this.automaticFittingsApi.addConnector(connector, line, {
+          id: currentAnnotation.id,
+          description: currentAnnotation.description,
+        });
       }
     }
   }
@@ -111,6 +120,17 @@ export class TakeoffAutomaticFittingService {
   }
 
   /**
+   * Check if there was a drawing change between annotation groups
+   */
+  private isDrawingChange(previousGroup: AnnotationGroup, currentGroup: AnnotationGroup): boolean {
+    return (
+      previousGroup?.drawingId !== currentGroup?.drawingId &&
+      previousGroup?.drawingId !== undefined &&
+      currentGroup?.drawingId !== undefined
+    );
+  }
+
+  /**
    * Check if an annotation was removed during undo
    */
   private wasAnnotationRemoved(previousGroup: AnnotationGroup, currentGroup: AnnotationGroup): boolean {
@@ -120,7 +140,11 @@ export class TakeoffAutomaticFittingService {
   /**
    * Process connector removal based on annotation pattern
    */
-  private processConnectorRemoval(annotationGroup: AnnotationGroup, length: number, line: LengthTakeoffLineAnnotation): void {
+  private processConnectorRemoval(
+    annotationGroup: AnnotationGroup,
+    length: number,
+    line: LengthTakeoffLineAnnotation
+  ): void {
     if (this.hasSufficientAnnotationsForBend(length)) {
       this.processBendConnector(annotationGroup, length, line);
     } else {
@@ -138,7 +162,11 @@ export class TakeoffAutomaticFittingService {
   /**
    * Process a potential bend connector
    */
-  private processBendConnector(annotationGroup: AnnotationGroup, length: number, line: LengthTakeoffLineAnnotation): void {
+  private processBendConnector(
+    annotationGroup: AnnotationGroup,
+    length: number,
+    line: LengthTakeoffLineAnnotation
+  ): void {
     const previousLine = annotationGroup.annotations[length - 4] as LengthTakeoffLineAnnotation;
 
     if (!previousLine?.counted) {
