@@ -44,12 +44,12 @@ describe('SelectionRectangleButtonsComponent', () => {
       expect(component).toBeTruthy();
     });
 
-    it ('should show the buttons if the groupType is a selectionRectangle', () => {
+    it ('should show the buttons if the selectionRectangle is not null', () => {
       const testRectangle = {
         id: 'test-id', 
         groupId: 'test-group-id', 
         groupType: MiscFabricGroupType.selectionRectangle,
-        lineCoords: {
+        rectCoords: {
           tr: { x: 300, y: 100 },
           tl: { x: 200, y: 100 },
           bl: { x: 200, y: 300 },
@@ -69,12 +69,8 @@ describe('SelectionRectangleButtonsComponent', () => {
       expect(component.showPanel).toHaveBeenCalledWith(testRectangle);
     });
 
-    it ('should hide the buttons if the groupType is not a selectionRectangle', () => {
-      const testRectangle = {
-        id: 'test-id', 
-        groupId: 'test-group-id', 
-        groupType: 'otherType',
-      };
+    it ('should hide the buttons if selectionRectangle is falsy', () => {
+      const testRectangle = null
       
       const mockSelectionRectangleSignal = signal(testRectangle).asReadonly();
       Object.defineProperty(selectionRectangleService, 'selectionRectangle', {
@@ -120,7 +116,7 @@ describe('SelectionRectangleButtonsComponent', () => {
   describe('showPanel', () => {
     it('should set buttonPanelPosition and displayButtonPanel', () => {
       const mockAnnotation = {
-        lineCoords: {
+        rectCoords: {
           tr: { x: 300, y: 100 },
           tl: { x: 200, y: 100 },
           bl: { x: 200, y: 300 },
