@@ -216,7 +216,7 @@ export const editTypical = createAction(
 
 export const editTypicalSuccess = createAction(
   '[TakeoffOrchestrator] Edit Typical Success',
-  props<{ success: boolean; typicalHeaderId: string }>()
+  props<{ success: boolean; typicalHeaderId: string; deletedAnnotationGroupIds: string[] }>()
 );
 
 export const editTypicalFailed = createAction(

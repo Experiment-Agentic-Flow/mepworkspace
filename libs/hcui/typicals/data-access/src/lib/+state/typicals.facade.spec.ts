@@ -1,14 +1,14 @@
-import { TypicalsFacade } from './typicals.facade';
-import * as TypicalsActions from './typicals.actions';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, of, ReplaySubject } from 'rxjs';
 import { TestBed } from '@angular/core/testing';
-import { TypicalsState } from './typicals.reducer';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
+import { CreateTypicalRequest, TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { EMPTY, of, ReplaySubject } from 'rxjs';
+import * as TypicalsActions from './typicals.actions';
+import { TypicalsFacade } from './typicals.facade';
+import { TypicalsState } from './typicals.reducer';
 import { typicalsQuery } from './typicals.selectors';
-import { CreateTypicalRequest, TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
-import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 
 describe('Typicals Facade', () => {
   let actions$: ReplaySubject<any>;
@@ -111,11 +111,17 @@ describe('Typicals Facade', () => {
 
     const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typicalName' };
     const deletedLineItemIdsWithLinkedAnnotations = ['1', '2', '3'];
+    const annotationGroupIdsToDelete = ['g1', 'g2', 'g3'];
     const estimateId = '222';
-    subject.editTypical(typicalData, deletedLineItemIdsWithLinkedAnnotations, estimateId);
+    subject.editTypical(typicalData, deletedLineItemIdsWithLinkedAnnotations, annotationGroupIdsToDelete, estimateId);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations, estimateId })
+      TypicalsActions.editTypical({
+        typicalData,
+        deletedLineItemIdsWithLinkedAnnotations,
+        annotationGroupIdsToDelete,
+        estimateId,
+      })
     );
   });
 
@@ -152,9 +158,13 @@ describe('Typicals Facade', () => {
 
     subject.editTypicalSuccess$.subscribe((action) => emits.push(action));
 
-    actions$.next(TakeoffOrchestratorEvents.editTypicalSuccess({ typicalHeaderId: '222' }));
+    actions$.next(
+      TakeoffOrchestratorEvents.editTypicalSuccess({ typicalHeaderId: '222', deletedAnnotationGroupIds: ['g1', 'g2'] })
+    );
 
-    expect(emits[0]).toEqual(TakeoffOrchestratorEvents.editTypicalSuccess({ typicalHeaderId: '222' }));
+    expect(emits[0]).toEqual(
+      TakeoffOrchestratorEvents.editTypicalSuccess({ typicalHeaderId: '222', deletedAnnotationGroupIds: ['g1', 'g2'] })
+    );
   });
 
   it('addItemsToTypicalSuccess$ should return if action addItemsToTypicalSuccess is triggered', () => {

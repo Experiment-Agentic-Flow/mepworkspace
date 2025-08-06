@@ -562,11 +562,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       mode: 'virtual',
     };
     this.gridOptions.columnAutoWidth = false;
-    this.gridOptions.paging.pageSize = 100;
+    this.gridOptions.paging = {
+      enabled: true,
+      pageSize: 100
+    };
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.disabled = false;
     this.gridOptions.sorting.mode = 'multiple';
-    this.gridOptions.remoteOperations = true;
+    this.gridOptions.remoteOperations = false;
     this.gridOptions.dataSource = this.takeoffItems;
     this.gridOptions.editing.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
@@ -634,7 +637,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  onElementGridUpdating(e: string){
+  onElementGridUpdating(e: string) {
     this.mepGrid.dxGrid.instance.instance().beginCustomLoading('');
   }
 
