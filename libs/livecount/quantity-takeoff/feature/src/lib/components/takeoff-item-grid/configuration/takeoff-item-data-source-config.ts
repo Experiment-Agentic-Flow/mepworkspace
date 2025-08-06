@@ -14,7 +14,6 @@ import {
 import { Store } from '@ngrx/store';
 import DataSource from 'devextreme/data/data_source';
 import CustomStore from 'devextreme/data/custom_store';
-import { LoadOptions } from 'devextreme/data';
 import { ActivePropertiesInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { firstValueFrom, lastValueFrom } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
@@ -83,7 +82,7 @@ export class TakeoffItemDataSourceConfig {
       onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
       store: new CustomStore({
         key: 'id',
-        load: (loadOptions: LoadOptions | undefined) => this.loadTakeoffData(selectedEstimateId, parentId, loadOptions),
+        load: () => this.loadTakeoffData(selectedEstimateId, parentId),
         update: (key, values) => this.handleGridUpdate(selectedEstimateId, parentId, key, values),
         remove: (key) => this.handleGridDelete(key, selectedEstimateId),
         onRemoving: () => this.store.dispatch(loadTakeoffManager()),
@@ -100,8 +99,7 @@ export class TakeoffItemDataSourceConfig {
    */
   private loadTakeoffData(
     selectedEstimateId: string,
-    parentId?: string,
-    loadOptions?: any
+    parentId?: string
   ): Promise<{ data: ConnectFileItem[]; totalCount: number }> {
     const fieldsToLoad = this.getFieldsToProject();
 
@@ -115,7 +113,6 @@ export class TakeoffItemDataSourceConfig {
     return firstValueFrom(dataObservable)
       .then((items) => {
         // Apply filtering if requested
-        items = this.applyFilteringAndSorting(items, loadOptions);
         return {
           data: items,
           totalCount: items.length,
@@ -125,17 +122,6 @@ export class TakeoffItemDataSourceConfig {
         console.error(`Failed to load takeoff items for estimate ${selectedEstimateId}:`, error);
         return { data: [], totalCount: 0 }; // Return properly structured empty result
       });
-  }
-
-  private applyFilteringAndSorting(items: any[], loadOptions: any): any[] {
-    let result = items;
-    if (loadOptions && loadOptions.filter) {
-      result = this.applyFiltering(result, loadOptions.filter);
-    }
-    if (loadOptions && Array.isArray(loadOptions.sort) && loadOptions.sort.length > 0) {
-      result = this.applySorting(result, loadOptions.sort);
-    }
-    return result;
   }
 
   /**
@@ -575,178 +561,5 @@ export class TakeoffItemDataSourceConfig {
         item[propertyUpdated]
       );
     }
-  }
-
-  private applySorting(items: any[], sortOptions: any[]): any[] {
-    if (!Array.isArray(items) || !Array.isArray(sortOptions) || sortOptions.length === 0) {
-      return items;
-    }
-    return [...items].sort((a, b) => {
-      for (const sort of sortOptions) {
-        let aValue = this.getNestedValue(a, sort.selector);
-        let bValue = this.getNestedValue(b, sort.selector);
-
-        const undefResult = this.compareUndefinedForSort(aValue, bValue, sort.desc);
-        if (undefResult !== undefined) return undefResult;
-
-        if (aValue < bValue) return sort.desc ? 1 : -1;
-        if (aValue > bValue) return sort.desc ? -1 : 1;
-      }
-      return 0;
-    });
-  }
-
-  /**
-   * Determines sort order when one or both values are undefined.
-   * Returns -1 or 1 to place undefined values at the start (asc) or end (desc) of the sorted array.
-   * Returns undefined if both are defined or both are undefined.
-   */
-  private compareUndefinedForSort(aValue: any, bValue: any, isDescending: boolean): number | undefined {
-    const aIsUndefined = aValue === undefined;
-    const bIsUndefined = bValue === undefined;
-    // Ascending: undefined (empty) cells first; Descending: undefined cells last
-    if (aIsUndefined && !bIsUndefined) return isDescending ? 1 : -1;
-    if (!aIsUndefined && bIsUndefined) return isDescending ? -1 : 1;
-    return undefined;
-  }
-
-  /**
-   * Applies DevExtreme-style filtering to an array of items.
-   * Supports simple and compound (AND/OR) filters.
-   */
-  private applyFiltering(items: any[], filter: any): any[] {
-    if (!Array.isArray(items) || !filter) {
-      return items;
-    }
-    // Recursively evaluate filter expressions
-    const evaluate = (item: any, filterExpr: any): boolean => {
-      if (Array.isArray(filterExpr[0])) {
-        return this.evaluateCompoundFilter(item, filterExpr, evaluate);
-      } else if (typeof filterExpr[0] === 'string') {
-        return this.evaluateSimpleFilter(item, filterExpr);
-      }
-      return false;
-    };
-    return items.filter((item) => evaluate(item, filter));
-  }
-
-  /**
-   * Evaluates a compound filter expression with short-circuit logic.
-   */
-  private evaluateCompoundFilter(
-    item: any,
-    filterExpr: any,
-    evaluate: (item: any, filterExpr: any) => boolean
-  ): boolean {
-    let result = evaluate(item, filterExpr[0]);
-    for (let i = 1; i < filterExpr.length; i += 2) {
-      const operator = filterExpr[i];
-      // Short-circuit: skip evaluation if result is already false for 'and', or true for 'or'
-      if ((operator === 'and' && !result) || (operator === 'or' && result)) {
-        break;
-      }
-      const next = evaluate(item, filterExpr[i + 1]);
-      if (operator === 'and') result = result && next;
-      else if (operator === 'or') result = result || next;
-    }
-    return result;
-  }
-
-  /**
-   * Evaluates a simple filter expression (non-compound).
-   * Routes to specialized methods based on operator type
-   */
-  private evaluateSimpleFilter(item: any, filterExpr: any): boolean {
-    // Simple filter: [field, operator, value]
-    const [field, operator, value] = filterExpr;
-    const itemValue = this.getNestedValue(item, field);
-
-    // Route to appropriate comparison handler
-    if (this.isNumericComparisonOperator(operator)) {
-      return this.evaluateNumericComparison(itemValue, operator, value);
-    } else if (this.isStringComparisonOperator(operator)) {
-      return this.evaluateStringComparison(itemValue, operator, value);
-    }
-
-    return false;
-  }
-
-  /**
-   * Determines if an operator is for numeric comparison
-   */
-  private isNumericComparisonOperator(operator: string): boolean {
-    return ['=', '<>', '>', '>=', '<', '<='].includes(operator);
-  }
-
-  /**
-   * Determines if an operator is for string comparison
-   */
-  private isStringComparisonOperator(operator: string): boolean {
-    return ['contains', 'notcontains', 'startswith', 'endswith'].includes(operator);
-  }
-
-  /**
-   * Evaluates numeric comparison operations
-   */
-  private evaluateNumericComparison(itemValue: any, operator: string, value: any): boolean {
-    switch (operator) {
-      case '=':
-        return itemValue === value;
-      case '<>':
-        return itemValue !== value;
-      case '>':
-        return itemValue > value;
-      case '>=':
-        return itemValue >= value;
-      case '<':
-        return itemValue < value;
-      case '<=':
-        return itemValue <= value;
-      default:
-        return false;
-    }
-  }
-
-  /**
-   * Evaluates string comparison operations
-   * All string comparisons are case-insensitive
-   */
-  private evaluateStringComparison(itemValue: any, operator: string, value: any): boolean {
-    // Handle null itemValue
-    if (itemValue == null) {
-      return false;
-    }
-
-    if (value == null || value === '') {
-      return operator === 'notcontains' ? false : true;
-    }
-
-    // Convert to lowercase strings for case-insensitive comparison
-    const stringItemValue = String(itemValue).toLowerCase();
-    const stringValue = String(value).toLowerCase();
-
-    switch (operator) {
-      case 'contains':
-        return stringItemValue.includes(stringValue);
-      case 'notcontains':
-        return !stringItemValue.includes(stringValue);
-      case 'startswith':
-        return stringItemValue.startsWith(stringValue);
-      case 'endswith':
-        return stringItemValue.endsWith(stringValue);
-      default:
-        return false;
-    }
-  }
-
-  /**
-   * Gets a nested value from an object using a dot-notation selector path
-   * @param obj The object to extract the value from
-   * @param selector The dot-notation path to the property
-   * @returns The value at the specified path or undefined if not found
-   */
-  private getNestedValue(obj: any, selector: string): any {
-    if (!obj || !selector) return undefined;
-    return selector.split('.').reduce((acc, key) => (acc ? acc[key] : undefined), obj);
-  }
+  }  
 }
