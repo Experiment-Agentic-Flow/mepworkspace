@@ -234,7 +234,9 @@ export class OPFSService {
       // Keep only elements that don't have the specified parentId
       const remainingElements = elements.filter((it) => it.parentId !== parentId);
 
-      await this.writeJsonToFile(fileHandle, remainingElements, `updated items for estimate ${estimateId}`);
+      if (remainingElements.length !== elements.length) {
+        await this.writeJsonToFile(fileHandle, remainingElements, `updated items for estimate ${estimateId}`);
+      }
       return true; // Item deleted successfully
     } catch (err) {
       console.error(`Failed to delete item ${parentId}:`, err);
