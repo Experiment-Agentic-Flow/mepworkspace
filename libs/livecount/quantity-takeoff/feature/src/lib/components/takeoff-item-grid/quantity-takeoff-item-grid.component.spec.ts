@@ -287,14 +287,17 @@ describe(TakeoffItemGridComponent.name, () => {
               mode: 'virtual',
             }),
             columnAutoWidth: false,
-            paging: expect.objectContaining({ pageSize: 100 }),
+            paging: expect.objectContaining({ 
+              enabled: true,
+              pageSize: 100 
+            }),
             editing: expect.objectContaining({
               mode: 'cell',
               trimValues: true,
             }),
             disabled: false,
             sorting: expect.objectContaining({ mode: 'multiple' }),
-            remoteOperations: true,
+            remoteOperations: false,
             // Directly assign the mocked dataSource here to match the component's state
             dataSource: dataSource,
             toolbarOptions: expect.objectContaining({
