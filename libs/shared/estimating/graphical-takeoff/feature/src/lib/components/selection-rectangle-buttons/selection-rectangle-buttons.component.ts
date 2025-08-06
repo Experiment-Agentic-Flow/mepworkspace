@@ -1,6 +1,6 @@
 import { Component, effect } from '@angular/core';
-import { SelectionRectangleService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { SelectionRectangleService, SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { MiscFabricGroupType, SelectionRectangle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 @Component({
   selector: 'mep-selection-rectangle-buttons',
   templateUrl: './selection-rectangle-buttons.component.html',
@@ -23,10 +23,10 @@ export class SelectionRectangleButtonsComponent {
   ) {
 
       effect(() => {
-        const annotation = this.selectionRectangleService.selectionRectangle();
+        const selectionRectangle: SelectionRectangle = this.selectionRectangleService.selectionRectangle();
 
-        if (annotation?.groupType === MiscFabricGroupType.selectionRectangle) {
-          this.showPanel(annotation);
+        if (!!selectionRectangle) {
+          this.showPanel(selectionRectangle);
         }
         else {
           this.hidePanel();
@@ -42,12 +42,12 @@ export class SelectionRectangleButtonsComponent {
    this.selectionRectangleService.cancelSelectionRectangle();
   }
 
-  showPanel(annotation): void {
-    const relativeWidth = annotation.lineCoords.tr.x - annotation.lineCoords.tl.x;
+  showPanel(selectionRectangle: SelectionRectangle): void {
+    const relativeWidth = selectionRectangle.rectCoords.tr.x - selectionRectangle.rectCoords.tl.x;
 
     const halfWidth = relativeWidth / 2;
-    const leftPosition = (annotation.lineCoords.bl.x  + halfWidth) - 28;
-    const topPosition = annotation.lineCoords.bl.y;
+    const leftPosition = (selectionRectangle.rectCoords.bl.x  + halfWidth) - 28;
+    const topPosition = selectionRectangle.rectCoords.bl.y;
 
     this.buttonPanelPosition.left = leftPosition + 'px';
     this.buttonPanelPosition.top = topPosition + 'px';

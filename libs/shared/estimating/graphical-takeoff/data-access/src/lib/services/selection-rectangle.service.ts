@@ -1,49 +1,49 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, Signal, signal } from '@angular/core';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
-import { AnnotationDeleteProcessor } from '../framework/core/annotation-delete.processor';
-import { FabricSelectionRectangle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FabricSelectionRectangle, SelectionRectangle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import ActiveCanvas from '../framework/+state/active-canvas';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SelectionRectangleService {
 
-  // Signal to hold the selection rectangle annotation including coocrdinates
-  readonly selectionRectangle = signal<FabricSelectionRectangle>(null);
-  annotation: any = null;
+  private selectionRectangleAnnotation: FabricSelectionRectangle = null;
+
+  readonly selectionRectangle: Signal<SelectionRectangle> = this.sharedGraphicalTakeoffFacade.selectionRectangle;
   
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, 
-    private annotationDeleteProcessor: AnnotationDeleteProcessor
-  ){}
+  ){
+    ActiveCanvas.position$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.repositionSelectionRectangleButtons();
+    });
+
+  }
   
   saveSelectionRectangle(rectangleToSave: FabricSelectionRectangle) {
-    this.sharedGraphicalTakeoffFacade.saveSelectionRectangle(rectangleToSave);
-    this.displaySelectionRectangleButtons(rectangleToSave);
+    this.sharedGraphicalTakeoffFacade.saveSelectionRectangle(rectangleToSave.oCoords, rectangleToSave.aCoords);
+    this.selectionRectangleAnnotation = rectangleToSave;
+    
   }
   
   cancelSelectionRectangle(){
-    if (this.selectionRectangle()) {
-      this.annotationDeleteProcessor.deleteObject({...this.selectionRectangle(), forceDelete: true},true);
+    const canvas = this.selectionRectangleAnnotation?.canvas;
+    if (canvas) {
+      canvas.remove(this.selectionRectangleAnnotation);
+      canvas.requestRenderAll();
+      
       this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle();
-      this.hideSelectionRectangleButtons();
+      this.selectionRectangleAnnotation = null;
     }
   }
 
-  displaySelectionRectangleButtons(annotation: any) {
-    this.annotation = annotation;
-    this.selectionRectangle.set({...annotation});
-  }
-
-  hideSelectionRectangleButtons() {
-    this.annotation = null;
-    this.selectionRectangle.set(null);
-  }
-
   repositionSelectionRectangleButtons() {
-    if (this.selectionRectangle()) {
-      this.annotation.setCoords();
-      this.selectionRectangle.set({...this.annotation});
+    if (this.selectionRectangleAnnotation) {
+      this.selectionRectangleAnnotation.setCoords();
+      this.saveSelectionRectangle(this.selectionRectangleAnnotation);
+
     }
   }
   
