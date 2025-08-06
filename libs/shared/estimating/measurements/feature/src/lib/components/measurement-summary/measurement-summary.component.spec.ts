@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { CUSTOM_ELEMENTS_SCHEMA, Signal, signal } from '@angular/core';
+import { ElementRef, Signal, signal } from '@angular/core';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -17,7 +16,6 @@ import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ColumnPickerItem, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { LocalStorageService, VERTICAL_SIZES_STORAGE_KEY } from '@hcworkspace/shared/utilities/web-storage';
 import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import dxDataGrid, { Column, ContextMenuPreparingEvent, InitializedEvent } from 'devextreme/ui/data_grid';
@@ -36,12 +34,11 @@ describe('MeasurementSummaryComponent', () => {
   let annotationLayersApi: AnnotationLayersApi;
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
-  let localStorageService: LocalStorageService;
   let measurementsFacade: MeasurementsFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let userSettingsApi: UserSettingsApi;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     annotationLayersApi = MockService(AnnotationLayersApi, {
       layers$: EMPTY,
     });
@@ -53,12 +50,6 @@ describe('MeasurementSummaryComponent', () => {
 
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimate$: EMPTY,
-    });
-
-    const localStoreMock: Record<string, any> = {};
-    localStorageService = MockService(LocalStorageService, {
-      get: jest.fn().mockImplementation((key: string) => localStoreMock[key]),
-      set: jest.fn().mockImplementation((key: string, value: any) => (localStoreMock[key] = value)),
     });
 
     measurementsFacade = MockService(MeasurementsFacade, {
@@ -76,8 +67,9 @@ describe('MeasurementSummaryComponent', () => {
       updateUserSettings: jest.fn(),
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
+        MeasurementSummaryComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -93,14 +85,11 @@ describe('MeasurementSummaryComponent', () => {
         { provide: AnnotationLayersApi, useValue: annotationLayersApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: LocalStorageService, useValue: localStorageService },
         { provide: MeasurementsFacade, useValue: measurementsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: UserSettingsApi, useValue: userSettingsApi },
       ],
-    })
-      .overrideComponent(MeasurementSummaryComponent, { set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] } })
-      .compileComponents();
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -1055,6 +1044,7 @@ describe('MeasurementSummaryComponent', () => {
         ])
       );
     });
+
     it('should not re-setup column picker if column picker is not visible', () => {
       const visibleColumns = [
         {
@@ -1084,14 +1074,18 @@ describe('MeasurementSummaryComponent', () => {
           .mockReturnValueOnce([]) as any,
       } as dxDataGrid;
 
-      createComponent().onMepGridInit({ component: dxGridInstance });
+      const component = createComponent();
+      jest.spyOn(component.columnPickerMaxHeight, 'set').mockImplementation();
+
+      component.onMepGridInit({ component: dxGridInstance });
       fixture.detectChanges();
 
       component.setupGridColumnPickerItems();
       component.setupGridColumnPickerItems();
 
-      expect(localStorageService.get).toHaveBeenCalledOnce();
+      expect(component.columnPickerMaxHeight.set).toHaveBeenCalledOnce();
     });
+
     it('should setup column picker items', () => {
       const visibleColumns = [
         {
@@ -1131,7 +1125,7 @@ describe('MeasurementSummaryComponent', () => {
       expect(columnPickerItems.length).toBeGreaterThan(0);
     });
 
-    it('should setup column picker height with default when the user did not drag measurement summary', () => {
+    it('should setup column picker height based on the elementRef height', () => {
       const visibleColumns = [
         {
           dataField: 'quantity',
@@ -1160,52 +1154,18 @@ describe('MeasurementSummaryComponent', () => {
           .mockReturnValueOnce([]) as any,
       } as dxDataGrid;
 
-      createComponent().onMepGridInit({ component: dxGridInstance });
+      const component = createComponent();
+
+      const elementRef = {
+        nativeElement: { clientHeight: 400 },
+      } as ElementRef<HTMLElement>;
+      Object.assign(component, { elementRef });
+
+      component.onMepGridInit({ component: dxGridInstance });
       fixture.detectChanges();
 
       component.setupGridColumnPickerItems();
-
-      expect(localStorageService.get).toHaveBeenCalledWith(VERTICAL_SIZES_STORAGE_KEY);
       expect(component.columnPickerMaxHeight()).toBe('300px');
-    });
-
-    it('should setup column picker height with the value from user settings', () => {
-      localStorageService.set(VERTICAL_SIZES_STORAGE_KEY, ['*', 300]);
-      const visibleColumns = [
-        {
-          dataField: 'quantity',
-          caption: 'Quantity',
-          name: 'quantity',
-          isBand: true,
-          columns: [
-            { datafield: 'length', name: 'length' },
-            { dataField: 'area', name: 'area' },
-            { dataField: 'count', name: 'count' },
-          ],
-        },
-        { dataField: 'length', name: 'length' },
-        { dataField: 'count', name: 'count' },
-      ];
-      const dxGridInstance = {
-        columnOption: jest.fn().mockName('columnOption') as any,
-        refresh: jest.fn().mockName('refresh') as any,
-        selectRows: jest.fn().mockName('selectRows') as any,
-        navigateToRow: jest.fn().mockName('navigateToRow') as any,
-        getVisibleColumns: jest
-          .fn()
-          .mockName('getVisibleColumns')
-          .mockReturnValueOnce(visibleColumns)
-          .mockReturnValueOnce(visibleColumns)
-          .mockReturnValueOnce([]) as any,
-      } as dxDataGrid;
-
-      createComponent().onMepGridInit({ component: dxGridInstance });
-      fixture.detectChanges();
-
-      component.setupGridColumnPickerItems();
-
-      expect(localStorageService.get).toHaveBeenCalledWith(VERTICAL_SIZES_STORAGE_KEY);
-      expect(component.columnPickerMaxHeight()).toBe('200px');
     });
 
     it('should setup visibility of columns and its children based on user settings', () => {

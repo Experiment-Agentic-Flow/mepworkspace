@@ -1,8 +1,9 @@
 import { Component, EventEmitter, Output, input } from '@angular/core';
-import { LocalStorageService, VERTICAL_SIZES_STORAGE_KEY } from '@hcworkspace/shared/utilities/web-storage';
+import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { IOutputAreaSizes, IOutputData } from 'angular-split';
 
 export const HORIZONTAL_SIZES_STORAGE_KEY = 'horizontalCanvasLayoutSizes';
+export const VERTICAL_SIZES_STORAGE_KEY = 'verticalCanvasLayoutSizes';
 
 /**
  * This container component is responsible for the layout of the `mep-canvas` component and its side panels.
