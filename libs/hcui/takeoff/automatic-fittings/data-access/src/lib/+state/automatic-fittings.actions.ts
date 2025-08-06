@@ -29,6 +29,7 @@ export const generateCustomSolution = createAction(
     lineSegments: { firstLine: LengthTakeoffLineAnnotation; secondLine: LengthTakeoffLineAnnotation };
     groupInformation: { id: string; description: string };
     connectorId: string;
+    drawingId: string;
   }>()
 );
 
