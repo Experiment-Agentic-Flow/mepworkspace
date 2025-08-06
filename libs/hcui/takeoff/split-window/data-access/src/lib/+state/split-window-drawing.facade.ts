@@ -46,6 +46,9 @@ export class SplitWindowDrawingFacade {
     isWindowDrawingLoaded: boolean;
   }>;
 
+  broadcastEndRunThroughCanvasManager$ = this.actions$.pipe(
+    ofType(SplitWindowBroadcastActions.broadcastEndRunThroughCanvasManager));
+
   constructor(
     private store: Store<WindowDrawingPartialState>,
     private actions$: Actions
@@ -125,8 +128,8 @@ export class SplitWindowDrawingFacade {
     this.store.dispatch(SplitWindowActions.updateLineItemsByChangingAnnotationGroups({ batchToSend }));
   }
 
-  commitTakeoff() {
-    this.store.dispatch(SplitWindowActions.commitTakeoff());
+  commitTakeoff(annotationGroups: AnnotationGroup[] | null) {
+    this.store.dispatch(SplitWindowActions.commitTakeoff({annotationGroups}));
   }
 
   cancelTakeoff() {
@@ -163,5 +166,9 @@ export class SplitWindowDrawingFacade {
         selectedLineItemId,
       })
     );
+  }
+
+  endRunThroughCanvasManager() {
+    this.store.dispatch(SplitWindowActions.endRunThroughCanvasManager());
   }
 }
