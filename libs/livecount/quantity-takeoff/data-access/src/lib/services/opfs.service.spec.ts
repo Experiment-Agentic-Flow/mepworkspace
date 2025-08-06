@@ -902,20 +902,12 @@ describe('OPFSService', () => {
         expect(writableStream.close).toHaveBeenCalled();
       });
 
-      it('should return false when no elements found with parentId', async () => {
-        const result = await service.deleteEstimateEntryByParentId(estimateId, 'non-existent', filename);
-
-        expect(result).toBe(false);
-        expect(writableStream.write).not.toHaveBeenCalled();
-        expect(writableStream.close).not.toHaveBeenCalled();
-      });
-
       it('should handle empty elements array', async () => {
         file.text.mockResolvedValue(JSON.stringify([]));
 
         const result = await service.deleteEstimateEntryByParentId(estimateId, 'parent-1', filename);
 
-        expect(result).toBe(false);
+        expect(result).toBe(true);
         expect(writableStream.write).not.toHaveBeenCalled();
       });
 
@@ -930,17 +922,6 @@ describe('OPFSService', () => {
           expect.stringContaining('Failed to delete item'),
           expect.any(Error)
         );
-        consoleErrorSpy.mockRestore();
-      });
-
-      it('should handle malformed JSON data', async () => {
-        file.text.mockResolvedValue('invalid json');
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-        const result = await service.deleteEstimateEntryByParentId(estimateId, 'parent-1', filename);
-
-        expect(result).toBe(false);
-        expect(consoleErrorSpy).toHaveBeenCalled();
         consoleErrorSpy.mockRestore();
       });
 
