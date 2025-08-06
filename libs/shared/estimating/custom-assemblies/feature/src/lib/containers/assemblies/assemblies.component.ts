@@ -3,7 +3,7 @@ import { AngularSplitModule } from 'angular-split';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
 import { filter, take, takeUntil } from 'rxjs/operators';
-import { AssembliesFacade  } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AiDesignationsFacade, AssembliesFacade  } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ContentList, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
@@ -18,6 +18,7 @@ import { DesignationsAutoCreateComponent } from '../designations-auto-create/des
 import { DxPopupModule } from 'devextreme-angular';
 import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Component({
     selector: 'mep-assemblies',
@@ -62,6 +63,8 @@ export class AssembliesComponent {
     private estimatesApi: EstimatesApi,
     private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
+    private aiDesignationsFacade: AiDesignationsFacade,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
       this.contentListManagementApi.showOrderedContent();
@@ -123,6 +126,8 @@ export class AssembliesComponent {
   }
 
   closePopUp() {
+    this.aiDesignationsFacade.aiDrawingSelected(null);
     this.showDesignationsAutoCreate = false;
+    this.sharedGraphicalTakeoffApi.cancelSelectionRectangle();
   }
 }
