@@ -108,8 +108,8 @@ export class AnnotationDeleteProcessor {
         return this.deleteLinkedView(group);
       }
 
-      if (group[0].groupType === MiscFabricGroupType.selectionRectangle && !group[0].forceDelete) {
-          return false;
+      if (group[0].groupType === MiscFabricGroupType.selectionRectangle) {
+        return false;
       }
 
       const tryDelete = (object) => {
@@ -156,10 +156,6 @@ export class AnnotationDeleteProcessor {
     } else {
       if (objects[0]?.takeoffId) {
         this.annotationReverter.revert();
-      }
-
-      if (objects[0].groupType !== MiscFabricGroupType.selectionRectangle) {
-        this.annotationsApi.handleGroupDeletion(objects[0].groupId);
       }
     }
 

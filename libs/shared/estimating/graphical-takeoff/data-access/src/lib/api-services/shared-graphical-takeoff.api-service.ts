@@ -160,8 +160,4 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   cancelSelectionRectangle(): void {
     this.selectionRectangleService.cancelSelectionRectangle();
   }
-
-  hideSelectionRectangleButtons(): void {
-    this.selectionRectangleService.hideSelectionRectangleButtons();
-  }
 }

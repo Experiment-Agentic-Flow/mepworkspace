@@ -49,7 +49,6 @@ export class SelectionRectangleToolHandler extends CanvasToolHandler {
       return;
     }
 
-    this.selectionRectangleService.hideSelectionRectangleButtons();
     this.mouseStartCoord = this.canvas.getPointer(event.e);
     this.options.groupId = ObjectUtils.generateGuid();
     this.selectionRectangle = this.objectFactory.buildRectangle(

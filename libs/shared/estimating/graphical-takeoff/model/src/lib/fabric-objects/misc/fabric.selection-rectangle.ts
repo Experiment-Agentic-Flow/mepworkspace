@@ -7,3 +7,18 @@ export type FabricSelectionRectangle = fabric.Rect & {
   type: 'rect';
 };
 
+export interface SelectionRectangle {
+  rectCoords: {
+    tl: { x: number; y: number };
+    tr: { x: number; y: number };
+    bl: { x: number; y: number };
+    br: { x: number; y: number };
+  };
+  patternCoords?: {
+    tl?: { x: number; y: number };
+    tr?: { x: number; y: number };
+    bl?: { x: number; y: number };
+    br?: { x: number; y: number };
+  };
+}
+
