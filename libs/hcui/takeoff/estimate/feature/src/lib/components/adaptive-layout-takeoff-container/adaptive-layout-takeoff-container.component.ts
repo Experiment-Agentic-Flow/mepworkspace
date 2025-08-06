@@ -58,7 +58,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   takeoffContainersStorageKey = '';
   takeoffLayoutModes = TakeoffLayoutMode;
   ToolbarOptions = ToolbarOptions;
-  private _splitConfig = signal<TakeoffContainersStorage>(null);
+  private splitConfig = signal<TakeoffContainersStorage>(null);
   collapsedSize = DEFAULT_COLLAPSE_SIZE_PERCENT;
   isTakeoffContainerCollapsed = signal<boolean | undefined>(undefined);
 
@@ -81,9 +81,8 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
 
   canvasSize = computed(() => {
-    console.log('Canvas size computed');
-    return this._splitConfig().isContainerVisible && this._splitConfig().size !== undefined
-      ? this._splitConfig().size
+    return this.splitConfig().isContainerVisible && this.splitConfig().size !== undefined
+      ? this.splitConfig().size
       : this.collapsedSize;
   });
   bottomPanelSize = computed(() => 100 - this.canvasSize());
@@ -94,7 +93,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
       isContainerVisible: true,
       size: DEFAULT_AREA_SIZE,
     };
-    this._splitConfig.set(splitConfig);
+    this.splitConfig.set(splitConfig);
 
     effect(() => {
       if (
@@ -121,12 +120,12 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
       } else {
         this.expandTakeoffArea();
       }
-      this.localStorageService.set(this.takeoffContainersStorageKey, this._splitConfig());
+      this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig());
     });
   }
 
   ngAfterViewInit(): void {
-    this.isTakeoffContainerCollapsed.set(!this._splitConfig().isContainerVisible);
+    this.isTakeoffContainerCollapsed.set(!this.splitConfig().isContainerVisible);
   }
 
   ngOnInit(): void {
@@ -207,7 +206,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
     );
     this.collapsedSize = percent;
 
-    this._splitConfig.update((current) => ({
+    this.splitConfig.update((current) => ({
       ...current,
       isContainerVisible: false,
     }));
@@ -215,17 +214,17 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   }
 
   expandTakeoffArea(): void {
-    this._splitConfig.update((current) => ({
+    this.splitConfig.update((current) => ({
       ...current,
       isContainerVisible: true,
     }));
   }
 
   onDragEnd(e: IOutputData) {
-    this._splitConfig.update((current) => ({
+    this.splitConfig.update((current) => ({
       ...current,
       size: (e.sizes[0] as number) || DEFAULT_AREA_SIZE,
     }));
-    this.localStorageService.set(this.takeoffContainersStorageKey, this._splitConfig());
+    this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig());
   }
 }
