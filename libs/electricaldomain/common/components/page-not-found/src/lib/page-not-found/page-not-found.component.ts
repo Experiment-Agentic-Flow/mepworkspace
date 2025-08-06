@@ -7,6 +7,7 @@ import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute } from '@angular/router';
 import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
+import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 defineCustomElements()
 
@@ -25,7 +26,7 @@ defineCustomElements()
 export class PageNotFoundComponent {
 
   constructor(translocoService: TranslocoService, route: ActivatedRoute) {
-    let lang = route.snapshot.queryParamMap.get('lang') ?? 'en';
+    let lang = route.snapshot.queryParamMap.get('lang') ?? languageEnglish;
     setupTransloco(translocoService, lang);
     
   }
