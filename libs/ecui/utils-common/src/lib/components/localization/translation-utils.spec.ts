@@ -1,4 +1,4 @@
-import { TranslocoEvents, TranslocoService } from "@ngneat/transloco";
+import { TranslocoEvents, TranslocoService } from "@jsverse/transloco";
 import { TranslationLanguageChanged } from "./translation-utils";
 
 describe('TranslationLanguageChanged', () => {

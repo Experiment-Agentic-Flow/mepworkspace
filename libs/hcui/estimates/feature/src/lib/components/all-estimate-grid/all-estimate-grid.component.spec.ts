@@ -14,7 +14,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';

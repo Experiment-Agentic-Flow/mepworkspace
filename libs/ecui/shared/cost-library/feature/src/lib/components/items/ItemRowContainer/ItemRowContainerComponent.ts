@@ -10,7 +10,7 @@ import {
   Cost as CostItem,
   CostLibraryItemService,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { HashMap, TranslocoService } from '@ngneat/transloco';
+import { HashMap, TranslocoService } from '@jsverse/transloco';
 
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';

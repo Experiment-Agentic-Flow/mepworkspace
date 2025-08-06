@@ -5,7 +5,7 @@ import { MockDirective } from 'ng-mocks';
 import { of } from 'rxjs';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 import { WbsExtendedEditCellTemplateComponent } from './wbs-extended-edit-cell-template.component';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 
 describe('WbsExtendedEditCellTemplateComponentComponent', () => {
   const translocoServiceStub: TranslocoService = <any>{

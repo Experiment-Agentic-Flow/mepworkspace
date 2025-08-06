@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AssemblyCategory, Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of, ReplaySubject } from 'rxjs';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './takeoff-audit-trail-grid-na-electrical.config';
@@ -43,6 +43,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       totalLabor: { dataField: 'laborTotal', name: 'laborTotal' },
       origin: { dataField: 'origin', name: 'origin' },
       source: { dataField: 'catalog', name: 'catalog' },
+      createdDate: { dataField: 'metadata.createdDate', name: 'metadata.createdDate' },
     };
 
     TestBed.configureTestingModule({
@@ -94,6 +95,7 @@ describe('TakeoffAuditTrailGridNaElectricalConfig', () => {
       'laborTotal',
       'origin',
       'catalog',
+      'metadata.createdDate'
     ];
 
     currencySymbolSubject.next('$e');

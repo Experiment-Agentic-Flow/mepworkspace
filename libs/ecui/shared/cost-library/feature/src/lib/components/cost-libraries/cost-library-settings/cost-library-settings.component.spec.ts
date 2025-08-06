@@ -8,8 +8,8 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of, throwError } from 'rxjs';
 import { CostLibrarySettingsComponent } from './cost-library-settings.component';
 import { SimpleChange } from '@angular/core';

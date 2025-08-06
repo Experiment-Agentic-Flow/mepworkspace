@@ -139,13 +139,13 @@ describe('Estimate', () => {
   it('should setMepEstimateDto', () => {
     const estDTO = new MEPEstimateDto();
     const payload = new MEPEstimateCustomPayload();    
-    payload.estimate.projectCode = 'projectCode';
+    payload.jobEstimate.jobCode = 'projectCode';
     payload.wbs.alternateBaseEstimateName = 'alternateBaseEstimateName';
     payload.client.address1 = 'address1';
     estDTO.customPayload = payload.toString();
 
     estimate.setMepEstimateDto(estDTO);
-    expect(estimate.estimateInfo.sections.estimate.projectCode).toBe('projectCode');
+    expect(estimate.estimateInfo.sections.jobEstimate.jobCode).toBe('projectCode');
     expect(estimate.estimateInfo.sections.wbs.alternateBaseEstimateName).toBe('alternateBaseEstimateName');
     expect(estimate.estimateInfo.sections.client.address1).toBe('address1');
   });

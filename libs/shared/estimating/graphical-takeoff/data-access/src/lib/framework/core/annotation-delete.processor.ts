@@ -16,7 +16,7 @@ import {
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { groupBy, pull } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -105,6 +105,10 @@ export class AnnotationDeleteProcessor {
 
       if (group[0].groupType === AnnotationGroupType.linkedView) {
         return this.deleteLinkedView(group);
+      }
+
+      if (group[0].groupType === MiscFabricGroupType.selectionRectangle) {
+         return false; 
       }
 
       const tryDelete = (object) => {

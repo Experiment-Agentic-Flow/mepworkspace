@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableParallelCablesUi } from './cable-parallel-cables.ui';
 import { CableFacade, ParallelCablesSettings, ParallelCablesSettingsOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { Observable, of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { signal } from '@angular/core';
 import { NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { defNumberOptions } from '../../../test';

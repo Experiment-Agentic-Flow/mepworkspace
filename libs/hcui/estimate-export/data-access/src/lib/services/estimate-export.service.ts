@@ -1,7 +1,7 @@
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Injectable } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Workbook } from 'exceljs';
 import { combineLatest, from, Observable, Subject } from 'rxjs';
 import { HttpClient } from '@angular/common/http';

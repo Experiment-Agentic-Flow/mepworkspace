@@ -4,7 +4,7 @@ import { Assembly, AssemblyItem, AssemblyPriceLabor } from '@hcworkspace/hcui/ta
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -582,23 +582,40 @@ describe('AssemblyTakeoffEffects', () => {
   describe('generateLineItem$', () => {
     it('should dispatch the takeoff orchestrator generateLineItem action', () => {
       const storeMock = TestBed.inject(Store) as MockStore;
-      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { assemblyItems: [] } as any);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
+        assemblyItems: [],
+        assemblyType: AssemblyType.Count,
+        assemblyCategory: 'Category',
+      } as any);
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { catalog: 'test-catalog' } as any);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
       effect.generateLineItem$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(AssemblyAction.takeoffCommitted);
+      actions$.next(AssemblyAction.takeoffCommitted({}));
 
       // Assert
-      expect(emits[0]).toEqual(expect.objectContaining(TakeoffOrchestratorAction.generateLineItem({} as any)));
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.generateLineItem({
+          estimateLineItem: expect.objectContaining({
+            assemblyType: AssemblyType.Count,
+            assemblyCategory: 'Category',
+            catalog: 'test-catalog',
+            children: [],
+            isAssembly: true,
+          }),
+          annotationGroups: undefined,
+        })
+      );
     });
 
     it('should dispatch the takeoff orchestrator generateLineItem action with catalog from AssemblyTakeoffQuery', () => {
       const storeMock = TestBed.inject(Store) as MockStore;
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
         assemblyItems: [],
+        assemblyType: AssemblyType.Length,
+        assemblyCategory: 'Test Category',
         contentCatalog: 'test-catalog',
       } as any);
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {} as any);
@@ -607,10 +624,54 @@ describe('AssemblyTakeoffEffects', () => {
       effect.generateLineItem$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(AssemblyAction.takeoffCommitted);
+      actions$.next(AssemblyAction.takeoffCommitted({}));
 
       // Assert
-      expect(emits[0]).toEqual(expect.objectContaining(TakeoffOrchestratorAction.generateLineItem({} as any)));
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.generateLineItem({
+          estimateLineItem: expect.objectContaining({
+            assemblyType: AssemblyType.Length,
+            assemblyCategory: 'Test Category',
+            catalog: 'test-catalog',
+            children: [],
+            isAssembly: true,
+          }),
+          annotationGroups: undefined,
+        })
+      );
+    });
+
+    it('should pass annotationGroups to generateLineItem action', () => {
+      const annotationGroups = [
+        {
+          id: 'group1',
+          annotations: [{ id: '1' }],
+          drawingId: 'drawing1',
+          estimateId: 'estimate1',
+          estimateLineItemId: 'lineItem1',
+        },
+      ] as any[];
+
+      const storeMock = TestBed.inject(Store) as MockStore;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
+        assemblyItems: [],
+        assemblyType: AssemblyType.Count,
+      } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { catalog: 'test-catalog' } as any);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.generateLineItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.takeoffCommitted({ annotationGroups }));
+
+      // Assert
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.generateLineItem({
+          estimateLineItem: expect.any(Object),
+          annotationGroups,
+        })
+      );
     });
   });
 

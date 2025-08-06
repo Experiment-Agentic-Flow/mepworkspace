@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit, AfterViewChecked, AfterViewInit, ViewChild, ElementRef, signal } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';

@@ -1,16 +1,21 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal, EventEmitter } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DesignationsAutoCreateComponent } from './designations-auto-create.component';
 import { By } from '@angular/platform-browser';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
-import { MockComponent } from 'ng-mocks';
-import { EventEmitter } from '@angular/core';
+import { MockComponent, MockService } from 'ng-mocks';
+import { CanvasComponent, CanvasLassoToolbarComponent, CanvasLayoutComponent } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { CommonModule } from '@angular/common';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
   let fixture: ComponentFixture<DesignationsAutoCreateComponent>;
+  let aiDesignationsFacade: AiDesignationsFacade;
+  let authenticateApi: AuthenticateApi;
   
   // Mock translations for testing
   const translations = {
@@ -23,20 +28,45 @@ describe('DesignationsAutoCreateComponent ', () => {
   };
 
   beforeEach(() => {
+    aiDesignationsFacade = MockService(AiDesignationsFacade, {
+      showAISchedulesPreviewPanel: signal(false),
+      aiSelectedDrawing: signal(null)
+    });
+
+    authenticateApi = MockService(AuthenticateApi, {
+      userId: signal('test-user-id'),
+      userName: signal('Test User')
+    });
+
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [
         DesignationsAutoCreateComponent,
+        MockComponent(CanvasComponent),
         MockComponent(DesignationsDrawingThumbnailsListComponent),
+        MockComponent(CanvasLayoutComponent),
+        MockComponent(CanvasLassoToolbarComponent),
         TranslocoTestingModule.forRoot({
           langs: { en: translations },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en'
           }
-        })
-      ]
+        }),
+        // Add CommonModule for ngIf support in standalone component
+        CommonModule
+      ],
+      providers: [
+        { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
+        { provide: AuthenticateApi, useValue: authenticateApi }
+      ],
     }).compileComponents();
+    TestBed.overrideComponent(DesignationsAutoCreateComponent, {
+      set: {
+        imports: [TranslocoTestingModule, CommonModule],
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
+    });
   });
 
   function initComponent() {
@@ -50,13 +80,20 @@ describe('DesignationsAutoCreateComponent ', () => {
     expect(component).toBeTruthy();
   });
   
+  describe('initialization', () => {
+    it('should initialize with default user settings', () => {
+      initComponent();
+      expect(component.defaultUserSettings.userId).toBe('test-user-id');
+      expect(component.defaultUserSettings.userName).toBe('Test User');
+    });
+  });
+
   describe('conditional rendering', () => {
     it('should display "no drawing selected" message when selectedDrawing is null', () => {
       initComponent();
       // Default state: selectedDrawing is null
       
       // Verify the message is displayed
-      component.selectedDrawing = null; // Ensure selectedDrawing is null
       fixture.detectChanges();
 
       const noDrawingContainer = fixture.debugElement.query(By.css('#noDrawingSelectedContainer'));
@@ -69,14 +106,9 @@ describe('DesignationsAutoCreateComponent ', () => {
     });
 
     it('should not display "no drawing selected" message when a drawing is selected', () => {
+      aiDesignationsFacade.aiSelectedDrawing = signal({ id: '1', name: 'Test Drawing', isDigitalDrawing: true } as Drawing);
       initComponent();
       
-      // Set selectedDrawing to a mock drawing
-      component.selectedDrawing = { 
-        id: '1', 
-        name: 'Test Drawing',
-        isDigitalDrawing: true
-      } as Drawing;
       fixture.detectChanges();
       
       // Verify the message is not displayed
@@ -88,13 +120,88 @@ describe('DesignationsAutoCreateComponent ', () => {
 
   describe('onSelectedDrawingChanged', () => {
     it('should set the selected drawing', () => {
+      jest.spyOn(aiDesignationsFacade, 'aiDrawingSelected');
       initComponent();    
       
       // Simulate selection change
-      const mockDrawing = { id: '1', name: 'Test Drawing', isDigitalDrawing: true };
+      const mockDrawing = { id: '1', scheduleName: 'Test Drawing', isDigitalDrawing: true };
       component.onSelectedDrawingChanged(<any>mockDrawing);
       
-      expect(component.selectedDrawing).toBe(mockDrawing);
+      expect(aiDesignationsFacade.aiDrawingSelected).toHaveBeenCalledWith(mockDrawing);
+    });
+  });
+
+  describe('onImportMockDataButtonClicked', () => {
+    it('should call AiDesignationsFacade.onDrawingThumbnailSelected with selectedDrawing id when clicked', () => {
+      aiDesignationsFacade.aiSelectedDrawing = signal({ id: '123', name: 'Test Drawing', isDigitalDrawing: true } as Drawing);
+
+      initComponent();
+      
+      // Spy on the facade method
+      jest.spyOn(aiDesignationsFacade, 'onDrawingThumbnailSelected');
+      
+      // Call the method with a mock event
+      component.onImportMockDataButtonClicked(new Event('click'));
+      
+      // Verify the facade method was called with the correct ID
+      expect(aiDesignationsFacade .onDrawingThumbnailSelected).toHaveBeenCalledWith('123');
+    });
+    
+    it('should call AiDesignationsFacade.onDrawingThumbnailSelected with undefined when no drawing selected', () => {
+      aiDesignationsFacade.aiSelectedDrawing = signal(null);
+      
+      initComponent();
+      
+      // Spy on the facade method
+      jest.spyOn(aiDesignationsFacade, 'onDrawingThumbnailSelected');
+      
+      // Call the method with a mock event
+      component.onImportMockDataButtonClicked(new Event('click'));
+      
+      // Verify the facade method was called with undefined
+      expect(aiDesignationsFacade.onDrawingThumbnailSelected).toHaveBeenCalledWith(undefined);
+    });
+  });
+
+  describe('onCancelButtonClicked', () => {
+    it('should emit cancelButtonClicked event when called', () => {
+      initComponent();
+      
+      // Spy on the output event
+      jest.spyOn(component.cancelButtonClicked, 'emit');
+      
+      // Call the method with a mock event
+      component.onCancelButtonClicked(new Event('click'));
+      
+      // Verify the event was emitted
+      expect(component.cancelButtonClicked.emit).toHaveBeenCalled();
+    });
+  });
+
+  describe('onCloseSchedulesPanel', () => {
+    it('should call AiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked when called', () => {
+      initComponent();
+      
+      // Spy on the facade method
+      jest.spyOn(aiDesignationsFacade, 'onShowHideAISChedulesPreviewPanelClicked');
+      
+      // Call the method
+      component.onCloseSchedulesPanel();
+      
+      // Verify the facade method was called
+      expect(aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked).toHaveBeenCalled();
+    });
+  });
+
+  describe('showPreviewPanel', () => {
+    it('should reference the showAISchedulesPreviewPanel signal from AiDesignationsFacade', () => {
+      initComponent();
+      
+      // Test that the component property references the facade signal
+      expect(component.showPreviewPanel).toBe(aiDesignationsFacade.showAISchedulesPreviewPanel);
+      
+      // Verify the signal value is properly accessed
+      expect(component.showPreviewPanel()).toBe(false);
     });
   });
 

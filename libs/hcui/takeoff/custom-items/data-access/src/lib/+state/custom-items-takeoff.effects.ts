@@ -131,13 +131,13 @@ export class CustomItemsTakeoffEffects {
     this.actions$.pipe(
       ofType(createCustomItemPanelActions.takeoffCommitted,customItemTakeoffPanelActions.takeoffCommitted),
       withLatestFrom(this.store.select(CustomItemsTakeoffQuery.getCustomItemsTakeoffState)),
-      map(([_, state]) => {
+      map(([action, state]) => {
         const line: Partial<EstimateLineItem> = {
           sizeString: state.contentSize,
           sizes: state.sizeDimensions,
           catalog: <Catalog>state.contentCatalog,
         };
-        return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
+        return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line, annotationGroups: action?.annotationGroups });
       })
     )
   );

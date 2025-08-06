@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { FavoriteListsApi } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/api';
 import { FavoriteListsApiService } from './api-services/favorite-lists-api.service';

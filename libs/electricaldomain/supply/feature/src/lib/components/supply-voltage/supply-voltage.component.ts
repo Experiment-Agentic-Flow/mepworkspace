@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, Signal } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import { set1PhaseVoltage, set3PhaseVoltage, SupplyEntity, SupplyFacade, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import { isNumberValid } from "../../../../../../common/data-access/src/lib/common.functions";

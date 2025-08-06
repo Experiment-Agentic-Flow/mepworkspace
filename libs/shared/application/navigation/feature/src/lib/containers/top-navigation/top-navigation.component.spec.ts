@@ -5,7 +5,7 @@ import {
   NAVIGATION_STATE_SERVICE,
   UserSettingsMenuComponent,
 } from '@hcworkspace/shared/application/navigation/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockProvider, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

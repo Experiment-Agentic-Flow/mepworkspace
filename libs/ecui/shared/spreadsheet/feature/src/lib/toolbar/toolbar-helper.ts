@@ -1,4 +1,4 @@
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { CommandRouter, CommandState, FindCommandNames, ViewSelection } from "@hcworkspace/ecui/ui-common";
 import { UndoRedoStack } from "@hcworkspace/ecui/utils-common";
 import { Subscription } from "rxjs";

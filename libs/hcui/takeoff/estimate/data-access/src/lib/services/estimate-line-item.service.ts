@@ -1,24 +1,24 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api'; //accessToken?
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
+import { Observable } from 'rxjs';
 import { take, tap } from 'rxjs/operators';
 import { auditTrailLoadedSuccess } from '../+state/estimate-takeoff.actions';
 import { EstimateTakeoffPartialState } from '../+state/estimate-takeoff.reducer';
 import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
-import { AuditTrailLoadService } from './audit-trail-load.service';
 import { AssemblyCalculationService } from './assembly-calculation.service';
-import { Observable } from 'rxjs';
-import { AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api'; //accessToken?
-import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
+import { AuditTrailLoadService } from './audit-trail-load.service';
 @Injectable({
   providedIn: 'root',
 })
@@ -41,7 +41,10 @@ export class EstimateLineItemService {
   }
 
   editAssembly(assembly: EstimateLineItem) {
-    return this.httpClient.post<EstimateLineItem>(`${this.estimateLineItemBaseURI}/v2/assemblylineitem/replace`, assembly);
+    return this.httpClient.post<EstimateLineItem>(
+      `${this.estimateLineItemBaseURI}/v2/assemblylineitem/replace`,
+      assembly
+    );
   }
 
   createComponentLineItem(estimateLineItem: EstimateLineItem) {
@@ -76,15 +79,6 @@ export class EstimateLineItemService {
 
     const url = `${this.estimateLineItemBaseURI}/v2/assemblylineitem/calculate-pricelabor`;
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
-  }
-
-  updateEstimateLineItemQuantity(estimateLineItemId: string, quantityNum: number) {
-    const formData = new FormData();
-
-    formData.append('key', estimateLineItemId);
-    formData.append('values', JSON.stringify({ quantity: quantityNum }));
-
-    return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`, formData);
   }
 
   updateLineItemQuantities(estimateLineItemId: string, count: number, length: number) {
@@ -193,13 +187,13 @@ export class EstimateLineItemService {
       workBreakdown1: item.workBreakdown1,
       workBreakdown2: item.workBreakdown2,
       workBreakdown3: item.workBreakdown3,
-    workBreakdown4: item.workBreakdown4,
+      workBreakdown4: item.workBreakdown4,
     }));
 
-    return this.httpClient.post<boolean>(
-      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/duplicate`,
-      { duplicateLineItems, estimateId }
-    );
+    return this.httpClient.post<boolean>(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/duplicate`, {
+      duplicateLineItems,
+      estimateId,
+    });
   }
 
   deleteEstimateLineItems(keys: string[]) {
@@ -215,18 +209,14 @@ export class EstimateLineItemService {
   }
 
   updateEstimateLineItemsWbs(wbsUpdaterequest: WbsUpdate): Observable<boolean> {
-
-    return this.httpClient.post<boolean>(
-      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/wbsupdate`,
-      {
-        EstimateId: wbsUpdaterequest.estimateId,
-        LineIds: wbsUpdaterequest.lineIds,
-        WorkBreakdown1: wbsUpdaterequest.workBreakdown1,
-        WorkBreakdown2: wbsUpdaterequest.workBreakdown2,
-        WorkBreakdown3: wbsUpdaterequest.workBreakdown3,
-        WorkBreakdown4: wbsUpdaterequest.workBreakdown4
-      }
-    );
+    return this.httpClient.post<boolean>(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/wbsupdate`, {
+      EstimateId: wbsUpdaterequest.estimateId,
+      LineIds: wbsUpdaterequest.lineIds,
+      WorkBreakdown1: wbsUpdaterequest.workBreakdown1,
+      WorkBreakdown2: wbsUpdaterequest.workBreakdown2,
+      WorkBreakdown3: wbsUpdaterequest.workBreakdown3,
+      WorkBreakdown4: wbsUpdaterequest.workBreakdown4,
+    });
   }
 
   private onErrorHandler(method, error: Error) {
