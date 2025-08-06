@@ -25,4 +25,7 @@ export const takeoffCommitted = createAction(
   props<{ annotationGroups?: AnnotationGroup[] }>()
 );
 
-export const takeoffEdited = createAction('[Assembly Takeoff] Assembly Takeoff Edited');
+export const takeoffEdited = createAction(
+  '[Assembly Takeoff] Assembly Takeoff Edited',
+  props<{ drawingId: string }>()
+);;
