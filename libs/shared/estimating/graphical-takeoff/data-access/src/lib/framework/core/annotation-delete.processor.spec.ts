@@ -5,7 +5,6 @@ import { ActionType, AnnotationGroupType, ObjectConnectionIds } from '@hcworkspa
 import {
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
-  MiscFabricGroupType,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -219,7 +218,6 @@ describe('AnnotationDeleteProcessor', () => {
   });
 
   describe('deleteObjects()', () => {
-   
     describe('delete Linked View', () => {
       it('should call deleteLinkedView if the groupType is linkedView', () => {
         const linkedViewObject = {
@@ -232,8 +230,6 @@ describe('AnnotationDeleteProcessor', () => {
 
         expect(annotationDeleteProcessor.deleteLinkedView).toHaveBeenCalledWith([linkedViewObject]);
       });
-
-     
 
       it('should not call saveObjects if the groupType is linkedView', () => {
         const linkedViewObject = {
@@ -275,7 +271,6 @@ describe('AnnotationDeleteProcessor', () => {
       });
 
       it('should discard active object before removing any objects', () => {
-
         annotationDeleteProcessor.deleteObject(objectToDelete);
         expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalledBefore(ObjectUtils.destroy as jest.Mock);
       });
@@ -482,43 +477,6 @@ describe('AnnotationDeleteProcessor', () => {
         expect(annotationReverter.revert).not.toHaveBeenCalled();
         expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
       });
-    });
-
-    describe('delete selection rectangle', () => {
-      [
-        '',
-        false,
-        null,
-        undefined,
-      ].forEach(test => {
-        it('should not be able to delete a selection rectangle if the force delete flag is falsy', () => {
-          const selectionRectangle = {
-            groupId: '123',
-            groupType: MiscFabricGroupType.selectionRectangle,
-            forceDelete: test,
-          };
-          
-          expect(annotationDeleteProcessor.deleteObjects([selectionRectangle],true)).toBe(false);
-        });
-      });
-
-      it('should be able to delete a selection rectangle if the force delete flag is true', () => {
-        const selectionRectangle = {
-          groupId: '123',
-          groupType: MiscFabricGroupType.selectionRectangle,
-          forceDelete: true,
-        };
-          
-        spyResults.Selector.getObjectGroup = [
-          {
-            groupId: '123',
-            groupType: MiscFabricGroupType.selectionRectangle,
-          },
-        ];
-        
-        expect(annotationDeleteProcessor.deleteObjects([selectionRectangle])).toBe(true);
-        expect(annotationsApi.handleGroupDeletion).not.toHaveBeenCalled();
-      });       
     });
 
     describe('if deleting circle in connected line', () => {

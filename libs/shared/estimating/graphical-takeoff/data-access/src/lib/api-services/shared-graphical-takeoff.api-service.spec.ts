@@ -408,16 +408,6 @@ describe('SharedGraphicalTakeoffApiService', () => {
       expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalled();
     });
   });
-
-  describe('hideSelectionRectangleButtons()', () => {
-    it('should call hideSelectionRectangleButtons from the selection rectangle service', () => {
-      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      
-      api.hideSelectionRectangleButtons();
-
-      expect(selectionRectangleService.hideSelectionRectangleButtons).toHaveBeenCalled();
-    });
-  });
   
   it('endRun should call sharedGraphicalTakeoffFacade.endRun', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);

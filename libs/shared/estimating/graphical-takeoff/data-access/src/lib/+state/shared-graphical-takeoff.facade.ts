@@ -59,7 +59,7 @@ export class SharedGraphicalTakeoffFacade {
     private readonly estimatesApi: EstimatesApi,
     private readonly featureFlagsApi: FeatureFlagsApi,
     private readonly sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
-    private readonly store: Store,
+    private readonly store: Store
   ) {}
 
   readonly adderOrElevationValue = computed(() => {
