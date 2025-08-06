@@ -1,4 +1,3 @@
-// @import 'libs/shared/styles/src/lib/variables';
 @use 'trimbleThemes/theme.scss' as *;
 
 :host {
@@ -7,42 +6,25 @@
   display: block;
 }
 
-// .dx-row .dx-data-row .dx-column-lines {
-//       &:hover {
-//       background-color: $col_blue_pale_2;
-//     }
-// }
-
 .contact-select-wrapper {
   width: 100%;
   height: 100%;
   position: relative;
   display: flex;
   align-items: center;
-  // background-color: transparent;
   
   &.dropdown-field {
     cursor: pointer;
     width: 100%;
     height: 100%;
-    
-    // Add hover effect to indicate it's interactive
-    // &:hover {
-    //   background-color: rgba(0, 0, 0, 0.02);
-    // }
-    // &:hover {
-    //   background-color: $col_blue_pale_2;
-    // }
-    // dx-row dx-data-row dx-column-lines
   }
   
-  // Make the dropdown work in both editing and non-editing modes
   ::ng-deep .ng-select {
     width: 100%;
     height: 100%;
     min-height: 30px;
     display: flex;
-    z-index: 1000; // Ensure it appears above other elements
+    z-index: 1000; 
     background-color: transparent !important;
     
     &.read-only-appearance {
@@ -61,19 +43,16 @@
           padding-left: 0;
         }
         
-        // Style the default arrow rather than hiding it
         .ng-arrow-wrapper {
           display: flex !important;
           align-items: center;
           justify-content: center;
           
           .ng-arrow {
-            // border-color: var(--primary-color, #0696D7) transparent transparent;
             border-width: 5px 5px 2.5px;
           }
         }
         
-        // Only hide the clear button
         .ng-clear-wrapper {
           display: none;
         }
@@ -86,7 +65,6 @@
           
           .ng-arrow-wrapper {
             .ng-arrow {
-              // border-color: transparent transparent var(--primary-color, #0696D7);
               border-width: 0 5px 5px;
             }
           }
@@ -94,46 +72,29 @@
       }
     }
     
-    .ng-dropdown-panel {
-      z-index: 2000; // Ensure dropdown appears above other elements
-    }
-    
-    // Make sure the ng-select is always clickable
     pointer-events: all !important;
   }
 }
 
 
 .selected-contact {
-  // position: relative;///
   width: 100%;
-  // display: flex;
-  // align-items: center;
-  // width: 100%;
-  // position: relative;
-  // padding-right: 25px; /* Make room for the clear icon */
 }
 
 .contact-option {
-  // padding: 5px 10px;
   font-size: 14px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  // flex: 1;
-  padding-left: 10px; // Make space for the search icon
-  padding-right: 30px; // Make space for the clear icon
+  padding-left: 10px;
+  padding-right: 30px; 
   width: 100%;
-  // &:hover {
-  //   background-color: $col_blue_pale_2;
-  // }
 }
 
 .selected-clear-icon {
   position: absolute;
-  right: 30px; //30px
+  right: 30px;
   top: 40%;
-  // transform: translateY(-50%);//comment out
   cursor: pointer;
   z-index: 10;
   
@@ -147,7 +108,6 @@
   }
 }
 
-// Search header and clear button styling
 .search-header {
   position: relative;
   width: 100%;
@@ -163,8 +123,8 @@
   }
   
   .search-input {
-    padding-left: 30px; // Make space for the search icon
-    padding-right: 30px; // Make space for the clear icon
+    padding-left: 30px; 
+    padding-right: 30px; 
     width: 100%;
   }
   
@@ -191,8 +151,6 @@
   padding: 0px;
   font-weight: 500;
   text-align: left;
-  // color: var(--primary-color, #0696D7);
-  // border-top: 1px solid var(--border-color-light, #e0e0e0);
   cursor: pointer;
   position: relative;
 
@@ -201,10 +159,8 @@
     border-bottom: 1px solid var(--border-color-light, #e0e0e0);
   }
   
-  // Add plus icon before the text
   &.create-action {
     padding: 15px 10px;
-    // border-top: 1px solid var(--border-color-light, #e0e0e0);
     &:before {
       content: "+";
       margin-right: 5px;
@@ -218,7 +174,6 @@
   }
 }
 
-// Ensure dropdown is properly sized in grid cell
 ::ng-deep {
   .ng-select.contact-dropdown {
     width: 100%;
@@ -235,10 +190,9 @@
       width: auto !important;
       min-width: 250px !important;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-      z-index: 1050 !important; // Increase z-index to ensure dropdown appears above grid
-      transform-origin: center top; // Ensure proper positioning
+      z-index: 1050 !important; 
+      transform-origin: center top; 
       
-      // Style the header with search input
       .ng-dropdown-header {
         padding: 8px;
         border-bottom: 1px solid var(--border-color-light, #e0e0e0);
@@ -255,31 +209,16 @@
             
             &:focus {
               outline: none;
-              // border-color: var(--primary-color, #0696D7);
               box-shadow: 0 0 0 2px rgba(6, 150, 215, 0.2);
             }
           }
         }
       }
-      
-      // Fix for footer template padding
-      // .ng-dropdown-footer {
-      //   // padding-left: 0 !important;
-      //   // padding-right: 0 !important;
-      //   padding: 0 !important;
-        
-      //   // Make footer actions take full width
-      //   .footer-action {
-      //     width: 100%;
-      //     box-sizing: border-box;
-      //   }
-      // }
-      
+
       .ng-dropdown-panel-items {
         max-height: 250px;
         overflow-y: auto;
         
-        // Add styles for the highlighted class used by mepNgOptionHighlight
         .highlighted {
           font-weight: bold;
           background-color: rgba(0, 0, 0, 0.1);
@@ -298,43 +237,10 @@
 
 ::ng-deep { 
   .ng-dropdown-panel {
-    // width: auto !important;
-    // min-width: 250px !important;
-    // box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    // z-index: 1050 !important; // Increase z-index to ensure dropdown appears above grid
-    // transform-origin: center top; // Ensure proper positioning
-    
-    // // Style the header with search input
-    // .ng-dropdown-header {
-    //   padding: 8px;
-    //   border-bottom: 1px solid var(--border-color-light, #e0e0e0);
-      
-    //   .search-header {
-    //     width: 100%;
-        
-    //     .search-input {
-    //       width: 100%;
-    //       padding: 8px;
-    //       border: 1px solid var(--border-color, #ccc);
-    //       border-radius: 4px;
-    //       font-size: 14px;
-          
-    //       &:focus {
-    //         outline: none;
-    //         // border-color: var(--primary-color, #0696D7);
-    //         box-shadow: 0 0 0 2px rgba(6, 150, 215, 0.2);
-    //       }
-    //     }
-    //   }
-    // }
-    
-    // Fix for footer template padding
     .ng-dropdown-footer {
-      // padding-left: 0 !important;
-      // padding-right: 0 !important;
+
       padding: 0 !important;
       
-      // Make footer actions take full width
       .footer-action {
         width: 100%;
         box-sizing: border-box;
