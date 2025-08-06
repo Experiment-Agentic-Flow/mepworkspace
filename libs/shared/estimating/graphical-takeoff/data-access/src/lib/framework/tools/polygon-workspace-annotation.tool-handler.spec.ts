@@ -168,7 +168,6 @@ describe('PolygonWorkspaceAnnotationToolHandler', () => {
     tool.initialize(ActiveCanvas.canvas);
 
     jest.spyOn(ActiveCanvas.line1Text, 'set');
-    jest.spyOn(ActiveCanvas.canvas, 'remove');
 
     jest.spyOn(ObjectUtils, 'destroy').mockImplementation();
 

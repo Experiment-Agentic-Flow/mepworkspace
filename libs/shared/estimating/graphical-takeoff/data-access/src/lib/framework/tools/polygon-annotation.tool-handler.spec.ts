@@ -149,13 +149,9 @@ describe('PolygonAnnotationToolHandler', () => {
 
     canvas = FabricCanvasMock.getCanvas();
 
-    ActiveCanvas.line1Text = {
-      set: jest.fn().mockName('ActiveCanvas.line1Text.set'),
-      type: MiscFabricType.text,
-    } as any as fabric.Text;
-    jest.spyOn(canvas, 'remove');
+    jest.spyOn(ActiveCanvas.line1Text, 'set').mockImplementation();
 
-    jest.spyOn(ObjectUtils, 'destroy').mockImplementation(() => {});
+    jest.spyOn(ObjectUtils, 'destroy').mockImplementation();
 
     tool = TestBed.configureTestingModule({
       providers: [
