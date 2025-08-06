@@ -264,7 +264,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheAuditTrailGridContainsTheAssemblyLibraryItemWithCompanyNetPrice()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _AssemblyCompanyNetPrice, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _AssemblyCompanyNetPrice, 0, scrollRequired: false, necessarToScrollRight: true, scrollFullscreenAndSplitWindows: true);
     }
 
     [Then(@"the Audit Trail Grid contains the Favorite item with company net price")]
@@ -337,7 +337,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheAuditTrailGridContainsTheAssemblyLibraryItemWithCompanyLaborWithNecaLabor()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _AssemblyCompanyNecaLabor, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _AssemblyCompanyNecaLabor, 0, scrollRequired: false, necessarToScrollRight: true, scrollFullscreenAndSplitWindows: true);
     }
 
     [Then(@"the Audit Trail Grid contains the Trimble Assembly with company labor item")]
