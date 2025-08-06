@@ -294,14 +294,14 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheSummaryAndAuditTrailValuesAreCalculatedUsingUserPriceValues()
     {
       _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyNetPriceToUserPriceForTradeServiceItem);
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _editCompanyNetPriceToUserPriceForTradeServiceItem, false, false);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _editCompanyNetPriceToUserPriceForTradeServiceItem, false, scrollRequired:false, scrollFullscreenAndSplitWindows: true);
     }
 
     [Then(@"the Summary and Audit Trail values are calculated using user labor values")]
     public void ThenTheSummaryAndAuditTrailValuesAreCalculatedUsingUserLaborValues()
     {
       _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyLaborToUserLaborForTradeServiceItem);
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _editCompanyLaborToUserLaborForTradeServiceItem, false, false);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _editCompanyLaborToUserLaborForTradeServiceItem, false, scrollRequired: false, scrollFullscreenAndSplitWindows: true);
     }
 
     [Then(@"the original price values are used in Audit Trail and Summary")]
