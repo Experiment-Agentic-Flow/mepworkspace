@@ -26,9 +26,9 @@ export class QuantityTakeoffManagerEffects {
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.itemDelete),
       concatMap((action) =>
-        this.quantityTakeoffService.updateTakeoffItem(action.deletedItem).pipe(
+        this.quantityTakeoffService.updateTakeoffItem(action.deleteRequest).pipe(
           map((result) => {
-            return QuantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds : [action.deletedItem.id] });
+            return QuantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds : [action.deleteRequest.id] });
           }),
           catchError(() => {
             this.toastService.error(
@@ -142,7 +142,6 @@ export class QuantityTakeoffManagerEffects {
       ofType(QuantityTakeoffManagerAction.publishTakeoffData),
       exhaustMap(({ takeoffDataPublishRequest }) =>
         this.quantityTakeoffOPFSService.loadEstimateItems(
-          takeoffDataPublishRequest.estimateId,
           takeoffDataPublishRequest.activeColumns
         ).pipe(
           switchMap((connectFileItems) =>

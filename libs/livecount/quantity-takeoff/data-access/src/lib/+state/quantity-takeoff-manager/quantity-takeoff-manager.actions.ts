@@ -57,7 +57,7 @@ export const resetIsTakeoffManagerLoaded = createAction(
 );
 export const itemDelete = createAction(
   QuantityTakeoffManagerActionTypes.ItemDelete, 
-  props<{ deletedItem: ChangeSetUpdateRequest }>()
+  props<{ deleteRequest: ChangeSetUpdateRequest }>()
 );
 export const itemDeleteSuccess = createAction(
   QuantityTakeoffManagerActionTypes.ItemDeleteSuccess,
