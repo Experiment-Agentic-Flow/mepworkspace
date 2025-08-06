@@ -296,7 +296,7 @@ describe('TakeoffOrchestrator Actions', () => {
     const drawingId = 'drawing-123';
     const action = TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
       errorMessage: errorMessage,
-      drawingId: drawingId
+      drawingId: drawingId,
     });
 
     expect(action.type).toBe('[TakeoffOrchestrator] Update Takeoff By Scale Change Failed');
@@ -305,32 +305,37 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   describe('Edit Typical actions', () => {
-    it('should return editTypical action', () => {
-      expect(
-        TakeoffOrchestratorActions.editTypical({
-          editTypicalRequest: {
-            estimateId: 'estimateId',
-            editTypicalData: {
-              typicalHeaderId: 'typicalHeaderId',
-              typicalHeaderName: 'Test Typical',
-              categoryId: 'categoryId',
-              categoryName: 'categoryName',
-              items: [],
-              tags: []
-            },
-            deletedLineItemIdsWithLinkedAnnotations: ['item1', 'item2']
+    it('should create editTypical action with correct payload and type', () => {
+      const payload = {
+        editTypicalRequest: {
+          estimateId: 'estimateId',
+          editTypicalData: {
+            typicalHeaderId: 'typicalHeaderId',
+            typicalHeaderName: 'Test Typical',
+            categoryId: 'categoryId',
+            categoryName: 'categoryName',
+            items: [],
+            tags: [],
           },
-        }).type
-      ).toBe('[TakeoffOrchestrator] Edit Typical');
+          annotationGroupIdsToDelete: ['annotation1', 'annotation2'],
+        },
+      };
+      const action = TakeoffOrchestratorActions.editTypical(payload);
+      expect(action.type).toBe('[TakeoffOrchestrator] Edit Typical');
+      expect(action.editTypicalRequest).toEqual(payload.editTypicalRequest);
     });
 
-    it('should return editTypicalSuccess action', () => {
-      expect(
-        TakeoffOrchestratorActions.editTypicalSuccess({
-          success: true,
-          typicalHeaderId: 'typicalHeaderId',
-        }).type
-      ).toBe('[TakeoffOrchestrator] Edit Typical Success');
+    it('should create editTypicalSuccess action with all properties', () => {
+      const payload = {
+        success: true,
+        typicalHeaderId: 'typicalHeaderId',
+        deletedAnnotationGroupIds: ['a1', 'a2'],
+      };
+      const action = TakeoffOrchestratorActions.editTypicalSuccess(payload);
+      expect(action.type).toBe('[TakeoffOrchestrator] Edit Typical Success');
+      expect(action.success).toBe(true);
+      expect(action.typicalHeaderId).toBe('typicalHeaderId');
+      expect(action.deletedAnnotationGroupIds).toEqual(['a1', 'a2']);
     });
 
     it('should return editTypicalFailed action', () => {

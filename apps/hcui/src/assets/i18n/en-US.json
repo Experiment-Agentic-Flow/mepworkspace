@@ -587,9 +587,6 @@
     "drawingCompare": {
       "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
     },
-    "deleteTakeoff": {
-      "successDelete": "Successfully deleted"
-    },
     "linkAnnotation": {
       "successLink": "Successfully linked item to annotation"
     },
