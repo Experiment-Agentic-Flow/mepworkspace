@@ -16,6 +16,7 @@ export class AutomaticFittingsSolverService {
     bendAngle: number,
     annotationGroupId: string,
     annotationId: string,
+    drawingId: string
   ): Partial<EstimateLineItem> {
 
     let itemDescription = `${this.translocoService.translate(
@@ -30,6 +31,7 @@ export class AutomaticFittingsSolverService {
       },
       catalog: Catalog.Custom,
       discountMultiplier: 1,
+      drawingId: drawingId,
       id: Guid.create().toString(),
       isAutomaticFitting: true,
       isAssembly: false,
