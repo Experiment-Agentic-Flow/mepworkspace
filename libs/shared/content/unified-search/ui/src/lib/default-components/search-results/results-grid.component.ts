@@ -16,7 +16,7 @@ import {
   MEPGridOptions,
   MEPGridHelperService,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Subject } from 'rxjs';

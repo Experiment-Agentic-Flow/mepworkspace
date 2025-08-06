@@ -11,7 +11,7 @@ import {
   setLoadTypeSocketNotInDwelling,
   setLoadTypeSocketUsedByInstructedOrSkilledPerson, setLoadTypeSocketUsedUnderSupervision
 } from '@hcworkspace/electricaldomain/load/data-access';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions, Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';

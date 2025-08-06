@@ -5,7 +5,7 @@ import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { MainPageBreadcrumbResolver } from './main-page-breadcrumb.resolver';
 import { of } from 'rxjs';
 import { EstimateNameBreadcrumbResolver } from './estimate-name-breadcrumb.resolver';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../transloco.scope';
 import { MockService } from 'ng-mocks';
 import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';

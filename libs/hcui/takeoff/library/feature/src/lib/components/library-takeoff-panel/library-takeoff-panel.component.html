@@ -3,7 +3,7 @@
   data-test="libraryTakeoffPanel"
   data-product-id="libraryTakeoffPanel"
   [title]="'coreTakeoffFeature.takeoffPanel.takeoffItem' | transloco"
-  (committed)="onTakeoffCommitted()"
+  (committed)="onTakeoffCommitted($event)"
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-library-takeoff-detail [takeoffForm]="form"></mep-library-takeoff-detail>

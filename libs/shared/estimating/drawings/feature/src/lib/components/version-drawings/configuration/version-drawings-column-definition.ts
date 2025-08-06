@@ -4,7 +4,7 @@ import {
   MEPColumnOptions,
   getDateFormatter,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingFullNameCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 

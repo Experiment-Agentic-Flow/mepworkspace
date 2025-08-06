@@ -6,8 +6,8 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { CanvasSettings, verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxNumberBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';

@@ -120,7 +120,7 @@ export class LibraryTakeoffEffects {
     this.actions$.pipe(
       ofType(LibraryTakeoffAction.takeoffCommitted),
       withLatestFrom(this.store.select(LibraryTakeoffQuery.getLibraryTakeoffState)),
-      map(([_, state]) => {
+      map(([action, state]) => {
         const line: Partial<EstimateLineItem> = {
           catalog: state.contentCatalog as any,
           sizeString: state.itemSize,
@@ -138,7 +138,7 @@ export class LibraryTakeoffEffects {
           laborOrigin: state.laborOrigin,
           laborType: state.laborType,
         };
-        return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
+        return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line, annotationGroups: action?.annotationGroups });
       })
     )
   );

@@ -1,8 +1,8 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, EMPTY, throwError } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EditAssembliesHeaderComponent } from './edit-assemblies-header.component';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { AssembliesFacade, Assembly, LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { MockComponent } from 'ng-mocks';
 import { TextInputComponent, CustomCheckBoxComponent, TextInputLogic, KeyboardEventKey, SnackbarService } from '@hcworkspace/ecui/ui-common';

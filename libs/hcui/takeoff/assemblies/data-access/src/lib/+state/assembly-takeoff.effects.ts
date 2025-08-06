@@ -155,7 +155,7 @@ export class AssemblyTakeoffEffects {
     this.actions$.pipe(
       ofType(AssemblyAction.takeoffCommitted),
       withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState), this.store.select(CoreTakeoffQuery.getTakeoff)),
-      map(([_, assemblyTakeoff, coreTakeoff]) => {
+      map(([action, assemblyTakeoff, coreTakeoff]) => {
         // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
         const line: Partial<EstimateLineItem> =
         {
@@ -169,7 +169,7 @@ export class AssemblyTakeoffEffects {
           isAssembly: true
         };
 
-        return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
+        return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line, annotationGroups: action?.annotationGroups });
       })
     )
   );
@@ -185,6 +185,7 @@ export class AssemblyTakeoffEffects {
           assemblyCount: coreTakeoff.count || undefined,
           assemblyLength: coreTakeoff.length || undefined,
           assemblyType: assemblyTakeoff.assemblyType,
+          assemblyCategory: assemblyTakeoff.assemblyCategory,
           catalog: assemblyTakeoff.contentCatalog as Catalog || coreTakeoff.catalog as Catalog,
           // Need to modify the orchestrator which is a down stream consumer (as part of HON-23650) to remove casting below
           children: assemblyTakeoff.assemblyItems.map(this.assemblyMapperService.mapAssemblyItemToLineItem) as EstimateLineItem[],

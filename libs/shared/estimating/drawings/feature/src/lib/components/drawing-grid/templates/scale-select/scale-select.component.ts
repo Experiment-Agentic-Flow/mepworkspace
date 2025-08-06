@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { DxTooltipModule } from 'devextreme-angular';
 import { isDetectedScaleInUse, isDetectedScaleNotFound } from '../../../../services/scale-detection.utils';
 import { ScalesService } from '../../../../services/scales.service';

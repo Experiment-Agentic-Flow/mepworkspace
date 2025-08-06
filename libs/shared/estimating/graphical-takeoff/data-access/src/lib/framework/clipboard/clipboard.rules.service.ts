@@ -3,7 +3,7 @@ import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimat
 import { ObjectValidator } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ObjectUtils } from '../core/utilities.object';
 import { RuleResult, RuleResultFactory } from './rule-result';
 

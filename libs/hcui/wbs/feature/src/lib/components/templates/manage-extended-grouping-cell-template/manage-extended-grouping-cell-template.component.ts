@@ -4,7 +4,7 @@ import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Guid } from 'guid-typescript';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-manage-extended-grouping-cell-template',

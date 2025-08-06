@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
+import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Actions, ofType } from '@ngrx/effects';
@@ -9,14 +10,12 @@ import * as EstimateTakeoffBroadcastActions from './estimate-takeoff-broadcast.a
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
-import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EstimateTakeoffFacade {
-  isLineItemQuantityUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemQuantityUpdated);
-  isLineItemQuantitiesUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemQuantitiesUpdated);
+  isLineItemsQuantitiesUpdated$ = this.store.select(estimateTakeoffQuery.getIsLineItemsQuantitiesUpdated);
   isAuditTrailLoaded$ = this.store.select(estimateTakeoffQuery.getIsAuditTrailLoaded);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
@@ -77,7 +76,7 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.deleteLineItemsByAnnotationGroup({ itemIds, fittingId }));
   }
 
-  deleteLineItemsByAnnotations(itemIds: string[], annotationDetails: any) {
+  deleteLineItemsByAnnotations(itemIds: string[], annotationDetails: any[]) {
     this.store.dispatch(EstimateTakeoffActions.deleteLineItemsByAnnotations({ itemIds, annotationDetails }));
   }
 
@@ -93,12 +92,8 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.setSelectedLineItem({ item }));
   }
 
-  updateLineItemQuantity(itemId: string, quantity: number) {
-    this.store.dispatch(EstimateTakeoffActions.updateLineItemQuantity({ itemId, quantity }));
-  }
-
-  updateLineItemQuantities(itemId: string, count: number, length: number) {
-    this.store.dispatch(EstimateTakeoffActions.updateLineItemQuantities({ itemId, count, length }));
+  updateLineItemsQuantities(estimateLineItemsDataBatch: { itemId: string; count: number; length: number }[]) {
+    this.store.dispatch(EstimateTakeoffActions.updateLineItemsQuantities({ estimateLineItemsDataBatch }));
   }
 
   setAvailableLineItemSizes(sizes: ContentItemSize[]) {

@@ -5,8 +5,8 @@ import {
   UnitOfMeasureAndMetadata,
   UnitRepository
 } from '@hcworkspace/ecui/shared/units/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of } from 'rxjs';
 import { EditVariableComponent, VariableChoiceRow } from './edit-variable.component';
 import { UnitSearchType, SuggestionSelection, TextInputLogic, TextInputComponent, AutoCompleteComponent, TabsComponent, TabComponent, InputLabelComponent, TextInputErrorComponent, MoreKeys } from '@hcworkspace/ecui/ui-common';

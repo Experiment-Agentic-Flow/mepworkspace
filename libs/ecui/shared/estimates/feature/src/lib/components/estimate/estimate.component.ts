@@ -26,7 +26,7 @@ import {
   EstimateTotalsService,
   EstimateItemsFacade,
   EstimateInfoSectionWbs,
-  EstimateInfoSectionEstimate,
+  EstimateInfoSectionJobEstimate,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
@@ -36,7 +36,7 @@ import {
 } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
 import { Transition } from './view/transition';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { EmptyStateData } from "@hcworkspace/ecui/ui-common";
 import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
@@ -374,8 +374,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   readonly fieldNameForAlternateIds = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("wbs") + "." + FieldPath.nameof<EstimateInfoSectionWbs>("alternateWbsTypeIds");
   readonly fieldNameForAttributeWbsTypeIds = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("wbs") + "." + FieldPath.nameof<EstimateInfoSectionWbs>("attributeWbsTypeIds");
-  readonly fieldNameForProjectSize = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("estimate") + "." + FieldPath.nameof<EstimateInfoSectionEstimate>("projectSize");
-  readonly fieldNameForProjectUnit = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("estimate") + "." + FieldPath.nameof<EstimateInfoSectionEstimate>("projectUnit");
+  readonly fieldNameForJobSize = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("jobEstimate") + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobSize");
+  readonly fieldNameForJobUnit = EstimateInfo.nameof("sections") + FieldPath.nameof<EstimateInfoSections>("jobEstimate") + "." + FieldPath.nameof<EstimateInfoSectionJobEstimate>("jobUnit");
 
   toolbarItems: ToolbarItem[] = [
     new ToolbarItem('refresh', 'refresh', SpreadsheetRowCellCommandNames.Refresh),
@@ -3070,8 +3070,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.estimateDataAccess.updateItem(TypeId.EstimateInfo, this.estimate.estimateInfo, data.fieldName, trackableChangeUpdate, ChangeMethod.Edit);
 
-    // possible that some header rows getters might use these project size or project unit
-    if (data.fieldName === this.fieldNameForProjectSize || data.fieldName === this.fieldNameForProjectUnit) {
+    // possible that some header rows getters might use these job size or job unit
+    if (data.fieldName === this.fieldNameForJobSize || data.fieldName === this.fieldNameForJobUnit) {
       this.viewState.invalidateGrid(false);
     }
 

@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { LinePreviewTemplateComponent } from './templates/line-preview-template/line-preview-template.component';
 import { PointStyleTemplateComponent } from './templates/point-style-template/point-style-template.component';
 
