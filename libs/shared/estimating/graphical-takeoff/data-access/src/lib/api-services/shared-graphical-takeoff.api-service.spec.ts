@@ -391,4 +391,22 @@ describe('SharedGraphicalTakeoffApiService', () => {
       expect(exportService.exportDrawings).toHaveBeenCalledWith(['drawing-id'], 'estimate-name');
     });
   });
+
+   describe('cancelSelectionRectangle()', () => {
+    it('should call cancelSelectionRectangle from facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      
+      api.cancelSelectionRectangle();
+
+      expect(sharedGraphicalTakeoffFacade.cancelSelectionRectangle).toHaveBeenCalled();
+    });
+  });
+  
+  it('endRun should call sharedGraphicalTakeoffFacade.endRun', () => {
+    const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+
+    api.endRun();
+
+    expect(sharedGraphicalTakeoffFacade.endRun).toHaveBeenCalled();
+  });
 });

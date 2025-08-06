@@ -88,8 +88,8 @@ export class SplitWindowDrawingBroadcastEffects {
     () =>
       this.actions$.pipe(
         ofType(SplitWindowDrawingActions.commitTakeoff),
-        map(() =>
-          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing())
+        map((action) =>
+          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(action.payload.annotationGroups))
         )
       ),
     { dispatch: false }
@@ -353,6 +353,15 @@ export class SplitWindowDrawingBroadcastEffects {
             })
           )
         )
+      ),
+    { dispatch: false }
+  );
+
+  endRunThroughCanvasManager$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitWindowDrawingActions.endRunThroughCanvasManager),
+        map(() => this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastEndRunThroughCanvasManager()))
       ),
     { dispatch: false }
   );
