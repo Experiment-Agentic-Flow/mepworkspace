@@ -16,16 +16,11 @@ describe('LassoToolbarButtonsConfig', () => {
   let stateService: StateService;
   let translocoService: TranslocoService;
   let customAssembliesApi: CustomAssembliesApi;
-  let selectionRectangleService: SelectionRectangleService;
 
   beforeEach(() => {
     customAssembliesApi = MockService(CustomAssembliesApi, {
       onShowHideAISChedulesPreviewPanelClicked() {},
       aiDesignationsSelectedDrawing$: EMPTY,
-    });
-
-    selectionRectangleService = MockService(SelectionRectangleService, {
-      repositionSelectionRectangleButtons: jest.fn(),
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -50,7 +45,6 @@ describe('LassoToolbarButtonsConfig', () => {
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
         { provide : CustomAssembliesApi, useValue: customAssembliesApi },
-        { provide: SelectionRectangleService, useValue: selectionRectangleService },
       ],
     });
   });
@@ -120,12 +114,11 @@ describe('LassoToolbarButtonsConfig', () => {
   });
 
   describe('zoomIn', () => {
-    it('should zoom canvas with positive step and reposition the selection rectangle buttons', () => {
+    it('should zoom canvas with positive step', () => {
       const { zoomIn } = config();
       
       zoomIn.onClick();
 
-      expect(selectionRectangleService.repositionSelectionRectangleButtons).toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(1.25);
     });
 
@@ -143,12 +136,11 @@ describe('LassoToolbarButtonsConfig', () => {
   });
 
   describe('zoomOut', () => {
-    it('should zoom canvas with negative step and reposition the selection rectangle buttons', () => {
+    it('should zoom canvas with negative step', () => {
       const { zoomOut } = config();
       
       zoomOut.onClick();
 
-      expect(selectionRectangleService.repositionSelectionRectangleButtons).toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(-1.25);
     });
 
