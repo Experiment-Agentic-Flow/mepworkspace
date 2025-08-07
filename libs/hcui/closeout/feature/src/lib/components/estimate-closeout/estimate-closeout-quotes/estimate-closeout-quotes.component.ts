@@ -6,6 +6,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import CustomStore from 'devextreme/data/custom_store';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-estimate-closeout-quotes',
@@ -14,7 +15,7 @@ import CustomStore from 'devextreme/data/custom_store';
   providers: [CustomStoreProviderService],
   standalone: false,
 })
-export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
+export class EstimateCloseoutQuotesComponent implements OnInit {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
 
@@ -27,11 +28,11 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(this.estimatesApi.selectedEstimateId());
+    this.subscribeToQuoteUpdates();
   }
 
   ngOnInit() {
     this.configureGridOptions();
-    this.subscribeToQuoteUpdates();
     this.closeoutQuotesFacade.startQuotesSignalR(this.estimatesApi.selectedEstimateId());
   }
 
@@ -86,9 +87,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   }
 
   private subscribeToQuoteUpdates() {
-    this.closeoutQuotesFacade.quoteUpdatedSuccess$.subscribe((updatedQuoteValues) => {
-      console.log('Updating quote totals on UI:', updatedQuoteValues);
-
+    this.closeoutQuotesFacade.quoteUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
       (this.gridOptions.dataSource as CustomStore).push([{ 
         type: 'update', 
         key: updatedQuoteValues.quoteId, 
@@ -99,9 +98,5 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
         } 
       }]);
     });
-  }
-
-  ngOnDestroy(): void {
-    
   }
 }
