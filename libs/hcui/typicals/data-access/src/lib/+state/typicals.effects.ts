@@ -1,7 +1,9 @@
 import { Injectable, Signal } from '@angular/core';
+import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
@@ -9,8 +11,6 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../typicals-flags';
 import { TypicalsService } from '../services/typicals.service';
 import * as TypicalsActions from './typicals.actions';
-import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
-import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 
 @Injectable()
 export class TypicalsEffects {
@@ -80,7 +80,7 @@ export class TypicalsEffects {
               editTypicalRequest: <EditTypicalRequest>{
                 estimateId: action.estimateId,
                 editTypicalData: action.typicalData,
-                deletedLineItemIdsWithLinkedAnnotations: action.deletedLineItemIdsWithLinkedAnnotations,
+                annotationGroupIdsToDelete: action.annotationGroupIdsToDelete,
               },
             })
           );

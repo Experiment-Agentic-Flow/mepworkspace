@@ -23,6 +23,8 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { Observable, of, Subject } from 'rxjs';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
+import { scaleChangeFailed } from './drawings.actions';
+
 import {
   clearSelectedDrawing,
   clearSelectedDrawingIds,
@@ -32,8 +34,7 @@ import {
   deleteDrawings,
   dismissFailedConversionSummary,
   editDrawingMatrix,
-  editDrawingName,
-  editDrawingNumberText,
+  editDrawingNameAndNumber,
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
@@ -57,7 +58,6 @@ import {
   saveDrawingOverlay,
   saveLegend,
   scaleChange,
-  scaleChangeFailed,
   scaleChangeSuccess,
   selectDrawing,
   selectDrawingIds,
@@ -654,34 +654,22 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('editDrawingNumberText', () => {
-    it('should dispatch an editDrawingNumberText action', () => {
+  describe('editDrawingNameAndNumber', () => {
+    it('should dispatch an editDrawingNameAndNumber action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.editDrawingNumberText('drawing-id', 'new numberText', 'old numberText');
+      subject.editDrawingNameAndNumber('drawing-id', 'new-name', 'old-name', 'new-number', 'old-number');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        editDrawingNumberText({
+        editDrawingNameAndNumber({
           drawingId: 'drawing-id',
-          newNumberText: 'new numberText',
-          oldNumberText: 'old numberText',
+          newName: 'new-name',
+          oldName: 'old-name',
+          newNumberText: 'new-number',
+          oldNumberText: 'old-number',
         })
-      );
-    });
-  });
-
-  describe('editDrawingName', () => {
-    it('should dispatch an editDrawingName action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jest.fn().mockName('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      subject.editDrawingName('drawing-id', 'name', 'old name');
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        editDrawingName({ drawingId: 'drawing-id', newName: 'name', oldName: 'old name' })
       );
     });
   });

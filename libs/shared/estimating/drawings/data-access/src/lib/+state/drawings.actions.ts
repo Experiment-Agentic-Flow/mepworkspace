@@ -134,28 +134,19 @@ export const updateCustomerForDrawingsOfEstimateError = createAction(
   props<{ error: any; estimateId: string }>()
 );
 
-export const editDrawingName = createAction(
-  '[Drawings] Edit Drawing Name',
-  props<{ drawingId: string; newName: string; oldName: string }>()
+export const editDrawingNameAndNumber = createAction(
+  '[Drawings] Edit Drawing Name And Number',
+  props<{ drawingId: string; newName: string; oldName: string; newNumberText: string; oldNumberText: string }>()
 );
 
-export const editDrawingNameSuccess = createAction('[Drawings] Edit Drawing Name Success');
-
-export const editDrawingNameError = createAction(
-  '[Drawings] Edit Drawing Name Error',
-  props<{ drawingId: string; oldName: string }>()
+export const editDrawingNameAndNumberSuccess = createAction(
+  '[Drawings] Edit Drawing Name And Number Success',
+  props<{ drawingId: string; newName: string; newNumberText: string }>()
 );
 
-export const editDrawingNumberText = createAction(
-  '[Drawings] Edit Drawing Number Text',
-  props<{ drawingId: string; newNumberText: string; oldNumberText: string }>()
-);
-
-export const editDrawingNumberTextSuccess = createAction('[Drawings] Edit Drawing Number Text Success');
-
-export const editDrawingNumberTextError = createAction(
-  '[Drawings] Edit Drawing Number Text Error',
-  props<{ drawingId: string; oldNumberText: string }>()
+export const editDrawingNameAndNumberError = createAction(
+  '[Drawings] Edit Drawing Name And Number Error',
+  props<{ drawingId: string; oldName: string; oldNumberText: string }>()
 );
 
 export const editDrawingVersionText = createAction(

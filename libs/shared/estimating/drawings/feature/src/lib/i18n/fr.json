@@ -27,9 +27,9 @@
     "conversionsFailed": "conversions échouées",
     "drawingsFailedConversion": "dessins n'ont pas pu être convertis.",
     "drawingsFailedConversionPopover": "Ces dessins n'ont pas pu être convertis",
-    "editDrawingNumberTextUpdateError": "Erreur lors de la mise à jour du numéro du dessin en {{numberText}}",
     "editDrawingVersionTextUpdateError": "Erreur lors de la mise à jour du numéro de version du dessin en {{versionText}}",
-    "dismiss": "Rejeter"
+    "dismiss": "Rejeter",
+    "editDrawingNameAndNumberFailed": "Échec de la mise à jour du numéro et/ou du nom du dessin"
   },
   "takeoff": {
     "uploadNewDrawing": "Télécharger un nouveau dessin",
@@ -151,7 +151,7 @@
     "search": "Rechercher",
     "drawingNameRequired": "Le nom du dessin est requis",
     "noScaleSelected": "Aucune échelle sélectionnée",
-    "uniqueNameValidation": "Veuillez entrer un nom de dessin unique",
+    "uniqueNameValidation": "La combinaison numéro de dessin et nom doit être unique",
     "drawingStatus": {
       "none": "Aucun",
       "inProgress": "En cours",
