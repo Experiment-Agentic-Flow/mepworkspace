@@ -27,6 +27,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: $spacing-02;
 }
 
 .rename-drawing-form {
@@ -35,29 +36,41 @@ button {
   flex-grow: 1;
 }
 
-.input-fields-container,
-.edit-fields-row {
+.form-container {
+  width: 100%;
+}
+
+.input-fields-container {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 8px;
+  gap: $spacing-02;
+  flex-grow: 1;
 }
 
 input#numberText {
   width: 80px;
-  margin-right: 8px;
 }
 
 input#drawingName {
   flex-grow: 1;
   padding-right: 0 !important;
-  margin-right: 8px;
+}
+
+.invalid {
+  border: 2px solid red !important;
+}
+
+.error-message-container {
+  display: flex;
+  gap: $spacing-01;
+  align-items: center;
+  margin: $spacing-01 0 0 0;
 }
 
 #buttonSection {
   display: flex;
   align-items: center;
-  margin-left: 0;
 
   #saveButton {
     margin-right: 10px;

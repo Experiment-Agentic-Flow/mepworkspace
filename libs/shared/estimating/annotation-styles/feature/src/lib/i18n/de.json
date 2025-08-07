@@ -81,7 +81,9 @@
     "pointAngle": "Point Rotation",
     "pointAngleRequired": "Point Rotation is required",
     "pointAngleValidation": "Point Rotation must be a number between 0 and 359",
-    "multipleValues": "Mehrere Werte"
+    "multipleValues": "Mehrere Werte",
+    "annotationDescription": "[Annotation Description]",
+    "enterAnnotationDescription": "[Enter Annotation Description]"
   },
   "styleSelector": {
     "manageStyles": "Verwalten von Stile",

@@ -1,17 +1,17 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay, StatusType, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Actions } from '@ngrx/effects';
 import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
 import { DrawingsApiService } from './drawings-api.service';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Actions } from '@ngrx/effects';
 
 describe('DrawingsApiService', () => {
   let drawingsService: DrawingsService;
@@ -151,20 +151,27 @@ describe('DrawingsApiService', () => {
     });
   });
 
-  describe('checkDrawingNameExists$', () => {
+  describe('checkDrawingNameAndNumberExists$', () => {
     it('should return whether the specified drawing name exists in the selected estimate', () => {
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.selectedEstimateId$ = of('estimate-id');
 
       const drawingService = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingService, 'drawingNameExists').mockReturnValue(of(true));
+      jest.spyOn(drawingService, 'drawingNameAndNumberExists').mockReturnValue(of(true));
 
       const subject = TestBed.inject(DrawingsApiService);
       let drawingExists;
-      subject.checkDrawingNameExists('drawing-name').subscribe((result) => (drawingExists = result));
+      subject
+        .checkDrawingNameAndNumberExists('exclude-Id', 'drawing-name', 'drawing-number-text')
+        .subscribe((result) => (drawingExists = result));
 
       expect(drawingExists).toBeTruthy();
-      expect(drawingService.drawingNameExists).toHaveBeenCalledWith('estimate-id', 'drawing-name');
+      expect(drawingService.drawingNameAndNumberExists).toHaveBeenCalledWith(
+        'estimate-id',
+        'exclude-Id',
+        'drawing-name',
+        'drawing-number-text'
+      );
     });
   });
 

@@ -42,7 +42,7 @@
     "autoRenameDrawing": "Automatisches Umbenennen",
     "renameCurrentDrawing": "Zeichnung umbenennen",
     "nameRequired": "Name ist erforderlich",
-    "duplicateDrawingName": "Bitte geben Sie einen eindeutigen Namen für die Zeichnung ein",
+    "duplicateDrawingName": "[Drawing number and name combination must be unique]",
     "cancel": "Abbrechen",
     "save": "Speichern",
     "calibrate": {

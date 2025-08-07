@@ -68,24 +68,6 @@ describe('ConsumeAnnotationCommandsEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('syncDeletedAnnotationGroups$', () => {
-    it('should show delete success toast message on syncDeletedAnnotationGroups action', () => {
-      const successMessage = 'delete success message';
-      const args = 'sharedAnnotationsDataAccess.deleteTakeoff.successDelete';
-      const translateSpy = jest.spyOn(translocoServiceStub, 'translate').mockReturnValue(successMessage);
-
-      const deletedAnnotationGroupIds = ['test-id'];
-      actions$ = hot('a', {
-        a: AnnotationCommands.syncDeletedAnnotationGroups(deletedAnnotationGroupIds),
-      });
-
-      expect(effects.syncDeletedAnnotationGroups$).toSatisfyOnFlush(() => {
-        expect(mepToastServiceStub.success).toHaveBeenCalledExactlyOnceWith(successMessage);
-        expect(translateSpy).toHaveBeenCalledExactlyOnceWith(args);
-      });
-    });
-  });
-
   describe('broadcastedLinkAnnotationSuccess$', () => {
     it('should show link success toast message on broadcastedLinkAnnotationSuccess action', () => {
       const successMessage = 'link success message';
