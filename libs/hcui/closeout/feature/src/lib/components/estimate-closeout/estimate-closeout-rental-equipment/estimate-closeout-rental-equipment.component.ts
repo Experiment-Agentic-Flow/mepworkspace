@@ -50,14 +50,18 @@ export class EstimateCloseoutRentalEquipmentComponent  {
        
           // Dispatch loadEquipment and wait for the equipmentLoaded action
           this.closeoutFacade.loadEquipment();
-          // Wait for equipment$ to emit equipment for the current estimate
-          return this.closeoutFacade.equipment$.pipe(
-            filter(equipment => !!equipment && equipment.estimateId === estimate.id),
+         return combineLatest([
+            this.closeoutFacade.equipment$,
+            this.closeoutFacade.loadedEquipment$
+          ]).pipe(
+            filter(([equipment, loaded]) =>
+              loaded === true &&!!equipment && equipment.estimateId === estimate.id
+            ),
             take(1)
           );
         })
       )
-      .subscribe(rentalEquipment => {
+      .subscribe(([rentalEquipment]) => {
         this.updatedEquipmentPayload = cloneDeep(rentalEquipment);
         this.equipmentState = rentalEquipment;
       });

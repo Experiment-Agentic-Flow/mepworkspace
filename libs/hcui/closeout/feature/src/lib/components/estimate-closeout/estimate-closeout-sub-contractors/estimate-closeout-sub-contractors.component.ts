@@ -2,9 +2,10 @@ import { getCurrencySymbol } from '@angular/common';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { combineLatest, Observable } from 'rxjs';
-import { filter, map, take, takeWhile } from 'rxjs/operators';
+import { filter, map, switchMap, take, takeWhile } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-estimate-closeout-sub-contractors',
@@ -12,35 +13,38 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   styleUrls: ['./estimate-closeout-sub-contractors.component.scss'],
   standalone: false
 })
-export class EstimateCloseoutSubContractorsComponent implements OnInit, OnDestroy {
+export class EstimateCloseoutSubContractorsComponent implements OnDestroy {
   currency$ = this.estimatesApi.currency$;
   currencySymbol$: Observable<string>;
   subGroups$ = this.closeoutFacade.subGroups$;
   subcontractorGroups: SubContractorGroup[];
   alive = true;
 
-  constructor(
-    private estimatesApi: EstimatesApi,
-    private closeoutFacade: CloseoutFacade
-  ) {}
-
-  ngOnInit(): void {
-    this.closeoutFacade.loadSubcontractors();
-
-    this.currencySymbol$ = this.currency$.pipe(
-      take(1),
-      map((data) => {
-        return getCurrencySymbol(data.toString(), 'narrow');
-      })
-    );
-
-    combineLatest([this.closeoutFacade.subGroups$, this.closeoutFacade.loadedSub$])
+ constructor(
+    private closeoutFacade: CloseoutFacade,
+    private estimatesApi: EstimatesApi
+  ) {
+    this.estimatesApi.selectedEstimate$
       .pipe(
-        takeWhile(() => this.alive),
-        filter(([subcontractors, loadedSubcontractors]) => loadedSubcontractors === true)
+        takeUntilDestroyed(),
+        filter(estimate => !!estimate && !!estimate.id),
+        switchMap(estimate => {
+          this.closeoutFacade.loadSubcontractors();
+         
+          return combineLatest([
+            this.closeoutFacade.sub$,
+            this.closeoutFacade.loadedSub$
+          ]).pipe(
+            filter(([sub, loaded]) =>
+              loaded === true && !!sub && sub.estimateId === estimate.id
+            ),
+           
+            take(1)
+          );
+        })
       )
-      .subscribe(([subcontractors, loadedSubcontractors]) => {
-        this.subcontractorGroups = cloneDeep(subcontractors);
+      .subscribe(([sub]) => {
+        this.subcontractorGroups = cloneDeep(sub.groups);
       });
   }
 
