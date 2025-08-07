@@ -52,7 +52,7 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, first, firstValueFrom, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
-import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('GraphicalTakeoffComponent', () => {
@@ -1185,7 +1185,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       component.onDragEnd({ sizes: [35, 65] });
       expect(localStorageSpy).toHaveBeenCalledTimes(3);
-      expect(localStorageSpy).toHaveBeenCalledWith(`graphical-takeoff-slider-user-state-${userId}`, {
+      expect(localStorageSpy).toHaveBeenCalledWith(`${GRAPHICAL_CONTAINERS_STORAGE_KEY}-${userId}`, {
         isContainerVisible: true,
         size: 65,
       });
@@ -2450,7 +2450,7 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(component.bottomContainerConfig.size).toBe(testSize);
       expect(localStorageSpy).toHaveBeenCalledWith(
-        `graphical-takeoff-slider-user-state-${mepAuthenticationApi.userId()}`,
+        `${GRAPHICAL_CONTAINERS_STORAGE_KEY}-${mepAuthenticationApi.userId()}`,
         component.bottomContainerConfig
       );
     });

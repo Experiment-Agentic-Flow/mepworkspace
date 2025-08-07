@@ -53,7 +53,7 @@ import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } fr
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
-const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-containers-user-state';
+export const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-containers-user-state';
 
 @Component({
   selector: 'mep-graphical-takeoff',
