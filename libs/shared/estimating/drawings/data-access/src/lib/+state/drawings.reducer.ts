@@ -23,10 +23,8 @@ import {
   dismissFailedConversionSummary,
   drawingsLoaded,
   editDrawingMatrixSuccess,
-  editDrawingName,
-  editDrawingNameError,
-  editDrawingNumberText,
-  editDrawingNumberTextError,
+  editDrawingNameAndNumberError,
+  editDrawingNameAndNumberSuccess,
   editDrawingOrder,
   editDrawingOrderError,
   editDrawingRotation,
@@ -453,22 +451,36 @@ const reducer = createReducer(
       nextSelectedIds,
     };
   }),
-  on(editDrawingName, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.drawingId, 'name', action.newName),
-  })),
-  on(editDrawingNameError, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.drawingId, 'name', action.oldName),
-  })),
-  on(editDrawingNumberText, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.drawingId, 'numberText', action.newNumberText),
-  })),
-  on(editDrawingNumberTextError, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.drawingId, 'numberText', action.oldNumberText),
-  })),
+  on(editDrawingNameAndNumberSuccess, (state, action) => {
+    const changes = [
+      {
+        drawingId: action.drawingId,
+        changes: [
+          { property: <keyof Drawing>'name', value: action.newName },
+          { property: <keyof Drawing>'numberText', value: action.newNumberText },
+        ],
+      },
+    ];
+    return {
+      ...state,
+      drawingsList: setProperties(state.drawingsList, changes),
+    };
+  }),
+  on(editDrawingNameAndNumberError, (state, action) => {
+    const changes = [
+      {
+        drawingId: action.drawingId,
+        changes: [
+          { property: <keyof Drawing>'name', value: action.oldName },
+          { property: <keyof Drawing>'numberText', value: action.oldNumberText },
+        ],
+      },
+    ];
+    return {
+      ...state,
+      drawingsList: setProperties(state.drawingsList, changes),
+    };
+  }),
   on(editDrawingVersionText, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'versionText', action.newVersionText),

@@ -11,7 +11,6 @@ import {
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { DRAWINGS_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
-import { Guid } from 'guid-typescript';
 import { Observable } from 'rxjs';
 
 @Injectable({
@@ -56,14 +55,9 @@ export class DrawingsService {
     );
   }
 
-  updateDrawingName(drawingId: string, newName: string) {
+  updateDrawingNameAndNumber(drawingId: string, newName: string, newNumberText: string) {
     return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
       { op: 'replace', path: '/name', value: newName },
-    ]);
-  }
-
-  updateDrawingNumberText(drawingId: string, newNumberText: string) {
-    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
       { op: 'replace', path: '/numberText', value: newNumberText },
     ]);
   }
@@ -125,10 +119,22 @@ export class DrawingsService {
     ]);
   }
 
-  drawingNameExists(estimateId: string, drawingName: string) {
+  drawingNameAndNumberExists(
+    estimateId: string,
+    excludeId: string,
+    drawingName: string,
+    numberText: string
+  ): Observable<boolean> {
     const encodedDrawingName = encodeURIComponent(drawingName);
+    const encodedNumberText = numberText ? encodeURIComponent(numberText) : '';
+    const encodedExcludeId = excludeId ? encodeURIComponent(excludeId) : '';
+
     return this.httpClient.get<boolean>(
-      `${this.drawingsBaseUri}/drawing/records/exists` + `?estimateId=${estimateId}` + `&name=${encodedDrawingName}`
+      `${this.drawingsBaseUri}/drawing/records/exists` +
+        `?estimateId=${estimateId}` +
+        `&name=${encodedDrawingName}` +
+        `&numberText=${encodedNumberText}` +
+        `&excludeId=${encodedExcludeId}`
     );
   }
 

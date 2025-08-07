@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -11,10 +12,8 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { PreviousDrawingsGridConfig } from './configuration/previous-drawings-grid.config';
 import { PreviousDrawingsComponent } from './previous-drawings.component';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 validateDevExtremeLicense();
 
@@ -301,18 +300,17 @@ describe('PreviousDrawingsComponent', () => {
   describe('onRowUpdating', () => {
     it('should save the new and old drawing name to the component if edited', () => {
       createComponent();
-      component.newDrawingName = '';
-      component.oldDrawingName = '';
-      fixture.detectChanges();
 
       const rowUpdateArgs = <any>{
         newData: { name: 'drawing name', id: 1 },
-        oldData: { name: 'old drawing name', id: 1 },
+        oldData: { name: 'old drawing name', id: 1, numberText: 'old number text' },
       };
       component.onRowUpdating(rowUpdateArgs);
 
       expect(component.newDrawingName).toEqual(rowUpdateArgs.newData.name);
       expect(component.oldDrawingName).toEqual(rowUpdateArgs.oldData.name);
+      expect(component.newDrawingNumberText).toEqual(rowUpdateArgs.oldData.numberText);
+      expect(component.oldDrawingNumberText).toEqual(rowUpdateArgs.oldData.numberText);
     });
 
     it('should save the old and new drawing versionText to the component if edited', () => {
@@ -333,48 +331,98 @@ describe('PreviousDrawingsComponent', () => {
 
     it('should save the old and new drawing numberText to the component if edited', () => {
       createComponent();
-      component.newDrawingNumberText = '';
-      component.oldDrawingNumberText = '';
-      fixture.detectChanges();
 
       const rowUpdateArgs = <any>{
         newData: { numberText: 'drawing numberText', id: 1 },
-        oldData: { numberText: 'old drawing numberText', id: 1 },
+        oldData: { numberText: 'old drawing numberText', id: 1, name: 'old drawing name' },
       };
       component.onRowUpdating(rowUpdateArgs);
 
       expect(component.newDrawingNumberText).toEqual(rowUpdateArgs.newData.numberText);
       expect(component.oldDrawingNumberText).toEqual(rowUpdateArgs.oldData.numberText);
+      expect(component.newDrawingName).toEqual(rowUpdateArgs.oldData.name);
+      expect(component.oldDrawingName).toEqual(rowUpdateArgs.oldData.name);
     });
   });
 
   describe('onRowUpdated', () => {
-    it('should save with the updated drawing name if the drawing name has changed ', () => {
+    it('should save with the updated drawing name if the drawing name was changed ', () => {
       createComponent();
       component.newDrawingName = 'new drawing name';
       component.oldDrawingName = 'old drawing name';
+      component.newDrawingNumberText = 'old drawing numberText';
+      component.oldDrawingNumberText = 'old drawing numberText';
+
       fixture.detectChanges();
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      jest.spyOn(drawingsFacade, 'editDrawingName');
+      jest.spyOn(drawingsFacade, 'editDrawingNameAndNumber').mockImplementation();
 
       component.onRowUpdated(<any>{ data: { id: '1234' } });
 
-      expect(drawingsFacade.editDrawingName).toHaveBeenCalledWith('1234', 'new drawing name', 'old drawing name');
+      expect(drawingsFacade.editDrawingNameAndNumber).toHaveBeenCalledWith(
+        '1234',
+        'new drawing name',
+        'old drawing name',
+        'old drawing numberText',
+        'old drawing numberText'
+      );
       expect(component.oldDrawingName).toBeUndefined();
       expect(component.newDrawingName).toBeUndefined();
+      expect(component.oldDrawingNumberText).toBeUndefined();
+      expect(component.newDrawingNumberText).toBeUndefined();
     });
 
     it('should not save the drawing name if it hasnt changed', () => {
       createComponent();
       component.newDrawingName = 'drawing name';
       component.oldDrawingName = 'drawing name';
+      component.newDrawingNumberText = 'drawing numberText';
+      component.oldDrawingNumberText = 'drawing numberText';
       fixture.detectChanges();
       const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      jest.spyOn(drawingsFacade, 'editDrawingName');
+      jest.spyOn(drawingsFacade, 'editDrawingNameAndNumber').mockImplementation();
 
       component.onRowUpdated(<any>{ data: { id: '1234' } });
 
-      expect(drawingsFacade.editDrawingName).not.toHaveBeenCalled();
+      expect(drawingsFacade.editDrawingNameAndNumber).not.toHaveBeenCalled();
+    });
+
+    it('should save with updated number text if the number text has changed ', () => {
+      createComponent();
+      component.newDrawingName = 'drawing name';
+      component.oldDrawingName = 'drawing name';
+      component.newDrawingNumberText = 'new number text';
+      component.oldDrawingNumberText = 'old number text';
+      fixture.detectChanges();
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      jest.spyOn(drawingsFacade, 'editDrawingNameAndNumber').mockImplementation();
+      component.onRowUpdated(<any>{ data: { id: '1234' } });
+      expect(drawingsFacade.editDrawingNameAndNumber).toHaveBeenCalledWith(
+        '1234',
+        'drawing name',
+        'drawing name',
+        'new number text',
+        'old number text'
+      );
+      expect(component.oldDrawingName).toBeUndefined();
+      expect(component.newDrawingName).toBeUndefined();
+      expect(component.oldDrawingNumberText).toBeUndefined();
+      expect(component.newDrawingNumberText).toBeUndefined();
+    });
+
+    it('should not save the number text if it hasnt changed', () => {
+      createComponent();
+      component.newDrawingName = 'drawing name';
+      component.oldDrawingName = 'drawing name';
+      component.newDrawingNumberText = 'number text';
+      component.oldDrawingNumberText = 'number text';
+      fixture.detectChanges();
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      jest.spyOn(drawingsFacade, 'editDrawingNameAndNumber').mockImplementation();
+
+      component.onRowUpdated(<any>{ data: { id: '1234' } });
+
+      expect(drawingsFacade.editDrawingNameAndNumber).not.toHaveBeenCalled();
     });
 
     it('should save with the updated version text if the version text has changed ', () => {
@@ -407,38 +455,6 @@ describe('PreviousDrawingsComponent', () => {
       component.onRowUpdated(<any>{ data: { id: '1234' } });
 
       expect(drawingsFacade.editDrawingVersionText).not.toHaveBeenCalled();
-    });
-
-    it('should save with the updated number text if the number text has changed ', () => {
-      createComponent();
-      component.newDrawingNumberText = 'new number text';
-      component.oldDrawingNumberText = 'old number text';
-      fixture.detectChanges();
-      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      jest.spyOn(drawingsFacade, 'editDrawingNumberText');
-
-      component.onRowUpdated(<any>{ data: { id: '1234' } });
-
-      expect(drawingsFacade.editDrawingNumberText).toHaveBeenCalledWith(
-        '1234',
-        'new number text',
-        'old number text'
-      );
-      expect(component.oldDrawingNumberText).toBeUndefined();
-      expect(component.newDrawingNumberText).toBeUndefined();
-    });
-
-    it('should not save the number text if it hasnt changed', () => {
-      createComponent();
-      component.newDrawingVersionText = 'number text';
-      component.oldDrawingVersionText = 'number text';
-      fixture.detectChanges();
-      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      jest.spyOn(drawingsFacade, 'editDrawingNumberText');
-
-      component.onRowUpdated(<any>{ data: { id: '1234' } });
-
-      expect(drawingsFacade.editDrawingNumberText).not.toHaveBeenCalled();
     });
   });
 
