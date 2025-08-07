@@ -122,6 +122,9 @@
     "setActiveStyle": "Set Active Style",
     "setActiveLayer": "Set Active Layer"
   },
+  "aiSchedules": {
+    "previewPanelTooltip": "Preview Results"
+  },
   "canvas": {
     "endRun": "End Run",
     "cancelRun": "Cancel Run",

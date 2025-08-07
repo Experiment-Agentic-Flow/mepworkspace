@@ -123,7 +123,7 @@
     "setActiveLayer": "Set Active Layer"
   },
   "aiSchedules": {
-    "showHidePreviewPanel": "Show/Hide AI Schedules Preview Panel"
+    "previewPanelTooltip": "Preview Results"
   },
   "canvas": {
     "endRun": "End Run",

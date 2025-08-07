@@ -122,6 +122,9 @@
     "setActiveStyle": "Définir le style actif",
     "setActiveLayer": "Définir le calque actif"
   },
+  "aiSchedules": {
+    "previewPanelTooltip": "Aperçu des résultats"
+  },
   "canvas": {
     "endRun": "Moyen détourné",
     "cancelRun": "Annuler Run",
