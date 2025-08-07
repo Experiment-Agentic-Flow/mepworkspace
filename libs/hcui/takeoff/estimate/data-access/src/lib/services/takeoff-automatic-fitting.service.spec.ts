@@ -1139,7 +1139,7 @@ describe('AutomaticFittingService', () => {
     });
   });
 
-  describe('isDrawingChange functionality', () => {
+  describe('isDrawingChanged functionality', () => {
     let previousAnnotation: AnnotationGroup;
     let currentAnnotation: AnnotationGroup;
 
