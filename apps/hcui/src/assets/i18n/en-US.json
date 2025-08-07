@@ -294,7 +294,6 @@
     "loadDrawings": "Error loading drawings",
     "convertDrawing": "Failed to process drawing",
     "deleteDrawingError": "Failed to delete drawing:",
-    "editDrawingName": "Failed to update the drawing name to ",
     "editDrawingVersionTextUpdateError": "Failed to update the drawing version text to {{versionText}}",
     "editDrawingOrder": "Failed to update the drawing order",
     "editDrawingScale": "Failed to update the drawing scale to ",
