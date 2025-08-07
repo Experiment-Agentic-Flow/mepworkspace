@@ -48,7 +48,6 @@ import {
   nextDrawingSuccess,
   previousDrawingSuccess,
   realignDrawingOverlay,
-  scaleChangeSuccess,
   realignDrawingOverlayError,
   realignDrawingOverlaySuccess,
   refreshDrawingsSuccess,
@@ -62,6 +61,7 @@ import {
   saveLegend,
   scaleChange,
   scaleChangeFailed,
+  scaleChangeSuccess,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -76,7 +76,6 @@ import {
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
 import { DrawingsState, drawingsReducer, getDigitalDrawingIdOrDefault, initialState } from './drawings.reducer';
-import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('Drawings Reducer', () => {
   function createDrawings(id: string, name = '', scale = undefined) {
@@ -132,14 +131,14 @@ describe('Drawings Reducer', () => {
 
       it('should set missing properties to initial state, but not ones that already have values', () => {
         const state = {
-          // initial active sort would be by name, expecting this not to be applied
-          activeSort: { sortBy: 'drawingStatus', sortOrder: 'desc' },
+          // initial active sort would be by numberText and name, expecting this not to be applied
+          activeSort: [{ sortBy: 'drawingStatus', sortOrder: 'desc' }],
         } as DrawingsState;
 
         const result = drawingsReducer(state, effectsInit());
 
         expect(result.activeSort).toBe(state.activeSort);
-        expect(result.activeSort).toEqual({ sortBy: 'drawingStatus', sortOrder: 'desc' });
+        expect(result.activeSort).toEqual([{ sortBy: 'drawingStatus', sortOrder: 'desc' }]);
       });
     });
 
@@ -1521,13 +1520,13 @@ describe('Drawings Reducer', () => {
 
   describe('sortDrawings', () => {
     it('should set activeSort in state ', () => {
-      const action = sortDrawings({ sortName: 'scale', sortOrder: 'asc' });
+      const action = sortDrawings({ sortOptions: [{ sortBy: 'scale', sortOrder: 'asc' }] });
       const state: DrawingsState = <DrawingsState>{
         activeSort: undefined,
       };
       const result: DrawingsState = drawingsReducer(state, action);
-      expect(result.activeSort.sortBy).toBe('scale');
-      expect(result.activeSort.sortOrder).toBe('asc');
+      expect(result.activeSort[0].sortBy).toBe('scale');
+      expect(result.activeSort[0].sortOrder).toBe('asc');
     });
   });
 

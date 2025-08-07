@@ -64,7 +64,7 @@ describe('Drawings Selectors', () => {
         error: ERROR_MSG,
         convertingList: [createDrawings('DRAWING-DDD'), createDrawings('DRAWING-EEE')],
         selectedDrawingIds: [],
-        activeSort: { sortBy: 'scale', sortOrder: 'asc' },
+        activeSort: [{ sortBy: 'scale', sortOrder: 'asc' }],
         drawingsListFilterText: '',
         drawingOverlayList: [],
         drawingsRealigned: true,
@@ -105,41 +105,6 @@ describe('Drawings Selectors', () => {
       expect(selId).toBe('DRAWING-BBB');
     });
 
-    it('should return list of drawings as desc order when sortOrder is desc', () => {
-      const drawings = [{ id: 'drawing-1' }, { id: 'drawing-3' }, { id: 'drawing-2' }] as Drawing[];
-      storeState = {
-        drawings: {
-          ...storeState.drawings,
-          drawingsList: drawings,
-          activeSort: { sortBy: 'id', sortOrder: 'desc' },
-        },
-        projects: {} as ProjectsState,
-      };
-
-      const results = drawingsQuery.getAllActiveDrawings(storeState);
-      expect(results.length).toBe(3);
-      expect(results).toEqual([{ id: 'drawing-3' }, { id: 'drawing-2' }, { id: 'drawing-1' }] as Drawing[]);
-    });
-
-    it('should place the "No drawing" drawing at the start of the list-sort by order', () => {
-      const drawings = [
-        { id: 'drawing-1', order: 1, name: 'Drawing Page 10' },
-        { id: 'drawing-1', order: 2, name: 'Drawing Page 2' },
-        { id: 'drawing-1', order: 3, name: 'Drawing Page 1' },
-        { id: 'noDrawing', order: 1000000, name: 'No Drawing' },
-      ] as Drawing[];
-      storeState = {
-        drawings: {
-          ...storeState.drawings,
-          drawingsList: drawings,
-          activeSort: { sortBy: 'order', sortOrder: 'asc' },
-        },
-        projects: {} as ProjectsState,
-      };
-      const results = drawingsQuery.getAllActiveDrawings(storeState);
-      expect(results[0].name).toEqual('No Drawing');
-    });
-
     it('should place the "No drawing" drawing at the start of the list-sort by scale', () => {
       const drawings = [
         { id: 'drawing-1', order: 1, name: 'Drawing Page 10' },
@@ -151,64 +116,12 @@ describe('Drawings Selectors', () => {
         drawings: {
           ...storeState.drawings,
           drawingsList: drawings,
-          activeSort: { sortBy: 'scale', sortOrder: 'asc' },
+          activeSort: [{ sortBy: 'scale', sortOrder: 'asc' }],
         },
         projects: {} as ProjectsState,
       };
       const results = drawingsQuery.getAllActiveDrawings(storeState);
       expect(results[0].name).toEqual('No Drawing');
-    });
-
-    it('should return list of drawings as asc order when sortOrder is asc', () => {
-      const drawings = [
-        { id: 'drawing-1', name: 'Drawing Page 10' },
-        { id: 'drawing-1', name: 'Drawing Page 2' },
-        { id: 'drawing-1', name: 'Drawing Page 1' },
-        { id: 'drawing-1', name: 'Drawing Page 12' },
-      ] as Drawing[];
-      storeState = {
-        drawings: {
-          ...storeState.drawings,
-          drawingsList: drawings,
-          activeSort: { sortBy: 'scale', sortOrder: 'asc' },
-        },
-        projects: {} as ProjectsState,
-      };
-
-      const results = drawingsQuery.getAllActiveDrawings(storeState);
-      expect(results.length).toBe(4);
-      expect(results).toEqual([
-        { id: 'drawing-1', name: 'Drawing Page 1' },
-        { id: 'drawing-1', name: 'Drawing Page 2' },
-        { id: 'drawing-1', name: 'Drawing Page 10' },
-        { id: 'drawing-1', name: 'Drawing Page 12' },
-      ] as Drawing[]);
-    });
-
-    it('should return list of drawings as desc order when sortOrder is desc and values are equal in list', () => {
-      const drawings = [
-        { id: 'drawing-1', name: 'Drawing Page 10' },
-        { id: 'drawing-1', name: 'Drawing Page 2' },
-        { id: 'drawing-1', name: 'Drawing Page 1' },
-        { id: 'drawing-1', name: 'Drawing Page 12' },
-      ] as Drawing[];
-      storeState = {
-        drawings: {
-          ...storeState.drawings,
-          drawingsList: drawings,
-          activeSort: { sortBy: 'scale', sortOrder: 'desc' },
-        },
-        projects: {} as ProjectsState,
-      };
-
-      const results = drawingsQuery.getAllActiveDrawings(storeState);
-      expect(results.length).toBe(4);
-      expect(results).toEqual([
-        { id: 'drawing-1', name: 'Drawing Page 12' },
-        { id: 'drawing-1', name: 'Drawing Page 10' },
-        { id: 'drawing-1', name: 'Drawing Page 2' },
-        { id: 'drawing-1', name: 'Drawing Page 1' },
-      ] as Drawing[]);
     });
   });
 
@@ -227,7 +140,7 @@ describe('Drawings Selectors', () => {
         drawings: {
           ...storeState.drawings,
           drawingsList: drawings,
-          activeSort: { sortBy: 'id', sortOrder: 'desc' },
+          activeSort: [{ sortBy: 'id', sortOrder: 'desc' }],
         },
         projects: {} as ProjectsState,
       };
@@ -248,7 +161,7 @@ describe('Drawings Selectors', () => {
         drawings: {
           ...storeState.drawings,
           drawingsList: drawings,
-          activeSort: { sortBy: 'order', sortOrder: 'asc' },
+          activeSort: [{ sortBy: 'order', sortOrder: 'asc' }],
         },
         projects: {} as ProjectsState,
       };
@@ -267,7 +180,7 @@ describe('Drawings Selectors', () => {
         drawings: {
           ...storeState.drawings,
           drawingsList: drawings,
-          activeSort: { sortBy: 'scale', sortOrder: 'asc' },
+          activeSort: [{ sortBy: 'scale', sortOrder: 'asc' }],
         },
         projects: {} as ProjectsState,
       };
@@ -286,7 +199,7 @@ describe('Drawings Selectors', () => {
         drawings: {
           ...storeState.drawings,
           drawingsList: drawings,
-          activeSort: { sortBy: 'scale', sortOrder: 'asc' },
+          activeSort: [{ sortBy: 'name', sortOrder: 'asc' }],
         },
         projects: {} as ProjectsState,
       };
@@ -312,7 +225,7 @@ describe('Drawings Selectors', () => {
         drawings: {
           ...storeState.drawings,
           drawingsList: drawings,
-          activeSort: { sortBy: 'scale', sortOrder: 'desc' },
+          activeSort: [{ sortBy: 'name', sortOrder: 'desc' }],
         },
         projects: {} as ProjectsState,
       };
@@ -371,7 +284,145 @@ describe('Drawings Selectors', () => {
   it('getActiveSort() should return the current active sort storeState', () => {
     const result = drawingsQuery.getActiveSort(storeState);
 
-    expect(result).toEqual({ sortBy: 'scale', sortOrder: 'asc' });
+    expect(result).toEqual([{ sortBy: 'scale', sortOrder: 'asc' }]);
+  });
+
+  describe('getSortedDrawings with multiple sorting criteria', () => {
+    it('should sort drawings using multiple sort criteria in priority order', () => {
+      const drawings = [
+        { id: 'drawing-1', name: 'Drawing A', pageNumber: 2 },
+        { id: 'drawing-2', name: 'Drawing A', pageNumber: 1 },
+        { id: 'drawing-3', name: 'Drawing B', pageNumber: 1 },
+        { id: 'drawing-4', name: 'Drawing C', pageNumber: 3 },
+      ] as Drawing[];
+
+      storeState = {
+        drawings: {
+          ...storeState.drawings,
+          drawingsList: drawings,
+          activeSort: [
+            { sortBy: 'name', sortOrder: 'asc' },
+            { sortBy: 'pageNumber', sortOrder: 'asc' },
+          ],
+        },
+        projects: {} as ProjectsState,
+      };
+
+      const results = drawingsQuery.getAllActiveDrawings(storeState);
+      expect(results.length).toBe(4);
+      expect(results[0].id).toBe('drawing-2'); // Drawing A, pageNumber 1
+      expect(results[1].id).toBe('drawing-1'); // Drawing A, pageNumber 2
+      expect(results[2].id).toBe('drawing-3'); // Drawing B, pageNumber 1
+      expect(results[3].id).toBe('drawing-4'); // Drawing C, pageNumber 3
+    });
+
+    it('should sort drawings with different sort directions for multiple criteria', () => {
+      const drawings = [
+        { id: 'drawing-1', name: 'Drawing A', pageNumber: 2 },
+        { id: 'drawing-2', name: 'Drawing A', pageNumber: 1 },
+        { id: 'drawing-3', name: 'Drawing B', pageNumber: 1 },
+        { id: 'drawing-4', name: 'Drawing C', pageNumber: 3 },
+      ] as Drawing[];
+
+      storeState = {
+        drawings: {
+          ...storeState.drawings,
+          drawingsList: drawings,
+          activeSort: [
+            { sortBy: 'name', sortOrder: 'asc' },
+            { sortBy: 'pageNumber', sortOrder: 'desc' },
+          ],
+        },
+        projects: {} as ProjectsState,
+      };
+
+      const results = drawingsQuery.getAllActiveDrawings(storeState);
+      expect(results.length).toBe(4);
+      expect(results[0].id).toBe('drawing-1'); // Drawing A, pageNumber 2 (desc by pageNumber)
+      expect(results[1].id).toBe('drawing-2'); // Drawing A, pageNumber 1
+      expect(results[2].id).toBe('drawing-3'); // Drawing B, pageNumber 1
+      expect(results[3].id).toBe('drawing-4'); // Drawing C, pageNumber 3
+    });
+
+    it('should handle null values correctly with multiple sort criteria', () => {
+      const drawings = [
+        { id: 'drawing-1', name: 'Drawing A', pageNumber: null },
+        { id: 'drawing-2', name: 'Drawing A', pageNumber: 1 },
+        { id: 'drawing-3', name: null, pageNumber: 2 },
+        { id: 'drawing-4', name: 'Drawing C', pageNumber: 3 },
+      ] as Drawing[];
+
+      storeState = {
+        drawings: {
+          ...storeState.drawings,
+          drawingsList: drawings,
+          activeSort: [
+            { sortBy: 'name', sortOrder: 'asc' },
+            { sortBy: 'pageNumber', sortOrder: 'asc' },
+          ],
+        },
+        projects: {} as ProjectsState,
+      };
+
+      const results = drawingsQuery.getAllActiveDrawings(storeState);
+      expect(results.length).toBe(4);
+
+      expect(results[0].id).toBe('drawing-2'); // Drawing A with pageNumber 1
+      expect(results[1].id).toBe('drawing-1'); // Drawing A with null pageNumber
+      expect(results[2].id).toBe('drawing-4'); // Drawing C
+      expect(results[3].id).toBe('drawing-3'); // null name comes last in asc
+    });
+
+    it('should default to sort by name when no sort options are provided', () => {
+      const drawings = [
+        { id: 'drawing-1', name: 'Drawing C' },
+        { id: 'drawing-2', name: 'Drawing A' },
+        { id: 'drawing-3', name: 'Drawing B' },
+      ] as Drawing[];
+
+      storeState = {
+        drawings: {
+          ...storeState.drawings,
+          drawingsList: drawings,
+          activeSort: null,
+        },
+        projects: {} as ProjectsState,
+      };
+
+      const results = drawingsQuery.getAllActiveDrawings(storeState);
+      expect(results.length).toBe(3);
+      expect(results[0].id).toBe('drawing-2'); // Drawing A
+      expect(results[1].id).toBe('drawing-3'); // Drawing B
+      expect(results[2].id).toBe('drawing-1'); // Drawing C
+    });
+
+    it('should place "No Drawing" at the start of the list when using multiple sort criteria', () => {
+      const drawings = [
+        { id: 'drawing-1', name: 'Drawing A', pageNumber: 2 },
+        { id: 'drawing-2', name: 'Drawing B', pageNumber: 1 },
+        { id: 'noDrawing', name: 'No Drawing', order: 1000000 },
+        { id: 'drawing-3', name: 'Drawing C', pageNumber: 3 },
+      ] as Drawing[];
+
+      storeState = {
+        drawings: {
+          ...storeState.drawings,
+          drawingsList: drawings,
+          activeSort: [
+            { sortBy: 'name', sortOrder: 'asc' },
+            { sortBy: 'pageNumber', sortOrder: 'desc' },
+          ],
+        },
+        projects: {} as ProjectsState,
+      };
+
+      const results = drawingsQuery.getAllActiveDrawings(storeState);
+      expect(results.length).toBe(4);
+      expect(results[0].name).toBe('No Drawing');
+      expect(results[1].name).toBe('Drawing A');
+      expect(results[2].name).toBe('Drawing B');
+      expect(results[3].name).toBe('Drawing C');
+    });
   });
 
   describe('selectedDrawingIds Selectors', () => {
