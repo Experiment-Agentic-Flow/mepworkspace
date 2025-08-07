@@ -148,6 +148,15 @@ describe('EstimateCloseoutQuotesComponent', () => {
       expect(component.gridOptions.toolbarOptions.items[0].template).toEqual('deleteAction');       
       expect(component.gridOptions.toolbarOptions.items[1].template).toEqual('createAction');       
     });
+
+    it('should call facade to start signalR connection', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+      jest.spyOn(facade, 'startQuotesSignalR');
+      component.ngOnInit();
+      expect(facade.startQuotesSignalR).toHaveBeenCalledWith('estimateId');
+    });
   });
 
   describe('New row', () => {
