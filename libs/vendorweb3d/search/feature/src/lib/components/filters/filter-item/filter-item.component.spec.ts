@@ -104,7 +104,7 @@ describe('FilterItemComponent', () => {
     } as unknown as DxSelectBoxTypes.ValueChangedEvent;
 
     component.activeValue = 'oldValue';
-    component.isPathActive = false;
+    component.isManufProductLineActive = false;
 
     component.onValueChanged(mockEvent);
 
@@ -112,7 +112,8 @@ describe('FilterItemComponent', () => {
     expect(mockQueryParamsService.setFilterQuery).toHaveBeenCalledWith(component.filterType, 'newValue');
   });
 
-  it('should skip update if value is the same and not DEFAULT_FILTER_VALUE', () => {
+  it('should handle value change when event is null and isManufProductLineActive is true', () => {
+    component.isManufProductLineActive = true;
     const mockEvent = {
       event: { stopPropagation: jest.fn() },
       value: 'existingValue',
@@ -133,7 +134,7 @@ describe('FilterItemComponent', () => {
     } as unknown as DxSelectBoxTypes.ValueChangedEvent;
 
     component.activeValue = DEFAULT_FILTER_VALUE;
-    component.isPathActive = false;
+    component.isManufProductLineActive = false;
 
     component.onValueChanged(mockEvent);
 
@@ -148,7 +149,7 @@ describe('FilterItemComponent', () => {
     } as unknown as DxSelectBoxTypes.ValueChangedEvent;
 
     component.activeValue = 'oldValue';
-    component.isPathActive = true;
+    component.isManufProductLineActive = true;
 
     component.onValueChanged(mockEvent);
 

@@ -36,7 +36,6 @@
   },
   "drawings": {
     "convertDrawing": "Tekening kon niet worden verwerkt",
-    "editDrawingName": "Tekeningnaam kon niet worden bijgewerkt naar ",
     "physicalDrawing": "Fysieke tekening",
     "physicalDrawingPlaceholder": "U kunt hoeveelheden bepalen voor deze tekeningen door deze handmatig in uw calculatie in te voeren.",
     "drawingExportError": "De tekening kon niet worden gedownload. Probeer het opnieuw.",

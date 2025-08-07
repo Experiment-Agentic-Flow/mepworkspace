@@ -27,9 +27,9 @@
     "conversionsFailed": "conversions failed",
     "drawingsFailedConversion": "drawings failed conversion.",
     "drawingsFailedConversionPopover": "These drawings failed converting",
-    "editDrawingNumberTextUpdateError": "Failed to update the drawing number to {{numberText}}",
     "editDrawingVersionTextUpdateError": "Failed to update the drawing version text to {{versionText}}",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "editDrawingNameAndNumberFailed": "Failed to update drawing number and/or name"
   },
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
@@ -151,7 +151,7 @@
     "search": "Search",
     "drawingNameRequired": "Drawing name is required",
     "noScaleSelected": "No Scale Selected",
-    "uniqueNameValidation": "Please enter a unique drawing name",
+    "uniqueNameValidation": "Drawing number and name combination must be unique",
     "drawingStatus": {
       "none": "None",
       "inProgress": "In Progress",

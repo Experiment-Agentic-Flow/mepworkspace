@@ -21,7 +21,7 @@ describe('Search Reducer', () => {
       {
         treeData: [],
         isBasicTreeStructure: false,
-        selectedSchedule: { path: '', schedulePath: '' },
+        selectedSchedule: { path: '', schedulePath: '', manufProductLine: null },
         toggleTreeView: false,
         products: PRODUCTS_EMPTY_STATE,
         filtersState: FILTER_INITIAL_STATE,
@@ -81,7 +81,7 @@ describe('Search Reducer', () => {
 
   describe('Select Schedule', () => {
     it('should update the selected schedule in the state', () => {
-      const mockSelectedSchedule = { path: 'testPath', schedulePath: 'abb\\pressure' };
+      const mockSelectedSchedule = { path: 'testPath', schedulePath: 'abb\\pressure', manufProductLine: 1 };
       const action = SearchActions.selectSchedule({ selectedSchedule: mockSelectedSchedule });
 
       const result = searchReducer(initialState, action);
@@ -94,7 +94,7 @@ describe('Search Reducer', () => {
 
       const result = searchReducer(initialState, action);
 
-      expect(result.selectedSchedule).toEqual({ path: '', schedulePath: '' });
+      expect(result.selectedSchedule).toEqual({ path: '', schedulePath: '', manufProductLine: null });
     });
   });
 
@@ -152,7 +152,7 @@ describe('Search Reducer', () => {
           productTypes: [],
           materialSchedule: [],
           pressureClass: [],
-        },
+        }
       });
 
       const newState = searchReducer(initialState, action);

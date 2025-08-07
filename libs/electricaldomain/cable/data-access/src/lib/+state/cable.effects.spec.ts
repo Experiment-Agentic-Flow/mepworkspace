@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -21,8 +22,8 @@ describe('CableEffects', () => {
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',   }
+            availableLangs: [languageEnglish],
+            defaultLang: languageEnglish,   }
         })
       ],
       providers: [CableFacade, CableEffects, provideMockActions(() => actions), provideMockStore(), CableDataAccessConfig],

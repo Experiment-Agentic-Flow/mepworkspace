@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
@@ -33,8 +34,8 @@ describe('CableFacade', () => {
           TranslocoTestingModule.forRoot({
             langs: { en: {} },
             translocoConfig: {
-              availableLangs: ['en'],
-              defaultLang: 'en',
+              availableLangs: [languageEnglish],
+              defaultLang: languageEnglish,
             }
           })
         ],

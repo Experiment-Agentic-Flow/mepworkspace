@@ -6,3 +6,4 @@ export * from './lib/services/assemblies.service';
 export * from './lib/services/content-list-manager.service';
 export * from './lib/api-service/custom-assemblies-api.service';
 export * from './lib/util/constants';
+export * from './lib/+state/ai-designations/ai-designations.facade';

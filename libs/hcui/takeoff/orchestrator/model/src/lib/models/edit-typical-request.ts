@@ -6,5 +6,5 @@ import { TypicalDefinition } from '@hcworkspace/hcui/typicals/model';
 export interface EditTypicalRequest {  
   estimateId?: string;
   editTypicalData?: TypicalDefinition, 
-  deletedLineItemIdsWithLinkedAnnotations?: string[] 
+  annotationGroupIdsToDelete?: string[] 
 }
