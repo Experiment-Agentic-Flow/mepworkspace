@@ -10,6 +10,7 @@ import {
     CellType,
     FlexGrid
   } from '@mescius/wijmo.grid';
+import { FlexGridMock } from './__mocks__/flex-grid.mock';
 
 describe('FlexGridUpdatableWrapper', () => {
     it('should be created', () => {
@@ -124,26 +125,45 @@ describe('FlexGridUpdatableWrapper', () => {
 
     describe('columnClicked',()=> {
         const viewState = new ViewState();
-        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
+        const flexGridMock = new FlexGridMock();
+        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(flexGridMock as unknown as FlexGrid, viewState);
+
+        beforeEach(() => {
+            // Clear previous test state
+            jest.clearAllMocks();
+            flexGridUpdatableWrapper.lastSelectedColumnIndex = 0;
+        });
 
         it('should click', () => {
-            const spy = jest.spyOn(flexGridUpdatableWrapper, 'setSelectionToColumn').mockImplementation(() => { return;} );
-            flexGridUpdatableWrapper.lastSelectedColumnIndex = 0;
+            // Spy on the FlexGridMock methods
+            const scrollIntoViewSpy = jest.spyOn(flexGridMock, 'scrollIntoView');
+            
+            // Execute the method under test
             flexGridUpdatableWrapper.columnClicked(2, false, false);
-            expect(spy).toHaveBeenCalledWith(2, true);
+            
+            // Verify the column was selected and lastSelectedColumnIndex was updated
+            expect(flexGridUpdatableWrapper.lastSelectedColumnIndex).toBe(2);
+            expect(scrollIntoViewSpy).toHaveBeenCalled();
+            expect(flexGridMock.selectedRanges.length).toBe(1);
         });
 
         it('should shift click', () => {
-            const spy = jest.spyOn(flexGridUpdatableWrapper, 'setSelectionToColumnRange').mockImplementation(() => { return;} );
-            flexGridUpdatableWrapper.lastSelectedColumnIndex = 0;
+            // Spy on the FlexGridMock methods
+            const scrollIntoViewSpy = jest.spyOn(flexGridMock, 'scrollIntoView');
+            
+            // Execute the method under test
             flexGridUpdatableWrapper.columnClicked(2, true, false);
-            expect(spy).toHaveBeenCalledWith(0, 2, true);
+            
+            // Verify column range was selected
+            expect(scrollIntoViewSpy).toHaveBeenCalled();
+            expect(flexGridMock.selectedRanges.length).toBe(1);
         });
     });
 
     describe('setSelectionToColumnRange',()=> {
         const viewState = new ViewState();
-        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
+        const mockFlexGrid = new FlexGridMock();
+        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(mockFlexGrid as unknown as FlexGrid, viewState);
 
         const grid = { selectedRanges: [],  rows: [], scrollIntoView: (row: number, col: string | number, refresh?: boolean) => { return false}} as unknown as FlexGrid;
         jest.spyOn(flexGridUpdatableWrapper, 'grid', 'get').mockReturnValue(grid);
