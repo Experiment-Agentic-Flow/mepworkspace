@@ -145,14 +145,19 @@ describe('FlexGridUpdatableWrapper', () => {
         const viewState = new ViewState();
         const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(undefined, viewState);
 
-        const grid = { selectedRanges: [],  rows: [], scrollIntoView: () => {}} as unknown as FlexGrid;
+        const grid = { selectedRanges: [],  rows: [], scrollIntoView: (row: number, col: string | number, refresh?: boolean) => { return false}} as unknown as FlexGrid;
         jest.spyOn(flexGridUpdatableWrapper, 'grid', 'get').mockReturnValue(grid);
 
         it('should setSelectionToColumnRange', () => {
             const spy = jest.spyOn(flexGridUpdatableWrapper, 'selectionChanging').mockImplementation(() => {});
+            const spyScroll = jest.spyOn(flexGridUpdatableWrapper.grid, 'scrollIntoView');
             flexGridUpdatableWrapper.setSelectionToColumnRange(1, 3, false);
             expect(spy).toHaveBeenCalled();
+            expect(spyScroll).toHaveBeenCalledTimes(1);
             expect(flexGridUpdatableWrapper.grid.selectedRanges.length).toBe(1);
+
+            flexGridUpdatableWrapper.setSelectionToColumnRange(1, 3, true);
+            expect(spyScroll).toHaveBeenCalledTimes(3);
         });
 
         it('should setSelectionToColumn', () => {
@@ -162,8 +167,4 @@ describe('FlexGridUpdatableWrapper', () => {
             expect(flexGridUpdatableWrapper.grid.selectedRanges.length).toBe(1);
         });      
     });
-
-
-    
-
 });
