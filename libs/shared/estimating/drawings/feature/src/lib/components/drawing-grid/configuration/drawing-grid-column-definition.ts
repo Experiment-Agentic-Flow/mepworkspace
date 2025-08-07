@@ -179,7 +179,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       dataField: 'status',
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.status'),
       allowEditing: true,
-      showEditorAlways: false,
+      showEditorAlways: true,
       cssClass: 'editable-dropdown-cell',
       width: '10%',
       lookup: {
