@@ -13,6 +13,7 @@ export interface Style {
   lineColor: string;
   highlighterColor: string;
   pointText?: string;
+  annotationDescription?: string;
   transparency: number;
   pointColor: string;
   fillColor: string;
