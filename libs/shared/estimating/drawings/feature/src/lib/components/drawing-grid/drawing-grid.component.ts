@@ -195,7 +195,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.drawingsFacade.activeSort$
       .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
       .subscribe((activeSort) => {
-        if (!activeSort || this.currentOrDefaultSortOrder === activeSort) {
+        if (!activeSort || !Array.isArray(activeSort) || this.currentOrDefaultSortOrder === activeSort) {
           return;
         }
         this.currentOrDefaultSortOrder = activeSort || [];
