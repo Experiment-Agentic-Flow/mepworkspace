@@ -38,7 +38,14 @@ export class CloseoutQuotesFacade {
 
   quoteUpdatedSuccess$ = this.actions$.pipe(
     ofType(CloseoutQuotesActions.updateQuoteCostSuccess), // Add other update successes here once added to trigger update on the UI
-    map((action) => action)
+    map((action) => {
+      return {
+        quoteId: action.quoteId,
+        cost: action.cost,
+        netCost: action.netCost,
+        quoteTotal: action.quoteTotal
+      };
+    })
   );
 
   startQuotesSignalR(estimateId: string) {

@@ -37,7 +37,12 @@ describe('EstimateCloseoutQuotesComponent', () => {
       },
     } as any);
 
-    const customStoreProviderService = MockService(CustomStoreProviderService);
+    const customStoreProviderService = MockService(CustomStoreProviderService, {
+      createCustomStore: jest.fn().mockReturnValue({
+        key: 'id',
+        push: jest.fn(),
+      }),
+    });
 
     const estimateApi = MockService(EstimatesApi, {
       selectedEstimateId: signal('estimateId'),
@@ -45,14 +50,14 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
     const facadeStub = MockService(CloseoutQuotesFacade, {
       quoteCreated: jest.fn(),
-      quoteCreatedSuccess$: signal(null),
+      quoteCreatedSuccess$: of(null),
       quoteUpdatedSuccess$: of({
         quoteId: 'quoteId',
         cost: 100,
         netCost: 100,
         quoteTotal: 100,
-      }),
-    } as any);
+      })
+    });
    
     TestBed.configureTestingModule({
       declarations: [
@@ -73,7 +78,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
         { provide: EstimateCloseoutQuotesGridConfig, useValue: estimateCloseoutQuotesGridConfig },
         { provide: CustomStoreProviderService, useFactory: () => customStoreProviderService },
         { provide: EstimatesApi, useFactory: () => estimateApi },
-        { provide: CloseoutQuotesFacade, useFactory: () => facadeStub },
+        { provide: CloseoutQuotesFacade, useValue: facadeStub },
       ],
     })
     .overrideComponent(EstimateCloseoutQuotesComponent, {
@@ -101,6 +106,16 @@ describe('EstimateCloseoutQuotesComponent', () => {
     const component = fixture.componentInstance;
 
     expect(component).toBeTruthy();
+  });
+
+  describe('constructor', () => {
+    it('should subscribe to closeoutQuotesFacade.quoteUpdatedSuccess$ and push updates to the grid', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      jest.spyOn(component.gridOptions.dataSource as CustomStore, 'push');
+
+      expect((component.gridOptions.dataSource as CustomStore).push).toHaveBeenCalled();
+    });
   });
 
   describe('Grid datasource', () => {
