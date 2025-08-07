@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AssemblyType, Catalog } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyCategory, AssemblyType, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -7,8 +7,8 @@ import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/dat
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
-import { catchError, concatMap, debounceTime, map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { AssemblyTakeoffAction } from '../..';
+import { catchError, concatMap, debounceTime, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import * as AssemblyTakeoffAction from '../../lib/+state/shared/assembly-takeoff.actions';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
 import * as AssemblyItemAction from './assembly-items/assembly-items.actions';
@@ -247,28 +247,28 @@ export class AssemblyTakeoffEffects {
         AssemblyItemAction.assemblyFavoriteItemAdded,
         AssemblyItemAction.assemblyLibraryItemAdded
       ),
-      withLatestFrom(
-        this.store.select(AssemblyTakeoffQuery.getAssemblyCount),
-        this.store.select(AssemblyTakeoffQuery.getAssemblyLength),
-        this.store.select(AssemblyTakeoffQuery.getAssemblyItems)
-      ),
+      withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState)),
       debounceTime(100), // Length/count can both be updated simultaneously for length/count assemblies. We only want to make one request if possible
-      switchMap(([_, count, length, items]) => {
-        return this.assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor(length, count, items).pipe(
-          map((response) =>
-            CoreTakeoffAction.priceAndLaborCalculated({
-              price: response.unitPrice,
-              priceQuantity: 1,
-              priceTotal: response.totalPrice,
-              labor: response.unitLabor,
-              laborQuantity: 1,
-              laborTotal: response.totalLabor,
+      withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState)),
+      filter(([_, state]) => state.assemblyItems?.length > 0 && state.assemblyCategory != AssemblyCategory.Designation),
+      switchMap(([_, state]) => {
+        return this.assemblyTakeoffService
+          .calculateLengthCountAssemblyPriceLabor(state.assemblyLength, state.assemblyCount, state.assemblyItems)
+          .pipe(
+            map((response) =>
+              CoreTakeoffAction.priceAndLaborCalculated({
+                price: response.unitPrice,
+                priceQuantity: 1,
+                priceTotal: response.totalPrice,
+                labor: response.unitLabor,
+                laborQuantity: 1,
+                laborTotal: response.totalLabor,
+              })
+            ),
+            catchError(() => {
+              return of(CoreTakeoffAction.priceAndLaborCalculatedFailure());
             })
-          ),
-          catchError(() => {
-            return of(CoreTakeoffAction.priceAndLaborCalculatedFailure());
-          })
-        );
+          );
       })
     )
   );
