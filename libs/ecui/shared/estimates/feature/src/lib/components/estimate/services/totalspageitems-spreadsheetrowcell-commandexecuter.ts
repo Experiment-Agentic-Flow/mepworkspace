@@ -855,7 +855,21 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
     }
 
     public executeRepriceCostLibraryItem(arg?: any): boolean {
-         return false;
+        return false;
     }
     
+    // This will satisfy SpreadsheetRowCellCommandExecuter.  We might never implement ModifyCells here, but we could.  
+    public executeModifyCells(arg?: any): boolean {
+        return false;
+    }
+
+    // This will satisfy SpreadsheetRowCellCommandExecuter.  We might never implement ModifyCells here, but we could.  
+    public queryModifyCells(state: CommandState | undefined, arg?: any): boolean {
+        if (state) {
+            state.isDisabled = true;
+            state.isHidden = true;
+        }
+
+        return false;
+    }
 }

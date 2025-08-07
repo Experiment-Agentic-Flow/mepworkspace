@@ -71,6 +71,20 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     return allow;
   }
 
+  // This will satisfy SpreadsheetRowCellCommandExecuter.  We might never implement ModifyCells here, but we could.  
+  public executeModifyCells(arg?: any): boolean {
+    return false;
+  }
+
+  // This will satisfy SpreadsheetRowCellCommandExecuter.  We might never implement ModifyCells here, but we could.  
+  public queryModifyCells(state: CommandState | undefined, arg?: any): boolean {
+    if (state) {
+      state.isDisabled = true;
+      state.isHidden = true;
+    }
+
+    return false;
+  }
 
   public executeDelete(arg?: any): boolean {
     //For multiselect, delete key is working when delete icon is in disabled state too
