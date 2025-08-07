@@ -170,6 +170,33 @@ describe('MeasurementSummaryComponent', () => {
       expect(gridOptions.filterRow.showOperationChooser).toEqual(true);
     });
 
+    it('should use the same reference to sorting options even if data source changes so that mep-grid does not flicker (scenario of HON-33255)', () => {
+      const measurements = signal([]);
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(measurements);
+
+      createComponent();
+      const initialSorting = component.gridOptions().sorting;
+
+      // Simulate a change in data source
+      measurements.set([
+        {
+          id: 'test-measurement-id',
+          layerId: 'layer-id',
+          itemDescription: 'item-description',
+          annotationDescription: 'annotation-description',
+          length: 5,
+          count: 6,
+          area: 7,
+          groupType: AnnotationGroupType.lengthTakeoff,
+          isLinked: true,
+          drawingIds: ['drawing-id'],
+          userName: 'user-name',
+        } as Measurement,
+      ]);
+
+      expect(component.gridOptions().sorting).toBe(initialSorting);
+    });
+
     describe('dataSource', () => {
       [
         {
