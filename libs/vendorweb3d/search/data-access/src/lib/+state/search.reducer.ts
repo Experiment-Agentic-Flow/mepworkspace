@@ -25,7 +25,7 @@ export interface SearchPartialState {
 
 export const initialState: Vendorweb3dSearchState = {
   treeData: [],
-  selectedSchedule: { path: '', schedulePath: '' },
+  selectedSchedule: { path: '', schedulePath: '', manufProductLine: null },
   toggleTreeView: false,
   isBasicTreeStructure: false,
   products: {
@@ -53,7 +53,7 @@ export const initialState: Vendorweb3dSearchState = {
 
 const emptyStateCopy: Vendorweb3dSearchState = {
   treeData: [],
-  selectedSchedule: { path: '', schedulePath: '' },
+  selectedSchedule: { path: '', schedulePath: '', manufProductLine: null },
   toggleTreeView: false,
   isBasicTreeStructure: false,
   products: {
@@ -82,6 +82,7 @@ const emptyStateCopy: Vendorweb3dSearchState = {
     productTypes: 'all',
     materialSchedule: 'all',
     pressureClass: 'all',
+    manufProductLine: null,
     path: '',
     touched: false,
   },
@@ -112,7 +113,8 @@ export const searchReducer = createReducer(
     toggleTreeView: emptyStateCopy.toggleTreeView,
   })),
   on(searchActions.selectSchedule, (state, { selectedSchedule }) => ({ ...state, selectedSchedule })),
-  on(searchActions.clearSelectedSchedule, (state) => ({ ...state, selectedSchedule: { path: '', schedulePath: '' } })),
+  // eslint-disable-next-line max-len
+  on(searchActions.clearSelectedSchedule, (state) => ({ ...state, selectedSchedule: { path: '', schedulePath: '', manufProductLine: null } })),
   on(searchActions.loadProducts, (state) => {
     return {
       ...state,
