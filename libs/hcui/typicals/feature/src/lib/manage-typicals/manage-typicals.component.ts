@@ -257,7 +257,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
           (item) =>
             item.isAutomaticFitting === null && !this.estimateLineItemIds.includes(item.id) && item.annotationGroupId
         )
-        .map((item) => {
+        .forEach((item) => {
           deletedLineItemIdsWithLinkedAnnotations.push(item.id);
           annotationGroupIdsToDelete.push(item.annotationGroupId);
         });
