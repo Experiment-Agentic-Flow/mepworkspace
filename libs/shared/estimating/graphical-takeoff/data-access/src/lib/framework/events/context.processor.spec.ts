@@ -61,6 +61,9 @@ describe('ContextProcessor', () => {
       get takeoffInProgress() {
         return signal(undefined);
       },
+      get loadedDrawingId() {
+        return signal(undefined);
+      },
     });
 
     TestBed.configureTestingModule({
@@ -333,6 +336,134 @@ describe('ContextProcessor', () => {
         } as ContextInfo);
         expect(result).toBe(testCase.expected);
       });
+    });
+    
+    it('should not allow ending a run in MPR when there are insufficient length annotations on the current drawing', () => {
+      const currentDrawingId = 'drawing-2';
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingId').mockReturnValue(currentDrawingId);
+      
+      currentAnnotationSubject.next({
+        annotations: [
+          { drawingId: 'drawing-1', groupType: AnnotationGroupType.lengthTakeoff }, 
+          { drawingId: 'drawing-1', groupType: AnnotationGroupType.lengthTakeoff },
+          { drawingId: 'drawing-1', groupType: AnnotationGroupType.lengthTakeoff }
+        ]
+      } as AnnotationGroup);
+      
+      const contextInfo = contextProcessor.buildContextInfo(pointer);
+      
+      expect(contextInfo.runLength).toBe(0);
+      
+      const canEndResult = contextProcessor.canEndRun({
+        ...contextInfo,
+        activeRun: true,
+        runType: AnnotationGroupType.lengthTakeoff
+      });
+      expect(canEndResult).toBe(false);
+      
+      const canMultiPageResult = contextProcessor.canMultiPageRun({
+        ...contextInfo,
+        activeRun: true,
+        runType: AnnotationGroupType.lengthTakeoff
+      });
+      expect(canMultiPageResult).toBe(false);
+    });
+    
+    it('should allow ending a run in MPR when there are sufficient length annotations on the current drawing', () => {
+      const currentDrawingId = 'drawing-2';
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingId').mockReturnValue(currentDrawingId);
+      
+      currentAnnotationSubject.next({
+        annotations: [
+          { drawingId: 'drawing-1', groupType: AnnotationGroupType.lengthTakeoff }, 
+          { drawingId: 'drawing-1', groupType: AnnotationGroupType.lengthTakeoff },
+          { drawingId: currentDrawingId, groupType: AnnotationGroupType.lengthTakeoff },
+          { drawingId: currentDrawingId, groupType: AnnotationGroupType.lengthTakeoff },
+          { drawingId: currentDrawingId, groupType: AnnotationGroupType.lengthTakeoff }
+        ]
+      } as AnnotationGroup);
+      
+      const contextInfo = contextProcessor.buildContextInfo(pointer);
+      
+      expect(contextInfo.runLength).toBe(3);
+      
+      const canEndResult = contextProcessor.canEndRun({
+        ...contextInfo,
+        activeRun: true,
+        runType: AnnotationGroupType.lengthTakeoff
+      });
+      expect(canEndResult).toBe(true);
+      
+      const canMultiPageResult = contextProcessor.canMultiPageRun({
+        ...contextInfo,
+        activeRun: true,
+        runType: AnnotationGroupType.lengthTakeoff
+      });
+      expect(canMultiPageResult).toBe(true);
+    });
+
+    it('should not allow ending a run in MPR when there are insufficient count annotations on the current drawing', () => {
+      const currentDrawingId = 'drawing-2';
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingId').mockReturnValue(currentDrawingId);
+      
+      currentAnnotationSubject.next({
+        annotations: [
+          { drawingId: 'drawing-1', groupType: AnnotationGroupType.manualCountTakeoff }, 
+          { drawingId: 'drawing-1', groupType: AnnotationGroupType.manualCountTakeoff },
+          { drawingId: 'drawing-1', groupType: AnnotationGroupType.manualCountTakeoff }
+        ]
+      } as AnnotationGroup);
+      
+      const contextInfo = contextProcessor.buildContextInfo(pointer);
+      
+      expect(contextInfo.runLength).toBe(0);
+      
+      const canEndResult = contextProcessor.canEndRun({
+        ...contextInfo,
+        activeRun: true,
+        runType: AnnotationGroupType.manualCountTakeoff
+      });
+      expect(canEndResult).toBe(false);
+      
+      const canMultiPageResult = contextProcessor.canMultiPageRun({
+        ...contextInfo,
+        activeRun: true,
+        runType: AnnotationGroupType.lengthTakeoff
+      });
+      expect(canMultiPageResult).toBe(false);
+    });
+    
+    it('should allow ending a run in MPR there are sufficient count annotations on the current drawing', () => {
+      const currentDrawingId = 'drawing-2';
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingId').mockReturnValue(currentDrawingId);
+      
+      currentAnnotationSubject.next({
+        annotations: [
+          { drawingId: 'drawing-1', groupType: AnnotationGroupType.manualCountTakeoff }, 
+          { drawingId: 'drawing-1', groupType: AnnotationGroupType.manualCountTakeoff },
+          { drawingId: currentDrawingId, groupType: AnnotationGroupType.manualCountTakeoff },
+          { drawingId: currentDrawingId, groupType: AnnotationGroupType.manualCountTakeoff },
+          { drawingId: currentDrawingId, groupType: AnnotationGroupType.manualCountTakeoff }
+        ]
+      } as AnnotationGroup);
+      
+      const contextInfo = contextProcessor.buildContextInfo(pointer);
+      
+      expect(contextInfo.runLength).toBe(3);
+      
+      const canEndResult = contextProcessor.canEndRun({
+        ...contextInfo,
+        activeRun: true,
+        runType: AnnotationGroupType.manualCountTakeoff
+      });
+      expect(canEndResult).toBe(true);
+      
+      const canMultiPageResult = contextProcessor.canMultiPageRun({
+        ...contextInfo,
+        activeRun: true,
+        runType: AnnotationGroupType.lengthTakeoff
+      });
+      expect(canMultiPageResult).toBe(true);
     });
   });
 
