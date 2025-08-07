@@ -2,6 +2,7 @@ import { Injectable, NgZone } from '@angular/core';
 import {
   HubAction,
   SIGNALR_CONNECTED,
+  SIGNALR_DISCONNECTED,
   SIGNALR_HUB_UNSTARTED,
   SIGNALR_RECONNECTING,
   SignalRExtendedConnectionOptions,
@@ -132,8 +133,19 @@ export class NotificationEffects {
     () =>
       this.actions$.pipe(
         // SIGNALR_RECONNECTING is dispatched when losing connection, and
-        // SIGNALR_DISCONNECTED is never actually dispatched (probably because we use createReconnectEffect)
+        // SIGNALR_DISCONNECTED is rarely dispatched
         ofType(SIGNALR_RECONNECTING),
+        tap(() => {
+          this.notificationsFacade.disconnected.set(true);
+        })
+      ),
+    { dispatch: false }
+  );
+
+  disconnected$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SIGNALR_DISCONNECTED),
         tap(() => {
           this.notificationsFacade.disconnected.set(true);
         })

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import {
   ISignalRHub,
   SIGNALR_CONNECTED,
+  SIGNALR_DISCONNECTED,
   SIGNALR_HUB_UNSTARTED,
   SIGNALR_RECONNECTING,
   hubNotFound,
@@ -197,6 +198,17 @@ describe('NotificationEffects', () => {
       notificationEffects = TestBed.inject(NotificationEffects);
 
       expect(notificationEffects.reconnecting$).toSatisfyOnFlush(() => {
+        expect(notificationsFacade.disconnected()).toBe(true);
+      });
+    });
+  });
+
+  describe('disconnected$', () => {
+    it('should set disconnected to true', () => {
+      actions$ = hot('a|', { a: createAction(SIGNALR_DISCONNECTED) });
+      notificationEffects = TestBed.inject(NotificationEffects);
+
+      expect(notificationEffects.disconnected$).toSatisfyOnFlush(() => {
         expect(notificationsFacade.disconnected()).toBe(true);
       });
     });
