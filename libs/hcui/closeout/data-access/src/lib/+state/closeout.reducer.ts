@@ -489,13 +489,19 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
-    case CloseoutActions.CloseoutActionTypes.EquipmentLoaded: {
-      state = {
+      case CloseoutActions.LoadEquipment: {
+      return {
         ...state,
-        equipment: action.payload,
-        equipmentLoaded: true,
+        equipment: null,
+        equipmentLoaded: false,
       };
-      break;
+    }
+    case CloseoutActions.CloseoutActionTypes.EquipmentLoaded: {
+      return {
+    ...state,
+    equipment: action.payload,
+    equipmentLoaded: true,
+  };
     }
     case CloseoutActions.CloseoutActionTypes.EquipmentLoadError: {
       state = {
@@ -504,13 +510,19 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
+      case CloseoutActions.CloseoutActionTypes.CreateEquipmentPayloadModel: {
+      return {
+        ...state,
+        equipment: null,
+        equipmentLoaded: false,
+      };
+    }
     case CloseoutActions.CloseoutActionTypes.CreateEquipmentPayloadModelSaved: {
-      state = {
+      return {
         ...state,
         equipment: action.payload,
         equipmentLoaded: true,
       };
-      break;
     }
     case CloseoutActions.CloseoutActionTypes.CreateEquipmentPayloadModelSaveError: {
       state = {
@@ -522,6 +534,7 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
     case CloseoutActions.CloseoutActionTypes.UnloadEquipment: {
       state = {
         ...state,
+        equipment: null,
         equipmentLoaded: false,
       };
       break;
