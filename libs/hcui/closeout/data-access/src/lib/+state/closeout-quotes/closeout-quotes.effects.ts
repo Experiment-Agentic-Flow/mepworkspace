@@ -3,7 +3,7 @@ import { Actions, createEffect, ofType } from "@ngrx/effects";
 import { CloseoutService } from "../../services/closeout.service";
 import { CLOSEOUT_HUB_HOST_URI_BASE } from "@hcworkspace/hcui/closeout/tokens";
 import { merge, of } from "rxjs";
-import { catchError, filter, map, switchMap } from "rxjs/operators";
+import { catchError, filter, map, mergeMap, switchMap } from "rxjs/operators";
 import { CloseoutQuote } from "../../models";
 import * as CloseoutActions from './closeout-quotes.actions';
 import {
@@ -141,16 +141,19 @@ export class CloseoutQuotesEffects {
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         // Listen for the QuoteCostUpdated event from the server
         const onQuoteCostUpdated$ = hub
-          .on<{ quoteId: string; cost: number; netCost: number; quoteTotal: number }>('QuoteCostUpdated')
+          .on<{ quoteId: string; cost: number; netCost: number; quoteTotal: number; estimateTotal: number; }>('QuoteCostUpdated')
           .pipe(
-            map((payload) =>
+            mergeMap((payload) => [
               CloseoutActions.updateQuoteCostSuccess({
                 quoteId: payload.quoteId,
                 cost: payload.cost,
                 netCost: payload.netCost,
                 quoteTotal: payload.quoteTotal,
-              })
-            )
+              }),
+              CloseoutActions.updateEstimateQuoteTotal({
+                estimateTotal: payload.estimateTotal,
+              }),
+          ])
           );
 
         // Listen for errors (optional, if server emits a QuoteCostUpdateError event)

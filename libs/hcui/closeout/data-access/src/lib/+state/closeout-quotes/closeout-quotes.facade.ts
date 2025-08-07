@@ -41,6 +41,11 @@ export class CloseoutQuotesFacade {
     map((action) => action)
   );
 
+  estimateQuoteTotalUpdated$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.updateEstimateQuoteTotal),
+    map((action) => action.estimateTotal)
+  );
+
   startQuotesSignalR(estimateId: string) {
     this.store.dispatch(CloseoutQuotesActions.createQuotesSignalR({ estimateId }));
   }

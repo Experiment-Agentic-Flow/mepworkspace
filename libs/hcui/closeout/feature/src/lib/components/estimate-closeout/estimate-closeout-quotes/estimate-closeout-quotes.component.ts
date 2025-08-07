@@ -6,6 +6,9 @@ import { TranslocoService } from '@jsverse/transloco';
 import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import CustomStore from 'devextreme/data/custom_store';
+import { EstimateCloseoutQuotesGridColumnDefinition } from './configuration/estimate-closeout-quotes-grid-column-definition';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
+import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'mep-estimate-closeout-quotes',
@@ -17,20 +20,27 @@ import CustomStore from 'devextreme/data/custom_store';
 export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
+  estimateTotal: number;
 
   constructor(
     private customStoreProviderService: CustomStoreProviderService,
+    private columnDefinitions: EstimateCloseoutQuotesGridColumnDefinition,
     private estimatesApi: EstimatesApi,
     private gridConfig: EstimateCloseoutQuotesGridConfig,
     private translocoService: TranslocoService,
+    private translocoLocaleService: TranslocoLocaleService,
     private closeoutQuotesFacade: CloseoutQuotesFacade,
   ) {
     this.gridOptions = this.gridConfig.options;
-    this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(this.estimatesApi.selectedEstimateId());
+    this.gridOptions.dataSource = new DataSource({
+      store: this.customStoreProviderService.createCustomStore(this.estimatesApi.selectedEstimateId()),
+      reshapeOnPush: true
+    });
   }
 
   ngOnInit() {
     this.configureGridOptions();
+    this.subscribeToEstimateTotalUpdates();
     this.subscribeToQuoteUpdates();
     this.closeoutQuotesFacade.startQuotesSignalR(this.estimatesApi.selectedEstimateId());
   }
@@ -46,6 +56,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     this.gridOptions.width = '100%';
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' };
+    this.gridOptions.summary = this.setupSummaryTotals();
     this.gridOptions.toolbarOptions.items = [
       {
         ...defaultDeleteToolbarItem,
@@ -89,7 +100,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     this.closeoutQuotesFacade.quoteUpdatedSuccess$.subscribe((updatedQuoteValues) => {
       console.log('Updating quote totals on UI:', updatedQuoteValues);
 
-      (this.gridOptions.dataSource as CustomStore).push([{ 
+      (this.gridOptions.dataSource as DataSource).store().push([{ 
         type: 'update', 
         key: updatedQuoteValues.quoteId, 
         data: {
@@ -99,6 +110,30 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
         } 
       }]);
     });
+  }
+
+  private subscribeToEstimateTotalUpdates() {
+    this.closeoutQuotesFacade.estimateQuoteTotalUpdated$.subscribe((estimateTotal) => {
+      console.log('Updating estimate total on UI:', estimateTotal);
+      // Handle the estimate total update logic here if needed
+      this.estimateTotal = estimateTotal;
+    });
+  }
+
+  private setupSummaryTotals() {
+    return {
+      totalsLabelText: this.translocoService.translate('newSummary.grid.totals'),
+      totalItems: [
+        {
+          column: this.columnDefinitions.total.dataField,
+          summaryType: 'sum',
+          customizeText: (e) => this.translocoLocaleService.localizeNumber(e.value, 'currency', undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          }),
+        },
+      ],
+    };
   }
 
   ngOnDestroy(): void {

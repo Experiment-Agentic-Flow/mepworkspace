@@ -1,3 +1,7 @@
 <div id="estimateQuotesContainer" >
     <mep-grid id="estimateQuotesGrid" [gridOptions]="gridOptions"></mep-grid>
 </div>
+
+<div id="estimateQuotesTotal">
+  <p>Total: {{ estimateTotal | currency }}</p>
+</div>
