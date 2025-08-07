@@ -170,22 +170,13 @@ export const editDrawingVersionTextError = createAction(
   props<{ drawingId: string; oldVersionText: string }>()
 );
 
-export const convertDrawings = createAction(
-  '[Drawings] Convert Drawings',
-  props<{ totalDrawingsToConvert: number }>()
-);
+export const convertDrawings = createAction('[Drawings] Convert Drawings', props<{ totalDrawingsToConvert: number }>());
 
-export const resetTotalDrawingsToConvert = createAction(
-  '[Drawings] Reset Total Drawings to Convert',
-);
+export const resetTotalDrawingsToConvert = createAction('[Drawings] Reset Total Drawings to Convert');
 
-export const resetDrawingsConverted = createAction(
-  '[Drawings] Reset Drawings Converted'
-);
+export const resetDrawingsConverted = createAction('[Drawings] Reset Drawings Converted');
 
-export const dismissFailedConversionSummary = createAction(
-  '[Drawings] Dismiss Failed Conversion Summary'
-);
+export const dismissFailedConversionSummary = createAction('[Drawings] Dismiss Failed Conversion Summary');
 
 export const createDrawingVersionSuccess = createAction(
   '[Drawings] Create Drawing Version Success',
@@ -241,7 +232,10 @@ export const editDrawingScaleError = createAction(
   props<{ drawingId: string; oldScaleId: string }>()
 );
 
-export const setScaleDetectionVerified = createAction('[Drawings] Set Scale Detection Verified', props<{ drawingId: string; status: boolean }>());
+export const setScaleDetectionVerified = createAction(
+  '[Drawings] Set Scale Detection Verified',
+  props<{ drawingId: string; status: boolean }>()
+);
 
 export const setScaleDetectionVerifiedSuccess = createAction('[Drawings] Set Scale Detection Verified Success');
 
@@ -258,18 +252,15 @@ export const editMultipleDrawingsScaleError = createAction('[Drawings] Edit Mult
 
 export const editDrawingMatrix = createAction(
   '[Drawings] Edit Drawing Matrix',
-  props<{ drawingId: string, matrix: TransformMatrix }>()
+  props<{ drawingId: string; matrix: TransformMatrix }>()
 );
 
 export const editDrawingMatrixSuccess = createAction(
   '[Drawings] Edit Drawing Matrix Success',
-  props<{ drawingId: string, matrix: TransformMatrix }>()
+  props<{ drawingId: string; matrix: TransformMatrix }>()
 );
 
-export const editDrawingMatrixError = createAction(
-  '[Drawings] Edit Drawing Matrix Error',
-  props<{ error: any }>()
-);
+export const editDrawingMatrixError = createAction('[Drawings] Edit Drawing Matrix Error', props<{ error: any }>());
 
 export const saveCalibratedDrawingScale = createAction(
   '[Drawing Scales] Save Calibrated Drawing Scale',
@@ -333,7 +324,7 @@ export const refreshDrawingsSuccess = createAction(
 
 export const sortDrawings = createAction(
   '[Drawings] Sort Drawings',
-  props<{ sortName: keyof Drawing; sortOrder: 'asc' | 'desc' }>()
+  props<{ sortOptions: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' }[] }>()
 );
 
 export const setDrawingsListFilterText = createAction(
@@ -365,10 +356,7 @@ export const realignDrawingOverlaySuccess = createAction(
   props<{ overlay: DrawingOverlay }>()
 );
 
-export const realignDrawingOverlayError = createAction(
-  '[Drawings] Realign Drawing Overlay Error',
-  props<{ error }>()
-);
+export const realignDrawingOverlayError = createAction('[Drawings] Realign Drawing Overlay Error', props<{ error }>());
 
 export const replaceDrawingOverlay = createAction(
   '[Drawings] Replace Drawing Overlay',
@@ -438,12 +426,9 @@ export const scaleChange = createAction(
   props<{ newScale: Scale; drawing: Drawing; scaleMultiplier: number }>()
 );
 
-export const scaleChangeFailed = createAction(
-  '[Drawings] Scale Change Failed',
-  props<{ drawingId: any }>()
-);
+export const scaleChangeFailed = createAction('[Drawings] Scale Change Failed', props<{ drawingId: any }>());
 
 export const scaleChangeSuccess = createAction(
   '[Drawings] Scale Change Success',
-  props<{ drawingId: any, newScale: Scale }>()
+  props<{ drawingId: any; newScale: Scale }>()
 );

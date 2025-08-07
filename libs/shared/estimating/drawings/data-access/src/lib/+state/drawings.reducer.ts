@@ -1,3 +1,4 @@
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   ConvertedDrawingStatus,
   Drawing,
@@ -8,7 +9,6 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { isEqual } from 'lodash';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   beginConversionError,
   clearDrawings,
@@ -27,7 +27,6 @@ import {
   editDrawingNameError,
   editDrawingNumberText,
   editDrawingNumberTextError,
-  editDrawingNumberTextSuccess,
   editDrawingOrder,
   editDrawingOrderError,
   editDrawingRotation,
@@ -54,11 +53,16 @@ import {
   realignDrawingOverlaySuccess,
   refreshDrawingsSuccess,
   replaceDrawingOverlaySuccess,
+  resetDrawingsConverted,
+  resetTotalDrawingsToConvert,
   saveAndSwapDrawingOverlaySuccess,
   saveDocumentToConvert,
   saveDocumentToConvertError,
   saveDrawingOverlaySuccess,
   saveLegend,
+  scaleChange,
+  scaleChangeFailed,
+  scaleChangeSuccess,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -71,11 +75,6 @@ import {
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlaySuccess,
-  resetDrawingsConverted,
-  resetTotalDrawingsToConvert,
-  scaleChange,
-  scaleChangeFailed,
-  scaleChangeSuccess,
 } from './drawings.actions';
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
@@ -106,7 +105,7 @@ export interface DrawingsState {
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
   idsOfDrawingsWithAnnotations: string[];
   isLoadDrawingsWithAnnotationsSuccess: boolean;
-  activeSort: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' };
+  activeSort: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' }[];
   drawingsListFilterText: string;
 
   renameContext: RenameDrawingContext;
@@ -134,7 +133,10 @@ export const initialState: DrawingsState = {
 
   idsOfDrawingsWithAnnotations: [],
   isLoadDrawingsWithAnnotationsSuccess: false,
-  activeSort: { sortBy: 'name', sortOrder: 'asc' },
+  activeSort: [
+    { sortBy: 'numberText', sortOrder: 'asc' },
+    { sortBy: 'name', sortOrder: 'asc' },
+  ],
   drawingsListFilterText: '',
 
   renameContext: 'none',
@@ -247,11 +249,11 @@ const reducer = createReducer(
       return {
         ...state,
         totalDrawingsToConvert: 0,
-      }
+      };
     } else {
       return {
         ...state,
-      }
+      };
     }
   }),
   on(resetDrawingsConverted, (state) => {
@@ -281,13 +283,13 @@ const reducer = createReducer(
         totalDrawingsToConvert: 0,
         convertingList: [],
         drawingsConverted: [],
-      }
+      };
     }
     return {
       ...state,
       drawingsList: [],
       selectedDrawingIds: [],
-    }
+    };
   }),
   on(refreshDrawingsSuccess, (state, action) => {
     const changes = state.idsOfDrawingsWithAnnotations.map((drawingId) => {
@@ -656,10 +658,7 @@ const reducer = createReducer(
   })),
   on(sortDrawings, (state, action) => ({
     ...state,
-    activeSort: {
-      sortBy: action.sortName,
-      sortOrder: action.sortOrder,
-    },
+    activeSort: action.sortOptions,
   })),
   on(saveDrawingOverlaySuccess, (state, action) => {
     const overlayList = [...state.drawingOverlayList, action.overlay];
@@ -738,7 +737,7 @@ const reducer = createReducer(
     };
     return state;
   }),
- on(scaleChange, (state, action) => {
+  on(scaleChange, (state, action) => {
     const changes = [
       {
         drawingId: action.drawing.id,

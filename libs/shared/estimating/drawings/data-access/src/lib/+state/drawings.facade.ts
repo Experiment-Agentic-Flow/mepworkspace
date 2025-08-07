@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -341,8 +341,8 @@ export class DrawingsFacade {
     this.store.dispatch(restoreDrawing({ drawingId }));
   }
 
-  sortDrawings(sortName: keyof Drawing, sortOrder: 'asc' | 'desc') {
-    this.store.dispatch(sortDrawings({ sortName, sortOrder }));
+  sortDrawings(sortOptions: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' }[]) {
+    this.store.dispatch(sortDrawings({ sortOptions }));
   }
 
   setDrawingsListFilterText(text: string) {
