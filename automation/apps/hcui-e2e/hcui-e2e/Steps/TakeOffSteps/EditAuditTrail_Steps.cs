@@ -142,6 +142,16 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _auditTrailHelper.EditCountAndLengthQuantityFromAuditTrail(countQuantity_2, lengthQuantity, 0);
     }
 
+    [When(@"the estimator selects the item in audit trail and click on delete icon in Graphical")]
+    public void WhenTheEstimatorSelectsTheItemInAuditTrailAndClickOnDeleteIconInGraphical()
+    {
+      _auditTrailPage.ClickAuditTrailLink();
+      _contentSearchPage.ClickColumnPicker();
+      _contentSearchPage.ClickColumnPicker();
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _auditTrailHelper.DeleteItemsFromAuditTrail(1);
+    }
+
     [When(@"the estimator selects the item in audit trail and click on delete icon")]
     public void WhenTheEstimatorSelectsTheItemInAuditTrailAndClickOnDeleteIcon()
     {
