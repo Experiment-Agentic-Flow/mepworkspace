@@ -24,7 +24,7 @@ export class LassoToolbarButtonsConfig {
     },
     isActive$: of(false),
     isDisabled$: of(false),
-    tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.aiSchedules.showHidePreviewPanel')),
+    tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.aiSchedules.previewPanelTooltip')),
     icon$: of({ svgSrc: this.assetPath('list-bulleted.svg') }),
     dataTestId: 'canvasToolShowHidePreviewPanel',
     dataProductId: 'showHidePreviewPanelToolbarButton',   
