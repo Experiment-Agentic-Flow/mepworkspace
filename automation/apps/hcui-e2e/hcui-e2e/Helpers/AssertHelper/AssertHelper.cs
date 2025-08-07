@@ -71,7 +71,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       bool typicalGraphical = false,
       bool necessaryToMultiDuplicate = false,
       bool scrollFullscreenAndSplitWindows = false,
-      bool necessarToScrollRight = false)
+      bool necessaryToScrollRight = false)
     {
       var assertionFailures = new List<string>();
 
@@ -175,7 +175,7 @@ namespace hcui_e2e.Helpers.AssertHelper
         _auditTrailPage.ClickScrollBar(index);
         _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
       }
-      if (scrollFullscreenAndSplitWindows && necessarToScrollRight)
+      if (scrollFullscreenAndSplitWindows && necessaryToScrollRight)
       {
         _auditTrailPage.ClickScrollBar(indexFullscreenAndSplitWindows);
         _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
