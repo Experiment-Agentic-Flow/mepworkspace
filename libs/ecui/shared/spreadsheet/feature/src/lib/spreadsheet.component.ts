@@ -1292,7 +1292,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   columnHeaderBackgroundColor(columnIndex: number): string {
     const selection = this.viewState.getSelection();
     if (selection.isRowSelection)
-      return this.headerNormalBackgroundColor;
+      return this.headerHighlightBackgroundColor;
     
     if (selection.ranges.any((range) => this.isInRange(columnIndex, range.column1, range.column2)))
       return selection.isColumnSelection ? this.headerSelectionBackgroundColor : this.headerHighlightBackgroundColor;
@@ -1304,7 +1304,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     const selection = this.viewState.getSelection();
 
     if (selection.isColumnSelection)
-      return this.headerNormalBackgroundColor;
+      return this.headerHighlightBackgroundColor;
 
     if (selection.ranges.any((range) => this.isInRange(rowIndex, range.row1, range.row2)))
       return selection.isRowSelection ?  this.headerSelectionBackgroundColor : this.headerHighlightBackgroundColor;
