@@ -60,13 +60,20 @@ export class ContextProcessor {
     }
 
     const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
+    const currentDrawingId = this.sharedGraphicalTakeoffFacade.loadedDrawingId();
+
+    // Calculate the number of annotations on the current drawing only
+    const currentGroup = this.currentAnnotationGroup();
+    const runLength = currentGroup?.annotations
+      ? currentGroup.annotations.filter((annotation) => annotation.drawingId === currentDrawingId).length
+      : 0;
 
     return {
       objects,
       groups,
       selectedObject,
       activeRun,
-      runLength: this.currentAnnotationGroup()?.annotations.length || 0,
+      runLength,
       runType: canvasTool?.name,
       estimatingGroupType: takeoffInProgress?.annotationGroupType,
       isLinkToEstimatingStep: Boolean(takeoffInProgress?.isLinkToEstimatingStep),
