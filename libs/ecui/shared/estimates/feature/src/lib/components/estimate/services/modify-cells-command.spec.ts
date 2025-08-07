@@ -1,0 +1,66 @@
+import { TestBed } from '@angular/core/testing';
+import { ModifyCellsCommand } from './modify-cells-command';
+import { CommandState, ModalAdapter, SelectionCellRange, SnackbarService, ViewInfo, ViewInfoKeys, ViewSelection, ViewState } from '@hcworkspace/ecui/ui-common';
+import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+
+describe('ModifyCellsCommand', () => {
+    let subject: ModifyCellsCommand;
+    let viewState = new ViewState();
+    let modal = { show: () => {}, hide: () => {}, init: (data: any) => {} };
+    let undoRedoStack = new UndoRedoStack();
+    let snackbarService: SnackbarService;
+    let translation: TranslocoService;
+    let modalAdapter = new ModalAdapter("1", modal);
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            imports: [
+              TranslocoTestingModule.forRoot({
+                langs: { en: {} },
+                translocoConfig: {
+                  availableLangs: ['en'],
+                   defaultLang: 'en',
+                }
+              }),
+              TranslocoLocaleModule
+            ],
+        }).compileComponents();
+      });
+
+    beforeEach(() => {
+      snackbarService = TestBed.inject(SnackbarService);
+      translation = TestBed.inject(TranslocoService);
+      subject = new ModifyCellsCommand(viewState, undoRedoStack, snackbarService, translation, modalAdapter);
+    });    
+
+    it ("should query and execute", () => {
+      let selection = new ViewSelection();
+      let viewInfo = new ViewInfo();
+      spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
+      spyOn(viewState, "getSelection").and.returnValue(selection);
+
+      let state = new CommandState();
+
+      selection.ranges = [SelectionCellRange.createRowSelection(1, 1)];
+      expect(subject.queryCommand(state)).toBeFalse();
+      expect(state.isHidden).toBeFalse();
+      expect(subject.executeCommand()).toBeFalse();
+
+      selection.ranges = [SelectionCellRange.createCellSelection(1, 1)];
+      expect(subject.queryCommand(state)).toBeTrue();
+      expect(state.isHidden).toBeFalse();
+      expect(subject.executeCommand()).toBeTrue();
+
+      state = new CommandState();
+      state.isHidden = false;
+      viewInfo.key = ViewInfoKeys.TotalsPage;
+      subject.queryCommand(state);
+      expect(state.isHidden).toBeTrue();
+    });    
+
+    afterAll(() => {
+      TestBed.resetTestingModule();
+    });    
+});
