@@ -46,7 +46,21 @@ export class LassoToolbarButtonsConfig {
         return !drawing || !!selectionRectangle;
       })
     ),
-    tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lasso')),
+    tooltipText$: combineLatest(
+      [
+        this.customAssembliesApi.aiDesignationsSelectedDrawing$, 
+        this.sharedGraphicalTakeoffFacade.selectionRectangle$, 
+        this.sharedGraphicalTakeoffFacade.canvasTool$
+      ]).pipe(
+      map(([drawing, selectionRectangle, canvasTool]) => {
+        if ((canvasTool?.name === MiscFabricGroupType.selectionRectangle) || (!!drawing && !!selectionRectangle)) {
+          return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
+        }
+        else{
+          return this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip')
+        }
+      })
+    ),
     icon$: of({ svgSrc: this.assetPath('box-select.svg') }),
     dataTestId: 'canvasToolLasso',
     dataProductId: 'lassoToolbarButton',   
