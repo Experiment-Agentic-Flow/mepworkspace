@@ -132,7 +132,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   ]).pipe(
     map(
       ([drawingsBusy, isExportInProgress, isChangeScaleInProgress]) =>
-        drawingsBusy || isExportInProgress || (isChangeScaleInProgress && this.drawingsFacade.showSpinnerDuringScaleChange)
+        drawingsBusy ||
+        isExportInProgress ||
+        (isChangeScaleInProgress && this.drawingsFacade.showSpinnerDuringScaleChange)
     )
   );
 
@@ -589,9 +591,19 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     if (updatePropertyName === 'name') {
       this.newDrawingName = event.newData[updatePropertyName];
       this.oldDrawingName = event.oldData[updatePropertyName];
+
+      if (!this.newDrawingNumberText) {
+        this.newDrawingNumberText = event.oldData.numberText;
+        this.oldDrawingNumberText = event.oldData.numberText;
+      }
     } else if (updatePropertyName === 'numberText') {
       this.newDrawingNumberText = event.newData[updatePropertyName];
       this.oldDrawingNumberText = event.oldData[updatePropertyName];
+
+      if (!this.newDrawingName) {
+        this.newDrawingName = event.oldData.name;
+        this.oldDrawingName = event.oldData.name;
+      }
     } else if (updatePropertyName === 'versionText') {
       this.newDrawingVersionText = event.newData[updatePropertyName];
       this.oldDrawingVersionText = event.oldData[updatePropertyName];
@@ -599,12 +611,16 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   };
 
   onRowUpdated = (event: RowUpdatedEvent<Drawing, string>) => {
-    if (this.newDrawingName) {
-      this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
+    if (this.newDrawingName !== this.oldDrawingName || this.newDrawingNumberText != this.oldDrawingNumberText) {
+      this.drawingsFacade.editDrawingNameAndNumber(
+        event.data.id,
+        this.newDrawingName,
+        this.oldDrawingName,
+        this.newDrawingNumberText,
+        this.oldDrawingNumberText
+      );
       this.newDrawingName = undefined;
       this.oldDrawingName = undefined;
-    } else if (this.newDrawingNumberText != this.oldDrawingNumberText) {
-      this.drawingsFacade.editDrawingNumberText(event.data.id, this.newDrawingNumberText, this.oldDrawingNumberText);
       this.newDrawingNumberText = undefined;
       this.oldDrawingNumberText = undefined;
     } else if (this.newDrawingVersionText != this.oldDrawingVersionText) {
