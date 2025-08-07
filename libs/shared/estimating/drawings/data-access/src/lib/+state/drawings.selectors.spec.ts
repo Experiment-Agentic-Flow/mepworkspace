@@ -373,6 +373,79 @@ describe('Drawings Selectors', () => {
       expect(results[3].id).toBe('drawing-3'); // null name comes last in asc
     });
 
+    it('should handle null values in descending order correctly', () => {
+      const drawings = [
+        { id: 'drawing-1', name: 'Drawing A', pageNumber: null },
+        { id: 'drawing-2', name: 'Drawing A', pageNumber: 1 },
+        { id: 'drawing-3', name: 'Drawing B', pageNumber: 2 },
+      ] as Drawing[];
+
+      storeState = {
+        drawings: {
+          ...storeState.drawings,
+          drawingsList: drawings,
+          activeSort: [
+            { sortBy: 'name', sortOrder: 'desc' },
+            { sortBy: 'pageNumber', sortOrder: 'desc' },
+          ],
+        },
+        projects: {} as ProjectsState,
+      };
+
+      const results = drawingsQuery.getAllActiveDrawings(storeState);
+      expect(results.length).toBe(3);
+
+      expect(results[0].id).toBe('drawing-3'); // Drawing A with pageNumber 2
+      expect(results[1].id).toBe('drawing-1'); // Drawing A with pageNumber 1
+      expect(results[2].id).toBe('drawing-2'); // Drawing B with pageNumber null comes last
+    });
+
+    it('should handle numeric comparisons correctly with asc sorting', () => {
+      const drawings = [
+        { id: 'drawing-1', name: 'Drawing A', pageNumber: 10 },
+        { id: 'drawing-2', name: 'Drawing B', pageNumber: 5 },
+        { id: 'drawing-3', name: 'Drawing C', pageNumber: 20 },
+      ] as Drawing[];
+
+      storeState = {
+        drawings: {
+          ...storeState.drawings,
+          drawingsList: drawings,
+          activeSort: [{ sortBy: 'pageNumber', sortOrder: 'asc' }],
+        },
+        projects: {} as ProjectsState,
+      };
+
+      const results = drawingsQuery.getAllActiveDrawings(storeState);
+      expect(results.length).toBe(3);
+      expect(results[0].id).toBe('drawing-2'); // pageNumber 5
+      expect(results[1].id).toBe('drawing-1'); // pageNumber 10
+      expect(results[2].id).toBe('drawing-3'); // pageNumber 20
+    });
+
+    it('should handle numeric comparisons correctly with desc sorting', () => {
+      const drawings = [
+        { id: 'drawing-1', name: 'Drawing A', pageNumber: 10 },
+        { id: 'drawing-2', name: 'Drawing B', pageNumber: 5 },
+        { id: 'drawing-3', name: 'Drawing C', pageNumber: 20 },
+      ] as Drawing[];
+
+      storeState = {
+        drawings: {
+          ...storeState.drawings,
+          drawingsList: drawings,
+          activeSort: [{ sortBy: 'pageNumber', sortOrder: 'desc' }],
+        },
+        projects: {} as ProjectsState,
+      };
+
+      const results = drawingsQuery.getAllActiveDrawings(storeState);
+      expect(results.length).toBe(3);
+      expect(results[0].id).toBe('drawing-3'); // pageNumber 20
+      expect(results[1].id).toBe('drawing-1'); // pageNumber 10
+      expect(results[2].id).toBe('drawing-2'); // pageNumber 5
+    });
+
     it('should default to sort by name when no sort options are provided', () => {
       const drawings = [
         { id: 'drawing-1', name: 'Drawing C' },
