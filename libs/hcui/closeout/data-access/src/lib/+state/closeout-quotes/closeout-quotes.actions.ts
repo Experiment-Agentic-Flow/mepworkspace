@@ -55,3 +55,8 @@ export const updateQuoteCostFailure = createAction(
   '[Closeout] Update Quote Cost Failure',
   props<{ quoteId: string; error: any }>()
 );
+
+export const updateEstimateQuoteTotal = createAction(
+  '[Closeout Quotes] Update Estimate Quote Total',
+  props<{ estimateTotal: number }>()
+);
