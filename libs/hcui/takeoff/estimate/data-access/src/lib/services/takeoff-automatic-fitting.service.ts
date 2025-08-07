@@ -45,7 +45,7 @@ export class TakeoffAutomaticFittingService {
         takeUntilDestroyed()
       )
       .subscribe(([previousAnnotation, currentAnnotation]) => {
-        if (this.isDrawingChange(previousAnnotation, currentAnnotation)) {
+        if (this.isDrawingChanged(previousAnnotation, currentAnnotation)) {
           return;
         }
         // Only process connectors if we're on the same drawing
@@ -122,7 +122,7 @@ export class TakeoffAutomaticFittingService {
   /**
    * Check if there was a drawing change between annotation groups
    */
-  private isDrawingChange(previousGroup: AnnotationGroup, currentGroup: AnnotationGroup): boolean {
+  private isDrawingChanged(previousGroup: AnnotationGroup, currentGroup: AnnotationGroup): boolean {
     return (
       previousGroup?.drawingId !== currentGroup?.drawingId &&
       previousGroup?.drawingId !== undefined &&
