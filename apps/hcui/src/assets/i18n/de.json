@@ -294,7 +294,6 @@
     "loadDrawings": "Fehler beim Laden von Zeichnungen",
     "convertDrawing": "Fehler beim Verarbeiten der Zeichnung",
     "deleteDrawingError": "Fehler beim Löschen der Zeichnung:",
-    "editDrawingName": "Fehler beim Aktualisieren des Zeichnungsnamens auf ",
     "editDrawingOrder": "Fehler beim Aktualisieren der Zeichnungsreihenfolge",
     "editDrawingScale": "Fehler beim Aktualisieren des Zeichnungsmasstabs auf ",
     "editDrawingRotation": "Fehler beim Aktualisieren der Zeichnungsdrehung auf ",

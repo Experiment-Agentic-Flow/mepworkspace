@@ -119,6 +119,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.cancelRun(isExternal);
   }
 
+  endRun(): void {
+    this.sharedGraphicalTakeoffFacade.endRun();
+  }
+
   enableTakeoffEditing(): void {
     this.sharedGraphicalTakeoffFacade.enableTakeoffEditing();
   }
@@ -149,5 +153,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   exportDrawings(drawingIds: string[], estimateName: string): Promise<void> {
     return this.exportService.exportDrawings(drawingIds, estimateName);
+  }
+
+  cancelSelectionRectangle(): void {
+    this.sharedGraphicalTakeoffFacade.cancelSelectionRectangle();
   }
 }

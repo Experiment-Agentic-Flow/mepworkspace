@@ -15,6 +15,7 @@ export interface FiltersState {
   installTypes: string;
   productTypes: string;
   path: string;
+  manufProductLine: number;
   materialSchedule: string;
   pressureClass: string;
   fergusonFeatured?: string;

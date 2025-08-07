@@ -145,6 +145,10 @@ export class ObjectEventsProcessor {
         this.clearObjectsToRemove();
         break;
       }
+      case MiscFabricGroupType.selectionRectangle: {
+        this.sharedGraphicalTakeoffFacade.saveSelectionRectangle(object);
+        break;
+      }
       default: {
         objectsToSave.add(object);
       }

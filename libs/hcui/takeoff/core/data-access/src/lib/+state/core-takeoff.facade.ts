@@ -1,4 +1,4 @@
-import { Injectable, Signal, inject } from '@angular/core';
+import { Injectable, Signal, inject, signal } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { Actions, ofType } from '@ngrx/effects';
@@ -11,7 +11,7 @@ import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions
 import * as TakeoffMeasureQuery from './takeoff-measure/takeoff-measure.selectors';
 import * as TakeoffPanelQuery from './takeoff-panel/takeoff-panel.selectors';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
-
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 /**
  * Ngrx facade provides access to core takeoff feature state
  * @remarks For use within the various takeoff feature libraries
@@ -28,9 +28,11 @@ export class CoreTakeoffFacade {
   takeoffQuantityCleared$: Observable<void>;
   takeoffStarted$: Observable<ActiveTakeoff>;
   takeoffFinished$: Observable<void>;
+  panelCommitted$: Observable<void>;
   takeoffSuccess$: Observable<void>;
   takeoffError$: Observable<void>;
   contentLoadFailed$: Observable<boolean>;
+  graphicalTakeoff = signal(false);
 
   constructor() {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
@@ -56,6 +58,8 @@ export class CoreTakeoffFacade {
       )
     );
 
+    this.panelCommitted$ = this.actions$.pipe(ofType(TakeoffPanelAction.panelCommitted));
+
     this.takeoffSuccess$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitSuccess));
 
     this.isMeasureLinked$ = this.store.select(TakeoffMeasureQuery.getIsTakeoffMeasureLinked);
@@ -69,8 +73,8 @@ export class CoreTakeoffFacade {
     this.store.dispatch(CoreTakeoffAction.cancelTakeoff());
   }
 
-  commitTakeoff() {
-    this.store.dispatch(CoreTakeoffAction.commitTakeoff());
+  commitTakeoff(annotationGroups?: AnnotationGroup[]) {
+    this.store.dispatch(CoreTakeoffAction.commitTakeoff({ annotationGroups: annotationGroups }));
   }
 
   updateTakeoffCount(quantity: number) {
@@ -103,5 +107,9 @@ export class CoreTakeoffFacade {
 
   generateNewItemId() {
     this.store.dispatch(CoreTakeoffAction.generateNewItemId());
+  }
+
+  setGraphicalTakeoff(value: boolean) {
+    this.graphicalTakeoff.set(value);
   }
 }
