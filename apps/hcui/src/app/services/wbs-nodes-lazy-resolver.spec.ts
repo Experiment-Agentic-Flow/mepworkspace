@@ -7,7 +7,7 @@ import { WbsNodesLazyResolver } from './wbs-nodes-lazy-resolver';
 const mockRealResolver: jest.Mock<ReturnType<ResolveFn<boolean>>> = jest.fn();
 
 jest.mock('@hcworkspace/hcui/wbs/feature', () => ({
-  wbsNodesResolver: mockRealResolver,
+  WbsNodesResolver: mockRealResolver,
 }), { virtual: true });
 
 describe('WbsNodesLazyResolver', () => {
