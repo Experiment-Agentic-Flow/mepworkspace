@@ -12,18 +12,5 @@ export class AiDesignationsEffects {
     private readonly actions$: Actions,
     private assembliesService: AssembliesService  ) {}
  
-  //Temporary effect to mock getting AI schedules
-  //This will use Signal R in the proper implementation
-  getAISchedules$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AiDesignationsActions.getAISchedules),
-      switchMap((action) => {
-        return this.assembliesService.getAISchedules(action.drawingId).pipe(
-          map((aiSchedules) => {
-            return AiDesignationsActions.getAISchedulesSuccess({ aiSchedules });
-          }),
-        );
-      })
-    )
-  );
+
 }

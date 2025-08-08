@@ -65,4 +65,8 @@ export class DesignationsAutoCreateComponent {
   onSelectionRectangleSubmit() {
     console.log('Selection rectangle submitted');
   }
+
+  onImportMockDataButtonClicked(e: Event) {
+    this.aiDesignationsFacade.onScheduleSelected('test.png');
+  }
 }
