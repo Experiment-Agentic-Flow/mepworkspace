@@ -14,7 +14,9 @@
           class="canvas-layout"
          >
           <mep-canvas-lasso-toolbar *ngIf="showPreviewPanel()" id="canvasLassoToolbar" class="preview-panel-open"></mep-canvas-lasso-toolbar>
-          <mep-selection-rectangle-buttons></mep-selection-rectangle-buttons>
+          <mep-selection-rectangle-buttons
+            (onSubmit)="onSelectionRectangleSubmit()"
+          ></mep-selection-rectangle-buttons>
           <mep-canvas
             *ngIf="selectedDrawing()"
             id="canvas"
@@ -42,15 +44,6 @@
     </div>
     <div id="footer">
         <div id="buttonsContainer">
-          <button
-            id="importMockDataButton"
-            type="submit"
-            class="theme-button-primary submit-button"
-            (click)="onImportMockDataButtonClicked($event)"        
-          >
-            Import mock data
-          </button>
-
             <button
                 id="cancelButton"
                 type="button"
