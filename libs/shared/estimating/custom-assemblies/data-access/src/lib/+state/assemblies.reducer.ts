@@ -126,7 +126,7 @@ const assembliesReducer = createReducer(
     (state, action) => {
     return {
       ...state,
-      aiDesignationsOrchestrationRequest: {...action.aiDesignationsOrchestrationRequest},
+      aiDesignationsOrchestrationRequest: {...action.aiDesignationsRequest},
     };
   }),
 
@@ -168,7 +168,7 @@ const assembliesReducer = createReducer(
       aiSelectedDrawing: action.drawing
     };
   }),
-   on(AiDesignationsActions.getAISchedulesSuccess, (state, action) => {
+   on(AiDesignationsActions.getAIDesignationsSuccess, (state, action) => {
     return {
       ...state,
       aiSchedules: [...state.aiSchedules, ...action.aiSchedules],

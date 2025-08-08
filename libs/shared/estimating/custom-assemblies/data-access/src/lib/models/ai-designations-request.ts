@@ -4,5 +4,5 @@ export interface AiDesignationsRequest {
   snapshotImageUrl: string;
   correlationId: string;
   drawingId: string;
-  transactionId: string;
+  estimateId: string;
 }
