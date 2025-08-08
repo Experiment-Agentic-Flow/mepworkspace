@@ -1,4 +1,4 @@
-{
+﻿{
   "columnHeaders": {
     "itemDescription": "Item Description",
     "itemType": "Item Type",
@@ -33,6 +33,8 @@
   },
   "addTakeoff": {
     "addTakeoffButtonText": "Add Takeoff",
+    "cancelTakeoffButtonText": "Cancel",
+    "commitTakeoffButtonText": "Commit",
     "addTakeoffPanel": {
       "panelHeader": "New Takeoff Item",
       "itemDescription": "Item Description",
