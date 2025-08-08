@@ -4,7 +4,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 @Injectable({
   providedIn: 'root',
 })
-export class AuditTrailUpdateService {
+export class EstimateItemUpdateNotificationsService {
   private estimateItemUpdated$ = new BehaviorSubject<{ timestamp: number } | null>(null);
 
   /**
@@ -22,5 +22,4 @@ export class AuditTrailUpdateService {
   getEstimateItemUpdates(): Observable<{ timestamp: number } | null> {
     return this.estimateItemUpdated$.asObservable();
   }
-
 }

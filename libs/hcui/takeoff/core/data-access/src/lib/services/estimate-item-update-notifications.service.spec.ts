@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { AuditTrailUpdateService } from './audit-trail-update.service';
+import { EstimateItemUpdateNotificationsService } from './estimate-item-update-notifications.service';
 import { skip } from 'rxjs/operators';
 
-describe('AuditTrailUpdateService', () => {
-  let service: AuditTrailUpdateService;
+describe('EstimateItemUpdateNotificationsService', () => {
+  let service: EstimateItemUpdateNotificationsService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [AuditTrailUpdateService],
+      providers: [EstimateItemUpdateNotificationsService],
     });
-    service = TestBed.inject(AuditTrailUpdateService);
+    service = TestBed.inject(EstimateItemUpdateNotificationsService);
   });
 
   it('should be created', () => {
@@ -17,18 +17,14 @@ describe('AuditTrailUpdateService', () => {
   });
 
   it('should emit when an estimate item is updated', (done) => {
-    //const testItemId = 'test-item-id';
-
     service
       .getEstimateItemUpdates()
       .pipe(skip(1))
       .subscribe((update) => {
         expect(update).toBeTruthy();
-        //expect(update?.itemId).toEqual(testItemId);
         done();
       });
 
     service.notifyEstimateItemUpdate();
   });
-  
 });

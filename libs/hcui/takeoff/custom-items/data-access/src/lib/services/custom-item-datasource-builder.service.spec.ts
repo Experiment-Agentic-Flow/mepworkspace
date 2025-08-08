@@ -11,7 +11,7 @@ import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { CustomItemDataSourceBuilderService } from './custom-item-datasource-builder.service';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
-import { AuditTrailUpdateService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 jest.mock('devextreme-aspnet-data-nojquery', () => {
   return {
@@ -22,6 +22,7 @@ jest.mock('devextreme-aspnet-data-nojquery', () => {
 
 describe('CustomItemDataSourceBuilderService', () => {
   const accessTokenValue = 'accessToken';
+  let estimateItemUpdateNotificationsService: EstimateItemUpdateNotificationsService;
 
   beforeEach(() => {
     const stateServiceStub = MockService(StateService, {
@@ -30,6 +31,7 @@ describe('CustomItemDataSourceBuilderService', () => {
     });
 
     const mepToastServiceStub = MockService(MepToastService);
+    estimateItemUpdateNotificationsService = MockService(EstimateItemUpdateNotificationsService);    
 
     TestBed.configureTestingModule({
       imports: [
@@ -47,7 +49,10 @@ describe('CustomItemDataSourceBuilderService', () => {
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: AuditTrailUpdateService, useValue: MockService(AuditTrailUpdateService) },
+        {
+          provide: EstimateItemUpdateNotificationsService,
+          useValue: estimateItemUpdateNotificationsService,
+        },
         provideMockStore(),
       ],
     });
@@ -188,9 +193,8 @@ describe('CustomItemDataSourceBuilderService', () => {
       return store;
     });
 
-    const service = TestBed.inject(CustomItemDataSourceBuilderService);
-    const auditTrailUpdateService = TestBed.inject(AuditTrailUpdateService);
-    jest.spyOn(auditTrailUpdateService, 'notifyEstimateItemUpdate');
+    const service = TestBed.inject(CustomItemDataSourceBuilderService);    
+    jest.spyOn(estimateItemUpdateNotificationsService, 'notifyEstimateItemUpdate');
 
     // Act
     service.getDataSourceConfiguration(null);
@@ -201,6 +205,6 @@ describe('CustomItemDataSourceBuilderService', () => {
     configuredOptions.onUpdated(itemId, values);
 
     // Assert
-    expect(auditTrailUpdateService.notifyEstimateItemUpdate).toHaveBeenCalled();
+    expect(estimateItemUpdateNotificationsService.notifyEstimateItemUpdate).toHaveBeenCalled();
   });
 });

@@ -10,6 +10,6 @@ export * from './lib/+state/takeoff-panel/takeoff-panel.facade';
 export * from './lib/+state/takeoff-pricing/takeoff-pricing.facade';
 export * from './lib/hcui-takeoff-core-data-access.module';
 export * from './lib/+state/takeoff-panel/takeoff-panel.actions';
-export * from './lib/services/audit-trail-update.service';
+export * from './lib/services/estimate-item-update-notifications.service';
 
 export { clearFeatureState as clearTakeoffFeatureState };
