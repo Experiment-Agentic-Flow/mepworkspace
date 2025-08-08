@@ -1,5 +1,5 @@
 import { CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, computed, effect, Input, OnDestroy, signal, TemplateRef, ViewChild, input, Signal } from '@angular/core';
+import { Component, computed, effect, Input, OnDestroy, signal, TemplateRef, ViewChild, input, Signal, linkedSignal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -55,11 +55,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   @ViewChild('annotationDetailsPropertiesTemplate') annotationDetailsPropertiesTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsCustomTemplate') annotationDetailsCustomTemplate: TemplateRef<any>;
 
-  private readonly autoOpenEnabled_setting = computed(
-    () => this.userSettingsApi.userSettings()?.[autoOpenAnnotationDetails_settingsKey] ?? true
-  );
-
-  readonly autoOpenEnabled = computed(() => signal<boolean>(this.autoOpenEnabled_setting()));
+  readonly autoOpenEnabled = linkedSignal(() => this.userSettingsApi.userSettings()?.[autoOpenAnnotationDetails_settingsKey] ?? true);
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -166,7 +162,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
 
     effect(() => {
       const groupSupported = this.selectedAnnotationGroupSupported();
-      if (this.autoOpenEnabled()() && this.rightCanvasPanelTemplate && this.rightCanvasPanelHeaderTemplate) {
+      if (this.autoOpenEnabled() && this.rightCanvasPanelTemplate && this.rightCanvasPanelHeaderTemplate) {
         this.setAnnotationDetailsRightCanvasPanel(groupSupported);
       }
     });
@@ -262,7 +258,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   }
 
   setAutoOpen(e: { value?: boolean }) {
-    this.autoOpenEnabled().set(e.value);
+    this.autoOpenEnabled.set(e.value);
     this.userSettingsApi.updateUserSettings(autoOpenAnnotationDetails_settingsKey, e.value);
   }
 
