@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   EventEmitter,
+  inject,
   Input,
   OnDestroy,
   OnInit,
@@ -29,7 +30,7 @@ import { Guid } from 'guid-typescript';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { AuditTrailUpdateService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
@@ -60,6 +61,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
+  private estimateItemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
+
   constructor(
     private estimateLineItemService: EstimateLineItemService,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
@@ -68,8 +71,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private featureFlagsApi: FeatureFlagsApi,
     private estimatesApi: EstimatesApi,
     private hcuiEstimatesApi: HcuiEstimatesApi,
-    private authenticateApi: AuthenticateApi,
-    private auditTrailUpdateService: AuditTrailUpdateService
+    private authenticateApi: AuthenticateApi
   ) {}
 
   ngOnInit() {
@@ -118,14 +120,14 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.auditTrailUpdateService
+    this.estimateItemUpdateNotificationsService
       .getEstimateItemUpdates()
       .pipe(
         takeWhile(() => this.alive),
         filter((update) => !!update)
       )
       .subscribe(() => {
-        // Refresh the audit trail when an estimate item is updated        
+        // Refresh the audit trail when an estimate item is updated
         this.refreshAuditTrail();
       });
   }

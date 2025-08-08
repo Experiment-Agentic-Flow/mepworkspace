@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Inject, Injectable } from '@angular/core';
+import { inject, Inject, Injectable } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
@@ -19,13 +19,14 @@ import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { AuditTrailLoadService } from './audit-trail-load.service';
-import { AuditTrailUpdateService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EstimateLineItemService {
   auditTrailDataSource: DataSource;
+  private estimateItemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
 
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
@@ -35,8 +36,7 @@ export class EstimateLineItemService {
     private translocoService: TranslocoService,
     private store: Store<EstimateTakeoffPartialState>,
     private assemblyCalculationService: AssemblyCalculationService,
-    private authenticateApi: AuthenticateApi,
-    private auditTrailUpdateService: AuditTrailUpdateService,
+    private authenticateApi: AuthenticateApi,    
   ) {}
 
   createAssembly(assembly: EstimateLineItem) {
@@ -98,7 +98,7 @@ export class EstimateLineItemService {
       tap(() => {
         // Notify audit trail that an item was replaced
         if (request && request.itemId) {
-          this.auditTrailUpdateService.notifyEstimateItemUpdate();
+          this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
         }
       })
     );
