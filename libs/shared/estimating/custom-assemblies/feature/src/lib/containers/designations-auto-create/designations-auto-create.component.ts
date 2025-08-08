@@ -58,11 +58,11 @@ export class DesignationsAutoCreateComponent {
     this.cancelButtonClicked.emit();
   }
 
-  onImportMockDataButtonClicked(e: Event) {
-    this.aiDesignationsFacade.onDrawingThumbnailSelected(this.selectedDrawing()?.id);   
-  }
-
   onCloseSchedulesPanel() {    
     this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
+  }
+
+  onSelectionRectangleSubmit() {
+    console.log('Selection rectangle submitted');
   }
 }
