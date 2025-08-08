@@ -147,6 +147,42 @@ describe('ContactSelectCellTemplateComponent', () => {
     });
   });
 
+  describe('compareContacts', () => {
+    it('should compare contacts alphabetically by formatted name', () => {
+      const contactA = { id: '1', company: 'A Corp', firstName: 'John', lastName: 'Doe', email: '' } as Contact;
+      const contactB = { id: '2', company: 'B Corp', firstName: 'Jane', lastName: 'Smith', email: '' } as Contact;
+      
+      expect(component.compareContacts(contactA, contactB)).toBeLessThan(0);
+      expect(component.compareContacts(contactB, contactA)).toBeGreaterThan(0);
+    });
+
+    it('should handle case-insensitive comparison', () => {
+      const contactA = { id: '1', company: 'abc corp', firstName: 'John', lastName: 'Doe', email: '' } as Contact;
+      const contactB = { id: '2', company: 'ABC Corp', firstName: 'John', lastName: 'Doe', email: '' } as Contact;
+      
+      expect(component.compareContacts(contactA, contactB)).toBe(0);
+    });
+    
+    it('should prioritize full formatted name over just company name in comparison', () => {
+      const contactA = { id: '1', company: 'Same Company', firstName: 'Adam', lastName: 'Smith', email: '' } as Contact;
+      const contactB = { id: '2', company: 'Same Company', firstName: 'Bob', lastName: 'Jones', email: '' } as Contact;
+      
+      expect(component.compareContacts(contactA, contactB)).toBeLessThan(0);
+    });
+
+    it('should use getContactFormattedName for comparison', () => {
+      const getContactFormattedNameSpy = jest.spyOn(component, 'getContactFormattedName');
+      
+      const contactA = { id: '1', company: 'A Corp', firstName: 'John', lastName: 'Doe', email: '' } as Contact;
+      const contactB = { id: '2', company: 'B Corp', firstName: 'Jane', lastName: 'Smith', email: '' } as Contact;
+      
+      component.compareContacts(contactA, contactB);
+      
+      expect(getContactFormattedNameSpy).toHaveBeenCalledWith(contactA);
+      expect(getContactFormattedNameSpy).toHaveBeenCalledWith(contactB);
+    });
+  });
+
   describe('onContactChange', () => {
     it('should update cell value when contact is selected', () => {
       const mockCell = {
@@ -219,6 +255,7 @@ describe('ContactSelectCellTemplateComponent', () => {
         })
       );
       
+      expect(component.activeDropdownCellId).toBeNull();
       expect(mockCell.data.supplier).toEqual(
         expect.objectContaining({
           contactId: null,
@@ -244,6 +281,14 @@ describe('ContactSelectCellTemplateComponent', () => {
       // Test the toString method
       expect(displayObj.toString()).toBe(searchTerm);
       expect(typeof displayObj.toString).toBe('function');
+    });
+  });
+  
+  describe('onCreateNewContact', () => {
+    // TODO: Implement contact creation functionality (HON-33073)
+    it('should have a placeholder for contact creation functionality', () => {
+      expect(component.onCreateNewContact).toBeDefined();
+      expect(() => component.onCreateNewContact()).not.toThrow();
     });
   });
 
@@ -305,6 +350,124 @@ describe('ContactSelectCellTemplateComponent', () => {
     it('should generate unique cell ID', () => {
       const mockCell = { key: 'cell-123' };
       expect(component.getCellUniqueId(mockCell)).toBe('cell-123');
+    });
+  });
+
+  describe('dropdown handling', () => {
+    let mockSelectComponent;
+
+    beforeEach(() => {
+      mockSelectComponent = {
+        element: {
+          closest: jest.fn().mockImplementation((selector) => {
+            if (selector === '[data-cell-id]') {
+              return {
+                getAttribute: jest.fn().mockReturnValue('cell-123')
+              };
+            }
+            return null;
+          })
+        },
+        open: jest.fn(),
+        isOpen: false
+      };
+      
+      component.ngSelectComponents = {
+        first: mockSelectComponent,
+        forEach: jest.fn((callback) => {
+          callback(mockSelectComponent, 0);
+        }),
+        changes: new BehaviorSubject(null)
+      } as any;
+    });
+    
+    it('should update dropdown map when view initializes', () => {
+      const updateMapSpy = jest.spyOn(component as any, 'updateDropdownMap');
+      
+      component.ngAfterViewInit();
+      expect(updateMapSpy).toHaveBeenCalled();
+    });
+
+    it('should update dropdown map when select components change', () => {
+      const updateMapSpy = jest.spyOn(component as any, 'updateDropdownMap');
+      
+      component.ngAfterViewInit();
+      const changesSubscriber = (component.ngSelectComponents.changes as BehaviorSubject<any>).subscribe(() => {
+      });
+      
+      (component.ngSelectComponents.changes as BehaviorSubject<any>).next([mockSelectComponent]);
+      
+      expect(updateMapSpy).toHaveBeenCalled();
+      changesSubscriber.unsubscribe();
+    });
+
+    it('should return first dropdown when no active cell ID is set', () => {
+      component.activeDropdownCellId = null;
+      component.ngAfterViewInit();
+      
+      const dropdown = (component as any).getDropdownForActiveCell();
+      expect(dropdown).toBe(mockSelectComponent);
+    });
+
+    it('should return correct dropdown for active cell ID', () => {
+      component.activeDropdownCellId = 'cell-123';
+      component.ngAfterViewInit();
+      
+      const dropdown = (component as any).getDropdownForActiveCell();
+      expect(dropdown).toBe(mockSelectComponent);
+    });
+    
+    it('should return active dropdown through contactSelect getter', () => {
+      component.activeDropdownCellId = 'cell-123';
+      component.ngAfterViewInit();
+      
+      expect(component.contactSelect).toBe(mockSelectComponent);
+      
+      component.activeDropdownCellId = null;
+      expect(component.contactSelect).toBe(component.ngSelectComponents.first);
+    });
+    
+    it('should handle non-existent cell ID in contactSelect getter', () => {
+      component.activeDropdownCellId = 'non-existent-cell';
+      component.ngAfterViewInit();
+      
+      expect(component.contactSelect).toBe(component.ngSelectComponents.first);
+    });
+
+    it('should open dropdown on cell focus in', () => {
+      jest.useFakeTimers();
+      const mockEvent = { 
+        target: document.createElement('div'),
+        stopPropagation: jest.fn()
+      } as any as FocusEvent;
+      
+      const mockCell = { key: 'cell-123' };
+      component.ngAfterViewInit();
+      component.onCellFocusIn(mockCell, mockEvent);
+      
+      expect(component.activeDropdownCellId).toBe('cell-123');
+      
+      jest.advanceTimersByTime(60);
+      expect(mockSelectComponent.open).toHaveBeenCalled();
+      
+      jest.useRealTimers();
+    });
+
+    it('should not reopen dropdown when already focused within dropdown', () => {
+      const ngSelectDiv = document.createElement('div');
+      ngSelectDiv.className = 'ng-select';
+      
+      const mockEvent = { 
+        target: document.createElement('div'),
+        stopPropagation: jest.fn()
+      } as any as FocusEvent;
+      
+      mockEvent.target['closest'] = jest.fn().mockReturnValue(ngSelectDiv);
+      
+      const mockCell = { key: 'cell-123' };
+      component.onCellFocusIn(mockCell, mockEvent);
+      
+      expect(component.activeDropdownCellId).not.toBe('cell-123');
     });
   });
 });

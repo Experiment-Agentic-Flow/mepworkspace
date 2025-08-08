@@ -27,6 +27,10 @@
     z-index: 1000; 
     background-color: transparent !important;
     
+    .ng-clear-wrapper {
+      display: none !important;
+    }
+    
     &.read-only-appearance {
       .ng-select-container {
         border: none !important;
@@ -51,10 +55,6 @@
           .ng-arrow {
             border-width: 5px 5px 2.5px;
           }
-        }
-        
-        .ng-clear-wrapper {
-          display: none;
         }
       }
       

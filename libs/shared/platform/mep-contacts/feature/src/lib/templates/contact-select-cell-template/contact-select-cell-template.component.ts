@@ -1,6 +1,7 @@
-import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, QueryList, ViewChildren, AfterViewInit, DestroyRef } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { map } from 'rxjs';
 import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -27,15 +28,22 @@ import { SharedUserInterfaceDirectivesModule } from '@hcworkspace/shared/user-in
   ]
 })
 
-export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponent {
+export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponent implements AfterViewInit {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
+  @ViewChildren(NgSelectComponent) ngSelectComponents: QueryList<NgSelectComponent>;
+  
+  private cellDropdowns = new Map<string, NgSelectComponent>();
+
+  get contactSelect(): NgSelectComponent {
+    return this.getDropdownForActiveCell();
+  }
 
   activeDropdownCellId: string = null;
   filteredContacts: Contact[] = [];
   searchTerm: string = '';
   
-  constructor(private contactsFacade: ContactsFacade) {
+  constructor(private contactsFacade: ContactsFacade, private destroyRef: DestroyRef) {
     super();
     this.contactsFacade.loadContacts();
 
@@ -47,6 +55,16 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
       })
     ).subscribe(contacts => {
       this.filteredContacts = contacts;
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.updateDropdownMap();
+    
+    this.ngSelectComponents.changes.pipe(
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(() => {
+      this.updateDropdownMap();
     });
   }
 
@@ -70,16 +88,19 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   onContactChange(contact: Contact, cell: any): void {
     this.activeDropdownCellId = null;
     
-    if (contact && cell.component) {
-      const formattedName = this.getContactFormattedName(contact);
+    if (cell.component) {
+      let displayObj = null;
 
-      const displayObj = {
-        contactId: contact.id,
-        supplierName: formattedName,
-        toString: () => formattedName,
-        value: contact.id
-      };
-      
+      if (contact) {
+        const formattedName = this.getContactFormattedName(contact);
+
+        displayObj = {
+          contactId: contact.id,
+          supplierName: formattedName,
+          toString: () => formattedName,
+          value: contact.id
+        };
+      }
       cell.component.cellValue(cell.rowIndex, cell.column.dataField, displayObj);
       
       if (cell.data) {
@@ -100,6 +121,28 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     this.activeDropdownCellId = this.getCellUniqueId(cell);
     this.searchTerm = '';
     this.updateSearch('');
+    this.updateDropdownMap();
+  }
+
+  onCellFocusIn(cell: any, event: FocusEvent): void {  
+    // Do not reopen when already focused
+    const targetElement = event.target as HTMLElement;
+    if (targetElement.closest('.ng-select')) {
+      return;
+    }
+    
+    this.activeDropdownCellId = this.getCellUniqueId(cell);
+    
+    this.updateDropdownMap();
+    
+    // Use a short delay to let any other focus handling complete
+    setTimeout(() => {
+      const dropdown = this.getDropdownForActiveCell();
+      
+      if (dropdown && !dropdown.isOpen) {
+        dropdown.open();
+      }
+    }, 50);
   }
   
   compareContacts(a: Contact, b: Contact): number {
@@ -153,6 +196,33 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
 
         return companyMatch || firstNameMatch || lastNameMatch;
       }));
+    }
+  }
+
+  // Get the dropdown component for the active cell
+  private getDropdownForActiveCell(): NgSelectComponent {
+    if (!this.activeDropdownCellId || !this.cellDropdowns.has(this.activeDropdownCellId)) {
+      return this.ngSelectComponents?.first;
+    }
+    
+    return this.cellDropdowns.get(this.activeDropdownCellId);
+  }
+
+  // Update mapping of cell IDs to dropdown components
+  private updateDropdownMap(): void {
+    this.cellDropdowns.clear();
+    
+    if (this.ngSelectComponents) {
+      this.ngSelectComponents.forEach((select, index) => {
+        const element = select.element;
+        const cellElement = element.closest('[data-cell-id]');
+        if (cellElement) {
+          const cellId = cellElement.getAttribute('data-cell-id');
+          if (cellId) {
+            this.cellDropdowns.set(cellId, select);
+          }
+        }
+      });
     }
   }
 }

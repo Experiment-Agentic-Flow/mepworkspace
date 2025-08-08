@@ -2,9 +2,14 @@
   *dxTemplate="let cell of 'contactSelectTemplate'"
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
+  [attr.data-cell-id]="getCellUniqueId(cell)"
+  class="supplier-dropdown-cell"
+  (focusin)="onCellFocusIn(cell, $event)"
+  tabindex="0"
 >
   <div *transloco="let t; read: 'sharedPlatformMepContactsFeature'" class="contact-select-wrapper dropdown-field">
     <ng-select 
+      #contactSelect
       [items]="filteredContacts" 
       bindValue="id"
       [searchable]="false"
@@ -17,8 +22,6 @@
       [disabled]="!cell.row.isEditing && cell.component.hasEditData()"
       (open)="onOpen(cell)"
       (close)="onClose()"
-      (focus)="$event.stopPropagation()"
-      (mousedown)="$event.stopPropagation()"
       (click)="$event.stopPropagation()"
     >
       

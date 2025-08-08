@@ -56,6 +56,7 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           allowFiltering: true,
           allowEditing: true,
           width: '15%',
+          editCellTemplate: 'contactSelectTemplate',
           customCellTemplate: {
             templateName: 'contactSelectTemplate',
             component: ContactSelectCellTemplateComponent,
