@@ -33,6 +33,8 @@
   },
   "addTakeoff": {
     "addTakeoffButtonText": "Hoeveelheid toevoegen",
+    "cancelTakeoffButtonText": "Annuleren",
+    "commitTakeoffButtonText": "Toepassen",
     "addTakeoffPanel": {
       "panelHeader": "Nieuw item met hoeveelheid",
       "itemDescription": "Itembeschrijving",
