@@ -46,7 +46,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   private dataProcessorWorker: Worker | null = null;
   private pendingRequests = new Map<string, Subject<unknown>>();
   private destroy$ = new Subject<void>();
-
+  private estimateId: string;
   constructor(
     private estimatesApi: EstimatesApi,
     private opfsService: OPFSService,
@@ -54,7 +54,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     private featureFlagsApi: FeatureFlagsApi
   ) {
     const isFeatureEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff');
-
+    this.estimateId = this.estimatesApi.selectedEstimateId();
     if (isFeatureEnabled()) {
       this.initializeOPFS();
       this.initializeWorker();
@@ -229,8 +229,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   deleteEstimateSubDirectory(): Observable<boolean> {
-    const estimateId = this.estimatesApi.selectedEstimateId();
-    return from(this.opfsService.eraseEstimateData(estimateId));
+    return from(this.opfsService.eraseEstimateData(this.estimateId));
   }
 
   /**
@@ -262,8 +261,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   loadEstimateItems(
     projectFields: (keyof ConnectFileItem)[] = DEFAULT_CONNECT_FILE_ITEM_FIELDS
   ): Observable<ConnectFileItem[]> {
-    const estimateId = this.estimatesApi.selectedEstimateId();
-    return from(this.opfsService.loadEstimateItems(estimateId)).pipe(
+    return from(this.opfsService.loadEstimateItems(this.estimateId)).pipe(
       switchMap((items) => {
         // If no projection needed or no items to process, return as-is
         if (!projectFields || projectFields.length === 0 || items.length === 0) {
@@ -282,12 +280,11 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @param projectFields Optional array of field names to include in the result (projection)
    * @returns Observable of the loaded child items
    */
-  loadEstimateElements(
+  loadEstimateElementsByParentId(
     parentId: string,
     projectFields: (keyof ConnectFileItem)[] = DEFAULT_CONNECT_FILE_ITEM_FIELDS
   ): Observable<ConnectFileItem[]> {
-    const estimateId = this.estimatesApi.selectedEstimateId();
-    return from(this.opfsService.loadEstimateElements(estimateId)).pipe(
+    return from(this.opfsService.loadEstimateElements(this.estimateId)).pipe(
       map((elements) => {
         return elements.filter((element) => element.parentId === parentId); // Filter by parentId
       }),
@@ -308,8 +305,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Observable of projected items
    */
   getAllEstimateElements(): Observable<ConnectFileItem[]> {
-    const estimateId = this.estimatesApi.selectedEstimateId();
-    return from(this.opfsService.loadEstimateElements(estimateId)).pipe(
+    return from(this.opfsService.loadEstimateElements(this.estimateId)).pipe(
       switchMap((elements) => {
         return of(elements);
       })
@@ -322,8 +318,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @return Observable of projected items
    */
   getAllEstimateItems(): Observable<ConnectFileItem[]> {
-    const estimateId = this.estimatesApi.selectedEstimateId();
-    return from(this.opfsService.loadEstimateItems(estimateId)).pipe(
+    return from(this.opfsService.loadEstimateItems(this.estimateId)).pipe(
       switchMap((items) => {
         return of(items);
       })
@@ -331,33 +326,23 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   }
 
   /**
-   * get an estimate item by ID
+   * Retrieves a specific estimate item by its ID from the items.json file
    * This method retrieves a specific item from the estimate's items.json file
    * @param recordId The ID of the item to retrieve
    * @returns Observable of the found item or null if not found
    */
-  getEstimateItemById(recordId: string): Observable<ConnectFileItem | null> {
-    const estimateId = this.estimatesApi.selectedEstimateId();
-    return from(this.opfsService.getEstimateItemById(estimateId, recordId)).pipe(
-      switchMap((item) => {
-        return of(item);
-      })
-    );
+  getEstimateItemById(recordId: string): Promise<ConnectFileItem | null> {
+    return this.opfsService.getEstimateItemById(this.estimateId, recordId);
   }
 
   /**
-   * Get a specific item by ID from an estimate file
+   * Retrieves a specific estimate element by its ID from the elements.json file
    * This method retrieves a specific element from the estimate's elements.json file
    * @param recordId The ID of the item to retrieve
    * @return Observable of the found item or null if not found
    */
-  getEstimateElementById(recordId: string): Observable<ConnectFileItem | null> {
-    const estimateId = this.estimatesApi.selectedEstimateId();
-    return from(this.opfsService.getEstimateElementById(estimateId, recordId)).pipe(
-      switchMap((element) => {
-        return of(element);
-      })
-    );
+  getEstimateElementById(recordId: string): Promise<ConnectFileItem | null> {
+    return this.opfsService.getEstimateElementById(this.estimateId, recordId);
   }
 
   /**
@@ -406,14 +391,8 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Observable of boolean indicating whether the deletion was successful
    */
   async deleteEstimateItem(itemId: string) {
-    try {
-      const estimateId = this.estimatesApi.selectedEstimateId();
-      // Call the OPFS service to delete the item
-      return await firstValueFrom(from(this.opfsService.deleteEstimateEntry(estimateId, itemId, 'items.json')));
-    } catch (error) {
-      console.error(`Failed to delete estimate item ${itemId}:`, error);
-      return false;
-    }
+    // Call the OPFS service to delete the item
+    return await this.opfsService.deleteEstimateItem(this.estimateId, itemId);
   }
 
   /**
@@ -422,33 +401,9 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @param elementId The ID of the element to delete
    * @returns Observable of boolean indicating whether the deletion was successful
    */
-  async deleteEstimateElement(elementId: string) {
-    try {
-      const estimateId = this.estimatesApi.selectedEstimateId();
-      // Call the OPFS service to delete the element
-      return await firstValueFrom(from(this.opfsService.deleteEstimateEntry(estimateId, elementId, 'elements.json')));
-    } catch (error) {
-      console.error(`Failed to delete estimate element ${elementId}:`, error);
-      return false;
-    }
-  }
-  /**
-   * Project specific fields of connect file items using the data processor worker
-   * @param items The items to project
-   * @param projectFields The fields to include in the result
-   * @returns Observable of projected items
-   */
-  async deleteEstimateElementByParentId(ParentId: string) {
-    try {
-      const estimateId = this.estimatesApi.selectedEstimateId();
-      // Call the OPFS service to delete the element
-      return await firstValueFrom(
-        from(this.opfsService.deleteEstimateEntryByParentId(estimateId, ParentId, 'elements.json'))
-      );
-    } catch (error) {
-      console.error(`Failed to delete estimate element ${ParentId}:`, error);
-      return false;
-    }
+  async deleteEstimateElement(elementId: string, byParentId: boolean = false): Promise<boolean> {
+    // Call the OPFS service to delete the element
+    return await this.opfsService.deleteEstimateElement(this.estimateId, elementId, byParentId);
   }
   /**
    * Download connect models from provided model list and save them to OPFS
@@ -470,8 +425,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Observable indicating the cleanup operation result
    */
   private cleanupEstimateDirectory(): Observable<boolean> {
-    const estimateId = this.estimatesApi.selectedEstimateId();
-    return from(this.opfsService.eraseEstimateData(estimateId));
+    return from(this.opfsService.eraseEstimateData(this.estimateId));
   }
 
   /**
@@ -576,13 +530,12 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     }
 
     const connectFileIds = jobModelsList.map((model) => model.connectFileId);
-    const estimateId = this.estimatesApi.selectedEstimateId();
     const isMetricJob = this.estimatesApi.selectedEstimate().measurementSystem === MeasurementSystem.MetricScale;
 
     // Call both services in parallel
     return forkJoin({
       psetDefinitionsForConnectFileIds: this.quantityTakeoffService.getPsetDefinitions(connectFileIds),
-      ChangeSetDetails: this.quantityTakeoffService.getChangeSetsForEstimate(estimateId).pipe(
+      ChangeSetDetails: this.quantityTakeoffService.getChangeSetsForEstimate(this.estimateId).pipe(
         catchError((error) => {
           console.error('Error loading change sets:', error);
           return of([] as ChangeSetDetails[]); // Return empty array on error
@@ -641,17 +594,16 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   private saveProcessedData(processedData: ProcessConnectFileDataResponse): Observable<boolean> {
     const { parentItems, childItems } = processedData;
-    const estimateId = this.estimatesApi.selectedEstimateId();
     // Save data using the OPFS manager
     return forkJoin({
-      itemsSaved: this.saveEstimateItems(estimateId, parentItems),
-      elementsSaved: this.saveEstimateElements(estimateId, childItems),
+      itemsSaved: this.saveEstimateItems(this.estimateId, parentItems),
+      elementsSaved: this.saveEstimateElements(this.estimateId, childItems),
     }).pipe(
       map(({ itemsSaved, elementsSaved }) => {
         const success = itemsSaved && elementsSaved;
 
         if (!success) {
-          console.error(`Failed to save processed items or elements for estimate ${estimateId}`);
+          console.error(`Failed to save processed items or elements for estimate ${this.estimateId}`);
         }
 
         return success;

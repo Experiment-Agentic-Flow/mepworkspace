@@ -68,7 +68,7 @@ describe('TakeoffElementGridComponent', () => {
     initializeOPFS: jest.fn().mockResolvedValue(true),
     initializeWorker: jest.fn().mockResolvedValue(true),
     loadEstimateItems: jest.fn().mockResolvedValue([]),
-    loadEstimateElements: jest.fn().mockResolvedValue([]),
+    loadEstimateElementsByParentId: jest.fn().mockResolvedValue([]),
   } as Partial<QuantityTakeoffOPFSService>);
 
   const takeoffItemGridConfigMock = MockService(TakeoffItemGridConfig, {

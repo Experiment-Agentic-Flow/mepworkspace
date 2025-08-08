@@ -201,61 +201,6 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('loadActiveProperties', () => {
-    it('should dispatch loadActiveProperties action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const estimateId = '123';
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.loadActiveProperties(estimateId);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.loadActiveProperties({ estimateId }));
-    });
-  });
-
-  describe('activeProperties$', () => {
-    it('should emit activeProperties when loadActivePropertiesSuccess action is dispatched', (done) => {
-      // Arrange
-      const mockActiveProperties = [{ id: '1', name: 'Property 1' }];
-      const facade = TestBed.inject(QuantityTakeoffManagerFacade);
-      const action = QuantityTakeoffManagerAction.loadActivePropertiesSuccess({
-        activeProperties: mockActiveProperties,
-      });
-
-      // Act
-      actions$.next(action); // Emit the action
-
-      // Assert
-      facade.activeProperties$.subscribe((result) => {
-        expect(result).toEqual(mockActiveProperties);
-        done();
-      });
-    });
-
-    it('should complete activeProperties$ when destroy$ is triggered', () => {
-      // Arrange
-      const facade = TestBed.inject(QuantityTakeoffManagerFacade);
-      const mockActiveProperties = [{ id: '1', name: 'Property 1' }];
-      const action = QuantityTakeoffManagerAction.loadActivePropertiesSuccess({
-        activeProperties: mockActiveProperties,
-      });
-      const completeSpy = jest.fn();
-
-      // Act
-      facade.activeProperties$.subscribe({
-        next: () => {},
-        complete: completeSpy,
-      });
-
-      actions$.next(action); // Emit the action
-      facade.ngOnDestroy(); // Trigger destroy$
-
-      // Assert
-      expect(completeSpy).toHaveBeenCalled();
-    });
-  });
-
   describe('downloadConnectModelsData', () => {
     it('should dispatch downloadConnectModels action with jobModelsList', () => {
       const storeMock = TestBed.inject(MockStore);
