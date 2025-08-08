@@ -14,32 +14,15 @@ import {
 } from 'ngrx-signalr-core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { catchError, filter, map, merge, mergeMap, of, switchMap, withLatestFrom } from 'rxjs';
-import {
-  updateAssemblyFailed,
-  updateAssemblyStarted,
-  updateAssemblySuccess,
-  orchestrateUpdateAssembly,
-  startUpdateAssembly,
-  startCreateAssembly,
-  orchestrateCreateAssembly,
-  createAssemblyFailed,
-  createAssemblyStarted,
-  createAssemblySuccess,
-} from './assemblies-orchestrator.actions';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
-import { AssembliesFacade } from './assemblies.facade';
-import { AssembliesService } from '../services/assemblies.service';
-import { Assembly } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { AssembliesHelper } from './assemblies.helper';
 import { Guid } from 'guid-typescript';
-import { UpdateAssemblyRequest } from '../models/update-assembly-request';
 import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { CreateAssemblyAndItemsRequest } from '../models/create-assembly-and-items-request';
-import { getAIDesignations, orchestrateGetAIDesignations, startGetAIDesignations } from './ai-designations.actions';
+import * as AiDesignationsActions from './ai-designations.actions';
 import { AiDesignationsFacade } from './ai-designations.facade';
 import { AiDesignationsRequest } from '../../models/ai-designations-request';
+import { AiDesignationsService } from '../../services/ai-designations.service';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -60,17 +43,18 @@ export class AiDesignationsOrchestratorEffects {
     private actionsHub$: Actions<HubAction>,
     private authenticateApi: AuthenticateApi,
     private aiDesignationsFacade: AiDesignationsFacade,
-    private assembliesService: AssembliesService,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
+    private aiDesignationsService: AiDesignationsService,
+    private estimatesApi: EstimatesApi,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
   createAiDesignationsHub$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(startGetAIDesignations),
+      ofType(AiDesignationsActions.startGetAIDesignations),
       withLatestFrom(this.authenticateApi.userId$),
-      map(([action, userId]) => this.createSignalRHubConfig(userId, action.aiDesignationsOrchestrationRequest.transactionId))
+      map(([action, userId]) => this.createSignalRHubConfig(userId, action.aiDesignationsRequest.estimateId))
     )
   );
 
@@ -80,29 +64,29 @@ export class AiDesignationsOrchestratorEffects {
       filter((action) => action.hubName == this.aiDesignationsSagaHub.hubName),
       withLatestFrom(this.aiDesignationsFacade.aiDesignationsOrchestrationRequest$),
       map(([_, aiDesignationsOrchestrationRequest]) => {
-        return orchestrateGetAIDesignations({ aiDesignationsOrchestrationRequest: aiDesignationsOrchestrationRequest });
+        return AiDesignationsActions.orchestrateGetAIDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest });
       })
     )
   );
 
   orchestrateGetAiDesignations$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(orchestrateGetAIDesignations),
+      ofType(AiDesignationsActions.orchestrateGetAIDesignations),
       switchMap((action) => {
         const aiDesignationsRequest: AiDesignationsRequest = {
-          transactionId: action.aiDesignationsOrchestrationRequest.transactionId,
           correlationId: Guid.create().toString(),
-          snapshotImageUrl: action.aiDesignationsOrchestrationRequest.drawingSnapshotUrl,
-          drawingId: action.aiDesignationsOrchestrationRequest.drawingId,
+          snapshotImageUrl: action.aiDesignationsRequest.drawingSnapshotUrl,
+          drawingId: action.aiDesignationsRequest.drawingId,
+          estimateId: action.aiDesignationsRequest.estimateId,
         };
 
-        return this.assembliesService.orchestrateUpdateAssembly(aiDesignationsRequest).pipe(
+        return this.aiDesignationsService.orchestrateGetAiDesignations(aiDesignationsRequest).pipe(
           map((_) => {
-            return updateAssemblyStarted();
+            return AiDesignationsActions.getAIDesignationsStarted();
           }),
           catchError((error) => {
             return of(
-              updateAssemblyFailed({ errorMessage: error.message, transactionId: action.assemblyRequest.transactionId })
+             AiDesignationsActions.getAIDesignationsFailed({ errorMessage: error.message})
             );
           })
         );
@@ -119,107 +103,29 @@ export class AiDesignationsOrchestratorEffects {
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         const onGetAiDesignationsSuccess$ = hub
           .on<{
-            correlationId;
-            drawingId;
-            designations;
+            schedules;
           }>('GetAIDesignationsSuccess')
           .pipe(
-            map((result) => {
-              result.assemblyCategory === 'Designation'
-                ? this.toastService.success(
-                    this.translocoService.translate('assemblies.assembliesGrid.successSaveDesignation')
-                  )
-                : this.toastService.success(
-                    this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
-                  );
-              const assembly: Assembly = {
-                id: result.assemblyId,
-                description: result.description,
-                assemblyType: result.assemblyType,
-                category: result.assemblyCategory,
-                created: result.createdDate,
-                modified: result.modifiedDate,
-              };
-
-              return updateAssemblySuccess({
-                assembly,
-                itemsResponse: result.itemsResponse,
-                transactionId: result.transactionId,
-              });
-            })
-          );
-
-        const onCreateAssemblySuccess$ = hub
-          .on<{
-            correlationId;
-            assemblyId;
-            description;
-            assemblyCategory;
-            assemblyType;
-            createdDate;
-            modifiedDate;
-            itemsResponse;
-            transactionId;
-          }>('CreateAssemblyAndItemsStateSuccess')
-          .pipe(
-            map((result) => {
-              result.assemblyCategory === 'Designation'
-                ? this.toastService.success(
-                    this.translocoService.translate('assemblies.assembliesGrid.successSaveDesignation')
-                  )
-                : this.toastService.success(
-                    this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
-                  );
-              const assembly: Assembly = {
-                id: result.assemblyId,
-                description: result.description,
-                assemblyType: result.assemblyType,
-                category: result.assemblyCategory,
-                created: result.createdDate,
-                modified: result.modifiedDate,
-              };
-
-              return createAssemblySuccess({
-                assembly,
-                itemsResponse: result.itemsResponse,
-                transactionId: result.transactionId,
-              });
-            })
-          );
-        const onUpdateAssemblyError$ = hub
-          .on<{ assembly?: Assembly; errorMessage?: string; transactionId: string }>('UpdateAssemblyAndTakeoffError')
-          .pipe(
-            map((result) => {
-              return updateAssemblyFailed({ errorMessage: result.errorMessage, transactionId: result.transactionId });
-            })
-          );
-
-        const onCreateAssemblyError$ = hub
-          .on<{ assembly?: Assembly; errorMessage?: string; transactionId: string }>('CreateAssemblyAndItemsError')
-          .pipe(
-            map((result) => {
-              return createAssemblyFailed({ errorMessage: result.errorMessage, transactionId: result.transactionId });
-            })
-          );
-
+              map((result) => {
+                return AiDesignationsActions.getAIDesignationsSuccess({
+                  aiSchedules: result.schedules
+              })
+          }));
         return merge(
-          onUpdateAssemblySuccess$,
-          onUpdateAssemblyError$,
-          onCreateAssemblySuccess$,
-          onCreateAssemblyError$,
+          onGetAiDesignationsSuccess$,
           of(ngrxSignalr.startSignalRHub(hub)) // this dispatches signalrConnected
         );
       })
     )
   );
 
-  updateAssemblySuccess$ = createEffect(() =>
+  getAIDesignationsSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(updateAssemblySuccess),
-      withLatestFrom(this.authenticateApi.userId$),
-      mergeMap(([action, userId]) => {
+      ofType(AiDesignationsActions.getAIDesignationsSuccess),
+      withLatestFrom(this.authenticateApi.userId$, this.estimatesApi.selectedEstimateId$),
+      mergeMap(([_, userId, estimateId]) => {
         const hub = {
-          url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&transactionId=${action.transactionId}`,
+          url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
           hubName: this.aiDesignationsSagaHub.hubName,
           automaticReconnect: true,
         };
@@ -230,17 +136,15 @@ export class AiDesignationsOrchestratorEffects {
     )
   );
 
-  
-
-  updateAssemblyFailed$ = createEffect(() =>
+  getAiDesignationsFailes$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(updateAssemblyFailed),
-      withLatestFrom(this.authenticateApi.userId$),
-      mergeMap(([action, userId]) => {
+      ofType(AiDesignationsActions.getAIDesignationsFailed),
+      withLatestFrom(this.authenticateApi.userId$, this.estimatesApi.selectedEstimateId$),
+      mergeMap(([action, userId, estimateId]) => {
         this.toastService.error(`Failed to update assembly: ${action.errorMessage}`);
 
         const hub = {
-          url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&transactionId=${action.transactionId}`,
+          url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
           hubName: this.aiDesignationsSagaHub.hubName,
           automaticReconnect: true,
         };
@@ -250,9 +154,9 @@ export class AiDesignationsOrchestratorEffects {
     )
   );
 
-  private createSignalRHubConfig(userId: string, transactionId: string): HubAction {
+  private createSignalRHubConfig(userId: string, estimateId: string): HubAction {
     return ngrxSignalr.createSignalRHub({
-      url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&transactionId=${transactionId}`,
+      url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
       hubName: this.aiDesignationsSagaHub.hubName,
       automaticReconnect: true,
     });

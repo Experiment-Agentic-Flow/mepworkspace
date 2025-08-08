@@ -52,7 +52,7 @@ export const AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubNa
     const serviceHostOverrideURI = inject(ASSEMBLY_HOST_URI_OVERRIDE);
 
     return {
-      hubName: 'assemblyHubv2',
+      hubName: 'aiDesignationsHub',
       url: `${serviceHostOverrideURI || platformServicesURI}/assemblyservices/aiDesignationsHub`,
     };
   },

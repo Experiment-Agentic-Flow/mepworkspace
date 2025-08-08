@@ -20,7 +20,7 @@ export class AiDesignationsFacade {
   aiDesignationsOrchestrationRequest$ = this.store.select(aiDesignationsQuery.getAiDesignationsOrchestrationRequest);
 
   onScheduleSelected(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {
-    this.store.dispatch(AiDesignationsActions.startGetAIDesignations({ aiDesignationsOrchestrationRequest: aiDesignationsOrchestrationRequest }));
+    this.store.dispatch(AiDesignationsActions.startGetAIDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest }));
   }
 
   onShowHideAISChedulesPreviewPanelClicked() {

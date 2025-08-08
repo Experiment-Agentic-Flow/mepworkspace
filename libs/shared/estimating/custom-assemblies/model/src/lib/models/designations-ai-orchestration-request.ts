@@ -1,6 +1,7 @@
 
 export class AiDesignationsOrchestrationRequest {
-    transactionId: string;
+    estimateId: string;
     drawingId?: string;
     drawingSnapshotUrl?: string;
+    correlationId?: string;
 }

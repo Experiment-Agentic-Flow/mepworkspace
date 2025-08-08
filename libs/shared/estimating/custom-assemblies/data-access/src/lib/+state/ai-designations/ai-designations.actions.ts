@@ -15,13 +15,21 @@ export const getAIDesignationsSuccess = createAction('[AISchedules] Get AISchedu
 
 export const startGetAIDesignations = createAction(
   '[Designations AI Orchestrator] Start Get AI Designations',
-  props<{ aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest }>()
+  props<{ aiDesignationsRequest: AiDesignationsOrchestrationRequest }>()
 );
 
 export const orchestrateGetAIDesignations = createAction(
   '[Designations AI Orchestrator] Get AI Designations',
-  props<{ aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest }>()
+  props<{ aiDesignationsRequest: AiDesignationsOrchestrationRequest }>()
 );
 
+export const getAIDesignationsStarted = createAction(
+ '[Designations AI Orchestrator] Get AI Designations started',
+);
+
+export const getAIDesignationsFailed = createAction(
+   '[Designations AI Orchestrator] Get AI Designations failed',
+  props<{ errorMessage: string }>()
+);
 
 

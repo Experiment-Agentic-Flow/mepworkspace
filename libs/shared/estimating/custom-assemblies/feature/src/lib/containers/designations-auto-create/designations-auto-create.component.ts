@@ -67,6 +67,10 @@ export class DesignationsAutoCreateComponent {
   }
 
   onImportMockDataButtonClicked(e: Event) {
-    this.aiDesignationsFacade.onScheduleSelected('test.png');
+    this.aiDesignationsFacade.onScheduleSelected({
+      drawingId: 'mock-drawing-id',
+      drawingSnapshotUrl: 'mock-drawing-snapshot-url',
+      estimateId: 'mock-estimate-id',
+    });
   }
 }
