@@ -17,7 +17,7 @@ export const mapToEstimateLineItem = (
     discountMultiplier: estimateLineItem.discountMultiplier == null ? 1 : estimateLineItem.discountMultiplier,
     // For the drawingId we use the estimateLineItem.drawingId for the MPR and normal takeoff,
     // drawing.drawingId when takeoff a non linked line item or estimateId
-    drawingId: estimateLineItem.drawingId ?? (drawing ? drawing.id : estimateId),
+    drawingId: estimateLineItem?.drawingId ?? (drawing ? drawing.id : estimateId),
     estimateId: estimateId,
     id: takeoff.id ?? estimateLineItem.id,
     isAssembly: estimateLineItem.isAssembly,
