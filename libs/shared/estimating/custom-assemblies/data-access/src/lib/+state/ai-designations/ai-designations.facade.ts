@@ -5,6 +5,7 @@ import { AssembliesPartialState } from '../assemblies.reducer';
 import { aiDesignationsQuery } from './ai-designations.selectors';
 import { Actions } from '@ngrx/effects';
 import { Drawing } from 'libs/shared/estimating/drawings/model/src/lib/models/drawing-model';
+import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Injectable({
   providedIn: 'root',
@@ -16,9 +17,10 @@ export class AiDesignationsFacade {
   showAISchedulesPreviewPanel = this.store.selectSignal(aiDesignationsQuery.getShowAISchedulesPreviewPanel);
   aiSelectedDrawing = this.store.selectSignal(aiDesignationsQuery.getAiSelectedDrawing);
   aiSelectedDrawing$ = this.store.select(aiDesignationsQuery.getAiSelectedDrawing);
+  aiDesignationsOrchestrationRequest$ = this.store.select(aiDesignationsQuery.getAiDesignationsOrchestrationRequest);
 
-  onDrawingThumbnailSelected(drawingId: string) {
-    this.store.dispatch(AiDesignationsActions.getAISchedules({ drawingId }));
+  onScheduleSelected(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {
+    this.store.dispatch(AiDesignationsActions.startGetAIDesignations({ aiDesignationsOrchestrationRequest: aiDesignationsOrchestrationRequest }));
   }
 
   onShowHideAISChedulesPreviewPanelClicked() {

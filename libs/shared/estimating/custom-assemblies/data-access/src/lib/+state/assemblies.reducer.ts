@@ -4,6 +4,7 @@ import {
   AssemblyItemUi,
   AssemblyOrchestrationRequest,
   ContentList,
+  AiDesignationsOrchestrationRequest,
   ListCategories,
   ListStatusMode,
   SplitterConfig,
@@ -34,7 +35,8 @@ export interface AssembliesState {
   assemblyOrchestrationRequest?: AssemblyOrchestrationRequest; 
   aiSchedules: AISchedule[];
   showAISchedulesPreviewPanel: boolean;
-  aiSelectedDrawing: Drawing
+  aiSelectedDrawing: Drawing;
+  aiDesignationsOrchestrationRequest?: AiDesignationsOrchestrationRequest; // Request for AI designations
 }
 
 export interface AssembliesPartialState {
@@ -59,6 +61,7 @@ export const initialState: AssembliesState = {
   aiSchedules: [],
   showAISchedulesPreviewPanel: false,
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
+  aiDesignationsOrchestrationRequest: undefined, // Request for AI designations
   
 };
 
@@ -119,6 +122,14 @@ function removeAssemblyById(assemblies: Assembly[], id: string) {
 
 const assembliesReducer = createReducer(
   initialState,
+  on(AiDesignationsActions.startGetAIDesignations,
+    (state, action) => {
+    return {
+      ...state,
+      aiDesignationsOrchestrationRequest: {...action.aiDesignationsOrchestrationRequest},
+    };
+  }),
+
   on(AssembliesOrchestratorActions.startUpdateAssembly, 
     AssembliesOrchestratorActions.startCreateAssembly,
     (state, action) => {
