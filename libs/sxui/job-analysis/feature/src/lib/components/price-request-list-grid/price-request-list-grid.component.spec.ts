@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed, tick, fakeAsync } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { MockComponent, MockService } from 'ng-mocks';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 
 import { PriceRequestListGridComponent } from './price-request-list-grid.component';
 import { EMPTY, of } from 'rxjs';
 import { DxDataGridModule } from 'devextreme-angular';
 import { JobAnalysisFacade } from "@hcworkspace/sxui/job-analysis/data-access";
-import { provideTranslocoLocale, TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { provideTranslocoLocale, TranslocoLocaleModule } from "@jsverse/transloco-locale";
 import { StateService } from "@hcworkspace/sxui/procurement-projects/feature";
 import { By } from "@angular/platform-browser";
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';

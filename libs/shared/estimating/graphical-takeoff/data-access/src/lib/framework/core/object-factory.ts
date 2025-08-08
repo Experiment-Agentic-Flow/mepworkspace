@@ -16,7 +16,7 @@ import {
   FabricRectangularWorkspaceAnnotation,
   FabricReviewCircle,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import $ from 'jquery';
@@ -86,6 +86,7 @@ export class ObjectFactory {
       baseStrokeDashArray: linePattern.strokeDashArray,
       hidden: false,
       description: this.sharedGraphicalTakeoffFacade.takeoffInProgress()?.itemDescription,
+      customDescription: style.annotationDescription,
       industry: ActiveCanvas.industry,
       layerId: this.annotationLayersApi.activeLayerId(),
       styleId: style.id,

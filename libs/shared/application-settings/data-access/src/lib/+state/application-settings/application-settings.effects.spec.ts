@@ -6,7 +6,7 @@ import {
   RegionalSettings,
 } from '@hcworkspace/shared/application-settings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';

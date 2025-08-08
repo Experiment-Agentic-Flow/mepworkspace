@@ -14,11 +14,11 @@ import {
   AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCommands, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { Guid } from 'guid-typescript';
@@ -36,9 +36,6 @@ describe('TakeoffOrchestratorEffects', () => {
 
   beforeEach(() => {
     const takeoffOrchestratorServiceStub = MockService(TakeoffOrchestratorService, {
-      createLineItemsAnotations() {
-        return EMPTY;
-      },
       createAssemblyLineItemAnnotation() {
         return EMPTY;
       },
@@ -1787,7 +1784,10 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(effect.updateTakeoffByScaleChange$).toBeObservable(
         hot('a', {
-          a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ errorMessage: error, drawingId: updateByScaleChange.drawingId }),
+          a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
+            errorMessage: error,
+            drawingId: updateByScaleChange.drawingId,
+          }),
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
@@ -1841,7 +1841,7 @@ describe('TakeoffOrchestratorEffects', () => {
       const drawingId = 'drawing-123';
       const newScale = { id: 'scale-id' } as Scale;
       const action = TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
-        updateInformation: { drawingId, newScale, success: true }
+        updateInformation: { drawingId, newScale },
       });
       const completion = TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId, newScale });
 
@@ -1898,11 +1898,11 @@ describe('TakeoffOrchestratorEffects', () => {
         ] as WbsTagForTypical[],
       } as TypicalDefinition;
 
-      const deletedLineItemIdsWithLinkedAnnotations = ['item1', 'item2', 'item3'];
+      const annotationGroupIdsToDelete = ['annotation1', 'annotation2', 'annotation3'];
 
       const editTypicalRequest: EditTypicalRequest = {
         editTypicalData: typicalData,
-        deletedLineItemIdsWithLinkedAnnotations,
+        annotationGroupIdsToDelete,
       };
 
       const transactionId = 'transactionId';
@@ -1950,11 +1950,11 @@ describe('TakeoffOrchestratorEffects', () => {
         ] as WbsTagForTypical[],
       } as TypicalDefinition;
 
-      const deletedLineItemIdsWithLinkedAnnotations = ['item1', 'item2', 'item3'];
+      const annotationGroupIdsToDelete = ['item1', 'item2', 'item3'];
 
       const editTypicalRequest: EditTypicalRequest = {
         editTypicalData: typicalData,
-        deletedLineItemIdsWithLinkedAnnotations,
+        annotationGroupIdsToDelete,
       };
 
       const errorMessage = 'Failed to edit typical';
@@ -1982,29 +1982,32 @@ describe('TakeoffOrchestratorEffects', () => {
   });
 
   describe('editTypicalSuccess$', () => {
-    it('should map TakeoffOrchestratorActions.editTypicalSuccess to TakeoffOrchestratorEvents.editTypicalSuccess', () => {
+    it('should dispatch both TakeoffOrchestratorEvents.editTypicalSuccess and AnnotationCommands.syncDeletedAnnotationGroups actions', () => {
       const typicalHeaderId = 'typical123';
+      const deletedAnnotationGroupIds = ['a1', 'a2'];
       const success = true;
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.editTypicalSuccess({ success, typicalHeaderId }),
+        a: TakeoffOrchestratorActions.editTypicalSuccess({ success, typicalHeaderId, deletedAnnotationGroupIds }),
       });
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.editTypicalSuccess$).toBeObservable(
-        hot('a', {
-          a: TakeoffOrchestratorEvents.editTypicalSuccess({ typicalHeaderId }),
+        hot('(ab)', {
+          a: TakeoffOrchestratorEvents.editTypicalSuccess({ typicalHeaderId, deletedAnnotationGroupIds }),
+          b: AnnotationCommands.syncDeletedAnnotationGroups(deletedAnnotationGroupIds)
         })
       );
     });
   });
 
   describe('Edit Typical Hub Events', () => {
-    it('should start hub, handle "EditTypicalCompleted" event and dispatch editTypicalSuccess action', () => {
+    it('should start hub, handle "EditTypicalCompleted" event and dispatch editTypicalSuccess action with all properties', () => {
       const editTypicalInformation = {
         success: true,
-        typicalHeaderId: 'typical-123'
+        typicalHeaderId: 'typical-123',
+        deletedAnnotationGroupIds: ['g1', 'g2'],
       };
 
       const hub: any = {
@@ -2042,6 +2045,7 @@ describe('TakeoffOrchestratorEffects', () => {
           a: TakeoffOrchestratorActions.editTypicalSuccess({
             success: editTypicalInformation.success,
             typicalHeaderId: editTypicalInformation.typicalHeaderId,
+            deletedAnnotationGroupIds: editTypicalInformation.deletedAnnotationGroupIds,
           }),
           b: { type: 'fake-startSignalRHub', hub },
         })
@@ -2050,7 +2054,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
     it('should start hub, handle "EditTypicalError" event and dispatch editTypicalFailed action', () => {
       const errorInformation = {
-        errorMessage: 'Failed to edit typical'
+        errorMessage: 'Failed to edit typical',
       };
 
       const hub: any = {
@@ -2086,12 +2090,11 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(ab|)', {
           a: TakeoffOrchestratorActions.editTypicalFailed({
-            errorMessage: errorInformation.errorMessage
+            errorMessage: errorInformation.errorMessage,
           }),
           b: { type: 'fake-startSignalRHub', hub },
         })
       );
     });
   });
-
 });

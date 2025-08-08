@@ -1019,7 +1019,7 @@
   },
   "passes": {
     "nothingtoAdd": "There is nothing to Add.  Try entering one or more Variable Values.",
-    "nothingtoSubtract": "There is nothing to Subtract.  Try entering one or more Variable Values.",    
+    "nothingtoSubtract": "There is nothing to Subtract.  Try entering one or more Variable Values.",
     "conversionErrorSnackbar": "Could not apply the change to the Takeoff Quantity because of a unit conversion error.",
     "linkedToCanvas": "(2D Link)",
     "passPreviousButton": "Previous Pass",
@@ -1343,14 +1343,14 @@
     "createEstimate": {
       "title": "Create New Estimate",
       "estimateName": "Estimate name",
-      "projectSize": "Project Size",
-      "projectSizePlaceholder": "Optional",
+      "jobSize": "Job Size",
+      "jobSizePlaceholder": "Optional",
       "untitled": "Estimate"
     },
     "cannotMoveEstimate": {
       "title": "Cannot move this Estimate",
       "noProjects": "There are no Projects available to move into."
-    },    
+    },
     "takeoffItem": {
       "enterItemDescriptionPlaceholder": "Enter a description for Item",
       "enterAssemblyNamePlaceholder": "Enter a description for Assembly Header",
@@ -1426,7 +1426,7 @@
       }        
     },
     "tabName": {
-      "estimate": "Estimate",  
+      "jobEstimate": "Job/Estimate",  
       "client": "Client",  
       "custom": "Custom"  
     },
@@ -1491,20 +1491,20 @@
     },
     "estimateInfo": {
       "section": {
-        "estimate": "Estimate",  
+        "jobEstimate": "Job/Estimate",  
         "client": "Client",  
         "wbs": "WBS",
         "misc": "Miscellaneous"
       },      
-      "estimate" :  {
-        "projectSize": "Project Size",
-        "projectUnit": "Project Unit",
-        "projectCode": "Project Code",
-        "projectDuration": "Project Duration",
+      "jobEstimate" :  {
+        "jobSize": "Job Size",
+        "jobUnit": "Job Unit",
+        "jobCode": "Job Code",
+        "jobDuration": "Job Duration",
         "estimateType": "Estimate Type",
         "estimateStatus": "Estimate Status",
         "estimatorName": "Estimator",
-        "startDate": "Start Date",
+        "startDate": "Job Start Date",
         "bidDueDate": "Bid Due Date and Time",
         "bidStatus": "Bid Status"
       },
@@ -1791,7 +1791,6 @@
   "drawings": {
     "title": "Drawings",
     "convertDrawing": "Failed to process drawing",
-    "editDrawingName": "Failed to update the drawing name to ",
     "physicalDrawing": "Physical Drawing",
     "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
     "drawingExportError": "The drawing could not be downloaded. Please try again.",

@@ -5,11 +5,12 @@ import { ActionType, AnnotationGroupType, ObjectConnectionIds } from '@hcworkspa
 import {
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
+  MiscFabricGroupType,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -229,6 +230,15 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects([linkedViewObject]);
 
         expect(annotationDeleteProcessor.deleteLinkedView).toHaveBeenCalledWith([linkedViewObject]);
+      });
+
+      it('should not be able to delete a selection rectangle', () => {
+        const selectionRectangle = {
+          groupId: '123',
+          groupType: MiscFabricGroupType.selectionRectangle,
+        };
+        
+        expect(annotationDeleteProcessor.deleteObjects([selectionRectangle])).toBe(false);
       });
 
       it('should not call saveObjects if the groupType is linkedView', () => {

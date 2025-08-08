@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StateService } from '../application-services/state.service';
 import { BehaviorSubject, of } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -153,7 +153,7 @@ describe('QuantityTakeoffService', () => {
       service.publishTakeoffData(connectFileItems).subscribe();
 
       const req = httpTestingController.expectOne(
-        r => r.url === `${quantityTakeoffURI}/QuantityTakeoffItem/publishTakeoffData` && r.method === 'POST'
+        r => r.url === `${quantityTakeoffURI}/takeoffItems/publishTakeoffData` && r.method === 'POST'
       );
       expect(req.request.body).toEqual(connectFileItems);
       expect(req.request.params.get('jobId')).toBe('est123');

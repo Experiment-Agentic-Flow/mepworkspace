@@ -21,6 +21,7 @@ export class SearchService {
       text: node.name,
       hasItems: !!node.folders?.length,
       schedulePath: !node.folders ? node.path : null,
+      manufProductLine: node.manufProductLine,
     }));
   }
 

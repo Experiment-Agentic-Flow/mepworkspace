@@ -5,7 +5,7 @@ import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid
 import { take } from 'rxjs/operators';
 import { WbsExtendedCellTemplateComponent } from '../templates/wbs-extended-cell-template/wbs-extended-cell-template.component';
 import { WbsExtendedGroupingCellTemplateComponent } from '../templates/wbs-extended-grouping-cell-template/wbs-extended-grouping-cell-template.component';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable()
 export class WbsSelectionGridColumnDefinition {

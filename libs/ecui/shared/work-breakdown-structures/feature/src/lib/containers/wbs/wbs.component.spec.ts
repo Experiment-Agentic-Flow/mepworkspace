@@ -8,8 +8,8 @@ import { of } from 'rxjs';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library-service/data-access';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsComponent } from './wbs.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import {
   WbsTypeClients,
   WorkBreakdownStructuresConfig,

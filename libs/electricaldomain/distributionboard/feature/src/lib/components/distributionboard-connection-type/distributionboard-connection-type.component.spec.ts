@@ -3,7 +3,7 @@ import { DistributionboardConnectionTypeComponent } from './distributionboard-co
 import { DistributionBoardFacade } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { signal } from '@angular/core';
 
 describe('DistributionboardConnectionTypeComponent', () => {

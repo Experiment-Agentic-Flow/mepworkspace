@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
 import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { CellHoverChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 import { VersionDrawingsLinkedGridColumnDefinition } from './configuration/version-drawings-linked-grid-column-definition';
 import { VersionDrawingsLinkedGridExtensionMethods } from './configuration/version-drawings-linked-grid-extension-methods';

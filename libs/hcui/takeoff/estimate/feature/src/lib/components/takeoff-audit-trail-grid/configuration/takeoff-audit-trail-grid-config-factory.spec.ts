@@ -5,7 +5,7 @@ import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-g
 import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridConfigFactory } from './takeoff-audit-trail-grid-config-factory';
 import { CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { MockService } from 'ng-mocks';

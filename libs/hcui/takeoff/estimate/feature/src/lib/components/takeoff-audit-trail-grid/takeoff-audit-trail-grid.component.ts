@@ -13,13 +13,12 @@ import {
   TemplateRef,
   ViewChild,
   ViewContainerRef,
+  computed,
+  effect,
   inject,
   output,
-  effect,
   signal,
-  computed,
 } from '@angular/core';
-import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { Router } from '@angular/router';
 import {
   AssemblyCategory,
@@ -28,11 +27,14 @@ import {
   CatalogTranslated,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -55,22 +57,20 @@ import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest, merge, of } from 'rxjs';
 import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-flags';
+import { ContentViewTypeService } from '../../services/content-view-type.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
-import { ContentViewTypeService } from '../../services/content-view-type.service';
+import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -639,6 +639,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       });
 
     this.gridOptions.dataSource = this.dataSource;
+    this.gridOptions.sorting.mode = 'single';
 
     combineLatest([this.hcuiWbsApi.wbsNodesList$, this.hcuiEstimatesApi.estimateWbsTreeList$])
       .pipe(takeWhile(() => this.isAlive))
@@ -722,13 +723,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     combineLatest([
       this.takeoffOrchestratorApi.updateScaleInformation$,
-      this.annotationsApi.isAnnotationGroupUpdated$,
+      this.annotationsApi.isAnnotationGroupsUpdated$,
       this.annotationsApi.isAnnotationGroupDeleted$,
     ])
       .pipe(
         filter(
-          ([updateScaleInformation, isAnnotationGroupUpdated, isAnnotationGroupDeleted]) =>
-            updateScaleInformation?.success || isAnnotationGroupUpdated || isAnnotationGroupDeleted
+          ([updateScaleInformation, isAnnotationGroupsUpdated, isAnnotationGroupDeleted]) =>
+            updateScaleInformation?.success || isAnnotationGroupsUpdated || isAnnotationGroupDeleted
         ),
         takeUntil(this.unsubscribe$)
       )

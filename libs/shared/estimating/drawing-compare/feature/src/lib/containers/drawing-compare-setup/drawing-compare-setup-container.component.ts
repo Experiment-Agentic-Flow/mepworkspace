@@ -7,7 +7,7 @@ import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/mod
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureSnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { filter, take } from 'rxjs/operators';
 
 @Component({

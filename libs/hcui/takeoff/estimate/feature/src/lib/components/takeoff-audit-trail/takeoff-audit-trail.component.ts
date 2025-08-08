@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   EventEmitter,
+  inject,
   Input,
   OnDestroy,
   OnInit,
@@ -29,6 +30,8 @@ import { Guid } from 'guid-typescript';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
@@ -53,6 +56,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isChangeWorkBreakdownsPopUpVisible = false;
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_Typicals);
   transactionId: string = Guid.create().toString();
+  private coreTakeoffFacade = inject(CoreTakeoffFacade);
 
   @Input() hasGraphicalTakeoff: boolean;
   @Output() selectedItemId = new EventEmitter<string>();
@@ -68,7 +72,12 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private estimatesApi: EstimatesApi,
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private authenticateApi: AuthenticateApi
-  ) {}
+  ) {
+    
+    this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.isEditTakeoffPanelOpen = false;
+    });
+  }
 
   ngOnInit() {
     this.currencySymbol$ = this.hcuiEstimatesApi.currencySymbol$;

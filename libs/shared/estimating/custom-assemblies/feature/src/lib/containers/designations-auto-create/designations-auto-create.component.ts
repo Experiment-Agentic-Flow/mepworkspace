@@ -1,11 +1,13 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Output} from '@angular/core';
 import { DxListModule } from 'devextreme-angular';
-import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { combineLatest, map, Observable } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { of } from 'rxjs';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 
 @Component({
@@ -17,22 +19,52 @@ import { TranslocoDirective } from '@ngneat/transloco';
        CommonModule,
        DesignationsDrawingThumbnailsListComponent,
        TranslocoDirective,
+       SharedEstimatingGraphicalTakeoffFeatureModule
     ],
     providers: [
         
     ]
 })
 export class DesignationsAutoCreateComponent {
+
   @Output() cancelButtonClicked = new EventEmitter<void>();
   
-  selectedDrawing: Drawing | null = null;
+  //this may need to be implemented once the lasso is working.
+  //If not can be removed from here and the html
+   readonly activeAnnotations$ = of([]);
+  
+  readonly showPreviewPanel = this.aiDesignationsFacade.showAISchedulesPreviewPanel;
+  readonly selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing;
+
+  userId: string = null;
+  userName: string = null;
+  defaultUserSettings = {
+    userId: this.authenticateApi.userId(),
+    userName: this.authenticateApi.userName(),
+  }
+
   createDesignationsButtonDisabled = true;
 
-  onSelectedDrawingChanged(drawing: Drawing | null) {
-    this.selectedDrawing = drawing;
+  constructor(
+    private aiDesignationsFacade: AiDesignationsFacade,
+    private authenticateApi: AuthenticateApi,
+  ) {
   }
-    
+  
+
+  onSelectedDrawingChanged(drawing: Drawing | null) {
+    this.aiDesignationsFacade.aiDrawingSelected(drawing);
+  }
+
   onCancelButtonClicked(e){
     this.cancelButtonClicked.emit();
+  }
+
+  onImportMockDataButtonClicked(e: Event) {
+    this.aiDesignationsFacade.onDrawingThumbnailSelected(this.selectedDrawing()?.id);   
+  }
+
+  onCloseSchedulesPanel() {    
+    this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
 }

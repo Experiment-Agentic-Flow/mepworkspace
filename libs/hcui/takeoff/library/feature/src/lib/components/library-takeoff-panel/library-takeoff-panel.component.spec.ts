@@ -8,7 +8,7 @@ import {
   MEPFormTemplateDirective,
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockRender, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -19,6 +19,7 @@ import { WbsExtendedSelectionComponent, WbsSelectComponent } from '@hcworkspace/
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
 import { DevExtremeModule } from 'devextreme-angular';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('LibraryTakeoffPanelComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
@@ -153,9 +154,17 @@ describe('LibraryTakeoffPanelComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
+      const annotationGroups: AnnotationGroup[] = <any>[
+        {
+          id: 'ann_12345',
+          estimateLineItemId: '123',
+          annotations: [{ id: '5678' }],
+        },
+      ];
+
       const panelFacade = TestBed.inject(LibraryTakeoffPanelFacade);
       const takeoffCommittedSpy = jest.spyOn(panelFacade, 'takeoffCommitted');
-      component.onTakeoffCommitted();
+      component.onTakeoffCommitted(annotationGroups);
 
       expect(takeoffCommittedSpy).toHaveBeenCalled();
     });

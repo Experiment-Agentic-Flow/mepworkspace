@@ -1011,7 +1011,7 @@
   },
   "passes": {
     "nothingtoAdd": "nl - There is nothing to Add.  Try entering one or more Variable Values.",
-    "nothingtoSubtract": "nl - There is nothing to Subtract.  Try entering one or more Variable Values.",    
+    "nothingtoSubtract": "nl - There is nothing to Subtract.  Try entering one or more Variable Values.",
     "conversionErrorSnackbar": "nl - Could not apply the change to the Takeoff Quantity because of a unit conversion error.",
     "linkedToCanvas": "nl - (2D Link)",
     "passPreviousButton": "nl - Previous Pass",
@@ -1337,14 +1337,14 @@
     "createEstimate": {
       "title": "nl - Create New Estimate",
       "estimateName": "nl - Estimate name",
-      "projectSize": "nl - Project Size",
-      "projectSizePlaceholder": "nl - Optional",
+      "jobSize": "nl - Job Size",
+      "jobSizePlaceholder": "nl - Optional",
       "untitled": "nl - Estimate"
     },
     "cannotMoveEstimate": {
       "title": "nl - Cannot move this Estimate",
       "noProjects": "nl - There are no Projects available to move into."
-    },        
+    },
     "takeoffItem": {
       "enterItemDescriptionPlaceholder": "nl - Enter a description for Item",
       "enterAssemblyNamePlaceholder": "nl - Enter a description for Assembly Header",
@@ -1385,11 +1385,12 @@
       "estimateItemAddedSuccess": "nl - {{value}} Estimate Item(s) successfully added",
       "estimateItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} items have been updated",
       "totalsPageItemDeletedSuccess": "nl - {{value}} Totals Page Item(s) successfully deleted",
-      "totalsPageItemAddedSuccess": "nl - {{value}} Totals Page Item(s) successfully added",      
+      "totalsPageItemAddedSuccess": "nl - {{value}} Totals Page Item(s) successfully added",
       "costLibraryItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} costlibrary items have been updated",
       "costLibraryItemsBatchUpdateFirstRequestPartialFailure": "nl - Failed to update {{failedCount}} cost library items out of {{totalCount}}",
       "costLibraryItemsBatchUpdateSecondRequestFailure": "nl - Failed to completely update {{failedCount}} cost library items out of {{totalCount}}",
-      "costLibraryItemsBatchUpdateCompleteFailure": "nl - Failed to update any cost library items. Error message {{errorMessage}}"    }
+      "costLibraryItemsBatchUpdateCompleteFailure": "nl - Failed to update any cost library items. Error message {{errorMessage}}"
+    }
   },
 
   "estimateInfo": {
@@ -1417,7 +1418,7 @@
       }        
     },
     "tabName": {
-      "estimate": "nl - Estimate",  
+      "jobEstimate": "nl - Job/Estimate",  
       "client": "nl - Client",  
       "custom": "nl - Custom"  
     },
@@ -1482,16 +1483,22 @@
       "name": "nl - Name"
     },
     "estimateInfo": {
-      "estimate": {
+      "section": {
+        "jobEstimate": "nl - Job/Estimate",
+        "client": "nl - Client",
+        "wbs": "nl - WBS",
+        "misc": "nl - Miscellaneous"
+      },            
+      "jobEstimate": {
         "name": "nl - Name",
-        "projectSize": "nl - Project Size",
-        "projectUnit": "nl - Project Unit",
-        "projectCode": "nl - Project Code",
-        "projectDuration": "nl - Project Duration",
+        "jobSize": "nl - Job Size",
+        "jobUnit": "nl - Job Unit",
+        "jobCode": "nl - Job Code",
+        "jobDuration": "nl - Job Duration",
         "estimateType": "nl - Estimate Type",
         "estimateStatus": "nl - Estimate Status",
         "estimatorName": "nl - Estimator",
-        "startDate": "nl - Start Date",
+        "startDate": "nl - Job Start Date",
         "bidDueDate": "nl - Bid Due Date and Time",
         "bidStatus": "nl - Bid Status"
       },
@@ -1724,8 +1731,8 @@
       "modifiedDate": "nl - Modified Date",
       "breadcrumbTitle": "nl - Projects",
       "breadcrumbTableName": "nl - Project Inventory",
-      "loadingProjectName": "nl - Loading Project Name...", 
-      "notInvitedToProject": "nl - Not invited to Project",           
+      "loadingProjectName": "nl - Loading Project Name...",
+      "notInvitedToProject": "nl - Not invited to Project",
       "unableToGetProject": "nl - Unable to get project"
     },
     "searchPerson": {
@@ -1774,7 +1781,6 @@
   "drawings": {
     "title": "nl - Drawings",
     "convertDrawing": "nl - Failed to process drawing",
-    "editDrawingName": "nl - Failed to update the drawing name to ",
     "physicalDrawing": "nl - Physical Drawing",
     "physicalDrawingPlaceholder": "nl- You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
     "drawingExportError": "nl - The drawing could not be downloaded. Please try again.",
