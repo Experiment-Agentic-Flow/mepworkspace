@@ -3,14 +3,12 @@ import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
-import {
-  QuantityTakeoffItem,
-  RestoreTakeoffQuantity,
-} from '@hcworkspace/livecount/quantity-takeoff/model';
-import { map, Observable, shareReplay, Subject, takeUntil, merge } from 'rxjs';
+import { QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { map, Subject, merge } from 'rxjs';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
+import { ConnectFileItem } from '../../models/connect-file-data.interface';
 /**
  * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only
@@ -29,7 +27,7 @@ export class QuantityTakeoffManagerFacade {
   show3DView$ = this.store.select(quantityTakeoffManagerQuery.select3DView);
   connectModelsDataDownloaded$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataDownloaded);
   connectModelsDataProcessed$ = this.store.select(quantityTakeoffManagerQuery.getConnectModelsDataProcessed);
-  activeProperties$: Observable<any>;
+  getFieldsToProject$ = this.store.select(quantityTakeoffManagerQuery.getFieldsToProject);
   publishTakeoffDataResponse$ = merge(
     this.actions$.pipe(
       ofType(quantityTakeoffManagerAction.publishTakeoffDataSuccess),
@@ -43,15 +41,8 @@ export class QuantityTakeoffManagerFacade {
   private destroy$ = new Subject<void>();
   constructor(
     private store: Store<any>,
-    private actions$: Actions,
-  ) {
-    this.activeProperties$ = this.actions$.pipe(
-      ofType(quantityTakeoffManagerAction.loadActivePropertiesSuccess),
-      map((action) => action.activeProperties),
-      shareReplay(1),
-      takeUntil(this.destroy$)
-    );
-  }
+    private actions$: Actions
+  ) {}
 
   rowSelected(value: QuantityTakeoffItem) {
     this.store.dispatch(quantityTakeoffManagerAction.rowSelected({ value }));
@@ -88,7 +79,7 @@ export class QuantityTakeoffManagerFacade {
   restoreQuantity(restoreRequest: RestoreTakeoffQuantity) {
     this.store.dispatch(quantityTakeoffManagerAction.restoreQuantity({ restoreRequest: restoreRequest }));
   }
-  
+
   clearDrawingSelection() {
     this.store.dispatch(quantityTakeoffManagerAction.clearDrawingSelected());
   }
@@ -97,12 +88,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.set3DView({ value }));
   }
 
-  loadActiveProperties(estimateId: string) {
-    this.store.dispatch(quantityTakeoffManagerAction.loadActiveProperties({ estimateId }));
-  }
-
   downloadConnectModelsData(jobModelsList: Model3D[]) {
-    this.store.dispatch(quantityTakeoffManagerAction.downloadConnectModels({jobModelsList}));
+    this.store.dispatch(quantityTakeoffManagerAction.downloadConnectModels({ jobModelsList }));
   }
 
   processModelUpdates(jobModelsList: Model3D[]) {
@@ -111,6 +98,10 @@ export class QuantityTakeoffManagerFacade {
 
   publishTakeoffData(takeoffDataPublishRequest: TakeoffDataPublishRequest) {
     this.store.dispatch(quantityTakeoffManagerAction.publishTakeoffData({ takeoffDataPublishRequest }));
+  }
+
+  setFieldsToProject(value: (keyof ConnectFileItem)[]) {
+    this.store.dispatch(quantityTakeoffManagerAction.setFieldsToProject({ value }));
   }
 
   ngOnDestroy() {

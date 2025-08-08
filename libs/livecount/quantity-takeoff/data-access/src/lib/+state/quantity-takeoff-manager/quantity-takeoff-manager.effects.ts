@@ -4,8 +4,6 @@ import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.action
 import { catchError, concatMap, exhaustMap, filter, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
-import { TranslocoService } from '@jsverse/transloco';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
@@ -17,8 +15,6 @@ export class QuantityTakeoffManagerEffects {
     private actions$: Actions,
     private quantityTakeoffService: QuantityTakeoffService,
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
-    private toastService: MepToastService,
-    private translocoService: TranslocoService,
     private featureFlagsApi: FeatureFlagsApi
   ) {}
 
@@ -27,13 +23,10 @@ export class QuantityTakeoffManagerEffects {
       ofType(QuantityTakeoffManagerAction.itemDelete),
       concatMap((action) =>
         this.quantityTakeoffService.updateTakeoffItem(action.deleteRequest).pipe(
-          map((result) => {
+          map(() => {
             return QuantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds : [action.deleteRequest.id] });
           }),
           catchError(() => {
-            this.toastService.error(
-              this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed')
-            );
             return of(QuantityTakeoffManagerAction.itemDeleteFailed());
           })
         )
@@ -83,18 +76,6 @@ export class QuantityTakeoffManagerEffects {
       map(() => {
         return QuantityTakeoffManagerAction.setDrawingSelected({ drawingSelected: true });
       })
-    )
-  );
-
-  loadActiveProperties$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.loadActiveProperties),
-      switchMap(({ estimateId }) =>
-        this.quantityTakeoffService.getActiveProperties(estimateId).pipe(
-          map((activeProperties) => QuantityTakeoffManagerAction.loadActivePropertiesSuccess({ activeProperties })),
-          catchError((error) => of(QuantityTakeoffManagerAction.loadActivePropertiesFailure({ error })))
-        )
-      )
     )
   );
 

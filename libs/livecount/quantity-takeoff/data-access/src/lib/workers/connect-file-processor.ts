@@ -112,7 +112,7 @@ export class ConnectFileProcessor {
             hasAnnotation: false,
             originalValue: null,
             isManuallyEdited: false,
-            unit: getUnitForPropertyType(propertyType, isMetricJob)
+            unit: getUnitForPropertyType(propertyType, isMetricJob),
           } as PropertyDetail;
         }
       }
@@ -171,10 +171,13 @@ export class ConnectFileProcessor {
     }
 
     // Create change set lookup map for O(1) access
-    const changeSetMap = this.buildChangeSetMap(changeSetDetails);
-
-    const deletedItemsChangeSet = changeSetDetails.filter((cs) => cs.isDeleted);
-    const deletedItemsMap = this.buildChangeSetMap(deletedItemsChangeSet);
+    const changeSetMap = this.buildChangeSetMap(changeSetDetails.filter((cs) => !cs?.isDeleted));
+    const deletedItemIds = new Set<string>(
+      changeSetDetails
+        .filter((cs) => cs?.isDeleted)
+        .map((cs) => cs?.id)
+        .filter(Boolean)
+    );
     // Create result arrays for headers and children
     const result: ConnectFileItem[] = [];
     const headerRecords: ConnectFileItem[] = [];
@@ -182,14 +185,14 @@ export class ConnectFileProcessor {
     // Process each group once
     groups.forEach((items, groupKey) => {
       const parentId = modelId ? `${modelId}_${groupKey}` : groupKey;
-      if (deletedItemsMap.has(parentId)) {
+      if (deletedItemIds.has(parentId)) {
         return; // Skip processing if this group is marked as deleted
       }
       // Process child items
       const childItems = items
         .map((item, index) => {
           const childId = modelId ? `${modelId}_${item.id}` : item.id;
-          if (deletedItemsMap.has(childId)) {
+          if (deletedItemIds.has(childId)) {
             return null; // Skip processing if this child item is marked as deleted
           }
           const childItem = {

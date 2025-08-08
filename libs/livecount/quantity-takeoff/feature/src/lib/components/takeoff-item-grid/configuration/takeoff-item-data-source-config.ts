@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
   QuantityTakeoffOPFSService,
-  loadTakeoffManager,
   takeoffManagerLoadedSuccess,
   QuantityTakeoffPartialState,
   ConnectFileItem,
@@ -14,52 +13,65 @@ import {
 import { Store } from '@ngrx/store';
 import DataSource from 'devextreme/data/data_source';
 import CustomStore from 'devextreme/data/custom_store';
-import { ActivePropertiesInfo, PropertyType } from '@hcworkspace/livecount/models/model';
-import { firstValueFrom, lastValueFrom } from 'rxjs';
+import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
+import { filter, firstValueFrom, lastValueFrom, Subject, takeUntil } from 'rxjs';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ModelsApi } from '@hcworkspace/livecount/models/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemDataSourceConfig {
   varies: string = 'Varies';
   selectedEstimateMeasurementSystem: MeasurementSystem;
   private fieldsToProject: (keyof ConnectFileItem)[] = [];
-  private active3DPropertiesList: ActivePropertiesInfo[] = [];
+  private modelsList: Model3D[] = [];
+  private unsubscribe$ = new Subject<void>();
+  selectedEstimateId: string;
 
   constructor(
     private quantityTakeoffService: QuantityTakeoffService,
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
     private store: Store<QuantityTakeoffPartialState>,
-    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
+    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
+    private modelsApi: ModelsApi,
+    private estimatesApi: EstimatesApi
   ) {
+    this.quantityTakeoffManagerFacade.getFieldsToProject$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((fields) => !!fields)
+      )
+      .subscribe((fields) => {
+        this.fieldsToProject = fields || [];
+      });
+
+    this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
+      this.modelsList = models || [];
+    });
+    this.getSelectedEstimateData();
   }
 
-  getDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
+  private async getSelectedEstimateData() {
+    const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
+    this.selectedEstimateId = selectedEstimate?.id || '';
+    this.selectedEstimateMeasurementSystem = selectedEstimate?.measurementSystem || MeasurementSystem.MetricScale;
+  }
+
+  getDataSourceConfiguration(parentId?: string): DataSource {
     // Validate input to prevent unnecessary API calls
-    if (!selectedEstimateId) {
+    if (!this.selectedEstimateId) {
       console.warn('getDataSourceConfiguration called without a valid estimate ID');
       return this.createEmptyDataSource();
     }
 
-    return this.createDataSourceConfiguration(selectedEstimateId, parentId);
+    return this.createDataSourceConfiguration(parentId);
   }
 
-  updateFieldsToProject = (fields: (keyof ConnectFileItem)[]) => {
-    this.fieldsToProject = fields || [];
-  };
-
-  getFieldsToProject(): (keyof ConnectFileItem)[] | undefined {
-    // If fieldsToProject is empty, return undefined
-    return this.fieldsToProject.length > 0 ? this.fieldsToProject : undefined;
+  getModelsList(): Model3D[] {
+    return this.modelsList;
   }
 
-  setActiveProperties(value: ActivePropertiesInfo[]) {
-    this.active3DPropertiesList = value || [];
-  }
-
-  getActive3DPropertiesList(): ActivePropertiesInfo[] {
-    return this.active3DPropertiesList;
-  }
   /**
    * Creates an empty DataSource when no valid estimate ID is provided
    * @returns Empty DataSource configuration
@@ -77,16 +89,14 @@ export class TakeoffItemDataSourceConfig {
    * @param parentId Optional ID to load child elements instead of parent items
    * @returns Configured DataSource
    */
-  private createDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
+  private createDataSourceConfiguration(parentId?: string): DataSource {
     return new DataSource({
       onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
       store: new CustomStore({
         key: 'id',
-        load: () => this.loadTakeoffData(selectedEstimateId, parentId),
-        update: (key, values) => this.handleGridUpdate(selectedEstimateId, parentId, key, values),
-        remove: (key) => this.handleGridDelete(key, selectedEstimateId),
-        onRemoving: () => this.store.dispatch(loadTakeoffManager()),
-        onRemoved: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
+        load: () => this.loadTakeoffData(parentId),
+        update: (key, values) => this.handleGridUpdate(parentId, key, values),
+        remove: (key) => this.handleGridDelete(key),
       }),
     });
   }
@@ -97,16 +107,13 @@ export class TakeoffItemDataSourceConfig {
    * @param parentId Optional ID to load child elements instead of parent items
    * @returns Promise with loaded data
    */
-  private loadTakeoffData(
-    selectedEstimateId: string,
-    parentId?: string
-  ): Promise<{ data: ConnectFileItem[]; totalCount: number }> {
-    const fieldsToLoad = this.getFieldsToProject();
+  private loadTakeoffData(parentId?: string): Promise<{ data: ConnectFileItem[]; totalCount: number }> {
+    const fieldsToLoad = this.fieldsToProject;
 
     // Select the appropriate data source based on whether we're loading
     // parent items or child elements
     const dataObservable = parentId
-      ? this.quantityTakeoffOPFSService.loadEstimateElements(parentId, fieldsToLoad)
+      ? this.quantityTakeoffOPFSService.loadEstimateElementsByParentId(parentId, fieldsToLoad)
       : this.quantityTakeoffOPFSService.loadEstimateItems(fieldsToLoad);
 
     // Convert observable to promise and handle results
@@ -119,7 +126,7 @@ export class TakeoffItemDataSourceConfig {
         };
       })
       .catch((error) => {
-        console.error(`Failed to load takeoff items for estimate ${selectedEstimateId}:`, error);
+        console.error(`Failed to load takeoff items for estimate ${this.selectedEstimateId}:`, error);
         return { data: [], totalCount: 0 }; // Return properly structured empty result
       });
   }
@@ -132,19 +139,14 @@ export class TakeoffItemDataSourceConfig {
    * @param values The values to update
    * @returns Promise resolving to operation success
    */
-  private async handleGridUpdate(
-    selectedEstimateId: string,
-    parentId: string,
-    key: string,
-    values: any
-  ): Promise<boolean> {
+  private async handleGridUpdate(parentId: string, key: string, values: any): Promise<boolean> {
     const updatedProperty = Object.keys(values)[0];
     if (!updatedProperty) {
       console.warn('No valid property to update');
       return Promise.resolve(false);
     }
 
-    const updateRequest = this.createChangeSetRequest(key, selectedEstimateId, parentId, updatedProperty, values);
+    const updateRequest = this.createChangeSetRequest(key, parentId, updatedProperty, values);
 
     return lastValueFrom(this.quantityTakeoffService.updateTakeoffItem(updateRequest)).then(async (response) => {
       if (response) {
@@ -161,7 +163,7 @@ export class TakeoffItemDataSourceConfig {
    * @param selectedEstimateId The ID of the currently selected estimate
    * @returns Promise that resolves when deletion is complete
    */
-  private async handleGridDelete(key: string, selectedEstimateId: string): Promise<void> {
+  private async handleGridDelete(key: string): Promise<void> {
     try {
       // Try to find the item in items.json or elements.json
       const item = (await this.getItemFromOPFS(key)) || (await this.getElementFromOPFS(key));
@@ -179,11 +181,10 @@ export class TakeoffItemDataSourceConfig {
       if (deleteSuccessful) {
         this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem({
           id: item.id,
-          estimateId: selectedEstimateId,
+          estimateId: this.selectedEstimateId,
           parentId: item.parentId,
           isDeleted: true,
         });
-        console.log(`Successfully deleted item/element with ID: ${item.id}`);
       } else {
         console.error(`Failed to delete item/element with ID: ${item.id}`);
       }
@@ -198,8 +199,8 @@ export class TakeoffItemDataSourceConfig {
    * @param elementId The ID of the element to delete
    * @returns Promise resolving to deletion success
    */
-  private async deleteTakeoffElement(elementId: string): Promise<boolean> {
-    return await this.quantityTakeoffOPFSService.deleteEstimateElement(elementId);
+  private async deleteTakeoffElement(id: string): Promise<boolean> {
+    return await this.quantityTakeoffOPFSService.deleteEstimateElement(id);
   }
 
   /**
@@ -207,20 +208,16 @@ export class TakeoffItemDataSourceConfig {
    * @param itemId The ID of the item to delete
    * @returns Promise resolving to deletion success
    */
-  private async deleteTakeoffItem(itemId: string): Promise<boolean> {
-    console.log(`Deleting item with ID: ${itemId} and its elements`);
-
+  private async deleteTakeoffItem(id: string): Promise<boolean> {
     // Delete the parent item first
-    const itemDeleted = await this.quantityTakeoffOPFSService.deleteEstimateItem(itemId);
+    const itemDeleted = await this.quantityTakeoffOPFSService.deleteEstimateItem(id);
     if (!itemDeleted) {
-      console.error(`Failed to delete item with ID: ${itemId}`);
       return false;
     }
 
     // Delete all child elements associated with this item
-    const elementsDeleted = await this.quantityTakeoffOPFSService.deleteEstimateElementByParentId(itemId);
+    const elementsDeleted = await this.quantityTakeoffOPFSService.deleteEstimateElement(id, true);
     if (!elementsDeleted) {
-      console.error(`Failed to delete child elements for item ${itemId}`);
       return false;
     }
 
@@ -237,7 +234,6 @@ export class TakeoffItemDataSourceConfig {
    */
   private createChangeSetRequest(
     itemId: string,
-    estimateId: string,
     parentId: string,
     propertyName: string,
     values: any
@@ -247,7 +243,7 @@ export class TakeoffItemDataSourceConfig {
 
     return {
       id: itemId,
-      estimateId: estimateId,
+      estimateId: this.selectedEstimateId,
       parentId: parentId ?? null,
       changeset: {
         fieldName: propertyName,
@@ -280,17 +276,11 @@ export class TakeoffItemDataSourceConfig {
     }
 
     // Extract property values
-    const incomingPropertyChange = values[propertyUpdated];
-    const existingProperty = item[propertyUpdated];
-    const newValue = this.extractNewValue(incomingPropertyChange);
+    const newValue = this.extractNewValue(values[propertyUpdated]);
 
     // Apply the update to the item
-    const prevValue = this.updateItemProperty(item, propertyUpdated, existingProperty, newValue);
-    let updateSuccess = await this.updateEstimateItemOrElementOnOPFS(
-      item,
-      propertyUpdated,
-      parentId ? true : false
-    );
+    const prevValue = this.updateItemProperty(item, propertyUpdated, item[propertyUpdated], newValue);
+    const updateSuccess = await this.updateEstimateItemOrElementOnOPFS(item, propertyUpdated, !!parentId);
     if (!updateSuccess) {
       console.error(`Failed to update item with ID: ${key}`);
       return false;
@@ -299,13 +289,11 @@ export class TakeoffItemDataSourceConfig {
       // Handle parent item updates if needed
       return await this.handleParentItemUpdate(parentId, propertyUpdated, newValue, prevValue);
     }
-
-    // Persist the update
     return updateSuccess;
   }
 
   /**
-   * get the item to be updated in the appropriate array
+   * Retrieves an estimate item by its unique key from OPFS
    * @param key The ID of the item to find
    * @returns The found item or undefined if not found
    */
@@ -313,8 +301,8 @@ export class TakeoffItemDataSourceConfig {
     return await firstValueFrom(this.quantityTakeoffOPFSService.getEstimateItemById(key));
   }
 
-   /**
-   * get the element to be updated in the appropriate array
+  /**
+   * Retrieves an estimate element by its unique key from OPFS
    * @param key The ID of the item to find
    * @returns The found item or undefined if not found
    */
@@ -439,7 +427,7 @@ export class TakeoffItemDataSourceConfig {
 
   private getPropertyTypeForItemProperty(item: ConnectFileItem, propKey: string): PropertyType | undefined {
     // Find the ActivePropertiesInfo for the parent item's jobModelId
-    const activePropsInfo = this.active3DPropertiesList.find((info) => info.jobModelId === item.jobModelId);
+    const activePropsInfo = this.modelsList.find((info) => info.id === item.jobModelId);
     if (!activePropsInfo) return undefined;
 
     // Try to match by propertyName,pSetName format if prop contains a comma
@@ -508,14 +496,11 @@ export class TakeoffItemDataSourceConfig {
   /**
    * Handles update logic for descriptive properties (non-quantitative)
    */
-  private async updateDescriptiveProperty(
-    parentItem: ConnectFileItem,
-    prop: string
-  ): Promise<void> {
-    const fieldsToLoad = this.getFieldsToProject();
+  private async updateDescriptiveProperty(parentItem: ConnectFileItem, prop: string): Promise<void> {
+    const fieldsToLoad = this.fieldsToProject;
 
     const childElementsOfParent = await firstValueFrom(
-      this.quantityTakeoffOPFSService.loadEstimateElements(parentItem.id, fieldsToLoad)
+      this.quantityTakeoffOPFSService.loadEstimateElementsByParentId(parentItem.id, fieldsToLoad)
     );
     if (!childElementsOfParent.length) {
       // No children to aggregate, do not update parent
@@ -555,11 +540,11 @@ export class TakeoffItemDataSourceConfig {
         item[propertyUpdated]
       );
     } else {
-      return await this.quantityTakeoffOPFSService.updateEstimateItem(
-        item.id,
-        propertyUpdated,
-        item[propertyUpdated]
-      );
+      return await this.quantityTakeoffOPFSService.updateEstimateItem(item.id, propertyUpdated, item[propertyUpdated]);
     }
-  }  
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe$.next();
+  }
 }

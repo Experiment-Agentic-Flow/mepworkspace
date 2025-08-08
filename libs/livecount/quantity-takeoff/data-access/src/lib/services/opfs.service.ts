@@ -176,73 +176,65 @@ export class OPFSService {
   }
 
   /**
-   * Delete a estimate entry by item ID
+   * Delete a quantity takeoff item by ID
    * This method deletes the item from the estimate's items.json file
-   * @param estimateId The ID of the estimate
    * @param itemId The ID of the item to delete
-   * @param filename The name of the file to operate on (e.g., 'items.json')
-   * @returns Promise<boolean> indicating whether the deletion was successful
+   * @returns Observable of boolean indicating whether the deletion was successful
    */
-  async deleteEstimateEntry(estimateId: string, itemId: string, filename: string): Promise<boolean> {
-    const estimatesDirHandle = await this.getEstimatesDirectory();
-    try {
-      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
-
-      // Get the file handle
-      const fileHandle = await estimateSubDirHandle.getFileHandle(filename);
-      // Iterate through all estimates to find the item
-      const items: ConnectFileItem[] = await this.loadEstimateFile(estimateId, filename);
-
-      // Find and remove the item
-      const deleteItems = items.filter((it) => it.id == itemId);
-      if (deleteItems.length > 0) {
-        for (const item of deleteItems) {
-          const itemIndex = items.findIndex((it) => it.id === item.id);
-          if (itemIndex !== -1) {
-            items.splice(itemIndex, 1);
-          }
-        }
-        // Write back the updated items
-        await this.writeJsonToFile(fileHandle, items, `updated items for estimate ${estimateId}`);
-        return true; // Item deleted successfully
-      }
-      return false; // Item not found
-    } catch (err) {
-      console.error(`Failed to delete item ${itemId}:`, err);
-      return false; // Operation failed
-    }
+  async deleteEstimateItem(estimateId: string, itemId: string): Promise<boolean> {
+    // Call the OPFS service to delete the item
+    return await this.deleteEstimateRecord(estimateId, itemId, 'items.json');
   }
 
   /**
-   * Delete a estimate entry by parent ID
-   * This method deletes all items with the specified parentId from the estimate's items.json file
-   * @param estimateId The ID of the estimate
-   * @param parentId The parent ID to match for deletion
-   * @param filename The name of the file to operate on (e.g., 'items.json')
-   * @returns Promise<boolean> indicating whether the deletion was successful
+   * Delete a quantity takeoff element by ID
+   * This method deletes the element from the estimate's elements.json file
+   * @param elementId The ID of the element to delete
+   * @param byParentId Whether to delete by parent ID or item ID
+   * @returns Observable of boolean indicating whether the deletion was successful
    */
-  async deleteEstimateEntryByParentId(estimateId: string, parentId: string, filename: string): Promise<boolean> {
+  async deleteEstimateElement(estimateId: string, elementId: string, byParentId: boolean): Promise<boolean> {
+    // Call the OPFS service to delete the element
+    return await this.deleteEstimateRecord(estimateId, elementId, 'elements.json', byParentId);
+  }
+
+  /**
+   * Implementation method that handles the actual deletion logic
+   * @private
+   */
+  private async deleteEstimateRecord(
+    estimateId: string,
+    id: string,
+    filename: string,
+    byParentId: boolean = false
+  ): Promise<boolean> {
     const estimatesDirHandle = await this.getEstimatesDirectory();
     try {
       const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
-
-      // Get the file handle
       const fileHandle = await estimateSubDirHandle.getFileHandle(filename);
-      // Iterate through all estimates to find the item
-      const elements: ConnectFileItem[] = await this.loadEstimateFile(estimateId, filename);
 
-      // Keep only elements that don't have the specified parentId
-      const remainingElements = elements.filter((it) => it.parentId !== parentId);
+      // Load the current records
+      const records: ConnectFileItem[] = await this.loadEstimateFile(estimateId, filename);
 
-      if (remainingElements.length !== elements.length) {
-        await this.writeJsonToFile(fileHandle, remainingElements, `updated items for estimate ${estimateId}`);
+      // Perform a more efficient deletion
+      const initialLength = records.length;
+      const updatedRecords = records.filter((record) =>
+        byParentId ? record.parentId !== id : record.id !== id
+      );
+
+      // Only save if we actually removed something
+      if (updatedRecords.length !== initialLength) {
+        await this.writeJsonToFile(fileHandle, updatedRecords, `items for estimate ${estimateId}`);
+        return true; // Record deleted successfully
       }
-      return true; // Item deleted successfully
+
+      return false; // Record not found
     } catch (err) {
-      console.error(`Failed to delete item ${parentId}:`, err);
+      console.error(`Failed to delete ${filename.replace('.json', '')} ${id}:`, err);
       return false; // Operation failed
     }
   }
+
   /**
    * Save cumulative items data for an estimate
    * This stores consolidated data from multiple connect files associated with an estimate
@@ -377,20 +369,8 @@ export class OPFSService {
     filename: string
   ): Promise<ConnectFileItem | null> {
     try {
-      const estimatesDirHandle = await this.getEstimatesDirectory();
-
-      // Get the estimate subfolder
-      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
-
-      // Get the file handle
-      const fileHandle = await estimateSubDirHandle.getFileHandle(filename);
-
       // Read all items/elements from the file
-      const items: ConnectFileItem[] = await this.readJsonFromFile<ConnectFileItem[]>(
-        fileHandle,
-        `file ${filename} for estimate ${estimateId}`,
-        []
-      );
+      const items: ConnectFileItem[] = await this.loadEstimateFile(estimateId, 'items.json');
 
       // Find the specific item by ID
       const foundItem = items.find((item) => item.id === recordId);

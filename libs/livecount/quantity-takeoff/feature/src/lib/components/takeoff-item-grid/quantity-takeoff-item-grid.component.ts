@@ -28,11 +28,9 @@ import {
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import {
-  ConnectFileItem,
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
-  ChangeSetUpdateRequest,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, map, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, Subject } from 'rxjs';
@@ -152,11 +150,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private async initializeGridWithEstimateData(): Promise<void> {
     const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
     this.selectedEstimateId = selectedEstimate.id;
-    // We are loading active properties here to ensure that the grid has the latest properties available
-    // but in the future, we should consider loading them from the store
-    // to avoid unnecessary API calls
-    this.quantityTakeoffManagerFacade.loadActiveProperties(this.selectedEstimateId);
-    await this.gridConfig.initializeConfigurations(selectedEstimate);
+    await this.gridConfig.initializeConfigurations();
     await this.initializeDataSourceAfterModelProcessing();
     this.setUpGridOptions();
     this.defaultView = {
@@ -189,21 +183,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     await firstValueFrom(dataProcessed$);
 
     // Initialize data source only after connect files data is processed
-    this.takeoffItems = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId);
+    this.takeoffItems = this.gridConfig.getDataSourceConfiguration();
   }
 
   private initializeSubscriptions(): void {
-    // Subscribe to active properties and update grid configuration
-    // This will ensure that the grid reflects the latest active properties
-    this.quantityTakeoffManagerFacade.activeProperties$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((activeProperties) => {
-        if (activeProperties) {
-          // Process activeProperties and map to activePropertyDefinitionsWithIds
-          this.activePropertiesList = activeProperties;
-          this.gridConfig.setActiveProperties(this.activePropertiesList);
-        }
-      });
     this.quantityTakeoffManagerFacade.connectModelsDataProcessed$
       .pipe(
         filter((processed) => processed === true),
@@ -361,7 +344,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         const fieldsToProject = [...CORE_CONNECT_FILE_ITEM_ATTRIBUTES, ...visibleColumns];
 
         // Update projection fields in grid config
-        this.gridConfig.updateFieldsToProject(fieldsToProject);
+        this.quantityTakeoffManagerFacade.setFieldsToProject(fieldsToProject);
 
         // Reload the data source with new projection
         this.mepGrid.dxGrid.dataSource.reload();
@@ -566,7 +549,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.columnAutoWidth = false;
     this.gridOptions.paging = {
       enabled: true,
-      pageSize: 100
+      pageSize: 100,
     };
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.disabled = false;
@@ -975,8 +958,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     if (active3DProperties.length > 0) {
       const pSetsByModel = this.convertActivated3DPropertiesToActivePropertiesInfo(active3DProperties);
-      this.gridConfig.setActiveProperties(pSetsByModel);
-
       // Create the update request array
       const update3DModelRequests = this.createModelUpdateRequests(pSetsByModel);
 
@@ -1182,7 +1163,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.deleteRowFromGrid([deleteItemId]);
+        this.deleteRowFromGrid(deleteItemId);
       }
     });
   }
@@ -1191,8 +1172,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
    * Deletes rows from the grid by their IDs
    * @param quantityTakeoffIds Array of item IDs to delete
    */
-  deleteRowFromGrid(quantityTakeoffIds: string[]) {
-    if (!quantityTakeoffIds?.length || !this.mepGrid?.dxGrid?.instance) {
+  deleteRowFromGrid(takeoffItemId: string) {
+    if (!takeoffItemId || !this.mepGrid?.dxGrid?.instance) {
       console.warn('No valid IDs provided for deletion or grid not initialized');
       return;
     }
@@ -1201,10 +1182,15 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     const dataSource = gridInstance.getDataSource();
     const store = dataSource.store();
 
-    // Show loading indicator explicitly
-    if (quantityTakeoffIds.length > 0) {
+    try{
       this.beginCustomLoading();
-      store.remove(quantityTakeoffIds[0]);
+      const isRemoved = store.remove(takeoffItemId);
+      console.log('Item removed:', isRemoved);
+    }
+    catch(error){
+      console.log("Failed to Delete Item", error);
+      this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
+      this.endCustomLoading();
     }
   }
 

@@ -36,7 +36,7 @@ describe('TakeoffItemDataSourceConfig', () => {
 
   const quantityTakeoffOPFSServiceStub = MockService(QuantityTakeoffOPFSService, {
     loadEstimateItems: jest.fn(),
-    loadEstimateElements: jest.fn(),
+    loadEstimateElementsByParentId: jest.fn(),
     updateEstimateItem: jest.fn(),
     updateEstimateElement: jest.fn(),
   });
@@ -85,56 +85,6 @@ describe('TakeoffItemDataSourceConfig', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-  });
-
-  describe('setActiveProperties', () => {
-    it('should set active3DPropertiesList to the provided value', () => {
-      // Arrange
-      const service = TestBed.inject(TakeoffItemDataSourceConfig);
-      const mockPropertyInfos = {
-        activeProperties: [
-          {
-            propertyName: 'Width',
-            pSetName: 'Dimensions',
-            propertyType: PropertyType.Number,
-          },
-        ],
-      };
-
-      service.setActiveProperties(mockPropertyInfos as any);
-
-      expect((service as any).active3DPropertiesList).toEqual(mockPropertyInfos);
-    });
-
-    it('should pass empty array if no activeProperties are provided', () => {
-      // Arrange
-      const service = TestBed.inject(TakeoffItemDataSourceConfig);
-      service.setActiveProperties(undefined);
-
-      expect((service as any).active3DPropertiesList).toEqual([]);
-    });
-  });
-
-  describe('getActive3DPropertiesList', () => {
-    it('should return the active3DPropertiesList if set', () => {
-      const config = TestBed.inject(TakeoffItemDataSourceConfig);
-      const mockList: ActivePropertiesInfo[] = [
-        {
-          jobModelId: '1',
-          activeProperties: [{ id: 'a', propertyName: 'p', pSetName: 's', propertyType: PropertyType.Number }],
-        },
-      ];
-      config.setActiveProperties(mockList);
-      expect(config.getActive3DPropertiesList()).toBe(mockList);
-    });
-
-    it('should return an empty array if active3DPropertiesList is not set', () => {
-      const config = TestBed.inject(TakeoffItemDataSourceConfig);
-
-      config.setActiveProperties(undefined);
-
-      expect(config.getActive3DPropertiesList()).toEqual([]);
-    });
   });
 
   describe('getDataSourceConfiguration', () => {
@@ -186,11 +136,11 @@ describe('TakeoffItemDataSourceConfig', () => {
       const dataSource = config.getDataSourceConfiguration('estimate-123');
       const result = await dataSource.load();
       expect(opfsService.loadEstimateItems).toHaveBeenCalledWith(undefined);
-      expect(opfsService.loadEstimateElements).not.toHaveBeenCalled();
+      expect(opfsService.loadEstimateElementsByParentId).not.toHaveBeenCalled();
       expect(result).toEqual(mockItems);
     });
 
-    it('should use loadEstimateElements when parentId is provided', async () => {
+    it('should use loadEstimateElementsByParentId when parentId is provided', async () => {
       const mockElements = [
         {
           id: '1',
@@ -211,10 +161,10 @@ describe('TakeoffItemDataSourceConfig', () => {
           'Product Name,Product': 'M_RPC Beetle',
         } as ConnectFileItem,
       ];
-      (opfsService.loadEstimateElements as jest.Mock).mockReturnValue(of(mockElements));
-      const dataSource = config.getDataSourceConfiguration('estimate-123', 'parent-456');
+      (opfsService.loadEstimateElementsByParentId as jest.Mock).mockReturnValue(of(mockElements));
+      const dataSource = config.getDataSourceConfiguration('parent-456');
       const result = await dataSource.load();
-      expect(opfsService.loadEstimateElements).toHaveBeenCalledWith('parent-456', undefined);
+      expect(opfsService.loadEstimateElementsByParentId).toHaveBeenCalledWith('parent-456', undefined);
       expect(opfsService.loadEstimateItems).not.toHaveBeenCalled();
       expect(result).toEqual(mockElements);
     });
@@ -239,25 +189,9 @@ describe('TakeoffItemDataSourceConfig', () => {
       }
     });
 
-    // Field projection tests integrated into the getDataSourceConfiguration describe block
-    it('should update and retrieve fieldsToProject', () => {
-      const fields: (keyof ConnectFileItem)[] = ['id', 'itemType', 'origin'];
-
-      // Initially should return undefined if no fields set
-      expect(config.getFieldsToProject()).toBeUndefined();
-
-      // After updating, should return the fields
-      config.updateFieldsToProject(fields);
-      expect(config.getFieldsToProject()).toEqual(fields);
-
-      // Empty array should be converted to undefined
-      config.updateFieldsToProject([]);
-      expect(config.getFieldsToProject()).toBeUndefined();
-    });
-
     it('should pass fieldsToProject to loadEstimateItems when available', async () => {
       const fields: (keyof ConnectFileItem)[] = ['id', 'itemType', 'origin'];
-      config.updateFieldsToProject(fields);
+      config[`fieldsToProject`] = fields;
 
       (opfsService.loadEstimateItems as jest.Mock).mockReturnValue(of([]));
       const dataSource = config.getDataSourceConfiguration('estimate-123');
@@ -266,20 +200,19 @@ describe('TakeoffItemDataSourceConfig', () => {
       expect(opfsService.loadEstimateItems).toHaveBeenCalledWith(fields);
     });
 
-    it('should pass fieldsToProject to loadEstimateElements when available', async () => {
+    it('should pass fieldsToProject to loadEstimateElementsByParentId when available', async () => {
       const fields: (keyof ConnectFileItem)[] = ['id', 'itemType', 'parentId'];
-      config.updateFieldsToProject(fields);
+      config[`fieldsToProject`] = fields;
 
-      (opfsService.loadEstimateElements as jest.Mock).mockReturnValue(of([]));
-      const dataSource = config.getDataSourceConfiguration('estimate-123', 'parent-456');
+      (opfsService.loadEstimateElementsByParentId as jest.Mock).mockReturnValue(of([]));
+      const dataSource = config.getDataSourceConfiguration('parent-456');
       await dataSource.load();
 
-      expect(opfsService.loadEstimateElements).toHaveBeenCalledWith('parent-456', fields);
+      expect(opfsService.loadEstimateElementsByParentId).toHaveBeenCalledWith('parent-456', fields);
     });
   });
 
   describe('getDataSourceConfiguration update', () => {
-    const selectedEstimateId = 'est-1';
     const parentId = 'parent-1';
     const key = 'item-1';
     const values = { count: { value: 10 } };
@@ -292,7 +225,7 @@ describe('TakeoffItemDataSourceConfig', () => {
 
     it('should call applyItemUpdate and return true for successful update', async () => {
       jest.spyOn(config as any, 'applyItemUpdate').mockReturnValue(Promise.resolve(true));
-      const ds = config.getDataSourceConfiguration(selectedEstimateId, parentId) as any;
+      const ds = config.getDataSourceConfiguration(parentId) as any;
       const result = await ds.store().update(key, values);
       expect((config as any).applyItemUpdate).toHaveBeenCalledWith(parentId, key, values);
       expect(result).toBe(true);
@@ -303,7 +236,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         productName: { value: 'new' },
       };
       jest.spyOn(config as any, 'applyItemUpdate').mockReturnValue(Promise.resolve(true));
-      const ds = config.getDataSourceConfiguration(selectedEstimateId) as any;
+      const ds = config.getDataSourceConfiguration() as any;
       const result = await ds.store().update(key, value);
       expect((config as any).applyItemUpdate).toHaveBeenCalledWith(undefined, key, value);
       expect(result).toBe(true);
@@ -316,7 +249,7 @@ describe('TakeoffItemDataSourceConfig', () => {
 
       // Empty object with no keys to test the if (!updatedProperty) branch
       const emptyValues = {};
-      const ds = config.getDataSourceConfiguration(selectedEstimateId) as any;
+      const ds = config.getDataSourceConfiguration() as any;
 
       // Act
       const result = await ds.store().update(key, emptyValues);
@@ -333,7 +266,6 @@ describe('TakeoffItemDataSourceConfig', () => {
 
       // Act
       const result = await (config as any).handleGridUpdate(
-        selectedEstimateId,
         parentId,
         key,
         {} // Empty object to trigger the if (!updatedProperty) condition
@@ -348,7 +280,6 @@ describe('TakeoffItemDataSourceConfig', () => {
   describe('applyItemUpdate', () => {
     let config: TakeoffItemDataSourceConfig;
     let opfsService: QuantityTakeoffOPFSService;
-    const selectedEstimateId = 'est-1';
     const parentId = 'parent-1';
     const key = 'item-1';
     let loadedItems: ConnectFileItem[];
@@ -660,7 +591,6 @@ describe('TakeoffItemDataSourceConfig', () => {
 
   describe('updateDescriptiveProperty', () => {
     let config: TakeoffItemDataSourceConfig;
-    const selectedEstimateId = 'est-1';
 
     beforeEach(() => {
       config = TestBed.inject(TakeoffItemDataSourceConfig);
@@ -672,12 +602,15 @@ describe('TakeoffItemDataSourceConfig', () => {
         origin: 'Manual',
         CustomProp: { value: 'Initial', originalValue: null, isManuallyEdited: false },
       } as ConnectFileItem;
-      const opfsServiceSpy = jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElements').mockReturnValue(of([]));
+      const opfsServiceSpy = jest
+        .spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId')
+        .mockReturnValue(of([]));
+        config[`fieldsToProject`] = [];
       await config['updateDescriptiveProperty'](parentItem, 'CustomProp');
 
       expect(parentItem.CustomProp.value).toBe('Initial');
       expect(parentItem.CustomProp.originalValue).toBe(null);
-      expect(opfsServiceSpy).toHaveBeenCalledWith(parentItem.id, config.getFieldsToProject());
+      expect(opfsServiceSpy).toHaveBeenCalledWith(parentItem.id, []);
     });
 
     it('should set parent value to single child value if only one child', async () => {
@@ -687,22 +620,25 @@ describe('TakeoffItemDataSourceConfig', () => {
         origin: 'Manual',
         CustomProp: { value: '', originalValue: null, isManuallyEdited: false },
       } as ConnectFileItem;
-      const opfsServiceSpy = jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElements').mockReturnValue(
-        of([
-          {
-            id: 'child1',
-            parentId: 'parent-one-child',
-            itemType: 'TypeB',
-            origin: 'Manual',
-            CustomProp: { value: 'X' },
-          } as ConnectFileItem,
-        ])
-      );
+      const opfsServiceSpy = jest
+        .spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId')
+        .mockReturnValue(
+          of([
+            {
+              id: 'child1',
+              parentId: 'parent-one-child',
+              itemType: 'TypeB',
+              origin: 'Manual',
+              CustomProp: { value: 'X' },
+            } as ConnectFileItem,
+          ])
+        );
+        config[`fieldsToProject`] = [];
 
       await config['updateDescriptiveProperty'](parentItem, 'CustomProp');
       expect(parentItem.CustomProp.value).toBe('X');
       expect(parentItem.CustomProp.originalValue).toBe('');
-      expect(opfsServiceSpy).toHaveBeenCalledWith(parentItem.id, config.getFieldsToProject());
+      expect(opfsServiceSpy).toHaveBeenCalledWith(parentItem.id, []);
     });
 
     it('should set parent value to child value if all children have same value', async () => {
@@ -712,26 +648,30 @@ describe('TakeoffItemDataSourceConfig', () => {
         origin: 'Manual',
         CustomProp: { value: '', originalValue: null, isManuallyEdited: false },
       } as ConnectFileItem;
-      const opfsServiceSpy = jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElements').mockReturnValue(
-        of([
-          {
-            id: 'child1',
-            parentId: 'parent-all-same',
-            itemType: 'TypeB',
-            origin: 'Manual',
-            CustomProp: { value: 'A' },
-          } as ConnectFileItem,
-          {
-            id: 'child2',
-            parentId: 'parent-all-same',
-            itemType: 'TypeB',
-            origin: 'Manual',
-            CustomProp: { value: 'A' },
-          } as ConnectFileItem,
-        ])
-      );
+      const opfsServiceSpy = jest
+        .spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId')
+        .mockReturnValue(
+          of([
+            {
+              id: 'child1',
+              parentId: 'parent-all-same',
+              itemType: 'TypeB',
+              origin: 'Manual',
+              CustomProp: { value: 'A' },
+            } as ConnectFileItem,
+            {
+              id: 'child2',
+              parentId: 'parent-all-same',
+              itemType: 'TypeB',
+              origin: 'Manual',
+              CustomProp: { value: 'A' },
+            } as ConnectFileItem,
+          ])
+        );
+        config[`fieldsToProject`] = [];
+
       await config['updateDescriptiveProperty'](parentItem, 'CustomProp');
-      expect(opfsServiceSpy).toHaveBeenCalledWith(parentItem.id, config.getFieldsToProject());
+      expect(opfsServiceSpy).toHaveBeenCalledWith(parentItem.id, []);
       expect(parentItem.CustomProp.value).toBe('A');
       expect(parentItem.CustomProp.originalValue).toBe('');
     });
@@ -743,26 +683,30 @@ describe('TakeoffItemDataSourceConfig', () => {
         origin: 'Manual',
         CustomProp: { value: '', originalValue: null, isManuallyEdited: false },
       } as ConnectFileItem;
-      const opfsServiceSpy = jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElements').mockReturnValue(
-        of([
-          {
-            id: 'child1',
-            parentId: 'parent-varies',
-            itemType: 'TypeB',
-            origin: 'Manual',
-            CustomProp: { value: 'A' },
-          } as ConnectFileItem,
-          {
-            id: 'child2',
-            parentId: 'parent-varies',
-            itemType: 'TypeB',
-            origin: 'Manual',
-            CustomProp: { value: 'B' },
-          } as ConnectFileItem,
-        ])
-      );
+      const opfsServiceSpy = jest
+        .spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId')
+        .mockReturnValue(
+          of([
+            {
+              id: 'child1',
+              parentId: 'parent-varies',
+              itemType: 'TypeB',
+              origin: 'Manual',
+              CustomProp: { value: 'A' },
+            } as ConnectFileItem,
+            {
+              id: 'child2',
+              parentId: 'parent-varies',
+              itemType: 'TypeB',
+              origin: 'Manual',
+              CustomProp: { value: 'B' },
+            } as ConnectFileItem,
+          ])
+        );
+        config[`fieldsToProject`] = [];
+
       await config['updateDescriptiveProperty'](parentItem, 'CustomProp');
-      expect(opfsServiceSpy).toHaveBeenCalledWith(parentItem.id, config.getFieldsToProject());
+      expect(opfsServiceSpy).toHaveBeenCalledWith(parentItem.id, []);
       expect(parentItem.CustomProp.value).toBe(config.varies);
       expect(parentItem.CustomProp.originalValue).toBe('');
     });
@@ -774,40 +718,44 @@ describe('TakeoffItemDataSourceConfig', () => {
         origin: 'Manual',
         CustomProp: { value: '', originalValue: null, isManuallyEdited: false },
       } as ConnectFileItem;
-      const opfsServiceSpy = jest.spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElements').mockReturnValue(
-        of([
-          {
-            id: 'child1',
-            parentId: 'parent-missing',
-            itemType: 'TypeB',
-            origin: 'Manual',
-            CustomProp: { value: 'A' },
-          } as ConnectFileItem,
-          {
-            id: 'child2',
-            parentId: 'parent-missing',
-            itemType: 'TypeB',
-            origin: 'Manual',
-            CustomProp: { value: null },
-          } as ConnectFileItem,
-          {
-            id: 'child3',
-            parentId: 'parent-missing',
-            itemType: 'TypeB',
-            origin: 'Manual',
-            CustomProp: { value: undefined },
-          } as ConnectFileItem,
-          {
-            id: 'child4',
-            parentId: 'parent-missing',
-            itemType: 'TypeB',
-            origin: 'Manual',
-            CustomProp: { value: '' },
-          } as ConnectFileItem,
-        ])
-      );
+      const opfsServiceSpy = jest
+        .spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId')
+        .mockReturnValue(
+          of([
+            {
+              id: 'child1',
+              parentId: 'parent-missing',
+              itemType: 'TypeB',
+              origin: 'Manual',
+              CustomProp: { value: 'A' },
+            } as ConnectFileItem,
+            {
+              id: 'child2',
+              parentId: 'parent-missing',
+              itemType: 'TypeB',
+              origin: 'Manual',
+              CustomProp: { value: null },
+            } as ConnectFileItem,
+            {
+              id: 'child3',
+              parentId: 'parent-missing',
+              itemType: 'TypeB',
+              origin: 'Manual',
+              CustomProp: { value: undefined },
+            } as ConnectFileItem,
+            {
+              id: 'child4',
+              parentId: 'parent-missing',
+              itemType: 'TypeB',
+              origin: 'Manual',
+              CustomProp: { value: '' },
+            } as ConnectFileItem,
+          ])
+        );
+        config[`fieldsToProject`] = [];
+
       await config['updateDescriptiveProperty'](parentItem, 'CustomProp');
-      expect(opfsServiceSpy).toHaveBeenCalledWith(parentItem.id, config.getFieldsToProject());
+      expect(opfsServiceSpy).toHaveBeenCalledWith(parentItem.id, []);
       expect(parentItem.CustomProp.value).toBe(config.varies);
       expect(parentItem.CustomProp.originalValue).toBe('');
     });
@@ -845,7 +793,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Setup mocks
         jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockItem);
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateItem').mockResolvedValue(true);
-        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateElementByParentId').mockResolvedValue(true);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateElement').mockResolvedValue(true);
 
         // Get DataSource instance
         const ds = config.getDataSourceConfiguration(selectedEstimateId);
@@ -886,8 +834,8 @@ describe('TakeoffItemDataSourceConfig', () => {
 
       it('should handle case when item is not found', async () => {
         // Setup mocks to return undefined for both item and element lookup
-        jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateItemById').mockReturnValue(of(undefined));
-        jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateElementById').mockReturnValue(of(undefined));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateItemById').mockReturnValue(undefined);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateElementById').mockReturnValue(undefined);
 
         const ds = config.getDataSourceConfiguration(selectedEstimateId);
 
@@ -913,10 +861,10 @@ describe('TakeoffItemDataSourceConfig', () => {
 
       it('should handle deletion failure for element', async () => {
         // Setup mocks
-        jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateItemById').mockReturnValue(of(mockItem));
-        jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateElementById').mockReturnValue(of(undefined));
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateItemById').mockResolvedValue(mockItem);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateElementById').mockResolvedValue(undefined);
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateItem').mockResolvedValue(true);
-        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateElementByParentId').mockResolvedValue(false);
+        jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateElement').mockResolvedValue(false);
 
         const ds = config.getDataSourceConfiguration(selectedEstimateId);
 

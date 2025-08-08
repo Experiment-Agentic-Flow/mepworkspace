@@ -14,15 +14,14 @@ import {
   QuantityTakeoffService,
   loadTakeoffManager,
   QuantityTakeoffPartialState,
-  ConnectFileItem,
   getUnitForPropertyType,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { firstValueFrom } from 'rxjs';
-import { ActivePropertiesInfo } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
-import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { invisibleUnicodeText } from '../../../constants/constants';
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -32,8 +31,7 @@ export class TakeoffItemGridConfig {
   rowSelector: string = 'rowSelector';
   detailExpand: string = 'detailExpand';
   varies: string = 'Varies';
-  jobModelProperties: string[];
-  selectedEstimateMeasurementSystem: MeasurementSystem;
+  selectedEstimateMeasurementSystem: string;
   validEditOperations = [
     ValidEditOperations.filtering,
     ValidEditOperations.orderChange,
@@ -44,21 +42,14 @@ export class TakeoffItemGridConfig {
     `quantityTakeoffFeature.itemDescription.unassigned`
   );
 
-  setActiveProperties(value: ActivePropertiesInfo[]) {
-    this.takeoffItemDataSourceConfig.setActiveProperties(value);
-  }
-
-  getActive3DPropertiesList(): ActivePropertiesInfo[] {
-    return this.takeoffItemDataSourceConfig.getActive3DPropertiesList();
-  }
-
   constructor(
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
     private stateService: StateService,
     private translocoService: TranslocoService,
     private quantityTakeoffService: QuantityTakeoffService,
     private store: Store<QuantityTakeoffPartialState>,
-    private takeoffItemDataSourceConfig: TakeoffItemDataSourceConfig
+    private takeoffItemDataSourceConfig: TakeoffItemDataSourceConfig,
+    private estimatesApi: EstimatesApi
   ) {
     this.takeoffItemGridColumnDefinition.origin.lookup = {
       dataSource: (options) => {
@@ -80,16 +71,19 @@ export class TakeoffItemGridConfig {
       this.takeoffItemGridColumnDefinition.documentName.name,
       this.takeoffItemGridColumnDefinition.count.name,
     ];
+    this.getSelectedMeasurementSystem();
   }
 
+  private async getSelectedMeasurementSystem() {
+    this.selectedEstimateMeasurementSystem = await firstValueFrom(this.estimatesApi.selectedEstimateMeasurementSystem$);
+  }
   /*
    * Initializes the grid configurations with basic columns and toolbar options
    * it is still appropriate to keep this method in the configuration file
    * as in the future, if we need to add more configurations such as 3D property columns and user-defined columns
    * we can add them here
    */
-  public async initializeConfigurations(selectedEstimate: Estimate): Promise<void> {
-    this.selectedEstimateMeasurementSystem = selectedEstimate.measurementSystem;
+  public async initializeConfigurations(): Promise<void> {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
@@ -122,24 +116,15 @@ export class TakeoffItemGridConfig {
     return originValues;
   };
 
-  updateFieldsToProject = (fields: (keyof ConnectFileItem)[]) => {
-    this.takeoffItemDataSourceConfig.updateFieldsToProject(fields || []);
-  };
-
-  getFieldsToProject(): (keyof ConnectFileItem)[] | undefined {
-    // If fieldsToProject is empty, return undefined
-    return this.takeoffItemDataSourceConfig.getFieldsToProject();
-  }
-
   /**
    * Creates a DevExtreme DataSource configured to load quantity takeoff items from OPFS
    * @param selectedEstimateId The ID of the currently selected estimate
    * @param parentId Optional ID to load child elements instead of parent items
    * @returns Configured DevExtreme DataSource
    */
-  getDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
+  getDataSourceConfiguration(parentId?: string): DataSource {
     this.store.dispatch(loadTakeoffManager());
-    return this.takeoffItemDataSourceConfig.getDataSourceConfiguration(selectedEstimateId, parentId);
+    return this.takeoffItemDataSourceConfig.getDataSourceConfiguration(parentId);
   }
 
   loadItemTypeCellLookupData = (cell) => {
@@ -195,9 +180,10 @@ export class TakeoffItemGridConfig {
   }
 
   private findPropertyInfoByColumnName(columnName: string): any {
-    for (const propertyGroup of this.getActive3DPropertiesList() || []) {
-      if (propertyGroup?.activeProperties?.length) {
-        const propertyInfo = propertyGroup.activeProperties.find(
+    const modelsList = this.getModelsList();
+    for (const model of modelsList || []) {
+      if (model?.activeProperties?.length) {
+        const propertyInfo = model.activeProperties.find(
           (prop) => `${prop.propertyName},${prop.pSetName}` === columnName
         );
         if (propertyInfo) {
@@ -225,7 +211,7 @@ export class TakeoffItemGridConfig {
   }
 
   getAllApplicableColumns(): MEPColumnOptions[] {
-    const active3DProperties = this.getActive3DPropertiesList()?.reduce((result, propItem) => {
+    const active3DProperties = this.getModelsList()?.reduce((result, propItem) => {
       if (propItem?.activeProperties?.length) {
         return [
           ...result,
@@ -244,6 +230,9 @@ export class TakeoffItemGridConfig {
       this.takeoffItemGridColumnDefinition.count,
       ...active3DProperties,
     ];
+  }
+  getModelsList() {
+    return this.takeoffItemDataSourceConfig.getModelsList();
   }
 }
 
