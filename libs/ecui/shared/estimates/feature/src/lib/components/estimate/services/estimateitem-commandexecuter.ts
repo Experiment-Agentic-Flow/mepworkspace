@@ -26,7 +26,7 @@ EstimateItemGroupRow,
 EstimateItemParentFooter,
 } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { CostCategory, CostLibraryItemService, ItemsPatchChunk } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
 RepriceDetails,

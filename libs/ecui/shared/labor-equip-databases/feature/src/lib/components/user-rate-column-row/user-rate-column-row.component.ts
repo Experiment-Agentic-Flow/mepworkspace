@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from "@angular/core";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { BaseRateColumnRow, UserRateColumnRow } from "../../containers/labeqratetable/labeqratetable.component";
 import { FieldPath, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey, SelectAllCheckbox } from "@hcworkspace/ecui/ui-common";

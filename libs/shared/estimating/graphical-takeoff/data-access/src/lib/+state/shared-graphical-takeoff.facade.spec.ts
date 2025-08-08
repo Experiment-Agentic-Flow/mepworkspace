@@ -523,6 +523,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
+  describe('endRun', () => {
+    it('should dispatch action to end run', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      subject.endRun();
+      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(SharedGraphicalTakeoffActions.endRun());
+    });
+  });
+
   describe('cancelRun', () => {
     [true, false].forEach((isExternal) => {
       it('should dispatch action to cancel run', () => {
@@ -1616,6 +1627,40 @@ describe('SharedGraphicalTakeoffFacade', () => {
       facade.calculateCanvasViewPort();
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
       expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.calculateCanvasViewPort());
+    });
+  });
+
+  describe('cancelSelectionRectangle()', () => {
+    it('should dispatch action to cancel selection rectangle', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      facade.cancelSelectionRectangle();
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.cancelSelectionRectangle());
+    });
+  });
+
+  describe('saveSelectionRectangle()', () => {
+    it('should dispatch action to save the selection rectangle', () => {
+      const store = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+
+      const selectionRectangle = <any>{
+        x: 0,
+        y: 0,
+        width: 100,
+        height: 100,
+        groupId: '123456'
+      };
+
+      facade.saveSelectionRectangle(selectionRectangle);
+
+      expect(dispatchSpy).toHaveBeenCalledTimes(1);
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.saveSelectionRectangle({ rectangleToSave: {groupId: '123456'} }));
     });
   });
 

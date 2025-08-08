@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, effect, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { DxListModule } from 'devextreme-angular';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { combineLatest, map, Observable } from 'rxjs';
 import { CommonModule } from '@angular/common';
+import { AiDesignationsFacade, AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Component({
   selector: 'mep-designations-drawing-thumbnails-list',
@@ -16,16 +17,28 @@ export class DesignationsDrawingThumbnailsListComponent implements OnInit {
 
   @Output() selectedDrawingChanged = new EventEmitter<Drawing | null>();
 
-
-  drawings: Drawing[] = [];
-  drawings$: Observable<Drawing[]>;
-  constructor(private drawingsFacade: DrawingsFacade) {}
+  selectedDrawings: Drawing[] = [];
+  
+  drawings: any[] = [];
+  drawings$: Observable<any[]>;
+  constructor(
+    private drawingsFacade: DrawingsFacade,
+    private aiDesignationsFacade: AiDesignationsFacade
+  ) {
+     effect(() => {
+      const selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing();
+     
+      //clear the selected drawings on close
+      if (!selectedDrawing) {
+        this.selectedDrawings = [];
+      }
+    });
+  }
 
   ngOnInit() {
-    this.drawings$ = this.drawingsFacade.currentActiveDrawings$.pipe(
-      map((activeDrawings) => {
-        const filteredResults = [...activeDrawings.filter((d) => d.isDigitalDrawing)];
-        return filteredResults.sort((a, b) => {
+    this.drawings$ = combineLatest([this.drawingsFacade.currentActiveDrawings$, this.aiDesignationsFacade.aiSchedules$]).pipe(
+      map(([activeDrawings, aiSchedules]) => {
+        const filteredResults = [...activeDrawings.filter((d) => d.isDigitalDrawing)].sort((a, b) => {
           // If both have numberText, compare by numberText
           if (a.numberText && b.numberText) {
             return a.numberText.localeCompare(b.numberText);
@@ -41,12 +54,21 @@ export class DesignationsDrawingThumbnailsListComponent implements OnInit {
           // If neither has numberText, compare by name and page number
           return 0;
         });
+
+        return filteredResults.map((drawing) => {
+          const aiSchedule = aiSchedules?.find((schedule) => schedule.drawingId === drawing.id);
+          return {
+            ...drawing,
+            aiSchedule: aiSchedule ? aiSchedule : null,
+            hasAiSchedule: !!aiSchedule,
+          };
+        });
       })
     );
   }
 
-  onSelectionChanged(e: any) {
-    const selectedDrawing = e.addedItems[0] as Drawing;
+  onDrawingSelected(e: any) {
+    const selectedDrawing = e.itemData as Drawing;
     this.selectedDrawingChanged.emit(selectedDrawing);
   }
 }

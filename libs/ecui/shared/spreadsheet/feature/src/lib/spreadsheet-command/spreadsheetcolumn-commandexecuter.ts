@@ -1,6 +1,6 @@
 import { ColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { SpreadsheetColumnCommandNames } from './spreadsheetcolumn-commandnames';
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { CommandExecuter, CommandState, SnackbarService, ViewState } from '@hcworkspace/ecui/ui-common';
 
 export class SpreadsheetColumnCommandExecuter extends CommandExecuter {

@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import ArrayStore from 'devextreme/data/array_store';
@@ -266,6 +266,13 @@ describe('TakeoffElementGridComponent', () => {
           stateStoring: expect.objectContaining({
             type: 'custom',
             enabled: true,
+          }),
+          remoteOperations: expect.objectContaining({
+            filtering: true,
+          }),
+          paging: expect.objectContaining({
+            enabled: true,
+            pageSize: 50,
           }),
         })
       );

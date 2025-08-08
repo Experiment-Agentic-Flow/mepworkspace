@@ -18,7 +18,7 @@ import {
   ProcurementPage,
   Paginated,
 } from '@hcworkspace/sxui/orders/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { OrdersFacade } from './orders.facade';
 import { OrderService } from '../services/order.service';
 import { ContentProcurementSignalrReceiverService } from '@hcworkspace/sxui/procurement-projects/data-access';

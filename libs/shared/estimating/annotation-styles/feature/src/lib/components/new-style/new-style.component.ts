@@ -6,7 +6,7 @@ import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinePattern, LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { Observable } from 'rxjs';
@@ -172,6 +172,7 @@ export class NewStyleComponent implements OnInit {
         this.style?.highlighterWidth ?? 20,
         [Validators.required, Validators.min(0.1), Validators.max(50)],
       ],
+      annotationDescription: [this.style?.annotationDescription],
       transparency: [this.style?.transparency ?? 0, [Validators.required, Validators.min(0), Validators.max(80)]],
       lineColor: [this.style?.lineColor ?? '#002D5B', Validators.required],
       highlighterColor: [this.style?.highlighterColor ?? '#FFD200'],

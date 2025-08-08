@@ -9,7 +9,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockDirective, MockService } from 'ng-mocks';
 import { ColorPickerDirective } from 'ngx-color-picker';
 import { EMPTY, of } from 'rxjs';
@@ -96,6 +96,7 @@ describe('NewStyleComponent', () => {
     pointSize: 3,
     pointText: 'test',
     pointColor: '#002D5B',
+    annotationDescription: 'test-description',
     transparency: 0,
     lineColor: '#002D5B',
     industries: [Industry.Electrical],
@@ -117,6 +118,7 @@ describe('NewStyleComponent', () => {
     pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
+    annotationDescription: 'test-description',
     transparency: 0,
     highlighterColor: '',
     lineColor: '',
@@ -139,6 +141,7 @@ describe('NewStyleComponent', () => {
     pointSize: 3,
     pointText: 'test',
     pointColor: '#002D5B',
+    annotationDescription: 'test-description',
     transparency: 0,
     lineColor: '#002D5B',
     industries: [Industry.Electrical],
@@ -163,6 +166,7 @@ describe('NewStyleComponent', () => {
     pointSize: 3,
     pointText: 'test',
     pointColor: '#002D5B',
+    annotationDescription: 'test-description',
     transparency: 0,
     lineColor: '#002D5B',
     industries: [Industry.Electrical],
@@ -186,6 +190,7 @@ describe('NewStyleComponent', () => {
     pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
+    annotationDescription: 'test-description',
     pointColor: '#002D5B',
     transparency: 0,
     lineColor: '#002D5B',
@@ -208,6 +213,7 @@ describe('NewStyleComponent', () => {
     pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
+    annotationDescription: 'test-description',
     transparency: 0,
     highlighterColor: '',
     lineColor: '',

@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CrossReferenceListGridComponent } from './cross-reference-list-grid.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { Router } from '@angular/router';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AlternateListGridComponent } from '../alternate-list-grid/alternate-list-grid.component';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 

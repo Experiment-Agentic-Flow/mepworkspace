@@ -21,7 +21,7 @@ import {
   DxoTooltipTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, NEVER, of } from 'rxjs';
 import { SearchResultService } from '../../application-services/search-result.service';

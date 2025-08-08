@@ -68,31 +68,35 @@ describe('DrawingService', () => {
       req.flush([{ name: 'drawing' }]);
     });
 
-    describe('updateDrawingNumberText', () => {
-      it('should send a patch request to replace drawing numberText', () => {
+    describe('updateDrawingNameAndNumber', () => {
+      it('should send a patch request to replace drawing name and number', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
         const subject: DrawingsService = TestBed.inject(DrawingsService);
-        subject.updateDrawingNumberText('drawing-1', 'new numberText').subscribe((drawings) => {});
+        subject.updateDrawingNameAndNumber('drawing-1', 'new name', 'new number').subscribe((drawings) => {});
 
         const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
         expect(req.request.method).toEqual('PATCH');
-        expect(req.request.body).toEqual([{ op: 'replace', path: '/numberText', value: 'new numberText' }]);
+        expect(req.request.body).toEqual([
+          { op: 'replace', path: '/name', value: 'new name' },
+          { op: 'replace', path: '/numberText', value: 'new number' },
+        ]);
 
         req.flush([]);
       });
-    });
 
-    describe('updateDrawingName', () => {
-      it('should send a patch request to replace drawing name', () => {
+      it('should send a patch request to replace drawing name and set numberText to null if not provided', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
         const subject: DrawingsService = TestBed.inject(DrawingsService);
-        subject.updateDrawingName('drawing-1', 'new name').subscribe((drawings) => {});
+        subject.updateDrawingNameAndNumber('drawing-1', 'new name', '').subscribe((drawings) => {});
 
         const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
         expect(req.request.method).toEqual('PATCH');
-        expect(req.request.body).toEqual([{ op: 'replace', path: '/name', value: 'new name' }]);
+        expect(req.request.body).toEqual([
+          { op: 'replace', path: '/name', value: 'new name' },
+          { op: 'replace', path: '/numberText', value: null },
+        ]);
 
         req.flush([]);
       });
@@ -316,6 +320,7 @@ describe('DrawingService', () => {
         scaleId: NOT_SET_SCALE_ID,
         connectFileId: 'connect-file-id',
         runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: false,
       };
 
       const subject = TestBed.inject(DrawingsService);
@@ -378,15 +383,19 @@ describe('DrawingService', () => {
     });
   });
 
-  describe('drawingNameExists', () => {
-    it('should check for duplicate drawing name', () => {
+  describe('drawingNameAndNumberExists', () => {
+    it('should check for duplicate drawing name and number', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: DrawingsService = TestBed.inject(DrawingsService);
 
       let emittedResult = null;
-      subject.drawingNameExists('estimate-id', 'drawing-name').subscribe((result) => (emittedResult = result));
+      subject
+        .drawingNameAndNumberExists('estimate-id', 'drawing-Id', 'drawing-name', 'drawing-number')
+        .subscribe((result) => (emittedResult = result));
 
-      const expectedUrl = drawingsBaseUri + '/drawing/records/exists?estimateId=estimate-id&name=drawing-name';
+      const expectedUrl =
+        drawingsBaseUri +
+        '/drawing/records/exists?estimateId=estimate-id&name=drawing-name&numberText=drawing-number&excludeId=drawing-Id';
       const request = httpTestingController.expectOne(expectedUrl);
 
       expect(request.request.method).toEqual('GET');

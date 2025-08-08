@@ -13,7 +13,7 @@ import {
   PropertyDetail,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import {
   QuantityTakeoffService,
@@ -31,7 +31,7 @@ import { ActivePropertiesInfo } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
 import { MeasurementSystem, Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { invisibleUnicodeText } from '../../../constants/constants';
-import { LoadOptions } from 'devextreme/data';
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -50,7 +50,7 @@ export class TakeoffItemGridConfig {
     ValidEditOperations.sorting,
   ];
   loadedItems: ConnectFileItem[] = [];
-  loadedElements: ConnectFileItem[] = [];
+  private loadedElementsMap = new Map<string, ConnectFileItem[]>();
   private itemDescriptionForUnassigned = this.translocoService.translate(
     `quantityTakeoffFeature.itemDescription.unassigned`
   );
@@ -183,7 +183,7 @@ export class TakeoffItemGridConfig {
   private createDataSourceConfiguration(selectedEstimateId: string, parentId?: string): DataSource {
     return new DataSource({
       key: 'id',
-      load: (loadOptions: LoadOptions | undefined) => this.loadTakeoffData(selectedEstimateId, parentId, loadOptions),
+      load: () => this.loadTakeoffData(selectedEstimateId, parentId),
       onChanged: () => this.store.dispatch(takeoffManagerLoadedSuccess()),
       update: (key, values) => this.handleGridUpdate(selectedEstimateId, parentId, key, values),
     });
@@ -197,8 +197,7 @@ export class TakeoffItemGridConfig {
    */
   private loadTakeoffData(
     selectedEstimateId: string,
-    parentId?: string,
-    loadOptions?: any
+    parentId?: string
   ): Promise<{ data: ConnectFileItem[]; totalCount: number }> {
     const fieldsToLoad = this.getFieldsToProject();
 
@@ -212,14 +211,10 @@ export class TakeoffItemGridConfig {
     return firstValueFrom(
       dataObservable.pipe(
         filter((items) => !!items),
-        tap((items) =>
-          parentId ? (this.loadedElements = this.loadedElements.concat(items)) : (this.loadedItems = items)
-        )
+        tap((items) => this.setLoadedItemsOrElements(items, parentId))
       )
     )
       .then((items) => {
-        // Apply filtering if requested
-        items = this.applyFilteringAndSorting(items, loadOptions);
         return {
           data: items,
           totalCount: items.length,
@@ -231,15 +226,24 @@ export class TakeoffItemGridConfig {
       });
   }
 
-  private applyFilteringAndSorting(items: any[], loadOptions: any): any[] {
-    let result = items;
-    if (loadOptions && loadOptions.filter) {
-      result = this.applyFiltering(result, loadOptions.filter);
+  /**
+   * Updates loadedItems or merges new elements into loadedElements.
+   * - If parentId is provided, updates loadedElements by removing any elements with matching IDs and adding the new items.
+   *   Note: loadedElements may contain elements from multiple parents.
+   * - If parentId is not provided, replaces loadedItems entirely.
+   */
+  private setLoadedItemsOrElements(items: ConnectFileItem[], parentId?: string): void {
+    if (parentId) {
+      // Replace all elements for this parentId
+      this.loadedElementsMap.set(parentId, items);
+    } else {
+      this.loadedItems = items;
     }
-    if (loadOptions && Array.isArray(loadOptions.sort) && loadOptions.sort.length > 0) {
-      result = this.applySorting(result, loadOptions.sort);
-    }
-    return result;
+  }
+
+  // To get all elements as a flat array (if needed elsewhere)
+  get loadedElements(): ConnectFileItem[] {
+    return [].concat(...Array.from(this.loadedElementsMap.values()));
   }
 
   /**
@@ -383,18 +387,19 @@ export class TakeoffItemGridConfig {
     if (this.isPropertyDetail(existingProperty)) {
       prevValue = existingProperty.value;
       if (prevValue !== newValue) {
-        // Set originalValue if, it is not manually edited      
+        // Set originalValue if, it is not manually edited
         if (!existingProperty.isManuallyEdited) {
           existingProperty.originalValue = prevValue;
+          existingProperty.isManuallyEdited = true;
         }
         existingProperty.value = newValue;
-        existingProperty.isManuallyEdited = true;
       }
       item[propertyName] = existingProperty;
     }
     // Create new PropertyDetail for custom properties
     else if (!existingProperty && !this.isPrimitiveField(propertyName)) {
-      item[propertyName] = this.createNewPropertyDetail(newValue, true);
+      const propertyType = this.getPropertyTypeForItemProperty(item, propertyName);
+      item[propertyName] = this.createNewPropertyDetail(newValue, true, propertyType);
     }
 
     return prevValue;
@@ -423,15 +428,17 @@ export class TakeoffItemGridConfig {
    * @param value The value for the new PropertyDetail
    * @returns A new PropertyDetail object
    */
-  private createNewPropertyDetail(value: any, isManuallyEdited: boolean): PropertyDetail {
+  private createNewPropertyDetail(value: any, isManuallyEdited: boolean, propertyType: PropertyType): PropertyDetail {
+    const unit = getUnitForPropertyType(propertyType, this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale);
     return {
-      value: value,
+      value,
       originalValue: null,
-      isManuallyEdited: isManuallyEdited,
+      isManuallyEdited,
       quantityTakeoffId: null,
       annotationId: null,
       hasAnnotation: false,
-      propertyType: null,
+      propertyType,
+      unit
     } as PropertyDetail;
   }
 
@@ -461,6 +468,20 @@ export class TakeoffItemGridConfig {
     return parentItem;
   }
 
+  private getPropertyTypeForItemProperty(item: ConnectFileItem, propKey: string): PropertyType | undefined {
+    // Find the ActivePropertiesInfo for the parent item's jobModelId
+    const activePropsInfo = this.active3DPropertiesList.find((info) => info.jobModelId === item.jobModelId);
+    if (!activePropsInfo) return undefined;
+
+    // Try to match by propertyName,pSetName format if prop contains a comma
+    if (propKey.includes(',')) {
+      const [propertyName, pSetName] = propKey.split(',');
+      const psetDef = activePropsInfo.activeProperties.find(
+        (def) => def.propertyName === propertyName && def.pSetName === pSetName
+      );
+      return psetDef?.propertyType;
+    }
+  }
   /**
    * Updates the parent item when an element is updated
    * @param parentItem The parent item to update
@@ -471,19 +492,72 @@ export class TakeoffItemGridConfig {
   private updateParentItemOnElementUpdate(
     parentItem: ConnectFileItem | undefined,
     prop: string,
-    newValue: number,
-    prevValue: number
+    newValue: number | string,
+    prevValue: number | string
   ): void {
-    // Update parent if needed
+    const propertyType = this.getPropertyTypeForItemProperty(parentItem, prop);
+    const isQuantitative =
+      propertyType === PropertyType.LengthMeasure ||
+      propertyType === PropertyType.AreaMeasure ||
+      propertyType === PropertyType.VolumeMeasure ||
+      prop === 'count';
+
+    // Branch 1: Property does not exist
     if (!parentItem[prop]) {
-      parentItem[prop] = this.createNewPropertyDetail(newValue, false);
-    } else if (!parentItem[prop].isManuallyEdited) {
-      parentItem[prop].originalValue = parentItem[prop].value;
-      parentItem[prop].value = parentItem[prop].value + (newValue - prevValue);
-    } else {
-      //update Original value, if isManuallyEdited is true, So that the aggregated will be correct on reverting
-      parentItem[prop].originalValue = parentItem[prop].originalValue + (newValue - prevValue);
+      parentItem[prop] = this.createNewPropertyDetail(newValue, false, propertyType);
+      if (!isQuantitative) {
+        this.updateDescriptiveProperty(parentItem, prop);
+      }
+      return;
     }
+
+    // Branch 2: Property exists and is NOT manually edited
+    else if (!parentItem[prop].isManuallyEdited) {
+      if (isQuantitative) {
+        parentItem[prop].originalValue = parentItem[prop].value;
+        parentItem[prop].value = Number(parentItem[prop].value) + (Number(newValue) - Number(prevValue));
+      } else {
+        this.updateDescriptiveProperty(parentItem, prop);
+      }
+      // No further action needed
+      return;
+    }
+
+    // Branch 3: Property exists and IS manually edited
+    else {
+      if (isQuantitative) {
+        // For quantitative, update originalValue for revert logic
+        parentItem[prop].originalValue =
+          Number(parentItem[prop].originalValue) + (Number(newValue) - Number(prevValue));
+      } else {
+        // Do nothing: parent value is fixed by manual edit
+        return;
+      }
+    }
+  }
+
+  /**
+   * Handles update logic for descriptive properties (non-quantitative)
+   */
+  private updateDescriptiveProperty(parentItem: ConnectFileItem, prop: string): void {
+    const childElementsOfParent = this.loadedElementsMap.get(parentItem.id) || [];
+    if (!childElementsOfParent.length) {
+      // No children to aggregate, do not update parent
+      return;
+    }
+
+    parentItem[prop].originalValue = parentItem[prop].value;
+
+    const childPropertyValues = childElementsOfParent.map((child) => child[prop]?.value);
+
+    // Determine the new value for the parent property.
+    const firstVal = childPropertyValues[0];
+    const allSame = childPropertyValues.every((v) => v === firstVal);
+
+    let newParentValue: string | null | undefined = allSame ? firstVal : this.varies;
+
+    // Ensure the value is a string, defaulting to empty if newParentValue is null/undefined
+    parentItem[prop].value = newParentValue ?? '';
   }
 
   /**
@@ -635,179 +709,6 @@ export class TakeoffItemGridConfig {
       this.takeoffItemGridColumnDefinition.count,
       ...active3DProperties,
     ];
-  }
-
-  private applySorting(items: any[], sortOptions: any[]): any[] {
-    if (!Array.isArray(items) || !Array.isArray(sortOptions) || sortOptions.length === 0) {
-      return items;
-    }
-    return [...items].sort((a, b) => {
-      for (const sort of sortOptions) {
-        let aValue = this.getNestedValue(a, sort.selector);
-        let bValue = this.getNestedValue(b, sort.selector);
-
-        const undefResult = this.compareUndefinedForSort(aValue, bValue, sort.desc);
-        if (undefResult !== undefined) return undefResult;
-
-        if (aValue < bValue) return sort.desc ? 1 : -1;
-        if (aValue > bValue) return sort.desc ? -1 : 1;
-      }
-      return 0;
-    });
-  }
-
-  /**
-   * Determines sort order when one or both values are undefined.
-   * Returns -1 or 1 to place undefined values at the start (asc) or end (desc) of the sorted array.
-   * Returns undefined if both are defined or both are undefined.
-   */
-  private compareUndefinedForSort(aValue: any, bValue: any, isDescending: boolean): number | undefined {
-    const aIsUndefined = aValue === undefined;
-    const bIsUndefined = bValue === undefined;
-    // Ascending: undefined (empty) cells first; Descending: undefined cells last
-    if (aIsUndefined && !bIsUndefined) return isDescending ? 1 : -1;
-    if (!aIsUndefined && bIsUndefined) return isDescending ? -1 : 1;
-    return undefined;
-  }
-
-  /**
-   * Applies DevExtreme-style filtering to an array of items.
-   * Supports simple and compound (AND/OR) filters.
-   */
-  private applyFiltering(items: any[], filter: any): any[] {
-    if (!Array.isArray(items) || !filter) {
-      return items;
-    }
-    // Recursively evaluate filter expressions
-    const evaluate = (item: any, filterExpr: any): boolean => {
-      if (Array.isArray(filterExpr[0])) {
-        return this.evaluateCompoundFilter(item, filterExpr, evaluate);
-      } else if (typeof filterExpr[0] === 'string') {
-        return this.evaluateSimpleFilter(item, filterExpr);
-      }
-      return false;
-    };
-    return items.filter((item) => evaluate(item, filter));
-  }
-
-  /**
-   * Evaluates a compound filter expression with short-circuit logic.
-   */
-  private evaluateCompoundFilter(
-    item: any,
-    filterExpr: any,
-    evaluate: (item: any, filterExpr: any) => boolean
-  ): boolean {
-    let result = evaluate(item, filterExpr[0]);
-    for (let i = 1; i < filterExpr.length; i += 2) {
-      const operator = filterExpr[i];
-      // Short-circuit: skip evaluation if result is already false for 'and', or true for 'or'
-      if ((operator === 'and' && !result) || (operator === 'or' && result)) {
-        break;
-      }
-      const next = evaluate(item, filterExpr[i + 1]);
-      if (operator === 'and') result = result && next;
-      else if (operator === 'or') result = result || next;
-    }
-    return result;
-  }
-
-  /**
-   * Evaluates a simple filter expression (non-compound).
-   * Routes to specialized methods based on operator type
-   */
-  private evaluateSimpleFilter(item: any, filterExpr: any): boolean {
-    // Simple filter: [field, operator, value]
-    const [field, operator, value] = filterExpr;
-    const itemValue = this.getNestedValue(item, field);
-    
-    // Route to appropriate comparison handler
-    if (this.isNumericComparisonOperator(operator)) {
-      return this.evaluateNumericComparison(itemValue, operator, value);
-    } else if (this.isStringComparisonOperator(operator)) {
-      return this.evaluateStringComparison(itemValue, operator, value);
-    }
-    
-    return false;
-  }
-  
-  /**
-   * Determines if an operator is for numeric comparison
-   */
-  private isNumericComparisonOperator(operator: string): boolean {
-    return ['=', '<>', '>', '>=', '<', '<='].includes(operator);
-  }
-  
-  /**
-   * Determines if an operator is for string comparison
-   */
-  private isStringComparisonOperator(operator: string): boolean {
-    return ['contains', 'notcontains', 'startswith', 'endswith'].includes(operator);
-  }
-  
-  /**
-   * Evaluates numeric comparison operations
-   */
-  private evaluateNumericComparison(itemValue: any, operator: string, value: any): boolean {
-    switch (operator) {
-      case '=':
-        return itemValue === value;
-      case '<>':
-        return itemValue !== value;
-      case '>':
-        return itemValue > value;
-      case '>=':
-        return itemValue >= value;
-      case '<':
-        return itemValue < value;
-      case '<=':
-        return itemValue <= value;
-      default:
-        return false;
-    }
-  }
-  
-  /**
-   * Evaluates string comparison operations
-   * All string comparisons are case-insensitive
-   */
-  private evaluateStringComparison(itemValue: any, operator: string, value: any): boolean {
-    // Handle null itemValue
-    if (itemValue == null) {
-      return false;
-    }
-    
-    if (value == null || value === '') {
-      return operator === 'notcontains' ? false : true;
-    }
-    
-    // Convert to lowercase strings for case-insensitive comparison
-    const stringItemValue = String(itemValue).toLowerCase();
-    const stringValue = String(value).toLowerCase();
-    
-    switch (operator) {
-      case 'contains':
-        return stringItemValue.includes(stringValue);
-      case 'notcontains':
-        return !stringItemValue.includes(stringValue);
-      case 'startswith':
-        return stringItemValue.startsWith(stringValue);
-      case 'endswith':
-        return stringItemValue.endsWith(stringValue);
-      default:
-        return false;
-    }
-  }
-
-  /**
-   * Gets a nested value from an object using a dot-notation selector path
-   * @param obj The object to extract the value from
-   * @param selector The dot-notation path to the property
-   * @returns The value at the specified path or undefined if not found
-   */
-  private getNestedValue(obj: any, selector: string): any {
-    if (!obj || !selector) return undefined;
-    return selector.split('.').reduce((acc, key) => (acc ? acc[key] : undefined), obj);    
   }
 }
 

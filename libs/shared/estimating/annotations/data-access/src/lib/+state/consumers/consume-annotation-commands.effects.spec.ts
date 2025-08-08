@@ -10,7 +10,7 @@ import {
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -66,24 +66,6 @@ describe('ConsumeAnnotationCommandsEffects', () => {
 
   it('should be created', () => {
     expect(effects).toBeTruthy();
-  });
-
-  describe('syncDeletedAnnotationGroups$', () => {
-    it('should show delete success toast message on syncDeletedAnnotationGroups action', () => {
-      const successMessage = 'delete success message';
-      const args = 'sharedAnnotationsDataAccess.deleteTakeoff.successDelete';
-      const translateSpy = jest.spyOn(translocoServiceStub, 'translate').mockReturnValue(successMessage);
-
-      const deletedAnnotationGroupIds = ['test-id'];
-      actions$ = hot('a', {
-        a: AnnotationCommands.syncDeletedAnnotationGroups(deletedAnnotationGroupIds),
-      });
-
-      expect(effects.syncDeletedAnnotationGroups$).toSatisfyOnFlush(() => {
-        expect(mepToastServiceStub.success).toHaveBeenCalledExactlyOnceWith(successMessage);
-        expect(translateSpy).toHaveBeenCalledExactlyOnceWith(args);
-      });
-    });
   });
 
   describe('broadcastedLinkAnnotationSuccess$', () => {

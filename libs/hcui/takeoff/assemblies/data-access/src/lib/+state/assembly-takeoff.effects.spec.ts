@@ -4,7 +4,7 @@ import { Assembly, AssemblyItem, AssemblyPriceLabor } from '@hcworkspace/hcui/ta
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
 import { CoreTakeoffAction, CoreTakeoffQuery } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
@@ -15,7 +15,7 @@ import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-s
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
 import * as AssemblyItemsAction from './assembly-items/assembly-items.actions';
 import { AssemblyTakeoffEffects } from './assembly-takeoff.effects';
-import { ASSEMBLY_TAKEOFF_FEATURE_KEY, AssemblyTakeoffState } from './assembly-takeoff.reducer';
+import { ASSEMBLY_TAKEOFF_FEATURE_KEY, AssemblyTakeoffState, initialState } from './assembly-takeoff.reducer';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
@@ -40,8 +40,6 @@ describe('AssemblyTakeoffEffects', () => {
         return of([{}] as EstimateLineItem[]);
       },
     });
-
-    let initialState = {} as any;
 
     TestBed.configureTestingModule({
       imports: [
@@ -582,23 +580,40 @@ describe('AssemblyTakeoffEffects', () => {
   describe('generateLineItem$', () => {
     it('should dispatch the takeoff orchestrator generateLineItem action', () => {
       const storeMock = TestBed.inject(Store) as MockStore;
-      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, { assemblyItems: [] } as any);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
+        assemblyItems: [],
+        assemblyType: AssemblyType.Count,
+        assemblyCategory: 'Category',
+      } as any);
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { catalog: 'test-catalog' } as any);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
       effect.generateLineItem$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(AssemblyAction.takeoffCommitted);
+      actions$.next(AssemblyAction.takeoffCommitted({}));
 
       // Assert
-      expect(emits[0]).toEqual(expect.objectContaining(TakeoffOrchestratorAction.generateLineItem({} as any)));
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.generateLineItem({
+          estimateLineItem: expect.objectContaining({
+            assemblyType: AssemblyType.Count,
+            assemblyCategory: 'Category',
+            catalog: 'test-catalog',
+            children: [],
+            isAssembly: true,
+          }),
+          annotationGroups: undefined,
+        })
+      );
     });
 
     it('should dispatch the takeoff orchestrator generateLineItem action with catalog from AssemblyTakeoffQuery', () => {
       const storeMock = TestBed.inject(Store) as MockStore;
       storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
         assemblyItems: [],
+        assemblyType: AssemblyType.Length,
+        assemblyCategory: 'Test Category',
         contentCatalog: 'test-catalog',
       } as any);
       storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, {} as any);
@@ -607,10 +622,54 @@ describe('AssemblyTakeoffEffects', () => {
       effect.generateLineItem$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(AssemblyAction.takeoffCommitted);
+      actions$.next(AssemblyAction.takeoffCommitted({}));
 
       // Assert
-      expect(emits[0]).toEqual(expect.objectContaining(TakeoffOrchestratorAction.generateLineItem({} as any)));
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.generateLineItem({
+          estimateLineItem: expect.objectContaining({
+            assemblyType: AssemblyType.Length,
+            assemblyCategory: 'Test Category',
+            catalog: 'test-catalog',
+            children: [],
+            isAssembly: true,
+          }),
+          annotationGroups: undefined,
+        })
+      );
+    });
+
+    it('should pass annotationGroups to generateLineItem action', () => {
+      const annotationGroups = [
+        {
+          id: 'group1',
+          annotations: [{ id: '1' }],
+          drawingId: 'drawing1',
+          estimateId: 'estimate1',
+          estimateLineItemId: 'lineItem1',
+        },
+      ] as any[];
+
+      const storeMock = TestBed.inject(Store) as MockStore;
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {
+        assemblyItems: [],
+        assemblyType: AssemblyType.Count,
+      } as any);
+      storeMock.overrideSelector(CoreTakeoffQuery.getTakeoff, { catalog: 'test-catalog' } as any);
+      const effect = TestBed.inject(AssemblyTakeoffEffects);
+      const emits = [];
+      effect.generateLineItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssemblyAction.takeoffCommitted({ annotationGroups }));
+
+      // Assert
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.generateLineItem({
+          estimateLineItem: expect.any(Object),
+          annotationGroups,
+        })
+      );
     });
   });
 
@@ -897,6 +956,17 @@ describe('AssemblyTakeoffEffects', () => {
   });
 
   describe('calculateAssemblyPriceLabor$', () => {
+    function setupMockState(mockTestDataState?: Partial<AssemblyTakeoffState>) {
+      const assemblyState = {
+        assemblyItems: [{}],
+        assemblyCategory: AssemblyCategory.Assembly,
+        ...mockTestDataState || {},
+      } as AssemblyTakeoffState;
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, assemblyState);
+      return assemblyState;
+    }
+
     const testCases = [
       { action: AssemblyItemsAction.assemblyItemHowOftenChanged({ assemblyItemId: 'id1', frequency: 5 }) },
       { action: AssemblyItemsAction.assemblyItemHowManyChanged({ assemblyItemId: 'id1', count: 5 }) },
@@ -922,13 +992,12 @@ describe('AssemblyTakeoffEffects', () => {
           .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
           .mockReturnValue(of({} as AssemblyPriceLabor));
 
-        const assemblyState = {
+        setupMockState({
           assemblyItems: <any>[{ itemId: '123' } as Partial<AssemblyItem>],
           assemblyCount: 5,
           assemblyLength: 10.56,
-        } as AssemblyTakeoffState;
-        const storeMock = TestBed.inject(MockStore);
-        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, assemblyState);
+        });
+
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         effect.calculateAssemblyPriceLabor$.subscribe();
 
@@ -943,6 +1012,7 @@ describe('AssemblyTakeoffEffects', () => {
       }));
 
       it('should dispatch a success action with the new calculated price and labor details', fakeAsync(() => {
+        setupMockState();
         const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
         jest.spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor').mockReturnValue(
           of(<AssemblyPriceLabor>{
@@ -953,8 +1023,6 @@ describe('AssemblyTakeoffEffects', () => {
           })
         );
 
-        const storeMock = TestBed.inject(MockStore);
-        storeMock.overrideSelector(AssemblyTakeoffQuery.getAssemblyTakeoffState, {} as any);
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
         effect.calculateAssemblyPriceLabor$.subscribe((action) => emits.push(action));
@@ -977,6 +1045,7 @@ describe('AssemblyTakeoffEffects', () => {
       }));
 
       it('should dispatch a failure action when an error occurs while calculating price and labor details', fakeAsync(() => {
+        setupMockState();
         const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
         jest
           .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
@@ -984,6 +1053,7 @@ describe('AssemblyTakeoffEffects', () => {
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
         effect.calculateAssemblyPriceLabor$.subscribe((action) => emits.push(action));
+        
 
         // Act
         actions$.next(testCase.action);
@@ -992,18 +1062,38 @@ describe('AssemblyTakeoffEffects', () => {
         // Assert
         expect(emits[0]).toEqual(CoreTakeoffAction.priceAndLaborCalculatedFailure());
       }));
+
+      it('should NOT calculate when assembly is of category "designation"', fakeAsync(() => {
+        setupMockState({ assemblyCategory: AssemblyCategory.Designation});
+        const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+        jest
+          .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
+          .mockReturnValue(of({} as AssemblyPriceLabor));
+
+        const effect = TestBed.inject(AssemblyTakeoffEffects);
+        effect.calculateAssemblyPriceLabor$.subscribe();
+        
+
+        // Act
+        actions$.next(testCase.action);
+        tick(100);
+
+        // Assert
+        expect(assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor).not.toHaveBeenCalled();
+      }));
     });
 
     it('should throttle when multiple actions are received in quick succession to limit price labor calculation updates', fakeAsync(() => {
+      setupMockState();
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       jest
         .spyOn(assemblyTakeoffService, 'calculateLengthCountAssemblyPriceLabor')
         .mockReturnValue(of({} as AssemblyPriceLabor));
-
+      
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
       effect.calculateAssemblyPriceLabor$.subscribe((action) => emits.push(action));
-
+      
       // Act
       actions$.next(AssemblyItemsAction.assemblyItemDeleted({ assemblyItemId: 'id1' }));
       tick(50);
