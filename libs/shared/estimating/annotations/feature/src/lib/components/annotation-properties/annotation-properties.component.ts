@@ -55,7 +55,11 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   @ViewChild('annotationDetailsPropertiesTemplate') annotationDetailsPropertiesTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsCustomTemplate') annotationDetailsCustomTemplate: TemplateRef<any>;
 
-  readonly autoOpenEnabledValue = signal<boolean>(true);
+  private readonly autoOpenEnabled_setting = computed(
+    () => this.userSettingsApi.userSettings()?.[autoOpenAnnotationDetails_settingsKey] ?? true
+  );
+
+  readonly autoOpenEnabled = computed(() => signal<boolean>(this.autoOpenEnabled_setting()));
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -80,7 +84,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     // The user settings are saved per user and application, so there will be no overlap with other applications
     // (e.g. changing the order of panels in one application won't affect another).
     const userSettings = this.userSettingsApi.userSettings();
-    if (!(userSettings?.[annotationDetailsSectionsOrder_settingsKey])) {
+    if (!userSettings?.[annotationDetailsSectionsOrder_settingsKey]) {
       // If the user settings are not available, use the default order
       let sectionsOrder = [...this.defaultAnnotationDetailsSectionsOrder];
       if (this.customPanel()) {
@@ -161,17 +165,8 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     });
 
     effect(() => {
-      const autoOpenValue = this.userSettingsApi.userSettings()?.[autoOpenAnnotationDetails_settingsKey];
-
-      // Only update the inner signal if the value actually changed
-      if (autoOpenValue !== undefined && this.autoOpenEnabledValue() !== autoOpenValue) {
-        this.autoOpenEnabledValue.set(autoOpenValue);
-      }
-    });
-
-    effect(() => {
       const groupSupported = this.selectedAnnotationGroupSupported();
-      if (this.autoOpenEnabledValue() && this.rightCanvasPanelTemplate && this.rightCanvasPanelHeaderTemplate) {
+      if (this.autoOpenEnabled()() && this.rightCanvasPanelTemplate && this.rightCanvasPanelHeaderTemplate) {
         this.setAnnotationDetailsRightCanvasPanel(groupSupported);
       }
     });
@@ -267,7 +262,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   }
 
   setAutoOpen(e: { value?: boolean }) {
-    this.autoOpenEnabledValue.set(e.value);
+    this.autoOpenEnabled().set(e.value);
     this.userSettingsApi.updateUserSettings(autoOpenAnnotationDetails_settingsKey, e.value);
   }
 

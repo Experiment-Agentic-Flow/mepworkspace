@@ -3,7 +3,7 @@
     <mep-toggle-button
       id="autoOpenAnnotationDetailsToggle"
       [labelValue]="t('autoOpen')"
-      [value]="autoOpenEnabledValue()"
+      [value]="autoOpenEnabled()()"
       (valueChanged)="setAutoOpen($event)"
     ></mep-toggle-button>
   </ng-template>
