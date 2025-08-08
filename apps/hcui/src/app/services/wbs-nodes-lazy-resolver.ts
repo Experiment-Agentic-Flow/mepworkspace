@@ -4,10 +4,10 @@ import { from, Observable, of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
 type WbsFeatureModule = {
-  wbsNodesResolver: ResolveFn<boolean>;
+  WbsNodesResolver: ResolveFn<boolean>;
 };
 
-export const wbsNodesLazyResolver: ResolveFn<boolean> = (
+export const WbsNodesLazyResolver: ResolveFn<boolean> = (
   route: ActivatedRouteSnapshot,
   state: RouterStateSnapshot
 ) => {
@@ -15,7 +15,7 @@ export const wbsNodesLazyResolver: ResolveFn<boolean> = (
 
   return from(import('@hcworkspace/hcui/wbs/feature') as Promise<WbsFeatureModule>).pipe(
     switchMap((featureModule) => {
-      const resolverFn = featureModule.wbsNodesResolver;
+      const resolverFn = featureModule.WbsNodesResolver;
 
       const result = runInInjectionContext(injector, () => resolverFn(route, state));
 
