@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, ResolveFn, RouterStateSnapshot, RedirectCommand, Router } from '@angular/router';
 import { Observable, of, firstValueFrom, lastValueFrom } from 'rxjs';
-import { wbsNodesLazyResolver } from './wbs-nodes-lazy-resolver';
+import { WbsNodesLazyResolver } from './wbs-nodes-lazy-resolver';
 
 
 const mockRealResolver: jest.Mock<ReturnType<ResolveFn<boolean>>> = jest.fn();
@@ -10,12 +10,12 @@ jest.mock('@hcworkspace/hcui/wbs/feature', () => ({
   wbsNodesResolver: mockRealResolver,
 }), { virtual: true });
 
-describe('wbsNodesLazyResolver', () => {
+describe('WbsNodesLazyResolver', () => {
   const dummyRoute = {} as ActivatedRouteSnapshot;
   const dummyState = {} as RouterStateSnapshot;
 
   const executeResolver = () => {
-    const result = TestBed.runInInjectionContext(() => wbsNodesLazyResolver(dummyRoute, dummyState));
+    const result = TestBed.runInInjectionContext(() => WbsNodesLazyResolver(dummyRoute, dummyState));
     return result instanceof Observable ? result : of(result);
   };
 

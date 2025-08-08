@@ -63,7 +63,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { wbsNodesLazyResolver } from './services/wbs-nodes-lazy-resolver';
+import { WbsNodesLazyResolver } from './services/wbs-nodes-lazy-resolver';
 
 const appRoutes: Routes = [
   {
@@ -469,7 +469,7 @@ const appRoutes: Routes = [
       menuType: menuType.estimates,
     },
     resolve: {
-      wbsNodesLazyResolver,
+      WbsNodesLazyResolver,
       breadcrumbData: BreadcrumbRoutingResolver,
       TrimbleContentExplorerResolver,
     },
@@ -501,7 +501,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuGraphicalTakeoff'],
     },
     resolve: {
-      wbsNodesLazyResolver,
+      WbsNodesLazyResolver,
       breadcrumbData: BreadcrumbRoutingResolver,
       TrimbleContentExplorerResolver,
     },
@@ -528,7 +528,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuGraphicalTakeoff'],
     },
     resolve: {
-      wbsNodesLazyResolver,
+      WbsNodesLazyResolver,
       breadcrumbData: BreadcrumbRoutingResolver,
     },
   },

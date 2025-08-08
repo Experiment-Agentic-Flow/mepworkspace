@@ -7,9 +7,9 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
 import { Observable, of } from 'rxjs';
-import { wbsNodesResolver } from './wbs-nodes-resolver.service';
+import { WbsNodesResolver } from './wbs-nodes-resolver.service';
 
-describe('wbsNodesResolver', () => {
+describe('WbsNodesResolver', () => {
   let actions$: Observable<Action>;
   let wbsApi: HcuiWbsApi;
   let hcuiEstimatesApi: HcuiEstimatesApi;
@@ -47,7 +47,7 @@ describe('wbsNodesResolver', () => {
     jest.spyOn(wbsApi, 'isForestTreeDataLoaded').mockReturnValue(true);
 
     TestBed.runInInjectionContext(() => {
-      (wbsNodesResolver(mockRoute, mockState) as Observable<boolean>).subscribe((result) => {
+      (WbsNodesResolver(mockRoute, mockState) as Observable<boolean>).subscribe((result) => {
         expect(result).toBe(true);
         expect(wbsApi.isForestTreeDataLoaded).toHaveBeenCalledTimes(1);
         expect(wbsApi.isForestTreeDataLoaded).toHaveBeenCalledWith(FOREST_ID, ['estimateId']);
@@ -63,7 +63,7 @@ describe('wbsNodesResolver', () => {
     actions$ = of(WbsActions.loadNodesSuccess({ tags: [] }));
 
     TestBed.runInInjectionContext(() => {
-      (wbsNodesResolver(mockRoute, mockState) as Observable<boolean>).subscribe((result) => {
+      (WbsNodesResolver(mockRoute, mockState) as Observable<boolean>).subscribe((result) => {
         expect(wbsApi.isForestTreeDataLoaded).toHaveBeenCalledWith(FOREST_ID, ['estimateId']);
         expect(wbsApi.loadNodes).toHaveBeenCalledTimes(1);
         expect(wbsApi.loadNodes).toHaveBeenCalledWith([
@@ -80,7 +80,7 @@ describe('wbsNodesResolver', () => {
     let hasEmitted = false;
 
     TestBed.runInInjectionContext(() => {
-      (wbsNodesResolver(mockRoute, mockState) as Observable<boolean>).subscribe({
+      (WbsNodesResolver(mockRoute, mockState) as Observable<boolean>).subscribe({
         next: () => (hasEmitted = true),
         complete: () => {
           expect(wbsApi.loadNodes).not.toHaveBeenCalled();
@@ -97,7 +97,7 @@ describe('wbsNodesResolver', () => {
     actions$ = of(errorAction);
 
     TestBed.runInInjectionContext(() => {
-      (wbsNodesResolver(mockRoute, mockState) as Observable<boolean>).subscribe({
+      (WbsNodesResolver(mockRoute, mockState) as Observable<boolean>).subscribe({
         next: () => {
           done.fail('Expected an error, but the observable emitted a success value.');
         },

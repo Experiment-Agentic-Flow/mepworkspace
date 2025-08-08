@@ -7,7 +7,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { combineLatest, merge, Observable, of, throwError } from 'rxjs';
 import { filter, map, switchMap, take } from 'rxjs/operators';
 
-export const wbsNodesResolver: ResolveFn<boolean> = (
+export const WbsNodesResolver: ResolveFn<boolean> = (
   _route: ActivatedRouteSnapshot,
   _state: RouterStateSnapshot
 ): Observable<boolean> => {
