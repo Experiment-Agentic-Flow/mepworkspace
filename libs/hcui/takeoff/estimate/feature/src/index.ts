@@ -8,7 +8,6 @@ export * from './lib/containers/estimate-takeoff/estimate-takeoff.component';
 export * from './lib/hcui-takeoff-estimate-feature.module';
 export * from './lib/services/graphical-or-estimate-takeoff.guard';
 export * from './lib/services/takeoff-content.service';
-export * from './lib/services/wbs-nodes-resolver.service';
 export * from './lib/transloco.scope';
 export * from './lib/components/adaptive-layout-takeoff-container/adaptive-layout-takeoff-container.component';
 export * from './lib/components/takeoff-container-switcher/takeoff-container-switcher.component';
