@@ -276,25 +276,28 @@ describe('FlexGridUpdatableWrapper', () => {
             // Spy on the FlexGridMock methods
             const scrollIntoViewSpy = jest.spyOn(flexGridMock, 'scrollIntoView');
             
-            // Execute the method under test
+            // Select a column
             flexGridUpdatableWrapper.columnClicked(2, false, false);
             
             // Verify the column was selected and lastSelectedColumnIndex was updated
             expect(flexGridUpdatableWrapper.lastSelectedColumnIndex).toBe(2);
             expect(scrollIntoViewSpy).toHaveBeenCalled();
             expect(flexGridMock.selectedRanges.length).toBe(1);
+            expect(flexGridMock.selectedRanges[0]).toEqual(expect.objectContaining({col:2, col2: 2}));
         });
 
         it('should shift click', () => {
             // Spy on the FlexGridMock methods
             const scrollIntoViewSpy = jest.spyOn(flexGridMock, 'scrollIntoView');
             
-            // Execute the method under test
+            // Select a column then shift-click to select a range
+            flexGridUpdatableWrapper.columnClicked(0, false, false);
             flexGridUpdatableWrapper.columnClicked(2, true, false);
             
             // Verify column range was selected
             expect(scrollIntoViewSpy).toHaveBeenCalled();
             expect(flexGridMock.selectedRanges.length).toBe(1);
+            expect(flexGridMock.selectedRanges[0]).toEqual(expect.objectContaining({col:0, col2: 2}));
         });
     });
 
