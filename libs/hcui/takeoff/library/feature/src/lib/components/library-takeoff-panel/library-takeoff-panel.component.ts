@@ -4,6 +4,7 @@ import { Observable, Subject } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../library-flags';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-library-takeoff-panel',
@@ -31,8 +32,8 @@ export class LibraryTakeoffPanelComponent implements OnDestroy {
     this.currency$ = this.stateService.currency$;
   }
 
-  onTakeoffCommitted() {
-    this.libraryTakeoffPanelFacade.takeoffCommitted();
+  onTakeoffCommitted(annotationGroups: AnnotationGroup[]) {
+    this.libraryTakeoffPanelFacade.takeoffCommitted(annotationGroups);
   }
 
   ngOnDestroy() {

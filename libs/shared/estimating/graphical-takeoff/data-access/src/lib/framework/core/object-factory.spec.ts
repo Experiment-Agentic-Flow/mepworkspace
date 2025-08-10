@@ -341,6 +341,17 @@ describe('objectFactory', () => {
         expect(circle.description).toBe('test description');
       }
     });
+
+    it('should include custom description if it is defined in active style', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue(undefined);
+      jest
+        .spyOn(annotationStylesApi, 'activeStyle')
+        .mockImplementation(
+          signal({ annotationDescription: 'test-description', linePattern: LinePatternType.Solid } as Style)
+        );
+      const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
+      expect(circle.customDescription).toBe('test-description');
+    });
   });
 
   describe('buildCircleForReview', () => {

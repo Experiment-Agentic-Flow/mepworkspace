@@ -5,16 +5,20 @@ import { of } from 'rxjs';
 import { ContentListManagerService } from '../services/content-list-manager.service';
 import { CustomAssembliesApiService } from './custom-assemblies-api.service';
 import { AssembliesFacade } from '../+state/assemblies.facade';
+import { AiDesignationsFacade } from '../+state/ai-designations/ai-designations.facade';
 
 describe('CustomAssembliesApiService', () => {
   let discoverySearchService: DiscoverySearchService;
   let contentListManagerService: ContentListManagerService;
   let assembliesFacade: AssembliesFacade;
+  let aiDesignationsFacade: AiDesignationsFacade;
 
   beforeEach(() => {
     discoverySearchService = MockService(DiscoverySearchService);
     contentListManagerService = MockService(ContentListManagerService);
-    assembliesFacade = MockService(AssembliesFacade, {
+    assembliesFacade = MockService(AssembliesFacade);
+
+    aiDesignationsFacade = MockService(AiDesignationsFacade, {
       onShowHideAISChedulesPreviewPanelClicked: jest.fn(),
     });
 
@@ -22,18 +26,10 @@ describe('CustomAssembliesApiService', () => {
     TestBed.configureTestingModule({
       providers: [
         CustomAssembliesApiService,
-        {
-          provide: DiscoverySearchService,
-          useValue: discoverySearchService,
-        },
-        {
-          provide: ContentListManagerService,
-          useValue: contentListManagerService,
-        },
-         {
-          provide: AssembliesFacade,
-          useValue: assembliesFacade,
-        },
+        { provide: DiscoverySearchService, useValue: discoverySearchService },
+        { provide: ContentListManagerService, useValue: contentListManagerService },
+        { provide: AssembliesFacade, useValue: assembliesFacade },
+        { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
       ],
     });
   });
@@ -114,7 +110,7 @@ describe('CustomAssembliesApiService', () => {
       it('should call onShowHideAISChedulesPreviewPanelClicked from AssembliesFacade', () => {
         const subject = TestBed.inject(CustomAssembliesApiService);
         subject.onShowHideAISChedulesPreviewPanelClicked();
-        expect(assembliesFacade.onShowHideAISChedulesPreviewPanelClicked).toHaveBeenCalled();
+        expect(aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked).toHaveBeenCalled();
       });
     });
 });
