@@ -18,6 +18,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, ReplaySubject, of } from 'rxjs';
 import { GenerateLineItemOrchestratorEffects } from './generate-lineitem-orchestrator.effect';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('GenerateLineItemOrchestratorEffects', () => {
   let actions$: ReplaySubject<Action>;
@@ -175,12 +176,15 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
-      stateService.currentAnnotation$ = of(<any>{
-        id: 'ann_12345',
-        estimateLineItemId: '123',
-        annotations: [{ id: '5678' }],
-        sourceName: 'recepticle',
-      });
+      const annotationGroups: AnnotationGroup[] = <any>[
+        {
+          id: 'ann_12345',
+          estimateLineItemId: '123',
+          annotations: [{ id: '5678' }],
+          sourceName: 'recepticle',
+        },
+      ];
+      
       stateService.selectedDrawing$ = of(<any>{
         id: 'draw_123456',
         name: 'test drawing',
@@ -221,7 +225,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           installationType: 'installation-type',
         },
       };
-      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line, annotationGroups }));
 
       expect(emits[0]).toEqual(
         TakeoffOrchestratorAction.createComponentLineItemsAnnotations(<any>{
@@ -262,12 +266,15 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
-      stateService.currentAnnotation$ = of(<any>{
-        id: 'ann_12345',
-        estimateLineItemId: '123',
-        annotations: [{ id: '5678' }],
-        sourceName: 'recepticle',
-      });
+       const annotationGroups: AnnotationGroup[] = <any>[
+        {
+          id: 'ann_12345',
+          estimateLineItemId: '123',
+          annotations: [{ id: '5678' }],
+          sourceName: 'recepticle',
+        },
+      ];
+
       stateService.selectedDrawing$ = of(<any>{
         id: 'draw_123456',
         name: 'test drawing',
@@ -309,7 +316,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           installationType: 'installation-type',
         },
       };
-      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line, annotationGroups }));
 
       expect(emits[0]).toEqual(
         TakeoffOrchestratorAction.createAssemblyLineItemAnnotation(<any>{
@@ -347,11 +354,14 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
-      stateService.currentAnnotation$ = of(<any>{
-        id: 'ann_12345',
-        estimateLineItemId: '123',
-        annotations: [{ id: '5678' }],
-      });
+      const annotationGroups: AnnotationGroup[] = <any>[
+        {
+          id: 'ann_12345',
+          estimateLineItemId: '123',
+          annotations: [{ id: '5678' }],
+        },
+      ];
+
       stateService.selectedDrawing$ = of(<any>{
         id: 'draw_123456',
         name: 'test drawing',
@@ -392,7 +402,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           installationType: 'installation-type',
         },
       };
-      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line, annotationGroups }));
 
       expect(emits[0]).toEqual(
         TakeoffOrchestratorAction.createComponentLineItemsAnnotations(<any>{
@@ -429,11 +439,14 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
-      stateService.currentAnnotation$ = of(<any>{
-        id: 'ann_12345',
-        estimateLineItemId: '123',
-        annotations: [{ id: '5678' }],
-      });
+      const annotationGroups: AnnotationGroup[] = <any>[
+        {
+          id: 'ann_12345',
+          estimateLineItemId: '123',
+          annotations: [{ id: '5678' }],
+        },
+      ];
+
       stateService.selectedDrawing$ = of(<any>{
         id: 'draw_123456',
         name: 'test drawing',
@@ -475,7 +488,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           installationType: 'installation-type',
         },
       };
-      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line, annotationGroups }));
 
       expect(emits[0]).toEqual(
         TakeoffOrchestratorAction.createAssemblyLineItemAnnotation(<any>{
@@ -508,10 +521,13 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
-      stateService.currentAnnotation$ = of(<any>{
-        id: 'ann_12345',
-        annotations: [{ id: '5678', takeoffId: undefined }],
-      });
+      const annotationGroups: AnnotationGroup[] = <any>[
+        {
+          id: 'ann_12345',
+          annotations: [{ id: '5678', takeoffId: undefined }],
+        },
+      ];
+      
       stateService.selectedDrawing$ = of(<any>{
         id: 'draw_123456',
         name: 'test drawing',
@@ -549,7 +565,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         sizeString: '1/4',
         sizes: ['1/4', '1/2'],
       };
-      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line, annotationGroups }));
 
       expect(emits[0]).toEqual(
         TakeoffOrchestratorAction.createComponentLineItemsAnnotations(<any>{
@@ -596,11 +612,14 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       hcuiWbsApi.suggestedTags = signal<WbsNodeExtended[]>(selectedNodes);
       jest.spyOn(takeoffWbsBuilderService, 'setWbsPropertiesForLineItem');
 
-      stateService.currentAnnotation$ = of(<any>{
-        id: 'ann_12345',
-        estimateLineItemId: '123',
-        annotations: [{ id: '5678' }],
-      });
+      const annotationGroups: AnnotationGroup[] = <any>[
+        {
+          id: 'ann_12345',
+          estimateLineItemId: '123',
+          annotations: [{ id: '5678' }],
+        },
+      ];
+
       stateService.selectedDrawing$ = of(<any>{
         id: 'draw_123456',
         name: 'test drawing',
@@ -641,7 +660,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           installationType: 'installation-type',
         },
       };
-      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line, annotationGroups }));
       expect(takeoffWbsBuilderService.setWbsPropertiesForLineItem).toHaveBeenCalledWith(
         expect.objectContaining(<any>{
           id: '123456',
@@ -735,11 +754,13 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         measureType: 'length',
       };
 
-      const currentAnnotation = <any>{
-        id: 'ann_12345',
-        annotations: [{ id: '5678' }],
-        estimateLineItemId: '123',
-      };
+      const annotationGroups: AnnotationGroup[] = <any>[
+        {
+          id: 'ann_12345',
+          estimateLineItemId: '123',
+          annotations: [{ id: '5678' }],
+        },
+      ];
 
       const selectedDrawing = <any>{
         id: 'draw_123456',
@@ -749,7 +770,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const selectedEstimateId = 'est_1234';
 
       activeTakeoffBehaviorSubject.next(activeTakeoff);
-      currentAnnotationBehaviorSubject.next(currentAnnotation);
       selectedDrawingBehaviorSubject.next(selectedDrawing);
       selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
       isFittingGenerationEnabledBehaviorSubject.next(false);
@@ -768,7 +788,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           installationType: 'installation-type',
         },
       };
-      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line, annotationGroups }));
 
       expect(emits[0]).toEqual(
         TakeoffOrchestratorAction.createComponentLineItemsAnnotations(<any>{
@@ -802,7 +822,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       expect(emits.length).toEqual(1);
 
       activeTakeoffBehaviorSubject.next(activeTakeoff);
-      currentAnnotationBehaviorSubject.next(currentAnnotation);
       selectedDrawingBehaviorSubject.next(selectedDrawing);
       isFittingGenerationEnabledBehaviorSubject.next(false);
       featureDevAutomaticFittingsPreviewBehaviorSubject.next(false);
@@ -815,7 +834,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
-      stateService.currentAnnotation$ = of(null);
       stateService.selectedDrawing$ = of(<any>{
         id: 'draw_123456',
         name: 'test drawing',
@@ -879,7 +897,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
 
     it('should set the annotationGroupId to undefined if no annotations in the group and dispatch a createAssembly action if an assembly item', () => {
       const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
-      const autoFittings = TestBed.inject(AutomaticFittingsFacade);
       const stateService = TestBed.inject(TakeoffOrchestratorDataAccessStateServiceInterface);
 
       stateService.currentAnnotation$ = of(null);
@@ -962,11 +979,14 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         { id: '333', takeoffId: lineItemPipeId, type: 'line' }, //pipe
         { id: '444', takeoffId: lineItemPipeId, type: 'circle' }, //bend
       ];
-      stateService.currentAnnotation$ = of(<any>{
-        id: annotationGroupId,
-        annotations: drawnAnnotations,
-        sourceName: sourceName,
-      });
+
+      const annotationGroups: AnnotationGroup[] = <any>[
+        {
+          id: annotationGroupId,
+          annotations: drawnAnnotations,
+          sourceName: sourceName,
+        },
+      ];
 
       stateService.selectedDrawing$ = of(<any>{
         id: drawingId,
@@ -1027,7 +1047,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           installationType: 'installation-type',
         },
       };
-      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line }));
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line, annotationGroups }));
 
       let fitting1ExpectedDescription = fittingSolution1.itemDescription.concat(` | ${pipeDescription} | 1/4`);
       let fitting2ExpectedDescription = fittingSolution2.itemDescription.concat(` | ${pipeDescription} | 1/4`);

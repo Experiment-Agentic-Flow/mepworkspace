@@ -21,6 +21,7 @@ import {
   merge,
   take,
   takeUntil,
+  withLatestFrom,
 } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 
@@ -105,6 +106,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       let isPrimaryDrawingDisabled = takeoff.mode === TakeoffMode.Edit || takeoff.isLinked;
       this.splitWindowDrawingFacade.setIsWindowDrawingDisabled(isPrimaryDrawingDisabled);
       this.isTakeoffToolbarDisabled$.next(isPrimaryDrawingDisabled);
+      this.coreTakeoffFacade.setGraphicalTakeoff(true);
     });
 
     this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed(this.destroy)).subscribe((takeoff) => {
@@ -122,6 +124,19 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     this.splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$.pipe(take(1)).subscribe((action) => {
       this.isPrimaryDrawingLoaded = action.isWindowDrawingLoaded;
     });
+
+    this.coreTakeoffFacade.panelCommitted$
+      .pipe(takeUntilDestroyed(this.destroy), withLatestFrom(this.coreTakeoffFacade.activeTakeoff$))
+      .subscribe(([_, activeTakeoff]) => {
+        if (activeTakeoff.isLinked && activeTakeoff.mode === TakeoffMode.Add)
+        {
+          this.splitWindowDrawingFacade.endRunThroughCanvasManager();
+        }
+        else
+          {
+            this.coreTakeoffFacade.commitTakeoff();
+          } 
+      });
   }
 
   private combinePrimaryDrawingWindow() {

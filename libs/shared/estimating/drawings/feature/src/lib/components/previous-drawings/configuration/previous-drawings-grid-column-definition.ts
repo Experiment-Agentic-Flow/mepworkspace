@@ -1,19 +1,20 @@
 import { Injectable, OnDestroy } from '@angular/core';
-import {
-  createColumnOptions,
-  createRequiredRule,
-  MEPColumnOptions,
-  createAsyncRule,
-  getDateFormatter,
-} from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@jsverse/transloco';
-import { DownloadPreviousVersionCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { map, take, takeWhile } from 'rxjs/operators';
-import { ScalesService } from '../../../services/scales.service';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { of } from 'rxjs';
+import { DownloadPreviousVersionCellTemplateComponent } from '@hcworkspace/shared/estimating/drawings/ui';
+import {
+  createAsyncRule,
+  createColumnOptions,
+  createRequiredRule,
+  getDateFormatter,
+  MEPColumnOptions,
+} from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@jsverse/transloco';
+import { ValidationCallbackData } from 'devextreme/common';
+import { firstValueFrom, of } from 'rxjs';
+import { map, take, takeWhile } from 'rxjs/operators';
+import { ScalesService } from '../../../services/scales.service';
 
 @Injectable({
   providedIn: 'root',
@@ -66,7 +67,16 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
       allowEditing: true,
       allowSearch: true,
       width: '6%',
-      calculateCellValue: (rowData) => (rowData?.numberText?.length > 250 ? rowData?.numberText.substr(0, 250) : rowData?.numberText),
+      validationRules: [
+        createAsyncRule({
+          type: 'async',
+          message: this.translocoService.translate('drawingsFeature.newDrawingList.uniqueNameValidation'),
+          reevaluate: false,
+          validationCallback: this.validateUniqueName.bind(this),
+        }),
+      ],
+      calculateCellValue: (rowData) =>
+        rowData?.numberText?.length > 250 ? rowData?.numberText.substr(0, 250) : rowData?.numberText,
     });
   }
 
@@ -149,8 +159,8 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
         return cellInfo.valueText || this.translocoService.translate('drawingsFeature.newDrawingList.noScaleSelected');
       },
       editorOptions: {
-        disabled: true
-      }
+        disabled: true,
+      },
     });
   }
 
@@ -196,18 +206,38 @@ export class PreviousDrawingsGridColumnDefinition implements OnDestroy {
     });
   }
 
+  validateUniqueName(event: ValidationCallbackData): Promise<boolean> {
+    const drawing = this.drawings.find((x) => x.id === event.data.id);
 
-  validateUniqueName(event) {
-    const drawingName = this.drawings.find((x) => x.id === event.data.id).name;
-    if (drawingName === event.value) return of(true).toPromise();
-    return this.drawingsService
-      .drawingNameExists(event.data.estimateId, event.value)
-      .pipe(map((result) => !result))
-      .toPromise();
+    let newName = event.data?.name;
+    let newNumberText = event.data?.numberText;
+
+    if (event.column.dataField === 'name') {
+      newName = event.value;
+
+      if (drawing.name === event.value) {
+        return firstValueFrom(of(true));
+      }
+    }
+    if (event.column.dataField === 'numberText') {
+      newNumberText = event.value;
+
+      if (drawing.numberText === event.value) {
+        return firstValueFrom(of(true));
+      }
+    }
+
+    return firstValueFrom(
+      this.drawingsService
+        .drawingNameAndNumberExists(event.data.estimateId, event.data.id, newName, newNumberText)
+        .pipe(map((result) => !result))
+    );
   }
 
   formatVersionText(versionNumber: number): string {
-    return this.translocoService.translate('drawingsFeature.newDrawingList.versionTextFormat', { versionNumber: versionNumber });
+    return this.translocoService.translate('drawingsFeature.newDrawingList.versionTextFormat', {
+      versionNumber: versionNumber,
+    });
   }
 
   ngOnDestroy(): void {

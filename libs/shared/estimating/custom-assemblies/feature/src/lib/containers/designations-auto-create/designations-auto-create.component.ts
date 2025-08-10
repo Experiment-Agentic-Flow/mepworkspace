@@ -3,9 +3,12 @@ import { DxListModule } from 'devextreme-angular';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CommonModule } from '@angular/common';
 import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
+import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { of } from 'rxjs';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+
 
 @Component({
     selector: 'mep-designations-auto-create',
@@ -26,16 +29,31 @@ export class DesignationsAutoCreateComponent {
 
   @Output() cancelButtonClicked = new EventEmitter<void>();
   
-  readonly showPreviewPanel = this.assembliesFacade.showAISchedulesPreviewPanel;
-
-  constructor(private assembliesFacade: AssembliesFacade) {
-  }
+  //this may need to be implemented once the lasso is working.
+  //If not can be removed from here and the html
+   readonly activeAnnotations$ = of([]);
   
-  selectedDrawing: Drawing | null = null;
+  readonly showPreviewPanel = this.aiDesignationsFacade.showAISchedulesPreviewPanel;
+  readonly selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing;
+
+  userId: string = null;
+  userName: string = null;
+  defaultUserSettings = {
+    userId: this.authenticateApi.userId(),
+    userName: this.authenticateApi.userName(),
+  }
+
   createDesignationsButtonDisabled = true;
 
+  constructor(
+    private aiDesignationsFacade: AiDesignationsFacade,
+    private authenticateApi: AuthenticateApi,
+  ) {
+  }
+  
+
   onSelectedDrawingChanged(drawing: Drawing | null) {
-    this.selectedDrawing = drawing;
+    this.aiDesignationsFacade.aiDrawingSelected(drawing);
   }
 
   onCancelButtonClicked(e){
@@ -43,10 +61,10 @@ export class DesignationsAutoCreateComponent {
   }
 
   onImportMockDataButtonClicked(e: Event) {
-    this.assembliesFacade.onDrawingThumbnailSelected(this.selectedDrawing?.id);   
+    this.aiDesignationsFacade.onDrawingThumbnailSelected(this.selectedDrawing()?.id);   
   }
 
   onCloseSchedulesPanel() {    
-    this.assembliesFacade.onShowHideAISChedulesPreviewPanelClicked();
+    this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
 }

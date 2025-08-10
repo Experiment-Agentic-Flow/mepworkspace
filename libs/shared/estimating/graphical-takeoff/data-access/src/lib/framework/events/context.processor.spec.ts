@@ -669,6 +669,9 @@ describe('ContextProcessor', () => {
 
     describe('if run is active', () => {
       [
+        AnnotationGroupType.areaTakeoff,
+        AnnotationGroupType.polygon,
+        AnnotationGroupType.polygonWorkspace,
         AnnotationGroupType.lengthTakeoff,
         AnnotationGroupType.manualCountTakeoff,
         MiscFabricGroupType.manualDrawingAlign,
@@ -683,11 +686,9 @@ describe('ContextProcessor', () => {
       );
 
       [
-        AnnotationGroupType.areaTakeoff,
         AnnotationGroupType.arrow,
         MiscFabricGroupType.scaleCalibration,
         AnnotationGroupType.circle,
-        AnnotationGroupType.polygon,
         AnnotationGroupType.dimension,
         AnnotationGroupType.freehandHighlighter,
         AnnotationGroupType.lineHighlighter,
@@ -696,7 +697,6 @@ describe('ContextProcessor', () => {
         AnnotationGroupType.rectangularWorkspace,
         AnnotationGroupType.note,
         AnnotationGroupType.autoCountTakeoff,
-        AnnotationGroupType.polygonWorkspace,
       ].forEach((groupType) =>
         it(`should return false if run type is ${groupType}`, () => {
           const result = contextProcessor.canUndoInRun({
