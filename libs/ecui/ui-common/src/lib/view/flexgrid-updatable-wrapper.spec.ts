@@ -15,7 +15,6 @@ import {
   } from '@mescius/wijmo.grid';
 
   class FlexGridMock {
-
     private __handlers: { [name: string]: (s: any, e: any) => void } = {};
     private __listeners: { [name: string]: (e: any) => void } = {};
 
@@ -125,7 +124,6 @@ import {
       };
     }
   }
-  
 
 describe('FlexGridUpdatableWrapper', () => {
     it('should be created', () => {
@@ -331,4 +329,3 @@ describe('FlexGridUpdatableWrapper', () => {
         });      
     });
 });
-
