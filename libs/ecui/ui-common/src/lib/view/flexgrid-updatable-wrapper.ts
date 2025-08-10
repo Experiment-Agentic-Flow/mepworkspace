@@ -498,13 +498,13 @@ export class FlexGridUpdatableWrapper {
     if (!this._flexGrid)
         return rows;
 
-    this._flexGrid.selectedRanges.forEach((range) => {
+    this.grid.selectedRanges.forEach((range) => {
       if (range.topRow !== range.bottomRow) {
         for (let ix = range.topRow; ix <= range.bottomRow; ix++) {
-          rows.push(this._flexGrid.rows[ix] as ViewRow);
+          rows.push(this.grid.rows[ix] as ViewRow);
         }
-      } else if (range.columnSpan === this._flexGrid.columns.length) {
-        rows.push(this._flexGrid.rows[range.topRow] as ViewRow);
+      } else if (range.columnSpan === this.grid.columns.length) {
+        rows.push(this.grid.rows[range.topRow] as ViewRow);
       }
     });
 
@@ -516,11 +516,11 @@ export class FlexGridUpdatableWrapper {
     if (!this._flexGrid)
         return rows;
 
-    this._flexGrid.selectedRanges.forEach((range) => {
+    this.grid.selectedRanges.forEach((range) => {
       for (let ix = range.topRow; ix <= range.bottomRow; ix++) {
-        const row = this._flexGrid.rows[ix] as ViewRow;
+        const row = this.grid.rows[ix] as ViewRow;
           if (rows.indexOf(row) < 0)
-            rows.push(this._flexGrid.rows[ix] as ViewRow);  
+            rows.push(this.grid.rows[ix] as ViewRow);  
       }
     });
 
@@ -536,13 +536,13 @@ export class FlexGridUpdatableWrapper {
     if (!this._flexGrid)
         return columns;
 
-    this._flexGrid.selectedRanges.forEach((range) => {
+    this.grid.selectedRanges.forEach((range) => {
       if (range.leftCol !== range.rightCol) {
         for (let ix = range.leftCol; ix <= range.rightCol; ix++) {
-          columns.push(this._flexGrid.columns[ix]);
+          columns.push(this.grid.columns[ix]);
         }
-        // } else if (range.columnSpan == this._flexGrid.columns.length) {
-        //     rows.push(this._flexGrid.columns[range.topRow]);
+        // } else if (range.columnSpan == this.grid.columns.length) {
+        //     rows.push(this.grid.columns[range.topRow]);
       }
     });
 
@@ -647,11 +647,11 @@ export class FlexGridUpdatableWrapper {
     const range = new CellRange(0, colIndex, rowCount, colIndex2);
     this.selectionChanging(range);
 
-    this.grid.selectedRanges = [range];
+    this._flexGrid.selectedRanges = [range];
     if (scrollIntoView)
-      this.grid.scrollIntoView(0, colIndex);
+      this._flexGrid.scrollIntoView(0, colIndex);
 
-    this.grid.scrollIntoView(0, -1);
+    this._flexGrid.scrollIntoView(0, -1);
   }
 
   public getActiveRow(): ViewRow {
