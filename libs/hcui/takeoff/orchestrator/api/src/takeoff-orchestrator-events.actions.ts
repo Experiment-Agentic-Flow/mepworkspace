@@ -24,7 +24,7 @@ export const updateTakeoffByScaleChangeFailed = createAction(
 
 export const editTypicalSuccess = createAction(
   '[TakeoffOrchestrator API] Edit Typical Success',
-  props<{ typicalHeaderId: string }>()
+  props<{ typicalHeaderId: string; deletedAnnotationGroupIds: string[] }>()
 );
 
 // TO DO:

@@ -28,6 +28,7 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { LegendProcessor } from '../legend/legend.processor';
+import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 
 @Injectable({
   providedIn: 'root',
@@ -47,7 +48,8 @@ export class ObjectEventsProcessor {
     private pendingSelectionManager: PendingSelectionManager,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private selectionRectangleService: SelectionRectangleService,
   ) {}
 
   onNewObjectAdded(object: any) {
@@ -143,6 +145,10 @@ export class ObjectEventsProcessor {
         }
 
         this.clearObjectsToRemove();
+        break;
+      }
+      case MiscFabricGroupType.selectionRectangle: {
+        this.selectionRectangleService.saveSelectionRectangle(object);
         break;
       }
       default: {

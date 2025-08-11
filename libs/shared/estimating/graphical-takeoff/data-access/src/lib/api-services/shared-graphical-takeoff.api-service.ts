@@ -12,6 +12,7 @@ import {
 import { map } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ExportService } from '../services/export.service';
+import { SelectionRectangleService } from '../services/selection-rectangle.service';
 
 /**
  * Implements the `SharedGraphicalTakeoffApi` interface that provides access to shared graphical takeoff related state
@@ -72,7 +73,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   constructor(
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private exportService: ExportService
+    private exportService: ExportService,
+    private selectionRectangleService: SelectionRectangleService,
   ) {}
 
   setCanvasTool(tool: CanvasTool, isExternal: boolean): void {
@@ -119,6 +121,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.cancelRun(isExternal);
   }
 
+  endRun(): void {
+    this.sharedGraphicalTakeoffFacade.endRun();
+  }
+
   enableTakeoffEditing(): void {
     this.sharedGraphicalTakeoffFacade.enableTakeoffEditing();
   }
@@ -149,5 +155,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   exportDrawings(drawingIds: string[], estimateName: string): Promise<void> {
     return this.exportService.exportDrawings(drawingIds, estimateName);
+  }
+
+  cancelSelectionRectangle(): void {
+    this.selectionRectangleService.cancelSelectionRectangle();
   }
 }

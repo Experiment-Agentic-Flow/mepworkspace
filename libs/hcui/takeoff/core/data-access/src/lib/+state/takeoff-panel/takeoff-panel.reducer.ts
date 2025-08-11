@@ -5,13 +5,13 @@ import * as CoreTakeoffAction from '../core-takeoff.actions';
 export interface TakeoffPanelState {
   isTakeoffPanelOpen: boolean;
   isTakeoffPanelBusy: boolean;
-  contentLoadFailed: boolean
+  contentLoadFailed: boolean;
 }
 
 export const initialPanelState: TakeoffPanelState = {
   isTakeoffPanelOpen: false,
   isTakeoffPanelBusy: false,
-  contentLoadFailed: false
+  contentLoadFailed: false,
 };
 
 export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
@@ -25,17 +25,21 @@ export const takeoffPanelReducer = createReducer<TakeoffPanelState>(
     ...state,
     isTakeoffPanelBusy: true,
   })),
+  on(TakeoffPanelAction.takeoffPanelBusy, (state) => ({
+    ...state,
+    isTakeoffPanelBusy: true,
+  })),
   on(CoreTakeoffAction.contentLoading, (state, action) => ({
     ...state,
     isTakeoffPanelBusy: true,
     isTakeoffPanelOpen: true,
-    contentLoadFailed: false
+    contentLoadFailed: false,
   })),
   on(CoreTakeoffAction.contentLoadingFailure, (state) => ({
     ...state,
     isTakeoffPanelBusy: false,
     isTakeoffPanelOpen: true,
-    contentLoadFailed: true
+    contentLoadFailed: true,
   })),
   on(CoreTakeoffAction.contentLoadingForEdit, (state) => ({
     ...state,

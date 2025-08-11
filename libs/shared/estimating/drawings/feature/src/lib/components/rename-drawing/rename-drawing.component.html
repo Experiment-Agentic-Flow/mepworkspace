@@ -3,37 +3,42 @@
     <label id="title-label">{{ t('renameCurrentDrawing') }}</label>
 
     <div class="form-container">
-      <div class="form-group">
-        <label class="theme-input-label">
-          {{ t('numberLabel') }}
-        </label>
-        <input
-          #numberText
-          id="numberText"
-          type="text"
-          class="theme-input number-text-input"
-          [class.invalid]="renameDrawingForm.get('numberText').errors"
-          formControlName="numberText"
-          trim="blur"
-          tabindex="1"
-        />
+      <div class="form-group-container">
+        <div class="form-group">
+          <label class="theme-input-label">
+            {{ t('numberLabel') }}
+          </label>
+          <input
+            #numberText
+            id="numberText"
+            type="text"
+            class="theme-input number-text-input"
+            [class.invalid]="renameDrawingForm.controls.numberText.errors"
+            [ngClass]="{ 'invalid-input': duplicateNameAndNumber }"
+            formControlName="numberText"
+            trim="blur"
+            tabindex="1"
+          />
+        </div>
+        <div class="form-group">
+          <label class="theme-input-label">
+            {{ t('nameLabel') }}
+          </label>
+          <input
+            #drawingName
+            id="drawingName"
+            type="text"
+            class="theme-input name-input"
+            [ngClass]="{ 'invalid-input': duplicateNameAndNumber }"
+            formControlName="drawingName"
+            tabindex="2"
+          />
+        </div>
       </div>
-      <div class="form-group">
-        <label class="theme-input-label">
-          {{ t('nameLabel') }}
-        </label>
-        <input
-          #drawingName
-          id="drawingName"
-          type="text"
-          class="theme-input name-input"
-          [ngClass]="{ 'invalid-input': showErrorForDuplicateName }"
-          formControlName="drawingName"
-          tabindex="2"
-        />
-        <label *ngIf="showErrorForDuplicateName" class="theme-input-error-message">
-          {{ t('duplicateDrawingName') }}
-        </label>
+
+      <div class="error-message-container theme-input-error-message" *ngIf="duplicateNameAndNumber">
+        <i class="modus-icons" aria-hidden="true">warning_outlined</i>
+        <span> {{ t('duplicateDrawingName') }} </span>
       </div>
     </div>
 
@@ -45,7 +50,7 @@
         id="save-button"
         class="btn btn-primary"
         (click)="onCommit($event)"
-        [disabled]="formControls.drawingName.errors?.required || unchangedValue"
+        [disabled]="renameDrawingForm.controls.drawingName.errors || unchangedValue || duplicateNameAndNumber"
         tabindex="3"
       >
         {{ t('save') }}

@@ -132,12 +132,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   ]).pipe(
     map(
       ([drawingsBusy, isExportInProgress, isChangeScaleInProgress]) =>
-        drawingsBusy || isExportInProgress || (isChangeScaleInProgress && this.drawingsFacade.showSpinnerDuringScaleChange)
+        drawingsBusy ||
+        isExportInProgress ||
+        (isChangeScaleInProgress && this.drawingsFacade.showSpinnerDuringScaleChange)
     )
   );
 
   isDialogVisible = false;
-  currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
+  currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' }[] = [];
   isAddDrawingsModalVisible = false;
   isVersionDrawingsModalVisible = false;
   isVersionDrawingsLinkModalVisible = false;
@@ -193,34 +195,32 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.drawingsFacade.activeSort$
       .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
       .subscribe((activeSort) => {
-        if (!activeSort || this.currentOrDefaultSortOrder === activeSort) {
+        if (!activeSort || !Array.isArray(activeSort) || this.currentOrDefaultSortOrder === activeSort) {
           return;
         }
-        this.currentOrDefaultSortOrder = activeSort;
+        this.currentOrDefaultSortOrder = activeSort || [];
 
         const { columns } = this.gridOptions;
+
         columns.forEach((c) => {
           delete c.sortOrder;
+          delete c.sortIndex; // needs to be deleted as sorting can now contain multiple columns
         });
-        const newCol = columns.find((c) => c.dataField === activeSort.sortBy);
-        newCol.sortOrder = activeSort.sortOrder as any;
-        setTimeout(() => {
-          if (this.currentOrDefaultSortOrder.sortBy !== 'name') {
-            this.mepGrid.dxGrid?.instance?.columnOption(this.currentOrDefaultSortOrder.sortBy, 'sortIndex', 0);
-            this.mepGrid.dxGrid?.instance?.columnOption(
-              this.currentOrDefaultSortOrder.sortBy,
-              'sortOrder',
-              this.currentOrDefaultSortOrder.sortOrder
-            );
 
-            this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortIndex', 1);
-            this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortOrder', this.currentOrDefaultSortOrder.sortOrder);
+        activeSort.forEach((sortOption, index) => {
+          const col = columns.find((c) => c.dataField === sortOption.sortBy);
+          if (col) {
+            col.sortOrder = sortOption.sortOrder;
+            col.sortIndex = index;
+
+            this.mepGrid.dxGrid?.instance?.columnOption(sortOption.sortBy, 'sortIndex', index);
+            this.mepGrid.dxGrid?.instance?.columnOption(sortOption.sortBy, 'sortOrder', sortOption.sortOrder);
           }
-        }, 0);
+        });
 
         this.gridOptions = {
           ...this.gridOptions,
-          columns: [...columns, newCol],
+          columns: [...columns],
         };
         this.configureGridOptions();
       });
@@ -563,16 +563,30 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   setSortingOrderInState(component) {
     const state = component.state();
-    const col = state.columns.find((c) => c.sortOrder);
-    const { sortBy, sortOrder } = this.currentOrDefaultSortOrder;
-    if (sortBy !== col.name || sortOrder !== col.sortOrder) {
-      this.currentOrDefaultSortOrder = {
-        sortBy: col.name,
-        sortOrder: col.sortOrder,
-      };
-      if (col.sortIndex === 0) {
-        this.drawingsFacade.sortDrawings(col.name, col.sortOrder);
+    const sortedColumns = state.columns
+      .filter((c) => c.sortOrder)
+      .sort((a, b) => (a.sortIndex || 0) - (b.sortIndex || 0));
+
+    if (!sortedColumns.length) {
+      return;
+    }
+
+    const newSortOptions: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' }[] = [];
+
+    sortedColumns.forEach((col) => {
+      if (col.name) {
+        newSortOptions.push({
+          sortBy: col.name as keyof Drawing,
+          sortOrder: col.sortOrder,
+        });
       }
+    });
+
+    const hasChanged = JSON.stringify(this.currentOrDefaultSortOrder) !== JSON.stringify(newSortOptions);
+
+    if (hasChanged) {
+      this.currentOrDefaultSortOrder = newSortOptions;
+      this.drawingsFacade.sortDrawings(newSortOptions);
     }
   }
 
@@ -589,9 +603,19 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     if (updatePropertyName === 'name') {
       this.newDrawingName = event.newData[updatePropertyName];
       this.oldDrawingName = event.oldData[updatePropertyName];
+
+      if (!this.newDrawingNumberText) {
+        this.newDrawingNumberText = event.oldData.numberText;
+        this.oldDrawingNumberText = event.oldData.numberText;
+      }
     } else if (updatePropertyName === 'numberText') {
       this.newDrawingNumberText = event.newData[updatePropertyName];
       this.oldDrawingNumberText = event.oldData[updatePropertyName];
+
+      if (!this.newDrawingName) {
+        this.newDrawingName = event.oldData.name;
+        this.oldDrawingName = event.oldData.name;
+      }
     } else if (updatePropertyName === 'versionText') {
       this.newDrawingVersionText = event.newData[updatePropertyName];
       this.oldDrawingVersionText = event.oldData[updatePropertyName];
@@ -599,12 +623,16 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   };
 
   onRowUpdated = (event: RowUpdatedEvent<Drawing, string>) => {
-    if (this.newDrawingName) {
-      this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
+    if (this.newDrawingName !== this.oldDrawingName || this.newDrawingNumberText != this.oldDrawingNumberText) {
+      this.drawingsFacade.editDrawingNameAndNumber(
+        event.data.id,
+        this.newDrawingName,
+        this.oldDrawingName,
+        this.newDrawingNumberText,
+        this.oldDrawingNumberText
+      );
       this.newDrawingName = undefined;
       this.oldDrawingName = undefined;
-    } else if (this.newDrawingNumberText != this.oldDrawingNumberText) {
-      this.drawingsFacade.editDrawingNumberText(event.data.id, this.newDrawingNumberText, this.oldDrawingNumberText);
       this.newDrawingNumberText = undefined;
       this.oldDrawingNumberText = undefined;
     } else if (this.newDrawingVersionText != this.oldDrawingVersionText) {

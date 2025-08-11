@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly.actions';
 import { AssemblyFacade } from './assembly.facade';
-import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 
 describe('AssemblyFacade', () => {
   beforeEach(() => {
@@ -45,7 +46,12 @@ describe('AssemblyFacade', () => {
       subject.assemblySelectedForTakeoff('catalog', 'item-id', 'assembly-name', AssemblyCategory.Designation);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyAction.assemblySelected({ catalog: 'catalog', itemId: 'item-id', assemblyName: 'assembly-name', assemblyCategory: AssemblyCategory.Designation })
+        AssemblyAction.assemblySelected({
+          catalog: 'catalog',
+          itemId: 'item-id',
+          assemblyName: 'assembly-name',
+          assemblyCategory: AssemblyCategory.Designation,
+        })
       );
     });
   });
@@ -75,26 +81,50 @@ describe('AssemblyFacade', () => {
   });
 
   describe('takeoffCommitted', () => {
-    it('should dispatch the takeoff committed action', () => {
+    it('should dispatch the takeoff committed action with no annotation groups', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyFacade);
       subject.takeoffCommitted();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffCommitted());
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffCommitted({ annotationGroups: undefined }));
+    });
+
+    it('should dispatch the takeoff committed action with annotation groups', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+      const mockAnnotationGroups = [{ id: '123', annotations: [] } as AnnotationGroup];
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.takeoffCommitted(mockAnnotationGroups);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyAction.takeoffCommitted({ annotationGroups: mockAnnotationGroups })
+      );
     });
   });
 
   describe('takeoffEdited', () => {
-    it('should dispatch the takeoff save changes action', () => {
+    it('should dispatch the takeoff save changes action with drawingId', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+      const testDrawingId = 'test-drawing-id';
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.takeoffEdited(testDrawingId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffEdited({ drawingId: testDrawingId }));
+    });
+
+    it('should dispatch the takeoff save changes action without drawingId', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyFacade);
-      subject.takeoffEdited();
+      subject.takeoffEdited(undefined);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffEdited());
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffEdited({ drawingId: undefined }));
     });
   });
 });
