@@ -25,7 +25,8 @@
   <mep-takeoff-replace-item
     *ngIf="isReplaceTakeoffPanelOpen"
     [itemToReplace]="itemToReplace"
-    [(isOpen)]="isReplaceTakeoffPanelOpen"    
+    [(isOpen)]="isReplaceTakeoffPanelOpen" 
+    (replacementSuccess)="onReplacementSuccess()"   
   ></mep-takeoff-replace-item>
 
   <mep-edit-assembly-panel *ngIf="isEditTakeoffPanelOpen" [editItem]="editItem"></mep-edit-assembly-panel>

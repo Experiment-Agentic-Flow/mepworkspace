@@ -1,25 +1,28 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Injectable, Signal, signal } from '@angular/core';
 
 @Injectable({
   providedIn: 'root',
 })
-export class EstimateItemUpdateNotificationsService {
-  private estimateItemUpdated$ = new BehaviorSubject<{ timestamp: number } | null>(null);
+/**
+ * Service to handle notifications for estimate item updates.
+ * This service allows components to be notified when an estimate item is updated,
+ * enabling them to refresh their data accordingly.
+ */
+export class EstimateItemUpdateNotificationsService {  
+  private estimateItemUpdated = signal<number | null>(null);
 
   /**
-   * Notify the audit trail that an estimate item has been updated
-   * @param itemId The ID of the updated estimate item
+   * Notify when an estimate item has been updated
    */
   notifyEstimateItemUpdate(): void {
-    this.estimateItemUpdated$.next({ timestamp: Date.now() });
+    this.estimateItemUpdated.set(Date.now()) ;
   }
 
   /**
-   * Get an observable that emits when an estimate item has been updated
-   * This can be used by the audit trail component to refresh when needed
+   * Get a signal that represents when an estimate item has been updated
+   * This can be used by the audit trail component or other components to refresh when needed
    */
-  getEstimateItemUpdates(): Observable<{ timestamp: number } | null> {
-    return this.estimateItemUpdated$.asObservable();
+  getEstimateItemUpdates(): Signal<number | null> {
+    return this.estimateItemUpdated.asReadonly();
   }
 }

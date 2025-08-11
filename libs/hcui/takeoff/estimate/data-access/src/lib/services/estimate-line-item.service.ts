@@ -36,7 +36,7 @@ export class EstimateLineItemService {
     private translocoService: TranslocoService,
     private store: Store<EstimateTakeoffPartialState>,
     private assemblyCalculationService: AssemblyCalculationService,
-    private authenticateApi: AuthenticateApi,    
+    private authenticateApi: AuthenticateApi
   ) {}
 
   createAssembly(assembly: EstimateLineItem) {
@@ -94,14 +94,7 @@ export class EstimateLineItemService {
   }
 
   replaceEstimateLineItem(request) {
-    return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/replace`, request).pipe(
-      tap(() => {
-        // Notify audit trail that an item was replaced
-        if (request && request.itemId) {
-          this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
-        }
-      })
-    );
+    return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/replace`, request);
   }
 
   getItemsCount(estimateId: string, lineItemId: string, sizeString: string) {
