@@ -183,7 +183,6 @@ export class GenerateLineItemOrchestratorEffects {
       }
 
       lineFitting.estimateId = estimateLineItem.estimateId;
-      lineFitting.drawingId = estimateLineItem.drawingId;
       lineFitting.wbsMetadata = estimateLineItem.wbsMetadata;
       lineFitting.workBreakdown1 = estimateLineItem.workBreakdown1;
       lineFitting.workBreakdown2 = estimateLineItem.workBreakdown2;
