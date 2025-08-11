@@ -1,9 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  effect,
   EventEmitter,
-  inject,
   Input,
   OnDestroy,
   OnInit,
@@ -31,7 +29,6 @@ import { Guid } from 'guid-typescript';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
@@ -62,9 +59,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
-  private itemUpdates: Signal<number | null> = inject(EstimateItemUpdateNotificationsService).getEstimateItemUpdates();
-  private estimateTakeoffFacade = inject(EstimateTakeoffFacade);
-
   constructor(
     private estimateLineItemService: EstimateLineItemService,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
@@ -74,16 +68,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private estimatesApi: EstimatesApi,
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private authenticateApi: AuthenticateApi
-  ) {
-    effect(() => {
-      const update = this.itemUpdates();
-      if (update) {
-        // Refresh the audit trail when an estimate item is updated
-        this.refreshAuditTrail();
-        this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
-      }
-    });
-  }
+  ) {}
 
   ngOnInit() {
     this.currencySymbol$ = this.hcuiEstimatesApi.currencySymbol$;
