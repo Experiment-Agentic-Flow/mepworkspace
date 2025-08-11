@@ -8,14 +8,22 @@ import { DxListModule } from 'devextreme-angular';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { ManageProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
+import { Writable, WritableSignal } from '@angular/core/chrome_dev_tools_performance.d-DvzAxqBc';
 
 describe('DesignationsDrawingThumbnailsListComponent', () => {
   let component: DesignationsDrawingThumbnailsListComponent;
   let fixture: ComponentFixture<DesignationsDrawingThumbnailsListComponent>;
   let drawingsFacadeMock: DrawingsFacade;
   let aiDesignationsFacade: AiDesignationsFacade;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let selectionRectangleSignal: WritableSignal<any>;
+  let selectedDrawingSignal: WritableSignal<Drawing>;
 
   beforeEach(() => {
+    selectionRectangleSignal = signal(null);
+    selectedDrawingSignal = signal(null);
     // Create spy for DrawingsFacade
     drawingsFacadeMock = MockService(DrawingsFacade, {
       currentActiveDrawings$: EMPTY
@@ -23,7 +31,11 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
 
     aiDesignationsFacade = MockService(AiDesignationsFacade, {
       aiSchedules$: of([]),
-      aiSelectedDrawing: signal(null)
+      aiSelectedDrawing: selectedDrawingSignal
+    });
+
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      selectionRectangle: selectionRectangleSignal
     });
     
     TestBed.configureTestingModule({
@@ -35,7 +47,8 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
       ],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacadeMock },
-        { provide: AiDesignationsFacade, useValue: aiDesignationsFacade }
+        { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi }
       ],
     }).compileComponents();
 
@@ -59,18 +72,6 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
     expect(component).toBeTruthy();
   });
 
- 
-  describe('ngOnInit', () => {
-    it('should unselect the current selected thumbnail if the selected ai drawing from state is null', () => {
-      aiDesignationsFacade.aiSelectedDrawing = signal(null);
-      
-      initComponent();
-
-      expect(component.selectedDrawings).toEqual([]);
-    });
-  });
-
-
   it('should filter and only show digital drawings', () => {
     const mockDrawings = [
         { id: '2', numberText: 'B-101', isDigitalDrawing: false } as Drawing,
@@ -79,14 +80,11 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
     drawingsFacadeMock.currentActiveDrawings$ = of(mockDrawings);
    
     initComponent();
-    
-    const emits = [];
-    component.drawings$.subscribe(drawings => emits.push(drawings));
-
+   
     // Should only include digital drawings and those without imagePath/pngPath
-    expect(emits[0].length).toBe(1); // Drawing 1, 3, and 4
-    expect(emits[0].some(d => d.id === '1')).toBe(true);
-    expect(emits[0].some(d => d.id === '2')).toBe(false); // Excluded due to having imagePath and pngPath
+    expect(component.drawings.length).toBe(1); // Drawing 1, 3, and 4
+    expect(component.drawings.some(d => d.id === '1')).toBe(true);
+    expect(component.drawings.some(d => d.id === '2')).toBe(false); // Excluded due to having imagePath and pngPath
   });
 
   describe('sorting', () => {
@@ -98,12 +96,9 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
       drawingsFacadeMock.currentActiveDrawings$ = of(mockDrawings);
 
       initComponent();
-
-      const emits = [];
-      component.drawings$.subscribe(drawings => emits.push(drawings));      
-          
-      expect(emits[0][0].id).toBe('1');
-      expect(emits[0][1].id).toBe('2');   
+     
+      expect(component.drawings[0].id).toBe('1');
+      expect(component.drawings[1].id).toBe('2');   
     });
 
     it('should sort drawings by numberText if only the first value has a number value', () => {
@@ -114,12 +109,9 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
       drawingsFacadeMock.currentActiveDrawings$ = of(mockDrawings);
       
       initComponent();
-
-      const emits = [];
-      component.drawings$.subscribe(drawings => emits.push(drawings));      
           
-      expect(emits[0][0].id).toBe('2');
-      expect(emits[0][1].id).toBe('1');   
+      expect(component.drawings[0].id).toBe('2');
+      expect(component.drawings[1].id).toBe('1');   
     });
 
     it('should sort drawings by numberText if only the second value has a number value', () => {
@@ -129,12 +121,9 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
       ]
       drawingsFacadeMock.currentActiveDrawings$ = of(mockDrawings);
       initComponent();
-
-      const emits = [];
-      component.drawings$.subscribe(drawings => emits.push(drawings));
-          
-      expect(emits[0][0].id).toBe('1');
-      expect(emits[0][1].id).toBe('2');   
+   
+      expect(component.drawings[0].id).toBe('1');
+      expect(component.drawings[1].id).toBe('2');   
     });
 
     it('should keep the order the same if neither has a number text', () => {
@@ -144,12 +133,9 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
       ]
       drawingsFacadeMock.currentActiveDrawings$ = of(mockDrawings);
       initComponent();
-
-      const emits = [];
-      component.drawings$.subscribe(drawings => emits.push(drawings));
-          
-      expect(emits[0][0].id).toBe('2');
-      expect(emits[0][1].id).toBe('1');   
+    
+      expect(component.drawings[0].id).toBe('2');
+      expect(component.drawings[1].id).toBe('1');   
     });
   });
 
@@ -169,7 +155,14 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
     expect(component.selectedDrawingChanged.emit).toHaveBeenCalledWith({ id: '2', numberText: '', isDigitalDrawing: true });
   });
 
-  describe('ngOnInit', () => {
+  describe('constructor', () => {
+    it('should unselect the current selected thumbnail if the selected ai drawing from state is null', () => {
+      selectedDrawingSignal.set(null);
+      initComponent();
+
+      expect(component.selectedDrawings).toEqual([]);
+    });
+
     it('should add aiSchedule property to drawings', () => {
       const mockDrawings = [
         { id: '1', numberText: 'A-101', isDigitalDrawing: true } as Drawing
@@ -186,12 +179,10 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
 
       initComponent();
       
-      component.drawings$.subscribe(drawings => {
-        expect(drawings.length).toBe(1);
-        expect(drawings[0].id).toBe('1');
-        expect(drawings[0].aiSchedule).toEqual(mockSchedules[0]);
-        expect(drawings[0].hasAiSchedule).toBe(true);
-      });
+      expect(component.drawings.length).toBe(1);
+      expect(component.drawings[0].id).toBe('1');
+      expect(component.drawings[0].aiSchedule).toEqual(mockSchedules[0]);
+      expect(component.drawings[0].hasAiSchedule).toBe(true);
     });
     
     it('should set aiSchedule to null when no matching schedule exists', () => {
@@ -210,12 +201,10 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
 
       initComponent();
       
-      component.drawings$.subscribe(drawings => {
-        expect(drawings.length).toBe(1);
-        expect(drawings[0].id).toBe('1');
-        expect(drawings[0].aiSchedule).toBeNull();
-        expect(drawings[0].hasAiSchedule).toBe(false);
-      });
+      expect(component.drawings.length).toBe(1);
+      expect(component.drawings[0].id).toBe('1');
+      expect(component.drawings[0].aiSchedule).toBeNull();
+      expect(component.drawings[0].hasAiSchedule).toBe(false);
     });
     
     it('should handle null or undefined aiSchedules', () => {
@@ -231,12 +220,10 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
 
       initComponent();
       
-      component.drawings$.subscribe(drawings => {
-        expect(drawings.length).toBe(1);
-        expect(drawings[0].id).toBe('1');
-        expect(drawings[0].aiSchedule).toBeNull();
-        expect(drawings[0].hasAiSchedule).toBe(false);
-      });
+      expect(component.drawings.length).toBe(1);
+      expect(component.drawings[0].id).toBe('1');
+      expect(component.drawings[0].aiSchedule).toBeNull();
+      expect(component.drawings[0].hasAiSchedule).toBe(false);
     });
     
     it('should correctly identify drawing with a matching aiSchedule', () => {
@@ -256,13 +243,45 @@ describe('DesignationsDrawingThumbnailsListComponent', () => {
 
       initComponent();
       
-      component.drawings$.subscribe(drawings => {
-        expect(drawings.length).toBe(2);
-        expect(drawings[0].id).toBe('1');
-        expect(drawings[0].hasAiSchedule).toBe(true);
-        expect(drawings[1].id).toBe('2');
-        expect(drawings[1].hasAiSchedule).toBe(false);
-      });
+      expect(component.drawings.length).toBe(2);
+      expect(component.drawings[0].id).toBe('1');
+      expect(component.drawings[0].hasAiSchedule).toBe(true);
+      expect(component.drawings[1].id).toBe('2');
+      expect(component.drawings[1].hasAiSchedule).toBe(false);
     });
   });
+
+  describe('Selection Rectangle change', () => {
+    it('should disable all drawings except the selected one when a selection rectangle is in progress', () => {
+      const testRectangle = {id: 'test-id'};
+      selectedDrawingSignal.set(<any>{ id: '1' });
+
+      initComponent();
+      component.drawings = [
+        { id: '1', numberText: 'A-101', isDigitalDrawing: true, disabled: false } as any,
+        { id: '2', numberText: 'B-101', isDigitalDrawing: true, disabled: false } as any
+      ];
+
+      selectionRectangleSignal.set(testRectangle);
+
+      fixture.detectChanges();
+
+      expect(component.drawings[0].disabled).toBe(false);
+      expect(component.drawings[1].disabled).toBe(true);
+    });
+
+    it('should enable all drawings when a selection rectangle is not in progress', () => {
+      initComponent();
+      component.drawings = [
+        { id: '1', numberText: 'A-101', isDigitalDrawing: true, disabled: true } as any,
+        { id: '2', numberText: 'B-101', isDigitalDrawing: true, disabled: true } as any
+      ];
+
+      component.enableAllDrawings();
+
+      expect(component.drawings[0].disabled).toBe(false);
+      expect(component.drawings[1].disabled).toBe(false);
+    });
+  });
+
 });
