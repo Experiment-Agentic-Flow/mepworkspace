@@ -42,7 +42,7 @@ describe('jobsResolver', () => {
 
   it('should call sort drawings to reset activeSort to name and asc', () => {
     TestBed.runInInjectionContext(() => jobsResolver(undefined, undefined));
-    expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith('name', 'asc');
+    expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith([{ sortBy: 'name', sortOrder: 'asc' }]);
   });
 
   it('should reset the selected layer to default', () => {

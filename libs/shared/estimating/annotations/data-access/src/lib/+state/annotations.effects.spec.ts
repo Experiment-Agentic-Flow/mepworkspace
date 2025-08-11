@@ -1756,6 +1756,7 @@ describe('AnnotationsEffects', () => {
         pointText: 'this is point text',
         strokeWidth: 3,
         symbolPointId: 'test-symbol-point-id',
+        annotationDescription: 'test-description',
         transparency: 50,
       } as Style;
       stylesFacade.jobStyles$ = of([mockStyle]);
@@ -1771,6 +1772,7 @@ describe('AnnotationsEffects', () => {
         baseVertexStroke: 'test-point-color',
         circleStyle: 'test-point-style',
         groupId: 'test-group-id',
+        customDescription: 'test-description',
         opacity: 0.5,
         pointText: 'this is point text',
         radius: 7,
