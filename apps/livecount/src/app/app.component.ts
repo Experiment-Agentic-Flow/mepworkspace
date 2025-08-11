@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, Renderer2, computed } from '@angular/core';
+import { Component, OnDestroy, OnInit, Renderer2, computed, effect, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { ISignalRHub, createSignalRHub } from '@hcworkspace/livecount/signalr/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -27,6 +27,8 @@ import { LivecountConnectLicenseService } from './module-services/livecount-conn
 
 validateDevExtremeLicense();
 
+export const SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS = 2000;
+
 @Component({
   selector: 'mep-root',
   templateUrl: './app.component.html',
@@ -38,10 +40,28 @@ export class AppComponent implements OnInit, OnDestroy {
   notificationHubStatus$: Observable<string>;
   _jwt_decode = jwt_decode;
 
-  signalRHubDisconnectedMessage = computed(() => {
-    return this.notificationsFacade.disconnected()
-      ? this.translocoService.translate('connectionInterrupted.message')
-      : null;
+  private readonly signalRHubDisconnected = (() => {
+    let timeoutId: ReturnType<typeof setTimeout>;
+
+    const disconnectedDebounced = signal(false);
+
+    effect(() => {
+      const disconnected = this.notificationsFacade.disconnected();
+      if (disconnected) {
+        // if just disconnected, debounce (so that we don't show the message in case of a quick reconnection)
+        timeoutId = setTimeout(() => disconnectedDebounced.set(true), SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS);
+      } else {
+        // if connected, set immediately (hide the message as soon as we reconnect)
+        disconnectedDebounced.set(false);
+        clearTimeout(timeoutId);
+      }
+    });
+
+    return disconnectedDebounced.asReadonly();
+  })();
+
+  readonly signalRHubDisconnectedMessage = computed(() => {
+    return this.signalRHubDisconnected() ? this.translocoService.translate('connectionInterrupted.message') : null;
   });
 
   private readonly unsubscribe$ = new Subject<void>();
