@@ -89,6 +89,32 @@ describe('SharedGraphicalTakeoff Reducer', () => {
     });
   });
 
+  describe('saveSelectionRectangle', () => {
+    it('should save the selection rectangles coordinantes and group id', () => {      
+
+      const action =  SharedGraphicalTakeoffActions.saveSelectionRectangle({rectangleToSave: {groupId: '123456'}});
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.selectionRectangle).toEqual({
+        groupId: '123456',
+      });
+    });
+  });
+
+   describe('cancelSelectionRectangle', () => {
+    it('should set the selection rectangle to null', () => {
+      const action = SharedGraphicalTakeoffActions.cancelSelectionRectangle();
+      const state  = {
+        ...initialSharedGraphicalTakeoffState,
+        selectionRectangle: { coords: { tl: {}, tr: {}, bl: {}, br: {} }, groupId: '123456' },
+      };
+
+      const result = sharedGraphicalTakeoffReducer(state, action);
+
+      expect(result.selectionRectangle).toEqual(null);
+    });
+  });
+
   describe('migrateCompanyStyles', () => {
     it('should set the progress indicator of migrating company styles', () => {
       const JOB_ID = 'job-id';

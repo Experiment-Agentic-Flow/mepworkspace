@@ -51,3 +51,5 @@ export const noOfWays: string = 'noOfWays';
 
 export const VoltageDropReserve: string = 'VoltageDropReserve';
 export const voltageDropReserveInPercent: string = 'voltageDropReserveInPercent';
+
+export const noExternalNavRequired: string = 'noExternalNavRequired';

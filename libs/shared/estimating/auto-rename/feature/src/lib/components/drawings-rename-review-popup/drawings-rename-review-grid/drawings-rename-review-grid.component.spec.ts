@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AbstractControl } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of, throwError } from 'rxjs';
+import { EMPTY, firstValueFrom, of, throwError } from 'rxjs';
 
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -32,7 +32,7 @@ describe('DrawingsRenameReviewGridComponent', () => {
     });
 
     const drawingsApi = MockService(DrawingsApi, {
-      checkDrawingNameExists: () => EMPTY,
+      checkDrawingNameAndNumberExists: () => EMPTY,
     });
 
     await TestBed.configureTestingModule({
@@ -605,9 +605,9 @@ describe('DrawingsRenameReviewGridComponent', () => {
 
   describe('Extension Methods', () => {
     describe('Unique Drawing Name Validator', () => {
-      it('should return null if name is unique', (done) => {
+      it('should return null if number text and drawing name is unique', async () => {
         const drawingApi = TestBed.inject(DrawingsApi);
-        jest.spyOn(drawingApi, 'checkDrawingNameExists').mockReturnValue(of(false));
+        jest.spyOn(drawingApi, 'checkDrawingNameAndNumberExists').mockReturnValue(of(false));
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
         drawingsRenameReviewPopupFacade.renameDrawings$ = of([
           {
@@ -619,6 +619,8 @@ describe('DrawingsRenameReviewGridComponent', () => {
             id: 'id-2',
             extractedDrawingName: 'extracted-drawing-name-2',
             originalDrawingName: 'original-drawing-name-2',
+            originalNumberText: 'original-number-text-2',
+            extractTemplatedNumberText: 'extracted-number-text-2',
           },
         ]);
 
@@ -636,28 +638,33 @@ describe('DrawingsRenameReviewGridComponent', () => {
         };
         mepGrid.gridOptions.onEditingStart(editCellEvent);
 
-        const control = { value: 'NewName' } as AbstractControl;
+        const drawingNameControl = { value: 'NewName' } as AbstractControl;
+        const numberTextControl = { value: 'new number text' } as AbstractControl;
 
-        component.uniqueNameValidator(control).subscribe((result) => {
-          expect(result).toBeNull();
-          done();
-        });
+        const result = await firstValueFrom(
+          component.uniqueDrawingNameAndNumberValidator(drawingNameControl, numberTextControl)
+        );
+        expect(result).toBeNull();
       });
 
-      it('should return error if name is found in auto rename results', (done) => {
+      it('should return error if number text and drawing name is found in auto rename results', async () => {
         const drawingsApi = TestBed.inject(DrawingsApi);
-        jest.spyOn(drawingsApi, 'checkDrawingNameExists').mockReturnValue(of(false));
+        jest.spyOn(drawingsApi, 'checkDrawingNameAndNumberExists').mockReturnValue(of(false));
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
         drawingsRenameReviewPopupFacade.renameDrawings$ = of([
           {
             id: 'id-1',
             extractedDrawingName: 'extracted-drawing-name-1',
             originalDrawingName: 'original-drawing-name-1',
+            extractedNumberText: 'extracted-number-text-1',
+            originalNumberText: 'original-number-text-1',
           },
           {
             id: 'id-2',
             extractedDrawingName: 'extracted-drawing-name-2',
             originalDrawingName: 'original-drawing-name-2',
+            extractedNumberText: 'extracted-number-text-2',
+            originalNumberText: 'original-number-text-2',
           },
         ]);
 
@@ -675,17 +682,25 @@ describe('DrawingsRenameReviewGridComponent', () => {
         };
         mepGrid.gridOptions.onEditingStart(editCellEvent);
 
-        const control = { value: 'extracted-drawing-name-2' } as AbstractControl;
+        let drawingNameControl = { value: 'extracted-drawing-name-2' } as AbstractControl;
+        let numberTextControl = { value: 'extracted-number-text-2' } as AbstractControl;
 
-        component.uniqueNameValidator(control).subscribe((result) => {
-          expect(result).toEqual({ nameExists: true });
-          done();
-        });
+        let result = await firstValueFrom(
+          component.uniqueDrawingNameAndNumberValidator(drawingNameControl, numberTextControl)
+        );
+        expect(result).toEqual({ duplicateNameAndNumber: true });
+
+        drawingNameControl = { value: 'extracted-number-text-2 - extracted-drawing-name-2' } as AbstractControl;
+        numberTextControl = { value: undefined } as AbstractControl;
+        result = await firstValueFrom(
+          component.uniqueDrawingNameAndNumberValidator(drawingNameControl, numberTextControl)
+        );
+        expect(result).toEqual({ duplicateNameAndNumber: true });
       });
 
-      it('should return error if name is found in auto rename results', (done) => {
+      it('should handle service error', async () => {
         const drawingsApi = TestBed.inject(DrawingsApi);
-        jest.spyOn(drawingsApi, 'checkDrawingNameExists').mockReturnValue(of(true));
+        jest.spyOn(drawingsApi, 'checkDrawingNameAndNumberExists').mockReturnValue(throwError('Service error'));
         const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
         drawingsRenameReviewPopupFacade.renameDrawings$ = of([
           {
@@ -714,51 +729,13 @@ describe('DrawingsRenameReviewGridComponent', () => {
         };
         mepGrid.gridOptions.onEditingStart(editCellEvent);
 
-        const control = { value: 'newName' } as AbstractControl;
+        const drawingNameControl = { value: 'newName' } as AbstractControl;
+        const numberTextControl = { value: 'new number text' } as AbstractControl;
 
-        component.uniqueNameValidator(control).subscribe((result) => {
-          expect(result).toEqual({ nameExists: true });
-          done();
-        });
-      });
-
-      it('should handle service error', (done) => {
-        const drawingsApi = TestBed.inject(DrawingsApi);
-        jest.spyOn(drawingsApi, 'checkDrawingNameExists').mockReturnValue(throwError('Service error'));
-        const drawingsRenameReviewPopupFacade = TestBed.inject(DrawingsRenameReviewPopupFacade);
-        drawingsRenameReviewPopupFacade.renameDrawings$ = of([
-          {
-            id: 'id-1',
-            extractedDrawingName: 'extracted-drawing-name-1',
-            originalDrawingName: 'original-drawing-name-1',
-          },
-          {
-            id: 'id-2',
-            extractedDrawingName: 'extracted-drawing-name-2',
-            originalDrawingName: 'original-drawing-name-2',
-          },
-        ]);
-
-        const fixture = TestBed.createComponent(DrawingsRenameReviewGridComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        const editCellEvent: any = {
-          data: {
-            id: 'id-1',
-            extractedDrawingName: 'extracted-drawing-name-1',
-            originalDrawingName: 'original-drawing-name-1',
-          },
-        };
-        mepGrid.gridOptions.onEditingStart(editCellEvent);
-
-        const control = { value: 'newName' } as AbstractControl;
-
-        component.uniqueNameValidator(control).subscribe((result) => {
-          expect(result).toBeNull();
-          done();
-        });
+        const result = await firstValueFrom(
+          component.uniqueDrawingNameAndNumberValidator(drawingNameControl, numberTextControl)
+        );
+        expect(result).toBeNull();
       });
     });
 
