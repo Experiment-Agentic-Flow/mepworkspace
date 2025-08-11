@@ -9,6 +9,7 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
 import { of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { AiDesignationsListPreviewGridComponent } from '../../components/ai-designations-list-preview/ai-designations-list-preview-grid.component';
 
 @Component({
     selector: 'mep-designations-auto-create',
@@ -19,7 +20,9 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
        CommonModule,
        DesignationsDrawingThumbnailsListComponent,
        TranslocoDirective,
-       SharedEstimatingGraphicalTakeoffFeatureModule
+       SharedEstimatingGraphicalTakeoffFeatureModule,
+       AiDesignationsListPreviewGridComponent
+
     ],
     providers: [
         
@@ -68,7 +71,7 @@ export class DesignationsAutoCreateComponent {
 
   onImportMockDataButtonClicked(e: Event) {
     this.aiDesignationsFacade.onScheduleSelected({
-      drawingId: 'mock-drawing-id',
+      drawingId: this.aiDesignationsFacade.aiSelectedDrawing()?.id,
       drawingSnapshotUrl: 'mock-drawing-snapshot-url',
       estimateId: 'mock-estimate-id',
     });

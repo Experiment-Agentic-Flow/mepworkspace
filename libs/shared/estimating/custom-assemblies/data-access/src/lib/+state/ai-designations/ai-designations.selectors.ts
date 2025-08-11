@@ -6,12 +6,13 @@ const getAssembliesState = createFeatureSelector<AssembliesState>(ASSEMBLIES_FEA
 const getAISchedules = createSelector(getAssembliesState, (state) => state.aiSchedules);
 const getShowAISchedulesPreviewPanel = createSelector(getAssembliesState, (state) => state.showAISchedulesPreviewPanel);
 const getAiSelectedDrawing = createSelector(getAssembliesState, (state) => state.aiSelectedDrawing);
-const getAiDesignationsOrchestrationRequest = createSelector(getAssembliesState, (state) => state.aiDesignationsOrchestrationRequest
-);
+const getAiDesignationsOrchestrationRequest = createSelector(getAssembliesState, (state) => state.aiDesignationsOrchestrationRequest);
+const getAiSchedules = createSelector(getAssembliesState, (state) => state.aiSchedules);
 
 export const aiDesignationsQuery = {
   getAISchedules,
   getShowAISchedulesPreviewPanel,
   getAiSelectedDrawing,
-  getAiDesignationsOrchestrationRequest
+  getAiDesignationsOrchestrationRequest,
+  getAiSchedules,
 };

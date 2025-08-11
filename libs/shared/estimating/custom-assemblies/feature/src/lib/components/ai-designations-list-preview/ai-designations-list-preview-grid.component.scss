@@ -1,0 +1,99 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+#assembliesGridContainer {
+  height: 100%;
+  background: $col_white;
+}
+
+#noListsContainer,
+#noSelectedListContainer,
+#noAssembliesContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(100% - 50px);
+  width: 100%;
+}
+
+#noListsCard,
+#noSelectedListCard,
+#noAssembliesCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 400px;
+  height: 213px;
+  background-color: $col_gray_light;
+  border-radius: 32px;
+
+  background-repeat: no-repeat;
+  background-position: 50% 16%;
+}
+
+#noSelectedListCard {
+  background-image: url('/assets/estimation/images/no-selected-folder.svg');
+}
+
+#noAssembliesCard {
+  background-image: url('/assets/estimation/images/sad-faces.svg');
+}
+
+#noListsCard {
+  background-image: url('/assets/estimation/images/no-selected-folder.svg');
+}
+
+.no-assemblies-content {
+  margin-top: 23%;
+}
+
+#noListsMessage,
+#noSelectedListMessage {
+  margin-top: 23%;
+}
+
+#noListsMessage,
+#noSelectedListMessage,
+#noAssembliesMessage {
+  display: inline-block;
+  width: 100%;
+  font-size: 18px;
+  font-weight: 600;
+  height: 30px;
+  text-align: center;
+  user-select: none;
+}
+
+#noListsDescription,
+#noSelectedListDescription,
+#noAssembliesDescription {
+  width: 390px;
+  text-align: center;
+  user-select: none;
+}
+
+:host ::ng-deep #assembliesGrid .dx-sortable-dragging .dx-datagrid {
+  border-style: dashed;
+  border-width: 1px;
+  border-color: $col_trimble_blue;
+  background-color: $col_gray_neutral_light;
+  tr.dx-row.dx-data-row {
+    border: none;
+  }
+}
+
+:host ::ng-deep .dx-item.dx-toolbar-item.dx-toolbar-label.displayListName {
+  font-size: small;
+  font-style: italic;
+  .dx-item-content.dx-toolbar-item-content {
+    margin-left: 10px;
+    width: 100%;
+  }
+}
+
+::ng-deep #assembliesGridContainer .text-truncate.dx-template-wrapper {
+  margin-right: 0px
+}
+
+
+
