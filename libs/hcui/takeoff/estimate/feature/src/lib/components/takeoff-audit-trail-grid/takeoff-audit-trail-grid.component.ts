@@ -416,16 +416,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           .pipe(
             map(
               (rows) =>
-                rows.length != 1 ||
-                rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
+                rows.length != 1 || rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
             )
           ),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
-              rows?.length == 1 &&
-              !rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
+              rows?.length == 1 && !rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
                 ? this.translocoService.translate('estimateTakeoffFeature.linkButtonTooltip')
                 : this.translocoService.translate('estimateTakeoffFeature.disabledLinkButtonTooltip')
             )
@@ -445,17 +443,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             map(
               (rows) =>
                 rows.length != 1 ||
-                rows.every(
-                  (row) => !row.annotationGroupId || row.isAutomaticFitting || row.catalog === Catalog.Typical
-                )
+                rows.every((row) => !row.annotationGroupId || row.isAutomaticFitting || row.catalog === Catalog.Typical)
             )
           ),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            if (
-              rows?.length == 1 &&
-              rows.every((row) => !!row.annotationGroupId && row.catalog !== Catalog.Typical)
-            ) {
+            if (rows?.length == 1 && rows.every((row) => !!row.annotationGroupId && row.catalog !== Catalog.Typical)) {
               if (rows.every((row) => row.isAutomaticFitting)) {
                 return this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip');
               } else {
