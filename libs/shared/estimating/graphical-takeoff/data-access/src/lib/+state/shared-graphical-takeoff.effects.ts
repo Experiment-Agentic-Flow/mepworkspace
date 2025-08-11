@@ -1,6 +1,7 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
@@ -8,6 +9,9 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import {
   DrawingsFacade,
   getDrawingsWithAnnotations,
+  nextDrawingSuccess,
+  previousDrawingSuccess,
+  selectDrawing,
   setDrawingHasAnnotations,
   setDrawingHasNoAnnotations,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
@@ -18,7 +22,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import { Observable, Subject, of, zip } from 'rxjs';
-import { filter, map, skip, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { filter, map, skip, switchMap, take, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
 import { CanvasManager } from '../framework/canvas-manager';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { SharedGraphicalTakeoffFacade } from './shared-graphical-takeoff.facade';
@@ -278,9 +282,22 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     { dispatch: false }
   );
 
+  resetCurrentAnnotationGroupInMPR$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(selectDrawing, nextDrawingSuccess, previousDrawingSuccess),
+        filter(() => this.sharedGraphicalTakeoffFacade.isMultiPageRunInProgress()),
+        tap(() => {
+          this.annotationsApi.resetCurrentAnnotationGroup();
+        })
+      ),
+    { dispatch: false }
+  );
+
   constructor(
     private readonly actions$: Actions,
     private readonly annotationsFacade: AnnotationsFacade,
+    private readonly annotationsApi: AnnotationsApi,
     private readonly autocountFacade: AutocountFacade,
     private readonly autoRenameApi: AutoRenameApi,
     private readonly canvasManager: CanvasManager,
