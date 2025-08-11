@@ -163,6 +163,7 @@ export class CreateLaborPayloadModelSaved implements Action {
 //BEGIN EQUIPMENT
 export class LoadEquipment implements Action {
   readonly type = CloseoutActionTypes.LoadEquipment;
+  constructor(public estimateId: string) {}
 }
 
 export class UnloadEquipment implements Action {

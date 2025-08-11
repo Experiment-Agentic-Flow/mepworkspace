@@ -66,6 +66,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { EstimateCloseoutQuotesComponent } from './components/estimate-closeout/estimate-closeout-quotes/estimate-closeout-quotes.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepNoDataPlaceholderComponent} from '@hcworkspace/shared/user-interface/mep-no-data-placeholder'
+import { EquipmentResolverService } from './services/equipment-resolver-service.service';
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -119,7 +120,8 @@ export const estimateCloseoutRoutes = (menuType) => [
           menuItemIds: ['menuRentalEquipment', 'menuCloseout'],
         },
         resolve: {
-          breadcrumbData: CloseoutBreadcrumbResolver
+          breadcrumbData: CloseoutBreadcrumbResolver,
+          EquipmentResolverService
         },
       },
       {

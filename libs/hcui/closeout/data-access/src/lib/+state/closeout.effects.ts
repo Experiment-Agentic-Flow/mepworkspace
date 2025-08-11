@@ -160,10 +160,9 @@ export class CloseoutEffects {
   loadEquipment$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.CloseoutActionTypes.LoadEquipment),
-      withLatestFrom(this.closeoutPartialStateStore$),
       fetch({
         run: (action: CloseoutActions.LoadEquipment, state: any) => {
-          return this.closeoutService.getEquipment(state.estimates.selectedEstimate.id).pipe(
+          return this.closeoutService.getEquipment(action.estimateId).pipe(
             map((data) => {
               return new CloseoutActions.EquipmentLoaded(data);
             })
@@ -171,7 +170,6 @@ export class CloseoutEffects {
         },
         onError: (action: CloseoutActions.LoadEquipment, error) => {
           console.error('Error', error);
-          this.apiErrorRaise(error, 'LoadEquipment');
           return new CloseoutActions.EquipmentLoadError(error);
         },
       })
