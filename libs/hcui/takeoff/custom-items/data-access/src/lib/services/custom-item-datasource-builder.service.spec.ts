@@ -12,6 +12,7 @@ import { StateService } from '../application-services/state.service';
 import { CustomItemDataSourceBuilderService } from './custom-item-datasource-builder.service';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 jest.mock('devextreme-aspnet-data-nojquery', () => {
   return {
@@ -31,7 +32,8 @@ describe('CustomItemDataSourceBuilderService', () => {
     });
 
     const mepToastServiceStub = MockService(MepToastService);
-    estimateItemUpdateNotificationsService = MockService(EstimateItemUpdateNotificationsService);    
+    estimateItemUpdateNotificationsService = MockService(EstimateItemUpdateNotificationsService);
+    spyOnAllFunctions(estimateItemUpdateNotificationsService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -181,7 +183,7 @@ describe('CustomItemDataSourceBuilderService', () => {
     expect(toastService.error).toHaveBeenCalledWith('load error');
   });
 
-  it('should notify audit trail update service when item is updated', () => {
+  it('should notify estimate item update when item is updated', () => {
     // Arrange
     const createStoreMock = jest.spyOn(AspNetData, 'createStore');
     let configuredOptions: AspNetData.Options;
@@ -193,8 +195,7 @@ describe('CustomItemDataSourceBuilderService', () => {
       return store;
     });
 
-    const service = TestBed.inject(CustomItemDataSourceBuilderService);    
-    jest.spyOn(estimateItemUpdateNotificationsService, 'notifyEstimateItemUpdate');
+    const service = TestBed.inject(CustomItemDataSourceBuilderService);
 
     // Act
     service.getDataSourceConfiguration(null);

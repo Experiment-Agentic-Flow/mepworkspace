@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  effect,
   EventEmitter,
   inject,
   Input,
@@ -61,7 +62,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
-  private estimateItemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
+  private itemUpdates: Signal<number | null> = inject(EstimateItemUpdateNotificationsService).getEstimateItemUpdates();
 
   constructor(
     private estimateLineItemService: EstimateLineItemService,
@@ -72,7 +73,15 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private estimatesApi: EstimatesApi,
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private authenticateApi: AuthenticateApi
-  ) {}
+  ) {
+     effect(() => {
+      const update = this.itemUpdates();
+      if (update) {
+        // Refresh the audit trail when an estimate item is updated
+        this.refreshAuditTrail();
+      }
+    });
+  }
 
   ngOnInit() {
     this.currencySymbol$ = this.hcuiEstimatesApi.currencySymbol$;
@@ -119,17 +128,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           this.reloadAuditTrail();
         }
       });
-
-    this.estimateItemUpdateNotificationsService
-      .getEstimateItemUpdates()
-      .pipe(
-        takeWhile(() => this.alive),
-        filter((update) => !!update)
-      )
-      .subscribe(() => {
-        // Refresh the audit trail when an estimate item is updated
-        this.refreshAuditTrail();
-      });
+   
   }
 
   onSelectItemId(id: string) {
@@ -167,10 +166,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.takeoffFacade.resetIsDuplicatedSuccessfully();
   }
 
-  // onReplacementSuccess() {
-  //   this.auditTrailGrid.clearRowSelection();
-  //   this.refreshAuditTrail();
-  // }
+  onReplacementSuccess() {
+    this.auditTrailGrid.clearRowSelection();
+    this.refreshAuditTrail();
+  }
 
   refreshAuditTrail() {
     this.auditTrailGrid.refreshGrid();
