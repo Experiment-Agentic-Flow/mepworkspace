@@ -224,6 +224,16 @@ export const editTypicalFailed = createAction(
   props<{ errorMessage: string }>()
 );
 
+export const includeAnnotation = createAction(
+  '[TakeoffOrchestrator] Include Annotation',
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
+);
+
+export const includeAnnotationFailed = createAction(
+  '[TakeoffOrchestrator] Include Annotation Failed',
+  props<{ errorMessage: string }>()
+);
+
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorDisconnected,
   takeoffCreated,
