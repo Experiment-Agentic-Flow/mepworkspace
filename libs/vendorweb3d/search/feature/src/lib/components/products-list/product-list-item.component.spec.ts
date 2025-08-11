@@ -1,13 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductListItemComponent } from './product-list-item.component';
 import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange } from '@angular/core';
-import { Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 import { EventEmitter } from '@angular/core';
 import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
 import { DxButtonModule } from 'devextreme-angular';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
-const MOCK_ITEM: Product = {
+const MOCK_ITEM: ProductDetails = {
   id: 1,
   manufacturer: 'Manufacturer 1',
   description: 'Material 1',
@@ -15,7 +15,21 @@ const MOCK_ITEM: Product = {
   image: 'Image 1',
   path: '',
   isFergusonApproved: false,
-  fileTypes: ['itm'],
+  files: [
+    {
+      id: 'file1',
+      productId: 1,
+      fileName: 'File 1',
+      image: 'Image 1',
+      fileType: 'itm',
+      applicationVersion: null,
+    },
+  ],
+  material: '',
+  downloadPath: {
+    advanced: '',
+    basic: '',
+  }
 };
 
 describe('ProductListItemComponent', () => {

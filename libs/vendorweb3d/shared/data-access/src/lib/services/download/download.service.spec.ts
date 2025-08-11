@@ -75,7 +75,7 @@ describe('DownloadFilesService', () => {
 
     it('should get download files successfully', () => {
       const mockItems = { items: [], totalCount: 0 };
-      const payload = [{ productId: 1, fileTypes: ['itm'] }];
+      const payload = [{ productId: 1, items: [{ fileType: 'itm', applicationVersion: null }] }];
       const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
       downloadFilesService.downloadFiles(payload, challenge).subscribe((data) => {
         expect(data).toEqual(MOCK_DOWNLOAD_FILES);
@@ -88,7 +88,7 @@ describe('DownloadFilesService', () => {
     });
 
     it('should handle errors when getting download history', () => {
-      const params = [{ productId: 1, fileTypes: ['itm'] }];
+      const params = [{ productId: 1, items: [{ fileType: 'itm', applicationVersion: null }] }];
       const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
       downloadFilesService.downloadFiles(params, challenge).subscribe({
         next: () => fail('should have failed with a 400 error'),

@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ProductSelectionService } from './product-selection.service';
+import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('ProductSelectionService', () => {
   let service: ProductSelectionService;
@@ -78,8 +79,22 @@ describe('ProductSelectionService', () => {
         image: '',
         path: '',
         isFergusonApproved: false,
-        fileTypes: ['itm'],
-      },
+        files: [
+          {
+            id: 'file1',
+            productId: 1,
+            fileName: 'File 1',
+            image: 'Image 1',
+            fileType: 'itm',
+            applicationVersion: null,
+          },
+        ],
+        material: '',
+        downloadPath: {
+          advanced: '',
+          basic: '',
+        },
+      } as ProductDetails,
       {
         id: 2,
         manufacturer: `manufacturer1`,
@@ -88,8 +103,22 @@ describe('ProductSelectionService', () => {
         image: '',
         path: '',
         isFergusonApproved: false,
-        fileTypes: ['itm'],
-      },
+        files: [
+          {
+            id: 'file1',
+            productId: 1,
+            fileName: 'File 1',
+            image: 'Image 1',
+            fileType: 'itm',
+            applicationVersion: null,
+          },
+        ],
+        material: '',
+        downloadPath: {
+          advanced: '',
+          basic: '',
+        },
+      } as ProductDetails,
     ];
 
     service.selectAllProductsOnPage([1], pageNumber);
@@ -111,8 +140,22 @@ describe('ProductSelectionService', () => {
         image: '',
         path: '',
         isFergusonApproved: false,
-        fileTypes: ['itm'],
-      },
+        files: [
+          {
+            id: 'file1',
+            productId: 1,
+            fileName: 'File 1',
+            image: 'Image 1',
+            fileType: 'itm',
+            applicationVersion: null,
+          },
+        ],
+        material: '',
+        downloadPath: {
+          advanced: '',
+          basic: '',
+        },
+      } as ProductDetails,
       {
         id: 2,
         manufacturer: `manufacturer1`,
@@ -121,8 +164,22 @@ describe('ProductSelectionService', () => {
         image: '',
         path: '',
         isFergusonApproved: false,
-        fileTypes: ['itm'],
-      },
+        files: [
+          {
+            id: 'file1',
+            productId: 1,
+            fileName: 'File 1',
+            image: 'Image 1',
+            fileType: 'itm',
+            applicationVersion: null,
+          },
+        ],
+        material: '',
+        downloadPath: {
+          advanced: '',
+          basic: '',
+        },
+      } as ProductDetails,
     ];
 
     service.selectAllProductsOnPage(productIds, pageNumber);
@@ -143,8 +200,22 @@ describe('ProductSelectionService', () => {
         image: '',
         path: '',
         isFergusonApproved: false,
-        fileTypes: ['itm'],
-      },
+        files: [
+          {
+            id: 'file1',
+            productId: 1,
+            fileName: 'File 1',
+            image: 'Image 1',
+            fileType: 'itm',
+            applicationVersion: null,
+          },
+        ],
+        material: '',
+        downloadPath: {
+          advanced: '',
+          basic: '',
+        },
+      } as ProductDetails,
       {
         id: 2,
         manufacturer: `manufacturer1`,
@@ -153,8 +224,22 @@ describe('ProductSelectionService', () => {
         image: '',
         path: '',
         isFergusonApproved: false,
-        fileTypes: ['itm'],
-      },
+        files: [
+          {
+            id: 'file1',
+            productId: 1,
+            fileName: 'File 1',
+            image: 'Image 1',
+            fileType: 'itm',
+            applicationVersion: null,
+          },
+        ],
+        material: '',
+        downloadPath: {
+          advanced: '',
+          basic: '',
+        },
+      } as ProductDetails,
     ];
 
     service.deselectAllProductsOnPage(pageNumber);

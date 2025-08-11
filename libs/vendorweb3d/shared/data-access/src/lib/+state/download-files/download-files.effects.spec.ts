@@ -112,7 +112,7 @@ describe('DownloadFilesEffects', () => {
 
   describe('downloadFiles$', () => {
     const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
-    const params = [{ productId: 1, fileTypes: ['itm'] }];
+    const params = [{ productId: 1, items: [{ fileType: 'itm', applicationVersion: null }] }];
 
     it('should fetch all download files for the user and dispatch downloadFilesSuccess', () => {
       jest.spyOn(downloadService, 'downloadFiles').mockReturnValue(of(MOCK_DOWNLOAD_FILES));
