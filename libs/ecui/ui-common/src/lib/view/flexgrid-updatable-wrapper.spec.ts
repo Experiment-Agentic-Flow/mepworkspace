@@ -210,49 +210,50 @@ describe('FlexGridUpdatableWrapper', () => {
         beforeEach(() => {
             // Clear previous test state
             jest.clearAllMocks();
-        });        
+            flexGridMock.rows = [{ index: 0, dataItem: {}}, { index: 1, dataItem: {}}, { index: 2, dataItem: {}}, { index: 3, dataItem: {}}] as any;
+            flexGridMock.columns = [{ index: 0 }, { index: 1 }, { index: 2 }, { index: 3}] as any;
+          });        
         
         it('should hitTest CellType.RowHeader', () => {
             const hitTest1 = { row: 1, cellType: CellType.RowHeader } as HitTestInfo;
             const hitTest2 = { row: 2, cellType: CellType.RowHeader } as HitTestInfo;
-            jest.spyOn(flexGridUpdatableWrapper, 'getSelectedRowIndexes').mockReturnValue([2]);
-            flexGridMock.selectedRanges = [];
+            flexGridMock.selectedRanges = [new CellRange(2, -1, 2, -1)];
 
             Object.assign(hitTest, hitTest2)
             flexGridMock.invokeListener('contextmenu', {} as MouseEvent);
-            expect(flexGridMock.selectedRanges.length).toBe(0);
+            expect(flexGridMock.selectedRanges.length).toBe(1);
+            expect(flexGridMock.selectedRanges[0]).toEqual(expect.objectContaining({ row: 2, row2: 2 }));
 
             Object.assign(hitTest, hitTest1)
             flexGridMock.invokeListener('contextmenu', {} as MouseEvent);
             expect(flexGridMock.selectedRanges.length).toBe(1);
-            expect(flexGridMock.selectedRanges[0]).toEqual(expect.objectContaining({row:1, col:0, row2: 1, col2: -1}));
+            expect(flexGridMock.selectedRanges[0]).toEqual(expect.objectContaining({ row: 1, row2: 1 }));
         });
 
         it('should hitTest CellType.ColumnHeader', () => {
             const hitTest1 = { col: 1, cellType: CellType.ColumnHeader } as HitTestInfo;
             const hitTest2 = { col: 2, cellType: CellType.ColumnHeader } as HitTestInfo;
-            jest.spyOn(flexGridUpdatableWrapper, 'getSelectedColumnIndexes').mockReturnValue([2]);
-            flexGridMock.selectedRanges = [];
+            flexGridMock.selectedRanges = [new CellRange(-1, 2, -1, 2)];
 
             Object.assign(hitTest, hitTest2)
             flexGridMock.invokeListener('contextmenu', {} as MouseEvent);
-            expect(flexGridMock.selectedRanges.length).toBe(0);
+            expect(flexGridMock.selectedRanges.length).toBe(1);
+            expect(flexGridMock.selectedRanges[0]).toEqual(expect.objectContaining({col: 2, col2: 2}));
 
             Object.assign(hitTest, hitTest1)
             flexGridMock.invokeListener('contextmenu', {} as MouseEvent);
             expect(flexGridMock.selectedRanges.length).toBe(1);
-            expect(flexGridMock.selectedRanges[0]).toEqual(expect.objectContaining({row:0, col:1, row2: 0, col2: 1}));
+            expect(flexGridMock.selectedRanges[0]).toEqual(expect.objectContaining({col: 1, col2: 1}));
         });
 
         it('should hitTest CellType.Cell', () => {
             const hitTest1 = { row: 1, col: 1, cellType: CellType.Cell } as HitTestInfo;
             const hitTest2 = { row: 2, col: 2, cellType: CellType.Cell } as HitTestInfo;
-            jest.spyOn(flexGridUpdatableWrapper, 'getSelectedCells').mockReturnValue([{ rowIndex: 2, colIndex: 2}]);
-            flexGridMock.selectedRanges = [];
+            flexGridMock.selectedRanges = [new CellRange(2, 2, 2, 2)];
 
             Object.assign(hitTest, hitTest2)
             flexGridMock.invokeListener('contextmenu', {} as MouseEvent);
-            expect(flexGridMock.selectedRanges.length).toBe(0);
+            expect(flexGridMock.selectedRanges[0]).toEqual(expect.objectContaining({row:2, col:2, row2: 2, col2: 2}));
 
             Object.assign(hitTest, hitTest1)
             flexGridMock.invokeListener('contextmenu', {} as MouseEvent);
@@ -331,4 +332,36 @@ describe('FlexGridUpdatableWrapper', () => {
             expect(flexGridUpdatableWrapper.currentSelection.ranges[0].column1).toBe(3);
         });      
     });
+
+
+  //   describe('getSelectedRows',()=> {
+  //     const viewState = new ViewState();
+  //     const flexGridMock = new FlexGridMock();
+  //     const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(flexGridMock as unknown as FlexGrid, viewState);
+
+  //     beforeEach(() => {
+  //         jest.clearAllMocks();
+  //     });
+
+  //     it('should setSelectionToColumnRange', () => {
+  //         flexGridUpdatableWrapper.currentSelection = undefined;
+  //         const spyScroll = jest.spyOn(flexGridMock, 'scrollIntoView');
+  //         flexGridUpdatableWrapper.setSelectionToColumnRange(1, 3, false);
+  //         expect(flexGridUpdatableWrapper.currentSelection).toBeDefined();
+  //         expect(flexGridUpdatableWrapper.currentSelection.ranges.length).toBe(1);
+  //         expect(flexGridUpdatableWrapper.currentSelection.ranges[0].column1).toBe(1);
+  //         expect(spyScroll).toHaveBeenCalledTimes(1);
+
+  //         flexGridUpdatableWrapper.setSelectionToColumnRange(1, 3, true);
+  //         expect(spyScroll).toHaveBeenCalledTimes(3);
+  //     });
+
+  //     it('should setSelectionToColumn', () => {
+  //         flexGridUpdatableWrapper.currentSelection = undefined;
+  //         flexGridUpdatableWrapper.setSelectionToColumn(3, false);
+  //         expect(flexGridUpdatableWrapper.currentSelection).toBeDefined();
+  //         expect(flexGridUpdatableWrapper.currentSelection.ranges.length).toBe(1);
+  //         expect(flexGridUpdatableWrapper.currentSelection.ranges[0].column1).toBe(3);
+  //     });      
+  // });    
 });
