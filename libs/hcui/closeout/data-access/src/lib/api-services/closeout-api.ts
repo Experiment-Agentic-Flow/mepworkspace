@@ -20,8 +20,8 @@ export class CloseoutApi implements HcuiCloseoutApi {
     this.closeoutFacade.loadSubcontractors();
   } 
 
-  loadEquipment() {
-    this.closeoutFacade.loadEquipment();
+  loadEquipment(estimateId: string) {
+    this.closeoutFacade.loadEquipment(estimateId);
   }
   
   loadGeneralExpense() {

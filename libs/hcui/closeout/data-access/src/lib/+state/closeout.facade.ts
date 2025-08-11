@@ -139,9 +139,10 @@ export class CloseoutFacade {
   }
   //END LABOR
 
+
   //BEGIN EQUIPMENT
-  loadEquipment() {
-    this.store.dispatch(new CloseoutActions.LoadEquipment());
+  loadEquipment(estimateId: string) {
+    this.store.dispatch(new CloseoutActions.LoadEquipment(estimateId));
   }
 
   equipmentLoadErrorDispatch(error: string) {
