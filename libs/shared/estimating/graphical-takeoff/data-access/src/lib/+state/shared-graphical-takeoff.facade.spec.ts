@@ -1648,19 +1648,17 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const store = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-
-      const selectionRectangle = <any>{
-        x: 0,
-        y: 0,
-        width: 100,
-        height: 100,
-        groupId: '123456'
-      };
-
-      facade.saveSelectionRectangle(selectionRectangle);
+      const patternCoords = {tl: {x: 100, y: 1000} };
+      const rectCoords = {tr: {x: 100, y: 1000} };
+      
+      facade.saveSelectionRectangle(rectCoords, patternCoords);
 
       expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.saveSelectionRectangle({ rectangleToSave: {groupId: '123456'} }));
+      expect(dispatchSpy).toHaveBeenCalledWith(SharedGraphicalTakeoffActions.saveSelectionRectangle({ 
+        rectangleToSave: {
+          rectCoords: rectCoords,
+          patternCoords: patternCoords,
+        } }));
     });
   });
 
