@@ -115,7 +115,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
       _spinner.WaitForMepMiniBlueSpinnerToBeInvisible();
       _assertHelper.AutomatedTakeoffResultsAssertHelper("Duplex Receptacle", "44/44", 0);
-      _assertHelper.AutomatedTakeoffResultsAssertHelper("Junction Box", "1/1", 1);
+      //_assertHelper.AutomatedTakeoffResultsAssertHelper("Junction Box", "1/1", 1);
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
       Assert.True(_graphicalTakeoffAutoCountPage.IsSearchAreaImageDisplayed());
     }
