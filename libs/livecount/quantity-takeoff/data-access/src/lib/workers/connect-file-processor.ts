@@ -195,8 +195,7 @@ export class ConnectFileProcessor {
           this.propagateItemTypeChangeToChildElement(childItem, changeSetMap);
 
           return childItem;
-        })
-        .filter((item) => item !== null) as ConnectFileItem[];
+        });
       // Add child items to result
       result.push(...childItems);
 
@@ -226,10 +225,7 @@ export class ConnectFileProcessor {
   ): void {
     // Get parent change set directly using the child's parentId
     const parentId = childItem.parentId;
-    if (!parentId) {
-      return; // Early return if there's no parent ID
-    }
-
+    
     // Get parent change set using the parentId
     const parentChangeSet = changeSetMap.get(parentId);
 
