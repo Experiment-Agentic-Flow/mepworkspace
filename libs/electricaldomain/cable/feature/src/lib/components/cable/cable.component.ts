@@ -117,15 +117,16 @@ export class CableComponent {
   }
 
   initializeCable(prjId: string, cableId: string): void {
+    if(this.uiConfigReaderService.getUiConfig('cable.navigation.protection').visible && !this.noExternalNavRequired){
+      this.protectivedDeviceFacade.getCombinationOptionsForConductor(prjId, cableId);
+    }
     this.store.dispatch(getCableOptions({ projectId: prjId, cableId: cableId }));
     this.cableFacade.fetchedCable$.pipe().subscribe((cable => {
       if (cable !== null && cable !== undefined) {
         this.cable = cable;
       }
     }));
-    if(this.uiConfigReaderService.getUiConfig('cable.navigation.protection').visible && !this.noExternalNavRequired){
-      this.protectivedDeviceFacade.getCombinationOptionsForConductor(prjId, cableId);
-    }
+    
   }
 
   saveCable(projectId: string, cableId: string, cable: ViewCable): void {
