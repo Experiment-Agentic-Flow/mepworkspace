@@ -56,6 +56,9 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
 
   showItemPicker = true;
   disableItemPicker = false;
+  
+  showLinkedItemsButton = true;
+  disableLinkedItemsButton = false;
 
   variableKey = 'variable';
   showAddItemScreen: boolean;
@@ -65,7 +68,8 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   keepAnnotationSelected: boolean;
 
   public noItemSelectedMessage = "";
-  public addItemOrAssemblyButtonLabel = "";
+  public addItemButtonLabel = "";
+  public linkedItemsButtonLabel = "";
   public itemCalculatorLabel = "";
   public itemCalculatorPassPrefix = "";
   public showingPassReview = false;
@@ -139,7 +143,8 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     this.noItemSelectedMessage = this.translocoService.translate("canvasSidePanel.noItemSelectedMessage");
     this.itemCalculatorLabel = this.translocoService.translate("canvasSidePanel.itemCalculator");
     this.itemCalculatorPassPrefix = this.translocoService.translate("passes.passReviewPrefix");
-    this.addItemOrAssemblyButtonLabel = this.translocoService.translate("canvasSidePanel.addItemOrAssemblyButton");
+    this.addItemButtonLabel = this.translocoService.translate("canvasSidePanel.addItemButton");
+    this.linkedItemsButtonLabel = this.translocoService.translate("canvasSidePanel.linkedItemsButton");
   }  
 
   ngOnDestroy(): void {
@@ -264,5 +269,9 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   onSelectAnnotationGroup(event: string) {
     const annotationGroupId = event;
     this.graphicalTakeoffApi.selectAnnotationsByGroupIds([annotationGroupId], true);
+  }
+
+  showLinkedItems() {
+    console.log('Show linked items functionality will be implemented later');
   }
 }
