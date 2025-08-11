@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
-import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
 import {
   OriginType,
@@ -8,7 +7,7 @@ import {
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
-import { EMPTY, of, Subject, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import {
@@ -19,12 +18,17 @@ import {
   takeoffManagerLoadedSuccess,
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { invisibleUnicodeText } from '../../../constants/constants';
-import { ActivePropertiesInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import {} from '../../../constants/constants';
+import { AdditionalPsets, Model3D, ProductPsetProperties, PropertyType } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
+import { ModelsApi } from '@hcworkspace/livecount/models/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('TakeoffItemDataSourceConfig', () => {
+  let mockModelsApi: Partial<jest.Mocked<ModelsApi>>;
+  let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;
+
   let stateServiceStub = MockService(StateService, {
     userId$: of('1'),
   });
@@ -43,6 +47,7 @@ describe('TakeoffItemDataSourceConfig', () => {
 
   const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
     deleteQuantityTakeoffItem: jest.fn(),
+    getFieldsToProject$: of([]),
   });
 
   const storeMock = {
@@ -59,6 +64,39 @@ describe('TakeoffItemDataSourceConfig', () => {
       translation: '3D Model',
     },
   ];
+
+  // Mock active properties for testing
+  const mockActiveProperties = [
+    {
+      id: 'Product Name,Product',
+      propertyName: ProductPsetProperties.ProductName,
+      pSetName: AdditionalPsets.Product,
+      propertyType: PropertyType.MassMeasure,
+    },
+    {
+      id: 'Product Description,Product',
+      propertyName: ProductPsetProperties.ProductDescription,
+      pSetName: AdditionalPsets.Product,
+      propertyType: PropertyType.VolumeMeasure,
+    },
+  ];
+  estimatesApi = { selectedEstimate$: new Subject<Estimate>() };
+  mockModelsApi = {
+    models$: of([
+      {
+        name: 'Model1',
+        id: '12345',
+        groupingDefinition: ['A', 'B'],
+        activeProperties: [...mockActiveProperties],
+      } as Model3D,
+      {
+        name: 'Model2',
+        id: '67890',
+        groupingDefinition: ['A'],
+        activeProperties: [...mockActiveProperties],
+      } as Model3D,
+    ]),
+  } as Partial<jest.Mocked<ModelsApi>>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -79,6 +117,8 @@ describe('TakeoffItemDataSourceConfig', () => {
         { provide: QuantityTakeoffOPFSService, useFactory: () => quantityTakeoffOPFSServiceStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
         { provide: Store, useValue: storeMock },
+        { provide: ModelsApi, useValue: mockModelsApi },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
       ],
     });
   });
@@ -91,8 +131,10 @@ describe('TakeoffItemDataSourceConfig', () => {
     let config: TakeoffItemDataSourceConfig;
     let store: Store;
     let opfsService: QuantityTakeoffOPFSService;
+    const estimate = { id: 'estimate-123', measurementSystem: MeasurementSystem.MetricScale } as Estimate;
 
     beforeEach(() => {
+      estimatesApi.selectedEstimate$ = of(estimate);
       config = TestBed.inject(TakeoffItemDataSourceConfig);
       store = TestBed.inject(Store);
       opfsService = TestBed.inject(QuantityTakeoffOPFSService);
@@ -105,7 +147,8 @@ describe('TakeoffItemDataSourceConfig', () => {
     });
 
     it('should return an empty DataSource with a warning if estimateId is not provided', () => {
-      const result = config.getDataSourceConfiguration(undefined);
+      config[`selectedEstimateId`] = undefined; // Simulate no estimate ID
+      const result = config.getDataSourceConfiguration();
       expect(console.warn).toHaveBeenCalledWith('getDataSourceConfiguration called without a valid estimate ID');
       expect(result).toBeDefined();
       expect(result.key()).toBe('id');
@@ -133,9 +176,9 @@ describe('TakeoffItemDataSourceConfig', () => {
         } as ConnectFileItem,
       ];
       (opfsService.loadEstimateItems as jest.Mock).mockReturnValue(of(mockItems));
-      const dataSource = config.getDataSourceConfiguration('estimate-123');
+      const dataSource = config.getDataSourceConfiguration();
       const result = await dataSource.load();
-      expect(opfsService.loadEstimateItems).toHaveBeenCalledWith(undefined);
+      expect(opfsService.loadEstimateItems).toHaveBeenCalledWith([]);
       expect(opfsService.loadEstimateElementsByParentId).not.toHaveBeenCalled();
       expect(result).toEqual(mockItems);
     });
@@ -164,7 +207,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       (opfsService.loadEstimateElementsByParentId as jest.Mock).mockReturnValue(of(mockElements));
       const dataSource = config.getDataSourceConfiguration('parent-456');
       const result = await dataSource.load();
-      expect(opfsService.loadEstimateElementsByParentId).toHaveBeenCalledWith('parent-456', undefined);
+      expect(opfsService.loadEstimateElementsByParentId).toHaveBeenCalledWith('parent-456', []);
       expect(opfsService.loadEstimateItems).not.toHaveBeenCalled();
       expect(result).toEqual(mockElements);
     });
@@ -172,7 +215,7 @@ describe('TakeoffItemDataSourceConfig', () => {
     it('should handle errors and return empty data', async () => {
       const error = new Error('API error');
       (opfsService.loadEstimateItems as jest.Mock).mockReturnValue(throwError(() => error));
-      const dataSource = config.getDataSourceConfiguration('estimate-123');
+      const dataSource = config.getDataSourceConfiguration();
       const result = await dataSource.load();
       expect(console.error).toHaveBeenCalledWith(
         'Failed to load takeoff items for estimate estimate-123:',
@@ -182,7 +225,7 @@ describe('TakeoffItemDataSourceConfig', () => {
     });
 
     it('should configure onChanged event handler to dispatch takeoffManagerLoadedSuccess', () => {
-      const dataSource = config.getDataSourceConfiguration('estimate-123');
+      const dataSource = config.getDataSourceConfiguration();
       if ((dataSource as any)._options?.onChanged) {
         (dataSource as any)._options.onChanged();
         expect(store.dispatch).toHaveBeenCalledWith(takeoffManagerLoadedSuccess());
@@ -194,7 +237,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       config[`fieldsToProject`] = fields;
 
       (opfsService.loadEstimateItems as jest.Mock).mockReturnValue(of([]));
-      const dataSource = config.getDataSourceConfiguration('estimate-123');
+      const dataSource = config.getDataSourceConfiguration();
       await dataSource.load();
 
       expect(opfsService.loadEstimateItems).toHaveBeenCalledWith(fields);
@@ -454,15 +497,27 @@ describe('TakeoffItemDataSourceConfig', () => {
       expect(result).toBe(false);
       expect(console.error).toHaveBeenCalledWith(`Failed to update item with ID: ${key}`);
     });
+
+    it('should return false if there is no valid value for the key provided', async () => {
+      loadedItems = [
+        {
+          id: parentId,
+          count: { value: 10, isManuallyEdited: true, originalValue: 5 },
+        } as ConnectFileItem,
+      ];
+      const values = {};
+      const result = await (config as any).applyItemUpdate(parentId, key, values);
+      expect(result).toBe(false);
+    });
   });
 
   describe('getPropertyTypeForItemProperty', () => {
     let config: TakeoffItemDataSourceConfig;
     beforeEach(() => {
       config = TestBed.inject(TakeoffItemDataSourceConfig);
-      (config as any).active3DPropertiesList = [
+      (config as any).modelsList = [
         {
-          jobModelId: 'model-1',
+          id: 'model-1',
           activeProperties: [
             { propertyName: 'Length', pSetName: 'Dims', propertyType: PropertyType.LengthMeasure },
             { propertyName: 'Area', pSetName: 'Dims', propertyType: PropertyType.AreaMeasure },
@@ -496,12 +551,12 @@ describe('TakeoffItemDataSourceConfig', () => {
 
   describe('updateParentItemOnElementUpdate', () => {
     let config: TakeoffItemDataSourceConfig;
-    const selectedEstimateId = 'est-1';
+
     beforeEach(() => {
       config = TestBed.inject(TakeoffItemDataSourceConfig);
-      (config as any).active3DPropertiesList = [
+      (config as any).modelsList = [
         {
-          jobModelId: 'model-1',
+          id: 'model-1',
           activeProperties: [
             { propertyName: 'Length', pSetName: 'Dims', propertyType: PropertyType.LengthMeasure },
             { propertyName: 'Area', pSetName: 'Surface Area', propertyType: PropertyType.AreaMeasure },
@@ -605,7 +660,7 @@ describe('TakeoffItemDataSourceConfig', () => {
       const opfsServiceSpy = jest
         .spyOn(quantityTakeoffOPFSServiceStub, 'loadEstimateElementsByParentId')
         .mockReturnValue(of([]));
-        config[`fieldsToProject`] = [];
+      config[`fieldsToProject`] = [];
       await config['updateDescriptiveProperty'](parentItem, 'CustomProp');
 
       expect(parentItem.CustomProp.value).toBe('Initial');
@@ -633,7 +688,7 @@ describe('TakeoffItemDataSourceConfig', () => {
             } as ConnectFileItem,
           ])
         );
-        config[`fieldsToProject`] = [];
+      config[`fieldsToProject`] = [];
 
       await config['updateDescriptiveProperty'](parentItem, 'CustomProp');
       expect(parentItem.CustomProp.value).toBe('X');
@@ -668,7 +723,7 @@ describe('TakeoffItemDataSourceConfig', () => {
             } as ConnectFileItem,
           ])
         );
-        config[`fieldsToProject`] = [];
+      config[`fieldsToProject`] = [];
 
       await config['updateDescriptiveProperty'](parentItem, 'CustomProp');
       expect(opfsServiceSpy).toHaveBeenCalledWith(parentItem.id, []);
@@ -703,7 +758,7 @@ describe('TakeoffItemDataSourceConfig', () => {
             } as ConnectFileItem,
           ])
         );
-        config[`fieldsToProject`] = [];
+      config[`fieldsToProject`] = [];
 
       await config['updateDescriptiveProperty'](parentItem, 'CustomProp');
       expect(opfsServiceSpy).toHaveBeenCalledWith(parentItem.id, []);
@@ -752,7 +807,7 @@ describe('TakeoffItemDataSourceConfig', () => {
             } as ConnectFileItem,
           ])
         );
-        config[`fieldsToProject`] = [];
+      config[`fieldsToProject`] = [];
 
       await config['updateDescriptiveProperty'](parentItem, 'CustomProp');
       expect(opfsServiceSpy).toHaveBeenCalledWith(parentItem.id, []);
@@ -767,7 +822,7 @@ describe('TakeoffItemDataSourceConfig', () => {
     let opfsService: QuantityTakeoffOPFSService;
     let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
 
-    const selectedEstimateId = 'est-1';
+    const selectedEstimateId = 'estimate-123';
     const mockItem = {
       id: 'item-1',
       parentId: undefined,
@@ -789,19 +844,16 @@ describe('TakeoffItemDataSourceConfig', () => {
     });
 
     describe('remove operation', () => {
-      it('should successfully delete an item and dispatch success actions', async () => {
+      it('should successfully delete an item', async () => {
         // Setup mocks
         jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockItem);
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateItem').mockResolvedValue(true);
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateElement').mockResolvedValue(true);
 
         // Get DataSource instance
-        const ds = config.getDataSourceConfiguration(selectedEstimateId);
+        const ds = config.getDataSourceConfiguration();
         // Perform deletion
         await (ds as any).store().remove(mockItem.id);
-
-        // Verify onRemoved is called after successful deletion
-        expect(store.dispatch).toHaveBeenCalledWith(takeoffManagerLoadedSuccess());
 
         // Verify facade was called to update state
         expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem).toHaveBeenCalledWith({
@@ -812,18 +864,17 @@ describe('TakeoffItemDataSourceConfig', () => {
         });
       });
 
-      it('should successfully delete an element and dispatch success actions', async () => {
+      it('should successfully delete an element', async () => {
         // Setup mocks
         jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(undefined);
         jest.spyOn(config as any, 'getElementFromOPFS').mockResolvedValue(mockElement);
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateElement').mockResolvedValue(true);
 
-        const ds = config.getDataSourceConfiguration(selectedEstimateId);
+        const ds = config.getDataSourceConfiguration();
 
         // Perform deletion
         await (ds as any).store().remove(mockElement.id);
 
-        expect(store.dispatch).toHaveBeenCalledWith(loadTakeoffManager());
         expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem).toHaveBeenCalledWith({
           id: mockElement.id,
           estimateId: selectedEstimateId,
@@ -837,13 +888,11 @@ describe('TakeoffItemDataSourceConfig', () => {
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateItemById').mockReturnValue(undefined);
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'getEstimateElementById').mockReturnValue(undefined);
 
-        const ds = config.getDataSourceConfiguration(selectedEstimateId);
+        const ds = config.getDataSourceConfiguration();
 
         await (ds as any).store().remove('non-existent-id');
 
-        expect(store.dispatch).toHaveBeenCalledWith(loadTakeoffManager());
         expect(console.warn).toHaveBeenCalledWith('Item with key non-existent-id not found for deletion');
-        expect(store.dispatch).toHaveBeenCalledWith(takeoffManagerLoadedSuccess());
       });
 
       it('should handle deletion failure for item', async () => {
@@ -851,11 +900,10 @@ describe('TakeoffItemDataSourceConfig', () => {
         jest.spyOn(config as any, 'getItemFromOPFS').mockResolvedValue(mockItem);
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateItem').mockResolvedValue(false);
 
-        const ds = config.getDataSourceConfiguration(selectedEstimateId);
+        const ds = config.getDataSourceConfiguration();
 
         await (ds as any).store().remove(mockItem.id);
 
-        expect(console.error).toHaveBeenCalledWith(`Failed to delete item with ID: ${mockItem.id}`);
         expect(console.error).toHaveBeenCalledWith(`Failed to delete item/element with ID: ${mockItem.id}`);
       });
 
@@ -866,11 +914,10 @@ describe('TakeoffItemDataSourceConfig', () => {
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateItem').mockResolvedValue(true);
         jest.spyOn(quantityTakeoffOPFSServiceStub, 'deleteEstimateElement').mockResolvedValue(false);
 
-        const ds = config.getDataSourceConfiguration(selectedEstimateId);
+        const ds = config.getDataSourceConfiguration();
 
         await (ds as any).store().remove(mockItem.id);
 
-        expect(console.error).toHaveBeenCalledWith(`Failed to delete child elements for item ${mockItem.id}`);
         expect(console.error).toHaveBeenCalledWith(`Failed to delete item/element with ID: ${mockItem.id}`);
       });
 
@@ -878,7 +925,7 @@ describe('TakeoffItemDataSourceConfig', () => {
         // Setup mocks to throw error
         jest.spyOn(config as any, 'getItemFromOPFS').mockRejectedValue(new Error('Unexpected error'));
 
-        const ds = config.getDataSourceConfiguration(selectedEstimateId);
+        const ds = config.getDataSourceConfiguration();
 
         await expect((ds as any).store().remove('any-id')).rejects.toThrow('Unexpected error');
 

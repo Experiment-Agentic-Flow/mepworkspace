@@ -16,12 +16,14 @@ import {
   QuantityTakeoffPartialState,
   getUnitForPropertyType,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, Subject, takeUntil } from 'rxjs';
 import { Store } from '@ngrx/store';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { invisibleUnicodeText } from '../../../constants/constants';
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { ModelsApi } from '@hcworkspace/livecount/models/api';
+import { ActivePropertiesInfo, Model3D } from '@hcworkspace/livecount/models/model';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -41,6 +43,8 @@ export class TakeoffItemGridConfig {
   private itemDescriptionForUnassigned = this.translocoService.translate(
     `quantityTakeoffFeature.itemDescription.unassigned`
   );
+  private modelsList: Model3D[] = [];
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
@@ -49,6 +53,7 @@ export class TakeoffItemGridConfig {
     private quantityTakeoffService: QuantityTakeoffService,
     private store: Store<QuantityTakeoffPartialState>,
     private takeoffItemDataSourceConfig: TakeoffItemDataSourceConfig,
+    private modelsApi: ModelsApi,
     private estimatesApi: EstimatesApi
   ) {
     this.takeoffItemGridColumnDefinition.origin.lookup = {
@@ -72,6 +77,9 @@ export class TakeoffItemGridConfig {
       this.takeoffItemGridColumnDefinition.count.name,
     ];
     this.getSelectedMeasurementSystem();
+    this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
+      this.modelsList = models || [];
+    });
   }
 
   private async getSelectedMeasurementSystem() {
@@ -180,8 +188,7 @@ export class TakeoffItemGridConfig {
   }
 
   private findPropertyInfoByColumnName(columnName: string): any {
-    const modelsList = this.getModelsList();
-    for (const model of modelsList || []) {
+    for (const model of this.modelsList || []) {
       if (model?.activeProperties?.length) {
         const propertyInfo = model.activeProperties.find(
           (prop) => `${prop.propertyName},${prop.pSetName}` === columnName
@@ -211,7 +218,7 @@ export class TakeoffItemGridConfig {
   }
 
   getAllApplicableColumns(): MEPColumnOptions[] {
-    const active3DProperties = this.getModelsList()?.reduce((result, propItem) => {
+    const active3DProperties = this.modelsList?.reduce((result, propItem) => {
       if (propItem?.activeProperties?.length) {
         return [
           ...result,
@@ -231,8 +238,24 @@ export class TakeoffItemGridConfig {
       ...active3DProperties,
     ];
   }
-  getModelsList() {
-    return this.takeoffItemDataSourceConfig.getModelsList();
+  
+  updateActivePropertiesInModelsList( activeProperties: ActivePropertiesInfo[]) {
+   this.modelsList = this.modelsList.map((model) => {
+      const updatedActiveProperties = activeProperties.find(
+        (activeProperty) => activeProperty.jobModelId === model.id
+      );
+      if (updatedActiveProperties) {
+        return {
+          ...model,
+          activeProperties: updatedActiveProperties.activeProperties,
+        };
+      }
+      return model;
+    });
+  }
+
+    ngOnDestroy() {
+    this.unsubscribe$.next();
   }
 }
 

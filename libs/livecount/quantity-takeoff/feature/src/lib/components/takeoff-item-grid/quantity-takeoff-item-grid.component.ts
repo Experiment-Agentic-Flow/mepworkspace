@@ -267,6 +267,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.toastService.success(
             this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
           );
+          this.endCustomLoading();
         }
       });
 
@@ -283,6 +284,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         if (isTakeoffItemDeleted && this.hasQuantityTakeoffIds) {
           this.toastService.error(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed'));
         }
+        this.endCustomLoading();
       });
 
     this.stateService.isApplicationSettingsGroupExists$
@@ -958,6 +960,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     if (active3DProperties.length > 0) {
       const pSetsByModel = this.convertActivated3DPropertiesToActivePropertiesInfo(active3DProperties);
+      //update the grid config
+      this.gridConfig.updateActivePropertiesInModelsList(pSetsByModel);
       // Create the update request array
       const update3DModelRequests = this.createModelUpdateRequests(pSetsByModel);
 
@@ -1182,13 +1186,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     const dataSource = gridInstance.getDataSource();
     const store = dataSource.store();
 
-    try{
+    try {
       this.beginCustomLoading();
-      const isRemoved = store.remove(takeoffItemId);
-      console.log('Item removed:', isRemoved);
-    }
-    catch(error){
-      console.log("Failed to Delete Item", error);
+      store.remove(takeoffItemId);
+    } catch(error) {
+      console.log('Failed to Delete Item', error);
       this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
       this.endCustomLoading();
     }

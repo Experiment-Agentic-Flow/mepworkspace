@@ -370,7 +370,7 @@ export class OPFSService {
   ): Promise<ConnectFileItem | null> {
     try {
       // Read all items/elements from the file
-      const items: ConnectFileItem[] = await this.loadEstimateFile(estimateId, 'items.json');
+      const items: ConnectFileItem[] = await this.loadEstimateFile(estimateId, filename);
 
       // Find the specific item by ID
       const foundItem = items.find((item) => item.id === recordId);
