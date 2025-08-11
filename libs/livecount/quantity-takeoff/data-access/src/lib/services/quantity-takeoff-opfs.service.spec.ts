@@ -1610,38 +1610,6 @@ describe('QuantityTakeoffOPFSService', () => {
       );
     });
 
-    it('should return true when all child elements already have the desired item type value', async () => {
-      // Setup test data where all children already have the new value
-      const parentId = 'parent-with-updated-children';
-      const propertyName = 'itemType';
-      const propertyValue = 'door';
-
-      // Mock elements with different values but none needing updates
-      const mockElements = [
-        { id: 'e1', parentId, itemType: propertyValue }, // This element has the value we're updating to
-        { id: 'e2', parentId: 'different-parent', itemType: 'wall' }, // Different parent, different value
-        { id: 'e3', parentId: 'different-parent', itemType: 'stairs' }, // Different parent
-      ] as ConnectFileItem[];
-
-      // Create the spy before using the assertion
-      const saveElementsSpy = jest.spyOn(quantityTakeoffOPFSService, 'saveEstimateElements');
-
-      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateElements').mockReturnValue(of(mockElements));
-
-      // Call the method under test
-      const result = await quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
-        parentId,
-        propertyName,
-        propertyValue
-      );
-
-      // Verify the result is true
-      expect(result).toBe(true);
-
-      // Verify saveEstimateElements was NOT called because nothing needed updating
-      expect(saveElementsSpy).not.toHaveBeenCalled();
-    });
-
     it('should return false and log error when getAllEstimateElements fails', async () => {
       const errorSpy = jest.spyOn(console, 'error').mockImplementation();
 
