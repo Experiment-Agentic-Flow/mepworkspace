@@ -63,6 +63,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
   private itemUpdates: Signal<number | null> = inject(EstimateItemUpdateNotificationsService).getEstimateItemUpdates();
+  private estimateTakeoffFacade = inject(EstimateTakeoffFacade);
 
   constructor(
     private estimateLineItemService: EstimateLineItemService,
@@ -74,11 +75,12 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private authenticateApi: AuthenticateApi
   ) {
-     effect(() => {
+    effect(() => {
       const update = this.itemUpdates();
       if (update) {
         // Refresh the audit trail when an estimate item is updated
         this.refreshAuditTrail();
+        this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
       }
     });
   }
@@ -128,7 +130,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           this.reloadAuditTrail();
         }
       });
-   
   }
 
   onSelectItemId(id: string) {
