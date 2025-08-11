@@ -4,6 +4,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
 import * as HvacTakeoffAction from './hvac-takeoff.actions';
 import { HvacTakeoffFacade } from './hvac-takeoff.facade';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('AssemblyTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -40,16 +41,31 @@ describe('AssemblyTakeoffFacade', () => {
   });
 
   describe('takeoffCommitted', () => {
-    it('should dispatch the content committed action', () => {
+    it('should dispatch the content committed action with annotationGroups', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const annotationGroups: AnnotationGroup[] = <any>[
+        {
+          id: 'ann_12345',
+          estimateLineItemId: '123',
+          annotations: [{ id: '5678' }],
+        },
+      ];
+
+      const subject = TestBed.inject(HvacTakeoffFacade);
+      subject.takeoffCommitted(annotationGroups);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(HvacTakeoffAction.takeoffCommitted({ annotationGroups }));
+    });
+
+    it('should dispatch the content committed action with null', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(HvacTakeoffFacade);
       subject.takeoffCommitted();
 
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        HvacTakeoffAction.takeoffCommitted()
-      );
+      expect(dispatchSpy).toHaveBeenCalledWith(HvacTakeoffAction.takeoffCommitted(null));
     });
   });
 });

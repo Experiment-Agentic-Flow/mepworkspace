@@ -86,6 +86,7 @@ export class ObjectFactory {
       baseStrokeDashArray: linePattern.strokeDashArray,
       hidden: false,
       description: this.sharedGraphicalTakeoffFacade.takeoffInProgress()?.itemDescription,
+      customDescription: style.annotationDescription,
       industry: ActiveCanvas.industry,
       layerId: this.annotationLayersApi.activeLayerId(),
       styleId: style.id,

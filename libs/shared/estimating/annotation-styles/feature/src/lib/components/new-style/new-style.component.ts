@@ -172,6 +172,7 @@ export class NewStyleComponent implements OnInit {
         this.style?.highlighterWidth ?? 20,
         [Validators.required, Validators.min(0.1), Validators.max(50)],
       ],
+      annotationDescription: [this.style?.annotationDescription],
       transparency: [this.style?.transparency ?? 0, [Validators.required, Validators.min(0), Validators.max(80)]],
       lineColor: [this.style?.lineColor ?? '#002D5B', Validators.required],
       highlighterColor: [this.style?.highlighterColor ?? '#FFD200'],
