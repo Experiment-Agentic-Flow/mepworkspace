@@ -8,22 +8,24 @@ import {
 } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { TakeoffHvacFeatureStateServiceInterface } from '../../application-services/state.service';
 import { HvacTakeoffPanelComponent } from '../hvac-takeoff-panel/hvac-takeoff-panel.component';
 import { HvacTakeoffComponent } from './hvac-takeoff.component';
 
 describe('HvacTakeoffComponent', () => {
+   let coreTakeoffFacade: CoreTakeoffFacade;
   beforeEach(async () => {
     const stateServiceStub = MockService(TakeoffHvacFeatureStateServiceInterface, {
       hvacContentProviders$: of(<any>[{ id: '1', contentSearchConfig: { providerKey: 'hvac' } }]),
     });
 
-    const coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+    coreTakeoffFacade = MockService(CoreTakeoffFacade, {
       activeTakeoff$: of(<any>{
         id: 'takeoff_123',
         description: 'Test_description',
       }),
+      takeoffFinished$: EMPTY
     });
 
     const hvacTakeoffFacade = MockService(HvacTakeoffFacade);
@@ -95,6 +97,24 @@ describe('HvacTakeoffComponent', () => {
       takeoffSearchComponent.takeoffClicked.emit({ providerKey: 'provider', item: { id: 'item-id' } });
 
       expect(hvacFacade.contentSelected).toHaveBeenCalledWith('provider', 'item-id');
+      expect(fixture.componentInstance.isTakeoffPanelVisible).toBeTruthy();
+    });
+  });
+
+  describe('constructor', () => {
+    it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
+      const takeoffFinishedSubject = new Subject<void>();
+      coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+
+      const fixture = TestBed.createComponent(HvacTakeoffComponent);
+      const component = fixture.componentInstance;
+
+      component.isTakeoffPanelVisible = true;
+      fixture.detectChanges();
+
+      takeoffFinishedSubject.next();
+
+      expect(component.isTakeoffPanelVisible).toBeFalsy();
     });
   });
 });
