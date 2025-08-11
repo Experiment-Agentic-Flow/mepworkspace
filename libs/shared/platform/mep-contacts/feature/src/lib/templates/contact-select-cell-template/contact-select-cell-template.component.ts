@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Input, QueryList, ViewChildren, AfterViewInit, DestroyRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, QueryList, ViewChildren, AfterViewInit, DestroyRef, ViewChild, ElementRef } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { NgSelectComponent } from '@ng-select/ng-select';
@@ -32,6 +32,7 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
   @ViewChildren(NgSelectComponent) ngSelectComponents: QueryList<NgSelectComponent>;
+  @ViewChild('searchInput') searchInput: ElementRef<HTMLInputElement>;
   
   private cellDropdowns = new Map<string, NgSelectComponent>();
 
@@ -111,6 +112,7 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
 
   onCreateNewContact(): void {
     // TODO: Implement contact creation functionality (HON-33073)
+    // this.contactsFacade.openPanel();
   }
 
   onClose(): void {
@@ -122,6 +124,13 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     this.searchTerm = '';
     this.updateSearch('');
     this.updateDropdownMap();
+    
+    // Focus on search input
+    setTimeout(() => {
+      if (this.searchInput) {
+        this.searchInput.nativeElement.focus();
+      }
+    }, 50);
   }
 
   onCellFocusIn(cell: any, event: FocusEvent): void {  
