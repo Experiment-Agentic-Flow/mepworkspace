@@ -1,5 +1,5 @@
 import * as DownloadFilesActions from './download-files.actions';
-import { ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { DownloadFile, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('DownloadFilesActions Actions', () => {
   it('should addDownloads action with payload', () => {
@@ -25,7 +25,21 @@ describe('DownloadFilesActions Actions', () => {
   });
 
   it('should create downloadFiles action with payload', () => {
-    const params = [{ productId: 1, fileTypes: ['itm'] }];
+    const params = [
+      { 
+        productId: 1, 
+        files: [
+          {
+            id: 'file1',
+            productId: 1,
+            fileName: 'File 1',
+            image: 'Image 1',
+            fileType: 'itm',
+            applicationVersion: null,
+          },
+        ]
+      }
+    ];
     const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
     const action = DownloadFilesActions.downloadFiles({ params, challenge });
     expect(action.type).toBe('[DownloadFiles] Download Files');
@@ -37,15 +51,20 @@ describe('DownloadFilesActions Actions', () => {
       {
         productId: 1,
         path: '',
+        downloadPath: { 
+          advanced: '', 
+          basic: '' 
+        },
         fileDownloads: [
           {
-            fileType: 'itm',
             downloadUrl: '',
-            fileName: 'test',
-            image: '',
+            fileName: 'File 1',
+            image: 'Image 1',
+            fileType: 'itm',
+            applicationVersion: null,
           },
-        ],
-      },
+        ]
+      } as DownloadFile,
     ];
     const action = DownloadFilesActions.downloadFilesSuccess({ downloadFiles });
     expect(action.type).toBe('[DownloadFiles] Download Files Success');

@@ -6,14 +6,12 @@ export const PRODUCT_DETAILS_MOCK = {
       image: 'image1',
       fileType: 'itm',
       applicationVersion: null,
-      sizeInBytes: 2048,
     },
     {
       fileName: 'file2',
       image: 'image2',
       fileType: 'itm',
-      applicationVersion: null,
-      sizeInBytes: 1024,
+      applicationVersion: null
     },
   ],
   id: 1,

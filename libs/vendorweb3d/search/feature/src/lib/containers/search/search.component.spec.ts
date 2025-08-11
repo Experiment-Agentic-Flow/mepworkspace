@@ -25,6 +25,7 @@ import {
   MAX_SELECTION_LIMIT,
   PopupType,
   PRODUCT_DETAILS_MOCK,
+  ProductDetails,
   ProductDetailsFile,
   PRODUCTS_OBJECT,
   SearchViewModes,
@@ -357,10 +358,9 @@ describe('SearchComponent', () => {
         path: '',
         downloadPath: { advanced: '', basic: '' },
         isFergusonApproved: false,
-        fileTypes: [],
         files: [],
         material: '',
-      };
+      } as ProductDetails
 
       (component as any).productFacade.loadProductDetails = jest.fn();
 
@@ -392,10 +392,9 @@ describe('SearchComponent', () => {
           basic: '',
         },
         isFergusonApproved: false,
-        fileTypes: [],
         files: [],
         material: '',
-      };
+      } as ProductDetails;
       const switchPopupSpy = jest.spyOn(popupService, 'switchPopup');
       const setDataSpy = jest.spyOn(popupService, 'setData');
 
@@ -946,35 +945,6 @@ describe('SearchComponent', () => {
         component.pageNumber
       );
     });
-
-    // it('should call showWarningSelectionTost when max selection reached', () => {
-    //   const selectedProducts = Array.from({ length: 50000 }, (_, i) => ({
-    //     id: i + 1,
-    //     manufacturer: 'Material',
-    //     description: 'ABB',
-    //     productLine: 'Line',
-    //     image: '',
-    //     path: '',
-    //     downloadPath: {
-    //       advanced: '',
-    //       basic: '',
-    //     },
-    //     isFergusonApproved: false,
-    //     material: 'Test material',
-    //       files: [
-    //           {
-    //           fileName: 'file1',
-    //           image: 'image1',
-    //           fileType: 'itm',
-    //           applicationVersion: null,
-    //         }
-    //       ],
-    //   }));
-    //   searchFacade.selectProductsWithFiles$ = of(selectedProducts);
-    //   component.subscribeToProductSelection();
-
-    //   expect(component.showToastNotification).toBe(true);
-    // });
   });
 
   it('should call loadTreeData on searchFacade when onTreeViewChanged is called', () => {

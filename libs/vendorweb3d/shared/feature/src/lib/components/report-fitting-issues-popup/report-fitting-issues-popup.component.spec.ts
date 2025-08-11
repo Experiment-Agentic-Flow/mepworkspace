@@ -20,7 +20,7 @@ describe('ReportFittingIssuesPopupComponent', () => {
    
     reportFittingIssueProductInfoSubject = new BehaviorSubject<ReportFittingIssueProductInfo>({
       fileType: 'itm',
-      applicationVersion: 2024,
+      applicationVersion: null,
       fileName: 'test',
       productId: 1
     });
@@ -57,12 +57,12 @@ describe('ReportFittingIssuesPopupComponent', () => {
   it('should set reportFittingIssueProductInfo and fileDetails on ngOnInit', () => {
     const expectedInfo: ReportFittingIssueProductInfo = {
       fileType: 'itm',
-      applicationVersion: 2024,
+      applicationVersion: null,
       fileName: 'test',
       productId: 1
     };
     expect(component.reportFittingIssueProductInfo).toEqual(expectedInfo);
-    expect(component.fileDetails).toBe('ITM, 2024');
+    expect(component.fileDetails).toBe('ITM');
   });
 
   it('should update fileDetails when applicationVersion is missing', () => {
@@ -74,6 +74,17 @@ describe('ReportFittingIssuesPopupComponent', () => {
     });
     fixture.detectChanges();
     expect(component.fileDetails).toBe('DWG');
+  });
+
+  it('should set fileDetails with fileType and applicationVersion when both are present', () => {
+    reportFittingIssueProductInfoSubject.next({
+      fileType: 'rfa',
+      applicationVersion: 2025,
+      fileName: 'test3',
+      productId: 3
+    });
+    fixture.detectChanges();
+    expect(component.fileDetails).toBe('RFA, 2025');
   });
 
   it('should unsubscribe on ngOnDestroy', () => {

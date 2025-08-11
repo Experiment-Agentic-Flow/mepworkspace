@@ -132,14 +132,15 @@ describe('ReportFittingIssuesPopupFormComponent', () => {
         productId: 123,
         fileType: 'itm',
         fileName: 'test.itm',
-        applicationVersion: 2024
+        applicationVersion: null
       };
 
       component.selectedFile = new File(['test'], 'test.pdf');
       const expectedFile = new File(['test'], 'test.pdf');
       component.selectedFile = expectedFile;
-      component.applicationVersion = component.reportFittingIssueProductInfo.applicationVersion;
-
+      component.reportFittingIssueForm.patchValue({
+        applicationVersion: null,
+      });
       component.onSubmit();
 
       const reportFittingIssueMock = fittingIssuesFacade.reportFittingIssue as jest.Mock;
@@ -152,7 +153,7 @@ describe('ReportFittingIssuesPopupFormComponent', () => {
       expect(formData.get('IssueTypes')).toBe('Other');
       expect(formData.get('Description')).toBe('description');
       expect(formData.get('Challenge')).toBe('test-challenge');
-      expect(formData.get('ApplicationVersion')).toBe('2024');
+      expect(formData.get('ApplicationVersion')).toBe(null);
       expect(formData.get('Attachment')).toBeInstanceOf(File);
     });
   });
@@ -178,6 +179,29 @@ describe('ReportFittingIssuesPopupFormComponent', () => {
       expect(document.getElementById).toHaveBeenCalledWith('input');
       expect(addEventListenerMock).toHaveBeenCalledWith('cancel', expect.any(Function));
       expect(clickMock).toHaveBeenCalled();
+    });
+
+    it('should append ApplicationVersion to formData if applicationVersion is present', () => {
+      component.reportFittingIssueForm.setValue({
+        issueTypes: ['Other'],
+        description: 'desc',
+        challenge: 'challenge',
+      });
+
+      component.reportFittingIssueProductInfo = {
+        productId: 123,
+        fileType: 'itm',
+        fileName: 'test',
+        applicationVersion: 2024
+      };
+
+      component.selectedFile = new File(['test'], 'test.pdf');
+      component.onSubmit();
+
+      const reportFittingIssueMock = fittingIssuesFacade.reportFittingIssue as jest.Mock;
+      const formData = reportFittingIssueMock.mock.calls[0][0];
+
+      expect(formData.get('ApplicationVersion')).toBe('2024');
     });
   });
 });
