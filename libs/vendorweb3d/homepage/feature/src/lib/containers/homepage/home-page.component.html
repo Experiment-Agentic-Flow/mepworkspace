@@ -1,9 +1,8 @@
-@if((areManufacturersLoading$ | async) || (areCategoriesLoading$ | async)) {
-<div class="loading-spinner-container">
-  <div [mepSpinner]="true" mepSpinnerSize="large"></div>
-  <div class="loading-spinner-text">Loading...</div>
+<div *ngIf="(areManufacturersLoading$ | async) || (areCategoriesLoading$ | async)" class="loading-spinner-container">
+    <div [mepSpinner]="true" mepSpinnerSize="large"></div>
+    <div class="loading-spinner-text">Loading...</div>
 </div>
-}
+
 <div class="header-wrapper">
   <mep-home-page-header>
     <mep-search-bar
@@ -16,26 +15,26 @@
 </div>
 
 <div class="content-wrapper">
-   @if((areManufacturersLoading$ | async) === false && (areCategoriesLoading$ | async) === false){
   <mep-home-page-content
+    *ngIf="(areManufacturersLoading$ | async) === false && (areCategoriesLoading$ | async) === false"
     [manufacturers]="manufacturersItems$ | async"
     [manufacturersRedirectLink]="manufacturersRedirectLink"
     [categories]="categoriesItems$ | async"
     [categoriesRedirectLink]="categoriesRedirectLink"
   ></mep-home-page-content>
-}
 </div>
 <div class="footer-container">
   <mep-home-page-footer></mep-home-page-footer>
 </div>
-@if(isDownloadsPopupVisible$ | async) {<mep-downloads-popup></mep-downloads-popup>}
-@if(isSignInPopupVisible$ | async){<mep-sign-in-popup></mep-sign-in-popup>}
-@if(routePopupData.visible) {<mep-route-folder-popup
+<mep-downloads-popup *ngIf="isDownloadsPopupVisible$ | async"></mep-downloads-popup>
+<mep-sign-in-popup *ngIf="isSignInPopupVisible$ | async"></mep-sign-in-popup>
+<mep-route-folder-popup
+  *ngIf="routePopupData.visible"
   [screenType]="routePopupData.screenType"
-></mep-route-folder-popup>}
+></mep-route-folder-popup>
 <mep-disclaimer-popup></mep-disclaimer-popup>
-@if(isGuestPopupVisible$ | async){<mep-guest-popup></mep-guest-popup>}
-@if(isFileReplacePopupVisible$ | async){<mep-file-replacement-popup></mep-file-replacement-popup>}
-@if(isReportFittingIssuesPopupVisible$ | async){<mep-report-fitting-issues-popup></mep-report-fitting-issues-popup>}
-@if(isRequestStatusPopupVisible$ | async){<mep-request-status-popup></mep-request-status-popup>}
-@if(isDownloadInProgressPopupVisible$ | async){<mep-download-inprogress-popup></mep-download-inprogress-popup>}
+<mep-guest-popup *ngIf="isGuestPopupVisible$ | async"></mep-guest-popup>
+<mep-file-replacement-popup *ngIf="isFileReplacePopupVisible$ | async"></mep-file-replacement-popup>
+<mep-report-fitting-issues-popup *ngIf="isReportFittingIssuesPopupVisible$ | async"></mep-report-fitting-issues-popup>
+<mep-request-status-popup *ngIf="isRequestStatusPopupVisible$ | async"></mep-request-status-popup>
+<mep-download-inprogress-popup *ngIf="isDownloadInProgressPopupVisible$ | async"></mep-download-inprogress-popup>
