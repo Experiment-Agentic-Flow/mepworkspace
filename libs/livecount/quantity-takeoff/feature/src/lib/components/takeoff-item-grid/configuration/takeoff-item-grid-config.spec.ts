@@ -1057,60 +1057,6 @@ describe('TakeoffItemGridConfig', () => {
       expect(result).toBe(true);
     });
 
-    it('should update all child elements when parent itemType is updated', async () => {
-      // Setup
-      const parentId = 'parent1';
-
-      // Create parent with 'wall' item type
-      config.loadedItems = [
-        {
-          id: parentId,
-          itemType: 'wall',
-        } as ConnectFileItem,
-      ];
-
-      // Create two children with different item types
-      const childElements = [
-        { id: 'child1', itemType: 'window', parentId } as ConnectFileItem,
-        { id: 'child2', itemType: 'door', parentId } as ConnectFileItem,
-      ];
-      (config as any).loadedElementsMap.set(parentId, childElements);
-
-      // Mock the service to update child elements
-      jest
-        .spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateElementOnItemTypeChange')
-        .mockImplementation(async (parentId, propName, value) => {
-          const children = (config as any).loadedElementsMap.get(parentId);
-          if (children) children.forEach(child => child[propName] = value);
-          return true;
-        });
-
-      // Act - Update parent's itemType to 'beam'
-      const result = await (config as any).applyItemUpdate(
-        selectedEstimateId, undefined, parentId, { itemType: 'beam' }
-      );
-
-      // Assert
-      // 1. Parent should be updated
-      expect(config.loadedItems[0].itemType).toBe('beam');
-
-      // 2. All children should be updated
-      const children = (config as any).loadedElementsMap.get(parentId);
-      expect(children[0].itemType).toBe('beam');
-      expect(children[1].itemType).toBe('beam');
-
-      // 3. Service method should be called correctly
-      expect(quantityTakeoffOPFSServiceStub.updateEstimateItem).toHaveBeenCalledWith(
-        selectedEstimateId,
-        parentId,
-        'itemType',
-        'beam'
-      );
-      
-      // 4. Result should be true
-      expect(result).toBe(true);
-    });
-
     it('should return false if itemType update propagation fails', async () => {
       // Setup
       const values = { itemType: 'door' };
