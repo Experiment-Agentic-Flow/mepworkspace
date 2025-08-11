@@ -112,7 +112,7 @@ export class ConnectFileProcessor {
             hasAnnotation: false,
             originalValue: null,
             isManuallyEdited: false,
-            unit: getUnitForPropertyType(propertyType, isMetricJob)
+            unit: getUnitForPropertyType(propertyType, isMetricJob),
           } as PropertyDetail;
         }
       }
@@ -188,10 +188,15 @@ export class ConnectFileProcessor {
           itemDescription: `${groupKey} (${index + 1})`,
         };
 
-        // Apply change set to child item inline
-        this.applyChangeSetToItem(childItem, changeSetMap.get(childItem.id), psetDefMap);
-        return childItem;
-      });
+          // Apply change set to child item inline
+          this.applyChangeSetToItem(childItem, changeSetMap.get(childItem.id), psetDefMap);
+
+          // Propagate itemType from parent to child using the change set map
+          this.propagateItemTypeChangeToChildElement(childItem, changeSetMap);
+
+          return childItem;
+        })
+        .filter((item) => item !== null) as ConnectFileItem[];
       // Add child items to result
       result.push(...childItems);
 
@@ -208,7 +213,35 @@ export class ConnectFileProcessor {
     return result;
   }
 
-  
+  /**
+   * Propagates itemType from parent to child element item if applicable
+   * Child itemType is always inherited from parent when parent itemType changes
+   *
+   * @param childItem The child element item to update
+   * @param changeSetMap Map of change sets by item ID
+   */
+  private propagateItemTypeChangeToChildElement(
+    childItem: ConnectFileItem,
+    changeSetMap: Map<string, ChangeSetDetails>
+  ): void {
+    // Get parent change set directly using the child's parentId
+    const parentId = childItem.parentId;
+    if (!parentId) {
+      return; // Early return if there's no parent ID
+    }
+
+    // Get parent change set using the parentId
+    const parentChangeSet = changeSetMap.get(parentId);
+
+    // Extract parent itemType change value if it exists
+    const parentItemTypeChange = parentChangeSet?.changesets?.find((cs) => cs.fieldName === 'itemType')?.value;
+
+    // Always set child itemType from parent if parent has an itemType change
+    if (parentItemTypeChange !== undefined) {
+      childItem.itemType = parentItemTypeChange;
+    }
+  }
+
   private createHeaderRecord(childItems: ConnectFileItem[], groupKey: string, modelId: string): ConnectFileItem {
     const firstItem = childItems[0];
     const aggregatedProperties = this.aggregateItemProperties(childItems);

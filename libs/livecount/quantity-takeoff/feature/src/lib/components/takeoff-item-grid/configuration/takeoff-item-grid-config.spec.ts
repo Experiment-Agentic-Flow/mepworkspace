@@ -1009,6 +1009,70 @@ describe('TakeoffItemGridConfig', () => {
         `Failed to update processed items or elements for estimate ${selectedEstimateId}`
       );
     });
+    it('should handle primitive field values correctly', async () => {
+      // Setup
+      const values = { itemDescription: 'item type' }; // String value for a primitive field
+      
+      // Mock extractNewValue to handle primitive values
+      jest.spyOn(config as any, 'extractNewValue').mockImplementation((val) => {
+        return typeof val === 'object' && 'value' in val ? val.value : val;
+      });
+      
+      jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateItem').mockResolvedValue(true);
+      
+      // Act
+      const result = await (config as any).applyItemUpdate(undefined, key, values);
+      
+      // Assert
+      expect(config.loadedItems[0].itemDescription).toBe('item type');
+      expect(typeof config.loadedItems[0].itemDescription).toBe('string');
+      expect(quantityTakeoffOPFSServiceStub.updateEstimateItem).toHaveBeenCalledWith(
+        key,
+        'itemDescription',
+        'item type'
+      );
+      expect(result).toBe(true);
+    });
+
+    it('should handle itemType updates and propagate to child elements', async () => {
+      // Setup
+      const values = { itemType: 'door' }; // Update the itemType field
+
+      // Mock the OPFS service methods that will be called by the real updateEstimateItemOrElementOnOPFS
+      jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateItem').mockResolvedValue(true);
+      jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateElementOnItemTypeChange').mockResolvedValue(true);
+      
+      // Don't mock updateEstimateItemOrElementOnOPFS - let the real implementation run
+      
+      // Act
+      const result = await (config as any).applyItemUpdate(undefined, key, values);
+      
+      // Assert
+      expect(config.loadedItems[0].itemType).toBe('door');
+      expect(quantityTakeoffOPFSServiceStub.updateEstimateItem).toHaveBeenCalledWith(key, 'itemType', 'door');
+      expect(quantityTakeoffOPFSServiceStub.updateEstimateElementOnItemTypeChange).toHaveBeenCalledWith(key, 'itemType', 'door');
+      expect(result).toBe(true);
+    });
+
+    it('should return false if itemType update propagation fails', async () => {
+      // Setup
+      const values = { itemType: 'door' }; // Update the itemType field
+      
+      // Mock the OPFS service methods that will be called by the real updateEstimateItemOrElementOnOPFS
+      jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateItem').mockResolvedValue(true);
+      jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateElementOnItemTypeChange').mockResolvedValue(false);
+      
+      // Don't mock updateEstimateItemOrElementOnOPFS - let the real implementation run
+      
+      // Act
+      const result = await (config as any).applyItemUpdate(undefined, key, values);
+      
+      // Assert
+      expect(config.loadedItems[0].itemType).toBe('door');
+      expect(quantityTakeoffOPFSServiceStub.updateEstimateItem).toHaveBeenCalledWith(key, 'itemType', 'door');
+      expect(quantityTakeoffOPFSServiceStub.updateEstimateElementOnItemTypeChange).toHaveBeenCalledWith(key, 'itemType', 'door');
+      expect(result).toBe(false);
+    });
   });
 
   describe('setLoadedItemsOrElements', () => {
