@@ -49,9 +49,10 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.extendedViews$ = combineLatest([this.viewsFacade.allViews$, this.drawingsApi.allActiveDrawings$]).pipe(
       map(([views, drawings]) => {
         return views.map((view) => {
+          const drawing = drawings.find((drawing) => drawing.id === view.drawingId);
           return {
             ...view,
-            drawingName: drawings.find((drawing) => drawing.id === view.drawingId).name,
+            drawingName: drawing ? drawing.name : ''
           };
         });
       })
