@@ -61,9 +61,6 @@ describe('ContextProcessor', () => {
       get takeoffInProgress() {
         return signal(undefined);
       },
-      get loadedDrawingId() {
-        return signal(undefined);
-      },
     });
 
     TestBed.configureTestingModule({
@@ -336,8 +333,7 @@ describe('ContextProcessor', () => {
         } as ContextInfo);
         expect(result).toBe(testCase.expected);
       });
-    });    
-    
+    });      
   });
 
   describe('canToggleAddersAndElevations', () => {

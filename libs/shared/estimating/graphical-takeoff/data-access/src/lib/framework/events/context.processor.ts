@@ -60,7 +60,6 @@ export class ContextProcessor {
     }
 
     const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
-    
     return {
       objects,
       groups,
