@@ -59,7 +59,7 @@ describe('CloseoutQuotesFacade', () => {
 
     it('should expose a success stream that emits when a quote cost has been updated', () => {
       const emits = [];
-      const updatedQuote = { quoteId: 'quoteId', cost: 100 , netCost: 90, quoteTotal: 110, type: '[Closeout] Update Quote Cost Success' };
+      const updatedQuote = { quoteId: 'quoteId', cost: 100 , netCost: 90, quoteTotal: 110 };
       facade.quoteUpdatedSuccess$.subscribe((action) => emits.push(action));
 
       // Act
