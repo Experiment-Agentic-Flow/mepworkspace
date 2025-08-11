@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { CableTypeUi } from './cable-type.ui';
 import { CableFacade, CableTypeOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -56,8 +57,8 @@ describe('CableTypeUi', () => {
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
+            availableLangs: [languageEnglish],
+            defaultLang: languageEnglish,
           }
         })],
       providers: [{ provide: CableFacade, useValue: cableFacade }]

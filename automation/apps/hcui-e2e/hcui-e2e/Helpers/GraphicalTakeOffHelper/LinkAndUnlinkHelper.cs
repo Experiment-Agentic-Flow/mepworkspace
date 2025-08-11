@@ -74,10 +74,11 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
     }
 
-    public void CommonStepsToLinkAnnotation(bool navigateToPrimaryDrawingWindow = false)
+    public void CommonStepsToLinkAnnotation(bool navigateToPrimaryDrawingWindow = false, bool necessaryOnlyGraphical = false)
     {
+      if (necessaryOnlyGraphical)
+        _auditTrailPage.ClickAuditTrailLink();
       _auditTrailPage.ClickOnLineItem(0);
-
       _linkAndUnlinkAnnotationPage.IsUnlinkAnnotationEnabled();
       _linkAndUnlinkAnnotationPage.IsLinkItemFromAnnotationIconEnabled();
       _linkAndUnlinkAnnotationPage.ClickLinkAnnotation();
@@ -101,8 +102,6 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _spinner.WaitForBigBlueSpinnerToBeVisible();
 
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
-
-      _contentSearchPage.ClickAuditTrailLink();
 
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
 

@@ -1,9 +1,8 @@
-import { computed, Injectable } from '@angular/core';
-import { toObservable } from '@angular/core/rxjs-interop';
+import { Injectable } from '@angular/core';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MiscFabricGroupType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { combineLatest, map, of, take } from 'rxjs';
 import { TranslocoService } from '@jsverse/transloco';
-import { map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
@@ -33,11 +32,20 @@ export class LassoToolbarButtonsConfig {
 
   readonly lasso: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.zoomCanvasToFitViewport();
+      this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
+      this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: MiscFabricGroupType.selectionRectangle });
     },
-    //TODO: Logic for disabled and active states
-    isActive$: of(false),
-    isDisabled$: of(true), // Initially disabled until canvas is ready
+
+    isActive$: this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(
+      map((canvasTool) => {
+        return canvasTool?.name === MiscFabricGroupType.selectionRectangle;
+      })
+    ),
+    isDisabled$: combineLatest([this.customAssembliesApi.aiDesignationsSelectedDrawing$, this.sharedGraphicalTakeoffFacade.selectionRectangle$]).pipe(
+      map(([drawing, selectionRectangle]) => {
+        return !drawing || !!selectionRectangle;
+      })
+    ),
     tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.lasso')),
     icon$: of({ svgSrc: this.assetPath('box-select.svg') }),
     dataTestId: 'canvasToolLasso',
@@ -46,11 +54,21 @@ export class LassoToolbarButtonsConfig {
 
   readonly pan: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.pan);
+      this.sharedGraphicalTakeoffFacade.canvasMode$.pipe(take(1)).subscribe((canvasMode) => {
+        if (canvasMode === MODES.pan) {
+           this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.select);
+        }
+        else{
+          this.sharedGraphicalTakeoffFacade.changeCanvasMode(MODES.pan);
+        }
+        
+      }); 
     },
-    isActive$: toObservable(computed(() => this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan)),
+    isActive$: combineLatest([this.sharedGraphicalTakeoffFacade.canvasMode$, this.customAssembliesApi.aiDesignationsSelectedDrawing$]).pipe(
+      map(([canvasMode, drawing]) => canvasMode === MODES.pan && !!drawing)
+    ),
     //TODO: Logic for disabled state
-    isDisabled$: of(true),
+    isDisabled$: this.customAssembliesApi.aiDesignationsSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('pan'))),
     icon$: of({ svgSrc: this.assetPath('pan.svg') }),
     dataTestId: 'canvasToolPan',
@@ -67,7 +85,7 @@ export class LassoToolbarButtonsConfig {
     },
     isActive$: of(false),
    //TODO: Logic for disabled state
-    isDisabled$: of(true),
+    isDisabled$: this.customAssembliesApi.aiDesignationsSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('zoomIn'))),
     icon$: of({ svgSrc: this.assetPath('zoom-in.svg') }),
     dataTestId: 'canvasToolZoomIn',
@@ -80,7 +98,7 @@ export class LassoToolbarButtonsConfig {
     },
     isActive$: of(false),
    //TODO: Logic for disabled state
-    isDisabled$: of(true),
+    isDisabled$: this.customAssembliesApi.aiDesignationsSelectedDrawing$.pipe(map((drawing) => !drawing)),
     tooltipText$: of(this.translocoService.translate(this.translatePath('zoomOut'))),
     icon$: of({ svgSrc: this.assetPath('zoom-out.svg') }),
     dataTestId: 'canvasToolZoomOut',

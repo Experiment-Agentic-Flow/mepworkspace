@@ -21,6 +21,7 @@ export const FILTERS_API_MAPPER_OBJ = {
   materialSchedule: 'MaterialSchedule',
   pressureClass: 'PressureClass',
   path: 'path',
+  manufProductLine: 'manufProductLine',
 };
 
 export const FILTER_INITIAL_STATE = {
@@ -32,6 +33,7 @@ export const FILTER_INITIAL_STATE = {
   materialSchedule: 'all',
   pressureClass: 'all',
   path: '',
+  manufProductLine: null,
   touched: false,
 };
 

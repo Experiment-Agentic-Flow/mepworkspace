@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Store } from '@ngrx/store';
 import * as HvacTakeoffAction from './hvac-takeoff.actions';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({ providedIn: 'root' })
 export class HvacTakeoffFacade {
@@ -10,7 +11,7 @@ export class HvacTakeoffFacade {
     this.store.dispatch(HvacTakeoffAction.contentSelected({ catalog, itemId }));
   }
 
-  takeoffCommitted() {
-    this.store.dispatch(HvacTakeoffAction.takeoffCommitted());
+  takeoffCommitted(annotationGroups?: AnnotationGroup[]) {
+    this.store.dispatch(HvacTakeoffAction.takeoffCommitted({ annotationGroups }));
   }
 }

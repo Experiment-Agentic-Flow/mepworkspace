@@ -10,8 +10,6 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import * as EstimateTakeoffBroadcastActions from '@hcworkspace/takeoff/estimate/data-access';
-import { TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
@@ -416,12 +414,13 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
 
   describe('broadcastCommitTakeoff$', () => {
     it('should publish broadcastCommitTakeoffFromSplitDrawing action when commitTakeoff action has been dispatched', () => {
-      actions$ = hot('-a', { a: SplitWindowDrawingActions.commitTakeoff() });
+      const annotationGroups = [{ id: 'test_id' }] as AnnotationGroup[];
+      actions$ = hot('-a', { a: SplitWindowDrawingActions.commitTakeoff({ annotationGroups }) });
 
       effects.broadcastCommitTakeoff$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
-          SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing()
+          SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(annotationGroups)
         );
       });
     });
@@ -614,6 +613,21 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
             drawingId: scaleInfo.drawingId,
             scaleMultiplier: scaleInfo.scaleMultiplier,
           })
+        );
+      });
+    });
+  });
+
+  describe('endRunThroughCanvasManager$', () => {
+    it('should publish broadcastEndRunThroughCanvasManager action when endRunThroughCanvasManager action has been dispatched', () => {
+      const action = SplitWindowDrawingActions.endRunThroughCanvasManager();
+
+      actions$ = hot('-a', { a: action });
+
+      effects.endRunThroughCanvasManager$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastEndRunThroughCanvasManager()
         );
       });
     });
