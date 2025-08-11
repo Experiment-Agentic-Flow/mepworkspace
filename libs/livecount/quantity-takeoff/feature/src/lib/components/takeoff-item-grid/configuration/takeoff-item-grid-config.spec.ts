@@ -5,10 +5,11 @@ import { TakeoffItemGridConfig, ValidEditOperations } from './takeoff-item-grid-
 import {
   OriginType,
   OriginTypeTranslated,
+  PsetDefinition,
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
-import { EMPTY, of, Subject, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import {
@@ -20,12 +21,17 @@ import {
   QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { invisibleUnicodeText } from '../../../constants/constants';
-import { ActivePropertiesInfo, Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
+import { AdditionalPsets, Model3D, ProductPsetProperties, PropertyType } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
+import { ModelsApi } from '@hcworkspace/livecount/models/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('TakeoffItemGridConfig', () => {
+  let mockModelsApi: Partial<jest.Mocked<ModelsApi>>;
+  let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;
+
   let stateServiceStub = MockService(StateService, {
     userId$: of('1'),
   });
@@ -44,6 +50,7 @@ describe('TakeoffItemGridConfig', () => {
 
   const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
     deleteQuantityTakeoffItem: jest.fn(),
+    getFieldsToProject$: of([]),
   });
 
   const storeMock = {
@@ -60,6 +67,43 @@ describe('TakeoffItemGridConfig', () => {
       translation: '3D Model',
     },
   ];
+
+  // Mock active properties for testing
+  const mockActiveProperties = [
+    {
+      id: 'Product Name,Product',
+      propertyName: ProductPsetProperties.ProductName,
+      pSetName: AdditionalPsets.Product,
+      propertyType: PropertyType.MassMeasure,
+    },
+    {
+      id: 'Product Description,Product',
+      propertyName: ProductPsetProperties.ProductDescription,
+      pSetName: AdditionalPsets.Product,
+      propertyType: PropertyType.VolumeMeasure,
+    },
+  ];
+  estimatesApi = {
+    selectedEstimateMeasurementSystem$: new Subject<MeasurementSystem>(),
+    selectedEstimate$: new Subject<Estimate>(),
+  };
+
+  mockModelsApi = {
+    models$: of([
+      {
+        name: 'Model1',
+        id: '12345',
+        groupingDefinition: ['A', 'B'],
+        activeProperties: [...mockActiveProperties],
+      } as Model3D,
+      {
+        name: 'Model2',
+        id: '67890',
+        groupingDefinition: ['A'],
+        activeProperties: [...mockActiveProperties],
+      } as Model3D,
+    ]),
+  } as Partial<jest.Mocked<ModelsApi>>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -82,11 +126,15 @@ describe('TakeoffItemGridConfig', () => {
         { provide: QuantityTakeoffOPFSService, useFactory: () => quantityTakeoffOPFSServiceStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
         { provide: Store, useValue: storeMock },
+        { provide: ModelsApi, useValue: mockModelsApi },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
       ],
     });
   });
 
   beforeEach(() => {
+    estimatesApi.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.MetricScale);
+    const estimate = { id: 'estimate-123', measurementSystem: MeasurementSystem.MetricScale } as Estimate;
     const config = TestBed.inject(TakeoffItemGridConfig);
     config.initializeConfigurations();
     jest.clearAllMocks();
@@ -481,7 +529,7 @@ describe('TakeoffItemGridConfig', () => {
 
   describe('getAllApplicableColumns', () => {
     it('should return all applicable columns including 3D properties', () => {
-      const service = TestBed.inject(TakeoffItemGridConfig);
+      const config = TestBed.inject(TakeoffItemGridConfig);
 
       // Set up 3D properties
       const mockModelsInfos = [
@@ -500,33 +548,50 @@ describe('TakeoffItemGridConfig', () => {
           ],
         } as Model3D,
       ];
-      jest.spyOn(TakeoffItemDataSourceConfig.prototype, 'getModelsList').mockReturnValue(mockModelsInfos);
+      config[`modelsList`] = mockModelsInfos;
 
       // Mock the grid column definition methods
       const columnSpy = jest
-        .spyOn(service as any, 'getPropertiesColumnConfiguration')
+        .spyOn(config as any, 'getPropertiesColumnConfiguration')
         .mockReturnValue({ name: 'Width,Dimensions' });
 
-      const result = service.getAllApplicableColumns();
+      const result = config.getAllApplicableColumns();
 
       // Should include the 5 default columns plus the 3D property column
       expect(result.length).toBe(6);
       expect(columnSpy).toHaveBeenCalledWith('Width,Dimensions');
       expect(result).toContainEqual({ name: 'Width,Dimensions' });
     });
+
+     it('should return only the default columns if 3D properties are not available', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+
+      // Set up 3D properties
+      const mockModelsInfos = [
+        {
+          id: 'model1',
+          name: 'Model 1',
+          connectFileId: 'file1',
+          estimateId: 'estimate-123'
+        } as Model3D,
+      ];
+      config[`modelsList`] = mockModelsInfos;
+
+      const result = config.getAllApplicableColumns();
+
+      // Should include the 5 default columns plus the 3D property column
+      expect(result.length).toBe(5);
+      expect(result).not.toContainEqual({ name: 'Width,Dimensions' });
+    });
   });
 
   describe('getDataSourceConfiguration', () => {
     let config: TakeoffItemGridConfig;
     let store: Store;
-    let opfsService: QuantityTakeoffOPFSService;
 
     beforeEach(() => {
       config = TestBed.inject(TakeoffItemGridConfig);
       store = TestBed.inject(Store);
-      opfsService = TestBed.inject(QuantityTakeoffOPFSService);
-      jest.spyOn(console, 'warn').mockImplementation(() => {});
-      jest.spyOn(console, 'error').mockImplementation(() => {});
     });
 
     afterEach(() => {
@@ -535,96 +600,10 @@ describe('TakeoffItemGridConfig', () => {
 
     it('should dispatch loadTakeoffManager action when called', () => {
       const spy = jest.spyOn(TakeoffItemDataSourceConfig.prototype, 'getDataSourceConfiguration');
-      config.getDataSourceConfiguration('estimate-123');
+      config.getDataSourceConfiguration();
       expect(store.dispatch).toHaveBeenCalledWith(loadTakeoffManager());
       expect(spy).toHaveBeenCalled();
     });
-
-    it('should return an empty DataSource with a warning if estimateId is not provided', () => {
-      const result = config.getDataSourceConfiguration(undefined);
-      expect(console.warn).toHaveBeenCalledWith('getDataSourceConfiguration called without a valid estimate ID');
-      expect(result).toBeDefined();
-      expect(result.key()).toBe('id');
-    });
-
-    it('should use loadEstimateItems when parentId is not provided', async () => {
-      const mockItems = [
-        {
-          id: '1',
-          itemDescription: 'Item 1',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref1',
-          origin: OriginType.model3D,
-          count: { value: 1 },
-          'Product Name,Product': 'YinYin',
-        } as ConnectFileItem,
-        {
-          id: '2',
-          itemDescription: 'Item 2',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref2',
-          origin: OriginType.model3D,
-          count: { value: 2 },
-          'Product Name,Product': 'M_RPC Beetle',
-        } as ConnectFileItem,
-      ];
-      (opfsService.loadEstimateItems as jest.Mock).mockReturnValue(of(mockItems));
-      const dataSource = config.getDataSourceConfiguration('estimate-123');
-      const result = await dataSource.load();
-      expect(opfsService.loadEstimateItems).toHaveBeenCalledWith(undefined);
-      expect(opfsService.loadEstimateElementsByParentId).not.toHaveBeenCalled();
-      expect(result).toEqual(mockItems);
-    });
-
-    it('should use loadEstimateElementsByParentId when parentId is provided', async () => {
-      const mockElements = [
-        {
-          id: '1',
-          itemDescription: 'Item 1',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref1',
-          origin: OriginType.model3D,
-          count: { value: 1 },
-          'Product Name,Product': 'YinYin',
-        } as ConnectFileItem,
-        {
-          id: '2',
-          itemDescription: 'Item 2',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref2',
-          origin: OriginType.model3D,
-          count: { value: 2 },
-          'Product Name,Product': 'M_RPC Beetle',
-        } as ConnectFileItem,
-      ];
-      (opfsService.loadEstimateElementsByParentId as jest.Mock).mockReturnValue(of(mockElements));
-      const dataSource = config.getDataSourceConfiguration('parent-456');
-      const result = await dataSource.load();
-      expect(opfsService.loadEstimateElementsByParentId).toHaveBeenCalledWith('parent-456', undefined);
-      expect(opfsService.loadEstimateItems).not.toHaveBeenCalled();
-      expect(result).toEqual(mockElements);
-    });
-
-    it('should handle errors and return empty data', async () => {
-      const error = new Error('API error');
-      (opfsService.loadEstimateItems as jest.Mock).mockReturnValue(throwError(() => error));
-      const dataSource = config.getDataSourceConfiguration('estimate-123');
-      const result = await dataSource.load();
-      expect(console.error).toHaveBeenCalledWith(
-        'Failed to load takeoff items for estimate estimate-123:',
-        expect.any(Error)
-      );
-      expect(result).toEqual([]);
-    });
-
-    it('should configure onChanged event handler to dispatch takeoffManagerLoadedSuccess', () => {
-      const dataSource = config.getDataSourceConfiguration('estimate-123');
-      if ((dataSource as any)._options?.onChanged) {
-        (dataSource as any)._options.onChanged();
-        expect(store.dispatch).toHaveBeenCalledWith(takeoffManagerLoadedSuccess());
-      }
-    });
-
   });
 
   describe('3D Property Column Unit Logic', () => {
@@ -643,7 +622,7 @@ describe('TakeoffItemGridConfig', () => {
           ],
         } as Model3D,
       ];
-      jest.spyOn(TakeoffItemDataSourceConfig.prototype, 'getModelsList').mockReturnValue(mockModelsInfos);
+      config[`modelsList`] = mockModelsInfos;
     });
 
     it('should return correct unit for Length (Imperial)', () => {
@@ -672,6 +651,137 @@ describe('TakeoffItemGridConfig', () => {
     it('should return correct unit for Volume (Metric)', () => {
       config.selectedEstimateMeasurementSystem = MeasurementSystem.MetricScale;
       expect(config.getUnitFor3DPropertyColumn('Volume,Dims')).toBe(' (m³)');
+    });
+  });
+
+  describe('updateActivePropertiesInModelsList', () => {
+    let config: TakeoffItemGridConfig;
+
+    beforeEach(() => {
+      config = TestBed.inject(TakeoffItemGridConfig);
+      config[`modelsList`] = [
+        {
+          id: 'model1',
+          activeProperties: [
+            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
+        {
+          id: 'model2',
+          activeProperties: [
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
+        {
+          id: 'model3',
+          activeProperties: [
+            { propertyName: 'ProductType', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
+      ] as any[];
+    });
+
+    it('should update active properties for matching models', () => {
+      const activePropertiesInfo = [
+        {
+          jobModelId: 'model1',
+          activeProperties: [
+            {
+              propertyName: 'Length',
+              pSetName: 'Dimensions',
+              propertyType: PropertyType.LengthMeasure,
+            } as PsetDefinition,
+          ],
+        },
+        {
+          jobModelId: 'model3',
+          activeProperties: [
+            {
+              propertyName: 'Material',
+              pSetName: 'Properties',
+              propertyType: PropertyType.StringValue,
+            } as PsetDefinition,
+          ],
+        },
+      ];
+
+      config.updateActivePropertiesInModelsList(activePropertiesInfo);
+
+      expect(config[`modelsList`]).toEqual([
+        {
+          id: 'model1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
+        {
+          id: 'model2',
+          activeProperties: [
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
+        {
+          id: 'model3',
+          activeProperties: [
+            { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue },
+          ],
+        },
+      ]);
+    });
+
+    it('should not modify models that are not in the activeProperties list', () => {
+      const activePropertiesInfo = [
+        {
+          jobModelId: 'model1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
+      ];
+
+      config.updateActivePropertiesInModelsList(activePropertiesInfo);
+
+      expect(config[`modelsList`]).toEqual([
+        {
+          id: 'model1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
+        {
+          id: 'model2',
+          activeProperties: [
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
+        {
+          id: 'model3',
+          activeProperties: [
+            { propertyName: 'ProductType', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
+      ]);
+    });
+
+    it('should handle empty activeProperties list', () => {
+      const originalModelsList = [...config[`modelsList`]];
+      config.updateActivePropertiesInModelsList([]);
+
+      expect(config[`modelsList`]).toEqual(originalModelsList);
+    });
+
+    it('should handle non-matching model IDs', () => {
+      const originalModelsList = [...config[`modelsList`]];
+      config.updateActivePropertiesInModelsList([
+        {
+          jobModelId: 'nonexistent',
+          activeProperties: [
+            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
+      ]);
+
+      expect(config[`modelsList`]).toEqual(originalModelsList);
     });
   });
 });

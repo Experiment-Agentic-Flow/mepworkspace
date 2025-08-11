@@ -27,7 +27,7 @@ export class TakeoffItemDataSourceConfig {
   private fieldsToProject: (keyof ConnectFileItem)[] = [];
   private modelsList: Model3D[] = [];
   private unsubscribe$ = new Subject<void>();
-  selectedEstimateId: string;
+  private selectedEstimateId: string;
 
   constructor(
     private quantityTakeoffService: QuantityTakeoffService,
@@ -54,8 +54,8 @@ export class TakeoffItemDataSourceConfig {
 
   private async getSelectedEstimateData() {
     const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
-    this.selectedEstimateId = selectedEstimate?.id || '';
-    this.selectedEstimateMeasurementSystem = selectedEstimate?.measurementSystem || MeasurementSystem.MetricScale;
+    this.selectedEstimateId = selectedEstimate?.id;
+    this.selectedEstimateMeasurementSystem = selectedEstimate?.measurementSystem;
   }
 
   getDataSourceConfiguration(parentId?: string): DataSource {
@@ -66,10 +66,6 @@ export class TakeoffItemDataSourceConfig {
     }
 
     return this.createDataSourceConfiguration(parentId);
-  }
-
-  getModelsList(): Model3D[] {
-    return this.modelsList;
   }
 
   /**
@@ -298,7 +294,7 @@ export class TakeoffItemDataSourceConfig {
    * @returns The found item or undefined if not found
    */
   private async getItemFromOPFS(key: string): Promise<ConnectFileItem | undefined> {
-    return await firstValueFrom(this.quantityTakeoffOPFSService.getEstimateItemById(key));
+    return await this.quantityTakeoffOPFSService.getEstimateItemById(key);
   }
 
   /**
@@ -307,7 +303,7 @@ export class TakeoffItemDataSourceConfig {
    * @returns The found item or undefined if not found
    */
   private async getElementFromOPFS(key: string): Promise<ConnectFileItem | undefined> {
-    return await firstValueFrom(this.quantityTakeoffOPFSService.getEstimateElementById(key));
+    return await this.quantityTakeoffOPFSService.getEstimateElementById(key);
   }
 
   /**

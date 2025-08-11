@@ -12,7 +12,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
 import { ChangeDetectorRef } from '@angular/core';
-import { BehaviorSubject, of, Subject, take } from 'rxjs';
+import { BehaviorSubject, of, Subject, take, throwError } from 'rxjs';
 import {
   ConnectFilePsetDefinition,
   OriginType,
@@ -78,6 +78,7 @@ describe(TakeoffItemGridComponent.name, () => {
         ValidEditOperations.resizing,
         ValidEditOperations.sorting,
       ],
+      updateActivePropertiesInModelsList: jest.fn(),
     };
     translocoService = { translate: jest.fn() };
     quantityTakeoffManagerFacade = {
@@ -1013,6 +1014,50 @@ describe(TakeoffItemGridComponent.name, () => {
             });
 
             dialogResult.afterClosed$.next(true);
+          });
+
+          it('should handle errors in the catch block and call reset and endCustomLoading', () => {
+            // Arrange
+            const error = new Error('Delete failed');
+            const beginCustomLoadingSpy = jest.spyOn(component, 'beginCustomLoading');
+            const endCustomLoadingSpy = jest.spyOn(component, 'endCustomLoading');
+            const resetSpy = jest.spyOn(
+              component['quantityTakeoffManagerFacade'],
+              'resetQuantityTakeoffIdsAndIsTakeoffItemDeleted'
+            );
+            const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+
+            // Mock grid and store to throw error
+            const store = {
+              remove: jest.fn(() => {
+                throw error;
+              }),
+            };
+            const dataSource = { store: () => store };
+            component.mepGrid = {
+              dxGrid: {
+                instance: {
+                  instance: jest.fn().mockReturnValue({
+                    beginCustomLoading: jest.fn(),
+                    endCustomLoading: jest.fn(),
+                  }),
+                  getDataSource: () => dataSource,
+                },
+              },
+            } as any;
+
+            // Act
+            component.deleteRowFromGrid('some-id');
+
+            // Assert
+            expect(beginCustomLoadingSpy).toHaveBeenCalled();
+            expect(store.remove).toHaveBeenCalledWith('some-id');
+            expect(consoleLogSpy).toHaveBeenCalledWith('Failed to Delete Item', error);
+            expect(resetSpy).toHaveBeenCalled();
+            expect(endCustomLoadingSpy).toHaveBeenCalled();
+
+            // Cleanup
+            consoleLogSpy.mockRestore();
           });
 
           it('should not delete the item if confirmation is provided from the dialog but the grid is not initialised yet', (done) => {
@@ -2166,7 +2211,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
             // Verify 3D properties handling
             expect(convertSpy).toHaveBeenCalledWith([updatedActiveColumns[2], updatedActiveColumns[3]]);
-            expect((component as any).gridConfig.setActiveProperties).toHaveBeenCalled();
+            expect((component as any).gridConfig.updateActivePropertiesInModelsList).toHaveBeenCalled();
             expect(createRequestsSpy).toHaveBeenCalled();
             expect(updateModelsSpy).toHaveBeenCalled();
 
