@@ -11,8 +11,9 @@ import {
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
+import * as AiDesignationsActions from './ai-designations/ai-designations.actions';
 import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { Drawing } from 'libs/shared/estimating/drawings/model/src/lib/models/drawing-model';
 
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
@@ -33,6 +34,7 @@ export interface AssembliesState {
   assemblyOrchestrationRequest?: AssemblyOrchestrationRequest; 
   aiSchedules: AISchedule[];
   showAISchedulesPreviewPanel: boolean;
+  aiSelectedDrawing: Drawing
 }
 
 export interface AssembliesPartialState {
@@ -56,6 +58,7 @@ export const initialState: AssembliesState = {
   assemblyOrchestrationRequest: undefined,
   aiSchedules: [],
   showAISchedulesPreviewPanel: false,
+  aiSelectedDrawing: null, // Drawing selected for AI Schedules
   
 };
 
@@ -142,13 +145,19 @@ const assembliesReducer = createReducer(
       selectedCategories: action.categories,
     };
   }),
-   on(AssembliesActions.showAISchedulesPreviewPanel, (state) => {
+   on(AiDesignationsActions.showAISchedulesPreviewPanel, (state) => {
     return {
       ...state,
       showAISchedulesPreviewPanel: !state.showAISchedulesPreviewPanel
     };
   }),
-   on(AssembliesActions.getAISchedulesSuccess, (state, action) => {
+   on(AiDesignationsActions.drawingSelected, (state, action) => {
+    return {
+      ...state,
+      aiSelectedDrawing: action.drawing
+    };
+  }),
+   on(AiDesignationsActions.getAISchedulesSuccess, (state, action) => {
     return {
       ...state,
       aiSchedules: [...state.aiSchedules, ...action.aiSchedules],

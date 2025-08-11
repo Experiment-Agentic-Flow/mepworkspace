@@ -1,9 +1,9 @@
-import { createAction, union } from '@ngrx/store';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { createAction, union } from '@ngrx/store';
 
 export const saveAnnotationGroups = createAction(
   '[Annotations API] Save Annotation Groups',

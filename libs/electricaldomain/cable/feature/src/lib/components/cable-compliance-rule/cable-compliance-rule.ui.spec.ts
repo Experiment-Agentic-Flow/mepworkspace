@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { CableComplianceRuleUi } from './cable-compliance-rule.ui';
 import { CableEntity, CableFacade, ComplianceRule, ComplianceRuleOptions, ConcealedInCeilingsOrFloorsComplianceRuleOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { StoreModule } from '@ngrx/store';
@@ -39,8 +40,8 @@ describe('CableComplianceRuleUi', () => {
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
+            availableLangs: [languageEnglish],
+            defaultLang: languageEnglish,
           }
         })],
       providers: [{ provide: CableFacade, useValue: cableFacade }

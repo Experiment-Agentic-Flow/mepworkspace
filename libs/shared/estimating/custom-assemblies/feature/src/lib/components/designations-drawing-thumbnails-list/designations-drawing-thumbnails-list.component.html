@@ -5,6 +5,7 @@
   searchExpr="name"
   selectionMode="single"
   (onItemClick)="onDrawingSelected($event)"
+  [(selectedItems)]="selectedDrawings"
   keyExpr="id"
 >
   <div *dxTemplate="let item of 'item'">

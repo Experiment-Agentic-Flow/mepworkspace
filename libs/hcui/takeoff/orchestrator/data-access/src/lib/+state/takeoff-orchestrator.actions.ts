@@ -7,7 +7,7 @@ import { UpdateTakeoffSagaRequest } from './models/update-takeoff-saga-request.m
 
 export const generateLineItem = createAction(
   '[TakeoffOrchestrator] Generate Line Item',
-  props<{ estimateLineItem: Partial<EstimateLineItem> }>()
+  props<{ estimateLineItem: Partial<EstimateLineItem>, annotationGroups?: AnnotationGroup[] }>()
 );
 
 export const editLineItem = createAction(
@@ -216,7 +216,7 @@ export const editTypical = createAction(
 
 export const editTypicalSuccess = createAction(
   '[TakeoffOrchestrator] Edit Typical Success',
-  props<{ success: boolean; typicalHeaderId: string }>()
+  props<{ success: boolean; typicalHeaderId: string; deletedAnnotationGroupIds: string[] }>()
 );
 
 export const editTypicalFailed = createAction(

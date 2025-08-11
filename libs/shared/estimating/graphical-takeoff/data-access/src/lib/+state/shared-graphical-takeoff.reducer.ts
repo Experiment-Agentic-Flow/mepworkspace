@@ -31,6 +31,7 @@ export interface SharedGraphicalTakeoffState {
   multiPageRunInfo: MultiPageRunInfo;
   mergeMode: boolean;
   splitMode: boolean;
+  selectionRectangle: {groupId: string}
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -55,6 +56,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   multiPageRunInfo: null,
   mergeMode: false,
   splitMode: false,
+  selectionRectangle: null,
 };
 
 const reducer = createReducer(
@@ -111,6 +113,16 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet, (state, action) => {
     return { ...state, isCanvasViewportSet: action.isSet };
+  }),
+  on(SharedGraphicalTakeoffActions.saveSelectionRectangle, (state, action) => { 
+    const rectangle = {
+      groupId: action.rectangleToSave.groupId,
+    }
+
+    return {...state, selectionRectangle: {...rectangle}};
+  }),
+  on(SharedGraphicalTakeoffActions.cancelSelectionRectangle, (state) => {
+    return { ...state, selectionRectangle: null };
   }),
   on(SharedGraphicalTakeoffActions.setPendingCalibrationScale, (state, action) => {
     if (!state.canvasTool || state.canvasTool.name !== scaleCalibrationToolName) {
