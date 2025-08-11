@@ -5,12 +5,11 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CommonModule } from '@angular/common';
 import { DxListModule } from 'devextreme-angular';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { ManageProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
-import { Writable, WritableSignal } from '@angular/core/chrome_dev_tools_performance.d-DvzAxqBc';
+import { WritableSignal } from '@angular/core/chrome_dev_tools_performance.d-DvzAxqBc';
 
 describe('DesignationsDrawingThumbnailsListComponent', () => {
   let component: DesignationsDrawingThumbnailsListComponent;
