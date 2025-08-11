@@ -103,7 +103,7 @@ export interface DrawingsState {
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
   idsOfDrawingsWithAnnotations: string[];
   isLoadDrawingsWithAnnotationsSuccess: boolean;
-  activeSort: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' };
+  activeSort: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' }[];
   drawingsListFilterText: string;
 
   renameContext: RenameDrawingContext;
@@ -131,7 +131,10 @@ export const initialState: DrawingsState = {
 
   idsOfDrawingsWithAnnotations: [],
   isLoadDrawingsWithAnnotationsSuccess: false,
-  activeSort: { sortBy: 'name', sortOrder: 'asc' },
+  activeSort: [
+    { sortBy: 'numberText', sortOrder: 'asc' },
+    { sortBy: 'name', sortOrder: 'asc' },
+  ],
   drawingsListFilterText: '',
 
   renameContext: 'none',
@@ -667,10 +670,7 @@ const reducer = createReducer(
   })),
   on(sortDrawings, (state, action) => ({
     ...state,
-    activeSort: {
-      sortBy: action.sortName,
-      sortOrder: action.sortOrder,
-    },
+    activeSort: action.sortOptions,
   })),
   on(saveDrawingOverlaySuccess, (state, action) => {
     const overlayList = [...state.drawingOverlayList, action.overlay];

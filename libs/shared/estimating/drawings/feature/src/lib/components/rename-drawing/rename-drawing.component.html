@@ -14,7 +14,7 @@
             type="text"
             class="theme-input number-text-input"
             [class.invalid]="renameDrawingForm.controls.numberText.errors"
-            [ngClass]="{ 'invalid-input': showErrorForDuplicateName }"
+            [ngClass]="{ 'invalid-input': duplicateNameAndNumber }"
             formControlName="numberText"
             trim="blur"
             tabindex="1"
@@ -29,14 +29,14 @@
             id="drawingName"
             type="text"
             class="theme-input name-input"
-            [ngClass]="{ 'invalid-input': showErrorForDuplicateName }"
+            [ngClass]="{ 'invalid-input': duplicateNameAndNumber }"
             formControlName="drawingName"
             tabindex="2"
           />
         </div>
       </div>
 
-      <div class="error-message-container theme-input-error-message" *ngIf="showErrorForDuplicateName">
+      <div class="error-message-container theme-input-error-message" *ngIf="duplicateNameAndNumber">
         <i class="modus-icons" aria-hidden="true">warning_outlined</i>
         <span> {{ t('duplicateDrawingName') }} </span>
       </div>
@@ -50,7 +50,7 @@
         id="save-button"
         class="btn btn-primary"
         (click)="onCommit($event)"
-        [disabled]="renameDrawingForm.controls.drawingName.errors?.required || unchangedValue"
+        [disabled]="renameDrawingForm.controls.drawingName.errors || unchangedValue || duplicateNameAndNumber"
         tabindex="3"
       >
         {{ t('save') }}

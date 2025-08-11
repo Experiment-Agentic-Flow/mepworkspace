@@ -1,9 +1,8 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-rename-drawing',
@@ -11,15 +10,13 @@ import { takeUntil } from 'rxjs/operators';
   styleUrls: ['./rename-drawing.component.scss'],
   standalone: false,
 })
-export class RenameDrawingComponent implements OnDestroy, AfterViewInit {
+export class RenameDrawingComponent implements AfterViewInit {
   @ViewChild('numberText') numberText: ElementRef<HTMLInputElement>;
-  readonly unsubscribe$ = new Subject<void>();
   renameDrawingForm: FormGroup<{
     numberText: FormControl<string>;
     drawingName: FormControl<string>;
   }>;
-  submitted = false;
-  duplicateName = false;
+  duplicateNameAndNumber = false;
   selectedDrawing: Drawing;
   unchangedValue = true;
 
@@ -33,7 +30,7 @@ export class RenameDrawingComponent implements OnDestroy, AfterViewInit {
     });
 
     // Populating the input value with the selected drawing's name
-    this.drawingsFacade.selectedDrawing$.pipe(takeUntil(this.unsubscribe$)).subscribe((drawing) => {
+    this.drawingsFacade.selectedDrawing$.pipe(takeUntilDestroyed()).subscribe((drawing) => {
       this.selectedDrawing = drawing;
       this.renameDrawingForm.patchValue({
         numberText: this.selectedDrawing?.numberText,
@@ -41,43 +38,29 @@ export class RenameDrawingComponent implements OnDestroy, AfterViewInit {
       });
     });
 
-    this.renameDrawingForm.valueChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      const newDrawingName = this.renameDrawingForm.value.drawingName;
+    this.renameDrawingForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      const newDrawingName = this.renameDrawingForm.value.drawingName?.trim();
       const hasDrawingNameChanged = newDrawingName !== this.selectedDrawing.name;
 
-      if (hasDrawingNameChanged) {
-        this.duplicateName = false;
-      }
-
-      const newDrawingNumberText = this.renameDrawingForm.value.numberText;
+      const newDrawingNumberText = this.renameDrawingForm.value.numberText?.trim();
       const hasNumberTextChanged = newDrawingNumberText !== this.selectedDrawing.numberText;
 
       this.unchangedValue = !(hasNumberTextChanged || hasDrawingNameChanged);
+      this.duplicateNameAndNumber = false;
     });
-  }
-
-  public get showErrorForDuplicateName() {
-    const newDrawingName = this.renameDrawingForm.value.drawingName;
-    return this.duplicateName && this.selectedDrawing.name != newDrawingName;
   }
 
   ngAfterViewInit(): void {
     this.selectInputText();
   }
 
-  ngOnDestroy() {
-    this.unsubscribe$.next();
-  }
-
   onClose(event: Event) {
-    this.submitted = false;
     // Closing the window
     this.drawingsFacade.setRenameDrawingContext('none');
     this.stopEventPropagation(event);
   }
 
   onCommit(event: Event) {
-    this.submitted = true;
     const newDrawingName: string = this.renameDrawingForm.value.drawingName?.trim();
     const newDrawingNumberText: string = this.renameDrawingForm.value.numberText?.trim();
 
@@ -89,11 +72,10 @@ export class RenameDrawingComponent implements OnDestroy, AfterViewInit {
         newDrawingNumberText
       )
       .subscribe((duplicateName: boolean) => {
-        this.duplicateName = duplicateName;
-        if (this.duplicateName && this.selectedDrawing.name != newDrawingName) {
+        this.duplicateNameAndNumber = duplicateName;
+
+        if (this.duplicateNameAndNumber) {
           return;
-        } else {
-          this.duplicateName = false;
         }
 
         if (this.selectedDrawing.name != newDrawingName || this.selectedDrawing.numberText !== newDrawingNumberText) {

@@ -954,7 +954,7 @@ describe('DrawingGridComponent', () => {
 
   it('should call columnOption when active sort is not equal to name  ', fakeAsync(() => {
     const drawingFacade = TestBed.inject(DrawingsFacade);
-    drawingFacade.activeSort$ = of({ sortBy: 'status', sortOrder: 'asc' });
+    drawingFacade.activeSort$ = of([{ sortBy: 'status', sortOrder: 'asc' }]);
     const fixture = TestBed.createComponent(DrawingGridComponent);
     const component = fixture.componentInstance;
 
@@ -970,10 +970,12 @@ describe('DrawingGridComponent', () => {
     fixture.detectChanges();
     mepGrid.dxGrid.instance.columnOption('status', 'sortIndex', 0);
     mepGrid.dxGrid.instance.columnOption('status', 'sortOrder', 'asc');
-    component.currentOrDefaultSortOrder = {
-      sortBy: 'status',
-      sortOrder: 'asc',
-    };
+    component.currentOrDefaultSortOrder = [
+      {
+        sortBy: 'status',
+        sortOrder: 'asc',
+      },
+    ];
     fixture.detectChanges();
     flush();
     expect(component.mepGrid.dxGrid.instance.columnOption as any).toHaveBeenCalledWith('status', 'sortIndex', 0);
@@ -1112,10 +1114,12 @@ describe('DrawingGridComponent', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       createComponent();
       jest.spyOn(drawingsFacade, 'sortDrawings');
-      component.currentOrDefaultSortOrder = {
-        sortBy: 'scale',
-        sortOrder: 'desc',
-      };
+      component.currentOrDefaultSortOrder = [
+        {
+          sortBy: 'scale',
+          sortOrder: 'desc',
+        },
+      ];
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const mockEvent = <any>{
@@ -1130,37 +1134,17 @@ describe('DrawingGridComponent', () => {
       expect(drawingsFacade.sortDrawings).toHaveBeenCalled();
     });
 
-    it('should not  call sortDrawings when sortIndex is 1 ', () => {
-      const drawingsFacade = TestBed.inject(DrawingsFacade);
-      createComponent();
-      jest.spyOn(drawingsFacade, 'sortDrawings');
-      component.currentOrDefaultSortOrder = {
-        sortBy: 'scale',
-        sortOrder: 'desc',
-      };
-      fixture.detectChanges();
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const mockEvent = <any>{
-        component: {
-          state: jest
-            .fn()
-            .mockName('state')
-            .mockReturnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 1 }] }),
-        },
-      };
-      mepGrid.gridOptions.onContentReady(mockEvent);
-      expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
-    });
-
     it('should not call sortDrawings  when currentOrDefaultSortOrder is same as column sort order ', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       jest.spyOn(drawingsFacade, 'sortDrawings');
-      drawingsFacade.activeSort$ = of({ sortBy: 'status', sortOrder: 'asc' });
+      drawingsFacade.activeSort$ = of([{ sortBy: 'status', sortOrder: 'asc' }]);
       createComponent();
-      component.currentOrDefaultSortOrder = {
-        sortBy: 'status',
-        sortOrder: 'asc',
-      };
+      component.currentOrDefaultSortOrder = [
+        {
+          sortBy: 'status',
+          sortOrder: 'asc',
+        },
+      ];
 
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
@@ -1175,6 +1159,206 @@ describe('DrawingGridComponent', () => {
 
       mepGrid.gridOptions.onContentReady(mockEvent);
       expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
+    });
+
+    it('should not call sortDrawings when no columns have sort order', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const mockEvent = <any>{
+        component: {
+          state: jest
+            .fn()
+            .mockName('state')
+            .mockReturnValue({ columns: [{ name: 'status' }, { name: 'thumbnail' }] }),
+        },
+      };
+      mepGrid.gridOptions.onContentReady(mockEvent);
+      expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
+    });
+
+    it('should properly sort columns by sortIndex', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const mockEvent = <any>{
+        component: {
+          state: jest
+            .fn()
+            .mockName('state')
+            .mockReturnValue({
+              columns: [
+                { name: 'status', sortOrder: 'asc', sortIndex: 1 },
+                { name: 'name', sortOrder: 'desc', sortIndex: 0 },
+              ],
+            }),
+        },
+      };
+      mepGrid.gridOptions.onContentReady(mockEvent);
+      expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith([
+        { sortBy: 'name', sortOrder: 'desc' },
+        { sortBy: 'status', sortOrder: 'asc' },
+      ]);
+    });
+
+    it('should call sortDrawings when array lengths differ', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+      component.currentOrDefaultSortOrder = [
+        { sortBy: 'status', sortOrder: 'asc' },
+        { sortBy: 'name', sortOrder: 'desc' },
+      ];
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const mockEvent = <any>{
+        component: {
+          state: jest
+            .fn()
+            .mockName('state')
+            .mockReturnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 0 }] }),
+        },
+      };
+      mepGrid.gridOptions.onContentReady(mockEvent);
+      expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith([{ sortBy: 'status', sortOrder: 'asc' }]);
+    });
+  });
+
+  describe('setSortingOrderInState', () => {
+    it('should update sort order and call sortDrawings when sort options changed', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+
+      component.currentOrDefaultSortOrder = [];
+
+      const mockComponent = {
+        state: () => ({
+          columns: [{ name: 'name', sortOrder: 'asc', sortIndex: 0 }, { name: 'status' }],
+        }),
+      };
+
+      component.setSortingOrderInState(mockComponent);
+
+      expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith([{ sortBy: 'name', sortOrder: 'asc' }]);
+    });
+
+    it('should handle multiple sorted columns correctly', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+
+      component.currentOrDefaultSortOrder = [{ sortBy: 'name', sortOrder: 'desc' }];
+
+      const mockComponent = {
+        state: () => ({
+          columns: [
+            { name: 'name', sortOrder: 'asc', sortIndex: 1 },
+            { name: 'status', sortOrder: 'desc', sortIndex: 0 },
+            { name: 'scale' },
+          ],
+        }),
+      };
+
+      component.setSortingOrderInState(mockComponent);
+
+      expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith([
+        { sortBy: 'status', sortOrder: 'desc' },
+        { sortBy: 'name', sortOrder: 'asc' },
+      ]);
+      expect(component.currentOrDefaultSortOrder).toEqual([
+        { sortBy: 'status', sortOrder: 'desc' },
+        { sortBy: 'name', sortOrder: 'asc' },
+      ]);
+    });
+
+    it('should not call sortDrawings if there are no sorted columns', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+
+      const mockComponent = {
+        state: () => ({
+          columns: [{ name: 'name' }, { name: 'status' }],
+        }),
+      };
+
+      component.setSortingOrderInState(mockComponent);
+
+      expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
+    });
+
+    it('should handle columns without sortIndex properly', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+
+      component.currentOrDefaultSortOrder = [];
+
+      const mockComponent = {
+        state: () => ({
+          columns: [
+            { name: 'status', sortOrder: 'desc' },
+            { name: 'name', sortOrder: 'asc', sortIndex: 1 },
+          ],
+        }),
+      };
+
+      component.setSortingOrderInState(mockComponent);
+
+      expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith([
+        { sortBy: 'status', sortOrder: 'desc' },
+        { sortBy: 'name', sortOrder: 'asc' },
+      ]);
+    });
+
+    it('should not call sortDrawings when sort options are the same', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+
+      component.currentOrDefaultSortOrder = [
+        { sortBy: 'name', sortOrder: 'asc' },
+        { sortBy: 'status', sortOrder: 'desc' },
+      ];
+
+      const mockComponent = {
+        state: () => ({
+          columns: [
+            { name: 'name', sortOrder: 'asc', sortIndex: 0 },
+            { name: 'status', sortOrder: 'desc', sortIndex: 1 },
+          ],
+        }),
+      };
+
+      component.setSortingOrderInState(mockComponent);
+
+      expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
+    });
+
+    it('should skip columns that have sortOrder but no name', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+
+      component.currentOrDefaultSortOrder = [];
+
+      const mockComponent = {
+        state: () => ({
+          columns: [
+            { sortOrder: 'asc', sortIndex: 0 }, // No name
+            { name: 'status', sortOrder: 'desc', sortIndex: 1 },
+          ],
+        }),
+      };
+
+      component.setSortingOrderInState(mockComponent);
+
+      expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith([{ sortBy: 'status', sortOrder: 'desc' }]);
     });
   });
 
