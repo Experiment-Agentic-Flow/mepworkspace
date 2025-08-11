@@ -1,32 +1,35 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import * as LayerActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import * as StyleActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation, AnnotationGroup, LinkedView } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationGroup,
+  LinkedView,
+  MeasurementReportRequest,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   DrawingsFacade,
   getDrawingsWithAnnotations,
-  nextDrawingSuccess,
-  previousDrawingSuccess,
-  selectDrawing,
   setDrawingHasAnnotations,
   setDrawingHasNoAnnotations,
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   SharedGraphicalTakeoffCommands,
   TakeoffInProgress,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
@@ -56,7 +59,6 @@ describe('SharedGraphicalTakeoffEffects', () => {
   let autoRenameApi: AutoRenameApi;
   let layersFacade: LayersFacade;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let annotationsApi: AnnotationsApi;
 
   beforeEach(() => {
     annotationsFacade = MockService(AnnotationsFacade, {
@@ -88,10 +90,6 @@ describe('SharedGraphicalTakeoffEffects', () => {
     layersFacade = MockService(LayersFacade);
     spyOnAllFunctions(layersFacade);
 
-    annotationsApi = MockService(AnnotationsApi, {
-      resetCurrentAnnotationGroup: jest.fn().mockName('resetCurrentAnnotationGroup'),
-    });
-
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get isInitializedCanvasManager() {
         return signal(false);
@@ -99,10 +97,6 @@ describe('SharedGraphicalTakeoffEffects', () => {
       takeoffQtyOrLinkChanged$: EMPTY,
       get takeoffInProgress() {
         return signal(null);
-      },
-
-      get isMultiPageRunInProgress() {
-        return signal(false);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -131,7 +125,6 @@ describe('SharedGraphicalTakeoffEffects', () => {
         { provide: AutoRenameApi, useValue: autoRenameApi },
         { provide: LayersFacade, useValue: layersFacade },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: AnnotationsApi, useValue: annotationsApi },
         provideMockActions(() => actions),
         provideMockStore(),
       ],
@@ -817,60 +810,6 @@ describe('SharedGraphicalTakeoffEffects', () => {
             adderOrElevation: change.adderOrElevation,
           });
         });
-      });
-    });
-  });
-
-  describe('resetCurrentAnnotationGroupInMPR$', () => {
-    beforeEach(() => {
-      effects = TestBed.inject(SharedGraphicalTakeoffEffects);
-    });
-
-    it('should reset current annotation group when drawing changes during MPR', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'isMultiPageRunInProgress').mockReturnValue(true);
-
-      actions = hot('-a', {
-        a: selectDrawing({ drawingId: 'test-drawing-id' }),
-      });
-
-      expect(effects.resetCurrentAnnotationGroupInMPR$).toSatisfyOnFlush(() => {
-        expect(annotationsApi.resetCurrentAnnotationGroup).toHaveBeenCalled();
-      });
-    });
-
-    it('should not reset current annotation group when not in MPR', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'isMultiPageRunInProgress').mockReturnValue(false);
-
-      actions = hot('-a', {
-        a: selectDrawing({ drawingId: 'test-drawing-id' }),
-      });
-
-      expect(effects.resetCurrentAnnotationGroupInMPR$).toSatisfyOnFlush(() => {
-        expect(annotationsApi.resetCurrentAnnotationGroup).not.toHaveBeenCalled();
-      });
-    });
-
-    it('should reset for nextDrawingSuccess during MPR', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'isMultiPageRunInProgress').mockReturnValue(true);
-
-      actions = hot('-a', {
-        a: nextDrawingSuccess({ drawingId: 'next-drawing-id' }),
-      });
-
-      expect(effects.resetCurrentAnnotationGroupInMPR$).toSatisfyOnFlush(() => {
-        expect(annotationsApi.resetCurrentAnnotationGroup).toHaveBeenCalled();
-      });
-    });
-
-    it('should reset for previousDrawingSuccess during MPR', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'isMultiPageRunInProgress').mockReturnValue(true);
-
-      actions = hot('-a', {
-        a: previousDrawingSuccess({ drawingId: 'previous-drawing-id' }),
-      });
-
-      expect(effects.resetCurrentAnnotationGroupInMPR$).toSatisfyOnFlush(() => {
-        expect(annotationsApi.resetCurrentAnnotationGroup).toHaveBeenCalled();
       });
     });
   });
