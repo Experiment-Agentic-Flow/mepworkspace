@@ -1,0 +1,31 @@
+<div
+  id="assembliesGridContainer"
+  class="mep-grid mep-grid-list"
+  [mepSpinner]="isSpinnerVisible"
+  mepSpinnerSize="medium"
+>
+
+  <!-- <ng-template #selectedList>
+    <ng-container *ngIf="selectedListId; else noSelectedList"> -->
+      <mep-grid
+        id="assembliesGrid"
+        [gridOptions]="gridOptions"
+      ></mep-grid>
+    <!-- </ng-container>
+  </ng-template>
+   -->
+  <!-- <ng-template #noAssemblies>    
+    <div *ngIf="assembliesLoaded$ | async" id="noAssembliesContainer">
+      <div id="noAssembliesCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
+        <div class="no-assemblies-content">
+          <div id="noAssembliesMessage">
+            {{ assemblyCategory === 'Designation' ? t('noDesignations') : t('noAssemblies') }}
+          </div>
+          <div id="noAssembliesDescription">
+            {{ assemblyCategory === 'Designation' ? t('noDesignationsDescription') : t('noAssembliesDescription') }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template> -->
+</div>
