@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
@@ -23,9 +22,9 @@ export class GraphicalTakeoffFacade {
   saveAnnotationsFailure$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsFailure);
   updateTakeoffSuccess$: Observable<string[]> = this.actions$.pipe(
     ofType(GraphicalTakeoffActions.updateTakeoffSuccess),
-    map(action => action.annotationGroupSaveObjects.map(saveObj => saveObj.annotationGroup.id))
+    map((action) => action.annotationGroupSaveObjects.map((saveObj) => saveObj.annotationGroup.id))
   );
-  
+
   updateTakeoffByScaleChangeSuccess$: Observable<boolean> = this.actions$.pipe(
     ofType(GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess)
   );
@@ -66,7 +65,6 @@ export class GraphicalTakeoffFacade {
   }
 
   updateTakeoff(updateTakeoffInformation: UpdateTakeoffSagaRequest, actionType: ActionType) {
-    debugger
     this.store.dispatch(GraphicalTakeoffActions.updateTakeoff({ updateTakeoffInformation, actionType }));
   }
 }
