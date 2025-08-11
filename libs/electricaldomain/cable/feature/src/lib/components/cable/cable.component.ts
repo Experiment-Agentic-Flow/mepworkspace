@@ -75,7 +75,7 @@ export class CableComponent {
   private noExternalNavRequired: boolean = false;
 
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, route: ActivatedRoute, private translocoService: TranslocoService,
-    private saveService: ProtectivedeviceSaveService, private uiConfigReaderService: UiConfigReaderService, authService: ElectricalDomainAuthService,
+    private saveService: ProtectivedeviceSaveService, private uiConfigReaderService: UiConfigReaderService,
     private protectivedDeviceFacade: ProtectivedeviceFacade, private router: Router) {
     this.noExternalNavRequired = this.router.getCurrentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
@@ -123,10 +123,8 @@ export class CableComponent {
         this.cable = cable;
       }
     }));
-    if(this.uiConfigReaderService.getUiConfig('cable.navigation.protection').visible){
-      if(!this.noExternalNavRequired){
+    if(this.uiConfigReaderService.getUiConfig('cable.navigation.protection').visible && !this.noExternalNavRequired){
       this.protectivedDeviceFacade.getCombinationOptionsForConductor(prjId, cableId);
-      }
     }
   }
 
