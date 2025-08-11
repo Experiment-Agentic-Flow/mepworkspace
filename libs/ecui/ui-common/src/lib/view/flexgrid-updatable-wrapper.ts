@@ -499,12 +499,8 @@ export class FlexGridUpdatableWrapper {
         return rows;
 
     this.grid.selectedRanges.forEach((range) => {
-      if (range.topRow !== range.bottomRow) {
-        for (let ix = range.topRow; ix <= range.bottomRow; ix++) {
-          rows.push(this.grid.rows[ix] as ViewRow);
-        }
-      } else if (range.columnSpan === this.grid.columns.length) {
-        rows.push(this.grid.rows[range.topRow] as ViewRow);
+      for (let ix = range.topRow; ix <= range.bottomRow; ix++) {
+        rows.push(this.grid.rows[ix] as ViewRow);
       }
     });
 
@@ -536,13 +532,9 @@ export class FlexGridUpdatableWrapper {
     if (!this._flexGrid)
         return columns;
 
-    this.grid.selectedRanges.forEach((range) => {
-      if (range.leftCol !== range.rightCol) {
-        for (let ix = range.leftCol; ix <= range.rightCol; ix++) {
-          columns.push(this.grid.columns[ix]);
-        }
-        // } else if (range.columnSpan == this.grid.columns.length) {
-        //     rows.push(this.grid.columns[range.topRow]);
+    this._flexGrid.selectedRanges.forEach((range) => {
+      for (let ix = range.leftCol; ix <= range.rightCol; ix++) {
+        columns.push(this._flexGrid.columns[ix]);
       }
     });
 
@@ -559,7 +551,6 @@ export class FlexGridUpdatableWrapper {
     this._flexGrid.selectedRanges.forEach((range) => {
       if (range.leftCol === 0 && range.rightCol === this._flexGrid.columns.length - 1) {
         rowIsSelected = true;
-        //console.log("getSelectedCells: " + this._flexGrid.columns.length, range, rowIsSelected)
       }
     });
 
