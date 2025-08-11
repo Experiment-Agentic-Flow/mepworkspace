@@ -1,5 +1,5 @@
 import { CdkDragDrop, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
-import { Component, computed, effect, Input, OnDestroy, signal, TemplateRef, ViewChild, input, Signal } from '@angular/core';
+import { Component, computed, effect, Input, OnDestroy, signal, TemplateRef, ViewChild, input, Signal, linkedSignal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
@@ -45,7 +45,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   @Input() showPointText = false;
   @Input() showAddersElevation = false;
   @Input() isIsometric = false;
-  
+
   readonly customPanel = input<{ template: TemplateRef<unknown>; title: Signal<string> } | undefined>(undefined);
 
   @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
@@ -54,6 +54,8 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   @ViewChild('annotationDetailsLayerTemplate') annotationDetailsLayerTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsPropertiesTemplate') annotationDetailsPropertiesTemplate: TemplateRef<any>;
   @ViewChild('annotationDetailsCustomTemplate') annotationDetailsCustomTemplate: TemplateRef<any>;
+
+  readonly autoOpenEnabled = linkedSignal(() => this.userSettingsApi.userSettings()?.[autoOpenAnnotationDetails_settingsKey] ?? true);
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -69,21 +71,16 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     distinctUntilChanged()
   );
 
-  readonly autoOpenEnabled = computed(() => {
-    const userSettings = this.userSettingsApi.userSettings();
-    return signal<boolean>(userSettings?.[autoOpenAnnotationDetails_settingsKey] ?? true);
-  });
-
   private readonly defaultAnnotationDetailsSectionsOrder = [
     STYLE_SECTION_ID,
     LAYER_SECTION_ID,
     ANNOTATION_PROPERTIES_SECTION_ID,
   ];
   private readonly annotationDetailsSectionsOrder = computed(() => {
-    // The user settings are saved per user and application, so there will be no overlap with other applications 
+    // The user settings are saved per user and application, so there will be no overlap with other applications
     // (e.g. changing the order of panels in one application won't affect another).
     const userSettings = this.userSettingsApi.userSettings();
-    if (!(userSettings?.[annotationDetailsSectionsOrder_settingsKey])) {
+    if (!userSettings?.[annotationDetailsSectionsOrder_settingsKey]) {
       // If the user settings are not available, use the default order
       let sectionsOrder = [...this.defaultAnnotationDetailsSectionsOrder];
       if (this.customPanel()) {
@@ -163,14 +160,12 @@ export class AnnotationPropertiesComponent implements OnDestroy {
       this.setAnnotationDetailsRightCanvasPanel(state);
     });
 
-    effect(
-      () => {
-        const groupSupported = this.selectedAnnotationGroupSupported();
-        if (this.autoOpenEnabled()() && this.rightCanvasPanelTemplate && this.rightCanvasPanelHeaderTemplate) {
-          this.setAnnotationDetailsRightCanvasPanel(groupSupported);
-        }
-      },
-    );
+    effect(() => {
+      const groupSupported = this.selectedAnnotationGroupSupported();
+      if (this.autoOpenEnabled() && this.rightCanvasPanelTemplate && this.rightCanvasPanelHeaderTemplate) {
+        this.setAnnotationDetailsRightCanvasPanel(groupSupported);
+      }
+    });
   }
 
   private annotationGroupSupportsPanel(annotationGroup: AnnotationGroup) {
@@ -263,7 +258,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
   }
 
   setAutoOpen(e: { value?: boolean }) {
-    this.autoOpenEnabled().set(e.value);
+    this.autoOpenEnabled.set(e.value);
     this.userSettingsApi.updateUserSettings(autoOpenAnnotationDetails_settingsKey, e.value);
   }
 
