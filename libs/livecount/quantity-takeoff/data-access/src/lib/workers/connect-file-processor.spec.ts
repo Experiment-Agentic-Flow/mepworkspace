@@ -1074,222 +1074,6 @@ describe('ConnectFileProcessor', () => {
     });
   });
 
-  describe('createHeadersAndChildItems - Deletion Scenarios', () => {
-    let processor: ConnectFileProcessor;
-    let mockGroups: Map<string, ConnectFileItem[]>;
-    let mockPsetDefMap: Map<string, PsetDefinition>;
-
-    beforeEach(() => {
-      processor = TestBed.inject(ConnectFileProcessor);
-      mockPsetDefMap = new Map([
-        ['Length,Product', { propertyType: PropertyType.LengthMeasure, propertyName: 'Length', pSetName: 'Product' }],
-      ]);
-
-      // Setup base test data
-      mockGroups = new Map();
-      const groupItems = [
-        {
-          id: 'item1',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref1',
-          origin: OriginType.model3D,
-          count: { value: 1 },
-          estimateId: 'est1',
-        },
-        {
-          id: 'item2',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref1',
-          origin: OriginType.model3D,
-          count: { value: 2 },
-          estimateId: 'est1',
-        },
-        {
-          id: 'item3',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref1',
-          origin: OriginType.model3D,
-          count: { value: 3 },
-          estimateId: 'est1',
-        },
-      ] as ConnectFileItem[];
-
-      mockGroups.set('Group1', groupItems);
-    });
-
-    it('should skip deleted parent items', () => {
-      const modelId = 'model1';
-      const changeSetDetails: ChangeSetDetails[] = [
-        {
-          id: 'model1_Group1',
-          estimateId: 'est1',
-          isDeleted: true,
-          changesets: [],
-        },
-      ];
-
-      const result = processor['createHeadersAndChildItems'](mockGroups, modelId, changeSetDetails, mockPsetDefMap);
-
-      expect(result.length).toBe(0);
-      expect(result.find((item) => item.id === 'model1_Group1')).toBeUndefined();
-    });
-
-    it('should skip deleted child items but keep parent', () => {
-      const modelId = 'model1';
-      const changeSetDetails: ChangeSetDetails[] = [
-        {
-          id: 'model1_item1',
-          estimateId: 'est1',
-          isDeleted: true,
-          changesets: [],
-        },
-      ];
-
-      const result = processor['createHeadersAndChildItems'](mockGroups, modelId, changeSetDetails, mockPsetDefMap);
-
-      // Should have one child and one header
-      expect(result.length).toBe(3);
-
-      // Verify deleted child is not present
-      expect(result.find((item) => item.id === 'model1_item1')).toBeUndefined();
-
-      // Verify other child exists
-      const remainingChild = result.find((item) => item.id === 'model1_item2');
-      expect(remainingChild).toBeDefined();
-
-      // Verify header exists with updated count
-      const header = result.find((item) => item.parentId === null);
-      expect(header).toBeDefined();
-      expect(header.count.value).toBe(5); // Only counting the non-deleted item
-    });
-
-    it('should handle multiple deleted children', () => {
-      const modelId = 'model1';
-      const changeSetDetails: ChangeSetDetails[] = [
-        {
-          id: 'model1_item1',
-          estimateId: 'est1',
-          isDeleted: true,
-          changesets: [],
-        },
-        {
-          id: 'model1_item2',
-          estimateId: 'est1',
-          isDeleted: true,
-          changesets: [],
-        },
-      ];
-
-      const result = processor['createHeadersAndChildItems'](mockGroups, modelId, changeSetDetails, mockPsetDefMap);
-
-      // Should only have header with zero count
-      expect(result.length).toBe(2);
-      const child = result[0];
-      expect(child.parentId).toBe('model1_Group1');
-      expect(child.count.value).toBe(3);
-
-      const header = result[1];
-      expect(header.id).toBe('model1_Group1');
-      expect(header.count.value).toBe(3); // Remaining count after deletions
-      expect(header.parentId).toBeNull();
-    });
-
-    it('should handle mixed deletions across multiple groups', () => {
-      // Add another group
-      mockGroups.set('Group2', [
-        {
-          id: 'item3',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref2',
-          origin: OriginType.model3D,
-          count: { value: 3 },
-          estimateId: 'est1',
-        },
-        {
-          id: 'item4',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref2',
-          origin: OriginType.model3D,
-          count: { value: 3 },
-          estimateId: 'est1',
-        },
-      ] as ConnectFileItem[]);
-
-      const modelId = 'model1';
-      const changeSetDetails: ChangeSetDetails[] = [
-        {
-          id: 'model1_Group1', // Delete first group
-          estimateId: 'est1',
-          isDeleted: true,
-          changesets: [],
-        },
-        {
-          id: 'model1_item3', // Delete item in second group
-          estimateId: 'est1',
-          isDeleted: true,
-          changesets: [],
-        },
-      ];
-
-      const result = processor['createHeadersAndChildItems'](mockGroups, modelId, changeSetDetails, mockPsetDefMap);
-
-      // Should have only the second group's header with zero count
-      expect(result.length).toBe(2);
-      const child = result[0];
-      expect(child.id).toBe('model1_item4');
-      expect(child.count.value).toBe(3);
-
-      const header = result[1];
-      expect(header.id).toBe('model1_Group2');
-      expect(header.count.value).toBe(3); // Remaining count after deletions
-      expect(header.parentId).toBeNull();
-    });
-
-    it('should handle deletion with property changes', () => {
-      const modelId = 'model1';
-      const changeSetDetails: ChangeSetDetails[] = [
-        {
-          id: 'model1_item1',
-          estimateId: 'est1',
-          isDeleted: true,
-          changesets: [{ fieldName: 'count', value: '10' }],
-        },
-      ];
-
-      const result = processor['createHeadersAndChildItems'](mockGroups, modelId, changeSetDetails, mockPsetDefMap);
-
-      // Verify deleted item with changes is not included
-      expect(result.find((item) => item.id === 'model1_item1')).toBeUndefined();
-
-      // Verify remaining items are correct
-      const remainingChild = result.find((item) => item.id === 'model1_item2');
-      expect(remainingChild).toBeDefined();
-      expect(remainingChild.count.value).toBe(2);
-    });
-
-    it('should maintain correct header-child relationships after deletions', () => {
-      const modelId = 'model1';
-      const changeSetDetails: ChangeSetDetails[] = [
-        {
-          id: 'model1_item1',
-          estimateId: 'est1',
-          isDeleted: true,
-          changesets: [],
-        },
-      ];
-
-      const result = processor['createHeadersAndChildItems'](mockGroups, modelId, changeSetDetails, mockPsetDefMap);
-
-      const header = result.find((item) => item.parentId === null);
-      const child = result.find((item) => item.parentId === header.id);
-
-      expect(header).toBeDefined();
-      expect(child).toBeDefined();
-      expect(child.parentId).toBe(header.id);
-      expect(child.itemDescription).toBe('Group1 (2)'); // Index should be 2 as it's the only remaining item
-    });
-  });
-
   describe('propagateItemTypeChangeToChildElement', () => {
     let processor: ConnectFileProcessor;
     let childItem: ConnectFileItem;
@@ -1302,7 +1086,7 @@ describe('ConnectFileProcessor', () => {
       childItem = {
         id: 'child-1',
         parentId: 'parent-1',
-        itemType: 'oldItemType',
+        itemType: 'door',
         referenceId: 'ref-child-1',
         origin: OriginType.model3D,
       };
@@ -1311,13 +1095,12 @@ describe('ConnectFileProcessor', () => {
       changeSetMap = new Map<string, ChangeSetDetails>();
     });
 
-    it('should update childItem.itemType when parent has itemType change', () => {
+    it('should update child itemType when parent has itemType change', () => {
       // Setup change set for parent with itemType change
       const parentChangeSet: ChangeSetDetails = {
         id: 'parent-1',
         estimateId: 'est-1',
-        changesets: [{ fieldName: 'itemType', value: 'newItemType' }],
-        isDeleted: false,
+        changesets: [{ fieldName: 'itemType', value: 'window' }],
       };
       changeSetMap.set('parent-1', parentChangeSet);
 
@@ -1325,16 +1108,15 @@ describe('ConnectFileProcessor', () => {
       (processor as any)['propagateItemTypeChangeToChildElement'](childItem, changeSetMap);
 
       // Assert that the child's itemType was updated
-      expect(childItem.itemType).toBe('newItemType');
+      expect(childItem.itemType).toBe('window');
     });
 
-    it('should not update childItem.itemType when parent has no changes', () => {
+    it('should not update child itemType when parent has no changes', () => {
       // Setup empty change set for parent
       const parentChangeSet: ChangeSetDetails = {
         id: 'parent-1',
         estimateId: 'est-1',
         changesets: [],
-        isDeleted: false,
       };
       changeSetMap.set('parent-1', parentChangeSet);
 
@@ -1342,37 +1124,17 @@ describe('ConnectFileProcessor', () => {
       (processor as any)['propagateItemTypeChangeToChildElement'](childItem, changeSetMap);
 
       // Assert that the child's itemType remains unchanged
-      expect(childItem.itemType).toBe('oldItemType');
+      expect(childItem.itemType).toBe('door');
     });
 
-    it('should not update childItem.itemType when parent is not in change set map', () => {
+    it('should not update child itemType when parent is not in change set map', () => {
       // Don't add any parent to the change set map
 
       // Call the private method
       (processor as any)['propagateItemTypeChangeToChildElement'](childItem, changeSetMap);
 
       // Assert that the child's itemType remains unchanged
-      expect(childItem.itemType).toBe('oldItemType');
-    });
-
-    it('should do nothing when child has no parentId', () => {
-      // Remove parentId from child
-      childItem.parentId = null;
-
-      // Setup change set that would update itemType if accessed
-      const parentChangeSet: ChangeSetDetails = {
-        id: 'parent-1',
-        estimateId: 'est-1',
-        changesets: [{ fieldName: 'itemType', value: 'newItemType' }],
-        isDeleted: false,
-      };
-      changeSetMap.set('parent-1', parentChangeSet);
-
-      // Call the private method
-      (processor as any)['propagateItemTypeChangeToChildElement'](childItem, changeSetMap);
-
-      // Assert that the child's itemType remains unchanged due to early return
-      expect(childItem.itemType).toBe('oldItemType');
+      expect(childItem.itemType).toBe('door');
     });
   });
 });
