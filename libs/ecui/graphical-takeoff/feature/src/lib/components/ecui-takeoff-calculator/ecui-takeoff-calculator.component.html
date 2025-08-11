@@ -28,18 +28,31 @@
       </twineworkspace-takeoff-calculator>
 
     </div>
-    <div class="row">
-      <div *ngIf="showItemPicker" class="col-10" style="margin-bottom: 6px; padding-left: 15px">
+    <div class="row takeoff-action-buttons-row">
+      <div *ngIf="showItemPicker" class="col-auto">
         <secondary-button
         id="add-item-button"
-        [text]="addItemOrAssemblyButtonLabel"
-        [title]="addItemOrAssemblyButtonLabel"
+        [text]="addItemButtonLabel"
+        [title]="addItemButtonLabel"
         height="2.5em"
         [isButtonMedium]="true"
         [darkGreyBgColor]="true"                
         [disabled]="disableItemPicker"
         (onButton)="showAddItemPopup()"
       ></secondary-button>
+      </div>
+      <div *ngIf="showLinkedItemsButton" class="col-auto ml-2">
+        <secondary-button
+        id="linked-items-button"
+        [text]="linkedItemsButtonLabel"
+        [title]="linkedItemsButtonLabel"
+        height="2.5em"
+        [isButtonMedium]="true"
+        [darkGreyBgColor]="true"                
+        [disabled]="disableLinkedItemsButton"
+        (onButton)="showLinkedItems()"
+      ></secondary-button>
+      </div>
     </div>
 
   </div>
