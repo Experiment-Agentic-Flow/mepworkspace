@@ -68,6 +68,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { MepNoDataPlaceholderComponent} from '@hcworkspace/shared/user-interface/mep-no-data-placeholder'
 import { EquipmentResolverService } from './services/equipment-resolver.service';
 import { SubContractorsResolverService } from './services/sub-contractors-resolver.service';
+import { GeneralExpensesResolverService } from './services/general-expenses-resolver.service';
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -145,7 +146,8 @@ export const estimateCloseoutRoutes = (menuType) => [
           menuItemIds: ['menuGeneralExpenses', 'menuCloseout'],
         },
         resolve: {
-          breadcrumbData: CloseoutBreadcrumbResolver
+          breadcrumbData: CloseoutBreadcrumbResolver,
+          GeneralExpensesResolverService
         },
       },
       {

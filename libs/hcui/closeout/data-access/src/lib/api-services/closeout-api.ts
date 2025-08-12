@@ -24,8 +24,8 @@ export class CloseoutApi implements HcuiCloseoutApi {
     this.closeoutFacade.loadEquipment(estimateId);
   }
   
-  loadGeneralExpense() {
-    this.closeoutFacade.loadGeneralExpense();
+  loadGeneralExpense(estimateId: string) {
+    this.closeoutFacade.loadGeneralExpense(estimateId);
   }
   
 }

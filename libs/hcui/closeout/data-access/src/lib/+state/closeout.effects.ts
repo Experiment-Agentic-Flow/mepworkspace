@@ -207,10 +207,9 @@ export class CloseoutEffects {
   loadGeneralExpenses$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.CloseoutActionTypes.LoadGeneralExpense),
-      withLatestFrom(this.closeoutPartialStateStore$),
       fetch({
         run: (action: CloseoutActions.LoadGeneralExpense, state: any) => {
-          return this.closeoutService.getGeneralExpense(state.estimates.selectedEstimate.id).pipe(
+          return this.closeoutService.getGeneralExpense(action.estimateId).pipe(
             map((data) => {
               return new CloseoutActions.GeneralExpenseLoaded(data);
             })
@@ -218,7 +217,6 @@ export class CloseoutEffects {
         },
         onError: (action: CloseoutActions.LoadGeneralExpense, error) => {
           console.error('Error', error);
-          this.apiErrorRaise(error, 'LoadGeneralExpense');
           return new CloseoutActions.GeneralExpenseLoadError(error);
         },
       })
@@ -266,7 +264,6 @@ export class CloseoutEffects {
         },
         onError: (action: CloseoutActions.LoadSub, error) => {
           console.error('Error', error);
-          this.apiErrorRaise(error, 'LoadSub');
           return new CloseoutActions.SubLoadError(error);
         },
       })

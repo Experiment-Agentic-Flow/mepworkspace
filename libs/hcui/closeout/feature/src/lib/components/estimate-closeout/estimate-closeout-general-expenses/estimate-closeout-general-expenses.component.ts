@@ -1,13 +1,11 @@
 import { cloneDeep } from 'lodash';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, GeneralExpensePayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { combineLatest } from 'rxjs';
 import { diff } from 'deep-object-diff';
-import { filter } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
-import { map, take, takeWhile } from 'rxjs/operators';
 import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
@@ -15,56 +13,41 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-estimate-closeout-general-expenses',
   templateUrl: './estimate-closeout-general-expenses.component.html',
   styleUrls: ['./estimate-closeout-general-expenses.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestroy {
+  private closeoutFacade = inject(CloseoutFacade);
+  private aptrinsic = inject(AptrinsicService);
+  private estimatesApi = inject(EstimatesApi);
+
   currency$ = this.estimatesApi.currency$;
   currencySymbol$: Observable<string>;
-
-  alive = true;
   expenseState: GeneralExpensePayloadModel;
   updatedGeneralExpensePayload: GeneralExpensePayloadModel;
-  estimateId: string;
+  selectedEstimateId = this.estimatesApi.selectedEstimate().id;
 
   //aptrinsic required fields
   index: number;
   key: string;
   value: number;
 
-  constructor(
-    private closeoutFacade: CloseoutFacade,
-    private aptrinsic: AptrinsicService,
-    private estimatesApi: EstimatesApi
-  ) {}
-
   ngOnInit() {
-    this.closeoutFacade.loadGeneralExpense();
+    this.closeoutFacade.loadGeneralExpense(this.selectedEstimateId);
 
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
-      map((data) => {
-        return getCurrencySymbol(data.toString(), 'narrow');
-      })
+      map((data) => getCurrencySymbol(data.toString(), 'narrow'))
     );
 
-    combineLatest([this.closeoutFacade.generalExpense$, this.closeoutFacade.loadedGeneralExpense$])
-      .pipe(
-        takeWhile(() => this.alive),
-        filter(([generalExpenses, loadedGeneralExpenses]) => loadedGeneralExpenses === true)
-      )
-      .subscribe(([generalExpenses, loadedGeneralExpenses]) => {
-        this.updatedGeneralExpensePayload = cloneDeep(generalExpenses);
-        this.expenseState = generalExpenses;
-      });
-
-    this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
-      this.estimateId = selectedEstimate.id;
+    this.closeoutFacade.generalExpense$.subscribe((generalExpenses) => {
+      this.updatedGeneralExpensePayload = cloneDeep(generalExpenses);
+      this.expenseState = generalExpenses;
     });
   }
 
   onSaveGeneralExpense(e: GeneralExpensePayloadModel) {
     this.handleExpenseChange(e);
-    this.closeoutFacade.saveGeneralExpenseUsingLineItemData(e, this.estimateId);
+    this.closeoutFacade.saveGeneralExpenseUsingLineItemData(e, this.selectedEstimateId);
   }
 
   handleExpenseChange(expense: GeneralExpensePayloadModel) {
@@ -121,11 +104,6 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
     }
   }
 
-  ngOnDestroy(): void {
-    this.closeoutFacade.unloadGeneralExpense();
-    this.alive = false;
-  }
-
   iterate(iterableObject) {
     if (iterableObject) {
       Object.keys(iterableObject).forEach((key) => {
@@ -142,5 +120,9 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
         }
       });
     }
+  }
+  
+  ngOnDestroy(): void {
+    this.closeoutFacade.unloadGeneralExpense();   
   }
 }

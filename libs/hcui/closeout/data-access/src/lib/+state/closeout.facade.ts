@@ -159,8 +159,8 @@ export class CloseoutFacade {
   //END EQUIPMENT
 
   //BEGIN GENERAL EXPENSE
-  loadGeneralExpense() {
-    this.store.dispatch(new CloseoutActions.LoadGeneralExpense());
+  loadGeneralExpense(estimateId: string) {
+    this.store.dispatch(new CloseoutActions.LoadGeneralExpense(estimateId));
   }
 
   saveGeneralExpense(generalExpensePayloadModel: GeneralExpensePayloadModel) {
