@@ -199,6 +199,7 @@ export class CreateEquipmentPayloadModelSaved implements Action {
 //BEGIN GENERAL EXPENSE
 export class LoadGeneralExpense implements Action {
   readonly type = CloseoutActionTypes.LoadGeneralExpense;
+  constructor(public estimateId: string) {}
 }
 
 export class UnloadGeneralExpense implements Action {

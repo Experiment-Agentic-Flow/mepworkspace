@@ -44,7 +44,7 @@ export class EstimateExportService {
 
     this.closeoutApi.loadSubcontractors(estimate.id);
     this.closeoutApi.loadEquipment(estimate.id);
-    this.closeoutApi.loadGeneralExpense();
+    this.closeoutApi.loadGeneralExpense(estimate.id);
     return combineLatest([this.closeoutApi.closeoutState$, this.closeoutApi.loadedSub$, this.closeoutApi.loadedEquipment$, this.closeoutApi.loadedGeneralExpense$])
     .pipe(
       filter(([closeoutStateReloaded, loadedSubcontractors,loadedEquipment, loadedGeneralExpense ]) => loadedSubcontractors && loadedEquipment && loadedGeneralExpense),

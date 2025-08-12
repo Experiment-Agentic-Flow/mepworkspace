@@ -13,5 +13,5 @@ export abstract class HcuiCloseoutApi {
 
   abstract loadEquipment(estimateId: string): void;
   
-  abstract loadGeneralExpense(): void;
+  abstract loadGeneralExpense(estimateId: string): void;
 }
