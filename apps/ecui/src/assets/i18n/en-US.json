@@ -2299,6 +2299,9 @@
     "noItemSelectedMessage": "No Estimate Item is selected in the Estimate spreadsheet",
     "addItemButton": "Add an Item",
     "linkedItemsButton": "Show Linked Items",
+    "noAnnotationSelected": "You must select an annotation first.",
+    "annotationNotLinked": "The annotation is not linked to any Estimate Item.",
+    "noLinkedItemsInView": "None of the linked Estimate Items are included in the current Estimate Item View.",
     "cantLinkAnnotationTitle": "Cannot link an annotation",
     "cantLinkAnnotationDescription": "The selected annotation cannot be linked to the selected variable.",
     "cantLinkAnnotationDescriptionUnitMismatch": "The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\"."

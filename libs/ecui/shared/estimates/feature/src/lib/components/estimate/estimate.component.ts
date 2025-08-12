@@ -500,7 +500,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.findState = new FindState(this.translation, this.snackbarService);
     this.viewState.loadFindState(this.findState);
-
     this.stateService.userSettings$.subscribe((userAppDataDto) => {
       this.userAppData.loadFromDto(userAppDataDto);
     });
@@ -926,7 +925,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       typeId = estimateItem.typeId;
       this.selectedRowIsQuantifiable = estimateItem.isAssemblyHeader || estimateItem.isNormalItem;
 
-      if ( ! this.selectedRowIsQuantifiable) {
+      if (!this.selectedRowIsQuantifiable) {
         this.setTakeoffCalculatorEstimateItem(undefined);
       } else {
         if (forceRefresh) {
@@ -1052,7 +1051,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     const row = this.viewState.getActiveRow();
     this.spreadSheetSelectedItemChanged(row);
     this.changeHistorySelectionChanged(selection);
-    this.estimateCommands.spreadSheetSelectionChanged()
+    this.estimateCommands.spreadSheetSelectionChanged();
   }
 
   setFocusOnItem() {
@@ -1519,6 +1518,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this.routerUrlIncludes("wbs")) {
       this.selectPanelTooblarItem(PtbItemNames.estimateWbs);
     }
+
 
     if (this.selectedEstimateLoading) {
       this.onOpenSidePanel();
@@ -2164,6 +2164,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   changeView(viewId: string, synchronous = false) {
+    // Send the visible items to the takeoff calculator when estimate data is loaded
+    this.sendVisibleItemsToTakeoffCalculator();
+
     this.viewToChangeToId = viewId;
     this.doChangeView(synchronous);
     this.viewToChangeToId = undefined;
@@ -2334,6 +2337,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
       if (viewToChangeToId) {
         const view = this.views.firstOrDefault((ev) => ev.id === viewToChangeToId);
+        console.log(view);
         if (view) {
           viewRecTypeIdChanged = view.viewRecTypeId != oldViewInfoViewRecTypeId;
 
@@ -2432,7 +2436,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   confirmSaveViewCancel() {
     const view = this.viewState.getViewInfo();
-
+    console.log(view);
     if (this.deactivating) {
       // For TakeoffView Save As
       this.restoreView(view);
@@ -3558,5 +3562,38 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     return of(inUse);
+  }
+
+  /**
+   * Sends visible view entries to the takeoff calculator component via the MultiWindowManager
+   */
+  public sendVisibleItemsToTakeoffCalculator(): void {
+    // Get visible rows from the current view
+    const visibleRows = [];
+    const rowCount = this.viewState.getRowCount();
+    
+    for (let i = 0; i < rowCount; i++) {
+      const row = this.viewState.getRowAtIndex(i);
+      if (row && ViewRow.isDataItemRow(row)) {
+        const item = row.dataItem;
+        if (item && item.typeId === EstimateItem.typeId) {
+          visibleRows.push({
+            id: item.id,
+            description: item.description,
+            quantity: item.quantity,
+            unit: item.unit,
+            takeoffId: item.takeoffId || null,
+            hasTakeoff: !!item.takeoffId,
+            selected: row === this.viewState.getActiveRow()
+          });
+        }
+      }
+    }
+
+    // Send the entries to child windows
+    this.multiWindowManager.sendMessageToChild("spreadsheetVisibleItems", {
+      estimateId: this.estimate.id,
+      entries: visibleRows
+    });
   }
 }
