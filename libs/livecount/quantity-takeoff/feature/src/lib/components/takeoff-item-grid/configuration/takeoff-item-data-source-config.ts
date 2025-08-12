@@ -234,7 +234,8 @@ export class TakeoffItemDataSourceConfig {
     propertyName: string,
     values: any
   ): ChangeSetUpdateRequest {
-    const propertyValue = values[propertyName].value;
+    const rawValue = values[propertyName];
+    const propertyValue = rawValue && typeof rawValue === 'object' && 'value' in rawValue ? rawValue.value : rawValue;
     const serializedValue = typeof propertyValue === 'string' ? propertyValue : JSON.stringify(propertyValue);
 
     return {
@@ -258,10 +259,9 @@ export class TakeoffItemDataSourceConfig {
   private async applyItemUpdate(
     parentId: string,
     key: string,
-    values: Record<string, { value: any }>
+    values: Record<string, { value: any } | string>
   ): Promise<boolean> {
     // Find the item to update
-
     const item = parentId ? await this.getElementFromOPFS(key) : await this.getItemFromOPFS(key);
     if (!item) {
       return false;
@@ -274,11 +274,22 @@ export class TakeoffItemDataSourceConfig {
     // Extract property values
     const newValue = this.extractNewValue(values[propertyUpdated]);
 
+    // Handle primitive fields directly
+    if (PRIMITIVE_FIELDS.includes(propertyUpdated)) {
+      item[propertyUpdated] = newValue; // Directly set primitive field
+      return this.updateEstimateItemOrElementOnOPFS(item, propertyUpdated, false);// Update the item on OPFS
+    }
+
+    // If the property is not primitive, we need to handle it as a PropertyDetail
+    return this.handleNonPrimitiveUpdate(item, propertyUpdated, newValue, parentId);
+  }
+
+  private async handleNonPrimitiveUpdate(item: ConnectFileItem, propertyUpdated: string, newValue: any, parentId?: string): Promise<boolean> {
     // Apply the update to the item
     const prevValue = this.updateItemProperty(item, propertyUpdated, item[propertyUpdated], newValue);
     const updateSuccess = await this.updateEstimateItemOrElementOnOPFS(item, propertyUpdated, !!parentId);
     if (!updateSuccess) {
-      console.error(`Failed to update item with ID: ${key}`);
+      console.error(`Failed to update item with ID: ${item.id}`);
       return false;
     }
     if (parentId) {
@@ -536,7 +547,25 @@ export class TakeoffItemDataSourceConfig {
         item[propertyUpdated]
       );
     } else {
-      return await this.quantityTakeoffOPFSService.updateEstimateItem(item.id, propertyUpdated, item[propertyUpdated]);
+      const result = await this.quantityTakeoffOPFSService.updateEstimateItem(
+        item.id,
+        propertyUpdated,
+        item[propertyUpdated]
+      );
+      // If this is an itemType update and the parent update was successful,
+      // propagate the change to all child elements
+      if (result && propertyUpdated === 'itemType') {
+        const propagateResult = await this.quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
+          item.id,
+          propertyUpdated,
+          item[propertyUpdated]
+        );
+
+        // Return true only if both operations succeeded
+        return result && propagateResult;
+      }
+      // Default case: return the result for non-itemType updates
+      return result;
     }
   }
 

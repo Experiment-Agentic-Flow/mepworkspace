@@ -380,11 +380,8 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     propertyValue: any
   ): Promise<boolean> {
     try {
-      // Get the current estimate ID
-      const estimateId = this.estimatesApi.selectedEstimateId();
-
       // Get all elements in one call
-      const elements = await firstValueFrom(this.getAllEstimateElements(estimateId));
+      const elements = await firstValueFrom(this.getAllEstimateElements());
 
       // Filter for child elements with the specified parentId
       const childElements = elements.filter((element) => element.parentId === parentItemId);
@@ -404,7 +401,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
         });
 
         // Save all elements in a single write operation
-        return await firstValueFrom(this.saveEstimateElements(estimateId, elements));
+        return await firstValueFrom(this.saveEstimateElements(this.estimateId, elements));
       }
 
       return true; // No elements needed updating
