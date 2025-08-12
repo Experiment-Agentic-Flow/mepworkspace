@@ -31,9 +31,7 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
   key: string;
   value: number;
 
-  ngOnInit() {
-    this.closeoutFacade.loadGeneralExpense(this.selectedEstimateId);
-
+  ngOnInit() {   
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
       map((data) => getCurrencySymbol(data.toString(), 'narrow'))
