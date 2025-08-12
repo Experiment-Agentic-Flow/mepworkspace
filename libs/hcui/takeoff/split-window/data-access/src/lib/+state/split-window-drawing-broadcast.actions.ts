@@ -209,6 +209,11 @@ export const broadcastEditTypicalSuccess = createAction(
   props<{ annotationGroupIdList: string[] }>()
 );
 
+export const broadcastSaveAnnotationGroupsSuccess = createAction(
+  '[Split Window Drawing Broadcast] Save Annotation Groups Success',
+  (annotationGroups: AnnotationGroupSaveObject[]) => ({ annotationGroups })
+);
+
 export const SplitWindowBroadcastActions = {
   broadcastCombineWindowDrawing,
   broadcastLinkAnnotation,
@@ -236,6 +241,7 @@ export const SplitWindowBroadcastActions = {
   broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess,
   broadcastTakeoffFailure,
   broadcastSaveAnnotationGroups,
+  broadcastSaveAnnotationGroupsSuccess,
   broadcastSetIsWindowDrawingDisabled,
   broadcastSetIsWindowDrawingLoaded,
   broadcastTakeoffCreated,
