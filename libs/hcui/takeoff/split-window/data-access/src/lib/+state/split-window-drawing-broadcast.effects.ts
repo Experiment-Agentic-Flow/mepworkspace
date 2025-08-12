@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { saveAnnotationGroupsSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { TranslocoService } from '@jsverse/transloco';
@@ -131,6 +132,18 @@ export class SplitWindowDrawingBroadcastEffects {
           )
         );
         return AnnotationCommands.syncSavedAnnotationGroups(action.payload.annotationGroups);
+      })
+    )
+  );
+
+  broadcastSaveAnnotationGroupsSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitWindowDrawingBroadcastActions.broadcastSaveAnnotationGroupsSuccess),
+      map((action) => {
+        // Sync saved annotation groups to ensure annotation state is consistent across views
+        return AnnotationCommands.syncSavedAnnotationGroups(
+          action.annotationGroups.map(saveObj => saveObj.annotationGroup)
+        );
       })
     )
   );
@@ -318,6 +331,21 @@ export class SplitWindowDrawingBroadcastEffects {
             SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingDisabled({
               isWindowDrawingDisabled: action.isWindowDrawingDisabled,
             })
+          );
+        })
+      ),
+    { dispatch: false }
+  );
+
+  // Listen for successful annotation group saves and broadcast them for synchronization
+  // This helps sync auto count annotations between primary-drawing and split-window-takeoff
+  saveAnnotationGroupsSuccess$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(saveAnnotationGroupsSuccess),
+        map((action) => {
+          this.broadcastService.publish(
+            SplitWindowDrawingBroadcastActions.broadcastSaveAnnotationGroupsSuccess(action.payload)
           );
         })
       ),
