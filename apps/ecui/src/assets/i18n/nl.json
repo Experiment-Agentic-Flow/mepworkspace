@@ -2273,6 +2273,9 @@
     "noAddedItemIsInViewDescription": "nl - None of the Estimate Items just added are included in the current Estimate Item View.  You might want to switch to a Takeoff View to be sure all items are visible.",
     "addItemOrAssemblyButton": "nl - Add an Item",
     "linkedItemsButton": "nl - Show Linked Items",
+    "noAnnotationSelected": "nl - You must select an annotation first.",
+    "annotationNotLinked": "nl - The annotation is not linked to any Estimate Item.",
+    "noLinkedItemsInView": "nl - None of the linked Estimate Items are included in the current Estimate Item View.",
     "cantLinkAnnotationTitle": "nl - Cannot link an annotation",
     "cantLinkAnnotationDescription": "nl - The selected annotation cannot be linked to the selected variable.",
     "cantLinkAnnotationDescriptionUnitMismatch": "nl - The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\"."
