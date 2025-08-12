@@ -11,8 +11,8 @@ import { TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 
-import { AssembliesGridComponent } from './ai-designations-list-preview-grid.component';
-import { AssembliesGridConfig } from './configuration/ai-designations-list-preview-grid-config';
+import { AssembliesGridComponent } from './ai-designations-preview-grid.component';
+import { AssembliesGridConfig } from './configuration/ai-designations-preview-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';

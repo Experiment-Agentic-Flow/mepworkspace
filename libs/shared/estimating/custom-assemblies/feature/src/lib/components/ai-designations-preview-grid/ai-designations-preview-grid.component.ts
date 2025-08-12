@@ -13,7 +13,7 @@ import {
 import { ProviderScope } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 
-import { AiDesignationsListPreviewGridConfig } from './configuration/ai-designations-list-preview-grid-config';
+import { AiDesignationsPreviewGridConfig } from './configuration/ai-designations-preview-grid-config';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { CommonModule } from '@angular/common';
 import { Assembly, ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -21,9 +21,9 @@ import { ContentListManagementApi } from '@hcworkspace/shared/content/list-manag
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 
 @Component({
-    selector: 'mep-ai-designations-list-preview-grid',
-    templateUrl: './ai-designations-list-preview-grid.component.html',
-    styleUrls: ['./ai-designations-list-preview-grid.component.scss'],
+    selector: 'mep-ai-designations-preview-grid',
+    templateUrl: './ai-designations-preview-grid.component.html',
+    styleUrls: ['./ai-designations-preview-grid.component.scss'],
     imports: [
         CommonModule,
         SharedUserInterfaceMepSpinnerModule,
@@ -32,7 +32,7 @@ import { ContentListManagementApiService } from '@hcworkspace/shared/content/lis
     ],
     providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }]
 })
-export class AiDesignationsListPreviewGridComponent implements OnDestroy, OnInit {
+export class AiDesignationsPreviewGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
 
   displayListNameToolbarItem: MEPToolbarItem = {
@@ -53,7 +53,7 @@ export class AiDesignationsListPreviewGridComponent implements OnDestroy, OnInit
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
   constructor(
-    private gridConfig: AiDesignationsListPreviewGridConfig,
+    private gridConfig: AiDesignationsPreviewGridConfig,
     private aiDesignationsFacade: AiDesignationsFacade,
   ) {
     effect(() => {

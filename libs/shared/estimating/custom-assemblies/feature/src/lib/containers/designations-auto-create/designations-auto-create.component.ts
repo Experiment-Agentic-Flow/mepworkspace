@@ -9,7 +9,8 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
 import { of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { AiDesignationsListPreviewGridComponent } from '../../components/ai-designations-list-preview/ai-designations-list-preview-grid.component';
+import { AiDesignationsPreviewGridComponent } from '../../components/ai-designations-preview-grid/ai-designations-preview-grid.component';
+
 
 @Component({
     selector: 'mep-designations-auto-create',
@@ -21,7 +22,7 @@ import { AiDesignationsListPreviewGridComponent } from '../../components/ai-desi
        DesignationsDrawingThumbnailsListComponent,
        TranslocoDirective,
        SharedEstimatingGraphicalTakeoffFeatureModule,
-       AiDesignationsListPreviewGridComponent
+       AiDesignationsPreviewGridComponent
 
     ],
     providers: [

@@ -13,13 +13,12 @@
         (leftPanelClose)="onCloseSchedulesPanel()"
         class="canvas-layout"
         >
-        <div class="canvas-layout-left-panel" 
+        <mep-ai-designations-preview-panel class="canvas-layout-left-panel" 
           *ngIf="showPreviewPanel()"
           leftCanvasPanel
-        >
+        ></mep-ai-designations-preview-panel>
           
-          <mep-ai-designations-list-preview-grid
-          ></mep-ai-designations-list-preview-grid>
+        
         </div>
         <mep-canvas-lasso-toolbar *ngIf="showPreviewPanel()" id="canvasLassoToolbar" class="preview-panel-open"></mep-canvas-lasso-toolbar>
         <mep-selection-rectangle-buttons
