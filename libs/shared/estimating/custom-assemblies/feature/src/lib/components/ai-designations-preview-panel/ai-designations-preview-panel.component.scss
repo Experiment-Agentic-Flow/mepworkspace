@@ -1,0 +1,56 @@
+@use 'trimbleThemes/theme.scss' as *;
+
+#drawing-list-panel {
+  height: 100%;
+  font-weight: 400;
+  display: flex;
+  flex-direction: column;
+}
+
+.connect-drawings-folders-dropdown {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.drawings-count {
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+
+.drawings-filter {
+  position: relative;
+  margin-bottom: 16px;
+
+  & div.theme-input-icon {
+    top: 7px;
+    left: 8px;
+    color: $col_gray_5;
+    font-size: 20px;
+  }
+
+  #txtSearch {
+    height: 32px;
+  }
+}
+
+cdk-virtual-scroll-viewport {
+  flex: 1 1 auto;
+  min-height: 100px;
+
+  &::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    width: 5px;
+    background-color: $col_gray_11;
+    border-radius: 3px;
+  }
+}
+
+:host ::ng-deep cdk-virtual-scroll-viewport {
+  .cdk-virtual-scroll-content-wrapper {
+    max-width: 100%;
+  }
+}
+
