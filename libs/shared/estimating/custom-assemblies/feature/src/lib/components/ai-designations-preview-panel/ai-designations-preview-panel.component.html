@@ -1,3 +1,13 @@
-<div id="ai-designations-preview-panel" *transloco="let t; read: 'sharedAnnotations.drawingsPanel'">
-  <mep-ai-designations-preview-grid></mep-ai-designations-preview-grid>
-</div>
+
+@if(scheduleLoaded){
+  <div id="ai-designations-preview-panel" *transloco="let t; read: 'sharedAnnotations.drawingsPanel'">
+    
+    <div class="schedule-name">
+      {{scheduleName}}
+    </div>
+
+    <mep-ai-designations-preview-grid
+      [designations]="designations"
+    ></mep-ai-designations-preview-grid>
+  </div>
+}
