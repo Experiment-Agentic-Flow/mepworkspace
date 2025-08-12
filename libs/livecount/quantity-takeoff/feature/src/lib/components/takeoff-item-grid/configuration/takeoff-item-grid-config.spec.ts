@@ -592,6 +592,7 @@ describe('TakeoffItemGridConfig', () => {
     beforeEach(() => {
       config = TestBed.inject(TakeoffItemGridConfig);
       store = TestBed.inject(Store);
+      jest.spyOn(console, 'warn').mockImplementation(() => {});
     });
 
     afterEach(() => {
@@ -603,6 +604,7 @@ describe('TakeoffItemGridConfig', () => {
       config.getDataSourceConfiguration();
       expect(store.dispatch).toHaveBeenCalledWith(loadTakeoffManager());
       expect(spy).toHaveBeenCalled();
+      expect(console.warn).toHaveBeenCalledWith('getDataSourceConfiguration called without a valid estimate ID');
     });
   });
 

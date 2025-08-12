@@ -960,7 +960,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     if (active3DProperties.length > 0) {
       const pSetsByModel = this.convertActivated3DPropertiesToActivePropertiesInfo(active3DProperties);
-      //update the grid config
+      // Since the model update is in progress, update the grid config with the most recent active properties.
+      // Do not use this method to update the models in other scenarios
       this.gridConfig.updateActivePropertiesInModelsList(pSetsByModel);
       // Create the update request array
       const update3DModelRequests = this.createModelUpdateRequests(pSetsByModel);
@@ -1174,7 +1175,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   /**
    * Deletes rows from the grid by their IDs
-   * @param quantityTakeoffIds Array of item IDs to delete
+   * @param takeoffItemId item ID to delete
    */
   deleteRowFromGrid(takeoffItemId: string) {
     if (!takeoffItemId || !this.mepGrid?.dxGrid?.instance) {
@@ -1189,7 +1190,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     try {
       this.beginCustomLoading();
       store.remove(takeoffItemId);
-    } catch(error) {
+    } catch (error) {
       console.log('Failed to Delete Item', error);
       this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
       this.endCustomLoading();

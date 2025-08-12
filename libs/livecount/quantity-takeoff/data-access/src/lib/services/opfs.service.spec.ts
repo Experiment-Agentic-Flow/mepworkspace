@@ -832,7 +832,7 @@ describe('OPFSService', () => {
 
         expect(result).toBe(false);
         expect(consoleErrorSpy).toHaveBeenCalledWith(
-          expect.stringContaining('Failed to delete item'),
+          expect.stringContaining('Failed to delete record with ID item-1 from items.json for estimate test-estimate:'),
           expect.any(Error)
         );
         consoleErrorSpy.mockRestore();
@@ -917,7 +917,7 @@ describe('OPFSService', () => {
 
         expect(result).toBe(false);
         expect(consoleErrorSpy).toHaveBeenCalledWith(
-          expect.stringContaining("Failed to delete elements parent-1:"),
+          expect.stringContaining("Failed to delete record with ID parent-1 from elements.json for estimate test-estimate:"),
           expect.any(Error)
         );
         consoleErrorSpy.mockRestore();

@@ -43,7 +43,7 @@ export class TakeoffItemDataSourceConfig {
         filter((fields) => !!fields)
       )
       .subscribe((fields) => {
-        this.fieldsToProject = fields || [];
+        this.fieldsToProject = fields;
       });
 
     this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
