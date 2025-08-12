@@ -19,13 +19,13 @@ export class TakeoffOrchestratorService {
 
   createAssemblyLineItemAnnotation(
     lineItem: EstimateLineItem,
-    annotationGroup: AnnotationGroup,
+    annotationGroups: AnnotationGroup[],
     transactionId: string
   ) {
     const request = {
       correlationId: Guid.create().toString(),
       assemblyLineItemView: lineItem,
-      annotationDomain: annotationGroup,
+      annotationGroups: annotationGroups,
       transactionId: transactionId,
     };
 
