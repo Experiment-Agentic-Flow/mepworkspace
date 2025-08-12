@@ -7,6 +7,7 @@ import {
   DrawingViewport,
   LeftCanvasPanelContext,
   RightCanvasPanelData,
+  SelectionRectangle,
   SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { map } from 'rxjs';
@@ -46,6 +47,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   mergeMode = this.sharedGraphicalTakeoffFacade.mergeMode;
 
   splitMode = this.sharedGraphicalTakeoffFacade.splitMode;
+
+  selectionRectangle = this.sharedGraphicalTakeoffFacade.selectionRectangle;
 
   isMigratingCompanyStylesInProgress$ = this.sharedGraphicalTakeoffFacade.isMigratingCompanyStylesInProgress$;
 
