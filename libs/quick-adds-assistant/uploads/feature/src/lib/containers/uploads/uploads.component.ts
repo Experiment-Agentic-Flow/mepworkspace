@@ -2,8 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import {
   getFailedToLoadUploads,
   getFailedToUploadCSVFile,
+  getIsCancelled,
   getIsCsvUploaded,
   getIsCsvUploading,
+  getIsPaused,
+  getIsResumed,
   getLastLoadedAt,
   getUploadedFileName,
   QuickAddsAssistantUploadsFacade,
@@ -44,6 +47,9 @@ export class UploadsComponent implements OnInit {
     this.subscribeToCSVUploaded();
     this.subscribeToFailedToLoadUploads();
     this.subscribeToFailedToUploadCSVFile();
+    this.subscribeToPause();
+    this.subscribeToCancel();
+    this.subscribeToResume();
   }
 
   private subscribeToLastLoaded(): void {
@@ -63,13 +69,51 @@ export class UploadsComponent implements OnInit {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isCsvUploading) => {
         if (isCsvUploading) {
-          this.toastConfig = this.toastControlService.getInfoToastConfig(
-            ActionType.Uploading,
-            this.uploadedFileName
-          );
+          this.toastConfig = this.toastControlService.getInfoToastConfig(ActionType.Uploading, this.uploadedFileName);
           this.showToastNotification = true;
         }
         this.isCsvUploading = isCsvUploading;
+      });
+  }
+
+  private subscribeToPause(): void {
+    this.store
+      .select(getIsPaused)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isPaused) => {
+        if (isPaused) {
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Paused, this.uploadedFileName);
+          this.showToastNotification = true;
+          this.reloadUploads();
+        }
+      });
+  }
+
+  private subscribeToCancel(): void {
+    this.store
+      .select(getIsCancelled)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isCancelled) => {
+        if (isCancelled) {
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(
+            ActionType.Cancelled,
+            this.uploadedFileName
+          );
+          this.showToastNotification = true;
+          this.reloadUploads();
+        }
+      });
+  }
+
+  private subscribeToResume(): void {
+    this.store
+      .select(getIsResumed)
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isResumed) => {
+        console.log(isResumed)
+        if (isResumed) {
+          this.reloadUploads();
+        }
       });
   }
 
