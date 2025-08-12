@@ -2,7 +2,7 @@ export interface CloseoutQuote {
     id: string,
     estimateId: string,
     description: string,
-    supplier: string,
+    supplier: Supplier,
     cost: number,
     costAdjPercent: number,
     costAdjAmount: number,
@@ -18,11 +18,12 @@ export interface CloseoutQuoteResponse
     id: string;
     estimateId: string;
     description: string;
+    cost: number;
     tax: number;
     overhead: number;
     markup: number;
     total: number;
-    selectedQuoteId: string;
+    supplier: Supplier;
     quoteType: QuoteType;
     quoteOption: QuoteOption[];
 }
@@ -40,4 +41,9 @@ export interface QuoteOption {
     CostAdjustmentRate: number;
     CostAdjustment: number;
     netCost: number;
+}
+
+export interface Supplier {
+    supplierName: string;
+    contactId: string;
 }

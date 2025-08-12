@@ -1685,7 +1685,13 @@ describe('CloseoutEffects', () => {
     it('should dispatch an action to loadQuotesSuccess when loading quotes is successful', () => {
       const serviceStub = TestBed.inject(CloseoutService);
       const subject = TestBed.inject(CloseoutEffects);
-      const responseStub = cold('a', { a: [{ id: 'quoteId', description: 'quote', estimateId: 'estimateId' }] });
+      const responseStub = cold('a', { a: [{ 
+        id: 'quoteId', 
+        description: 'quote', 
+        cost: 50, 
+        estimateId: 'estimateId', 
+        supplier: { supplierName: 'supplierName', contactId: 'contactId' } 
+      }] });
       jest.spyOn(serviceStub, 'getQuotes').mockReturnValue(responseStub);
 
       actions = hot('-a', {
@@ -1700,14 +1706,14 @@ describe('CloseoutEffects', () => {
             quotes: [{
               id: 'quoteId',
               description: 'quote',
-              cost: null,
+              cost: 50,
               costAdjAmount: null,
               costAdjPercent: null,
               estimateId: 'estimateId',
               markup: undefined,
               netCost: null,
               overhead: undefined,
-              supplier: null,
+              supplier: { supplierName: 'supplierName', contactId: 'contactId' },
               tax: undefined,
               total: undefined
             }] as CloseoutQuote[]
@@ -1746,8 +1752,8 @@ describe('CloseoutEffects', () => {
         id: 'quoteId',
         estimateId: 'estimateId',
         description: 'quote',
-        supplier: null,
-        cost: null,
+        supplier: { supplierName: 'supplierName', contactId: 'contactId' },
+        cost: 50,
         costAdjPercent: null,
         costAdjAmount: null,
         netCost: null,
@@ -1761,11 +1767,12 @@ describe('CloseoutEffects', () => {
         id: 'quoteId',
         estimateId: 'estimateId',
         description: 'quote',
+        cost: 50,
         tax: null,
         overhead: null,
         markup: null,
         total: null,
-        selectedQuoteId: '',
+        supplier: { supplierName: 'supplierName', contactId: 'contactId' },
         quoteType: QuoteType.Standard,
         quoteOption: []
       };
@@ -1796,8 +1803,8 @@ describe('CloseoutEffects', () => {
         id: 'quoteId',
         estimateId: 'estimateId',
         description: 'quote',
-        supplier: null,
-        cost: null,
+        supplier: { supplierName: 'supplierName', contactId: 'contactId' },
+        cost: 50,
         costAdjPercent: null,
         costAdjAmount: null,
         netCost: null,
