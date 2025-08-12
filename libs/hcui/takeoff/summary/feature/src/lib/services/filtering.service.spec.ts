@@ -50,7 +50,7 @@ describe('Filtering Service', () => {
       expect(filterResult).toEqual([['estimateId', '=', 'selected-estimate-id']]);
     });
 
-    it('should generate a filter for items missing a net price', () => {
+    it('should generate a filter for items missing a net price that excludes designation items', () => {
       const stateService = TestBed.inject(StateService);
       const summaryFacade = TestBed.inject(SummaryFacade);
 
@@ -66,10 +66,10 @@ describe('Filtering Service', () => {
         filterResult = filter;
       });
 
-      expect(filterResult).toEqual([['estimateId', '=', 'selected-estimate-id'], 'and', ['netPrice', '=', 0]]);
+      expect(filterResult).toEqual([['estimateId', '=', 'selected-estimate-id'], 'and', [['netPrice', '=', 0], 'and', ['isDesignation', '=', false]]]);
     });
 
-    it('should generate a filter for items with missing labor values', () => {
+    it('should generate a filter for items with missing labor values that excludes designation items', () => {
       const stateService = TestBed.inject(StateService);
       const summaryFacade = TestBed.inject(SummaryFacade);
 
@@ -83,7 +83,7 @@ describe('Filtering Service', () => {
       let filterResult;
       fixture.filter$.subscribe((filter) => (filterResult = filter));
 
-      expect(filterResult).toEqual([['estimateId', '=', 'selected-estimate-id'], 'and', ['labor', '=', 0]]);
+      expect(filterResult).toEqual([['estimateId', '=', 'selected-estimate-id'], 'and', [['labor', '=', 0], 'and', ['isDesignation', '=', false]]]);
     });
 
     it('should generate a filter for items with a price update', () => {
@@ -170,7 +170,7 @@ describe('Filtering Service', () => {
       isFilteringLaborSubject.next(false);
       isFilteringPriceUpdateSubject.next(false);
 
-      expect(filterResult).toEqual([['estimateId', '=', 'selected-estimate-1'], 'and', ['netPrice', '=', 0]]);
+      expect(filterResult).toEqual([['estimateId', '=', 'selected-estimate-1'], 'and', [['netPrice', '=', 0], 'and', ['isDesignation', '=', false]]]);
     });
   });
 });
