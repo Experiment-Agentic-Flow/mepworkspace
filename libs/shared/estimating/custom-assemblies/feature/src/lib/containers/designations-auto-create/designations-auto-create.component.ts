@@ -10,6 +10,7 @@ import { of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { AiDesignationsPreviewGridComponent } from '../../components/ai-designations-preview-grid/ai-designations-preview-grid.component';
+import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
 
 
 @Component({
@@ -22,7 +23,7 @@ import { AiDesignationsPreviewGridComponent } from '../../components/ai-designat
        DesignationsDrawingThumbnailsListComponent,
        TranslocoDirective,
        SharedEstimatingGraphicalTakeoffFeatureModule,
-       AiDesignationsPreviewGridComponent
+       AiDesignationsPreviewPanelComponent
 
     ],
     providers: [

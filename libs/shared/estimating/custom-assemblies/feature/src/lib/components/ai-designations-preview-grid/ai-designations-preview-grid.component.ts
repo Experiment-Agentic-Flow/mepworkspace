@@ -1,5 +1,5 @@
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { Component, effect, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, effect, input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import {
   createScrollOptions,
   MEPGridComponent,
@@ -19,6 +19,7 @@ import { CommonModule } from '@angular/common';
 import { Assembly, ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { Designation } from 'libs/shared/estimating/custom-assemblies/model/src/lib/models/designation.model';
 
 @Component({
     selector: 'mep-ai-designations-preview-grid',
@@ -30,17 +31,13 @@ import { ContentListManagementApiService } from '@hcworkspace/shared/content/lis
         SharedUserInterfaceMepToolbarModule,
         SharedUserInterfaceMepGridModule,
     ],
+    standalone: true,
     providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }]
 })
-export class AiDesignationsPreviewGridComponent implements OnDestroy, OnInit {
-  private readonly unsubscribe$ = new Subject<void>();
+export class AiDesignationsPreviewGridComponent implements OnInit {
 
-  displayListNameToolbarItem: MEPToolbarItem = {
-    location: 'before',
-  };
+  designations = input<Designation[]>();
 
-  hasNoLists: boolean;
-  hasAssemblies = false;
   isSpinnerVisible = false;
   sortedAssemblies: Assembly[] = [];
   gridOptions: MEPGridOptions;
@@ -50,29 +47,17 @@ export class AiDesignationsPreviewGridComponent implements OnDestroy, OnInit {
   draggedRowIndex = -1;
   translationScope: ProviderScope;
 
-  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
-
   constructor(
     private gridConfig: AiDesignationsPreviewGridConfig,
-    private aiDesignationsFacade: AiDesignationsFacade,
   ) {
     effect(() => {
-      const aiSchedules = this.aiDesignationsFacade.aiSchedules();
-
-      let designations = [];
-
-      aiSchedules.forEach((schedule) => {
-        if (schedule.drawingId == this.aiDesignationsFacade.aiSelectedDrawing()?.id) {
-         designations = [...schedule.designations];
-        }
-        
-      });
-      this.gridOptions.dataSource = designations;
+      this.gridOptions.dataSource = this.designations() || [];
     });
   }
 
   ngOnInit(): void {
     this.setupGridOptions();
+    this.gridOptions.dataSource = this.designations() || [];
   }
 
   setupGridOptions(): void {
@@ -87,18 +72,4 @@ export class AiDesignationsPreviewGridComponent implements OnDestroy, OnInit {
     this.gridOptions.stateStoring.enabled = false;
   }
 
-  createDisplayListNameToolbarItem = (item: Partial<MEPToolbarItem>): MEPToolbarItem => {
-    return { ...this.displayListNameToolbarItem, ...item };
-  };
-
-  ngOnDestroy(): void {
-    this.unsubscribe$.next();
-  }
- 
-  displayListName() {
-  }
-
-  
-
-  
 }
