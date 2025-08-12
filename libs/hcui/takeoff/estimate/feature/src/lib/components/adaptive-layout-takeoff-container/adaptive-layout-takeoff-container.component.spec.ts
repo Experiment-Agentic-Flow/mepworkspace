@@ -271,7 +271,9 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
 
     it('should call refreshAuditTrail when collapseTakeoffArea is called', () => {
       // Arrange
-      const refreshSpy = jest.spyOn(component, 'refreshAuditTrail');
+      component.activeTakeoffLayoutMode = TakeoffLayoutMode.SplitAuditTrail;
+      component.splitViewAuditTrail = new MockTakeoffAuditTrailComponent() as any;
+
       const mockToolbarElement = {
         offsetHeight: 50,
         closest: () => ({
@@ -285,7 +287,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       component.collapseTakeoffArea();
 
       // Assert
-      expect(refreshSpy).toHaveBeenCalled();
+      expect(component.splitViewAuditTrail.refreshAuditTrail).toHaveBeenCalled();
     });
 
     it('should set isContainerVisible to true when expandTakeoffArea is called', () => {
