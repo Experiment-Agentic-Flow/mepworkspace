@@ -12,7 +12,7 @@ import {
   TakeoffCalculatorService,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType } from '@hcworkspace/ecui/ui-common';
 import { RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -54,7 +54,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
 
   showInputConsoleMessages = true;
 
-  showItemPicker = true;
   disableItemPicker = false;
   
   showLinkedItemsButton = true;
@@ -73,6 +72,11 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   public itemCalculatorLabel = "";
   public itemCalculatorPassPrefix = "";
   public showingPassReview = false;
+
+  private noAnnotationSelectedLabel: string;
+  private annotationNotLinkedLabel: string;
+  private noLinkedItemsInViewLabel: string;
+
   get itemCalculatorHeader(): string { 
     if (this.showingPassReview)
       return this.itemCalculatorPassPrefix + " - " + this.itemCalculatorLabel;
@@ -92,7 +96,8 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     private translocoService: TranslocoService,
     public takeoffCalculatorService: TakeoffCalculatorService,
-    private graphicalTakeoffApi: SharedGraphicalTakeoffApi
+    private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private snackbarService: SnackbarService
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translocoService, () => this.languageChanged());
     this.languageChanged();    
@@ -145,7 +150,12 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     this.itemCalculatorPassPrefix = this.translocoService.translate("passes.passReviewPrefix");
     this.addItemButtonLabel = this.translocoService.translate("canvasSidePanel.addItemButton");
     this.linkedItemsButtonLabel = this.translocoService.translate("canvasSidePanel.linkedItemsButton");
-  }  
+    
+    // Set up warning messages for the linked items functionality
+    this.noAnnotationSelectedLabel = this.translocoService.translate("canvasSidePanel.noAnnotationSelected");
+    this.annotationNotLinkedLabel = this.translocoService.translate("canvasSidePanel.annotationNotLinked");
+    this.noLinkedItemsInViewLabel = this.translocoService.translate("canvasSidePanel.noLinkedItemsInView");
+  }
 
   ngOnDestroy(): void {
     this.translationLanguageChanged.destroy();
@@ -270,8 +280,20 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     const annotationGroupId = event;
     this.graphicalTakeoffApi.selectAnnotationsByGroupIds([annotationGroupId], true);
   }
-
+ 
   showLinkedItems() {
-    console.log('Show linked items functionality will be implemented later');
+    console.log(this.selectedAnnotationGroup);
+    if (this.selectedAnnotationGroup) {
+      if(this.selectedAnnotationGroup.estimateLineItemId) {
+        
+      } else {
+        this.snackbarService.show('ecui-takeoff-calculator', SnackbarEntryMessageType.Warning,
+           this.annotationNotLinkedLabel, SnackbarEntryActionType.None);
+      }
+    } else {
+       this.snackbarService.show('ecui-takeoff-calculator', SnackbarEntryMessageType.Warning,
+           this.noAnnotationSelectedLabel, SnackbarEntryActionType.None);
+      return;
+    }
   }
 }

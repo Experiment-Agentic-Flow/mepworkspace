@@ -76,6 +76,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
 
     this.stateService.selectedEstimateItem$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedEstimateItem: EstimateItemModel) => {
+      console.log('stateService - selectedEstimateItem:', selectedEstimateItem);
       this.selectedEstimateItem = selectedEstimateItem;
     });
 
@@ -101,6 +102,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   private multiWindowMessageHandler(value: Message) {
     if (value.event === 'selectedItem') {
+      console.log('selectedItem:', value);
       const selectedItemData: { estimateId: string, type: string, item: object} = value.data;
       if (!selectedItemData.item) {
         // blank row

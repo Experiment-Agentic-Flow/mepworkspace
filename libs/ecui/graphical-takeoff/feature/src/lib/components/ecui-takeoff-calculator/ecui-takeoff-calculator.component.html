@@ -29,19 +29,20 @@
 
     </div>
     <div class="row takeoff-action-buttons-row">
-      <div *ngIf="showItemPicker" class="col-auto">
+      <div class="col-auto">
         <secondary-button
-        id="add-item-button"
-        [text]="addItemButtonLabel"
-        [title]="addItemButtonLabel"
-        height="2.5em"
-        [isButtonMedium]="true"
-        [darkGreyBgColor]="true"                
-        [disabled]="disableItemPicker"
-        (onButton)="showAddItemPopup()"
-      ></secondary-button>
+          id="add-item-button"
+          [text]="addItemButtonLabel"
+          [title]="addItemButtonLabel"
+          height="2.5em"
+          [isButtonMedium]="true"
+          [darkGreyBgColor]="true"                
+          [disabled]="disableItemPicker"
+          (onButton)="showAddItemPopup()"
+        ></secondary-button>
       </div>
-      <div *ngIf="showLinkedItemsButton" class="col-auto ml-2">
+      
+      <div class="col-auto ml-2">
         <secondary-button
         id="linked-items-button"
         [text]="linkedItemsButtonLabel"
@@ -54,7 +55,6 @@
       ></secondary-button>
       </div>
     </div>
-
   </div>
 
 </div>
