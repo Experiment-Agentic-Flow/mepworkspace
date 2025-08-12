@@ -110,7 +110,6 @@ export class UploadsComponent implements OnInit {
       .select(getIsResumed)
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((isResumed) => {
-        console.log(isResumed)
         if (isResumed) {
           this.reloadUploads();
         }
