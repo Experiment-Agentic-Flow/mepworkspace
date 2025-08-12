@@ -319,7 +319,7 @@ export class TakeoffOrchestratorEffects {
         this.takeoffOrchestratorService
           .createAssemblyLineItemAnnotation(
             action.lineItem,
-            action.annotationGroup,
+            action.annotationGroups,
             this.takeoffOrchestratorApi.transactionIdSignal()
           )
           .pipe(
