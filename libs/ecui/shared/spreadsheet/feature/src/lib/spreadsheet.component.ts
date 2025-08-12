@@ -276,7 +276,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     this.viewState.applyUserChange(item, fieldName, newValue, ChangeMethod.CellEdit);
 
     // It seems this is not needed, and interferes with entering values in cells.
-    //const columnIndex = this.getSelectedColumnIndex();
+    //const columnIndex = this.getSelectedSingleCellColumnIndex();
     //const column = this.gridColumns[columnIndex];
     //this.viewState.getViewStateCellEdit().cellEditEnded(newValue, item, column);
   }
@@ -1038,10 +1038,6 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     const columnInfo = this.getSelectedSingleCellColumnInfo();    
-    const rowColumnIndexes = this.getSelectedSingleCellIndexes();
-    let rowIndex = rowColumnIndexes.rowIndex;
-    let columnIndex = rowColumnIndexes.columnIndex;
-    let moved = false;
 
     //don't interfere with the text input's internal keys like cut copy paste and delete
     if (this.textEditorIsActive &&
@@ -1089,19 +1085,13 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
           if (this.textEditorIsActive) {
             this.updateRegularCell();
             this.moveSelectedCellBy(0, event.shiftKey ? -1 : 1);
-            moved = true;
           }
           else if (this.customEditorIsActive) {
             this.customEditEnded(this._customEditorRow, this._customEditorCol);
             this.moveSelectedCellBy(0, event.shiftKey ? -1 : 1);
-            moved = true;
           }
-
-          if (moved) {
-            rowIndex = this.getSelectedSingleCellRowIndex();
-            columnIndex = this.getSelectedSingleCellColumnIndex();
-          }
-
+          let rowIndex = this.getSelectedSingleCellRowIndex();
+          const columnIndex = this.getSelectedSingleCellColumnIndex();
           this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
           }
           break;
@@ -1121,25 +1111,24 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
             this.updateRegularCell();
             this.moveSelectedCellBy(event.key == KeyboardEventKey.ArrowUp ? -1 : 1, 0);
-            moved = true;
           }
-
-          if (moved) {
-            rowIndex = this.getSelectedSingleCellRowIndex();
-          }
-
+          let rowIndex = this.getSelectedSingleCellRowIndex();
+          const columnIndex = this.getSelectedSingleCellColumnIndex();
           this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
         }
         break;
-
-        case KeyboardEventKey.ArrowLeft:
+        case KeyboardEventKey.ArrowLeft:{
+          let rowIndex = this.getSelectedSingleCellRowIndex();
+          const columnIndex = this.getSelectedSingleCellColumnIndex();
+          this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
+        }
+        break;
         case KeyboardEventKey.ArrowRight:{
-          // may have moved column, get index again
-          columnIndex = this.getSelectedSingleCellColumnIndex();
+          let rowIndex = this.getSelectedSingleCellRowIndex();
+          const columnIndex = this.getSelectedSingleCellColumnIndex();
           this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
         }
-        break;
-
+        break
         case KeyboardEventKey.Enter: {
           //const isNumericKeypad = (event.location === KeyboardEvent.DOM_KEY_LOCATION_NUMPAD);
 
@@ -1147,13 +1136,11 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
             if (this.updateRegularCell(true)) {
               //move selection down
               this.moveSelectedCellBy(1, 0);
-              moved = true;
             }
           }
           else if (this.customEditorIsActive) {
             this.customEditEnded(this._customEditorRow, this._customEditorCol);
             this.moveSelectedCellBy(1, 0);
-            moved = true;
           }
 
           // added below case for bugfix/MEPTW-1949, numeric enter key should invoke the edit mode.
@@ -1169,12 +1156,8 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
             //   event.preventDefault();
             //   this.startEditing(this.flexGrid.selection.row, this.flexGrid.selection.col);
             // }
-            
-            if (moved) {
-              rowIndex = this.getSelectedSingleCellRowIndex();
-              columnIndex = this.getSelectedSingleCellColumnIndex();
-            }
-
+            const rowIndex = this.getSelectedSingleCellRowIndex();
+            const columnIndex = this.getSelectedSingleCellColumnIndex();
             this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
           }
           break;
@@ -1190,6 +1173,8 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
           const isSpace = event.key === KeyboardEventKey.Space;
           const isF2 = event.key === KeyboardEventKey.F2;
+          const rowIndex = this.getSelectedSingleCellRowIndex();
+          const columnIndex = this.getSelectedSingleCellColumnIndex();
           const dataItem = this.getDataItemByRowIndex(rowIndex);
 
           if (isSpace) {

@@ -332,36 +332,4 @@ describe('FlexGridUpdatableWrapper', () => {
             expect(flexGridUpdatableWrapper.currentSelection.ranges[0].column1).toBe(3);
         });      
     });
-
-
-  //   describe('getSelectedRows',()=> {
-  //     const viewState = new ViewState();
-  //     const flexGridMock = new FlexGridMock();
-  //     const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(flexGridMock as unknown as FlexGrid, viewState);
-
-  //     beforeEach(() => {
-  //         jest.clearAllMocks();
-  //     });
-
-  //     it('should setSelectionToColumnRange', () => {
-  //         flexGridUpdatableWrapper.currentSelection = undefined;
-  //         const spyScroll = jest.spyOn(flexGridMock, 'scrollIntoView');
-  //         flexGridUpdatableWrapper.setSelectionToColumnRange(1, 3, false);
-  //         expect(flexGridUpdatableWrapper.currentSelection).toBeDefined();
-  //         expect(flexGridUpdatableWrapper.currentSelection.ranges.length).toBe(1);
-  //         expect(flexGridUpdatableWrapper.currentSelection.ranges[0].column1).toBe(1);
-  //         expect(spyScroll).toHaveBeenCalledTimes(1);
-
-  //         flexGridUpdatableWrapper.setSelectionToColumnRange(1, 3, true);
-  //         expect(spyScroll).toHaveBeenCalledTimes(3);
-  //     });
-
-  //     it('should setSelectionToColumn', () => {
-  //         flexGridUpdatableWrapper.currentSelection = undefined;
-  //         flexGridUpdatableWrapper.setSelectionToColumn(3, false);
-  //         expect(flexGridUpdatableWrapper.currentSelection).toBeDefined();
-  //         expect(flexGridUpdatableWrapper.currentSelection.ranges.length).toBe(1);
-  //         expect(flexGridUpdatableWrapper.currentSelection.ranges[0].column1).toBe(3);
-  //     });      
-  // });    
 });
