@@ -15,7 +15,6 @@ import { ActionType, ToastConfig, UploadFile } from '@hcworkspace/quick-adds-ass
 import { Store } from '@ngrx/store';
 import { Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
-import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-uploads',
@@ -67,57 +66,53 @@ export class UploadsComponent implements OnInit {
   private subscribeToCSVUploading(): void {
     this.store
       .select(getIsCsvUploading)
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter(Boolean)
-      )
-      .subscribe(() => {
-        this.toastConfig = this.toastControlService.getInfoToastConfig(ActionType.Uploading, this.uploadedFileName);
-        this.showToastNotification = true;
-        this.isCsvUploading = true;
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isCsvUploading) => {
+        if (isCsvUploading) {
+          this.toastConfig = this.toastControlService.getInfoToastConfig(ActionType.Uploading, this.uploadedFileName);
+          this.showToastNotification = true;
+        }
+        this.isCsvUploading = isCsvUploading;
       });
   }
 
   private subscribeToPause(): void {
     this.store
       .select(getIsPaused)
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter(Boolean)
-      )
-      .subscribe(() => {
-        this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Paused, this.uploadedFileName);
-        this.showToastNotification = true;
-        this.reloadUploads();
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isPaused) => {
+        if (isPaused) {
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Paused, this.uploadedFileName);
+          this.showToastNotification = true;
+          this.reloadUploads();
+        }
       });
   }
 
   private subscribeToCancel(): void {
     this.store
       .select(getIsCancelled)
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter(Boolean)
-      )
-      .subscribe(() => {
-        this.toastConfig = this.toastControlService.getSuccessToastConfig(
-          ActionType.Cancelled,
-          this.uploadedFileName
-        );
-        this.showToastNotification = true;
-        this.reloadUploads();
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isCancelled) => {
+        if (isCancelled) {
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(
+            ActionType.Cancelled,
+            this.uploadedFileName
+          );
+          this.showToastNotification = true;
+          this.reloadUploads();
+        }
       });
   }
 
   private subscribeToResume(): void {
     this.store
       .select(getIsResumed)
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter(Boolean)
-      )
-      .subscribe(() => {
-        this.reloadUploads();
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isResumed) => {
+        if (isResumed) {
+          this.reloadUploads();
+        }
       });
   }
 
@@ -135,44 +130,41 @@ export class UploadsComponent implements OnInit {
   private subscribeToCSVUploaded(): void {
     this.store
       .select(getIsCsvUploaded)
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter(Boolean)
-      )
-      .subscribe(() => {
-        this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Uploaded, this.uploadedFileName);
-        this.showToastNotification = true;
-        this.uploadsFacade.clearCSVUploaded();
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isCsvUploaded) => {
+        if (isCsvUploaded) {
+          this.toastConfig = this.toastControlService.getSuccessToastConfig(ActionType.Uploaded, this.uploadedFileName);
+          this.showToastNotification = true;
+          this.uploadsFacade.clearCSVUploaded();
+        }
       });
   }
 
   private subscribeToFailedToLoadUploads(): void {
     this.store
       .select(getFailedToLoadUploads)
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter(Boolean)
-      )
-      .subscribe(() => {
-        this.toastConfig = this.toastControlService.getFailedToastConfig(ActionType.Loading);
-        this.showToastNotification = true;
-        this.loading = false;
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isFailedToLoadUploads) => {
+        if (isFailedToLoadUploads) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(ActionType.Loading);
+          this.showToastNotification = true;
+          this.loading = false;
+        }
       });
   }
 
   private subscribeToFailedToUploadCSVFile(): void {
     this.store
       .select(getFailedToUploadCSVFile)
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter(Boolean)
-      )
-      .subscribe(() => {
-        this.toastConfig = this.toastControlService.getFailedToastConfig(
-          ActionType.UploadingFailed,
-          this.uploadedFileName
-        );
-        this.showToastNotification = true;
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((isFailedToUploadCSVFile) => {
+        if (isFailedToUploadCSVFile) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(
+            ActionType.UploadingFailed,
+            this.uploadedFileName
+          );
+          this.showToastNotification = true;
+        }
       });
   }
 
