@@ -167,40 +167,30 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
     });
   });
 
-  describe('broadcastSaveAnnotationGroups$', () => {
-    it('should call AnnotationCommands.saveAnnotationGroups on SplitPrimaryDrawingBroadcastActions.broadcastSaveAnnotationGroups action ', () => {
-      const unlinkedGroupToDelete = {
-        id: 'unlinked-group-to-delete-id-1',
-        estimateLineItemId: undefined,
-      } as AnnotationGroup;
-
-      const unlinkedGroupToSave = {
-        id: 'unlinked-group-to-save-id-1',
-        estimateLineItemId: undefined,
-      } as AnnotationGroup;
-
-      const payload = [
+  describe('broadcastSaveAnnotationGroupsSuccess$', () => {
+    it('should dispatch AnnotationCommands.syncSaveAnnotationGroupsSuccess when receiving broadcastSaveAnnotationGroupsSuccess action', () => {
+      const annotationGroups = [
         {
-          annotationGroup: unlinkedGroupToSave,
-          crudOperation: CrudOperation.save,
-        },
-        {
-          annotationGroup: unlinkedGroupToDelete,
-          crudOperation: CrudOperation.delete,
-        },
-      ] as AnnotationGroupSaveObject[];
+          annotationGroup: {
+            id: 'annotation-group-id-1',
+            estimateLineItemId: 'line-item-id-1',
+            estimateId: 'estimate-id-1',
+            drawingId: 'drawing-id-1',
+            annotations: []
+          } as AnnotationGroup,
+          crudOperation: CrudOperation.save
+        } as AnnotationGroupSaveObject
+      ];
 
       actions$ = hot('a', {
-        a: SplitWindowBroadcastActions.broadcastSaveAnnotationGroups(payload),
+        a: SplitWindowBroadcastActions.broadcastSaveAnnotationGroupsSuccess({ annotationGroups }),
       });
 
       const expected = hot('a', {
-        a: AnnotationCommands.saveAnnotationGroups(payload),
+        a: AnnotationCommands.syncSaveAnnotationGroupsSuccess(annotationGroups),
       });
 
-      expect(effects.broadcastSaveAnnotationGroups$).toSatisfyOnFlush(() => {
-        expect(effects.broadcastSaveAnnotationGroups$).toBeObservable(expected);
-      });
+      expect(effects.broadcastSaveAnnotationGroupsSuccess$).toBeObservable(expected);
     });
   });
 });
