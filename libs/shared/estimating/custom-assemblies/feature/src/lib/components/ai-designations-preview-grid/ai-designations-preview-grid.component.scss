@@ -5,8 +5,33 @@
   background: $col_white;
 }
 
-::ng-deep .dx-datagrid .dx-row {
-  height: 32px; /* Set your desired row height */
+::ng-deep #aiDesignationsPreviewGrid .dx-datagrid tr.dx-row {
+  &.dx-data-row{
+    height: 32px; /* Set your desired row height */      
+    & td {
+      height: 32px;
+      & div.text-truncate.dx-template-wrapper{
+        height: 32px;
+        line-height: 32px;
+        font-size: 12px;
+        font-weight: 400;
+      }
+    }
+  }
+  &.dx-header-row {
+    height: 32px;   
+    & td {
+      height: 32px;
+      & div.dx-datagrid-text-content{
+        height: 32px;
+        line-height: 32px;
+        font-size: 12px;
+        font-weight: 600;
+        min-height: 20px;
+      }
+    }
+  }
+
 }
 
 
