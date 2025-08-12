@@ -19,6 +19,10 @@ export class ToastControlService {
         return ToastMessage.FailedToLoad;
       case ActionType.UploadingFailed:
         return ToastMessage.FailedToUpload;
+      case ActionType.Paused:
+        return ToastMessage.Paused;
+      case ActionType.Cancelled:
+        return ToastMessage.Cancelled;
     }
   }
 

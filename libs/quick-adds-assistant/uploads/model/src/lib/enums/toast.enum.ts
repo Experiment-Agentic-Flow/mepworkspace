@@ -10,6 +10,8 @@ export enum ToastMessage {
   Uploaded = 'was uploaded.',
   FailedToUpload = 'was failed to upload.',
   FailedToLoad = 'Unable to load uploads. Please try again later.',
+  Paused = 'was paused.',
+  Cancelled = 'was cancelled.'
 }
 
 export enum ActionType {
@@ -18,4 +20,6 @@ export enum ActionType {
   Uploading = 'Uploading',
   Loading = 'Loading',
   UploadingFailed = 'UploadingFailed',
+  Cancelled = 'Cancelled',
+  Paused = 'Paused',
 }

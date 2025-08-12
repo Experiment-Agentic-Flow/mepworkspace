@@ -16,6 +16,8 @@ export class UploadStatusPipe implements PipeTransform {
         return 'Ready';
       case UploadStatus.Processing:
       case UploadStatus.Failed:
+      case UploadStatus.Paused:
+      case UploadStatus.Cancelled:
         return status;
       default:
         return 'Unknown status';
