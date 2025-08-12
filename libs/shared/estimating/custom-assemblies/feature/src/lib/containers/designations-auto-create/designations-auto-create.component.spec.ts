@@ -10,12 +10,14 @@ import { CanvasComponent, CanvasLassoToolbarComponent, CanvasLayoutComponent } f
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { CommonModule } from '@angular/common';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
   let fixture: ComponentFixture<DesignationsAutoCreateComponent>;
   let aiDesignationsFacade: AiDesignationsFacade;
   let authenticateApi: AuthenticateApi;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi
   
   // Mock translations for testing
   const translations = {
@@ -32,6 +34,9 @@ describe('DesignationsAutoCreateComponent ', () => {
       showAISchedulesPreviewPanel: signal(false),
       aiSelectedDrawing: signal(null)
     });
+
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
+    sharedGraphicalTakeoffApi.cancelSelectionRectangle = jest.fn();
 
     authenticateApi = MockService(AuthenticateApi, {
       userId: signal('test-user-id'),
@@ -59,6 +64,7 @@ describe('DesignationsAutoCreateComponent ', () => {
       providers: [
         { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
         { provide: AuthenticateApi, useValue: authenticateApi }
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi }
       ],
     }).compileComponents();
     TestBed.overrideComponent(DesignationsAutoCreateComponent, {
@@ -119,8 +125,9 @@ describe('DesignationsAutoCreateComponent ', () => {
   });
 
   describe('onSelectedDrawingChanged', () => {
-    it('should set the selected drawing', () => {
+    it('should set the selected drawing and cancel any current selection rectangle in progress', () => {
       jest.spyOn(aiDesignationsFacade, 'aiDrawingSelected');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'cancelSelectionRectangle');
       initComponent();    
       
       // Simulate selection change
@@ -128,6 +135,7 @@ describe('DesignationsAutoCreateComponent ', () => {
       component.onSelectedDrawingChanged(<any>mockDrawing);
       
       expect(aiDesignationsFacade.aiDrawingSelected).toHaveBeenCalledWith(mockDrawing);
+      expect(sharedGraphicalTakeoffApi.cancelSelectionRectangle).toHaveBeenCalled();
     });
   });
 

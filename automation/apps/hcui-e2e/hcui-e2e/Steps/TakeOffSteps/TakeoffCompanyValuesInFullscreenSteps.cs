@@ -223,7 +223,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheAuditTrailGridContainsTheTradeServiceItemWithCompanyNetPrice()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _netPriceCompanyValueForTradeServiceItem, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _netPriceCompanyValueForTradeServiceItem, 0, scrollRequired: false, necessaryToScrollRight: true, scrollFullscreenAndSplitWindows: true);
     }
 
     [When(@"the estimator retakeoff the same Trade Service item")]
@@ -239,7 +239,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheAuditTrailGridContainsTheTradeServiceItemWithCompanyLabor()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItem, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItem, 0, scrollRequired: false, necessaryToScrollRight: true, scrollFullscreenAndSplitWindows: true);
     }
 
     [Then(@"selects the menu from Item Library-Trade Service (.*)")]
@@ -264,21 +264,21 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheAuditTrailGridContainsTheAssemblyLibraryItemWithCompanyNetPrice()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _AssemblyCompanyNetPrice, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _AssemblyCompanyNetPrice, 0, scrollRequired: false, necessaryToScrollRight: true, scrollFullscreenAndSplitWindows: true);
     }
 
     [Then(@"the Audit Trail Grid contains the Favorite item with company net price")]
     public void ThenTheAuditTrailGridContainsTheFavoriteItemWithCompanyNetPrice()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _netPriceCompanyValueForTradeServiceItem, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _netPriceCompanyValueForTradeServiceItem, 0, scrollRequired: false, necessaryToScrollRight: true, scrollFullscreenAndSplitWindows: true);
     }
 
     [Then(@"the Audit Trail Grid contains the Favorite item with company labor")]
     public void ThenTheAuditTrailGridContainsTheFavoriteItemWithCompanyLabor()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItem, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _laborCompanyValueForTradeServiceItem, 0, scrollRequired: false, necessaryToScrollRight: true, scrollFullscreenAndSplitWindows: true);
     }
 
     [Then(@"the edited labor values are used in Audit Trail for the retakeoff item")]
@@ -294,14 +294,14 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheSummaryAndAuditTrailValuesAreCalculatedUsingUserPriceValues()
     {
       _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyNetPriceToUserPriceForTradeServiceItem);
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _editCompanyNetPriceToUserPriceForTradeServiceItem, false, false);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _editCompanyNetPriceToUserPriceForTradeServiceItem, false, scrollRequired:false, scrollFullscreenAndSplitWindows: true);
     }
 
     [Then(@"the Summary and Audit Trail values are calculated using user labor values")]
     public void ThenTheSummaryAndAuditTrailValuesAreCalculatedUsingUserLaborValues()
     {
       _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyLaborToUserLaborForTradeServiceItem);
-      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _editCompanyLaborToUserLaborForTradeServiceItem, false, false);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(_scenarioRegionIndustry, _editCompanyLaborToUserLaborForTradeServiceItem, false, scrollRequired: false, scrollFullscreenAndSplitWindows: true);
     }
 
     [Then(@"the original price values are used in Audit Trail and Summary")]
@@ -309,8 +309,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _navigationMenuPage.ClickTakeoffLink();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _tradeServicePriceTradeServiceItem, 0);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _tradeServicePriceTradeServiceItem, 1);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _tradeServicePriceTradeServiceItem, 0, scrollRequired: false, necessaryToScrollRight: true, scrollFullscreenAndSplitWindows: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _tradeServicePriceTradeServiceItem, 1, scrollRequired: false, necessaryToScrollRight: true, scrollFullscreenAndSplitWindows: true);
       _navigationMenuPage.ClickSummaryLink();
       _assertHelper.AssertHelper_SummaryGrid(_tradeServicePriceTradeServiceItemInSummary, 0);
     }
@@ -320,8 +320,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
     {
       _navigationMenuPage.ClickTakeoffLink();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _tradeServicePriceTradeServiceItem, 0);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _tradeServicePriceTradeServiceItem, 1);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _tradeServicePriceTradeServiceItem, 0, scrollRequired: false, necessaryToScrollRight: true, scrollFullscreenAndSplitWindows: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _tradeServicePriceTradeServiceItem, 1, scrollRequired: false, necessaryToScrollRight: true, scrollFullscreenAndSplitWindows: true);
       _navigationMenuPage.ClickSummaryLink();
       _assertHelper.AssertHelper_SummaryGrid(_tradeServicePriceTradeServiceItemInSummary, 0);
     }
@@ -337,21 +337,21 @@ namespace hcui_e2e.Steps.TakeOffSteps
     public void ThenTheAuditTrailGridContainsTheAssemblyLibraryItemWithCompanyLaborWithNecaLabor()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _AssemblyCompanyNecaLabor, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _AssemblyCompanyNecaLabor, 0, scrollRequired: false, necessaryToScrollRight: true, scrollFullscreenAndSplitWindows: true);
     }
 
     [Then(@"the Audit Trail Grid contains the Trimble Assembly with company labor item")]
     public void ThenTheAuditTrailGridContainsTheTrimbleAssemblyWithCompanyLaborItem()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _TrimbleAssemblyLabor, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _TrimbleAssemblyLabor, 0, scrollRequired: false, necessaryToScrollRight: true, scrollFullscreenAndSplitWindows: true);
     }
 
     [Then(@"the Audit Trail Grid contains the Trimble Assembly with Neca labor")]
     public void ThenTheAuditTrailGridContainsTheTrimbleAssemblyWithNecaLabor()
     {
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _TrimbleAssemblyNecaLabor, 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _TrimbleAssemblyNecaLabor, 0,scrollRequired:false, necessaryToScrollRight: true, scrollFullscreenAndSplitWindows: true);
     }
   }
 }

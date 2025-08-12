@@ -204,6 +204,11 @@ export const broadcastEndRunThroughCanvasManager = createAction(
   '[Split Window Drawing Broadcast] End Run Through Canvas Manager'
 );
 
+export const broadcastEditTypicalSuccess = createAction(
+  '[Split Window Drawing Broadcast] Edit Typical Success',
+  props<{ annotationGroupIdList: string[] }>()
+);
+
 export const SplitWindowBroadcastActions = {
   broadcastCombineWindowDrawing,
   broadcastLinkAnnotation,
@@ -244,4 +249,5 @@ export const SplitWindowBroadcastActions = {
   broadcastUpdateTakeoffByScaleChangeSuccess,
   broadcastUpdateTakeoffByScaleChangeFailed,
   broadcastEndRunThroughCanvasManager,
+  broadcastEditTypicalSuccess
 };

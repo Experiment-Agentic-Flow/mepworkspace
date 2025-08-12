@@ -21,7 +21,9 @@
     "downloadMeasurementSummary": "Download Measurement Summary",
     "noDataWithFilters": "There are no items to display. Clear the filters.",
     "currentDrawing": "Current Drawing",
-    "allDrawings": "All Drawings"
+    "allDrawings": "All Drawings",
+    "columnPicker": "Column options",
+    "showHideColumns": "Show or hide columns"
   },
   "contextMenu": {
     "findOnDrawing": "Find on drawing"
