@@ -104,7 +104,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   @Output() refreshGrid = new EventEmitter();
 
   readonly headerSelectionBackgroundColor = "#80ADBF";
-  readonly headerHighlightBackgroundColor = "#DDDDDD";
+  readonly headerHighlightBackgroundColor = "#BFBFC6";
   readonly headerNormalBackgroundColor = "#EEEEEE";
 
   // TODO: Strange thing is More may not show up after changing view
