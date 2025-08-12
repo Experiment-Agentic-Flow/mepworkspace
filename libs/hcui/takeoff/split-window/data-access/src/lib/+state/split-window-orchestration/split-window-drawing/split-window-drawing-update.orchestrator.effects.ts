@@ -58,11 +58,11 @@ export class SplitWindowDrawingUpdateOrchestratorEffects {
     )
   );
 
-  broadcastSaveAnnotationGroups$ = createEffect(() =>
+  broadcastSaveAnnotationGroupsSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(SplitWindowBroadcastActions.broadcastSaveAnnotationGroups),
+      ofType(SplitWindowBroadcastActions.broadcastSaveAnnotationGroupsSuccess),
       map((action) => {
-        return AnnotationCommands.saveAnnotationGroups(action.payload);
+        return AnnotationCommands.syncSaveAnnotationGroupsSuccess(action.annotationGroups);
       })
     )
   );
