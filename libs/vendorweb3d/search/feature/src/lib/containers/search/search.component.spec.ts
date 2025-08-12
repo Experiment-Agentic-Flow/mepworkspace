@@ -315,8 +315,8 @@ describe('SearchComponent', () => {
     searchFacade.selectSchedule$ = of(MOCKED_SCHEDULE, MOCKED_SCHEDULE);
     const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
     component.subscribeToSchedule();
-    expect(setTreeViewModeSpy).toHaveBeenCalledWith(valuesToRemove, MOCKED_SCHEDULE.schedulePath);
-    expect(runScheduleFilterSpy).toHaveBeenCalledWith(MOCKED_SCHEDULE.schedulePath);
+    expect(setTreeViewModeSpy).toHaveBeenCalledWith(valuesToRemove, MOCKED_SCHEDULE.schedulePath, MOCKED_SCHEDULE.manufProductLine);
+    expect(runScheduleFilterSpy).toHaveBeenCalledWith(MOCKED_SCHEDULE.manufProductLine);
   });
 
   it('should load products on search when call startSearchProcess', () => {

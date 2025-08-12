@@ -190,6 +190,17 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     { dispatch: false }
   );
 
+  endRun$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.endRun),
+        tap(() => {
+          this.canvasManager.endRun(false);
+        })
+      ),
+    { dispatch: false }
+  );
+
   overrideUncountAnnotation$ = createEffect(
     () =>
       this.actions$.pipe(

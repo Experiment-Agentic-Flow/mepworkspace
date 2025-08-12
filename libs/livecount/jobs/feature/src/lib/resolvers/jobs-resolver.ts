@@ -9,7 +9,12 @@ export const jobsResolver: ResolveFn<boolean> = () => {
   const layersFacade = inject(LayersFacade);
   const drawingsFacade = inject(DrawingsFacade);
 
-  drawingsFacade.sortDrawings('name', 'asc');
+  drawingsFacade.sortDrawings([
+    {
+      sortBy: 'name',
+      sortOrder: 'asc',
+    },
+  ]);
   stylesFacade.clearJobStyles();
   stylesFacade.resetActiveStyle();
   layersFacade.resetActiveLayer();

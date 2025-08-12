@@ -5,15 +5,16 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { SymbolPointContext, SymbolPointContextType } from '@hcworkspace/shared/estimating/symbol-points/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ImageService, ImageToSvgConverter } from '@hcworkspace/shared/utilities/image';
 import { PdfLoader, PdfRenderer } from '@hcworkspace/shared/utilities/pdf';
 import { TranslocoTestingModule } from '@jsverse/transloco';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockDirective, MockModule, MockService } from 'ng-mocks';
 import { SymbolPointCreateComponent } from './symbol-point-create.component';
 
 @Directive({
   selector: '[mepUniqueItemName]',
-  standalone: false
+  standalone: false,
 })
 class UniqueItemNameStubDirective {
   @Input('mepUniqueItemName') originalName;
@@ -57,7 +58,7 @@ describe('SymbolPointCreateComponent', () => {
         MockModule(ReactiveFormsModule),
         MockModule(FormsModule),
       ],
-      declarations: [SymbolPointCreateComponent, UniqueItemNameStubDirective],
+      declarations: [SymbolPointCreateComponent, UniqueItemNameStubDirective, MockDirective(SpinnerDirective)],
       providers: [
         { provide: ImageService, useValue: imageService },
         { provide: ImageToSvgConverter, useValue: imageToSvgConverter },
@@ -180,7 +181,7 @@ describe('SymbolPointCreateComponent', () => {
 
       jest.spyOn(pdfRenderer, 'renderPdfToCanvas').mockResolvedValue({
         getContext: () => ({
-          getImageData: () => ({ data: 'test', colorSpace: '', width: '', height: '' } as any),
+          getImageData: () => ({ data: 'test', colorSpace: '', width: '', height: '' }) as any,
         }),
         width: 100,
         height: 100,

@@ -352,7 +352,7 @@ describe('ConnectFileProcessor', () => {
         modelId: null,
         isMetricJob: false,
         psetDefinitions: mockPsetDefinitions,
-        changeSetDetails: [], 
+        changeSetDetails: [],
       };
       const result = processor.convertAndAggregateItemsByGroup(processingRequest);
       const header = result.find((h) => h.parentId === null);
@@ -376,7 +376,7 @@ describe('ConnectFileProcessor', () => {
           hasAnnotation: false,
           originalValue: null,
           isManuallyEdited: false,
-          unit: ''
+          unit: '',
         },
         parentId: 'TestProduct',
         itemDescription: 'TestProduct (1)',
@@ -395,7 +395,7 @@ describe('ConnectFileProcessor', () => {
           hasAnnotation: false,
           originalValue: null,
           isManuallyEdited: false,
-          unit: ''
+          unit: '',
         },
         parentId: 'TestProduct',
         itemDescription: 'TestProduct (2)',
@@ -446,7 +446,7 @@ describe('ConnectFileProcessor', () => {
         hasAnnotation: false,
         originalValue: null,
         isManuallyEdited: false,
-        unit: ''
+        unit: '',
       });
       expect(children[1]['Product Name,Product']).toEqual({
         quantityTakeoffId: null,
@@ -456,7 +456,7 @@ describe('ConnectFileProcessor', () => {
         hasAnnotation: false,
         originalValue: null,
         isManuallyEdited: false,
-        unit: ''
+        unit: '',
       });
     });
   });
@@ -626,7 +626,6 @@ describe('ConnectFileProcessor', () => {
       expect(getCovertedPropertyValue(1, null, true)).toBe(0);
       expect(getCovertedPropertyValue(1, null, false)).toBe(0);
     });
-
   });
 
   describe('getUnitForPropertyType', () => {
@@ -659,12 +658,7 @@ describe('ConnectFileProcessor', () => {
       const psetMap: Map<string, PsetDefinition> = new Map([
         ['Length,Product', { propertyType: PropertyType.LengthMeasure, propertyName: 'Length', pSetName: 'Product' }],
       ]);
-      const result = processor['createHeadersAndChildItems'](
-        new Map([]),
-        'model1',
-        [],
-        psetMap
-      );
+      const result = processor['createHeadersAndChildItems'](new Map([]), 'model1', [], psetMap);
       expect(result).toEqual([]);
     });
 
@@ -832,10 +826,8 @@ describe('ConnectFileProcessor', () => {
           { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
         ],
       ]);
-      const changeSetDetails = [
-        { id: '1', estimateId: 'est-1', changesets: [] },
-      ] as ChangeSetDetails[];
-      
+      const changeSetDetails = [{ id: '1', estimateId: 'est-1', changesets: [] }] as ChangeSetDetails[];
+
       const result = processor['createHeadersAndChildItems'](
         new Map([['TypeA - ref1 - origin1', items]]),
         'model1',
@@ -847,7 +839,7 @@ describe('ConnectFileProcessor', () => {
     });
   });
 
-describe('filterItemsByType', () => {
+  describe('filterItemsByType', () => {
     const items: ConnectFileItem[] = [
       {
         id: '1',
@@ -980,9 +972,15 @@ describe('filterItemsByType', () => {
     });
     it('should not update item if no changes in the changeSet', () => {
       const items: ConnectFileItem[] = [makeItem('1')];
-      const changeSetDetails = [
-        { id: '1', estimateId: 'est-1', changesets: [] },
-      ] as ChangeSetDetails[];
+      const changeSetDetails = [{ id: '1', estimateId: 'est-1', changesets: [] }] as ChangeSetDetails[];
+      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
+      expect(items[0].count.value).toBe(5);
+      expect(items[0].count.isManuallyEdited).toBeUndefined();
+    });
+
+    it('should not update item if no changes in the changeSet', () => {
+      const items: ConnectFileItem[] = [makeItem('1')];
+      const changeSetDetails = [{ id: '1', estimateId: 'est-1', changesets: [{}] }] as ChangeSetDetails[];
       processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
       expect(items[0].count.value).toBe(5);
       expect(items[0].count.isManuallyEdited).toBeUndefined();
@@ -991,20 +989,10 @@ describe('filterItemsByType', () => {
     it('should not update item if no changes in the changeSet', () => {
       const items: ConnectFileItem[] = [makeItem('1')];
       const changeSetDetails = [
-        { id: '1', estimateId: 'est-1', changesets: [{}] },
+        { id: '1', estimateId: 'est-1', changesets: [{ fieldName: 'itemDescription', value: 'New Description' }] },
       ] as ChangeSetDetails[];
       processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
-      expect(items[0].count.value).toBe(5);
-      expect(items[0].count.isManuallyEdited).toBeUndefined();
-    });
-
-    it('should not update item if no changes in the changeSet', () => {
-      const items: ConnectFileItem[] = [makeItem('1')];
-      const changeSetDetails = [
-        { id: '1', estimateId: 'est-1', changesets: [{fieldName: "itemDescription", value: "New Description"}] },
-      ] as ChangeSetDetails[];
-      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
-      expect(items[0].itemDescription).toBe("New Description");
+      expect(items[0].itemDescription).toBe('New Description');
     });
 
     it('should create PropertyDetail if property does not exist or is not object', () => {
@@ -1083,6 +1071,70 @@ describe('filterItemsByType', () => {
       processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
       expect(items[0].count.value).toBe(2);
       expect(items[0].count.isManuallyEdited).toBe(true);
+    });
+  });
+
+  describe('propagateItemTypeChangeToChildElement', () => {
+    let processor: ConnectFileProcessor;
+    let childItem: ConnectFileItem;
+    let changeSetMap: Map<string, ChangeSetDetails>;
+
+    beforeEach(() => {
+      processor = TestBed.inject(ConnectFileProcessor);
+
+      // Setup a basic child item
+      childItem = {
+        id: 'child-1',
+        parentId: 'parent-1',
+        itemType: 'door',
+        referenceId: 'ref-child-1',
+        origin: OriginType.model3D,
+      };
+
+      // Setup an empty change set map
+      changeSetMap = new Map<string, ChangeSetDetails>();
+    });
+
+    it('should update child itemType when parent has itemType change', () => {
+      // Setup change set for parent with itemType change
+      const parentChangeSet: ChangeSetDetails = {
+        id: 'parent-1',
+        estimateId: 'est-1',
+        changesets: [{ fieldName: 'itemType', value: 'window' }],
+      };
+      changeSetMap.set('parent-1', parentChangeSet);
+
+      // Call the private method using type assertion to access it
+      (processor as any)['propagateItemTypeChangeToChildElement'](childItem, changeSetMap);
+
+      // Assert that the child's itemType was updated
+      expect(childItem.itemType).toBe('window');
+    });
+
+    it('should not update child itemType when parent has no changes', () => {
+      // Setup empty change set for parent
+      const parentChangeSet: ChangeSetDetails = {
+        id: 'parent-1',
+        estimateId: 'est-1',
+        changesets: [],
+      };
+      changeSetMap.set('parent-1', parentChangeSet);
+
+      // Call the private method
+      (processor as any)['propagateItemTypeChangeToChildElement'](childItem, changeSetMap);
+
+      // Assert that the child's itemType remains unchanged
+      expect(childItem.itemType).toBe('door');
+    });
+
+    it('should not update child itemType when parent is not in change set map', () => {
+      // Don't add any parent to the change set map
+
+      // Call the private method
+      (processor as any)['propagateItemTypeChangeToChildElement'](childItem, changeSetMap);
+
+      // Assert that the child's itemType remains unchanged
+      expect(childItem.itemType).toBe('door');
     });
   });
 });

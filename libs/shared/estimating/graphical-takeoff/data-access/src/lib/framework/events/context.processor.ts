@@ -60,7 +60,6 @@ export class ContextProcessor {
     }
 
     const takeoffInProgress = this.sharedGraphicalTakeoffFacade.takeoffInProgress();
-
     return {
       objects,
       groups,
@@ -179,8 +178,11 @@ export class ContextProcessor {
     }
 
     switch (contextInfo.runType) {
+      case AnnotationGroupType.areaTakeoff:
       case AnnotationGroupType.lengthTakeoff:
       case AnnotationGroupType.manualCountTakeoff:
+      case AnnotationGroupType.polygon:
+      case AnnotationGroupType.polygonWorkspace:
       case MiscFabricGroupType.manualDrawingAlign:
         return true;
       default:

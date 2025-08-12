@@ -79,10 +79,14 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       this.selectedAnnotationGroup = selectedAnnotationGroup;
     });
 
-    this.stateService.selectedDrawing$.pipe(takeUntilDestroyed()).subscribe((selectedDrawing) => {
-      this.activeDrawing = selectedDrawing;
-      this.splitWindowDrawingFacade.cancelTakeoff();
-    });
+    this.stateService.selectedDrawing$
+     .pipe(takeUntilDestroyed(), withLatestFrom(this.sharedGraphicalTakeoffApi.multiPageRunInfo$))
+     .subscribe(([selectedDrawing, multiPageRunInfo]) => {
+       this.activeDrawing = selectedDrawing;
+       if (multiPageRunInfo == null) {
+         this.splitWindowDrawingFacade.cancelTakeoff();
+       }
+     });
 
     this.splitWindowDrawingFacade.deleteTakeoffFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isSpinnerVisible = false;
@@ -125,14 +129,20 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       .pipe(takeUntilDestroyed())
       .subscribe((data) => {
         if (
-          data.groupsToCreate.length === 1 &&
+          data.groupsToCreate.length >= 1 &&
           data.groupsToUpdate.length === 0 &&
           data.groupIdsToDelete.length === 0
         ) {
-          this.splitWindowDrawingFacade.commitTakeoff();
+          this.splitWindowDrawingFacade.commitTakeoff(data.groupsToCreate);
         } else {
           this.saveAnnotationGroups(data);
         }
+      });
+
+      this.splitWindowDrawingFacade.broadcastEndRunThroughCanvasManager$
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        this.sharedGraphicalTakeoffApi.endRun();
       });
   }
 

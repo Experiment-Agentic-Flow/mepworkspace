@@ -35,6 +35,7 @@ import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-a
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
@@ -55,7 +56,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       paging: {
         pageSize: undefined,
       },
-      sorting : {
+      sorting: {
         mode: 'none',
       },
       onContentReady: undefined,
@@ -103,6 +104,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
   let createNodeSuccessSignal: WritableSignal<boolean>;
   let lastCreatedNodeSignal: WritableSignal<WbsNode | null>;
+  let estimateItemUpdateNotificationsService: { getEstimateItemUpdates: () => Signal<number | null> };
+  let updateSignal: WritableSignal<number | null>;
 
   beforeEach(() => {
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
@@ -250,6 +253,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const takeoffAudtiTrailGridToolbarHelperService = MockService(TakeoffAuditTrailGridToolbarHelperService);
 
+    updateSignal = signal<number | null>(null);
+    estimateItemUpdateNotificationsService = {
+      getEstimateItemUpdates: () => updateSignal,
+    };
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -290,6 +298,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApiStub },
         { provide: ContentViewTypeService, useValue: contentViewTypeSerivceStub },
         { provide: TakeoffAuditTrailGridToolbarHelperService, useValue: takeoffAudtiTrailGridToolbarHelperService },
+        { provide: EstimateItemUpdateNotificationsService, useValue: estimateItemUpdateNotificationsService },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -3583,7 +3592,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       ] as EstimateLineItem[]);
     });
 
-     it('should call assemblySelectedForEdit and set selected items when editing a designation item', () => {
+    it('should call assemblySelectedForEdit and set selected items when editing a designation item', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
@@ -3597,7 +3606,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          getSelectedRowsData: jest.fn().mockReturnValue([{ id: '1', quantity: 10, assemblyCategory: AssemblyCategory.Designation }]),
+          getSelectedRowsData: jest
+            .fn()
+            .mockReturnValue([{ id: '1', quantity: 10, assemblyCategory: AssemblyCategory.Designation }]),
         },
       };
 
@@ -4550,6 +4561,27 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       mepGrid = queryMepGridInstance();
       expect(mepGrid.isLoadPanelDisabled).toBeFalsy(); // load panel should not be disabled after editing
+    });
+  });
+
+  describe('EstimateItemUpdateNotificationsService getEstimateItemUpdates() effect', () => {
+    it('should call refreshGrid and clearAuditTrailExpandedRowDetails when itemUpdates signal changes', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      jest.spyOn(component, 'refreshGrid');
+      fixture.detectChanges();
+      expect(component.refreshGrid).not.toHaveBeenCalled();
+      // this is already called once in the constructor
+      expect(estimateTakeoffFacade.clearAuditTrailExpandedRowDetails).toHaveBeenCalledTimes(1);
+
+      // Act
+      updateSignal.set(1);
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.refreshGrid).toHaveBeenCalled();
+      expect(estimateTakeoffFacade.clearAuditTrailExpandedRowDetails).toHaveBeenCalledTimes(2);
     });
   });
 });

@@ -128,7 +128,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
     });
 
     it('should set the width', () => {
-      expect(popupComponent.width).toEqual('800px');
+      expect(popupComponent.width).toEqual('1100px');
     });
 
     it('should show popup title', () => {
