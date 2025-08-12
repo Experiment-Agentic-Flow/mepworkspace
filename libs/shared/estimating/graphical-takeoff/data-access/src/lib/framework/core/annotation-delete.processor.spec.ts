@@ -5,6 +5,7 @@ import { ActionType, AnnotationGroupType, ObjectConnectionIds } from '@hcworkspa
 import {
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
+  MiscFabricGroupType,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -25,6 +26,7 @@ import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
+import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 
 describe('AnnotationDeleteProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
@@ -40,6 +42,7 @@ describe('AnnotationDeleteProcessor', () => {
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let selectionRectangleService: SelectionRectangleService;
 
   let spyResults;
   beforeEach(() => {
@@ -47,6 +50,9 @@ describe('AnnotationDeleteProcessor', () => {
       persistGroups: jest.fn(),
       handleGroupDeletion: jest.fn(),
     });
+
+    selectionRectangleService = MockService(SelectionRectangleService);
+    spyOnAllFunctions(selectionRectangleService);
 
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
@@ -109,6 +115,7 @@ describe('AnnotationDeleteProcessor', () => {
         { provide: WorkspaceUtil, useValue: workspaceUtil },
         { provide: MepToastService, useValue: toastService },
         { provide: TranslocoService, useValue: translocoService },
+        { provide: SelectionRectangleService, useValue: selectionRectangleService },
       ],
     }).inject(AnnotationDeleteProcessor);
   });
@@ -218,6 +225,18 @@ describe('AnnotationDeleteProcessor', () => {
   });
 
   describe('deleteObjects()', () => {
+    it('should call cancelSelectionRectangle if a selection rectangle', () => {
+      const selectionRectangle = {
+        groupId: '123',
+        groupType: MiscFabricGroupType.selectionRectangle,
+      };
+     
+      const objectDeleted = annotationDeleteProcessor.deleteObjects([selectionRectangle]);
+      
+      expect(objectDeleted).toBe(false);
+      expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalled();
+    });
+
     describe('delete Linked View', () => {
       it('should call deleteLinkedView if the groupType is linkedView', () => {
         const linkedViewObject = {
@@ -230,6 +249,8 @@ describe('AnnotationDeleteProcessor', () => {
 
         expect(annotationDeleteProcessor.deleteLinkedView).toHaveBeenCalledWith([linkedViewObject]);
       });
+
+    
 
       it('should not call saveObjects if the groupType is linkedView', () => {
         const linkedViewObject = {

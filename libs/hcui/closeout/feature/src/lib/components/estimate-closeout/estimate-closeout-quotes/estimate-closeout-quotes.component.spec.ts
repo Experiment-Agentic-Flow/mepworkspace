@@ -176,7 +176,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
       const defaultNewRow = {
         id: null,
         estimateId: 'estimateId',
-        description: undefined,
+        description: null,
         supplier: null,
         cost: undefined,
         costAdjPercent: null,

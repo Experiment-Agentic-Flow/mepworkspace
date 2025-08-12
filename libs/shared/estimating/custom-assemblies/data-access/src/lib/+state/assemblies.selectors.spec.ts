@@ -301,39 +301,4 @@ describe('Assemblies Selectors', () => {
 
     expect(result).toBeTruthy();
   });
-  
-  describe('getAISchedules()', () => {
-    it('should return the initial AI schedules array', () => {
-      const expected = [];
-
-      const result = assembliesQuery.getAISchedules(storeState);
-
-      expect(result).toEqual(expected);
-    });
-
-    it('should return the AI schedules array', () => {
-      const expected = [{ id: '1', scheduleName: 'Schedule 1' }, { id: '2', scheduleName: 'Schedule 2' }];
-      storeState[ASSEMBLIES_FEATURE_KEY].aiSchedules = <any>expected;
-      
-      const result = assembliesQuery.getAISchedules(storeState);
-
-      expect(result).toEqual(expected);
-    });
-  });
-
-  describe('getShowAISchedulesPreviewPanel()', () => {
-    it('should return the initial show AI schedules preview panel value', () => {
-      const result = assembliesQuery.getShowAISchedulesPreviewPanel(storeState);
-
-      expect(result).toBeFalsy();
-    });
-
-    it('should return the show AI schedules preview panel value', () => {
-      storeState[ASSEMBLIES_FEATURE_KEY].showAISchedulesPreviewPanel = true;
-      
-      const result = assembliesQuery.getShowAISchedulesPreviewPanel(storeState);
-
-      expect(result).toBeTruthy();
-    });
-  });
 });

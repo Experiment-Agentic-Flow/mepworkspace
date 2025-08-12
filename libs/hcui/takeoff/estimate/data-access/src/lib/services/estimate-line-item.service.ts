@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Inject, Injectable } from '@angular/core';
+import { inject, Inject, Injectable } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
@@ -19,6 +19,7 @@ import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { AuditTrailLoadService } from './audit-trail-load.service';
+
 @Injectable({
   providedIn: 'root',
 })

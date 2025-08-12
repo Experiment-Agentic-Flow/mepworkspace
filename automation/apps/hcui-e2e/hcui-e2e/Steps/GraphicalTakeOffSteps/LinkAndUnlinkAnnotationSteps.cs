@@ -24,7 +24,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator link the annotation")]
     public void WhenTheEstimatorLinkTheAnnotationToTheCountOnlyAssembly()
     {
-      _linkUnlinkHelper.CommonStepsToLinkAnnotation();
+      _linkUnlinkHelper.CommonStepsToLinkAnnotation(necessaryOnlyGraphical:true);
     }
 
     [Then(@"the count based item is linked to the annotation")]

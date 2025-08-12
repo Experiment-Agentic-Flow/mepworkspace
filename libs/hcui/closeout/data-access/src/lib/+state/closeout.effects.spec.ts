@@ -1680,6 +1680,4 @@ describe('CloseoutEffects', () => {
       expect(effects.errorMessage.customText).toBe('A client-side or network error occurred in action: StartLabor.');
     }, 0);
   });
-
-  
 });

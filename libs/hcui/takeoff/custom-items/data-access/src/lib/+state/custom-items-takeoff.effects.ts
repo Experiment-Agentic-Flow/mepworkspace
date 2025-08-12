@@ -5,16 +5,19 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorAction } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { delay, map, withLatestFrom } from 'rxjs/operators';
-import * as CustomItemsTakeoffQuery from './custom-items-takeoff.selectors';
+import { map, withLatestFrom } from 'rxjs/operators';
+import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
 import * as createCustomItemPanelActions from './create-custom-item-panel/create-custom-item-panel.actions';
 import * as customItemTakeoffPanelActions from './custom-items-takeoff-panel/custom-items-takeoff-panel.actions';
-import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
+import * as CustomItemsTakeoffQuery from './custom-items-takeoff.selectors';
 
 @Injectable()
 export class CustomItemsTakeoffEffects {
-  constructor(private actions$: Actions, private store: Store) {}
+  constructor(
+    private actions$: Actions,
+    private store: Store
+  ) {}
 
   contentLoading$ = createEffect(() =>
     this.actions$.pipe(
@@ -68,11 +71,12 @@ export class CustomItemsTakeoffEffects {
       )
     )
   );
-  
+
   loadingRecommendedCustomItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomItemsTakeoffAction.recommendedContentSelected),
-      map((action) => CoreTakeoffAction.contentLoading({ catalog: action.content.catalog, itemId: action.content.itemId })
+      map((action) =>
+        CoreTakeoffAction.contentLoading({ catalog: action.content.catalog, itemId: action.content.itemId })
       )
     )
   );
@@ -129,15 +133,19 @@ export class CustomItemsTakeoffEffects {
 
   generateLineItem$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(createCustomItemPanelActions.takeoffCommitted,customItemTakeoffPanelActions.takeoffCommitted),
+      ofType(createCustomItemPanelActions.takeoffCommitted, customItemTakeoffPanelActions.takeoffCommitted),
       withLatestFrom(this.store.select(CustomItemsTakeoffQuery.getCustomItemsTakeoffState)),
-      map(([_, state]) => {
+      map(([action, state]) => {
         const line: Partial<EstimateLineItem> = {
           sizeString: state.contentSize,
           sizes: state.sizeDimensions,
           catalog: <Catalog>state.contentCatalog,
+          drawingId: action.annotationGroups?.[0]?.drawingId, // The line item will use the drawingId from the annotation group if available
         };
-        return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line });
+        return TakeoffOrchestratorAction.generateLineItem({
+          estimateLineItem: line,
+          annotationGroups: action?.annotationGroups,
+        });
       })
     )
   );

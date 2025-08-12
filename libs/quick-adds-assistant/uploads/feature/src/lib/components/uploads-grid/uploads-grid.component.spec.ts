@@ -39,6 +39,9 @@ describe('UploadsGridComponent', () => {
       loadUploads: jest.fn(),
       resetReloadUploads: jest.fn(),
       clearUploads: jest.fn(),
+      pause: jest.fn(),
+      resume: jest.fn(),
+      cancel: jest.fn(),
     } as unknown as jest.Mocked<QuickAddsAssistantUploadsFacade>;
 
     storeStub = {
@@ -110,6 +113,61 @@ describe('UploadsGridComponent', () => {
       },
     };
     component.download(event as RowClickEvent);
-    expect(uploadsService.downloadFile).toHaveBeenCalledWith('mock-url', 'mock-file.csv');
+    expect(uploadsService.downloadFile).toHaveBeenCalledWith('mock-url');
+  });
+
+  it('should open confirmation popup and store id/name when cancel()  is called', () => {
+    const event = {
+      data: { id: 1, fileName: 'test' },
+    } as unknown as RowClickEvent;
+
+    expect(component.showConfirmationPopup).toBeFalsy();
+    component.cancel(event);
+
+    expect(component.showConfirmationPopup).toBe(true);
+    expect(component.cancelFileId).toBe(1);
+    expect(component.cancelFileName).toBe('test');
+  });
+
+  it('should call pause with id and fileName when pause()  is called', () => {
+    const event = {
+      data: { id: 1, fileName: 'test' },
+    } as unknown as RowClickEvent;
+
+    component.pause(event);
+
+    expect(uploadsFacade.pause).toHaveBeenCalledTimes(1);
+    expect(uploadsFacade.pause).toHaveBeenCalledWith(1, 'test');
+  });
+
+  it('should call resume with id when resume() is called', () => {
+    const event = {
+      data: { id: 1 },
+    } as unknown as RowClickEvent;
+
+    component.resume(event);
+
+    expect(uploadsFacade.resume).toHaveBeenCalledTimes(1);
+    expect(uploadsFacade.resume).toHaveBeenCalledWith(1);
+  });
+
+  it('should hide popup when closeConfirmationPopup() is called', () => {
+    component.showConfirmationPopup = true;
+
+    component.closeConfirmationPopup();
+
+    expect(component.showConfirmationPopup).toBe(false);
+  });
+
+  it('should call cancel with stored id/name and hide popup when cancelFileProcessing() is called', () => {
+    component.cancelFileId = 1;
+    component.cancelFileName = 'test';
+    component.showConfirmationPopup = true;
+
+    component.cancelFileProcessing();
+
+    expect(uploadsFacade.cancel).toHaveBeenCalledTimes(1);
+    expect(uploadsFacade.cancel).toHaveBeenCalledWith(1, 'test');
+    expect(component.showConfirmationPopup).toBe(false);
   });
 });

@@ -9,7 +9,6 @@ import {
   DrawingOverlay,
   DrawingsSelectionOptions,
   Legend,
-  RenameDrawingContext,
   RunScaleDetectionOption,
   StatusType,
   TransformMatrix,
@@ -18,19 +17,14 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { Store, StoreModule, createAction, props } from '@ngrx/store';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { Actions } from '@ngrx/effects';
+import { Store, StoreModule } from '@ngrx/store';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { Observable, of, Subject } from 'rxjs';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import { scaleChangeFailed } from './drawings.actions';
 
-const MockTakeoffOrchestratorEvents = {
-  updateTakeoffByScaleChangeSuccess: {
-    type: '[TakeoffOrchestrator API] Update Takeoff By Scale Change Success',
-  },
-};
 import {
   clearSelectedDrawing,
   clearSelectedDrawingIds,
@@ -40,16 +34,13 @@ import {
   deleteDrawings,
   dismissFailedConversionSummary,
   editDrawingMatrix,
-  editDrawingName,
-  editDrawingNumberText,
+  editDrawingNameAndNumber,
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
   editDrawingStatus,
   editDrawingVersionText,
   editMultipleDrawingsScale,
-  scaleChange,
-  scaleChangeSuccess,
   getDrawingOverlays,
   getDrawingsWithAnnotations,
   loadDrawings,
@@ -66,6 +57,8 @@ import {
   saveDocumentToConvert,
   saveDrawingOverlay,
   saveLegend,
+  scaleChange,
+  scaleChangeSuccess,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -661,34 +654,22 @@ describe('DrawingsFacade', () => {
     });
   });
 
-  describe('editDrawingNumberText', () => {
-    it('should dispatch an editDrawingNumberText action', () => {
+  describe('editDrawingNameAndNumber', () => {
+    it('should dispatch an editDrawingNameAndNumber action', () => {
       const mockStore = TestBed.inject(Store);
       mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(DrawingsFacade);
 
-      subject.editDrawingNumberText('drawing-id', 'new numberText', 'old numberText');
+      subject.editDrawingNameAndNumber('drawing-id', 'new-name', 'old-name', 'new-number', 'old-number');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        editDrawingNumberText({
+        editDrawingNameAndNumber({
           drawingId: 'drawing-id',
-          newNumberText: 'new numberText',
-          oldNumberText: 'old numberText',
+          newName: 'new-name',
+          oldName: 'old-name',
+          newNumberText: 'new-number',
+          oldNumberText: 'old-number',
         })
-      );
-    });
-  });
-
-  describe('editDrawingName', () => {
-    it('should dispatch an editDrawingName action', () => {
-      const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jest.fn().mockName('dispatch');
-      const subject = TestBed.inject(DrawingsFacade);
-
-      subject.editDrawingName('drawing-id', 'name', 'old name');
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        editDrawingName({ drawingId: 'drawing-id', newName: 'name', oldName: 'old name' })
       );
     });
   });
@@ -1025,8 +1006,10 @@ describe('DrawingsFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(DrawingsFacade);
-      subject.sortDrawings('scale', 'asc');
-      expect(dispatchSpy.mock.calls[0][0]).toEqual(sortDrawings({ sortName: 'scale', sortOrder: 'asc' }));
+      subject.sortDrawings([{ sortBy: 'scale', sortOrder: 'asc' }]);
+      expect(dispatchSpy.mock.calls[0][0]).toEqual(
+        sortDrawings({ sortOptions: [{ sortBy: 'scale', sortOrder: 'asc' }] })
+      );
     });
   });
 

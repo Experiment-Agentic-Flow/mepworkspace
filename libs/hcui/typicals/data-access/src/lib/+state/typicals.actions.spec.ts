@@ -1,6 +1,6 @@
 import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
-import * as TypicalsActions from './typicals.actions';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import * as TypicalsActions from './typicals.actions';
 
 describe('Typicals Actions', () => {
   it('should create an action to create a typical', () => {
@@ -43,7 +43,14 @@ describe('Typicals Actions', () => {
   it('should create an action to edit a typical with a valid deletedLineItemIdsWithLinkedAnnotations', () => {
     const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
     const deletedLineItemIdsWithLinkedAnnotations = ['1', '2', '3'];
-    const action = TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations });
+    const annotationGroupIdsToDelete = ['g1', 'g2'];
+    const estimateId = 'est-001';
+    const action = TypicalsActions.editTypical({
+      typicalData,
+      deletedLineItemIdsWithLinkedAnnotations,
+      annotationGroupIdsToDelete,
+      estimateId,
+    });
 
     expect(action.type).toBe('[Typicals] Edit Typical');
     expect(action.typicalData).toBeDefined();
@@ -51,12 +58,21 @@ describe('Typicals Actions', () => {
     expect(action.typicalData.typicalHeaderName).toEqual('typi');
     expect(action.deletedLineItemIdsWithLinkedAnnotations).toBeDefined();
     expect(action.deletedLineItemIdsWithLinkedAnnotations).toEqual(['1', '2', '3']);
+    expect(action.annotationGroupIdsToDelete).toEqual(['g1', 'g2']);
+    expect(action.estimateId).toBe('est-001');
   });
-  
+
   it('should create an action to edit a typical without a valid deletedLineItemIdsWithLinkedAnnotations', () => {
     const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
     const deletedLineItemIdsWithLinkedAnnotations = [];
-    const action = TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations });
+    const annotationGroupIdsToDelete = [];
+    const estimateId = 'est-001';
+    const action = TypicalsActions.editTypical({
+      typicalData,
+      deletedLineItemIdsWithLinkedAnnotations,
+      annotationGroupIdsToDelete,
+      estimateId,
+    });
 
     expect(action.type).toBe('[Typicals] Edit Typical');
     expect(action.typicalData).toBeDefined();
@@ -64,6 +80,8 @@ describe('Typicals Actions', () => {
     expect(action.typicalData.typicalHeaderName).toEqual('typi');
     expect(action.deletedLineItemIdsWithLinkedAnnotations).toBeDefined();
     expect(action.deletedLineItemIdsWithLinkedAnnotations).toEqual([]);
+    expect(action.annotationGroupIdsToDelete).toEqual([]);
+    expect(action.estimateId).toBe('est-001');
   });
 
   it('should create an action to signal successful editing of a typical', () => {

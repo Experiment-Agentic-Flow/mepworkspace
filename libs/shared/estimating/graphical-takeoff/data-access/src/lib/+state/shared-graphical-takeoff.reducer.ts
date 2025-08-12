@@ -7,6 +7,7 @@ import {
   MODES,
   MultiPageRunInfo,
   scaleCalibrationToolName,
+  SelectionRectangle,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
@@ -31,6 +32,7 @@ export interface SharedGraphicalTakeoffState {
   multiPageRunInfo: MultiPageRunInfo;
   mergeMode: boolean;
   splitMode: boolean;
+  selectionRectangle: SelectionRectangle;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -55,6 +57,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   multiPageRunInfo: null,
   mergeMode: false,
   splitMode: false,
+  selectionRectangle: null,
 };
 
 const reducer = createReducer(
@@ -111,6 +114,12 @@ const reducer = createReducer(
   }),
   on(SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet, (state, action) => {
     return { ...state, isCanvasViewportSet: action.isSet };
+  }),
+  on(SharedGraphicalTakeoffActions.saveSelectionRectangle, (state, action) => { 
+    return {...state, selectionRectangle: {...action.rectangleToSave}};
+  }),
+  on(SharedGraphicalTakeoffActions.cancelSelectionRectangle, (state) => {
+    return { ...state, selectionRectangle: null};
   }),
   on(SharedGraphicalTakeoffActions.setPendingCalibrationScale, (state, action) => {
     if (!state.canvasTool || state.canvasTool.name !== scaleCalibrationToolName) {

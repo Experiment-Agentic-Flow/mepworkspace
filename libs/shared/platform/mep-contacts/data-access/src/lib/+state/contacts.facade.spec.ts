@@ -78,6 +78,44 @@ describe('ContactsFacade', () => {
         expect(contacts).toEqual(dummyContacts);
     });
 
+    it('contact signal should provide the contacts loaded', () => {
+        const dummyContacts: Contact[] = [
+            {
+                id: '2000',
+                firstName: 'Errata',
+                lastName: 'Impex',
+                email: 'errataImpex@ei.ro',
+                phoneNumber: '',
+                company: null,
+                addressLine1: '',
+                addressLine2: '',
+                city: '',
+                stateProvince: '',
+                postalCode: '',
+                country: '',
+            },
+            {
+                id: '5000',
+                firstName: 'Dummy',
+                lastName: 'Dummy',
+                email: 'dummy.dummy@dummy.dummy',
+                phoneNumber: '',
+                company: 'CovrigiSRL',
+                addressLine1: '',
+                addressLine2: '',
+                city: '',
+                stateProvince: '',
+                postalCode: '',
+                country: '',
+            },
+        ];
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(contactsQuery.getContacts, dummyContacts);
+      const facade = new ContactsFacade(store);
+
+      expect(facade.contacts()).toEqual(dummyContacts);
+    });
+
     it('loadedContacts$ should return true if contacts are loaded', () => {
         jest.spyOn(store, 'select').mockImplementation((selector) => {
             if (selector === contactsQuery.getLoadedContactsStatus) {

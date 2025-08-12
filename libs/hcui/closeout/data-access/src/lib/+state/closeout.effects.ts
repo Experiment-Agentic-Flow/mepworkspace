@@ -573,8 +573,6 @@ export class CloseoutEffects {
   );
   //END FINAL PRICING
 
-  
-
   //BEGIN BREAKDOWN FACTORING
   loadBreakdownFactoring$ = createEffect(() =>
     this.actions$.pipe(
