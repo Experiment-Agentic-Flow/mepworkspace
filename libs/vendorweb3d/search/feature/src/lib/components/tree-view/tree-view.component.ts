@@ -197,8 +197,11 @@ export class TreeViewComponent implements OnInit, OnDestroy {
       event.itemElement?.classList.add('active');
       this.previousNodeSelected = event.itemElement;
       this.itemClicked = true;
-      this.treeView?.instance.selectItem(event.itemData);
-      this.searchFacade.selectSchedule(event.itemData.id as string, event.itemData.schedulePath as string);
+
+      this.treeView?.instance.selectItem(event.itemData);      
+      // eslint-disable-next-line max-len
+      this.searchFacade.selectSchedule(event.itemData.id as string, event.itemData.schedulePath as string, event.itemData.manufProductLine as number);
+
       this.searchFacade.clearSelectedProductsWithFiles();
     }
   }

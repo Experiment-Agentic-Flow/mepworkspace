@@ -1543,6 +1543,187 @@ describe('QuantityTakeoffOPFSService', () => {
       );
     });
   });
+
+  describe('updateEstimateElementOnItemTypeChange', () => {
+    beforeEach(() => {
+      // Reset the mocks for each test
+      jest.clearAllMocks();
+      jest.spyOn(estimatesApiMock, 'selectedEstimateId').mockReturnValue(mockEstimateId);
+    });
+
+    it('should return true immediately when no child elements exist for the parent', async () => {
+      // Setup test data
+      const parentId = 'parent-with-no-children';
+      const propertyName = 'itemType';
+      const newPropertyValue = 'window';
+
+      // Mock elements data with NO children for the specified parent
+      const mockElements = [
+        { id: 'e1', parentId: 'different-parent-1', itemType: 'wall' },
+        { id: 'e2', parentId: 'different-parent-2', itemType: 'door' },
+      ] as ConnectFileItem[];
+
+      // Mock the getAllEstimateElements method to return elements with no children for our parent
+      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateElements').mockReturnValue(of(mockElements));
+
+      // Add spy on saveEstimateElements to verify it's NOT called
+      const saveElementsSpy = jest.spyOn(quantityTakeoffOPFSService, 'saveEstimateElements');
+
+      // Call the method under test
+      const result = await quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
+        parentId,
+        propertyName,
+        newPropertyValue
+      );
+
+      // Verify the result is true
+      expect(result).toBe(true);
+
+      // Verify getAllEstimateElements was called
+      expect(quantityTakeoffOPFSService.getAllEstimateElements).toHaveBeenCalled();
+
+      // Verify saveEstimateElements was NOT called (since there are no children to update)
+      expect(saveElementsSpy).not.toHaveBeenCalled();
+    });
+
+    it('should update item type for all child elements with matching parentId', async () => {
+      // Setup test data
+      const parentId = 'parent-123';
+      const propertyName = 'itemType';
+      const newPropertyValue = 'window';
+
+      // Mock elements data with some children of the parent
+      const mockElements = [
+        { id: 'e1', parentId, itemType: 'wall' },
+        { id: 'e2', parentId, itemType: 'door' },
+        { id: 'e3', parentId: 'different-parent', itemType: 'ceiling' },
+        { id: 'e4', parentId, itemType: newPropertyValue }, // Already has the new value
+      ] as ConnectFileItem[];
+
+      // Mock the getAllEstimateElements method to return our test data
+      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateElements').mockReturnValue(of(mockElements));
+
+      // Mock the saveEstimateElements method to indicate success
+      jest.spyOn(quantityTakeoffOPFSService, 'saveEstimateElements').mockReturnValue(of(true));
+
+      // Call the method under test
+      const result = await quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
+        parentId,
+        propertyName,
+        newPropertyValue
+      );
+
+      // Verify the result
+      expect(result).toBe(true);
+
+      // Verify getAllEstimateElements was called
+      expect(quantityTakeoffOPFSService.getAllEstimateElements).toHaveBeenCalled();
+
+      // Verify saveEstimateElements was called with updated elements
+      expect(quantityTakeoffOPFSService.saveEstimateElements).toHaveBeenCalledWith(
+        mockEstimateId,
+        expect.arrayContaining([
+          expect.objectContaining({ id: 'e1', itemType: newPropertyValue }),
+          expect.objectContaining({ id: 'e2', itemType: newPropertyValue }),
+          expect.objectContaining({ id: 'e3', itemType: 'ceiling' }), // Not changed
+          expect.objectContaining({ id: 'e4', itemType: newPropertyValue }), // Already had the value
+        ])
+      );
+    });
+
+    it('should return false and log error when getAllEstimateElements fails', async () => {
+      const errorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      // Mock getAllEstimateElements to throw an error
+      jest
+        .spyOn(quantityTakeoffOPFSService, 'getAllEstimateElements')
+        .mockReturnValue(throwError(() => new Error('Failed to load elements')));
+
+      // Call the method under test
+      const result = await quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
+        'any-parent',
+        'itemType',
+        'door'
+      );
+
+      // Verify the result is false
+      expect(result).toBe(false);
+
+      // Verify error was logged
+      expect(errorSpy).toHaveBeenCalledWith('Error applying parent item type to child elements:', expect.any(Error));
+    });
+
+    it('should return false and log error when saveEstimateElements fails', async () => {
+      const errorSpy = jest.spyOn(console, 'error').mockImplementation();
+
+      // Setup test data
+      const parentId = 'parent-123';
+      const propertyName = 'itemType';
+      const newPropertyValue = 'window';
+
+      // Mock elements data
+      const mockElements = [{ id: 'e1', parentId, itemType: 'wall' }] as ConnectFileItem[];
+
+      // Mock methods
+      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateElements').mockReturnValue(of(mockElements));
+
+      // Mock saveEstimateElements to fail
+      jest
+        .spyOn(quantityTakeoffOPFSService, 'saveEstimateElements')
+        .mockReturnValue(throwError(() => new Error('Failed to save elements')));
+
+      // Call the method under test
+      const result = await quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
+        parentId,
+        propertyName,
+        newPropertyValue
+      );
+
+      // Verify the result is false
+      expect(result).toBe(false);
+
+      // Verify error was logged
+      expect(errorSpy).toHaveBeenCalledWith('Error applying parent item type to child elements:', expect.any(Error));
+    });
+
+    
+
+    it('should return true when all child elements already have the specified value', async () => {
+      // Setup test data
+      const parentId = 'parent-with-updated-children';
+      const propertyName = 'itemType';
+      const propertyValue = 'window'; // All children already have this value
+
+      // Mock elements where all children already have the target value
+      const mockElements = [
+        { id: 'e1', parentId, itemType: propertyValue },
+        { id: 'e2', parentId, itemType: propertyValue },
+        { id: 'e3', parentId: 'different-parent', itemType: 'ceiling' },
+      ] as ConnectFileItem[];
+
+      // Mock the getAllEstimateElements method to return our test data
+      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateElements').mockReturnValue(of(mockElements));
+
+      // Add spy on saveEstimateElements to verify it's NOT called
+      const saveElementsSpy = jest.spyOn(quantityTakeoffOPFSService, 'saveEstimateElements');
+
+      // Call the method under test
+      const result = await quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
+        parentId,
+        propertyName,
+        propertyValue
+      );
+
+      // Verify the result is true
+      expect(result).toBe(true);
+
+      // Verify getAllEstimateElements was called
+      expect(quantityTakeoffOPFSService.getAllEstimateElements).toHaveBeenCalled();
+
+      // Verify saveEstimateElements was NOT called (since no elements needed updating)
+      expect(saveElementsSpy).not.toHaveBeenCalled();
+    });
+  });
   describe('getEstimateElementById', () => {
     const mockEstimateId = 'test-estimate-id';
     const mockElement: ConnectFileItem = {

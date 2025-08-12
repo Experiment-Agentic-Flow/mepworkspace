@@ -1076,6 +1076,70 @@ describe('ConnectFileProcessor', () => {
     });
   });
 
+  describe('propagateItemTypeChangeToChildElement', () => {
+    let processor: ConnectFileProcessor;
+    let childItem: ConnectFileItem;
+    let changeSetMap: Map<string, ChangeSetDetails>;
+
+    beforeEach(() => {
+      processor = TestBed.inject(ConnectFileProcessor);
+
+      // Setup a basic child item
+      childItem = {
+        id: 'child-1',
+        parentId: 'parent-1',
+        itemType: 'door',
+        referenceId: 'ref-child-1',
+        origin: OriginType.model3D,
+      };
+
+      // Setup an empty change set map
+      changeSetMap = new Map<string, ChangeSetDetails>();
+    });
+
+    it('should update child itemType when parent has itemType change', () => {
+      // Setup change set for parent with itemType change
+      const parentChangeSet: ChangeSetDetails = {
+        id: 'parent-1',
+        estimateId: 'est-1',
+        changesets: [{ fieldName: 'itemType', value: 'window' }],
+      };
+      changeSetMap.set('parent-1', parentChangeSet);
+
+      // Call the private method using type assertion to access it
+      (processor as any)['propagateItemTypeChangeToChildElement'](childItem, changeSetMap);
+
+      // Assert that the child's itemType was updated
+      expect(childItem.itemType).toBe('window');
+    });
+
+    it('should not update child itemType when parent has no changes', () => {
+      // Setup empty change set for parent
+      const parentChangeSet: ChangeSetDetails = {
+        id: 'parent-1',
+        estimateId: 'est-1',
+        changesets: [],
+      };
+      changeSetMap.set('parent-1', parentChangeSet);
+
+      // Call the private method
+      (processor as any)['propagateItemTypeChangeToChildElement'](childItem, changeSetMap);
+
+      // Assert that the child's itemType remains unchanged
+      expect(childItem.itemType).toBe('door');
+    });
+
+    it('should not update child itemType when parent is not in change set map', () => {
+      // Don't add any parent to the change set map
+
+      // Call the private method
+      (processor as any)['propagateItemTypeChangeToChildElement'](childItem, changeSetMap);
+
+      // Assert that the child's itemType remains unchanged
+      expect(childItem.itemType).toBe('door');
+    });
+  });
+
   describe('createHeadersAndChildItems - Deletion Scenarios', () => {
     let processor: ConnectFileProcessor;
     let mockGroups: Map<string, ConnectFileItem[]>;
