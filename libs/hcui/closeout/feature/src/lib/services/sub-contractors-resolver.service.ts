@@ -11,12 +11,12 @@ export const SubContractorsResolverService: ResolveFn<boolean> = () => {
   const closeoutFacade = inject(CloseoutFacade);
   const estimatesApi = inject(EstimatesApi);
 
-  const estimate = estimatesApi.selectedEstimate();
-  if (!estimate || !estimate.id) {
+  const selectedEstimateId = estimatesApi.selectedEstimateId();
+  if (!selectedEstimateId) {
     return throwError(() => new Error('No valid estimate selected.'));
   }
 
-  closeoutFacade.loadSubcontractors(estimate.id);
+  closeoutFacade.loadSubcontractors(selectedEstimateId);
 
   const success$ = actions$.pipe(
     ofType(CloseoutActionTypes.SubLoaded),
