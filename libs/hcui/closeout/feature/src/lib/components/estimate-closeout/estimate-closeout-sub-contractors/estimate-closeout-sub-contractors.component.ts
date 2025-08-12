@@ -18,9 +18,8 @@ export class EstimateCloseoutSubContractorsComponent implements OnInit, OnDestro
 
   currency$ = this.estimatesApi.currency$;
   currencySymbol$: Observable<string>;
-  subGroups$ = this.closeoutFacade.subGroups$;
   subcontractorGroups: SubContractorGroup[];
-  
+
   ngOnInit(): void {
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
