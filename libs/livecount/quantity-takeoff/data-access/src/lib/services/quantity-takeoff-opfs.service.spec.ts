@@ -1686,8 +1686,6 @@ describe('QuantityTakeoffOPFSService', () => {
       expect(errorSpy).toHaveBeenCalledWith('Error applying parent item type to child elements:', expect.any(Error));
     });
 
-    
-
     it('should return true when all child elements already have the specified value', async () => {
       // Setup test data
       const parentId = 'parent-with-updated-children';
@@ -1724,6 +1722,7 @@ describe('QuantityTakeoffOPFSService', () => {
       expect(saveElementsSpy).not.toHaveBeenCalled();
     });
   });
+
   describe('getEstimateElementById', () => {
     const mockEstimateId = 'test-estimate-id';
     const mockElement: ConnectFileItem = {
