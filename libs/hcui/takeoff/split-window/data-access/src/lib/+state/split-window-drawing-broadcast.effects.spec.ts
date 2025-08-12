@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { saveAnnotationGroupsSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   ActionType,
   AnnotationGroup,
@@ -566,6 +567,80 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
           );
         });
       });
+    });
+  });
+
+  describe('saveAnnotationGroupsSuccess$', () => {
+    it('should publish broadcastSaveAnnotationGroupsSuccess action when saveAnnotationGroupsSuccess action has been dispatched', () => {
+      const annotationGroup1 = {
+        id: 'group-id-1',
+        drawingId: 'drawing-id-1',
+        annotations: []
+      } as AnnotationGroup;
+
+      const annotationGroup2 = {
+        id: 'group-id-2',
+        drawingId: 'drawing-id-1',
+        annotations: []
+      } as AnnotationGroup;
+
+      const payload = [
+        {
+          annotationGroup: annotationGroup1,
+          crudOperation: CrudOperation.save
+        },
+        {
+          annotationGroup: annotationGroup2,
+          crudOperation: CrudOperation.save
+        }
+      ] as AnnotationGroupSaveObject[];
+
+      const action = saveAnnotationGroupsSuccess(payload);
+      actions$ = hot('-a', { a: action });
+
+      effects.saveAnnotationGroupsSuccess$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastSaveAnnotationGroupsSuccess(payload)
+        );
+      });
+    });
+  });
+
+  describe('broadcastSaveAnnotationGroupsSuccess$', () => {
+    it('should return syncSavedAnnotationGroups action when broadcastSaveAnnotationGroupsSuccess action has been dispatched', () => {
+      const annotationGroup1 = {
+        id: 'group-id-1',
+        drawingId: 'drawing-id-1',
+        annotations: []
+      } as AnnotationGroup;
+
+      const annotationGroup2 = {
+        id: 'group-id-2',
+        drawingId: 'drawing-id-1',
+        annotations: []
+      } as AnnotationGroup;
+
+      const annotationGroups = [
+        {
+          annotationGroup: annotationGroup1,
+          crudOperation: CrudOperation.save
+        },
+        {
+          annotationGroup: annotationGroup2,
+          crudOperation: CrudOperation.save
+        }
+      ] as AnnotationGroupSaveObject[];
+
+      actions$ = hot('-a', {
+        a: SplitWindowDrawingBroadcastActions.broadcastSaveAnnotationGroupsSuccess(annotationGroups)
+      });
+
+      const expected = hot('-a', {
+        a: AnnotationCommands.syncSavedAnnotationGroups([annotationGroup1, annotationGroup2])
+      });
+
+      expect(effects.broadcastSaveAnnotationGroupsSuccess$).toBeObservable(expected);
     });
   });
 
