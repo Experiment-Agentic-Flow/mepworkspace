@@ -285,4 +285,19 @@ describe('QuantityTakeoffManagerFacade', () => {
       });
     });
   });
+
+  describe('FieldsToProject', () => {
+    it('should dispatch setFieldsToProject action with the fields data', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const fields = ["count", "length", "area"];
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.setFieldsToProject(fields);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.setFieldsToProject({ value: fields })
+      );
+    });
+  });
 });
