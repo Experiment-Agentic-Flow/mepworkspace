@@ -256,11 +256,9 @@ export class CloseoutEffects {
   loadSub$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.CloseoutActionTypes.LoadSub),
-      withLatestFrom(this.closeoutPartialStateStore$),
       fetch({
         run: (action: CloseoutActions.LoadSub, state: any) => {
-          const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
-          return this.closeoutService.getSub(stateEstimate.selectedEstimate.id).pipe(
+          return this.closeoutService.getSub(action.estimateId).pipe(
             map((data) => {
               return new CloseoutActions.SubLoaded(data);
             })

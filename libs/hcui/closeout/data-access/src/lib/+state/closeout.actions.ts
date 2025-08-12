@@ -234,6 +234,7 @@ export class CreateGeneralExpensePayloadModelSaved implements Action {
 //BEGIN SUBCONTRACTORS
 export class LoadSub implements Action {
   readonly type = CloseoutActionTypes.LoadSub;
+  constructor(public estimateId: string) {}
 }
 
 export class UnloadSubcontractors implements Action {

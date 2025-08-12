@@ -174,8 +174,8 @@ export class CloseoutFacade {
   //END GENERAL EXPENSE
 
   //BEGIN SUBCONTRACTORS
-  loadSubcontractors() {
-    this.store.dispatch(new CloseoutActions.LoadSub());
+  loadSubcontractors(estimateId: string) {
+    this.store.dispatch(new CloseoutActions.LoadSub(estimateId));
   }
 
   unloadSubcontractors() {

@@ -16,9 +16,9 @@ export class CloseoutApi implements HcuiCloseoutApi {
   loadedEquipment$: Observable<boolean> = this.closeoutFacade.loadedEquipment$;
   loadedGeneralExpense$: Observable<boolean> = this.closeoutFacade.loadedGeneralExpense$;
 
-  loadSubcontractors() {
-    this.closeoutFacade.loadSubcontractors();
-  } 
+  loadSubcontractors(estimateId: string) {
+    this.closeoutFacade.loadSubcontractors(estimateId);
+  }
 
   loadEquipment(estimateId: string) {
     this.closeoutFacade.loadEquipment(estimateId);
