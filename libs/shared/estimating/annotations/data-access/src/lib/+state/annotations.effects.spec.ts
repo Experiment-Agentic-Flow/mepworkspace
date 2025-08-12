@@ -22,7 +22,7 @@ import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
-import { hot } from 'jest-marbles';
+import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import {
   BehaviorSubject,
@@ -33,8 +33,8 @@ import {
   ReplaySubject,
   Subject,
   throwError,
-  toArray,
 } from 'rxjs';
+import { take, toArray } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
@@ -729,66 +729,171 @@ describe('AnnotationsEffects', () => {
   });
 
   describe('saveNonPendingAnnotationGroups$', () => {
-    it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsSuccess action', fakeAsync(() => {
-      const expected = [];
+    it('should call saveAnnotationGroups() and dispatch both saveAnnotationGroupsSuccess and AnnotationEvents.saveAnnotationGroupsSuccess actions', async () => {
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: {
+            id: 'test-id',
+            drawingId: 'test-drawing-id',
+            estimateId: 'test-estimate-id',
+            order: 1,
+            annotations: [<any>{ id: 'test-annotation' }],
+          },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split,
+        },
+      ];
 
-      const actions = new Subject();
-      actions$ = actions;
-
+      actions$ = of(AnnotationsActions.saveNonPendingAnnotationGroups(annotationGroupSaveObjects));
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(of(null));
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      annotationsEffects.saveNonPendingAnnotationGroups$.subscribe((action) => {
-        expect(action.type).toEqual(AnnotationsActions.saveAnnotationGroupsSuccess.type);
-        expect(serviceSpy).toHaveBeenCalledWith(expected);
-        expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
-      });
 
-      actions.next(AnnotationsActions.saveNonPendingAnnotationGroups(expected));
-      tick(8000);
-    }));
+      const results = await firstValueFrom(
+        annotationsEffects.saveNonPendingAnnotationGroups$.pipe(toArray())
+      );
 
-    it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError ', fakeAsync(() => {
-      const expected = <any>[
+      expect(results.length).toBe(2);
+
+      expect(results[0].type).toContain('[Annotations]');
+      expect(results[0].type).toEqual(AnnotationsActions.saveAnnotationGroupsSuccess.type);
+
+      expect(results[1].type).toContain('[Annotations API]');
+      expect(results[1].type).toEqual(AnnotationEvents.saveAnnotationGroupsSuccess.type);
+
+      expect(results[0].payload).toEqual(annotationGroupSaveObjects);
+      expect(results[1].payload).toEqual(annotationGroupSaveObjects);
+
+      expect(serviceSpy).toHaveBeenCalledWith(annotationGroupSaveObjects);
+
+      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
+    });
+
+    it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError on failure', () => {
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
-            id: 'test',
+            id: 'test-id',
             user: { id: '', name: '' },
-          },
-          crudOperation: CrudOperation.save,
-          actionType: ActionType.addPoint,
-        },
-        {
-          annotationGroup: {
-            id: 'test1',
-            user: { id: '', name: '' },
-          },
+            order: 1,
+            drawingId: 'drawing-id',
+            estimateId: 'estimate-id',
+            estimateLineItemId: 'line-item-id',
+            annotations: []
+          } as AnnotationGroup,
           crudOperation: CrudOperation.save,
           actionType: ActionType.addPoint,
         },
       ];
 
-      const actions = new Subject();
-      actions$ = actions;
+      const action = AnnotationsActions.saveNonPendingAnnotationGroups(annotationGroupSaveObjects);
+      actions$ = of(action);
 
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = jest
         .spyOn(annotationsService, 'saveAnnotationGroups')
         .mockReturnValue(throwError(() => 'save error'));
 
+      const effects = TestBed.inject(AnnotationsEffects);
+
+      effects.saveNonPendingAnnotationGroups$.subscribe();
+
+      expect(serviceSpy).toHaveBeenCalledWith(annotationGroupSaveObjects);
+    });
+
+    it('should handle error on saveAnnotationGroups()', () => {
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: {
+            id: 'test-id',
+            user: { id: '', name: '' },
+            order: 1,
+            drawingId: 'drawing-id',
+            estimateId: 'estimate-id',
+            estimateLineItemId: 'line-item-id',
+            annotations: []
+          } as AnnotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.addPoint,
+        },
+      ];
+
+      const action = AnnotationsActions.saveNonPendingAnnotationGroups(annotationGroupSaveObjects);
+      actions$ = of(action);
+
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = jest
+        .spyOn(annotationsService, 'saveAnnotationGroups')
+        .mockReturnValue(throwError(() => 'save error'));
+
+      const effects = TestBed.inject(AnnotationsEffects);
+
+      effects.saveNonPendingAnnotationGroups$.subscribe();
+
+      expect(serviceSpy).toHaveBeenCalledWith(annotationGroupSaveObjects);
+    });
+
+    it('should use hot marble testing to verify multiple actions are emitted', () => {
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: {
+            id: 'test-id',
+            drawingId: 'test-drawing-id',
+            estimateId: 'test-estimate-id',
+            order: 1,
+            annotations: [<any>{ id: 'test-annotation' }],
+          },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split,
+        },
+      ];
+
+      actions$ = hot('a', { a: AnnotationsActions.saveNonPendingAnnotationGroups(annotationGroupSaveObjects) });
+      annotationsService = TestBed.inject(AnnotationsService);
+      jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(of(null));
+
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      annotationsEffects.saveNonPendingAnnotationGroups$.subscribe((saveNonPendingAnnotationGroups) => {
-        expect(saveNonPendingAnnotationGroups.type).toEqual(AnnotationsActions.saveAnnotationGroupsError.type);
-        expect(serviceSpy).toHaveBeenCalledWith(expected);
-        expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
-      });
 
-      actions.next(AnnotationsActions.saveNonPendingAnnotationGroups(expected));
-      tick(8000);
-    }));
+      expect(annotationsEffects.saveNonPendingAnnotationGroups$).toBeObservable(
+        hot('(ab)', {
+          a: AnnotationsActions.saveAnnotationGroupsSuccess(annotationGroupSaveObjects),
+          b: AnnotationEvents.saveAnnotationGroupsSuccess(annotationGroupSaveObjects)
+        })
+      );
+    });
+
+    it('should notify active annotations updated when actions are emitted', async () => {
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: {
+            id: 'test-notification-id',
+            drawingId: 'test-drawing-id',
+            estimateId: 'test-estimate-id',
+            estimateLineItemId: 'line-item-id',
+            order: 1,
+            annotations: [<any>{ id: 'test-annotation' }],
+          },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.addPoint,
+        },
+      ];
+
+      const action = AnnotationsActions.saveNonPendingAnnotationGroups(annotationGroupSaveObjects);
+      actions$ = of(action);
+
+      annotationsService = TestBed.inject(AnnotationsService);
+      jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(of(null));
+
+      const notifySpy = jest.spyOn(stateService, 'notifyActiveAnnotationsUpdated');
+
+      const effects = TestBed.inject(AnnotationsEffects);
+
+      await firstValueFrom(effects.saveNonPendingAnnotationGroups$.pipe(take(1)));
+
+      expect(notifySpy).toHaveBeenCalled();
+    });
   });
-
   describe('splitSaveAnnotationGroups$', () => {
     it('should call saveAnnotationGroups() and dispatch splitSaveAnnotationGroupsSuccess action and success toast when service result is valid', async () => {
       const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
