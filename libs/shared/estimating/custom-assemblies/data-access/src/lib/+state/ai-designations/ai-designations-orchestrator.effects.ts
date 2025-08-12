@@ -94,8 +94,6 @@ export class AiDesignationsOrchestratorEffects {
     )
   );
 
- 
-
   listenToAiDesignationsEvents$ = createEffect(() =>
     this.actionsHub$.pipe(
       ofType(signalrHubUnstarted),
@@ -136,7 +134,7 @@ export class AiDesignationsOrchestratorEffects {
     )
   );
 
-  getAiDesignationsFailes$ = createEffect(() =>
+  getAiDesignationsFailed$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AiDesignationsActions.getAIDesignationsFailed),
       withLatestFrom(this.authenticateApi.userId$, this.estimatesApi.selectedEstimateId$),
