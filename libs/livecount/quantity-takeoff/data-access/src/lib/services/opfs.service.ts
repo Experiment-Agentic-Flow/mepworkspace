@@ -230,7 +230,7 @@ export class OPFSService {
 
       return false; // Record not found
     } catch (err) {
-      console.error(`Failed to delete ${filename.replace('.json', '')} ${id}:`, err);
+      console.error(`Failed to delete record with ID ${id} from ${filename} for estimate ${estimateId}:`, err);
       return false; // Operation failed
     }
   }
