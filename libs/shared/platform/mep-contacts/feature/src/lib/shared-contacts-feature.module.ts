@@ -7,7 +7,7 @@ import {
   ContactsResolverService,
   SharedContactsDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-contacts-data-access';
-import { TranslocoModule } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { DxDataGridModule, DxPopupModule } from 'devextreme-angular';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { canDeactivate } from '@hcworkspace/shared/utilities/routing';
@@ -21,6 +21,7 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { featureScopeFactory } from './transloco.scope';
 
 export const contactsFeatureRoutes: Route[] = [
   {
@@ -53,7 +54,15 @@ export const contactsFeatureRoutes: Route[] = [
     SharedUserInterfaceMepDialogModule,
   ],
   declarations: [ContactsComponent, ContactsPanelComponent],
-  providers: [ContactsFacade, ContactsResolverService],
+  providers: [
+    ContactsFacade, 
+    ContactsResolverService,
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
   exports: [ContactsPanelComponent],
 })
 export class SharedContactsFeatureModule {}

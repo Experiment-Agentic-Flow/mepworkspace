@@ -1,8 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { StatusType } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
-import { of } from 'rxjs';
+import { ValidationCallbackData } from 'devextreme/common';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
 
@@ -20,16 +22,22 @@ describe('DrawingGridColumnDefinition', () => {
     { id: StatusType.NewVersion, value: 'drawingsFeature.newDrawingList.drawingStatus.newVersion' },
   ];
 
+  let drawingsService: DrawingsService;
+  let scalesService: ScalesService;
+  let drawingsFacade: DrawingsFacade;
+
   beforeEach(() => {
-    const scalesServiceStub = {
-      scales$: of([]),
-    };
-    const drawingsServiceStub = {
-      drawingNameExists() {},
-    };
-    const drawingsFacadeStub = {
-      allActiveDrawings$: of(),
-    };
+    drawingsFacade = MockService(DrawingsFacade, {
+      allActiveDrawings$: EMPTY,
+    });
+
+    drawingsService = MockService(DrawingsService, {
+      drawingNameAndNumberExists: jest.fn().mockReturnValue(of(true)),
+    });
+
+    scalesService = MockService(ScalesService, {
+      scales$: EMPTY,
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -43,9 +51,9 @@ describe('DrawingGridColumnDefinition', () => {
       ],
       providers: [
         DrawingGridColumnDefinition,
-        { provide: ScalesService, useFactory: () => scalesServiceStub },
-        { provide: DrawingsService, useFactory: () => drawingsServiceStub },
-        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
+        { provide: ScalesService, useValue: scalesService },
+        { provide: DrawingsService, useValue: drawingsService },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
       ],
     });
   });
@@ -71,7 +79,7 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '6%'
+          width: '6%',
         },
       },
       {
@@ -107,7 +115,7 @@ describe('DrawingGridColumnDefinition', () => {
         expected: {
           dataField: 'status',
           alignment: 'left',
-          showEditorAlways: false,
+          showEditorAlways: true,
           cssClass: 'editable-dropdown-cell',
           width: '10%',
         },
@@ -299,40 +307,68 @@ describe('DrawingGridColumnDefinition', () => {
   });
 
   describe('validateUniqueName', () => {
-    it('should pass validation if the current drawing name not exist in drawings list', () => {
-      const eventArg = <any>{
-        data: <any>{ id: 'test' },
+    it('should pass validation if the current drawing name is the same as the existing drawing name', async () => {
+      drawingsFacade.allActiveDrawings$ = of([
+        { id: 'drawing-id', name: 'test-data', numberText: 'test-number' } as Drawing,
+        { id: 'drawing-id1', name: 'test-data1', numberText: 'test-number1' } as Drawing,
+      ]);
+      const eventArg = {
+        data: { id: 'drawing-id', estimateId: '123' },
+        column: {
+          dataField: 'name',
+        },
         value: 'test-data',
-      };
-
+      } as ValidationCallbackData;
       const definitions = TestBed.inject(DrawingGridColumnDefinition);
-      definitions.drawings = <any>[{ id: 'test', name: 'test-data' }];
-      const result = definitions.validateUniqueName(eventArg);
+      const result = await definitions.validateUniqueName(eventArg);
       expect(result).toBeTruthy();
+
+      expect(drawingsService.drawingNameAndNumberExists).not.toHaveBeenCalled();
     });
 
-    it('should fail validation if the current drawing name already exist', () => {
-      const definitions = TestBed.inject(DrawingGridColumnDefinition);
-      definitions.drawings = <any>[
-        { id: 'test', name: 'test-data' },
-        { id: 'test1', name: 'test-data1' },
-      ];
-      const eventArg = <any>{
-        data: <any>{ id: 'test' },
+    it('should pass validation if the current drawing number text is the same as the existing drawing number text', async () => {
+      drawingsFacade.allActiveDrawings$ = of([
+        { id: 'drawing-id', numberText: 'test-data' } as Drawing,
+        { id: 'drawing-id1', numberText: 'test-data1' } as Drawing,
+      ]);
+
+      const eventArg = {
+        data: { id: 'drawing-id', estimateId: '123' },
+        column: {
+          dataField: 'numberText',
+        },
         value: 'test-data',
-      };
+      } as ValidationCallbackData;
 
-      definitions.validateUniqueName(eventArg);
-      const eventArg2 = <any>{
-        data: <any>{ id: 'test', estimateId: '123' },
-        value: 'test-data1',
-      };
-      const drawingsService = TestBed.inject(DrawingsService);
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      const result = await definitions.validateUniqueName(eventArg);
+      expect(result).toBeTruthy();
 
-      const spy = jest.spyOn(drawingsService, 'drawingNameExists').mockReturnValue(of(true));
-      definitions.validateUniqueName(eventArg2);
+      expect(drawingsService.drawingNameAndNumberExists).not.toHaveBeenCalled();
+    });
 
-      expect(spy).toHaveBeenCalledTimes(1);
+    it('should fail validation if the current drawing name and number text already exist for estimate', async () => {
+      drawingsFacade.allActiveDrawings$ = of([
+        { id: 'drawing-id', name: 'test-data', numberText: 'test-number' } as Drawing,
+        { id: 'drawing-id1', name: 'test-data1', numberText: 'test-number1' } as Drawing,
+      ]);
+
+      const eventArg = {
+        data: { id: 'drawing-id', estimateId: '123' },
+        column: {
+          dataField: 'name',
+        },
+        value: 'new drawing name',
+      } as ValidationCallbackData;
+
+      const spy = jest.spyOn(drawingsService, 'drawingNameAndNumberExists').mockReturnValue(of(true));
+
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+
+      const result = await definitions.validateUniqueName(eventArg);
+      expect(result).toBeFalsy();
+
+      expect(spy).toHaveBeenCalledExactlyOnceWith('123', 'drawing-id', 'new drawing name', undefined);
     });
   });
 
