@@ -19,22 +19,21 @@ describe('EstimateItemUpdateNotificationsService', () => {
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
-  
+
   it('should update timestamp when notified multiple times', () => {
     // First notification
     service.notifyEstimateItemUpdate();
     const firstTimestamp = service.getEstimateItemUpdates()();
-    
+
     // Advance timer by 10ms
     jest.advanceTimersByTime(10);
-    
+
     // Second notification
     service.notifyEstimateItemUpdate();
     const secondTimestamp = service.getEstimateItemUpdates()();
-    
+
     // Timestamps should be different
     expect(secondTimestamp).not.toEqual(firstTimestamp);
     expect(secondTimestamp).toBeGreaterThan(firstTimestamp as number);
   });
-
 });

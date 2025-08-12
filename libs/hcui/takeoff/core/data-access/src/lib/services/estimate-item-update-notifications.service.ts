@@ -8,14 +8,14 @@ import { Injectable, Signal, signal } from '@angular/core';
  * This service allows components to be notified when an estimate item is updated,
  * enabling them to refresh their data accordingly.
  */
-export class EstimateItemUpdateNotificationsService {  
+export class EstimateItemUpdateNotificationsService {
   private estimateItemUpdated = signal<number | null>(null);
 
   /**
    * Notify when an estimate item has been updated
    */
   notifyEstimateItemUpdate(): void {
-    this.estimateItemUpdated.set(Date.now()) ;
+    this.estimateItemUpdated.set(Date.now());
   }
 
   /**
