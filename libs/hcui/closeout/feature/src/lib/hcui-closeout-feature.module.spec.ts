@@ -123,4 +123,20 @@ describe('HcuiCloseoutFeatureModule', () => {
       expect(label).toEqual([closeoutBreadCrumb]);
     });
   });
+
+  [
+    { path: 'rental-equipment', resolver: 'EquipmentResolverService' },
+    { path: 'general-expenses', resolver: 'GeneralExpensesResolverService' },
+    { path: 'sub-contractors', resolver: 'SubContractorsResolverService' },
+  ].forEach((testcase) => {
+    it(`${testcase.path} path should have a ${testcase.resolver} resolver`, () => {
+      const menuType = {
+        estimates: 'Estimates',
+      };
+      const routes = estimateCloseoutRoutes(menuType)[0].children;
+      const route = routes.find((route) => route.path === testcase.path);
+      const label = route.resolve;
+      expect(label[testcase.resolver]).not.toBeNull();
+    });
+  });
 });

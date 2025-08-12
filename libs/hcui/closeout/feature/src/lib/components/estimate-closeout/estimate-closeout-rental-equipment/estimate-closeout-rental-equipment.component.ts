@@ -1,7 +1,7 @@
 import { cloneDeep } from 'lodash';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, EquipmentPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { diff } from 'deep-object-diff';
 import { map, take } from 'rxjs/operators';
@@ -15,7 +15,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   styleUrls: ['./estimate-closeout-rental-equipment.component.scss'],
   standalone: false,
 })
-export class EstimateCloseoutRentalEquipmentComponent implements OnInit {
+export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestroy {
   private closeoutFacade = inject(CloseoutFacade);
   private aptrinsic = inject(AptrinsicService);
   private estimatesApi = inject(EstimatesApi);
@@ -23,10 +23,9 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit {
   currency$ = this.estimatesApi.currency$;
   currencySymbol$: Observable<string>;
 
-  alive = true;
   equipmentState: EquipmentPayloadModel;
   updatedEquipmentPayload: EquipmentPayloadModel;
-  selectedEstimateId = this.estimatesApi.selectedEstimate().id;
+  selectedEstimateId = this.estimatesApi.selectedEstimateId();
 
   //aptrinsic required fields
   index: number;
@@ -119,5 +118,9 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit {
         }
       });
     }
+  }
+
+  ngOnDestroy(): void {
+    this.closeoutFacade.unloadEquipment();
   }
 }

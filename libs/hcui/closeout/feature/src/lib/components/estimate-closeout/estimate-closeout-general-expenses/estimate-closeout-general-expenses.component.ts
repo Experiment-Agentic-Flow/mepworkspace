@@ -24,14 +24,14 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
   currencySymbol$: Observable<string>;
   expenseState: GeneralExpensePayloadModel;
   updatedGeneralExpensePayload: GeneralExpensePayloadModel;
-  selectedEstimateId = this.estimatesApi.selectedEstimate().id;
+  selectedEstimateId = this.estimatesApi.selectedEstimateId();
 
   //aptrinsic required fields
   index: number;
   key: string;
   value: number;
 
-  ngOnInit() {   
+  ngOnInit() {
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
       map((data) => getCurrencySymbol(data.toString(), 'narrow'))
@@ -119,8 +119,8 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
       });
     }
   }
-  
+
   ngOnDestroy(): void {
-    this.closeoutFacade.unloadGeneralExpense();   
+    this.closeoutFacade.unloadGeneralExpense();
   }
 }
