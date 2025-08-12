@@ -169,7 +169,7 @@ const assembliesReducer = createReducer(
     };
   }),
    on(AiDesignationsActions.getAIDesignationsSuccess, (state, action) => {
-    const aiSchedulesFiltered = action.aiSchedules.filter(schedule => schedule.drawingId !== state.aiSelectedDrawing?.id)
+    const aiSchedulesFiltered = state.aiSchedules.filter(schedule => schedule.drawingId !== state.aiSelectedDrawing?.id)
 
     return {
       ...state,
