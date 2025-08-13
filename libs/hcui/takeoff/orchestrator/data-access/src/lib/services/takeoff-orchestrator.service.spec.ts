@@ -279,6 +279,44 @@ describe('TakeoffOrchestratorService', () => {
     });
   });
 
+  describe('includeAnnotation', () => {
+    it('should update the takeoff with the provided information', () => {
+      const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      subject.includeAnnotation(updateTakeoffInformation, 'transactionId').subscribe();
+
+      const requestResult = httpTestingController.expectOne(config + '/include-annotation');
+      expect(requestResult.request.method).toEqual('POST');
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.estimateId).toEqual(updateTakeoffInformation.estimateId);
+      expect(requestResult.request.body.estimateLineItemQuantityUpdates).toEqual(
+        updateTakeoffInformation.estimateLineItemQuantityUpdates
+      );
+      expect(requestResult.request.body.annotationGroups).toEqual(updateTakeoffInformation.annotationGroups);
+    });
+  });
+
   describe('updateTakeoffByScaleChange', () => {
     it('should update takeoff when scale is changed', () => {
       const updateByScaleChange = {
@@ -311,11 +349,11 @@ describe('TakeoffOrchestratorService', () => {
         typicalHeaderId: 'typical123',
         typicalHeaderName: 'Test Typical',
       };
-      const deletedLineItemIdsWithLinkedAnnotations = ['item1', 'item2', 'item3'];
+      const annotationGroupIdsToDelete = ['annotationGroup1', 'annotationGroup2', 'annotationGroup3'];
 
       const editTypicalRequest: EditTypicalRequest = {
         editTypicalData: typicalData,
-        deletedLineItemIdsWithLinkedAnnotations: deletedLineItemIdsWithLinkedAnnotations,
+        annotationGroupIdsToDelete: annotationGroupIdsToDelete,
       };
 
       const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
@@ -329,9 +367,7 @@ describe('TakeoffOrchestratorService', () => {
       expect(requestResult.request.body.correlationId).toBeDefined();
       expect(requestResult.request.body.transactionId).toEqual('transaction-123');
       expect(requestResult.request.body.editTypicalData).toEqual(typicalData);
-      expect(requestResult.request.body.deletedLineItemIdsWithLinkedAnnotations).toEqual(
-        deletedLineItemIdsWithLinkedAnnotations
-      );
+      expect(requestResult.request.body.annotationGroupIdsToDelete).toEqual(annotationGroupIdsToDelete);
     });
   });
 });

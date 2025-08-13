@@ -22,9 +22,12 @@ export class UploadsGridComponent {
   @ViewChild('dataGrid', { static: true }) dataGrid: DxDataGridComponent;
   private readonly unsubscribe$ = new Subject<void>();
 
-  completedStatus = UploadStatus.Completed;
+  uploadStatus = UploadStatus;
   dataSource: CustomStore;
   totalResultCount: number;
+  showConfirmationPopup = false;
+  cancelFileName: string;
+  cancelFileId: number;
 
   constructor(
     private uploadsService: UploadsService,
@@ -64,7 +67,30 @@ export class UploadsGridComponent {
   }
 
   download(event: RowClickEvent): void {
-    this.uploadsService.downloadFile(event.data.downloadUrl, event.data.fileName);
+    this.uploadsService.downloadFile(event.data.downloadUrl);
+  }
+
+  cancel(event: RowClickEvent): void {
+    this.showConfirmationPopup = true;
+    this.cancelFileId = event.data.id;
+    this.cancelFileName = event.data.fileName;
+  }
+
+  pause(event: RowClickEvent): void {
+    this.uploadsFacade.pause(event.data.id, event.data.fileName);
+  }
+
+  resume(event: RowClickEvent): void {
+    this.uploadsFacade.resume(event.data.id);
+  }
+
+  closeConfirmationPopup(): void {
+    this.showConfirmationPopup = false;
+  }
+
+  cancelFileProcessing(): void {
+    this.uploadsFacade.cancel(this.cancelFileId, this.cancelFileName);
+    this.showConfirmationPopup = false;
   }
 
   private subscribeToReloadUploads(): void {
