@@ -136,7 +136,7 @@ describe('HcuiCloseoutFeatureModule', () => {
       const routes = estimateCloseoutRoutes(menuType)[0].children;
       const route = routes.find((route) => route.path === testcase.path);
       const label = route.resolve;
-      expect(label[testcase.resolver]).not.toBeNull();
+      expect(label[testcase.resolver].name).toBe(testcase.resolver);
     });
   });
 });
