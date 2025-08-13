@@ -5,6 +5,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { firstValueFrom, Observable, ReplaySubject } from 'rxjs';
 import { EquipmentResolverService } from './equipment-resolver.service';
 import { MockService } from 'ng-mocks';
+import { signal } from '@angular/core';
 
 describe('EquipmentResolverService', () => {
   let actions$: ReplaySubject<any>;
@@ -41,8 +42,7 @@ describe('EquipmentResolverService', () => {
 
   it('should throw error when no estimate is selected', async () => {
     // Arrange
-    const mockNullSignal = () => null;
-    estimatesApi.selectedEstimateId = mockNullSignal as any;
+    estimatesApi.selectedEstimateId = signal<string | null>(null);
 
     // Act & Assert
     await expect(
@@ -55,9 +55,7 @@ describe('EquipmentResolverService', () => {
   it('should load equipment and return true on successful load', async () => {
     // Arrange
     const mockEstimateId = '12345';
-    const mockEstimateSignal = () => mockEstimateId;
-    estimatesApi.selectedEstimateId = mockEstimateSignal as any;
-
+   
     // Act
     const resolverPromise = firstValueFrom(
       TestBed.runInInjectionContext(() => EquipmentResolverService(undefined, undefined)) as Observable<boolean>
@@ -75,10 +73,7 @@ describe('EquipmentResolverService', () => {
     // Arrange
     const mockEstimateId = '12345';
     const mockError = { message: 'EquipmentResolverService: Equipment failed to load' };
-    // Update the mock signal to return the mockEstimateId
-    const mockEstimateSignal = () => mockEstimateId;
-    estimatesApi.selectedEstimateId = mockEstimateSignal as any;
-
+   
     // Spy on console.error to prevent actual logging during test
     jest.spyOn(console, 'error').mockImplementation();
 
