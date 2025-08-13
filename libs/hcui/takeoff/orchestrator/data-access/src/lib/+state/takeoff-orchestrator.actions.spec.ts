@@ -283,6 +283,30 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
+  it('should return includeAnnotation action', () => {
+    expect(
+      TakeoffOrchestratorActions.includeAnnotation({
+        updateTakeoffInformation: {
+          estimateId: 'estimateId',
+          estimateLineItemQuantityUpdates: [
+            {
+              estimateLineItemId: 'lineItemId',
+              length: 10,
+              count: 2,
+            },
+          ],
+          annotationGroups: [],
+        },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Include Annotation');
+  });
+
+  it('should return includeAnnotationFailed action', () => {
+    expect(TakeoffOrchestratorActions.includeAnnotationFailed({ errorMessage: 'error' }).type).toBe(
+      '[TakeoffOrchestrator] Include Annotation Failed'
+    );
+  });
+
   it('should return updateTakeoffByScaleChangeSuccess action', () => {
     expect(
       TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
@@ -292,38 +316,50 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   it('should return updateTakeoffByScaleChangeFailed action', () => {
-    expect(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ errorMessage: 'error' }).type).toBe(
-      '[TakeoffOrchestrator] Update Takeoff By Scale Change Failed'
-    );
+    const errorMessage = 'scale change failed error';
+    const drawingId = 'drawing-123';
+    const action = TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
+      errorMessage: errorMessage,
+      drawingId: drawingId,
+    });
+
+    expect(action.type).toBe('[TakeoffOrchestrator] Update Takeoff By Scale Change Failed');
+    expect(action.errorMessage).toBe(errorMessage);
+    expect(action.drawingId).toBe(drawingId);
   });
 
   describe('Edit Typical actions', () => {
-    it('should return editTypical action', () => {
-      expect(
-        TakeoffOrchestratorActions.editTypical({
-          editTypicalRequest: {
-            estimateId: 'estimateId',
-            editTypicalData: {
-              typicalHeaderId: 'typicalHeaderId',
-              typicalHeaderName: 'Test Typical',
-              categoryId: 'categoryId',
-              categoryName: 'categoryName',
-              items: [],
-              tags: []
-            },
-            deletedLineItemIdsWithLinkedAnnotations: ['item1', 'item2']
+    it('should create editTypical action with correct payload and type', () => {
+      const payload = {
+        editTypicalRequest: {
+          estimateId: 'estimateId',
+          editTypicalData: {
+            typicalHeaderId: 'typicalHeaderId',
+            typicalHeaderName: 'Test Typical',
+            categoryId: 'categoryId',
+            categoryName: 'categoryName',
+            items: [],
+            tags: [],
           },
-        }).type
-      ).toBe('[TakeoffOrchestrator] Edit Typical');
+          annotationGroupIdsToDelete: ['annotation1', 'annotation2'],
+        },
+      };
+      const action = TakeoffOrchestratorActions.editTypical(payload);
+      expect(action.type).toBe('[TakeoffOrchestrator] Edit Typical');
+      expect(action.editTypicalRequest).toEqual(payload.editTypicalRequest);
     });
 
-    it('should return editTypicalSuccess action', () => {
-      expect(
-        TakeoffOrchestratorActions.editTypicalSuccess({
-          success: true,
-          typicalHeaderId: 'typicalHeaderId',
-        }).type
-      ).toBe('[TakeoffOrchestrator] Edit Typical Success');
+    it('should create editTypicalSuccess action with all properties', () => {
+      const payload = {
+        success: true,
+        typicalHeaderId: 'typicalHeaderId',
+        deletedAnnotationGroupIds: ['a1', 'a2'],
+      };
+      const action = TakeoffOrchestratorActions.editTypicalSuccess(payload);
+      expect(action.type).toBe('[TakeoffOrchestrator] Edit Typical Success');
+      expect(action.success).toBe(true);
+      expect(action.typicalHeaderId).toBe('typicalHeaderId');
+      expect(action.deletedAnnotationGroupIds).toEqual(['a1', 'a2']);
     });
 
     it('should return editTypicalFailed action', () => {

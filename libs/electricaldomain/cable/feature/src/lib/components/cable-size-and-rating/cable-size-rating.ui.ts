@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { FormsModule } from '@angular/forms';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
     selector: 'mep-cable-size-rating-ui',
@@ -31,6 +31,17 @@ export class CableSizeRatingUi {
 
   onUpdateSizeId(event: MatSelectChange) {
     this.cableFacade.updateSizeId(event.value);
+  }
+  
+  getDisplayedSelectedSizeId(setting: CableSize | undefined, opts: CableSizeOptions | undefined): number {
+    if (!setting || !opts) {
+      return -1;
+    }
+    if (setting.isAuto && opts.calculatedPhaseSize != undefined && opts.calculatedPhaseSize != null) {
+      const matchedAutoSizeOption = opts.id.availableOptions.find((opt) => opt.size === opts.calculatedPhaseSize);
+      return matchedAutoSizeOption?.value ?? setting.id;
+    }
+    return setting.id;
   }
 
 }

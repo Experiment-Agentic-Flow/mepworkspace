@@ -20,8 +20,8 @@ describe('Search Reducer', () => {
     const result = searchReducer(
       {
         treeData: [],
-        isBasicTreeStucture: false,
-        selectedSchedule: { path: '', schedulePath: '' },
+        isBasicTreeStructure: false,
+        selectedSchedule: { path: '', schedulePath: '', manufProductLine: null },
         toggleTreeView: false,
         products: PRODUCTS_EMPTY_STATE,
         filtersState: FILTER_INITIAL_STATE,
@@ -81,7 +81,7 @@ describe('Search Reducer', () => {
 
   describe('Select Schedule', () => {
     it('should update the selected schedule in the state', () => {
-      const mockSelectedSchedule = { path: 'testPath', schedulePath: 'abb\\pressure' };
+      const mockSelectedSchedule = { path: 'testPath', schedulePath: 'abb\\pressure', manufProductLine: 1 };
       const action = SearchActions.selectSchedule({ selectedSchedule: mockSelectedSchedule });
 
       const result = searchReducer(initialState, action);
@@ -94,7 +94,7 @@ describe('Search Reducer', () => {
 
       const result = searchReducer(initialState, action);
 
-      expect(result.selectedSchedule).toEqual({ path: '', schedulePath: '' });
+      expect(result.selectedSchedule).toEqual({ path: '', schedulePath: '', manufProductLine: null });
     });
   });
 
@@ -125,17 +125,17 @@ describe('Search Reducer', () => {
 
   describe('Toggle Tree View Basic Structure', () => {
     it('should update the state with the new toggleTreeViewBasicStructure value', () => {
-      const action = SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture: true });
+      const action = SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStructure: true });
 
       const newState = searchReducer(initialState, action);
-      expect(newState.isBasicTreeStucture).toEqual(true);
+      expect(newState.isBasicTreeStructure).toEqual(true);
     });
 
     it('should handle toggleTreeViewBasicStructure being set to its initial value', () => {
-      const action = SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStucture: false });
+      const action = SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStructure: false });
 
       const newState = searchReducer(initialState, action);
-      expect(newState.isBasicTreeStucture).toEqual(false);
+      expect(newState.isBasicTreeStructure).toEqual(false);
     });
   });
 
@@ -150,7 +150,9 @@ describe('Search Reducer', () => {
           materials: [],
           installTypes: [],
           productTypes: [],
-        },
+          materialSchedule: [],
+          pressureClass: [],
+        }
       });
 
       const newState = searchReducer(initialState, action);
@@ -180,6 +182,8 @@ describe('Search Reducer', () => {
           materials: [],
           installTypes: [],
           productTypes: [],
+          materialSchedule: [],
+          pressureClass: [],
         },
       });
 
@@ -235,6 +239,8 @@ describe('Search Reducer', () => {
           materials: [],
           installTypes: [],
           productTypes: [],
+          materialSchedule: [],
+          pressureClass: [],
         },
       });
 
@@ -253,6 +259,8 @@ describe('Search Reducer', () => {
           materials: [],
           installTypes: [],
           productTypes: [],
+          materialSchedule: [],
+          pressureClass: [],
         },
       });
 
@@ -270,6 +278,8 @@ describe('Search Reducer', () => {
           materials: [],
           installTypes: [],
           productTypes: [],
+          materialSchedule: [],
+          pressureClass: [],
         },
       });
 

@@ -2,8 +2,8 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { StatusCellTemplateComponent } from './status-cell-template.component';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxDataGridModule } from 'devextreme-angular';
 import { MockComponent, MockModule } from 'ng-mocks';
 

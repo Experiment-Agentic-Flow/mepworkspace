@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { UnderConstructionComponent } from './under-construction.component';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
 describe('UnderConstructionComponent', () => {
   let component: UnderConstructionComponent;

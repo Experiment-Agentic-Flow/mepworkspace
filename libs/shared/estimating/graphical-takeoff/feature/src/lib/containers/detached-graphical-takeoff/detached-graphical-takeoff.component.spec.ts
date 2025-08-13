@@ -23,7 +23,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window';

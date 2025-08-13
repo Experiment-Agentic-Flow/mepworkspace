@@ -10,7 +10,6 @@
   >
   </mep-takeoff-audit-trail-grid>
 
-
   <mep-takeoff-duplicate-multiple-items
     [visible]="isMultipleDuplicateItemsPopUpVisible"
     (isPopUpOpen)="onMultipleDuplicateItemsPopUpVisible($event)"
@@ -21,13 +20,13 @@
     [visible]="isChangeWorkBreakdownsPopUpVisible"
     (isPopUpOpen)="onChangeWorkBreakdownsPopUpVisible($event)"
     (wbsUpdateSuccess)="onWbsUpdateSuccess()"
-    ></mep-takeoff-change-work-breakdowns>
+  ></mep-takeoff-change-work-breakdowns>
 
   <mep-takeoff-replace-item
     *ngIf="isReplaceTakeoffPanelOpen"
     [itemToReplace]="itemToReplace"
-    [(isOpen)]="isReplaceTakeoffPanelOpen"
-    (replacementSuccess)="onReplacementSuccess()"
+    [(isOpen)]="isReplaceTakeoffPanelOpen" 
+    (replacementSuccess)="onReplacementSuccess()"   
   ></mep-takeoff-replace-item>
 
   <mep-edit-assembly-panel *ngIf="isEditTakeoffPanelOpen" [editItem]="editItem"></mep-edit-assembly-panel>

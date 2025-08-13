@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { EstimateGridColumnDefinition } from '@hcworkspace/shared/estimating/estimates/feature';
 import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { JobsPageStatusColumnDefinition } from './jobs-page-status-column-definition';
 import { EstimationStatusTypes, ProjectJobsPageConfig } from './project-jobs-page-config';
 

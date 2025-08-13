@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
+import { saveAnnotationGroupsSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   ActionType,
   AnnotationGroup,
@@ -10,9 +11,7 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import * as EstimateTakeoffBroadcastActions from '@hcworkspace/takeoff/estimate/data-access';
-import { TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -162,24 +161,58 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
     });
   });
 
-  describe('broadcastUpdateLineItemByChangingAnnotationGroup$', () => {
-    it('should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup action when SplitWindowDrawingActions.updateLineItemByChangingAnnotationGroup action has been dispatched', () => {
+  describe('broadcastUpdateLineItemsByChangingAnnotationGroups$', () => {
+    it('should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups action when SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups action has been dispatched', () => {
       const actionType = ActionType.addToRun;
-      const action = SplitWindowDrawingActions.updateLineItemByChangingAnnotationGroup({
-        itemIds: [],
-        annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
-        actionType: actionType,
+
+      const annotationGroup1 = {
+        estimateId: 'test-estimate-id-1',
+        estimateLineItemId: 'test-line-item-id-1',
+        id: 'test-annotation-id-1',
+        annotations: [],
+        drawingId: 'test-drawing-id-1',
+      } as AnnotationGroup;
+
+      const annotationGroup2 = {
+        estimateId: 'test-estimate-id-1',
+        estimateLineItemId: 'test-line-item-id-2',
+        id: 'test-annotation-id-2',
+        annotations: [],
+        drawingId: 'test-drawing-id-1',
+      } as AnnotationGroup;
+
+      const batchToSend = [
+        {
+          itemIds: null,
+          annotationDetails: {
+            annotationGroup: annotationGroup1,
+            countedCount: 5,
+            countedLength: 10,
+          },
+          actionType: actionType,
+        },
+        {
+          itemIds: null,
+          annotationDetails: {
+            annotationGroup: annotationGroup2,
+            countedCount: 8,
+            countedLength: 15,
+          },
+          actionType: actionType,
+        },
+      ];
+
+      const action = SplitWindowDrawingActions.updateLineItemsByChangingAnnotationGroups({
+        batchToSend: batchToSend,
       });
 
       actions$ = hot('-a', { a: action });
 
-      effects.broadcastUpdateLineItemByChangingAnnotationGroup$.subscribe();
+      effects.broadcastUpdateLineItemsByChangingAnnotationGroups$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
-          SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
-            itemIds: [],
-            annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
-            actionType: actionType,
+          SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
+            batchToSend: batchToSend,
           })
         );
       });
@@ -206,8 +239,8 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
     });
   });
 
-  describe('broadcastUpdateAnnotationGroupSuccess$', () => {
-    it(`should show success toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess action
+  describe('broadcastUpdateAnnotationGroupsSuccess$', () => {
+    it(`should show success toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupsSuccess action
       and call  syncSavedAnnotationGroups from AnnotationCommands`, () => {
       const message = 'Update successful';
       const args = 'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess';
@@ -216,24 +249,34 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         .mockImplementation((args) => {})
         .mockReturnValue(message);
 
-      const annotationGroup = {
+      const annotationGroup1 = {
         id: '1234',
+        annotations: [],
+        drawingId: 'test-drawing-id',
       } as AnnotationGroup;
 
+      const annotationGroup2 = {
+        id: '5678',
+        annotations: [],
+        drawingId: 'test-drawing-id',
+      } as AnnotationGroup;
+
+      const annotationGroups = [annotationGroup1, annotationGroup2];
+
       actions$ = hot('-a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess({ annotationGroup }),
+        a: SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupsSuccess({ annotationGroups }),
       });
 
       const expected = hot('-a', {
-        a: AnnotationCommands.syncSavedAnnotationGroups([annotationGroup]),
+        a: AnnotationCommands.syncSavedAnnotationGroups(annotationGroups),
       });
 
-      expect(effects.broadcastUpdateAnnotationGroupSuccess$).toSatisfyOnFlush(() => {
+      expect(effects.broadcastUpdateAnnotationGroupsSuccess$).toSatisfyOnFlush(() => {
         expect(mepToastService.success).toHaveBeenCalledWith(message);
         expect(translateSpy).toHaveBeenCalledWith(args);
       });
 
-      expect(effects.broadcastUpdateAnnotationGroupSuccess$).toBeObservable(expected);
+      expect(effects.broadcastUpdateAnnotationGroupsSuccess$).toBeObservable(expected);
     });
   });
 
@@ -282,8 +325,8 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
     });
   });
 
-  describe('broadcastUpdateLineItemByChangingAnnotationGroupFailure$', () => {
-    it('should show failure toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure action', () => {
+  describe('broadcastUpdateLineItemsByChangingAnnotationGroupsFailure$', () => {
+    it('should show failure toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure action', () => {
       const message = 'Failed to update the Audit Trail';
       const args = 'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateFailure';
       const translateSpy = jest
@@ -292,10 +335,10 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         .mockReturnValue(message);
 
       actions$ = hot('-a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure(),
+        a: SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure(),
       });
 
-      effects.broadcastUpdateLineItemByChangingAnnotationGroupFailure$.subscribe();
+      effects.broadcastUpdateLineItemsByChangingAnnotationGroupsFailure$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(mepToastService.error).toHaveBeenCalledWith(message);
         expect(translateSpy).toHaveBeenCalledWith(args);
@@ -372,12 +415,13 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
 
   describe('broadcastCommitTakeoff$', () => {
     it('should publish broadcastCommitTakeoffFromSplitDrawing action when commitTakeoff action has been dispatched', () => {
-      actions$ = hot('-a', { a: SplitWindowDrawingActions.commitTakeoff() });
+      const annotationGroups = [{ id: 'test_id' }] as AnnotationGroup[];
+      actions$ = hot('-a', { a: SplitWindowDrawingActions.commitTakeoff({ annotationGroups }) });
 
       effects.broadcastCommitTakeoff$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
-          SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing()
+          SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(annotationGroups)
         );
       });
     });
@@ -456,36 +500,38 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
     });
   });
 
-  describe('broadcastSaveAnnotationGroups$', () => {
-    it('should publish broadcastSaveAnnotationGroups action when saveAnnotationGroups action has been dispatched', () => {
-      const linkedGroupToSave1 = {
-        id: 'linked-group-to-save-id-1',
-        estimateLineItemId: 'takeoff-to-save-id-1',
-      } as AnnotationGroup;
-      const unlinkedGroupToSave = {
-        id: 'unlinked-group-to-save-id-1',
-        estimateLineItemId: undefined,
+  describe('broadcastSaveAnnotationGroupsSuccess$', () => {
+    it('should call broadcastService.publish with syncSaveAnnotationGroupsSuccess when saveAnnotationGroupsSuccess is dispatched', () => {
+      const annotationGroup1 = {
+        id: 'group-id-1',
+        drawingId: 'drawing-id-1',
+        annotations: []
       } as AnnotationGroup;
 
-      const data = [
+      const annotationGroup2 = {
+        id: 'group-id-2',
+        drawingId: 'drawing-id-1',
+        annotations: []
+      } as AnnotationGroup;
+
+      const payload = [
         {
-          annotationGroup: linkedGroupToSave1,
-          crudOperation: CrudOperation.save,
+          annotationGroup: annotationGroup1,
+          crudOperation: CrudOperation.save
         },
         {
-          annotationGroup: unlinkedGroupToSave,
-          crudOperation: CrudOperation.save,
-        },
+          annotationGroup: annotationGroup2,
+          crudOperation: CrudOperation.save
+        }
       ] as AnnotationGroupSaveObject[];
 
-      const action = SplitWindowDrawingActions.saveAnnotationGroups(data);
+      actions$ = hot('-a', { a: AnnotationEvents.saveAnnotationGroupsSuccess(payload) });
 
-      actions$ = hot('-a', { a: action });
+      effects.broadcastSaveAnnotationGroupsSuccess$.subscribe();
 
-      effects.broadcastSaveAnnotationGroups$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
-          SplitWindowDrawingBroadcastActions.broadcastSaveAnnotationGroups(data)
+          AnnotationCommands.syncSaveAnnotationGroupsSuccess(payload)
         );
       });
     });
@@ -522,6 +568,38 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
             })
           );
         });
+      });
+    });
+  });
+
+  describe('broadcastIsWindowDrawingLoaded$', () => {
+    it('should publish broadcastSetIsWindowDrawingLoaded action when setIsWindowDrawingLoaded action has been dispatched', () => {
+      const isWindowDrawingLoaded = true;
+      const action = SplitWindowDrawingActions.setIsWindowDrawingLoaded({ isWindowDrawingLoaded });
+
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastIsWindowDrawingLoaded$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingLoaded({ isWindowDrawingLoaded })
+        );
+      });
+    });
+  });
+
+  describe('isWindowDrawingDisabled$', () => {
+    it('should publish broadcastSetIsWindowDrawingDisabled action when setIsWindowDrawingDisabled action has been dispatched', () => {
+      const isWindowDrawingDisabled = true;
+      const action = SplitWindowDrawingActions.setIsWindowDrawingDisabled({ isWindowDrawingDisabled });
+
+      actions$ = hot('-a', { a: action });
+
+      effects.isWindowDrawingDisabled$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingDisabled({ isWindowDrawingDisabled })
+        );
       });
     });
   });
@@ -573,36 +651,18 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         );
       });
     });
-
-    describe('broadcastUpdateTakeoffByScaleChangeSuccess$', () => {
-      it('should call reloadAnnotationGroups from AnnotationCommands', () => {
-        actions$ = hot('-a', {
-          a: SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChangeSuccess({ drawingId: 'drawingId' }),
-        });
-
-        const expected = hot('-a', {
-          a: AnnotationCommands.reloadAnnotationGroups(),
-        });
-        expect(effects.broadcastUpdateTakeoffByScaleChangeSuccess$).toBeObservable(expected);
-      });
-    });
   });
 
-  describe('broadcastRefreshAuditTrailGrid$', () => {
-    it('should publish broadcastRefreshAuditTrailGrid and broadcastRefreshDetailedAuditTrailGrid actions when TakeoffOrchestratorEvents.updateScaleSuccess is dispatched', () => {
-      const drawingId = 'drawing-123';
+  describe('endRunThroughCanvasManager$', () => {
+    it('should publish broadcastEndRunThroughCanvasManager action when endRunThroughCanvasManager action has been dispatched', () => {
+      const action = SplitWindowDrawingActions.endRunThroughCanvasManager();
 
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorEvents.updateScaleSuccess({ drawingId }),
-      });
+      actions$ = hot('-a', { a: action });
 
-      effects.broadcastRefreshAuditTrailGrid$.subscribe();
+      effects.endRunThroughCanvasManager$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
-          EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid()
-        );
-        expect(broadcastService.publish).toHaveBeenCalledWith(
-          EstimateTakeoffBroadcastActions.broadcastRefreshDetailedAuditTrailGrid({ drawingId })
+          SplitWindowDrawingBroadcastActions.broadcastEndRunThroughCanvasManager()
         );
       });
     });

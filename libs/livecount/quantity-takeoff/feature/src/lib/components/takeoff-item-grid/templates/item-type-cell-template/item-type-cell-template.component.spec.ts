@@ -6,8 +6,8 @@ import { DxSelectBoxComponent, DxTemplateDirective } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ItemTypeCellTemplateComponent } from './item-type-cell-template.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 
 describe('ItemTypeCellTemplateComponent', () => {

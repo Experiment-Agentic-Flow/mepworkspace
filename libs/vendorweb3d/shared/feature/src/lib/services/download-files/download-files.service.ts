@@ -1,8 +1,11 @@
-import { ElementRef, Injectable } from '@angular/core';
+/* eslint-disable @angular-eslint/prefer-inject */
+import { Injectable } from '@angular/core';
 import {
   DownloadFile,
   DownloadFilesData,
   DownloadFilesInitState,
+  DownloadScreenState as DownloadScreenState,
+  DownloadScreenType,
   DownloadState,
   FileDownloadParams,
   FileDownloadResult,
@@ -10,126 +13,189 @@ import {
   PopupType,
   ProductDetailsFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { BehaviorSubject, filter, forkJoin, from, map, Observable, Subject, switchMap, take, takeWhile } from 'rxjs';
+import { BehaviorSubject, filter, Observable, Subject, take } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
 import { PopupControlService } from '../popup/popup-control.service';
-import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { AltchaVerificationService } from '../altcha-verification/altcha-verification.service';
+import { ChallengeService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DownloadFilesService {
-  // This value is limited by the server (it is the maximum number of files accepted by the server in one request).
   readonly prepareFilesDownloadBatchSize = 100;
-  // This value is limited by the client.
-  // Downloading more files in parallel increases resource usage, which may make the browser unresponsive.
-  readonly parallelDownloadBatchSize = 5;
+  readonly parallelDownloadBatchSize = 10;
+
+  // There can be multiple download operations at the same time
+  // so we need to keep track of each screen type's download state
+  downloadScreenState: Record<DownloadScreenType, DownloadScreenState> = {
+    [DownloadScreenType.ProductView]: null,
+    [DownloadScreenType.ProductPopup]: null,
+    [DownloadScreenType.DownloadPopup]: null,
+  };
 
   downloadFilesInit = new BehaviorSubject<DownloadFilesInitState>({ screenType: '', initDownload: false });
   downloadFilesSuccess = new BehaviorSubject<DownloadFilesData>({ screenType: '', filesIds: [], productsIds: [] });
   downloadFilesFailed = new BehaviorSubject<DownloadFilesData>({ screenType: '', filesIds: [], productsIds: [] });
-  successedDownloadedFilesIds: string[] = [];
-  successedDownloadedProductsIds: number[] = [];
-  failedDownloadedFilesIds: string[] = [];
-  failedDownloadedProductsIds: number[] = [];
-  stopDownload: boolean;
   downloading = new BehaviorSubject<DownloadState>({
     screenType: '',
     isDownloading: false,
-    isSingleFile: false,
+    isDownloadingSingleFile: false,
+    isCancelingDownload: false,
     progressPercent: 0,
   });
   browserNotSupportError = new Subject<string>();
   clearFilesSelection = new BehaviorSubject<boolean>(false);
   openHistoryTab = new BehaviorSubject<boolean>(false);
-  cancelAllDownloadsWithExistingNames = false;
-  confirmReplaceAll = false;
-  challenge = new Subject<string>();
-  totalFilesCount: number = 0;
-  processedFilesCount: number = 0;
-  screenType: string = '';
 
   constructor(
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private popupControlService: PopupControlService,
-    private altchaVerificationService: AltchaVerificationService
+    private challengeService: ChallengeService
   ) { }
 
   async initDownloadFiles(
     productDetailsFile: ProductDetailsFile[],
-    screenType: string,
-    altchaWidget: ElementRef,
-    isBasicTreeStucture: boolean
+    screenType: DownloadScreenType,
+    isBasicTreeStructure: boolean
   ) {
+    this.resetValues(screenType);
+    const downloadScreenState = this.downloadScreenState[screenType];
+    downloadScreenState.files = productDetailsFile;
+    downloadScreenState.isDownloading = true;
+
     try {
-      this.totalFilesCount = productDetailsFile.length;
-      this.processedFilesCount = 0;
-      this.screenType = screenType;
       const directoryHandle = await this.openDirectoryPicker(screenType);
       if (directoryHandle) {
+        this.downloading.next({
+          screenType,
+          isDownloading: true,
+          isDownloadingSingleFile: downloadScreenState.files.length === 1,
+          isCancelingDownload: false,
+          progressPercent: 0,
+        });
+
         for (let i = 0; i < productDetailsFile.length; i += this.prepareFilesDownloadBatchSize) {
-          if (this.stopDownload) {
+          if (downloadScreenState.isCancelingDownload) {
             break;
           }
 
           const batch = productDetailsFile.slice(i, i + this.prepareFilesDownloadBatchSize);
 
-          this.verifyCaptcha(altchaWidget, screenType, i === 0);
-          const challenge = await firstValueFrom(this.challenge);
-
-          this.downloading.next({
-            screenType,
-            isDownloading: true,
-            isSingleFile: this.totalFilesCount === 1,
-            progressPercent: Math.ceil((this.processedFilesCount / this.totalFilesCount) * 100),
-          });
+          const challenge = await this.challengeService.getAltchaChallenge();
 
           const filesToDownload = this.prepareFilesToDownload(batch);
           this.downloadFilesFacade.clearDownloadFiles();
           this.downloadFilesFacade.downloadFiles(filesToDownload, challenge);
 
-          const files = await firstValueFrom(
-            this.downloadFilesFacade.downloadFiles$.pipe(
-              filter((files) => !!files.length),
-              take(1)
-            )
-          );
+          // Wait for either success or failure event, whichever comes first
+          const files = await Promise.race([
+            firstValueFrom(
+              this.downloadFilesFacade.downloadFiles$.pipe(
+                filter((files) => !!files.length),
+                take(1)
+              )
+            ),
+            firstValueFrom(this.downloadFilesFacade.downloadFilesFailure$.pipe(take(1))).then((errorObj) => {
+              const errorMessage =
+                (errorObj as { errorMessage?: { message?: string } })?.errorMessage?.message ??
+                'Get download files failed';
+              throw new Error(errorMessage);
+            }),
+          ]);
 
-          await this.handleFileDownloads(files, directoryHandle, isBasicTreeStucture);
+          await this.handleFileDownloads(screenType, files, directoryHandle, isBasicTreeStructure);
         }
 
-        this.downloadFilesSuccess.next({
-          screenType,
-          filesIds: this.successedDownloadedFilesIds,
-          productsIds: this.successedDownloadedProductsIds,
-        });
+        // if all downloads failed then we send the failed. If any file download was with success then we return a success
+        // if this is not wanted then we will need an updated design that is able to show both success and errors in the same message
+        if (
+          downloadScreenState.failedDownloadedFilesIds.length > 0 &&
+          downloadScreenState.successedDownloadedFilesIds.length === 0
+        ) {
+          this.downloadFilesFailed.next({
+            screenType,
+            filesIds: downloadScreenState.failedDownloadedFilesIds,
+            productsIds: downloadScreenState.failedDownloadedProductsIds,
+          });
+        } else {
+          this.downloadFilesSuccess.next({
+            screenType,
+            filesIds: downloadScreenState.successedDownloadedFilesIds,
+            productsIds: downloadScreenState.successedDownloadedProductsIds,
+          });
+
+          if (screenType === DownloadScreenType.DownloadPopup) {
+            this.updateDownloadListFiles(downloadScreenState.successedDownloadedFilesIds);
+          }
+        }
       }
-    } catch {
+    } catch (error) {
+      let message: string;
+
+      if (error instanceof DOMException) {
+        if (error.name === 'NotFoundError') {
+            message = 'The selected directory is not accessible or no longer exists';
+        } else if (error.name === 'AbortError') {
+            message = 'Directory selection has been canceled';
+        }
+      }
+
       this.downloadFilesFailed.next({
         screenType,
-        filesIds: this.failedDownloadedFilesIds,
-        productsIds: this.failedDownloadedProductsIds,
+        message,
+        filesIds: downloadScreenState.failedDownloadedFilesIds,
+        productsIds: downloadScreenState.failedDownloadedProductsIds,
       });
     } finally {
-      this.downloading.next({ screenType, isDownloading: false, isSingleFile: false, progressPercent: 0 });
+      this.downloading.next({
+        screenType,
+        isDownloading: false,
+        isDownloadingSingleFile: false,
+        isCancelingDownload: false,
+        progressPercent: 0,
+      });
+
       this.resetObservables();
-      this.resetValues();
+      this.resetValues(screenType);
     }
   }
 
-  private async openDirectoryPicker(screen: string): Promise<FileSystemDirectoryHandle> {
+  isDownloadInProgress(): boolean {
+    return Object.values(this.downloadScreenState).some(state => state?.isDownloading);
+  }
+
+  checkDownloadingProgress(screenType: DownloadScreenType): void {
+    const downloadScreenState = this.downloadScreenState[screenType];
+
+    if (downloadScreenState && downloadScreenState.isDownloading) {
+      this.downloading.next({
+        screenType: screenType,
+        isDownloading: true,
+        isCancelingDownload: downloadScreenState.isCancelingDownload,
+        isDownloadingSingleFile: downloadScreenState.files.length === 1,
+        progressPercent: (downloadScreenState.processedFilesCount / downloadScreenState.files.length) * 100,
+      });
+    }
+  }
+
+  private updateDownloadListFiles(successedDownloadedFilesIds: string[]): void {
+    for (const fileId of successedDownloadedFilesIds) {
+      this.downloadFilesFacade.removeDownload(fileId);
+    }
+  }
+
+  private async openDirectoryPicker(screenType: DownloadScreenType): Promise<FileSystemDirectoryHandle> {
     const dirPickOpts = {
       mode: 'readwrite',
     };
     try {
       if (!('showDirectoryPicker' in window)) {
-        this.browserNotSupportError.next(screen);
+        this.browserNotSupportError.next(screenType);
         throw new Error();
       }
 
       if (!('FileSystemWritableFileStream' in window)) {
-        this.browserNotSupportError.next(screen);
+        this.browserNotSupportError.next(screenType);
         throw new Error();
       }
 
@@ -163,37 +229,45 @@ export class DownloadFilesService {
   }
 
   private async handleFileDownloads(
+    screenType: DownloadScreenType,
     files: DownloadFile[],
     directoryHandle: FileSystemDirectoryHandle,
-    isBasicTreeStucture: boolean
+    isBasicTreeStructure: boolean
   ): Promise<void> {
-    const results = await this.getDownloads(files, isBasicTreeStucture);
+    const results: FileDownloadResult[] = [];
+    for (const file of files) {
+      const downloadPath = isBasicTreeStructure ? file.downloadPath.basic : file.downloadPath.advanced;
+      for (const fileDownload of file.fileDownloads) {
+        let path = downloadPath;
+        if (fileDownload.applicationVersion) {
+          // if applicationVersion is present, ensure the path starts with it
+          // this will normally happen for RFA files
+          if (!path.startsWith(`.\\${fileDownload.applicationVersion}`)) {
+            path = `.\\${fileDownload.applicationVersion}\\${path.replace(/^\.\\/, '')}`;
+          }
+        }
+
+        results.push({
+          path,
+          fileName: fileDownload.fileName,
+          fileType: fileDownload.fileType,
+          applicationVersion: fileDownload.applicationVersion,
+          productId: file.productId,
+          fileUrl: fileDownload.downloadUrl,
+          imageUrl: fileDownload.image,
+        });
+      }
+    }
+
     const fileChecks = results.map(({ path, fileName, fileType }) => ({ path, fileName, fileType }));
     const existingFileResults = await this.checkExistingFiles(directoryHandle, fileChecks);
 
     const totalCount = existingFileResults.filter((result) => result.exists).length;
     const firstExistingFileName = existingFileResults.find((result) => result.exists)?.fileName;
-    await this.handleExistingFiles(totalCount, firstExistingFileName);
 
-    await this.processFileDownloads(results, directoryHandle);
-  }
+    await this.handleExistingFiles(screenType, totalCount, firstExistingFileName);
 
-  private async getDownloads(files: DownloadFile[], isBasicTreeStucture: boolean): Promise<FileDownloadResult[]> {
-    const downloadObservables = this.createDownloadObservables(files, isBasicTreeStucture);
-    const results = await firstValueFrom(forkJoin(downloadObservables));
-    return results.map((result) => {
-      let updatedPath = result.path;
-
-      // if applicationVersion is present, ensure the path starts with it
-      // this will normally happen for RFA files
-      if (result.applicationVersion) {
-        if (!updatedPath.startsWith(`.\\${result.applicationVersion}`)) {
-          updatedPath = `.\\${result.applicationVersion}\\${updatedPath.replace(/^\.\\/, '')}`;
-        }
-      }
-
-      return { ...result, path: updatedPath };
-    });
+    await this.processFileDownloads(screenType, results, directoryHandle);
   }
 
   private async checkExistingFiles(
@@ -208,24 +282,39 @@ export class DownloadFilesService {
     );
   }
 
-  private async handleExistingFiles(totalCount: number, firstExistingFileName: string | undefined): Promise<void> {
-    if (!this.confirmReplaceAll && !this.cancelAllDownloadsWithExistingNames && totalCount > 0) {
-      const userResponse = await this.showReplacePopup(totalCount, firstExistingFileName);
+  private async handleExistingFiles(
+    screenType: DownloadScreenType,
+    totalCount: number,
+    firstExistingFileName: string | undefined
+  ): Promise<void> {
+    const downloadScreenState = this.downloadScreenState[screenType];
 
-      if (userResponse === PopupResponse.Replace) {
-        this.confirmReplaceAll = true;
-      } else if (userResponse === PopupResponse.Cancel) {
-        this.cancelAllDownloadsWithExistingNames = true;
-      }
+    if (
+      downloadScreenState.replaceExistingFiles ||
+      downloadScreenState.skipExistingFiles ||
+      totalCount === 0
+    ) {
+      return;
+    }
+
+    const userResponse = await this.showReplacePopup(totalCount, firstExistingFileName);
+
+    if (userResponse === PopupResponse.Replace) {
+      downloadScreenState.replaceExistingFiles = true;
+    } else if (userResponse === PopupResponse.Cancel) {
+      downloadScreenState.skipExistingFiles = true;
     }
   }
 
   private async processFileDownloads(
+    screenType: DownloadScreenType,
     results: FileDownloadResult[],
     directoryHandle: FileSystemDirectoryHandle
   ): Promise<void> {
+    const downloadScreenState = this.downloadScreenState[screenType];
+
     for (let i = 0; i < results.length; i += this.parallelDownloadBatchSize) {
-      if (this.stopDownload) {
+      if (downloadScreenState.isCancelingDownload) {
         break;
       }
 
@@ -233,42 +322,48 @@ export class DownloadFilesService {
 
       // process batch file downloads in parallel
       await Promise.all(
-        batch.map(async (result) => {
-          if (this.stopDownload) {
+        batch.map(async (downloadItem) => {
+          if (downloadScreenState.isCancelingDownload) {
             return;
           }
 
-          const { path, fileName, fileType, applicationVersion, productId, imageBlob, blob } = result;
+          const { path, fileName, fileType, applicationVersion, productId } = downloadItem;
           const fileId = `${productId}${fileType}${applicationVersion ?? ''}`;
 
           try {
             const fileExists = await this.fileExists(directoryHandle, path, fileName, fileType);
-            if (fileExists && this.cancelAllDownloadsWithExistingNames) {
+            if (fileExists && downloadScreenState.skipExistingFiles) {
+              this.addSuccessfulDownload(downloadScreenState, fileId, productId);
               return;
             }
 
-            await firstValueFrom(this.saveFile(path, fileName, fileType, blob, directoryHandle));
-
-            if (imageBlob) {
-              await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
+            if (!downloadItem.fileUrl) {
+              this.addFailedDownload(downloadScreenState, fileId, productId);
+              return;
             }
 
-            this.successedDownloadedFilesIds.push(fileId);
-            if (!this.successedDownloadedProductsIds.includes(productId)) {
-              this.successedDownloadedProductsIds.push(productId);
+            const fileBlob: Blob | undefined = await this.downloadBlobFile(downloadItem.fileUrl);
+
+            if (fileBlob) {
+              await firstValueFrom(this.saveFile(path, fileName, fileType, fileBlob, directoryHandle));
+
+              const imageBlob: Blob | undefined = await this.downloadBlobFile(downloadItem.imageUrl);
+              if (imageBlob) {
+                await firstValueFrom(this.saveFile(path, fileName, 'png', imageBlob, directoryHandle));
+              }
+
+              this.addSuccessfulDownload(downloadScreenState, fileId, productId);
             }
           } catch {
-            this.failedDownloadedFilesIds.push(fileId);
-            if (!this.failedDownloadedProductsIds.includes(productId)) {
-              this.failedDownloadedProductsIds.push(productId);
-            }
+            this.addFailedDownload(downloadScreenState, fileId, productId);
           } finally {
-            this.processedFilesCount++;
+            downloadScreenState.processedFilesCount++;
             this.downloading.next({
-              screenType: this.screenType,
+              screenType: screenType,
               isDownloading: true,
-              isSingleFile: this.totalFilesCount === 1,
-              progressPercent: Math.ceil((this.processedFilesCount / this.totalFilesCount) * 100),
+              isCancelingDownload: downloadScreenState.isCancelingDownload,
+              isDownloadingSingleFile: downloadScreenState.files.length === 1,
+              progressPercent: (downloadScreenState.processedFilesCount / downloadScreenState.files.length) * 100,
             });
           }
         })
@@ -276,36 +371,18 @@ export class DownloadFilesService {
     }
   }
 
-  private createDownloadObservables(
-    files: DownloadFile[],
-    isBasicTreeStucture: boolean
-  ): Observable<FileDownloadResult>[] {
-    const observables: Observable<FileDownloadResult>[] = [];
+  private addSuccessfulDownload(downloadScreenState: DownloadScreenState, fileId: string, productId: number) {
+    downloadScreenState.successedDownloadedFilesIds.push(fileId);
+    if (!downloadScreenState.successedDownloadedProductsIds.includes(productId)) {
+      downloadScreenState.successedDownloadedProductsIds.push(productId);
+    }
+  }
 
-    files.forEach((file) => {
-      file.fileDownloads.forEach((fileDownload) => {
-        const observable = from(this.downloadBlobFile(fileDownload.downloadUrl)).pipe(
-          takeWhile(() => !this.stopDownload),
-          map(async (blob) => {
-            const imageBlob: Blob | undefined = await this.downloadBlobFile(fileDownload.image);
-
-            return {
-              blob,
-              imageBlob,
-              path: isBasicTreeStucture ? file.downloadPath.basic : file.downloadPath.advanced,
-              fileName: fileDownload.fileName,
-              fileType: fileDownload.fileType,
-              applicationVersion: fileDownload.applicationVersion,
-              productId: file.productId,
-            };
-          }),
-          switchMap((result) => from(result))
-        );
-        observables.push(observable);
-      });
-    });
-
-    return observables;
+  private addFailedDownload(downloadScreenState: DownloadScreenState, fileId: string, productId: number) {
+    downloadScreenState.failedDownloadedFilesIds.push(fileId);
+    if (!downloadScreenState.failedDownloadedProductsIds.includes(productId)) {
+      downloadScreenState.failedDownloadedProductsIds.push(productId);
+    }
   }
 
   private saveFile(
@@ -396,32 +473,29 @@ export class DownloadFilesService {
     });
   }
 
-  private verifyCaptcha(altchaWidget: ElementRef, screenType: string, isVisible: boolean): void {
-    const element = altchaWidget.nativeElement;
-    this.altchaVerificationService.setAltchaStatusVisibility(isVisible, screenType);
-    element.verify();
-  }
-
   resetObservables(): void {
     this.downloadFilesInit.next({ screenType: '', initDownload: false });
     this.downloadFilesSuccess.next({ screenType: '', filesIds: [], productsIds: [] });
     this.downloadFilesFailed.next({ screenType: '', filesIds: [], productsIds: [] });
   }
 
-  resetValues(): void {
-    this.successedDownloadedFilesIds = [];
-    this.successedDownloadedProductsIds = [];
-    this.failedDownloadedFilesIds = [];
-    this.failedDownloadedProductsIds = [];
-    this.stopDownload = false;
-    this.totalFilesCount = 0;
-    this.processedFilesCount = 0;
-    this.confirmReplaceAll = false;
-    this.cancelAllDownloadsWithExistingNames = false;
+  resetValues(screenType: DownloadScreenType): void {
+    this.downloadScreenState[screenType] = {
+      isDownloading: false,
+      files: [],
+      processedFilesCount: 0,
+      skipExistingFiles: false,
+      replaceExistingFiles: false,
+      successedDownloadedFilesIds: [],
+      successedDownloadedProductsIds: [],
+      failedDownloadedFilesIds: [],
+      failedDownloadedProductsIds: [],
+      isCancelingDownload: false,
+    };
   }
 
-  stopDownloading() {
-    this.stopDownload = true;
+  cancelDownload(screenType: DownloadScreenType) {
+    this.downloadScreenState[screenType].isCancelingDownload = true;
   }
 
   saveCSV(csvString: string): void {

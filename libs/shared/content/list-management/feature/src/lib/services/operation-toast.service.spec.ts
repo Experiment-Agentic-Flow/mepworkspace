@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { OperationToastService } from './operation-toast.service';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { of } from 'rxjs';
 import { MockService } from 'ng-mocks';

@@ -13,6 +13,7 @@
                     [isDeviceMandatory]="deviceCombinationEntity?.options?.ocpd?.isMandatory ?? false"
                     [useCase]="useCase"
                     [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
+                    [isInputEnabledValue]= "isInputEnabledSignal()"
                     (addDevice)="onAddDevice($event)" 
                     (removeDevice)="onRemoveDevice($event)">
                 </mep-electricaldomain-device>

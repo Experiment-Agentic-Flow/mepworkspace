@@ -2,7 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { ToolbarOptions } from '../models/toolbar-options';
@@ -12,7 +12,7 @@ validateDevExtremeLicense();
 
 describe('TakeoffToolbarComponent', () => {
   beforeEach(() => {
-     TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       declarations: [TakeoffToolbarComponent],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -352,7 +352,7 @@ describe('TakeoffToolbarComponent', () => {
       const estimateAssembliesTakeoff = fixture.debugElement.query(By.css('#estimateAssembliesTakeoff'))
         .nativeElement as HTMLAnchorElement;
       estimateAssembliesTakeoff.click();
-   
+
       expect(fixture.componentInstance.activeToolbarItemChange.emit).toHaveBeenCalledWith(
         ToolbarOptions.EstimateAssemblies
       );
@@ -410,6 +410,46 @@ describe('TakeoffToolbarComponent', () => {
           expect(routerOutlet).toBeNull();
         }
       });
+    });
+  });
+
+  describe('toggleChevronButton', () => {
+    it('should toggle isChevronDown value from true to false', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      const component = fixture.componentInstance;
+      component.isChevronDown.set(true);
+
+      component.toggleChevronButton();
+
+      expect(component.isChevronDown()).toBe(false);
+    });
+
+    it('should toggle isChevronDown value from false to true', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      const component = fixture.componentInstance;
+      component.isChevronDown.set(false);
+
+      component.toggleChevronButton();
+
+      expect(component.isChevronDown()).toBe(true);
+    });
+  });
+  describe('chevronImageName', () => {
+    it('should update chevronImageName based on isChevronDown value', () => {
+      const fixture = TestBed.createComponent(TakeoffToolbarComponent);
+      const component = fixture.componentInstance;
+
+      // Set initial value to true
+      component.isChevronDown.set(true);
+      expect(component.chevronImageName()).toBe('chevron_double_down');
+
+      // Toggle to false
+      component.toggleChevronButton();
+      expect(component.chevronImageName()).toBe('chevron_double_up');
+
+      // Toggle back to true
+      component.toggleChevronButton();
+      expect(component.chevronImageName()).toBe('chevron_double_down');
     });
   });
 });

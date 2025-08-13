@@ -42,7 +42,7 @@
     "autoRenameDrawing": "Automatisch hernoemen",
     "renameCurrentDrawing": "Tekening hernoemen",
     "nameRequired": "Naam is vereist",
-    "duplicateDrawingName": "Voer een unieke tekeningnaam in",
+    "duplicateDrawingName": "De combinatie van tekeningnummer en naam moet uniek zijn",
     "cancel": "Annuleren",
     "save": "Opslaan",
     "calibrate": {

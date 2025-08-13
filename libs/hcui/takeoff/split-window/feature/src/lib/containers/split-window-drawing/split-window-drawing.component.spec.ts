@@ -29,6 +29,8 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowDrawingComponent } from './split-window-drawing.component';
+import { MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { Action } from '@ngrx/store';
 describe('SplitWindowDrawingComponent', () => {
   let component: SplitWindowDrawingComponent;
   let fixture: ComponentFixture<SplitWindowDrawingComponent>;
@@ -72,7 +74,11 @@ describe('SplitWindowDrawingComponent', () => {
     splitWindowDrawingFacade.broadcastedSetIsWindowDrawingDisabled$ = new Subject<{
       isWindowDrawingDisabled: boolean;
     }>();
+    splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ = new Subject<{
+      isWindowDrawingLoaded: boolean;
+    }>();
     splitWindowDrawingFacade.takeoffQuantityCleared$ = new Subject<void>();
+    splitWindowDrawingFacade.broadcastEndRunThroughCanvasManager$ = new Subject<Action<"[Split Window Drawing Broadcast] End Run Through Canvas Manager">>();
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
@@ -102,9 +108,11 @@ describe('SplitWindowDrawingComponent', () => {
       get cancelRunSuccess$() {
         return EMPTY;
       },
+      multiPageRunInfo$: new BehaviorSubject<MultiPageRunInfo>(null),
       startTakeoff: jest.fn(),
       clearTakeoffInProgress: jest.fn(),
       cancelRun: jest.fn(),
+      endRun: jest.fn()
     });
 
     takeoffAutomaticFittingService = MockService(TakeoffAutomaticFittingService);
@@ -430,22 +438,82 @@ describe('SplitWindowDrawingComponent', () => {
           );
         });
       });
+
+      it('should call takeoffAutomaticFittingService.initFittingsGeneration when activeTakeoff$ emits with TakeoffMode.Add', () => {
+        initComponent();
+
+        const estimateLineItemId = '1';
+        const activeTakeOff = {
+          estimateLineItemId,
+          measureType: ItemMeasureType.Count,
+          itemDescription: 'test',
+          isAssembly: true,
+          mode: TakeoffMode.Add,
+        };
+
+        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+          id: '1',
+          isDigitalDrawing: true,
+        } as Drawing);
+
+        (
+          splitWindowDrawingFacade.activeTakeoff$ as Subject<{
+            estimateLineItemId: string;
+            measureType: ItemMeasureType;
+            itemDescription: string;
+            isAssembly: boolean;
+            mode: TakeoffMode;
+          }>
+        ).next(activeTakeOff);
+
+        expect(takeoffAutomaticFittingService.initFittingsGeneration).toHaveBeenCalledWith(
+          activeTakeOff.measureType,
+          true
+        );
+      });
+
+      it('should not call takeoffAutomaticFittingService.initFittingsGeneration when activeTakeoff$ emits with mode other than TakeoffMode.Add', () => {
+        initComponent();
+
+        const estimateLineItemId = '1';
+        const activeTakeOff = {
+          estimateLineItemId,
+          measureType: ItemMeasureType.Count,
+          itemDescription: 'test',
+          isAssembly: true,
+          mode: TakeoffMode.Edit,
+        };
+
+        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+          id: '1',
+          isDigitalDrawing: true,
+        } as Drawing);
+
+        (
+          splitWindowDrawingFacade.activeTakeoff$ as Subject<{
+            estimateLineItemId: string;
+            measureType: ItemMeasureType;
+            itemDescription: string;
+            isAssembly: boolean;
+            mode: TakeoffMode;
+          }>
+        ).next(activeTakeOff);
+
+        expect(takeoffAutomaticFittingService.initFittingsGeneration).not.toHaveBeenCalled();
+      });
     });
 
     describe('resetRunOnTakeoffFinished', () => {
-      it('should call canvasManager cancelRun and takeoffAutomaticFittingService finalizeFittingGeneration when takeoff was canceled', () => {
-        initComponent();
-        (splitWindowDrawingFacade.finishTakeoffFromSplitTakeoff$ as Subject<void>).next(null);
-
-        expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
-        expect(takeoffAutomaticFittingService.finalizeFittingGeneration).toHaveBeenCalled();
-      });
-
-      it('should not call canvasManager cancelRun and takeoffAutomaticFittingService finalizeFittingGeneration when cancel takeoff was not triggered', () => {
+      it('should call sharedGraphicalTakeoffApi.cancelRun and takeoffAutomaticFittingService.finalizeFittingGeneration when finishTakeoffFromSplitTakeoff$ emits', () => {
         initComponent();
 
         expect(sharedGraphicalTakeoffApi.cancelRun).not.toHaveBeenCalled();
         expect(takeoffAutomaticFittingService.finalizeFittingGeneration).not.toHaveBeenCalled();
+
+        (splitWindowDrawingFacade.finishTakeoffFromSplitTakeoff$ as Subject<void>).next(null);
+
+        expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
+        expect(takeoffAutomaticFittingService.finalizeFittingGeneration).toHaveBeenCalled();
       });
     });
 
@@ -759,6 +827,37 @@ describe('SplitWindowDrawingComponent', () => {
       expect(splitWindowDrawingFacade.commitTakeoff).toHaveBeenCalledTimes(1);
     });
 
+     it('should call commitTakeoff on multi page run when there are multiple groups to create', () => {
+       const annotationGroup1 = {
+         id: 'annotationGroupId1',
+         estimateId: 'estimateId',
+         estimateLineItemId: 'estimateLineItemId',
+       } as AnnotationGroup;
+       const annotationGroup2 = {
+         id: 'annotationGroupId2',
+         estimateId: 'estimateId',
+         estimateLineItemId: 'estimateLineItemId',
+       } as AnnotationGroup;
+       const annotationGroupPersistenceData = {
+         groupsToCreate: [annotationGroup1, annotationGroup2],
+         groupsToUpdate: [],
+         groupIdsToDelete: [],
+       };
+
+       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
+       jest.spyOn(splitWindowDrawingFacade, 'commitTakeoff');
+
+       initComponent();
+
+       linkedAnnotationGroupsPersistenceRequiresHandling$.next(
+         annotationGroupPersistenceData as AnnotationGroupPersistenceData
+       );
+
+       expect(splitWindowDrawingFacade.commitTakeoff).toHaveBeenCalledTimes(1);
+     });
+
     describe('when there is more than 1 group to create', () => {
       it('should update line items for linked annotations groups and should persist any unlinked annotations', () => {
         const actionType = ActionType.addToRun;
@@ -799,7 +898,7 @@ describe('SplitWindowDrawingComponent', () => {
           .spyOn(annotationQuantityProcessor, 'getGroupQuantities')
           .mockReturnValueOnce(quantities1)
           .mockReturnValueOnce(quantities2);
-        jest.spyOn(splitWindowDrawingFacade, 'updateLineItemByChangingAnnotationGroup').mockImplementation();
+        jest.spyOn(splitWindowDrawingFacade, 'updateLineItemsByChangingAnnotationGroups').mockImplementation();
 
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
           annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
@@ -808,28 +907,32 @@ describe('SplitWindowDrawingComponent', () => {
 
         linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
 
-        const calls = (splitWindowDrawingFacade.updateLineItemByChangingAnnotationGroup as jest.Mock).mock.calls;
+        const calls = (splitWindowDrawingFacade.updateLineItemsByChangingAnnotationGroups as jest.Mock).mock.calls;
 
         expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledTimes(2);
 
-        expect(splitWindowDrawingFacade.updateLineItemByChangingAnnotationGroup).toHaveBeenCalledTimes(2);
+        expect(splitWindowDrawingFacade.updateLineItemsByChangingAnnotationGroups).toHaveBeenCalledTimes(1);
         expect(calls[0]).toEqual([
-          [],
-          {
-            annotationGroup: linkedAnnotationGroupToCreate,
-            countedCount: quantities1.countedCount,
-            countedLength: quantities1.countedLength,
-          },
-          actionType,
-        ]);
-        expect(calls[1]).toEqual([
-          [],
-          {
-            annotationGroup: linkedAnnotationGroupToUpdate,
-            countedCount: quantities2.countedCount,
-            countedLength: quantities2.countedLength,
-          },
-          actionType,
+          [
+            {
+              itemIds: [],
+              annotationDetails: {
+                annotationGroup: linkedAnnotationGroupToCreate,
+                countedCount: quantities1.countedCount,
+                countedLength: quantities1.countedLength,
+              },
+              actionType: actionType,
+            },
+            {
+              itemIds: [],
+              annotationDetails: {
+                annotationGroup: linkedAnnotationGroupToUpdate,
+                countedCount: quantities2.countedCount,
+                countedLength: quantities2.countedLength,
+              },
+              actionType: actionType,
+            },
+          ],
         ]);
         expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
         expect(annotationsApi.persistGroups).toHaveBeenCalledWith({
@@ -1014,7 +1117,7 @@ describe('SplitWindowDrawingComponent', () => {
     });
   });
 
-  it('should call cancelTakeoff from windowDrawingFacade when change drawing', () => {
+  it('should call cancelTakeoff from windowDrawingFacade when change drawing and no multi-page run is active', () => {
     initComponent();
 
     (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
@@ -1025,11 +1128,46 @@ describe('SplitWindowDrawingComponent', () => {
     expect(splitWindowDrawingFacade.cancelTakeoff).toHaveBeenCalledWith();
   });
 
+  it('should not cancel takeoff if multi page run is active', () => {
+     initComponent();
+
+     (sharedGraphicalTakeoffApi.multiPageRunInfo$ as Subject<MultiPageRunInfo>).next(<any>{
+       multiPageId: 'multi-page-id',
+     });
+
+     (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+       id: '2',
+       isDigitalDrawing: true,
+     } as Drawing);
+
+     expect(splitWindowDrawingFacade.cancelTakeoff).not.toHaveBeenCalled();
+   });
+
   describe('ngAfterViewInit', () => {
-    it('should dispach SplitWindowDrawingFacade.setIsWindowDrawingLoaded with true', () => {
+    it('should call setIsWindowDrawingLoaded with true to notify the primary application', () => {
       initComponent();
 
+      component.ngAfterViewInit();
+
       expect(splitWindowDrawingFacade.setIsWindowDrawingLoaded).toHaveBeenCalledWith(true);
+    });
+
+    it('should not subscribe to broadcastedSetIsWindowDrawingLoaded$ anymore (removed code)', () => {
+      splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ = new Subject<{
+        isWindowDrawingLoaded: boolean;
+      }>();
+      const broadcastSpy = jest.spyOn(splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$, 'subscribe');
+
+      initComponent();
+
+      expect(broadcastSpy).not.toHaveBeenCalled();
+
+      component.isPrimaryDrawingDisabled = false;
+      (splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ as Subject<{
+        isWindowDrawingLoaded: boolean;
+      }>).next({ isWindowDrawingLoaded: true });
+
+      expect(component.isPrimaryDrawingDisabled).toBe(false);
     });
   });
 
@@ -1089,6 +1227,21 @@ describe('SplitWindowDrawingComponent', () => {
 
         expect(mepSnackbar).toBeNull();
       });
+    });
+  });
+
+  describe('broadcastEndRunThroughCanvasManager$', () => {
+    it('should call sharedGraphicalTakeoffApi.endRun when broadcastEndRunThroughCanvasManager action is received', () => {
+      const sharedGraphicalTakeoffApi = TestBed.inject(SharedGraphicalTakeoffApi);
+      const splitWindowDrawingFacade = TestBed.inject(SplitWindowDrawingFacade);
+      const endRunSpy = jest.spyOn(sharedGraphicalTakeoffApi, 'endRun');
+      initComponent();
+
+      (splitWindowDrawingFacade.broadcastEndRunThroughCanvasManager$ as Subject<Action>).next({
+        type: '[Split Window Drawing Broadcast] End Run Through Canvas Manager',
+      });
+
+      expect(endRunSpy).toHaveBeenCalled();
     });
   });
 });

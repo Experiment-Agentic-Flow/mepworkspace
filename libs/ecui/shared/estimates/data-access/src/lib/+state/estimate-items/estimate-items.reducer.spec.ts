@@ -1,24 +1,22 @@
 import { estimateItemsReducer, initialEstimateItemsState, EstimateItemsState } from "./estimate-items.reducer";
 import { EstimateItemsSelected, SelectEstimateItemsError, ClearEstimateItemsState, SelectEstimateItem } from "./estimate-items.actions";
-import { MEPAuditViewEstimateItemDto } from "../../models/dto/estimate-item";
+import { EstimateItemModel } from "@hcworkspace/ecui/shared/estimates/model";
 
 describe('EstimateItems Reducer', () => {
   const createEstimateItem = (
-    groupId: string,
-    groupOrder: number = 0,
-    itemId: string = '',
-    auditType: string = 'Takeoff',
-    primaryPayload: string = '[]',
-    secondaryPayload: string = '',
-    payload = null
-  ): MEPAuditViewEstimateItemDto => ({
-    groupId,
-    groupOrder,
-    itemId,
-    auditType,
-    primaryPayload,
-    secondaryPayload,
-    payload
+    id: string,
+    estimateId: string = '',
+    description: string = '',
+    takeoffId: string = '',
+    childItems: EstimateItemModel[] = [],
+    passesByNumber = {}
+  ): EstimateItemModel => ({
+    id,
+    estimateId,
+    description,
+    takeoffId,
+    childItems,
+    passesByNumber
   });
 
   describe('unknown action', () => {

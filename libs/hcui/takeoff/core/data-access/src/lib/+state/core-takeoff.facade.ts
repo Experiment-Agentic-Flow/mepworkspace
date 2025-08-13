@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal, inject, signal } from '@angular/core';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { Actions, ofType } from '@ngrx/effects';
@@ -11,24 +11,30 @@ import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions
 import * as TakeoffMeasureQuery from './takeoff-measure/takeoff-measure.selectors';
 import * as TakeoffPanelQuery from './takeoff-panel/takeoff-panel.selectors';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
-
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 /**
  * Ngrx facade provides access to core takeoff feature state
  * @remarks For use within the various takeoff feature libraries
  */
 @Injectable({ providedIn: 'root' })
 export class CoreTakeoffFacade {
+  private store = inject(Store<any>);
+  private actions$ = inject(Actions);
+
   activeTakeoff$: Observable<ActiveTakeoff>;
+  activeTakeoff: Signal<ActiveTakeoff> = this.store.selectSignal(TakeoffQuery.getTakeoff);
   measureTypeChanged$: Observable<{ measureType: ItemMeasureType }>;
   isMeasureLinked$: Observable<boolean>;
   takeoffQuantityCleared$: Observable<void>;
   takeoffStarted$: Observable<ActiveTakeoff>;
   takeoffFinished$: Observable<void>;
+  panelCommitted$: Observable<void>;
   takeoffSuccess$: Observable<void>;
   takeoffError$: Observable<void>;
   contentLoadFailed$: Observable<boolean>;
+  graphicalTakeoff = signal(false);
 
-  constructor(private store: Store<any>, private actions$: Actions) {
+  constructor() {
     this.activeTakeoff$ = this.store.select(TakeoffQuery.getTakeoff);
 
     this.takeoffStarted$ = this.actions$.pipe(
@@ -44,8 +50,15 @@ export class CoreTakeoffFacade {
     );
 
     this.takeoffFinished$ = this.actions$.pipe(
-      ofType(TakeoffPanelAction.panelCancelled, TakeoffPanelAction.panelClosed, CoreTakeoffAction.takeoffCommitSuccess, CoreTakeoffAction.takeoffEditSuccess)
+      ofType(
+        TakeoffPanelAction.panelCancelled,
+        TakeoffPanelAction.panelClosed,
+        CoreTakeoffAction.takeoffCommitSuccess,
+        CoreTakeoffAction.takeoffEditSuccess
+      )
     );
+
+    this.panelCommitted$ = this.actions$.pipe(ofType(TakeoffPanelAction.panelCommitted));
 
     this.takeoffSuccess$ = this.actions$.pipe(ofType(CoreTakeoffAction.takeoffCommitSuccess));
 
@@ -60,8 +73,8 @@ export class CoreTakeoffFacade {
     this.store.dispatch(CoreTakeoffAction.cancelTakeoff());
   }
 
-  commitTakeoff() {
-    this.store.dispatch(CoreTakeoffAction.commitTakeoff());
+  commitTakeoff(annotationGroups?: AnnotationGroup[]) {
+    this.store.dispatch(CoreTakeoffAction.commitTakeoff({ annotationGroups: annotationGroups }));
   }
 
   updateTakeoffCount(quantity: number) {
@@ -94,5 +107,9 @@ export class CoreTakeoffFacade {
 
   generateNewItemId() {
     this.store.dispatch(CoreTakeoffAction.generateNewItemId());
+  }
+
+  setGraphicalTakeoff(value: boolean) {
+    this.graphicalTakeoff.set(value);
   }
 }

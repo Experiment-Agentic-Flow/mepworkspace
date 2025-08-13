@@ -29,9 +29,10 @@ import {
   livecountUrls,
 } from '../../utils/studio-env';
 import { JsonTableComponent } from '../json-table.component';
+import { PaginatedRequestComponent } from '../paginated-request.component';
 
 @Component({
-  imports: [RouterModule, FormsModule, JsonTableComponent],
+  imports: [RouterModule, FormsModule, JsonTableComponent, PaginatedRequestComponent],
   selector: 'lcs-main',
   templateUrl: './main.component.html',
   styleUrl: './main.component.scss',
@@ -65,10 +66,11 @@ export class MainComponent {
   readonly logger = new Logger();
 
   readonly signalrApi = new LiveCountSignalrApi(this.logger);
-  readonly httpApi = new LiveCountLegacyHttpApi();
+  readonly legacyHttpApi = new LiveCountLegacyHttpApi();
 
   readonly internalApi = new LiveCountInternalApi();
 
+  readonly jsonLegacyDrawingsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonLegacyDrawingsDialog');
   readonly jsonJobsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonJobsDialog');
   readonly jsonMeasurementsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonMeasurementsDialog');
 
@@ -102,7 +104,7 @@ export class MainComponent {
       return;
     }
 
-    this.httpApi
+    this.legacyHttpApi
       .createJob(jobId, jobName)
       .then(async (response) => {
         if (!response.ok) {
@@ -118,23 +120,37 @@ export class MainComponent {
       });
   }
 
-  readonly getJobsRequest = signal<RequestResult<any[]>>({ status: 'none' });
+  readonly getLegacyDrawingsRequest = signal<RequestResult<any[]>>({ status: 'none' });
 
-  getJobs() {
-    this.internalApi
-      .getJobs()
+  getLegacyDrawings() {
+    this.legacyHttpApi
+      .getDrawingsByJobId(this.jobId())
       .then(async (response) => {
         if (!response.ok) {
           throw new Error(await response.text());
         }
-        const jobs = await response.json();
-        this.getJobsRequest.set({ status: 'success', data: jobs });
+        const data = (await response.json()).data;
+        this.getLegacyDrawingsRequest.set({ status: 'success', data });
       })
       .catch((error) => {
-        this.getJobsRequest.set({ status: 'error', message: error?.message || String(error) });
+        this.getLegacyDrawingsRequest.set({ status: 'error', message: error?.message || String(error) });
       });
 
-    this.getJobsRequest.set({ status: 'pending' });
+    this.getLegacyDrawingsRequest.set({ status: 'pending' });
+    this.jsonLegacyDrawingsDialog()?.nativeElement.showModal();
+  }
+
+  readonly jobsInitialRequest = (page: { index: number; size: number }) => {
+    return this.internalApi.getJobs(page).then(async (response) => {
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+      const jobs = await response.json();
+      return jobs;
+    });
+  };
+
+  showJobsDialog() {
     this.jsonJobsDialog()?.nativeElement.showModal();
   }
 

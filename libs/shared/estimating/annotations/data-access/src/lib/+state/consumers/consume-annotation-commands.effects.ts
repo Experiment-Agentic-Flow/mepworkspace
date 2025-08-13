@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map, withLatestFrom } from 'rxjs/operators';
 import * as AnnotationActions from '../annotations.actions';
@@ -15,19 +15,6 @@ export class ConsumeAnnotationCommandsEffects {
     private toastService: MepToastService,
     private annotationsFacade: AnnotationsFacade
   ) {}
-
-  syncDeletedAnnotationGroups$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AnnotationCommands.syncDeletedAnnotationGroups),
-        map(() => {
-          this.toastService.success(
-            this.translocoService.translate('sharedAnnotationsDataAccess.deleteTakeoff.successDelete')
-          );
-        })
-      ),
-    { dispatch: false }
-  );
 
   syncLinkedAnnotationGroup$ = createEffect(
     () =>
@@ -55,11 +42,11 @@ export class ConsumeAnnotationCommandsEffects {
     { dispatch: false }
   );
 
-  saveAnnotationGroups$ = createEffect(() => {
+  syncSaveAnnotationGroupsSuccess$ = createEffect(() => {
     return this.actions$.pipe(
-      ofType(AnnotationCommands.saveAnnotationGroups),
+      ofType(AnnotationCommands.syncSaveAnnotationGroupsSuccess),
       map((action) => {
-        return AnnotationActions.saveAnnotationGroups(action.payload);
+        return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
       })
     );
   });

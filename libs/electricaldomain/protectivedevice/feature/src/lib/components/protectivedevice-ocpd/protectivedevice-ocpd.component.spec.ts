@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ProtectivedeviceOcpdComponent } from './protectivedevice-ocpd.component';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 
 describe('ProtectivedeviceOcpdComponent', () => {
@@ -32,14 +32,21 @@ describe('ProtectivedeviceOcpdComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
+            params: of({ projectId: 'testProject', ownerId: 'testOwner', locationId: 'testLocation' }),
             snapshot: {
+              paramMap: new Map([
+                ['projectId', 'testProject'],
+                ['ownerId', 'testOwner'],
+                ['locationId', 'testLocation'],
+                ['lang', 'en'],
+              ]),
               queryParamMap: {
-                get: (key: string) => {
+                get: jest.fn((key: string) => {
                   if (key === 'lang') {
                     return 'en'; // Mock language parameter
                   }
                   return null;
-                },
+                }),
               },
             },
           },

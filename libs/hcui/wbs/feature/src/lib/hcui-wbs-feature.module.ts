@@ -1,10 +1,10 @@
-import { WbsNodesResolverService } from './../../../../takeoff/estimate/feature/src/lib/services/wbs-nodes-resolver.service';
+import { WbsNodesResolver } from './services/wbs-nodes-resolver.service';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { DxButtonModule, DxDropDownBoxModule, DxTooltipModule } from 'devextreme-angular';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { WbsExtendedSelectionComponent } from './components/wbs-extended-selection/wbs-extended-selection.component';
@@ -125,7 +125,7 @@ export const estimateWbsRoutes: Route[] = [
       },
     },
     resolve: {
-      WbsNodesResolverService,
+      WbsNodesResolver,
       breadcrumbData: EstimateWbsBreadcrumbResolver,
     },
   },

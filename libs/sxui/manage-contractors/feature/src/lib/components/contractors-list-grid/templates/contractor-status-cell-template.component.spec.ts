@@ -7,9 +7,9 @@ import { FormsModule } from '@angular/forms';
 import { of, Subject } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ManageContractorsFacade } from '@hcworkspace/sxui/manage-contractors/data-access';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 

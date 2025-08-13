@@ -138,9 +138,9 @@ export class MenuEstimatesConfig {
           estimates,
           attachments,
           this.menuDefinition.separator(),
+          drawings,
           estimateWBS,
           this.designationsEnabled() ? this.menuDefinition.designations() : [],
-          drawings,
           takeoff,
           this.menuDefinition.summary(),
           closeout

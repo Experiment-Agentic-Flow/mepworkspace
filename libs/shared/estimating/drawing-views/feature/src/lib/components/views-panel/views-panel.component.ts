@@ -6,7 +6,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, Observable, of, Subject } from 'rxjs';
 import { catchError, filter, map, startWith, switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { ExtendedView } from '../../models/extended-view';
@@ -49,9 +49,10 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.extendedViews$ = combineLatest([this.viewsFacade.allViews$, this.drawingsApi.allActiveDrawings$]).pipe(
       map(([views, drawings]) => {
         return views.map((view) => {
+          const drawing = drawings.find((drawing) => drawing.id === view.drawingId);
           return {
             ...view,
-            drawingName: drawings.find((drawing) => drawing.id === view.drawingId).name,
+            drawingName: drawing ? drawing.name : ''
           };
         });
       })

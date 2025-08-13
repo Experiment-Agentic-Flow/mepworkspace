@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { AssemblyItemQuantityCellTemplateComponent } from './assembly-item-quantity-cell-template.component';
 

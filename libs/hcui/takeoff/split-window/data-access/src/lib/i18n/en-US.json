@@ -17,5 +17,8 @@
     "takeoffSuccess": "{{itemDescription}} successfully added to Audit Trail",
     "takeoffFailure": "Failed to add to Audit Trail",
     "takeoffWithAutomaticFittingsSuccess": "{{itemDescription}} and {{numberOfFittings}} fitting(s) successfully added to Audit Trail"
-  }
+  },
+  "deleteTakeoff": {
+      "successDelete": "Successfully deleted"
+    }
 }

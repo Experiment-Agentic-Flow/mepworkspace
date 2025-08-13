@@ -16,6 +16,8 @@ import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { FSObject } from 'trimble-connect-sdk';
 import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
 
+const DEFAULT_DRAWINGS_SORT = [{ sortBy: 'name' as keyof Drawing, sortOrder: 'asc' }];
+
 const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_KEY);
 
 const getDrawingsRealigned = createSelector(getDrawingsState, (state: DrawingsState) => state.drawingsRealigned);
@@ -23,38 +25,48 @@ const getDrawingsRealigned = createSelector(getDrawingsState, (state: DrawingsSt
 const getError = createSelector(getDrawingsState, (state: DrawingsState) => state.error);
 const getActiveSort = createSelector(getDrawingsState, (state) => state.activeSort);
 const getDrawingsList = createSelector(getDrawingsState, (state) => state.drawingsList);
-const getSortedDrawings = createSelector(getDrawingsList, getActiveSort, (drawingsList: Drawing[], activeSort) => {
-  const sortedList = [...drawingsList].sort((a, b) => {
-    if (a[activeSort.sortBy] === b[activeSort.sortBy]) {
-      return activeSort.sortOrder === 'asc'
-        ? a.name.localeCompare(b.name, undefined, {
-            numeric: true,
-            sensitivity: 'base',
-          })
-        : b.name.localeCompare(a.name, undefined, {
+const getSortedDrawings = createSelector(
+  getDrawingsList,
+  getActiveSort,
+  (drawingsList: Drawing[], activeSortOptions) => {
+    const sortOptions = activeSortOptions?.length > 0 ? activeSortOptions : DEFAULT_DRAWINGS_SORT;
+
+    const sortedList = [...drawingsList].sort((a, b) => {
+      for (const { sortBy, sortOrder } of sortOptions) {
+        const aValue = a[sortBy];
+        const bValue = b[sortBy];
+
+        if (aValue == null && bValue == null) continue;
+        if (aValue == null) return sortOrder === 'asc' ? 1 : -1;
+        if (bValue == null) return sortOrder === 'asc' ? -1 : 1;
+
+        if (typeof aValue === 'string' && typeof bValue === 'string') {
+          const comparison = aValue.localeCompare(bValue, undefined, {
             numeric: true,
             sensitivity: 'base',
           });
+
+          if (comparison !== 0) {
+            return sortOrder === 'asc' ? comparison : -comparison;
+          }
+        } else if (aValue !== bValue) {
+          if (aValue < bValue) return sortOrder === 'asc' ? -1 : 1;
+          if (aValue > bValue) return sortOrder === 'asc' ? 1 : -1;
+        }
+      }
+
+      return 0;
+    });
+
+    const ndIndex = sortedList.findIndex((drawing) => drawing.order === 1000000);
+    if (ndIndex > -1) {
+      sortedList.unshift(sortedList[ndIndex]);
+      sortedList.splice(ndIndex + 1, 1);
     }
-    return activeSort.sortOrder === 'asc'
-      ? ('' + a[activeSort.sortBy]).localeCompare('' + b[activeSort.sortBy], undefined, {
-          numeric: true,
-          sensitivity: 'base',
-        })
-      : ('' + b[activeSort.sortBy]).localeCompare('' + a[activeSort.sortBy], undefined, {
-          numeric: true,
-          sensitivity: 'base',
-        });
-  });
 
-  const ndIndex = sortedList.findIndex((drawing) => drawing.order === 1000000);
-  if (ndIndex > -1) {
-    sortedList.unshift(sortedList[ndIndex]);
-    sortedList.splice(ndIndex + 1, 1);
+    return sortedList;
   }
-
-  return sortedList;
-});
+);
 
 const getAllActiveDrawings = createSelector(getSortedDrawings, (drawings: Drawing[]) => {
   return drawings.filter((drawing) => !drawing.activeVersionId);

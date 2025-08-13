@@ -7,8 +7,8 @@ import { CommonCellTemplatesComponent } from './components/mep-grid/templates/co
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
 import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import {
   DxCheckBoxModule,
   DxContextMenuModule,
@@ -42,7 +42,7 @@ import { GridItemsCountComponent } from './components/grid-items-count/grid-item
     SharedUserInterfaceMepInfographicModule,
     DxTreeViewModule,
     DxTooltipModule,
-    GridItemsCountComponent
+    GridItemsCountComponent,
   ],
   declarations: [
     MEPGridComponent,
@@ -56,7 +56,7 @@ import { GridItemsCountComponent } from './components/grid-items-count/grid-item
     GroupingSelectionComponent,
     GroupItemSelectorComponent,
   ],
-  exports: [MEPGridComponent, MEPTemplateDirective, MEPCellNotificationDirective],
+  exports: [MEPGridComponent, MEPTemplateDirective, MEPCellNotificationDirective, MEPColumnPickerComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

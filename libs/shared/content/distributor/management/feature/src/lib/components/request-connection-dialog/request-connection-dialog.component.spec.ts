@@ -3,7 +3,7 @@ import { EMPTY, Subject } from 'rxjs';
 import { MockDirective, MockService } from 'ng-mocks';
 import { ReactiveFormsModule } from '@angular/forms';
 import { DialogRef } from '@ngneat/dialog';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { RequestConnectionDialogComponent } from './request-connection-dialog.component';
 import { By } from '@angular/platform-browser';

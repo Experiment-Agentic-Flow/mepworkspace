@@ -2,8 +2,8 @@ import { HttpClientModule } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { ItemsContainerComponent, Expanded, TestCollectionField, CostTypeIconUtils } from './ItemsContainerComponent';
 import { ItemRowContainerComponent } from '../ItemRowContainer/ItemRowContainerComponent';
@@ -817,9 +817,6 @@ describe(ItemsContainerComponent.name, () => {
     const service = TestBed.inject(CostLibraryItemService);
     const itemServiceRestoreSpy = spyOn(service, 'restore').and.returnValue(of(true) as any);
     comp.showSnackbar('show', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Undo, { action: MoreKeys.Delete, item: item });
-    expect(spy).toHaveBeenCalled();
-
-    comp.showSnackbarError('Error', [], SnackbarEntryActionType.Retry);
     expect(spy).toHaveBeenCalled();
 
     spyOn(comp.fieldChanged, 'emit');

@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
 import { DEFAULT_FILTER_VALUE, FilterItem, MIN_OPTIONS_TO_ENABLE_FILTER } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
@@ -12,13 +12,16 @@ import { Subject, takeUntil } from 'rxjs';
   standalone: false
 })
 export class FilterItemComponent implements OnInit, OnDestroy {
+  @ViewChild('selectBox', { static: false }) selectBox: any;
   @Input() filters: FilterItem[];
   @Input() filterType: string;
   @Input() showCategories: boolean;
   private unsubscribe = new Subject<void>();
   isExpanded = false;
-  isPathActive = false;
+  isManufProductLineActive = false;
   activeValue: string;
+  previousValue: string;
+  width: number;
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
   protected readonly DEFAULT_FILTER_VALUE = DEFAULT_FILTER_VALUE;
 
@@ -28,6 +31,10 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     private searchControlService: SearchControlService
   ) {}
 
+  getDisplayExpr(item: FilterItem | null): string  {
+    return item?.value;
+  };
+
   ngOnInit() {
     this.subscribeToFilterState();
   }
@@ -36,14 +43,17 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     this.searchFacade.filtersState$.pipe(takeUntil(this.unsubscribe)).subscribe((filterState) => {
       const filterValue = filterState[this.filterType];
       const issetFilter = this.filters.find((filter) => filter.key === filterValue);
-      this.isPathActive = filterState.path !== '';
+      this.isManufProductLineActive = filterState.manufProductLine !== null;
       this.activeValue = issetFilter ? filterValue : DEFAULT_FILTER_VALUE;
     });
   }
 
   onValueChanged(selectEvent: DxSelectBoxTypes.ValueChangedEvent) {
+    if (selectEvent.value === this.activeValue && selectEvent.value !== DEFAULT_FILTER_VALUE ) {
+      return;
+    }
     this.searchControlService.setIgnoreToggle(false);
-    if (!this.isPathActive || selectEvent.event) {
+    if (!this.isManufProductLineActive || selectEvent.event) {
       selectEvent.event?.stopPropagation();
       this.queryParamsService.setFilterQuery(
         this.filterType,
@@ -53,11 +63,25 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   }
 
   onOpened(): void {
+    const element = this.selectBox?.element?.nativeElement as HTMLElement;
+    if (element) {
+      this.width = element.offsetWidth;
+    }
+
     this.isExpanded = true;
+
+    if (this.activeValue !== null) {
+      this.previousValue = this.activeValue;
+    }
+
+    this.activeValue = null;     
   }
 
   onClosed(): void {
     this.isExpanded = false;
+    if (!this.activeValue) {
+      this.activeValue = this.previousValue ?? DEFAULT_FILTER_VALUE;
+    }
   }
 
   ngOnDestroy(): void {

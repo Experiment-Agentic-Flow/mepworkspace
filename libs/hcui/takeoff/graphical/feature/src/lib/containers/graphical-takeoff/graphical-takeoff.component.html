@@ -4,7 +4,7 @@
 
 <div
   id="graphicalTakeoffContainer"
-  [mepSpinner]="isSpinnerVisible$ | async"
+  [mepSpinner]="(isSpinnerVisible$ | async) || (isChangeScaleInProgress$ | async)"
   mepSpinnerSize="large"
   mepSpinnerPosition="centre"
   class="hasBreadcrumbs"
@@ -14,7 +14,7 @@
       <as-split-area
         id="takeoffCanvasSplitArea"
         [size]="canvasSplitSize"
-        [maxSize]="defaultCanvasSplit"
+        [maxSize]="DEFAULT_CANVAS_SIZE"
         style="overflow: hidden"
         [order]="1"
       >
@@ -37,8 +37,8 @@
         *ngIf="showBottomPanel$ | async"
         id="takeoffBottomPanelSplit"
         [size]="bottomPanelSplitSize"
-        [minSize]="defaultBottomPanelSplit"
-        [maxSize]="defaultCanvasSplit"
+        [minSize]="DEFAULT_BOTTOM_PANEL_SIZE"
+        [maxSize]="DEFAULT_CANVAS_SIZE"
         [order]="2"
       >
         <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
@@ -47,9 +47,11 @@
             [showNextButton]="false"
             (onTakeoffToolbarMenuClicked)="onTakeoffToolbarMenuClicked($event)"
             [allowCombinePrimaryDrawing]="false"
-            [activePanel]="activeBottomPanel"
+            [activeContainer]="activeContainer"
             [isPanelOpen]="isBottomPanelOpen"
             [hasGraphicalTakeoff]="true"
+            [showExpandCollapseButton]="showExpandCollapseButton"
+            [(isChevronDownButton)]="isBottomPanelVisible"
             (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
             (duplicateItemPanelOpenChangeFromAuditTrail)="onDuplicateItemPanelOpenChangeFromAuditTrail($event)"
           >

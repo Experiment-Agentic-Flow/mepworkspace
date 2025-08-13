@@ -17,7 +17,7 @@ import { clearSelectedAnnotation } from '../../../constants/constants';
   selector: 'mep-quantity-takeoff-element-grid',
   templateUrl: './quantity-takeoff-element-grid.component.html',
   styleUrls: ['./quantity-takeoff-element-grid.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) elementGrid: MEPGridComponent;
@@ -36,7 +36,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() elementUpdated: EventEmitter<string> = new EventEmitter();
-  @Output() isOnlyRemainingElement: EventEmitter<boolean> = new EventEmitter()
+  @Output() elementGridUpdating: EventEmitter<string> = new EventEmitter();
+  @Output() isOnlyRemainingElement: EventEmitter<boolean> = new EventEmitter();
   isRowSelected: boolean;
   isItemRowSelected: boolean;
   doNotTriggerOnSelectionChanged = false;
@@ -125,13 +126,15 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       enabled: false,
     };
     this.gridOptions.paging = {
-      pageSize: 50,
       enabled: true,
+      pageSize: 50,
     };
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.disabled = false;
     this.gridOptions.sorting.mode = 'multiple';
-    this.gridOptions.remoteOperations = true;
+    this.gridOptions.remoteOperations = {
+      filtering: true,
+    };
     this.gridOptions.dataSource = this.buildStore();
     this.gridOptions.editing.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
@@ -141,7 +144,13 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     });
     this.gridOptions.onSelectionChanged = (e) => this.onSelectionChanged(e);
     this.gridOptions.onContentReady = (e) => this.onContentReady(e);
+    this.gridOptions.onRowUpdating = (e) => this.onRowUpdating(e);
     this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
+  }
+
+  private onRowUpdating(e): void {
+    // display loading indicator while the row is being updated
+    this.elementGridUpdating.emit(e.key);
   }
 
   private onRowUpdated(e): void {

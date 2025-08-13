@@ -8,7 +8,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
 import { FEATURE_SCOPE_IDENTIFIER } from '../../../feature-scope';
@@ -17,15 +17,23 @@ import { ItemLibraryGridColumnDefinition } from '../../grid-config/item-library-
 import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-options';
 import { TrimbleContentExplorerContainerComponent } from '.././trimble-content-explorer-container/trimble-content-explorer-container.component';
 import { ItemLibraryContainerComponent } from './item-library-container.component';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('ItemLibraryContainerComponent', () => {
   let component: ItemLibraryContainerComponent;
   let fixture: ComponentFixture<ItemLibraryContainerComponent>;
   let featureFlagsApi: FeatureFlagsApi;
+  let authenticateApi: AuthenticateApi;
 
   beforeEach(waitForAsync(() => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
+    });
+
+    authenticateApi = MockService(AuthenticateApi, {
+      get userId() {
+        return signal(null);
+      },
     });
 
     const itemLibraryGridColumnDefinition = MockService(ItemLibraryGridColumnDefinition, {
@@ -99,6 +107,10 @@ describe('ItemLibraryContainerComponent', () => {
               provide: ItemLibraryGridColumnDefinition,
               useFactory: () => itemLibraryGridColumnDefinition,
             },
+            {
+              provide: AuthenticateApi,
+              useValue: authenticateApi,
+            },
           ],
         },
       })
@@ -121,6 +133,16 @@ describe('ItemLibraryContainerComponent', () => {
       initComponent();
 
       expect(component.activeToolbarItem).toBe(ItemLibraryToolbarOptions.TrimbleLibrary);
+    });
+
+    it('should provide a storage key for the grid state', () => {
+      jest.spyOn(authenticateApi, 'userId').mockImplementation(signal('user_123'));
+
+      initComponent();
+
+      expect(component.contentListOptions.listItemOptions.storageKey).toBe(
+        'item-library-container-content-search-grid-user-state-user_123'
+      );
     });
   });
 

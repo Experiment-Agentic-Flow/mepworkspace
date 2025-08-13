@@ -5,7 +5,7 @@ import {
   TOPAZ_ASSEMBLIES_PROVIDER_KEY,
   TopazAssembliesProvider,
 } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
-import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';

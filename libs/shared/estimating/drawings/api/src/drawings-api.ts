@@ -54,12 +54,15 @@ export abstract class DrawingsApi {
    */
   activeDrawingScale$: Observable<Scale>;
 
+  isChangeScaleInProgress$: Observable<boolean>;
+
   isLoadDrawingsWithAnnotationsSuccess$: Observable<boolean>;
 
   /**
    * Emits true if currently handling page reviews. Use this to know when the PDF renderer is busy.
    */
   readonly isReviewingPages$: Observable<boolean>;
+  showSpinnerDuringScaleChange: boolean;
 
   /**
    * Set the rename drawing context to show/hide manual/auto rename options.
@@ -69,7 +72,11 @@ export abstract class DrawingsApi {
   /**
    * Checks if a drawing with the specified name already exists for the currently selected estimate
    */
-  abstract checkDrawingNameExists(drawingName: string): Observable<boolean>;
+  abstract checkDrawingNameAndNumberExists(
+    excludeId: string,
+    drawingName: string,
+    numberText: string
+  ): Observable<boolean>;
 
   /**
    * Get all the drawing overlays for the specified estimate
@@ -126,6 +133,6 @@ export abstract class DrawingsApi {
   abstract selectPreviouslySelectedDrawing(): void;
 
   abstract refreshDrawings(estimateId: string);
-  
+
   abstract scaleChange(scale: Scale, drawing: Drawing, scaleMultiplier: number): void;
 }

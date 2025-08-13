@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, getDateFormatter } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesGridColumnDefinition {
@@ -21,6 +21,19 @@ export class AssembliesGridColumnDefinition {
     return createColumnOptions({
       caption: this.translocoService.translate('assemblies.assembliesGrid.designationDescription'),
       dataField: 'description',
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      width: '33%',
+    });
+  }
+
+  get assemblyTakeoffType() {
+    return createColumnOptions({
+      caption: this.translocoService.translate('assemblies.assembliesGrid.takeoffType'),
+      dataField: 'assemblyType',
+      calculateDisplayValue: (rowData) =>
+        this.translocoService.translate(`assemblies.assemblyDetails.takeoffType_${rowData.assemblyType}`),
       allowResizing: false,
       allowSorting: false,
       allowFiltering: false,

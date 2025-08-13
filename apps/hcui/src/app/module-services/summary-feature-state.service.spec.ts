@@ -43,6 +43,7 @@ describe('SummaryFeatureStateService', () => {
 
     const contactsFacadeStub = <any>{
       contacts$: EMPTY,
+      contacts: () => {},
       isPanelOpen$: EMPTY,
       isBusy$: EMPTY,
       alterActionContactStatus$: EMPTY,
@@ -75,7 +76,7 @@ describe('SummaryFeatureStateService', () => {
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: DrawingsFacade, useFactory: () => drawingFacadeStub },
-        { provide: ContactsFacade, useFactoy: () => contactsFacadeStub },
+        { provide: ContactsFacade, useFactory: () => contactsFacadeStub },
         { provide: ContentViewTypeService, useFactory: () => contentViewTypeServiceStub },
         { provide: Store, useFactory: () => store },
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },

@@ -15,6 +15,21 @@
   </label>
   <button (click)="createJob()">Create job</button>
 
+  <dialog #jsonLegacyDrawingsDialog>
+    <button type="button" (click)="jsonLegacyDrawingsDialog.close()">X</button>
+    @if (getLegacyDrawingsRequest(); as req) {
+      @if (req.status === 'success') {
+        <lcs-json-table [json]="req.data" />
+      } @else if (req.status === 'error') {
+        <h3>Failed to get drawings.</h3>
+        <pre>{{ req.message }}</pre>
+      } @else {
+        <h3>Getting drawings...</h3>
+      }
+    }
+  </dialog>
+  <button (click)="getLegacyDrawings()">Get drawings</button>
+
   <hr />
 
   <h4>LiveCount SignalR API</h4>
@@ -30,7 +45,9 @@
 
   <hr />
 
-  <h4>LiveCount Internal Jobs API</h4>
+  <h4 style="margin-bottom: 0">LiveCount Internal API</h4>
+
+  <h5>Jobs</h5>
   <label>
     <select [(ngModel)]="lcInternalJobsApiUrl">
       @for (url of lcInternalJobsApiUrls; track url) {
@@ -38,23 +55,14 @@
       }
     </select>
   </label>
-  <button (click)="getJobs()" [disabled]="getJobsRequest().status === 'pending'">Get jobs</button>
+  <button (click)="showJobsDialog()">Get jobs</button>
 
   <dialog #jsonJobsDialog>
     <button type="button" (click)="jsonJobsDialog.close()">X</button>
-    @if (getJobsRequest(); as req) {
-      @if (req.status === 'success') {
-        <lcs-json-table [json]="req.data" />
-      } @else if (req.status === 'error') {
-        <h3>Failed to get jobs.</h3>
-        <pre>{{ req.message }}</pre>
-      } @else {
-        <h3>Getting jobs...</h3>
-      }
-    }
+    <lcs-paginated-request [initialRequest]="jobsInitialRequest"></lcs-paginated-request>
   </dialog>
 
-  <h4>LiveCount Internal Measurements API</h4>
+  <h5>Measurements</h5>
   <label>
     <select [(ngModel)]="lcInternalMeasurementsApiUrl">
       @for (url of lcInternalMeasurementsApiUrls; track url) {

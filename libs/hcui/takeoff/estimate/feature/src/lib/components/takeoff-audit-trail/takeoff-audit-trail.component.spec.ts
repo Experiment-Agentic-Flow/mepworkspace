@@ -7,9 +7,9 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffDuplicateMultipleItemsComponent } from '../takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
@@ -18,16 +18,17 @@ import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
   let takeoffFacade: EstimateTakeoffFacade;
- 
+  let coreTakeoffFacade: CoreTakeoffFacade;
   const estimatesApiStub: EstimatesApi = <any>{
     get selectedEstimateId$() {
       return of('test');
-    }, 
+    },
   };
 
   const hcuiEstimatesApiStub: HcuiEstimatesApi = <any>{
@@ -41,7 +42,6 @@ describe('TakeoffAuditTrailComponent', () => {
       return EMPTY;
     },
   };
-
 
   const typicalsApiStub: TypicalsApi = {
     editTypicalSuccess$: EMPTY,
@@ -74,7 +74,9 @@ describe('TakeoffAuditTrailComponent', () => {
   const featureFlagsApiStub = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
-
+	coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+      takeoffFinished$: EMPTY
+    });
   beforeEach(() => {
     takeoffFacade = MockService(EstimateTakeoffFacade);
     spyOnAllFunctions(takeoffFacade);
@@ -106,6 +108,7 @@ describe('TakeoffAuditTrailComponent', () => {
         { provide: EstimatesApi, useValue: estimatesApiStub },
         { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiStub },
         { provide: AuthenticateApi, useValue: authenticateApiStub },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
       ],
     }).compileComponents();
   });
@@ -516,7 +519,6 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   describe('onWbsUpdateSuccess', () => {
-    
     it('should reload audit trail grid when onWbsUpdateSuccess() is called', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const component = fixture.componentInstance;
@@ -540,4 +542,17 @@ describe('TakeoffAuditTrailComponent', () => {
       expect(resetIsUpdatedWbsSuccessfullySpy).toHaveBeenCalled();
     });
   });
+
+  it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
+      const takeoffFinishedSubject = new Subject<void>();
+      coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+      fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      component = fixture.componentInstance;
+
+      component.isEditTakeoffPanelOpen = true;
+
+      takeoffFinishedSubject.next();
+      fixture.detectChanges();
+      expect(component.isEditTakeoffPanelOpen).toBeFalsy()
+    });
 });

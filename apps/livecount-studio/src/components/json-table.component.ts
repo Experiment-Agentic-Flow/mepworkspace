@@ -8,6 +8,7 @@ import { template } from 'lodash-es';
   template: `<table>
     <thead>
       <tr>
+        <th>#</th>
         @for (column of tableData().columns; track column) {
           <th>{{ column }}</th>
         }
@@ -16,6 +17,7 @@ import { template } from 'lodash-es';
     <tbody>
       @for (row of tableData().rows; track row) {
         <tr>
+          <td>{{ $index + 1 }}</td>
           @for (column of tableData().columns; track column) {
             <td>{{ row[column] }}</td>
           }
