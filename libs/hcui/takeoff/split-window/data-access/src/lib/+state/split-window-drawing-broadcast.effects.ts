@@ -287,15 +287,13 @@ export class SplitWindowDrawingBroadcastEffects {
         ofType(AnnotationEvents.saveAnnotationGroupsSuccess),
         map((action) =>
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastSaveAnnotationGroupsSuccess({
-              annotationGroups: action.payload,
-            })
+            AnnotationCommands.syncSaveAnnotationGroupsSuccess(action.payload)
           )
         )
       ),
     { dispatch: false }
   );
-  
+
   broadcastIsWindowDrawingLoaded$ = createEffect(
     () =>
       this.actions$.pipe(
