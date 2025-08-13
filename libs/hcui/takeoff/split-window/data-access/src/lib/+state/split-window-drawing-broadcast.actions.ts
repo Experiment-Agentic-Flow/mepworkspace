@@ -209,6 +209,11 @@ export const broadcastEditTypicalSuccess = createAction(
   props<{ annotationGroupIdList: string[] }>()
 );
 
+export const broadcastSelectDrawing = createAction(
+  '[Split Window Drawing Broadcast] Select Drawing',
+  (payload: { drawingId: string }) => ({ payload })
+);
+
 export const SplitWindowBroadcastActions = {
   broadcastCombineWindowDrawing,
   broadcastLinkAnnotation,
@@ -249,5 +254,6 @@ export const SplitWindowBroadcastActions = {
   broadcastUpdateTakeoffByScaleChangeSuccess,
   broadcastUpdateTakeoffByScaleChangeFailed,
   broadcastEndRunThroughCanvasManager,
-  broadcastEditTypicalSuccess
+  broadcastEditTypicalSuccess,
+  broadcastSelectDrawing
 };

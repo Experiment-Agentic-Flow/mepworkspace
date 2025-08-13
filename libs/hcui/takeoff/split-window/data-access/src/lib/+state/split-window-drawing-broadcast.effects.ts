@@ -365,4 +365,19 @@ export class SplitWindowDrawingBroadcastEffects {
       ),
     { dispatch: false }
   );
+
+  broadcastSelectDrawing$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitWindowDrawingActions.selectDrawing),
+          map((action) =>
+            this.broadcastService.publish(
+              SplitWindowDrawingBroadcastActions.broadcastSelectDrawing({
+                drawingId: action.payload.drawingId,
+              })
+            )
+          )
+        ),
+    { dispatch: false }
+  );
 }
