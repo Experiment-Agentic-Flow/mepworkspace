@@ -170,12 +170,12 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('getAISchedulesSuccess', () => {
-    it('should add aiSchedules and set showAISchedulesPreviewPanel to true on getAISchedulesSuccess', () => {
+  describe('getAiSchedulesSuccess', () => {
+    it('should add aiSchedules and set showAISchedulesPreviewPanel to true on getAiSchedulesSuccess', () => {
       initialState.aiSchedules = [<any>{ id: '1', scheduleName: 'Schedule 1' }];
       const newSchedules = [{ id: '2', scheduleName: 'Schedule 2' }, { id: '3', scheduleName: 'Schedule 3' }];
       
-      const action = AiDesignationsActions.getAISchedulesSuccess({ aiSchedules: <any>newSchedules });
+      const action = AiDesignationsActions.getAiDesignationsSuccess({ aiSchedules: <any>newSchedules });
       const result: AssembliesState = reducer(initialState, action);
       
       expect(result.aiSchedules.length).toBe(3);

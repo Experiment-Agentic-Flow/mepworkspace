@@ -122,7 +122,7 @@ function removeAssemblyById(assemblies: Assembly[], id: string) {
 
 const assembliesReducer = createReducer(
   initialState,
-  on(AiDesignationsActions.startGetAIDesignations,
+  on(AiDesignationsActions.startGetAiDesignations,
     (state, action) => {
     return {
       ...state,
@@ -168,7 +168,7 @@ const assembliesReducer = createReducer(
       aiSelectedDrawing: action.drawing
     };
   }),
-   on(AiDesignationsActions.getAIDesignationsSuccess, (state, action) => {
+   on(AiDesignationsActions.getAiDesignationsSuccess, (state, action) => {
     const aiSchedulesFiltered = state.aiSchedules.filter(schedule => schedule.drawingId !== state.aiSelectedDrawing?.id)
 
     return {

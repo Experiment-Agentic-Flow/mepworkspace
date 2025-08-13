@@ -10,11 +10,11 @@ describe('AiDesignations Selectors', () => {
     };
   });
   
-  describe('getAISchedules()', () => {
+  describe('getAiSchedules()', () => {
     it('should return the initial AI schedules array', () => {
       const expected = [];
 
-      const result = aiDesignationsQuery.getAISchedules(storeState);
+      const result = aiDesignationsQuery.getAiSchedules(storeState);
 
       expect(result).toEqual(expected);
     });
@@ -23,7 +23,7 @@ describe('AiDesignations Selectors', () => {
       const expected = [{ id: '1', scheduleName: 'Schedule 1' }, { id: '2', scheduleName: 'Schedule 2' }];
       storeState[ASSEMBLIES_FEATURE_KEY].aiSchedules = <any>expected;
       
-      const result = aiDesignationsQuery.getAISchedules(storeState);
+      const result = aiDesignationsQuery.getAiSchedules(storeState);
 
       expect(result).toEqual(expected);
     });

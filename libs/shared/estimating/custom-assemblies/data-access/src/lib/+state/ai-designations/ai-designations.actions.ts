@@ -10,24 +10,24 @@ export const drawingSelected = createAction('[AISchedules] Drawing Selected', pr
 
 //AI Designations
 //Temoprary actions to get AISchedules these will be replaced with a more specific action later
-export const getAIDesignations = createAction('[AISchedules] Get AISchedules', props<{ drawingUrl: string }>());
-export const getAIDesignationsSuccess = createAction('[AISchedules] Get AISchedules Success', props<{ aiSchedules: AISchedule[] }>());
+export const getAiDesignations = createAction('[AISchedules] Get AISchedules', props<{ drawingUrl: string }>());
+export const getAiDesignationsSuccess = createAction('[AISchedules] Get AISchedules Success', props<{ aiSchedules: AISchedule[] }>());
 
-export const startGetAIDesignations = createAction(
+export const startGetAiDesignations = createAction(
   '[Designations AI Orchestrator] Start Get AI Designations',
   props<{ aiDesignationsRequest: AiDesignationsOrchestrationRequest }>()
 );
 
-export const orchestrateGetAIDesignations = createAction(
+export const orchestrateGetAiDesignations = createAction(
   '[Designations AI Orchestrator] Get AI Designations',
   props<{ aiDesignationsRequest: AiDesignationsOrchestrationRequest }>()
 );
 
-export const getAIDesignationsStarted = createAction(
+export const getAiDesignationsStarted = createAction(
  '[Designations AI Orchestrator] Get AI Designations started',
 );
 
-export const getAIDesignationsFailed = createAction(
+export const getAiDesignationsFailed = createAction(
    '[Designations AI Orchestrator] Get AI Designations failed',
   props<{ errorMessage: string }>()
 );
