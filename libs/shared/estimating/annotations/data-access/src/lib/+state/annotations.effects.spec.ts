@@ -770,7 +770,40 @@ describe('AnnotationsEffects', () => {
       expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
 
-    it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError on failure', () => {
+    it('should handle errors when saveAnnotationGroups fails', fakeAsync(() => {
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: {
+            id: 'test-error-id',
+            drawingId: 'test-drawing-id',
+            estimateId: 'test-estimate-id',
+            estimateLineItemId: 'test-line-item-id',
+            order: 1,
+            annotations: [<any>{ id: 'test-annotation' }],
+          },
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.split,
+        },
+      ];
+
+      annotationsService = TestBed.inject(AnnotationsService);
+      jest.spyOn(annotationsService, 'saveAnnotationGroups').mockReturnValue(
+        throwError(() => new Error('Failed to save annotation groups'))
+      );
+
+      const effects = TestBed.inject(AnnotationsEffects);
+
+      actions$ = of(AnnotationsActions.saveNonPendingAnnotationGroups(annotationGroupSaveObjects));
+      effects.saveNonPendingAnnotationGroups$.subscribe();
+
+      tick(5000);
+
+      expect(annotationsService.saveAnnotationGroups).toHaveBeenCalledWith(annotationGroupSaveObjects);
+
+      expect(stateService.notifyActiveAnnotationsUpdated).not.toHaveBeenCalled();
+    }));
+
+    it('should call saveAnnotationGroups() and dispatch saveAnnotationGroupsError on failure', fakeAsync(() => {
       const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
         {
           annotationGroup: {
@@ -787,8 +820,8 @@ describe('AnnotationsEffects', () => {
         },
       ];
 
-      const action = AnnotationsActions.saveNonPendingAnnotationGroups(annotationGroupSaveObjects);
-      actions$ = of(action);
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions$ = actionsSubject.asObservable();
 
       annotationsService = TestBed.inject(AnnotationsService);
       const serviceSpy = jest
@@ -796,11 +829,16 @@ describe('AnnotationsEffects', () => {
         .mockReturnValue(throwError(() => 'save error'));
 
       const effects = TestBed.inject(AnnotationsEffects);
+      let emittedAction;
+      effects.saveNonPendingAnnotationGroups$.subscribe((action) => {
+        emittedAction = action;
+      });
 
-      effects.saveNonPendingAnnotationGroups$.subscribe();
+      actionsSubject.next(AnnotationsActions.saveNonPendingAnnotationGroups(annotationGroupSaveObjects));
+      tick(2000);
 
       expect(serviceSpy).toHaveBeenCalledWith(annotationGroupSaveObjects);
-    });
+    }));
 
     it('should handle error on saveAnnotationGroups()', () => {
       const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
@@ -841,6 +879,7 @@ describe('AnnotationsEffects', () => {
             id: 'test-id',
             drawingId: 'test-drawing-id',
             estimateId: 'test-estimate-id',
+            estimateLineItemId: 'test-line-item-id',
             order: 1,
             annotations: [<any>{ id: 'test-annotation' }],
           },
