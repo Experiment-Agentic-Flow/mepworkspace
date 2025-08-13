@@ -66,6 +66,14 @@ describe('AssemblyTakeoffSearchComponent', () => {
     expect(component).toBeTruthy();
   });
 
+   it('should set page size of search results options', () => {
+    const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
+    fixture.detectChanges();
+
+    const takeoffSearchComponent = fixture.debugElement.query(By.directive(TakeoffSearchComponent)).injector.get(TakeoffSearchComponent);
+    expect(takeoffSearchComponent.pageSize).toEqual(50);
+  });
+
   describe('ngOnDestroy', () => {
     it('should unsubscribe from observables', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
