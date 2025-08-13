@@ -498,18 +498,20 @@ describe('CloseoutEffects', () => {
 
     it('should load equipment', () => {
       const response = <any>{};
+      const estimateId = '123451';
       jest.spyOn(closeoutService, 'getEquipment').mockReturnValue(of(response));
 
-      actions = hot('-a', { a: new CloseoutActions.LoadEquipment() });
+      actions = hot('-a', { a: new CloseoutActions.LoadEquipment(estimateId) });
 
       expect(effects.loadEquipment$).toBeObservable(hot('-a', { a: new CloseoutActions.EquipmentLoaded(response) }));
     });
 
     it('should handle load equipment error', () => {
       const error = new Error('error');
+      const estimateId = '123451';
       closeoutService.getEquipment = () => throwError(() => error);
 
-      actions = hot('-a-|', { a: new CloseoutActions.LoadEquipment() });
+      actions = hot('-a-|', { a: new CloseoutActions.LoadEquipment(estimateId) });
 
       expect(effects.loadEquipment$).toBeObservable(hot('-a-|', { a: new CloseoutActions.EquipmentLoadError(error) }));
     });
@@ -541,9 +543,10 @@ describe('CloseoutEffects', () => {
 
     it('should load general expense', () => {
       const response = <any>{};
+      const estimateId = '123451';
       jest.spyOn(closeoutService, 'getGeneralExpense').mockReturnValue(of(response));
 
-      actions = hot('-a', { a: new CloseoutActions.LoadGeneralExpense() });
+      actions = hot('-a', { a: new CloseoutActions.LoadGeneralExpense(estimateId) });
 
       expect(effects.loadGeneralExpenses$).toBeObservable(
         hot('-a', { a: new CloseoutActions.GeneralExpenseLoaded(response) })
@@ -552,9 +555,10 @@ describe('CloseoutEffects', () => {
 
     it('should handle load general expense error', () => {
       const error = new Error('error');
+      const estimateId = '123451';
       closeoutService.getGeneralExpense = () => throwError(() => error);
 
-      actions = hot('-a-|', { a: new CloseoutActions.LoadGeneralExpense() });
+      actions = hot('-a-|', { a: new CloseoutActions.LoadGeneralExpense(estimateId) });
 
       expect(effects.loadGeneralExpenses$).toBeObservable(
         hot('-a-|', { a: new CloseoutActions.GeneralExpenseLoadError(error) })
@@ -588,18 +592,20 @@ describe('CloseoutEffects', () => {
 
     it('should load subcontractors', () => {
       const response = <any>{};
+      const estimateId = '123451';
       jest.spyOn(closeoutService, 'getSub').mockReturnValue(of(response));
 
-      actions = hot('-a', { a: new CloseoutActions.LoadSub() });
+      actions = hot('-a', { a: new CloseoutActions.LoadSub(estimateId) });
 
       expect(effects.loadSub$).toBeObservable(hot('-a', { a: new CloseoutActions.SubLoaded(response) }));
     });
 
     it('should handle load subcontractors error', () => {
       const error = new Error('error');
+      const estimateId = '123451';
       closeoutService.getSub = () => throwError(() => error);
 
-      actions = hot('-a-|', { a: new CloseoutActions.LoadSub() });
+      actions = hot('-a-|', { a: new CloseoutActions.LoadSub(estimateId) });
 
       expect(effects.loadSub$).toBeObservable(hot('-a-|', { a: new CloseoutActions.SubLoadError(error) }));
     });
@@ -1697,21 +1703,23 @@ describe('CloseoutEffects', () => {
       expect(subject.loadQuotes$).toBeObservable(
         hot('-a', {
           a: CloseoutActions.loadQuotesSuccess({
-            quotes: [{
-              id: 'quoteId',
-              description: 'quote',
-              cost: null,
-              costAdjAmount: null,
-              costAdjPercent: null,
-              estimateId: 'estimateId',
-              markup: undefined,
-              netCost: null,
-              overhead: undefined,
-              supplier: null,
-              tax: undefined,
-              total: undefined
-            }] as CloseoutQuote[]
-          })
+            quotes: [
+              {
+                id: 'quoteId',
+                description: 'quote',
+                cost: null,
+                costAdjAmount: null,
+                costAdjPercent: null,
+                estimateId: 'estimateId',
+                markup: undefined,
+                netCost: null,
+                overhead: undefined,
+                supplier: null,
+                tax: undefined,
+                total: undefined,
+              },
+            ] as CloseoutQuote[],
+          }),
         })
       );
     });
@@ -1737,7 +1745,7 @@ describe('CloseoutEffects', () => {
     });
   });
 
-   describe('quoteCreated$', () => {
+  describe('quoteCreated$', () => {
     it('should dispatch an action to quoteCreatedSuccess when creating the quote is successful', () => {
       const serviceStub = TestBed.inject(CloseoutService);
       const subject = TestBed.inject(CloseoutEffects);
@@ -1754,10 +1762,10 @@ describe('CloseoutEffects', () => {
         tax: null,
         overhead: null,
         markup: null,
-        total: null
+        total: null,
       };
 
-       const quoteResponse: CloseoutQuoteResponse = {
+      const quoteResponse: CloseoutQuoteResponse = {
         id: 'quoteId',
         estimateId: 'estimateId',
         description: 'quote',
@@ -1767,7 +1775,7 @@ describe('CloseoutEffects', () => {
         total: null,
         selectedQuoteId: '',
         quoteType: QuoteType.Standard,
-        quoteOption: []
+        quoteOption: [],
       };
 
       jest.spyOn(serviceStub, 'createQuote').mockReturnValue(of(quoteResponse));
@@ -1778,7 +1786,7 @@ describe('CloseoutEffects', () => {
 
       expect(subject.quoteCreated$).toBeObservable(
         hot('-a', {
-          a: CloseoutActions.quoteCreatedSuccess({ quote })
+          a: CloseoutActions.quoteCreatedSuccess({ quote }),
         })
       );
     });
@@ -1804,7 +1812,7 @@ describe('CloseoutEffects', () => {
         tax: null,
         overhead: null,
         markup: null,
-        total: null
+        total: null,
       };
 
       const quoteResponse = cold('#', {}, errorResponse);
@@ -1814,8 +1822,8 @@ describe('CloseoutEffects', () => {
       }) as any;
 
       expect(subject.quoteCreated$).toBeObservable(
-        hot('-a', { 
-          a: CloseoutActions.quoteCreatedFailure({ quote }) 
+        hot('-a', {
+          a: CloseoutActions.quoteCreatedFailure({ quote }),
         })
       );
     });

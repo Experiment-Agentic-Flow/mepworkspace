@@ -22,6 +22,7 @@ describe('CloseoutFacade', () => {
   let actions$: ReplaySubject<any>;
   let facade: CloseoutFacade;
   let store: Store<TestSchema>;
+  const estimateId = '123451';
 
   beforeEach(() => {
     @NgModule({
@@ -103,8 +104,8 @@ describe('CloseoutFacade', () => {
   // Equipment
   it('loadEquipment() should dispatch LoadEquipment', () => {
     const spy = jest.spyOn(store, 'dispatch');
-    facade.loadEquipment();
-    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadEquipment());
+    facade.loadEquipment(estimateId);
+    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadEquipment(estimateId));
   });
 
   it('unloadEquipment() should dispatch UnloadEquipment', () => {
@@ -129,8 +130,8 @@ describe('CloseoutFacade', () => {
   // General expense
   it('loadGeneralExpense() should dispatch LoadGeneralExpense', () => {
     const spy = jest.spyOn(store, 'dispatch');
-    facade.loadGeneralExpense();
-    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadGeneralExpense());
+    facade.loadGeneralExpense(estimateId);
+    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadGeneralExpense(estimateId));
   });
 
   it('unloadGeneralExpense() should dispatch UnloadGeneralExpense', () => {
@@ -158,7 +159,7 @@ describe('CloseoutFacade', () => {
 
     it('should expose a success stream that emits the quotes that have successfully loaded', () => {
       const emits = [];
-      const loadedQuotes = [{ description: 'quote-1' }, { description: 'quote-2'}] as CloseoutQuote[];
+      const loadedQuotes = [{ description: 'quote-1' }, { description: 'quote-2' }] as CloseoutQuote[];
       facade.quoteLoadedSuccess$.subscribe((action) => emits.push(action));
 
       // Act
@@ -220,8 +221,8 @@ describe('CloseoutFacade', () => {
   // Subcontractors
   it('loadSubcontractors() should dispatch LoadSub', () => {
     const spy = jest.spyOn(store, 'dispatch');
-    facade.loadSubcontractors();
-    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadSub());
+    facade.loadSubcontractors(estimateId);
+    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadSub(estimateId));
   });
 
   it('unloadSubcontractors() should dispatch UnloadSubcontractors', () => {
