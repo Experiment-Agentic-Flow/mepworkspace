@@ -11,6 +11,8 @@ import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-asse
 import { CommonModule } from '@angular/common';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { M } from '@angular/material/ripple.d-BT30YVLB';
+import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
@@ -51,6 +53,7 @@ describe('DesignationsAutoCreateComponent ', () => {
         MockComponent(DesignationsDrawingThumbnailsListComponent),
         MockComponent(CanvasLayoutComponent),
         MockComponent(CanvasLassoToolbarComponent),
+        MockComponent(AiDesignationsPreviewPanelComponent),
         TranslocoTestingModule.forRoot({
           langs: { en: translations },
           translocoConfig: {
