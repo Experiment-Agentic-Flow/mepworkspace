@@ -164,7 +164,7 @@ export class AiDesignationsOrchestratorEffects {
         automaticReconnect: true,
       });
     }else{
-      return signalrConnected({
+      return ngrxSignalr.signalrConnected({
         hubName: this.aiDesignationsSagaHub.hubName,
         url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
         connectionId: hub.connectionId,

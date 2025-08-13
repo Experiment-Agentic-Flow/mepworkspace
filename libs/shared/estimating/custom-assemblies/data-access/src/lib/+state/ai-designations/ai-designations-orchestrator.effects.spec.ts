@@ -8,7 +8,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
+import { connect, EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import * as AiDesignationsOrchestratorActions from './ai-designations.actions';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import {  ngrxSignalr } from './ai-designations-orchestrator.effects';
@@ -71,7 +71,7 @@ describe('AiDesignationsOrchestratorEffects', () => {
   });
 
   describe('createAiDesignationsHub$', () => {
-    it('should create the ai designations hub', () => {
+    it('should create the ai designations hub if not already created', () => {
       const userId = 'userId';
       const estimateId = '1098765';     
       authenticateApi.userId$ = of(userId);
@@ -102,6 +102,47 @@ describe('AiDesignationsOrchestratorEffects', () => {
       expect(subject.createAiDesignationsHub$).toBeObservable(
         hot('a|', {
           a: { type: 'fake-createSignalRHub', hub: expectedHub },
+        })
+      );
+    });
+
+    it('should return the current hub if already created', () => {
+      const userId = 'userId';
+      const estimateId = '1098765';     
+      authenticateApi.userId$ = of(userId);
+
+      jest.spyOn(ngrxSignalr, 'findHub').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          connectionId: '1234567',
+        };
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'signalrConnected').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-signalRHubConnected',
+          hub: _hub,
+        };
+      }) as any);
+
+      const expectedHub = {
+        url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+        hubName: aiDesignationsSagaHub.hubName,        
+        connectionId: '1234567',
+      };
+
+      actions$ = hot('a|', { a: AiDesignationsOrchestratorActions.startGetAiDesignations(
+        { 
+          aiDesignationsRequest: <any> {
+            estimateId: estimateId,
+          }
+        }) 
+      }) as any;
+
+      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
+
+      expect(subject.createAiDesignationsHub$).toBeObservable(
+        hot('a|', {
+          a: { type: 'fake-signalRHubConnected', hub: expectedHub },
         })
       );
     });

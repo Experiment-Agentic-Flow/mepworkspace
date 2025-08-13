@@ -55,4 +55,20 @@ describe('AiDesignations Selectors', () => {
       expect(result).toEqual(expected);
     });
   });
+
+  describe('getAiDesignationsOrchestrationRequest ()', () => {
+    it('should return the current ai Designations Orchestration Request value', () => {
+      const expected = {
+      drawingSnapshotUrl: 'testurl',
+      correlationId: '',         
+      drawingId: "Test 1234",
+      estimateId: '1098765',
+    };
+      storeState[ASSEMBLIES_FEATURE_KEY].aiDesignationsOrchestrationRequest = <any>expected;
+
+      const result = aiDesignationsQuery.getAiDesignationsOrchestrationRequest(storeState);
+
+      expect(result).toEqual(expected);
+    });
+  });
 });
