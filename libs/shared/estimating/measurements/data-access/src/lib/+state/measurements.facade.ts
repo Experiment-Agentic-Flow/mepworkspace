@@ -1,5 +1,6 @@
 import { effect, Injectable, signal } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementsEvents } from '@hcworkspace/shared/estimating/measurements/api';
 import { Measurement, MeasurementPatch } from '@hcworkspace/shared/estimating/measurements/model';
@@ -11,7 +12,6 @@ import { MeasurementService } from '../services/measurement.service';
 import { MeasurementsMapper } from '../util/measurements-mapper';
 import { MeasurementsActions } from './measurements.actions';
 import { getIsSummaryDownloadInProgress, getIsSummaryOpen, getTrackingMeasurements } from './measurements.selectors';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({ providedIn: 'root' })
 export class MeasurementsFacade {
@@ -125,11 +125,12 @@ export class MeasurementsFacade {
       );
       const workspaceNamesById: Record<string, string> = {};
       visibleAnnotationGroups.forEach((group) => {
+        const annotation = group.annotations[0];
         if (
-          group.annotations[0].groupType === AnnotationGroupType.rectangularWorkspace ||
-          group.annotations[0].groupType === AnnotationGroupType.polygonWorkspace
+          annotation.groupType === AnnotationGroupType.rectangularWorkspace ||
+          annotation.groupType === AnnotationGroupType.polygonWorkspace
         ) {
-          workspaceNamesById[group.annotations[0].id] = group.annotations[0].label;
+          workspaceNamesById[annotation.id] = annotation.label;
         }
       });
       const selectedDrawingMeasurements = this.measurementsMapper.fromAnnotationGroups(
