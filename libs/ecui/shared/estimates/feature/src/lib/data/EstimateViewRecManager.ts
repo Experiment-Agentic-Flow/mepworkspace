@@ -34,11 +34,12 @@ import { TotalsPageRowItem, TotalsPageRowItemType } from './totalspagerowitem';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { TotalsPageItem } from './totalspageitem';
 import { WbsItem } from './WbsItem';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { EstimateInfoComponent } from '../components/estimate/estimate-info/estimate-info.component';
 import { Pass } from '../data/pass';
 import { PassesChange, TakeoffCalculatorService, TakeoffCalculatorMessageKey } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
+import { HttpErrorResponse } from '@angular/common/http';
 
 export class EstimateViewRecManager implements UndoableViewRecManager {
   public fieldValueGetter: (dataItem: object, fieldName: string) => any;
@@ -59,7 +60,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   public fieldChangeCheckerAllowed: (dataItem: object, fieldName: string, changeMethod: ChangeMethod) => boolean;
   public recordTypeIdGetter: (dataItem: object) => string;
   public recordDeleteCheckerAllowed: (dataItem: object, changeMethod: ChangeMethod) => boolean;
-  public orderOverride: (dataItem: object, fieldNme: string, datType: DataType, value: any) => number;
+  public orderOverride: (dataItem: object, fieldName: string, dataType: DataType, value: any) => number;
   public viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;
   public batchChangeEnd: (type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void) => void;
@@ -260,7 +261,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
             else if (fieldName === FieldPath.nameof<WbsItem>("isAlternateChildrenExclusive") && (wbsItem.isLowestLevel || wbsItem.isUnassignedWbsItem))
                 text = "";
             else if (fieldName === FieldPath.nameof<WbsItem>("name") && wbsItem.isUnassignedWbsItem)
-                text = wbsItem.estimate.info.alternateBaseEstimateName;
+                text = wbsItem.estimate.estimateInfo.sections.wbs.alternateBaseEstimateName;
         } else {
             if (fieldName === FieldPath.nameof<WbsItem>("name") && wbsItem.isUnassignedWbsItem) {
                 text = wbsItem.estimate.unassignedWbsItemName;        
@@ -1073,12 +1074,6 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
       }
     }
   }
-}
-
-@Injectable({ providedIn: "root" })
-export class EstimateItemNotifier {
-  itemsUpdated = new EventEmitter<string[]>();
-  itemsDeleted = new EventEmitter<EstimateItem[]>();  
 }
 
 

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CableSheathedCpcComponent } from './cable-sheathed-cpc.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, GenericCpcConductor, GenericCpcConductorOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
 import { signal } from '@angular/core';

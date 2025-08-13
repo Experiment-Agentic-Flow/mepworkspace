@@ -40,5 +40,10 @@
             background-color: $col_trimble_gray_light;
         }
     }
+    
+    // Supplier dropdown
+    .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table .dx-row > td[aria-colindex="2"] {
+        padding: 0;
+    }
 }
     

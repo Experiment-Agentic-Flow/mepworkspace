@@ -70,7 +70,8 @@ export const broadcastFinishTakeoffFromSplitTakeoff = createAction(
 );
 
 export const broadcastCommitTakeoffFromSplitDrawing = createAction(
-  '[Split Window Drawing Broadcast] Commit Takeoff From Split Drawing'
+  '[Split Window Drawing Broadcast] Commit Takeoff From Split Drawing',
+  (payload: AnnotationGroup[]) => ({ payload })
 );
 
 export const broadcastCancelTakeoffFromSplitDrawing = createAction(
@@ -91,18 +92,20 @@ export const broadcastCountCleared = createAction('[Split Window Drawing Broadca
 
 export const broadcastLengthCleared = createAction('[Split Window Drawing Broadcast Takeoff Measure] Length Cleared');
 
-export const broadcastUpdateLineItemByChangingAnnotationGroup = createAction(
-  '[Split Window Drawing Broadcast] Update Line Item By Changing Annotation Group',
+export const broadcastUpdateLineItemsByChangingAnnotationGroups = createAction(
+  '[Split Window Drawing Broadcast] Update Line Items By Changing Annotation Groups',
   (payload: {
-    itemIds: string[];
-    annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-    actionType: ActionType;
+    batchToSend: {
+      itemIds: string[];
+      annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+      actionType: ActionType;
+    }[];
   }) => ({ payload })
 );
 
-export const broadcastUpdateAnnotationGroupSuccess = createAction(
-  '[Split Window Drawing Broadcast] Update Annotation Group Success',
-  (payload: { annotationGroup: AnnotationGroup }) => ({ payload })
+export const broadcastUpdateAnnotationGroupsSuccess = createAction(
+  '[Split Window Drawing Broadcast] Update Annotation Groups Success',
+  (payload: { annotationGroups: AnnotationGroup[] }) => ({ payload })
 );
 
 export const broadcastUpdateTakeoffSuccess = createAction(
@@ -114,7 +117,7 @@ export const broadcastDeleteLineItemsByAnnotationsSuccess = createAction(
   '[Split Window Drawing Broadcast] Delete Line Items By Annotations Success'
 );
 
-export const broadcastUpdateLineItemByChangingAnnotationGroupFailure = createAction(
+export const broadcastUpdateLineItemsByChangingAnnotationGroupsFailure = createAction(
   '[Split Window Drawing Broadcast] Update Line Item Annotation Group Failure'
 );
 
@@ -142,9 +145,9 @@ export const broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess = createAct
 
 export const broadcastTakeoffFailure = createAction('[Split Window Drawing Broadcast] Takeoff Commit Failure');
 
-export const broadcastSaveAnnotationGroups = createAction(
-  '[Split Window Drawing Broadcast] Save Annotation Groups',
-  (payload: AnnotationGroupSaveObject[]) => ({ payload })
+export const broadcastSaveAnnotationGroupsSuccess = createAction(
+  '[Split Window Drawing Broadcast] Save Annotation Groups Success',
+  props<{ annotationGroups: AnnotationGroupSaveObject[] }>()
 );
 
 export const broadcastSetIsWindowDrawingDisabled = createAction(
@@ -189,7 +192,21 @@ export const broadcastUpdateTakeoffByScaleChange = createAction(
 
 export const broadcastUpdateTakeoffByScaleChangeSuccess = createAction(
   '[Split Window Drawing Broadcast] Update Takeoff By Scale Change Success',
+  props<{ drawingId: string; newScale: Scale }>()
+);
+
+export const broadcastUpdateTakeoffByScaleChangeFailed = createAction(
+  '[Split Window Drawing Broadcast] Update Takeoff By Scale Change Failed',
   props<{ drawingId: string }>()
+);
+
+export const broadcastEndRunThroughCanvasManager = createAction(
+  '[Split Window Drawing Broadcast] End Run Through Canvas Manager'
+);
+
+export const broadcastEditTypicalSuccess = createAction(
+  '[Split Window Drawing Broadcast] Edit Typical Success',
+  props<{ annotationGroupIdList: string[] }>()
 );
 
 export const SplitWindowBroadcastActions = {
@@ -209,16 +226,16 @@ export const SplitWindowBroadcastActions = {
   broadcastSetCurrentAnnotationGroup,
   broadcastCountCleared,
   broadcastLengthCleared,
-  broadcastUpdateLineItemByChangingAnnotationGroup,
+  broadcastUpdateLineItemsByChangingAnnotationGroups,
   broadcastDeleteLineItemsByAnnotationsSuccess,
-  broadcastUpdateLineItemByChangingAnnotationGroupFailure,
+  broadcastUpdateLineItemsByChangingAnnotationGroupsFailure,
   broadcastCancelLinkAnnotation,
   broadcastToggleTakeoffOnDrawingCompare,
   broadcastTakeoffSuccess,
   broadcastTakeoffThroughSagaSuccess,
   broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess,
   broadcastTakeoffFailure,
-  broadcastSaveAnnotationGroups,
+  broadcastSaveAnnotationGroupsSuccess,
   broadcastSetIsWindowDrawingDisabled,
   broadcastSetIsWindowDrawingLoaded,
   broadcastTakeoffCreated,
@@ -227,7 +244,10 @@ export const SplitWindowBroadcastActions = {
   broadcastDeleteTakeoffSuccess,
   broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   broadcastUpdateTakeoffByScaleChange,
-  broadcastUpdateAnnotationGroupSuccess,
+  broadcastUpdateAnnotationGroupsSuccess,
   broadcastUpdateTakeoffSuccess,
   broadcastUpdateTakeoffByScaleChangeSuccess,
+  broadcastUpdateTakeoffByScaleChangeFailed,
+  broadcastEndRunThroughCanvasManager,
+  broadcastEditTypicalSuccess
 };

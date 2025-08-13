@@ -10,6 +10,35 @@ h1 {
   margin: 0;
 }
 
+.loading-spinner-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  z-index: 1001;
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  .mep-spinner {
+    div {
+      border-color: $primary-prog-grey7 transparent transparent transparent;
+    }
+  }
+
+  .loading-spinner-text {
+    font-size: $font-size-18;
+    color: $primary-prog-grey9;
+    margin-top: 150px;
+    margin-left: 10px;
+    position: static;
+    display: block;
+    text-align: center;
+  }
+}
+
 .tree-view-subtitle {
   font-size: $font-size-12;
   font-weight: $font-weight-bold;
@@ -22,3 +51,18 @@ h1 {
 .tree-view-toggle-button {
   margin-right: 25px;
 }
+
+.tree-view-container {
+  max-height: 70vh;
+  overflow: auto;
+  scrollbar-color: #888 $primary-prog-grey1;
+  
+  ::ng-deep .dx-treeview-item.dx-state-hover {
+    // The background-color came from DevExtreme
+    // Both are here to override other DevExtreme styles
+    background-color: rgba(0,0,0,0.04) !important;
+    color: $primary-prog-grey9 !important;
+  }
+}
+
+

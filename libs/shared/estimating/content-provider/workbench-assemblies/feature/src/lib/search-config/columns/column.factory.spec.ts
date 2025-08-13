@@ -4,7 +4,7 @@ import {
   TranslocoService,
   TranslocoTestingModule,
   TRANSLOCO_SCOPE,
-} from '@ngneat/transloco';
+} from '@jsverse/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { ColumnFactory } from './column.factory';
 import { featureScopeName } from '../../transloco.scope';

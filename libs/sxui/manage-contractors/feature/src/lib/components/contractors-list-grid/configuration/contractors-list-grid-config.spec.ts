@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ContractorsListGridColumnDefinition } from './contractors-list-grid-column-definition';
 import { MockService } from 'ng-mocks';
 import { ContractorsListGridConfig } from './contractors-list-grid-config';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('ContractorsListGridConfig', () => {
   beforeEach(() => {

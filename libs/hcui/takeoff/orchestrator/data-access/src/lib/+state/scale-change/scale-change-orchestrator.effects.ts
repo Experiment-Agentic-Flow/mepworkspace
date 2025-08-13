@@ -4,7 +4,7 @@ import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItemService } from '@hcworkspace/takeoff/estimate/data-access';
 import { TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { of, throwError } from 'rxjs';
 import { catchError, concatMap, switchMap, take } from 'rxjs/operators';

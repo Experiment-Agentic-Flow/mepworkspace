@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/hcui/closeout/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
+import { getBrowserCultureLang, TranslocoService } from '@jsverse/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { cloneDeep } from 'lodash';

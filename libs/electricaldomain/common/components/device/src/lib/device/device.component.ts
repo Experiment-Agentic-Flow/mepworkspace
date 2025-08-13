@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, OnInit, Output, WritableSignal, effect, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { timer } from 'rxjs';
 import { getDeviceName, provideUiConfig } from '../../../../../data-access/src/lib/common.functions';
 import { CircuitProtectionDeviceType, DefaultRegulation, DeviceUseCase, ProtectiveDevice, Regulation } from '../../../../../data-access/src/lib/common.models';
@@ -38,6 +38,7 @@ export class DeviceComponent implements OnInit {
   @Input({ required: false }) ocpdHasRcd: boolean | undefined;
   @Input({ required: false }) ocpdHasAfdd: boolean | undefined;
   @Input({ required: false }) regulation: Regulation | undefined;
+  @Input() isInputEnabledValue: boolean | undefined;
 
   @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   @Output() removeDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
@@ -152,5 +153,9 @@ export class DeviceComponent implements OnInit {
       return !uiconfig.visible && !this.showDeviceDetails() && !this.rcdCannotBeSelected() && !this.afddCannotBeSelected();
     }
     return false;
+  }
+
+  get isInputEnabled(): boolean {
+    return this.isInputEnabledValue !== undefined ? this.isInputEnabledValue : true;
   }
 }

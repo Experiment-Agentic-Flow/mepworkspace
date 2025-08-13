@@ -27,9 +27,9 @@
     "conversionsFailed": "[conversions failed]",
     "drawingsFailedConversion": "[drawings failed conversion.]",
     "drawingsFailedConversionPopover": "[These drawings failed converting]",
-    "editDrawingNumberTextUpdateError": "Fehler beim Aktualisieren des Zeichnungsnamens auf {{numberText}}",
     "editDrawingVersionTextUpdateError": "Fehler beim Aktualisieren des Zeichnungsnamens auf {{versionText}}",
-    "dismiss": "[Dismiss]"
+    "dismiss": "[Dismiss]",
+    "editDrawingNameAndNumberFailed": "[Failed to update drawing number and/or name]"
   },
   "takeoff": {
     "uploadNewDrawing": "Neue Zeichnung hochladen",
@@ -147,7 +147,7 @@
     "search": "Suchen",
     "drawingNameRequired": "Der Zeichnungsname ist erforderlich",
     "noScaleSelected": "Kein Massstab ausgewählt",
-    "uniqueNameValidation": "Bitte geben Sie einen eindeutigen Namen für die Zeichnung ein",
+    "uniqueNameValidation": "[Drawing number and name combination must be unique]",
     "drawingStatus": {
       "none": "Keiner",
       "inProgress": "In Bearbeitung",

@@ -15,7 +15,9 @@ export const mapToEstimateLineItem = (
     catalogNumber: takeoff.catalogNumber,
     children: estimateLineItem.children ? mapChildEstimateLineItems(drawing, estimateId, estimateLineItem) : null,
     discountMultiplier: estimateLineItem.discountMultiplier == null ? 1 : estimateLineItem.discountMultiplier,
-    drawingId: drawing ? drawing.id : estimateId,
+    // For the drawingId we use the estimateLineItem.drawingId for the MPR and normal takeoff,
+    // drawing.drawingId when takeoff a non linked line item or estimateId
+    drawingId: estimateLineItem?.drawingId ?? (drawing ? drawing.id : estimateId),
     estimateId: estimateId,
     id: takeoff.id ?? estimateLineItem.id,
     isAssembly: estimateLineItem.isAssembly,
@@ -36,7 +38,7 @@ export const mapToEstimateLineItem = (
     quantity: takeoff.measureType === ItemMeasureType.Count ? takeoff.count : takeoff.length,
     unitPrice:
       estimateLineItem.priceOrigin === PriceOrigin.CompanyDefined ||
-      estimateLineItem.priceOrigin === PriceOrigin.CompanyDiscounted 
+      estimateLineItem.priceOrigin === PriceOrigin.CompanyDiscounted
         ? estimateLineItem.unitPrice
         : takeoff.pricing.price,
     priceOrigin: estimateLineItem.priceOrigin,
@@ -55,7 +57,7 @@ const mapChildEstimateLineItems = (
     const child = {
       ...childItem,
       id: childItem.id ?? Guid.create().toString(),
-      drawingId: drawing?.id,
+      drawingId: estimateLineItem?.drawingId ?? drawing?.id,
       estimateId: estimateId,
       discountMultiplier: childItem.discountMultiplier ?? 1,
       origin: Origin.Manual,

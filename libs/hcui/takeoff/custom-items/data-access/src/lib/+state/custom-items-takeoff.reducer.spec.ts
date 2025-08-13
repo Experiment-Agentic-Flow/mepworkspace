@@ -8,6 +8,7 @@ import { CustomItemsTakeoffState, customItemsTakeoffReducer, initialState } from
 import * as CustomItemsTakeoffSearchActions from './containers/custom-items-takeoff-search/custom-items-takeoff-search.actions';
 import * as CustomItemsTakeoffAction from './custom-items-takeoff.actions';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import * as TakeoffActions from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('CustomItemsTakeoffReducer', () => {
   let state: CustomItemsTakeoffState;
@@ -136,6 +137,24 @@ describe('CustomItemsTakeoffReducer', () => {
 
         expect(result.contentSize).toEqual(expectedResult);
       });
+    });
+  });
+
+    describe('takeoffCommitSuccess', () => {
+    it('should reset isDisplayTakeoffCustomItemPanel and isDisplayCreateCustomItemPanel to false', () => {
+      const result = customItemsTakeoffReducer(state, TakeoffActions.CoreTakeoffAction.takeoffCommitSuccess());
+
+      expect(result.isDisplayTakeoffCustomItemPanel).toEqual(false);
+      expect(result.isDisplayCreateCustomItemPanel).toEqual(false);
+    });
+  });
+
+  describe('takeoffEditSuccess', () => {
+    it('should reset isDisplayTakeoffCustomItemPanel and isDisplayCreateCustomItemPanel to false', () => {
+      const result = customItemsTakeoffReducer(state, TakeoffActions.CoreTakeoffAction.takeoffEditSuccess());
+
+      expect(result.isDisplayTakeoffCustomItemPanel).toEqual(false);
+      expect(result.isDisplayCreateCustomItemPanel).toEqual(false);
     });
   });
 });

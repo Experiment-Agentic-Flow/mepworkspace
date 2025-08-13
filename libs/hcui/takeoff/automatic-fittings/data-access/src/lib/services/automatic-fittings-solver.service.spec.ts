@@ -1,11 +1,15 @@
 /* eslint-disable @typescript-eslint/consistent-type-assertions */
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AnnotationGroup,
+  LengthTakeoffAnnotation,
+  LengthTakeoffLineAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { AutomaticFittingsSolverService } from './automatic-fittings-solver.service';
-import { AnnotationGroup, LengthTakeoffAnnotation, LengthTakeoffLineAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('AutomaticFittingsSolverService', () => {
   const translocoServiceStub = {
@@ -27,8 +31,8 @@ describe('AutomaticFittingsSolverService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -150,24 +154,28 @@ describe('AutomaticFittingsSolverService', () => {
 
   it('should return a partial the line item bend solution on getLineItemPartialSolution()', () => {
     const automaticFittingsSolverService = TestBed.inject(AutomaticFittingsSolverService);
+    const testDrawingId = 'test-drawing-id';
 
     const result = automaticFittingsSolverService.getLineItemPartialSolution(
       45,
       'annotationGroupId',
-      'annotationId'
+      'annotationId',
+      testDrawingId
     );
 
     const expectedResult = {
       annotationGroupId: 'annotationGroupId',
       annotationId: 'annotationId',
       annotationProperties: {
-        annotationSourceName: null
+        annotationSourceName: null,
       },
       catalog: Catalog.Custom,
       discountMultiplier: 1,
+      drawingId: testDrawingId,
       isAutomaticFitting: true,
       isAssembly: false,
-      itemDescription: 'takeoffAutomaticFittings.automaticFittings.bend 45 takeoffAutomaticFittings.automaticFittings.degree',
+      itemDescription:
+        'takeoffAutomaticFittings.automaticFittings.bend 45 takeoffAutomaticFittings.automaticFittings.degree',
       itemId: null,
       itemType: '',
       labor: 0,
@@ -183,7 +191,7 @@ describe('AutomaticFittingsSolverService', () => {
       quantity: 1,
       sizeString: null,
       sizes: [],
-      unitPrice: 0
+      unitPrice: 0,
     };
     const { id, ...actualResult } = result;
 

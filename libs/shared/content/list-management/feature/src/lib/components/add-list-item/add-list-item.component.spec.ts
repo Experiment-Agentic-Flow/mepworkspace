@@ -3,7 +3,7 @@ import { AddListItemComponent } from './add-list-item.component';
 import { ContentListItemFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { OperationToastService } from '../../services/operation-toast.service';
 import {
   ContentSearchComponent,
@@ -97,6 +97,7 @@ describe('AddListItemComponent', () => {
       expect(searchComponent.options.providers).toEqual(searchConfigs);
       expect(searchComponent.options.search.rememberLastUsedProvider).toBeTruthy();
       expect(searchComponent.options.search.lastUsedProviderLocalStorageKey).toEqual('last-used-provider-add-list-item-test-user-id');
+      expect(searchComponent.options.searchResults.pageSize).toEqual(50);
     });
   });
 

@@ -8,7 +8,7 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { hot } from 'jest-marbles';
 import { MockDirectives, MockService } from 'ng-mocks';
 import { of, throwError } from 'rxjs';
@@ -277,6 +277,32 @@ describe('ViewsPanelComponent', () => {
 
         expect(resetSpy).not.toHaveBeenCalled();
         expect(component.allViews.length).toBe(2);
+      });
+    });
+
+    it('should map views to include drawingName from drawings', () => {
+      const viewsFacade = TestBed.inject(ViewsFacade);
+      const drawingsApi = TestBed.inject(DrawingsApi);
+
+      viewsFacade.allViews$ = of(<any>[
+        { id: 'view1', name: 'View1', drawingId: 'drawing1' },
+        { id: 'view2', name: 'View2', drawingId: 'non-existent' }
+      ]);
+      drawingsApi.allActiveDrawings$ = of(<any>[
+        { id: 'drawing1', name: 'First Drawing' }
+      ]);
+    
+      fixture = TestBed.createComponent(ViewsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const expected = [
+        { id: 'view1', name: 'View1', drawingId: 'drawing1', drawingName: 'First Drawing' },
+        { id: 'view2', name: 'View2', drawingId: 'non-existent', drawingName: '' }
+      ] as ExtendedView[];
+      
+      component.extendedViews$.subscribe((result) => {
+        expect(result).toEqual(expected);
       });
     });
   });

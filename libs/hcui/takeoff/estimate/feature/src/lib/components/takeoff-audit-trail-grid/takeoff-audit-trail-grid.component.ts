@@ -13,25 +13,28 @@ import {
   TemplateRef,
   ViewChild,
   ViewContainerRef,
+  computed,
+  effect,
   inject,
   output,
-  effect,
   signal,
-  computed,
 } from '@angular/core';
-import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { Router } from '@angular/router';
 import {
+  AssemblyCategory,
   AssemblyType,
   Catalog,
   CatalogTranslated,
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -54,22 +57,21 @@ import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest, merge, of } from 'rxjs';
 import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-flags';
+import { ContentViewTypeService } from '../../services/content-view-type.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridExtensionMethods } from './configuration/takeoff-audit-trail-grid-extension-methods';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
-import { ContentViewTypeService } from '../../services/content-view-type.service';
+import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -134,13 +136,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   private readonly isScaleChangeEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
   private readonly isDesignationsEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations);
+  private itemUpdates: Signal<number | null> = inject(EstimateItemUpdateNotificationsService).getEstimateItemUpdates();
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
   @Input() dataSource: DataSource;
 
   @Input() hasGraphicalTakeoff: boolean = false;
-
   @Output() selectedItemId = new EventEmitter<string>();
   @Output() editSelectedRowClicked = new EventEmitter<EstimateLineItem>();
   @Output() replaceSelectedRowClicked = new EventEmitter<EstimateLineItem>();
@@ -187,6 +189,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       const node = this.hcuiWbsApi.lastCreatedNode();
       if (this.hcuiWbsApi.createNodeSuccess() && node) {
         this.updateWbsFilterDataSource(node.treeId);
+      }
+    });
+
+    effect(() => {
+      const update = this.itemUpdates();
+      if (update) {
+        // Refresh the audit trail when an estimate item is updated
+        this.refreshGrid();
+        // Clear expanded rows to force assemblies and typicals to reload
+        this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
       }
     });
   }
@@ -345,11 +357,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           if (selectedItem.catalog === Catalog.Typical) {
             this.openEditTypicalsDialog(selectedItem);
           } else {
+            if (selectedItem.assemblyCategory === AssemblyCategory.Designation) {
+              this.showEditAssembly(selectedItem);
+              return;
+            }
+
             this.canEditAssembly(selectedItem.estimateId, selectedItem.id).subscribe((canEdit) => {
               if (canEdit) {
-                this.editSelectedRowClicked.emit(selectedItem);
-                this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedItem);
-                this.selectedItemsSignalService.setSelectedItems([selectedItem]);
+                this.showEditAssembly(selectedItem);
               } else {
                 this.showCannotEditAssemblyMessage.next(true);
               }
@@ -413,16 +428,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           .pipe(
             map(
               (rows) =>
-                rows.length != 1 ||
-                rows.every((row) => row.annotationGroupId !== null || row.catalog === Catalog.Typical)
+                rows.length != 1 || rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
             )
           ),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
-              rows?.length == 1 &&
-              !rows.every((row) => row.annotationGroupId !== null || row.catalog === Catalog.Typical)
+              rows?.length == 1 && !rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
                 ? this.translocoService.translate('estimateTakeoffFeature.linkButtonTooltip')
                 : this.translocoService.translate('estimateTakeoffFeature.disabledLinkButtonTooltip')
             )
@@ -442,17 +455,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             map(
               (rows) =>
                 rows.length != 1 ||
-                rows.every(
-                  (row) => row.annotationGroupId === null || row.isAutomaticFitting || row.catalog === Catalog.Typical
-                )
+                rows.every((row) => !row.annotationGroupId || row.isAutomaticFitting || row.catalog === Catalog.Typical)
             )
           ),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            if (
-              rows?.length == 1 &&
-              rows.every((row) => row.annotationGroupId !== null && row.catalog !== Catalog.Typical)
-            ) {
+            if (rows?.length == 1 && rows.every((row) => !!row.annotationGroupId && row.catalog !== Catalog.Typical)) {
               if (rows.every((row) => row.isAutomaticFitting)) {
                 return this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip');
               } else {
@@ -593,6 +601,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     );
   }
 
+  private showEditAssembly(selectedItem: EstimateLineItem) {
+    this.editSelectedRowClicked.emit(selectedItem);
+    this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedItem);
+    this.selectedItemsSignalService.setSelectedItems([selectedItem]);
+  }
+
   ngOnInit() {
     this.typicalsApi.editTypicalSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe((result) => {
       this.estimateTakeoffFacade.auditTrailRowUpdated(result.typicalHeaderId);
@@ -630,6 +644,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       });
 
     this.gridOptions.dataSource = this.dataSource;
+    this.gridOptions.sorting.mode = 'single';
 
     combineLatest([this.hcuiWbsApi.wbsNodesList$, this.hcuiEstimatesApi.estimateWbsTreeList$])
       .pipe(takeWhile(() => this.isAlive))
@@ -679,11 +694,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.graphicalTakeoffFacade.updateTakeoffSuccess$
       .pipe(
+        withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$),
         takeUntil(this.unsubscribe$),
         filter(() => this.isUpdateFaultToleranceEnabled())
       )
-      .subscribe(() => {
+      .subscribe(([annotationsGroupIds, auditTrailExpandedRowDetails]) => {
         this.reloadGrid();
+        auditTrailExpandedRowDetails.forEach((item) => {
+          if (item.lineItems.some((lineItem) => annotationsGroupIds.includes(lineItem.annotationGroupId))) {
+            this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
+          }
+        });
       });
 
     combineLatest([
@@ -713,13 +734,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     combineLatest([
       this.takeoffOrchestratorApi.updateScaleInformation$,
-      this.annotationsApi.isAnnotationGroupUpdated$,
+      this.annotationsApi.isAnnotationGroupsUpdated$,
       this.annotationsApi.isAnnotationGroupDeleted$,
     ])
       .pipe(
         filter(
-          ([updateScaleInformation, isAnnotationGroupUpdated, isAnnotationGroupDeleted]) =>
-            updateScaleInformation?.success || isAnnotationGroupUpdated || isAnnotationGroupDeleted
+          ([updateScaleInformation, isAnnotationGroupsUpdated, isAnnotationGroupDeleted]) =>
+            updateScaleInformation?.success || isAnnotationGroupsUpdated || isAnnotationGroupDeleted
         ),
         takeUntil(this.unsubscribe$)
       )

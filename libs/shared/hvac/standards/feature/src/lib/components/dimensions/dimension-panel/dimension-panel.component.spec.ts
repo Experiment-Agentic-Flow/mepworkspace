@@ -7,7 +7,7 @@ import { Observable, of } from 'rxjs';
 import { CreateDimensionRequest, Dimension, Shape } from '@hcworkspace/shared/hvac/standards/model';
 import { FormBuilder, FormGroup, FormsModule } from '@angular/forms';
 import { UnitConversionService } from '../../../services/unit-conversion.service';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('DimensionPanelComponent', () => {
   let component: DimensionPanelComponent;

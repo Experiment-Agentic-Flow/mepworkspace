@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateCloseoutQuotesGridColumnDefinition } from './estimate-closeout-quotes-grid-column-definition';
 import { ValidationRule } from 'devextreme/common';
+import { ContactSelectCellTemplateComponent } from '@hcworkspace/shared-platform-mep-contacts-feature';
 
 describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
   beforeEach(() => {
@@ -51,46 +52,61 @@ describe('EstimateCloseoutQuotesGridColumnDefinition', () => {
           dataField: 'supplier',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
-          allowSorting: false,
-          allowFiltering: false,
+          allowSorting: true,
+          allowFiltering: true,
+          allowEditing: true,
           width: '15%',
-          cssClass: 'read-only-cell',
+          editCellTemplate: 'contactSelectTemplate',
+          customCellTemplate: {
+            templateName: 'contactSelectTemplate',
+            component: ContactSelectCellTemplateComponent,
+          },
         },
       },
       {
         propertyName: 'cost',
         expected: {
           dataField: 'cost',
+          dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
-          allowEditing: false,
-          cssClass: 'read-only-cell',      
+          allowEditing: true,
+          validationRules: [
+            { type: 'required', message: 'caption' },
+            { type: 'range', min: 0.00, message: 'caption' },
+          ] as ValidationRule[],     
         },
       },
       {
         propertyName: 'costAdjPercent',
         expected: {
           dataField: 'costAdjPercent',
+          dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: false,
-          allowEditing: false,
-          cssClass: 'read-only-cell',      
+          allowEditing: true,
+          validationRules: [
+            { type: 'range', min: 0.00, message: 'caption' },
+          ] as ValidationRule[],     
         },
       },
       {
         propertyName: 'costAdjAmount',
         expected: {
           dataField: 'costAdjAmount',
+          dataType: 'number',
           alignment: 'left',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
           allowSorting: false,
-          allowEditing: false,
-          cssClass: 'read-only-cell',      
+          allowEditing: true,
+          validationRules: [
+            { type: 'range', min: 0.00, message: 'caption' },
+          ] as ValidationRule[],       
         },
       },
       {

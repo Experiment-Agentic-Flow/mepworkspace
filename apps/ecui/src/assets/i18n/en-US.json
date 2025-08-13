@@ -1019,7 +1019,7 @@
   },
   "passes": {
     "nothingtoAdd": "There is nothing to Add.  Try entering one or more Variable Values.",
-    "nothingtoSubtract": "There is nothing to Subtract.  Try entering one or more Variable Values.",    
+    "nothingtoSubtract": "There is nothing to Subtract.  Try entering one or more Variable Values.",
     "conversionErrorSnackbar": "Could not apply the change to the Takeoff Quantity because of a unit conversion error.",
     "linkedToCanvas": "(2D Link)",
     "passPreviousButton": "Previous Pass",
@@ -1343,14 +1343,14 @@
     "createEstimate": {
       "title": "Create New Estimate",
       "estimateName": "Estimate name",
-      "projectSize": "Project Size",
-      "projectSizePlaceholder": "Optional",
+      "jobSize": "Job Size",
+      "jobSizePlaceholder": "Optional",
       "untitled": "Estimate"
     },
     "cannotMoveEstimate": {
       "title": "Cannot move this Estimate",
       "noProjects": "There are no Projects available to move into."
-    },    
+    },
     "takeoffItem": {
       "enterItemDescriptionPlaceholder": "Enter a description for Item",
       "enterAssemblyNamePlaceholder": "Enter a description for Assembly Header",
@@ -1396,6 +1396,42 @@
       "costLibraryItemsBatchUpdateFirstRequestPartialFailure": "Failed to update {{failedCount}} cost library items out of {{totalCount}}",
       "costLibraryItemsBatchUpdateSecondRequestFailure": "Failed to completely update {{failedCount}} cost library items out of {{totalCount}}",
       "costLibraryItemsBatchUpdateCompleteFailure": "Failed to update any cost library items. Error message {{errorMessage}}"
+    }
+  },
+
+  "estimateInfo": {
+    "dropList": {
+      "bidStatus": {
+        "cancelled": "Cancelled",
+        "lost": "Lost",
+        "submitted": "Submitted",
+        "won": "Won"
+      },
+      "estimateStatus": {
+        "approved": "Approved",
+        "cancelled": "Cancelled",
+        "draft": "Draft",
+        "pending": "Pending",
+        "submitted": "Submitted",
+        "workInProgress": "Work In Progress"
+      },
+      "estimateType": {
+        "civil": "Civil",
+        "commercial": "Commercial",
+        "government": "Government",
+        "industrial": "Industrial",
+        "institutional": "Institutional",
+        "other": "Other",
+        "residential": "Residential"
+      }        
+    },
+    "tabName": {
+      "jobEstimate": "Job/Estimate",  
+      "client": "Client",  
+      "custom": "Custom"  
+    },
+    "errorMessage": {
+      "updateFailedSectionFieldName": "Update to \"{{section}} {{fieldDisplayName}}\" failed."
     }
   },
 
@@ -1451,9 +1487,46 @@
       "isDeleted": "Is Deleted"
     },
     "estimate": {
-      "name": "Name",
-      "info_projectSize": "Project Size",
-      "info_projectUnit": "Project Unit"
+      "name": "Name"
+    },
+    "estimateInfo": {
+      "section": {
+        "jobEstimate": "Job/Estimate",  
+        "client": "Client",  
+        "wbs": "WBS",
+        "misc": "Miscellaneous"
+      },      
+      "jobEstimate" :  {
+        "jobSize": "Job Size",
+        "jobUnit": "Job Unit",
+        "jobCode": "Job Code",
+        "jobDuration": "Job Duration",
+        "estimateType": "Estimate Type",
+        "estimateStatus": "Estimate Status",
+        "estimatorName": "Estimator",
+        "startDate": "Job Start Date",
+        "bidDueDate": "Bid Due Date and Time",
+        "bidStatus": "Bid Status"
+      },
+      "client": {
+        "name": "Name",
+        "contact": "Contact",
+        "address1": "Address 1",
+        "address2": "Address 2",
+        "city": "City",
+        "stateOrProvince": "State or Province",
+        "postalCode": "ZIP/Postal Code",
+        "country": "Country",
+        "phoneNumber": "Phone Number",
+        "emailAddress": "Email Address",
+        "websiteAddress": "Website Address",
+        "faxNumber": "Fax Number"
+      },
+      "wbs" :  {
+        "attributeWbsTypeIds": "Add Items WBS Attributes",
+        "alternateWbsTypeIds": "Alternate WBS",
+        "alternateBaseEstimateName": "Alternate Base Estimate Name"
+      }      
     },
     "estimateItem": {
       "id": "Id",
@@ -1718,7 +1791,6 @@
   "drawings": {
     "title": "Drawings",
     "convertDrawing": "Failed to process drawing",
-    "editDrawingName": "Failed to update the drawing name to ",
     "physicalDrawing": "Physical Drawing",
     "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
     "drawingExportError": "The drawing could not be downloaded. Please try again.",
@@ -1975,6 +2047,10 @@
     "updatingItem": "Failed to update item",
     "creatingItem": "Failed to create item",
     "deletingItem": "Failed to delete item",
+    "updatingItems": "Failed to update items",
+    "creatingItems": "Failed to create items",
+    "deletingItems": "Failed to delete items",
+    "createUpdateDeleteItems": "Failed to create, update, and or delete items",
     "restoringItem": "Failed to restore item",
     "manipulateData": "Failed to manipulate assembly data",
     "fileNameMax": " Filename must be no more than 165 characters long",

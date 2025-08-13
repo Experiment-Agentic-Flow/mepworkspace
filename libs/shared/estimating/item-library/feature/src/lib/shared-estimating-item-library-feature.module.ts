@@ -5,8 +5,8 @@ import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/co
 import { CONTENT_LIST_ITEM_RESOLVER } from '@hcworkspace/shared/content/list-management/model';
 import { SharedEstimatingItemLibraryDataAccessModule } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { canDeactivate } from '@hcworkspace/shared/utilities/routing';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxFileUploaderModule, DxPopupModule, DxProgressBarModule, DxTooltipModule } from 'devextreme-angular';
 import { ImportItemsComponent } from './components/import/import-items.component';
 import { ItemLibraryToolbarComponent } from './components/item-library-toolbar/item-library-toolbar.component';

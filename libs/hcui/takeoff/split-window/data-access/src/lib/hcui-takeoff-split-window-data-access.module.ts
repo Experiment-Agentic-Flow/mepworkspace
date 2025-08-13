@@ -9,7 +9,7 @@ import {
 import { EffectsModule } from '@ngrx/effects';
 import { SplitWindowDrawingBroadcastEffects } from './+state/split-window-drawing-broadcast.effects';
 import { featureScopeFactory } from './transloco.scope';
-import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { SplitWindowDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-delete.orchestrator.effects';
 import { SplitWindowTakeoffLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-takeoff-link-unlink.orchestrator.effects';
 import { SplitWindowDrawingLinkUnlinkOrchestratorEffects } from './+state/split-window-orchestration/split-window-drawing/split-window-drawing-link-unlink.orchestrator.effects';
@@ -23,6 +23,7 @@ import { SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects } from './+sta
 import { SplitWindowDrawingApi } from '@hcworkspace/hcui/takeoff/split-window/api';
 import { SplitWindowDrawingApiService } from './api-services/split-window-drawing-api.services';
 import { SplitWindowDrawingCommandsEffects } from './+state/consumers/consume-split-window-drawing-commands.effects';
+import { SplitWindowDrawingUpdateByScaleChangeOrchestratorEffects } from './+state/split-window-orchestration/split-window-drawing/split-window-drawing-update-by-scale-change.orchestrator.effects';
 @NgModule({
   imports: [
     CommonModule,
@@ -41,6 +42,7 @@ import { SplitWindowDrawingCommandsEffects } from './+state/consumers/consume-sp
       SplitWindowTakeoffAutomaticFittingsOrchestratorEffects,
       SplitWindowDrawingDeleteOrchestratorEffects,
       SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects,
+      SplitWindowDrawingUpdateByScaleChangeOrchestratorEffects,
       SplitWindowDrawingCommandsEffects
     ]),
   ],

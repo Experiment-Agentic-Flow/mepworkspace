@@ -2,14 +2,14 @@
 <div class="tree-view-subtitle">Folder structure</div>
 
 <div class="tree-view-toggle-button">
-  <mep-toggle-button
-    [buttons]="buttons"
-    (selectedChange)="toggle($event)"
-  ></mep-toggle-button>
+  <mep-toggle-button [buttons]="buttons" (selectedChange)="toggle($event)"></mep-toggle-button>
 
-  <div [mepSpinner]="isLoading" mepSpinnerSize="large"></div>
+  <div *ngIf="isLoading" class="loading-spinner-container">
+    <div [mepSpinner]="true" mepSpinnerSize="large"></div>
+    <div class="loading-spinner-text">Loading...</div>
+  </div>
 </div>
-
+<div class="tree-view-container">
 <dx-tree-view
   *ngIf="!isLoading"
   [dataSource]="treeData"
@@ -21,6 +21,8 @@
   (onItemCollapsed)="onItemCollapsed($event)"
   (onItemRendered)="onItemRendered($event)"
   expandEvent="click"
+  selectionMode="single"
+  [scrollingEnabled]="false"
 >
   <div *dxTemplate="let row of 'item'" class="flat-template">
     <span [title]="row.text">{{ row.text }}</span>
@@ -29,3 +31,4 @@
     </span>
   </div>
 </dx-tree-view>
+</div>

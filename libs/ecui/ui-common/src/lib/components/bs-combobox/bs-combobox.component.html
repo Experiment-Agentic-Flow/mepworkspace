@@ -36,7 +36,7 @@
                         [ngClass]="['useEllipses', disabled ? 'disabled' : '']">
                         <span *ngIf="selectedItem?.text === '' || !selectedItem" class="placeholder-text">{{placeholder}}</span>
                         <span *ngIf="selectedItem" class="selected-text" [title]="selectedText"
-                            [style.paddingLeft]="(!leftIcon && !(itemFontIcon && selectedItem?.icon)) ? '0px':'6px'">{{selectedItem.text}}
+                            [style.paddingLeft]="(!leftIcon && !(itemFontIcon && selectedItem?.icon)) ? '8px':'6px'">{{selectedItem.text}}
                             <span *ngIf="childSelectedItem">({{childSelectedItem.text}})</span>
                         </span>
                     </div>
@@ -87,7 +87,7 @@
                         <a class="dropdown-item useEllipses centerVertical" [tabindex]="(item?.disabled || item?.childList?.length > 0) ? '-1' : '0'"  draggable ="false" name="dropdownitem"
                             [ngClass]="(item?.disabled || item?.childList?.length > 0) ? 'disabled' : ''"
                             [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize" [title]="item.text"
-                            href="javascript:void(0)" (click)="itemClicked(item, $event)" (mousedown)="itemClicked(item, $event)" (blur)="itemBlur()"
+                            (click)="itemClicked(item, $event)" (mousedown)="itemClicked(item, $event)" (blur)="itemBlur()"
                             (keyup)="onKeyUpChoice($event, item)" (keypress)="onKeyPress($event)"
                             style="height: 100% !important; color: #363545 !important;">
                             <div *ngIf="itemFontIcon" [style.font-size]="iconSize" class="centerVertical iconPadding">
@@ -113,7 +113,7 @@
                                 <!-- Combo item doesn't have url for router link -->
                                 <a class="dropdown-item useEllipses centerVertical" tabindex="0" draggable ="false" name="dropdownchilditem"
                                     [style.text-align]="itemTextAlign" [style.font-size]="itemFontSize"
-                                    [title]="child.text" href="javascript:void(0)" (click)="itemClicked(child, $event)"
+                                    [title]="child.text"  (click)="itemClicked(child, $event)"
                                     (keyup)="onKeyUpChoice($event, child)" (keypress)="onKeyPress($event)"
                                     style="height: 100% !important">
                                     <div style="font-size: 20px;margin-left: 20px;" class="centerVertical iconPadding">

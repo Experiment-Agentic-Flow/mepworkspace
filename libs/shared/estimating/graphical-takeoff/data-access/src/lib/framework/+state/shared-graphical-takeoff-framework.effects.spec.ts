@@ -20,7 +20,7 @@ import {
 import { DrawingViewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -685,6 +685,19 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         await TestBed.inject(ApplicationRef).whenStable();
         expect(translocoService.translate).toHaveBeenCalledWith('drawings.drawingExportError');
         expect(toastService.error).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('endRun$', () => {
+    it('should end the run with false parameter', () => {
+      actions$ = hot('-a', {
+        a: SharedGraphicalTakeoffActions.endRun(),
+      });
+
+      effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
+      expect(effects.endRun$).toSatisfyOnFlush(() => {
+        expect(canvasManager.endRun).toHaveBeenCalledWith(false);
       });
     });
   });

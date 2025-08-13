@@ -42,7 +42,7 @@
     "autoRenameDrawing": "Auto Rename",
     "renameCurrentDrawing": "Rename Drawing",
     "nameRequired": "Name is required",
-    "duplicateDrawingName": "Please enter a unique drawing name",
+    "duplicateDrawingName": "Drawing number and name combination must be unique",
     "cancel": "Cancel",
     "save": "Save",
     "calibrate": {
@@ -122,6 +122,9 @@
     "setActiveStyle": "Set Active Style",
     "setActiveLayer": "Set Active Layer"
   },
+  "aiSchedules": {
+    "previewPanelTooltip": "Preview Results"
+  },
   "canvas": {
     "endRun": "End Run",
     "cancelRun": "Cancel Run",
@@ -135,6 +138,8 @@
     "measurementSummary": "Measurement Summary",
     "addImage": "Add Image",
     "downloadActiveDrawing": "Download Active Drawing",
+    "lassoNotInUseToolTip": "Enable lasso mode to select a schedule table",
+    "lassoActiveToolTip": "Only one schedule can be selected at a time",
     "selection": {
       "onlyPoints": "Only points can be selected",
       "onlyPointsFromSameGroup": "Only points from the same run or group can be selected"

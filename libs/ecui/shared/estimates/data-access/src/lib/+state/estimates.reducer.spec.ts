@@ -55,7 +55,6 @@ describe('Estimates Reducer', () => {
     contentLanguage: string,
     isModelBased: boolean,
     projectName: string,
-    firstDrawingRotation?: number,
     firstDrawingThumbUri?: string,
     version?: number,
     subJobs?: SubJob[]
@@ -84,7 +83,6 @@ describe('Estimates Reducer', () => {
     contentLanguage,
     isModelBased,
     projectName,
-    firstDrawingRotation,
     firstDrawingThumbUri,
     version,
     subJobs,
@@ -127,7 +125,6 @@ describe('Estimates Reducer', () => {
           '',
           false,
           'projectName',
-          1,
           '',
           1,
           []
@@ -157,7 +154,6 @@ describe('Estimates Reducer', () => {
           '',
           false,
           'projectName',
-          1,
           '',
           1,
           []
@@ -205,7 +201,6 @@ describe('Estimates Reducer', () => {
           '',
           false,
           'projectName',
-          1,
           '',
           1,
           []

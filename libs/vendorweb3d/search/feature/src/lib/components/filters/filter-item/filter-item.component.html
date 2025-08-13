@@ -1,34 +1,32 @@
 <dx-select-box
+  #selectBox
   [dataSource]="filters"
-  [elementAttr]="{ id: 'fittingFilter', class: 'filter-select' }"
   valueExpr="key"
-  displayExpr="value"
-  fieldTemplate="field"
+  [displayExpr]="getDisplayExpr"
   [value]="activeValue"
+  [searchExpr]="['field']"
+  [placeholder]="' '"
+  [searchEnabled]="true"
+  [showClearButton]="false"
+  [dropDownOptions]="{ height: 'auto', maxHeight: 160 }"
+  [ngClass]="{ selected: activeValue !== DEFAULT_FILTER_VALUE }"
+  [style.width.px]="isExpanded ? width : null"
+  [disabled]="filters?.length < minOptions || showCategories"
   (onValueChanged)="onValueChanged($event)"
   (onOpened)="onOpened()"
   (onClosed)="onClosed()"
-  [dropDownOptions]="{ height: 'auto', maxHeight: 160 }"
-  [ngClass]="{ selected: activeValue !== DEFAULT_FILTER_VALUE }"
-  [disabled]="filters?.length < minOptions || showCategories"
+  [elementAttr]="{ class: 'filter-select' }"
 >
-  <div *dxTemplate="let data of 'field'">
-    <div class="select-field">
-      <div>
-        {{ data.value }}
-        <span
-          *ngIf="filters[0].field !== data.field"
-          class="clear-filter-button"
-          (click)="clearFilterSelection($event)"
-        ></span>
-      </div>
-      <dx-text-box [value]="" [width]="0" [readOnly]="true"> </dx-text-box>
-    </div>
-  </div>
   <div *dxTemplate="let data of 'item'">
-    <div class="filter-item">{{ data.field }}</div>
-  </div>
+      <div class="filter-item">{{ data.field }}</div>
+    </div>
+
   <div *dxTemplate="let data of 'dropDownButton'">
+    <span
+      *ngIf="activeValue && activeValue !== DEFAULT_FILTER_VALUE"
+      class="clear-filter-button"
+      (click)="clearFilterSelection($event)"
+    ></span>
     <img
       [src]="isExpanded ? '/assets/images/icons/expand-less.svg' : '/assets/images/icons/expand-more.svg'"
       alt="Expand icon"

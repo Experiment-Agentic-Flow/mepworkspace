@@ -17,14 +17,18 @@ export class TakeoffWorkflowsOrchestrationEffects {
     private estimateTakeoffFacade: EstimateTakeoffFacade
   ) {}
 
-  updateLineItemAnnotationGroup$ = createEffect(() =>
+  updateLineItemsAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
       map((action) => {
-        return GraphicalTakeoffActions.updateLineItemAnnotationGroup({
-          annotationGroup: action.annotationDetails.annotationGroup,
-          count: action.annotationDetails.countedCount,
-          length: action.annotationDetails.countedLength,
+        return GraphicalTakeoffActions.updateLineItemsAnnotationGroups({
+          updateLineItemsBatch: action.annotationDetails.map((detail) => ({
+            annotationDetails: {
+              annotationGroup: detail.annotationGroup,
+              countedCount: detail.countedCount,
+              countedLength: detail.countedLength,
+            },
+          })),
         });
       })
     )

@@ -8,7 +8,7 @@ import { MockComponent, MockService } from 'ng-mocks';
 
 import { HvacProjectsComponent } from './hvac-projects.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { AdditionalProjectFieldsComponent } from './additional-project-fields/additional-project-fields.component';
 import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-access';

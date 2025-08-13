@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EMPTY, of, ReplaySubject } from 'rxjs';
 import { EstimateCloseoutQuotesGridConfig } from './estimate-closeout-quotes-grid-config';
 import { EstimateCloseoutQuotesGridColumnDefinition } from './estimate-closeout-quotes-grid-column-definition';
@@ -80,5 +80,4 @@ describe('EstimateCloseoutQuotesGridConfig', () => {
 
     expect(config.options.currencySymbol).toEqual('$');
   });
-   
 });

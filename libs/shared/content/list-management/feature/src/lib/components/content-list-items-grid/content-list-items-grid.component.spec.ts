@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
   ContentListFacade,
@@ -13,7 +13,7 @@ import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-int
 import { amberCellNotificationOption, MEPGridComponent, RowMove } from '@hcworkspace/shared/user-interface/mep-grid';
 import { OperationToastService } from '../../services/operation-toast.service';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import dxDataGrid from 'devextreme/ui/data_grid';
@@ -30,9 +30,22 @@ describe('ContentListItemsGridComponent', () => {
   let translationScope = `${featureScopeName}.contentListsGrid`;
   let fixture: ComponentFixture<ContentListItemsGridComponent>;
   let component: ContentListItemsGridComponent;
+  let localStorage: {getItem: jest.Mock; setItem: jest.Mock};
 
   beforeEach(async () => {
     jest.resetAllMocks();
+    localStorage = {
+      getItem: jest.fn().mockImplementation(() => {
+        return JSON.stringify('favorite-lists-content-search-grid-user-state-user_123');
+      }),
+      setItem: jest.fn()
+    };
+
+     Object.defineProperty(window, 'localStorage', {
+      value: localStorage,
+      writable: true
+    });
+
     const listItemResolverProvider = MockService(ListItemResolverProvider);
     const customStoreProviderService = MockService(CustomStoreProviderService);
     const contentListFacade = MockService(ContentListFacade, {
@@ -142,6 +155,7 @@ describe('ContentListItemsGridComponent', () => {
       isImportLegacyItemsEnabled: signal(false),
       isReorderingEnabled: signal(true),
       ...overrideItemOptions,
+      storageKey: 'test-storage-key',
     } as ListItemOptions;
     if (withDetectChanges) fixture.detectChanges();
 
@@ -1397,6 +1411,62 @@ describe('ContentListItemsGridComponent', () => {
       expect(component.gridOptions.toolbarOptions.reorderItems.disabledText()).toEqual(
         'listManagement.contentListsGrid.toolbar.reorderDisabledReadonlyListTooltip'
       );
+    });
+  });
+
+  describe('stateStoring', () => {
+    it('should have state storing configured', fakeAsync(() => {
+      initializeComponent();
+
+      expect(component.gridOptions.stateStoring.enabled).toBeTruthy();
+      expect(component.gridOptions.stateStoring.type).toBe('custom');
+      expect(component.gridOptions.stateStoring.customSave).toBeDefined();
+      expect(component.gridOptions.stateStoring.customLoad).toBeDefined();
+    }));
+
+    it('should load grid state from local storage', () => {
+      const spy = jest.spyOn(localStorage, 'getItem');
+      initializeComponent();
+
+      component.gridOptions.stateStoring.customLoad();
+
+      expect(spy).toHaveBeenCalledWith('test-storage-key');
+    });
+
+    it('should call local storage for saving grid state with specific key and empty selected row keys', () => { 
+      const spy = jest.spyOn(localStorage, 'setItem');
+      const gridState = { columns: [{ dataField: 'column1' }], selectedRowKeys: ['row1', 'row2'] };
+      initializeComponent();
+
+      component.gridOptions.stateStoring.customSave(gridState);
+
+      expect(spy).toHaveBeenCalledWith(
+        'test-storage-key',
+        JSON.stringify({ columns: [{ dataField: 'column1' }], selectedRowKeys: [] })
+      );
+    });
+
+    it('should remove pageIndex from loaded state', () => {
+      const mockState = {
+        columns: [{ dataField: 'column1' }],
+        selectedRowKeys: ['row1'],
+        pageIndex: 2
+      };
+
+      localStorage.getItem.mockImplementation(() => {
+        return JSON.stringify(mockState);
+      });
+      
+      initializeComponent();
+
+      const customLoadFn = component.gridOptions.stateStoring.customLoad;
+      const loadedState = customLoadFn() as any;
+      
+      expect(localStorage.getItem).toHaveBeenCalledWith('test-storage-key');
+      expect(loadedState).toBeDefined();
+      expect(loadedState.columns).toBeDefined();
+      expect(loadedState.selectedRowKeys).toBeDefined();
+      expect(loadedState.pageIndex).toBeUndefined();
     });
   });
 });

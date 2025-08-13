@@ -2,7 +2,7 @@ import { Injectable, OnDestroy } from '@angular/core';
 import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 import { take, takeUntil } from 'rxjs/operators';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
@@ -53,6 +53,7 @@ export class TakeoffAuditTrailGridUkConfig implements OnDestroy {
       this.columnDefinitions.totalLabor,
       this.columnDefinitions.origin,
       this.columnDefinitions.source,
+      this.columnDefinitions.createdDate,
     ];
 
     return columns;

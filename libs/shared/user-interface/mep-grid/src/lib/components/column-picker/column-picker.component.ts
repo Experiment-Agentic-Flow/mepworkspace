@@ -5,7 +5,7 @@ import { ColumnPickerItem } from './column-picker-item.model';
   selector: 'mep-grid-column-picker',
   templateUrl: './column-picker.component.html',
   styleUrls: ['./column-picker.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class MEPColumnPickerComponent implements OnInit {
   @Input() maxHeight: string;
@@ -26,7 +26,9 @@ export class MEPColumnPickerComponent implements OnInit {
         currentItem.isSelected = true;
         this.selectionChanged.emit({ selection: [currentItem] });
       });
-    } else {
+    }
+
+    if (parent) {
       parent.isSelected = true;
       parent.isIndeterminate = isAnyChildUnselected;
       this.selectionChanged.emit({ selection: [item, parent] });

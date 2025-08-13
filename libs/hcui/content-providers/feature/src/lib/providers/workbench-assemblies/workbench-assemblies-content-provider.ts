@@ -20,7 +20,7 @@ import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimatin
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 
@@ -106,6 +106,10 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
           itemDescription: component.productName,
           itemType: component.productClass,
           manufacturerName: component.manufacturerName,
+          installationType: component.installationType,
+          material: component.material,
+          color: component.color,
+          finish: component.finish,
           size: this.determineSize(component.componentName),
           catalogNumber: component.catalogNumber,
           quantity: component.quantity,

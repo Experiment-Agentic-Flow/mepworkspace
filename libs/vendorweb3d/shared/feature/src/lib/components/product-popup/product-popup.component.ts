@@ -3,7 +3,6 @@ import { DownloadFilesService } from '../../services/download-files/download-fil
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
-  AltchaState,
   DownloadFilesData,
   DownloadOptions,
   DownloadScreenType,
@@ -14,17 +13,15 @@ import {
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { combineLatest, filter, map, Observable, Subject, takeUntil } from 'rxjs';
+import { combineLatest, filter, Subject, takeUntil } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import {
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
-  ChallengeService,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
-import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
 
 @Component({
   selector: 'mep-product-popup',
@@ -33,8 +30,7 @@ import { AltchaVerificationService } from '../../services/altcha-verification/al
   standalone: false,
 })
 export class ProductPopupComponent implements OnInit, OnDestroy {
-  @ViewChild('altchaWidget') altchaWidget: ElementRef;
-  @Input() isBasicTreeStucture: boolean;
+  @Input() isBasicTreeStructure: boolean;
   private readonly unsubscribe$ = new Subject<void>();
   productDetails: ProductDetails;
   productFilesList: ProductDetailsFile[] = [];
@@ -47,8 +43,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   downloadProgressPercent: number;
   isDownloadingSingleFile: boolean;
   hideRoutePopup: boolean;
-  challengeUrl: string;
-  isAltchaStatusVisible$: Observable<boolean>;
 
   popupConfig = {
     class: 'popup',
@@ -71,9 +65,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     private toastControlService: ToastControlService,
     private guestTermsFacade: Vendorweb3dGuestTermsFacade,
     private guestTermsService: GuestTermsService,
-    private licenseFacade: LicenseFacade,
-    private challengeService: ChallengeService,
-    private altchaVerificationService: AltchaVerificationService
+    private licenseFacade: LicenseFacade
   ) {}
 
   ngOnInit(): void {
@@ -84,15 +76,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.subscribeToGuestTerms();
     this.subscribeToDownloading();
     this.subscribeToRoutePopupDoNotShow();
-    this.challengeUrl = this.challengeService.getChallengeUrl();
-    this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
-      // eslint-disable-next-line max-len
-      filter(
-        (altchaStatusVisibility) =>
-          altchaStatusVisibility.screenType === DownloadScreenType.ProductPopup || !altchaStatusVisibility.screenType
-      ),
-      map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
-    );
+    this.fileDownloadService.checkDownloadingProgress(DownloadScreenType.ProductPopup);
   }
 
   closePopup(): void {
@@ -112,6 +96,11 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   initiateFileDownload(event: { downloadOptions: DownloadOptions; fileId?: number }): void {
+    if (this.fileDownloadService.isDownloadInProgress()) {
+      this.popupService.switchPopup(true, PopupType.DownloadInProgress);
+      return;
+    }
+
     this.selectedDownloadOptions = event.downloadOptions;
     this.selectedFileId = event.fileId;
     this.guestTermsFacade.acceptedGuestTerms$.pipe(takeUntil(this.unsubscribe$)).subscribe((acceptedGuestTerms) => {
@@ -143,19 +132,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   showToastNotificationChange(showToastNotification: boolean): void {
     this.showToastNotification = showToastNotification;
-  }
-
-  onAltchaComplete(event: CustomEvent): void {
-    this.altchaVerificationService.setStatus(event?.detail?.state);
-    const eventState = event?.detail?.state;
-    if (eventState === AltchaState.VERIFIED) {
-      this.fileDownloadService.challenge.next(event.detail.payload);
-    }
-
-    if (eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
-      const element = this.altchaWidget.nativeElement;
-      element.reset();
-    }
   }
 
   private checkUserAccess(): void {
@@ -301,8 +277,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
           this.fileDownloadService.initDownloadFiles(
             this.getFilesToDownload(),
             DownloadScreenType.ProductPopup,
-            this.altchaWidget,
-            this.isBasicTreeStucture
+            this.isBasicTreeStructure
           );
         }
       });
@@ -338,10 +313,9 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((downloadFilesData: DownloadFilesData) => {
-        if (downloadFilesData.filesIds.length) {
-          this.toastConfig = this.toastControlService.getFailedToastConfig(downloadFilesData.filesIds.length, '560px');
-          this.displayToastNotification();
-        }
+        this.toastConfig = this.toastControlService.getFailedToastConfig(
+          downloadFilesData.filesIds.length, downloadFilesData.message, '560px');
+        this.displayToastNotification();
       });
   }
 
@@ -365,7 +339,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       )
       .subscribe((downloadState: DownloadState) => {
         this.isDownloading = downloadState.isDownloading;
-        this.isDownloadingSingleFile = downloadState.isSingleFile;
+        this.isDownloadingSingleFile = downloadState.isDownloadingSingleFile;
         this.downloadProgressPercent = downloadState.progressPercent;
       });
   }

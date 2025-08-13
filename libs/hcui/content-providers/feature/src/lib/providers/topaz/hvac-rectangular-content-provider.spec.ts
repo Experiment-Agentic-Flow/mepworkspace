@@ -2,7 +2,7 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
-import { TranslocoTestingModule, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { featureScopeName } from '../../transloco.scope';
 import { DiscoveryHvacRectangularProvider } from './hvac-rectangular-content-provider';
 import {
