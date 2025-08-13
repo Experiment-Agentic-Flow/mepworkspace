@@ -69,12 +69,10 @@ export class CloseoutEffects {
   loadTotalLaborUsingLineItemData$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.CloseoutActionTypes.LoadTotalLaborUsingLineItemData),
-      withLatestFrom(this.closeoutPartialStateStore$),
       fetch({
         run: (action: CloseoutActions.LoadTotalLaborUsingLineItemData, state: any) => {
-          const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
           return this.closeoutService
-            .getTotalLaborUsingLineItemData(stateEstimate.selectedEstimate.id, action.payload)
+            .getTotalLaborUsingLineItemData(action.estimateId, action.payload)
             .pipe(
               map((data) => {
                 return new CloseoutActions.TotalLaborLoaded(data);
@@ -83,7 +81,6 @@ export class CloseoutEffects {
         },
         onError: (action: CloseoutActions.LoadTotalLaborUsingLineItemData, error) => {
           console.error('Error', error);
-          this.apiErrorRaise(error, 'LoadLabor');
           return new CloseoutActions.LaborLoadError(error);
         },
       })
@@ -392,7 +389,6 @@ export class CloseoutEffects {
           }),
           catchError((error) => {
             console.error('Error', error);
-            this.apiErrorRaise(error, 'loadFinalPricingUsingLineItem');
             return of(new CloseoutActions.FinalPricingLoadError(error));
           })
         )
@@ -797,7 +793,7 @@ export class CloseoutEffects {
         },
         onError: (action: CloseoutActions.LoadLaborDetailFromLineItem, error) => {
           console.error('Error', error);
-          this.apiErrorRaise(error, 'LoadLaborDetailFromLineItem');
+          
           return new CloseoutActions.LoadLineItemError(error);
         },
       })

@@ -124,14 +124,14 @@ export class CloseoutFacade {
   //BEGIN LABOR
   loadLabor() {
     this.store.dispatch(new CloseoutActions.LoadLabor());
-  }
+  } 
 
   loadTotalLabor() {
     this.store.dispatch(new CloseoutActions.LoadTotalLabor());
   }
 
-  loadTotalLaborUsingLineItemData(eliPayload: BreakdownsPayload) {
-    this.store.dispatch(new CloseoutActions.LoadTotalLaborUsingLineItemData(eliPayload));
+  loadTotalLaborUsingLineItemData(estimateId: string, eliPayload: BreakdownsPayload) {
+    this.store.dispatch(new CloseoutActions.LoadTotalLaborUsingLineItemData(estimateId, eliPayload));
   }
 
   saveLabor(laborPayloadModel: LaborPayloadModel) {
