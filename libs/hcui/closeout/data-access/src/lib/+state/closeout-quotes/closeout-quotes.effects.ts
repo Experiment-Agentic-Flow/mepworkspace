@@ -1,0 +1,173 @@
+import { Inject, Injectable } from "@angular/core";
+import { Actions, createEffect, ofType } from "@ngrx/effects";
+import { CloseoutService } from "../../services/closeout.service";
+import { CLOSEOUT_HUB_HOST_URI_BASE } from "@hcworkspace/hcui/closeout/tokens";
+import { merge, of } from "rxjs";
+import { catchError, filter, map, switchMap } from "rxjs/operators";
+import { CloseoutQuote } from "../../models";
+import * as CloseoutActions from './closeout-quotes.actions';
+import {
+  createSignalRHub,
+  startSignalRHub,
+  signalrHubUnstarted,
+  switchMapHubToAction,
+  HubAction,
+  stopSignalRHub,
+  signalrConnected,
+  signalrDisconnected,
+  signalrError,
+  findHub,
+} from 'ngrx-signalr-core';
+
+export const ngrxSignalr = {
+  switchMapHubToAction,
+  startSignalRHub,
+  createSignalRHub,
+  stopSignalRHub,
+  signalrHubUnstarted,
+  signalrConnected,
+  signalrDisconnected,
+  signalrError,
+  findHub,
+};
+
+@Injectable()
+export class CloseoutQuotesEffects {
+  constructor(
+    private actions$: Actions,
+    private actionsHub$: Actions<HubAction>,
+    private closeoutService: CloseoutService,
+    @Inject(CLOSEOUT_HUB_HOST_URI_BASE) private closeoutHub
+  ) {}
+
+  loadQuotes$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.loadQuotes),
+      switchMap((action) => {
+        return this.closeoutService.getQuotes(action.estimateId).pipe(
+          map((quotes) => {
+            const quoteData: CloseoutQuote[] = quotes.map(quote => ({
+              id: quote.id,
+              estimateId: quote.estimateId,
+              description: quote.description,
+              supplier: quote.supplier,
+              supplierId: quote.supplierId,
+              cost: quote.cost,
+              costAdjPercent: quote.costAdjPercent,
+              costAdjAmount: quote.costAdjAmount,
+              netCost: quote.netCost,
+              tax: quote.tax,
+              overhead: quote.overhead,
+              markup: quote.markup,
+              total: quote.total
+            }));
+            return CloseoutActions.loadQuotesSuccess({ quotes: quoteData });
+          }),
+          catchError((error) => {
+            return of(CloseoutActions.loadQuotesFailure(error));
+          })
+        );
+      })
+    )
+  );
+
+  quoteCreated$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.quoteCreated),
+      switchMap((action) =>
+        this.closeoutService.createQuote(action.quote).pipe(
+          map((quote) => {
+            const quoteData: CloseoutQuote = {
+              id: quote.id,
+              estimateId: quote.estimateId,
+              description: quote.description,
+              supplier: quote.supplier,
+              supplierId: quote.supplierId,
+              cost: quote.cost,
+              costAdjPercent: quote.costAdjPercent,
+              costAdjAmount: quote.costAdjAmount,
+              netCost: quote.netCost,
+              tax: quote.tax,
+              overhead: quote.overhead,
+              markup: quote.markup,
+              total: quote.total
+            };
+            return CloseoutActions.quoteCreatedSuccess({ quote: quoteData });
+          }),
+          catchError(() => {
+            return of(CloseoutActions.quoteCreatedFailure({ quote: action.quote }));
+          })
+        )
+      )
+    )
+  );
+
+  createCloseoutQuotesHub$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.createQuotesSignalR),
+      map((action) => {
+        var estimateId = action.estimateId;
+        var quotesHub = {
+          url: `${this.closeoutHub.url}?estimateId=${estimateId}`,
+          hubName: this.closeoutHub.hubName,
+          automaticReconnect: true
+        };
+        return createSignalRHub(quotesHub);
+      })
+    )
+  );
+
+  updateQuoteCost$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateQuoteCost),
+      switchMap(({ quoteId, cost }) =>
+        this.closeoutService.updateQuoteCost(quoteId, cost).pipe(
+          map(() =>
+            CloseoutActions.updateQuoteCostSent({ quoteId, cost })
+          ),
+          catchError((error) =>
+            of(CloseoutActions.updateQuoteCostFailure({ quoteId, error }))
+          )
+        )
+      )
+    )
+  );
+
+  // --- SIGNALR HUB FOR QUOTE COST UPDATES ---
+  listenToQuoteUpdates$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrHubUnstarted),
+      filter((action) => action.hubName === this.closeoutHub.hubName),
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
+        // Listen for the QuoteCostUpdated event from the server
+        const onQuoteCostUpdated$ = hub
+          .on<{ quoteId: string; cost: number; netCost: number; quoteTotal: number }>('QuoteCostUpdated')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.updateQuoteCostSuccess({
+                quoteId: payload.quoteId,
+                cost: payload.cost,
+                netCost: payload.netCost,
+                quoteTotal: payload.quoteTotal,
+              })
+            )
+          );
+
+        // Listen for errors (optional, if server emits a QuoteCostUpdateError event)
+        const onQuoteUpdateError$ = hub
+          .on<{ quoteId: string; error: any }>('QuoteCostUpdateError')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.updateQuoteCostFailure({ quoteId: payload.quoteId, error: payload.error })
+            )
+          );
+
+        return merge(
+          onQuoteCostUpdated$,
+          onQuoteUpdateError$,
+          of(ngrxSignalr.startSignalRHub(hub))
+        );
+      })
+    )
+  );
+}

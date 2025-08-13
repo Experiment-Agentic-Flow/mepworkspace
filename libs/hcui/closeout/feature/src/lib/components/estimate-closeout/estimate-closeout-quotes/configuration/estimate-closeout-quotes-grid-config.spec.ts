@@ -80,5 +80,4 @@ describe('EstimateCloseoutQuotesGridConfig', () => {
 
     expect(config.options.currencySymbol).toEqual('$');
   });
-   
 });
