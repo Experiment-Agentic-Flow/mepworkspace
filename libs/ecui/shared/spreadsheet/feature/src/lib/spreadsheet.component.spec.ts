@@ -694,7 +694,6 @@ describe(SpreadsheetComponent.name, () => {
     expect(component.getGridOptions().rowHeight).toBe(RowHeight.thin);
   });
   
-
   it('unhideColumnLeft', () => {
     component.onMoreClicked({ preventDefault: () => {}, stopPropagation: () => {} } as MouseEvent);
     expect(component.unhideColumnLeft(1)).toEqual(-1);
@@ -720,7 +719,6 @@ describe(SpreadsheetComponent.name, () => {
     spyOn(component.flexGrid, 'hitTest').and.returnValue(<any>{} as any);
     component.contextMenu(new PointerEvent('contextmenu', { clientX: 10, clientY: 10 }));
   });
-
 
   it('should work w/ autocomplete', () => {
     const mockCustomEditor = {
