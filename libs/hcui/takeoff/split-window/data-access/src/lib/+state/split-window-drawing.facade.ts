@@ -171,4 +171,8 @@ export class SplitWindowDrawingFacade {
   endRunThroughCanvasManager() {
     this.store.dispatch(SplitWindowActions.endRunThroughCanvasManager());
   }
+
+  selectDrawing(drawingId: string) {
+    this.store.dispatch(SplitWindowActions.selectDrawing({ drawingId }));
+  }
 }
