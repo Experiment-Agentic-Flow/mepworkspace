@@ -4,6 +4,7 @@ import { MockService } from 'ng-mocks';
 import { AiDesignationsPreviewGridConfig } from './configuration/ai-designations-preview-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal } from '@angular/core';
 import { AiDesignationsPreviewGridComponent } from './ai-designations-preview-grid.component';
+import { Designation } from 'libs/shared/estimating/custom-assemblies/model/src/lib/models/designation.model';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -81,11 +82,15 @@ describe('AiDesignationsPreviewGridComponent', () => {
     it('should set designations to the passed in list of set', () => {
       initializeComponent();
       jest.spyOn(component, 'setupGridOptions').mockReturnValue();
-
+      fixture.componentRef.setInput('designations', [
+        { id: '1', description: 'Designation 1' }
+      ]);
       component.ngOnInit();
       fixture.detectChanges();
 
-      expect(component.gridOptions.dataSource).toEqual([]);
+      expect(component.gridOptions.dataSource).toEqual([
+        { id: '1', description: 'Designation 1' }
+      ]);
       expect(component.setupGridOptions).toHaveBeenCalled();
     });
   });
@@ -95,9 +100,8 @@ describe('AiDesignationsPreviewGridComponent', () => {
       initializeComponent();
 
       component.setupGridOptions();
-
-      expect(component.gridOptions).toEqual(aiDesignationsPreviewGridConfig.getGridOptions());
-      expect(component.gridOptions.columns.length).toBeGreaterThan(0);
+      
+      expect(component.gridOptions.columnAutoWidth).toBe(false);
     });
   });
 

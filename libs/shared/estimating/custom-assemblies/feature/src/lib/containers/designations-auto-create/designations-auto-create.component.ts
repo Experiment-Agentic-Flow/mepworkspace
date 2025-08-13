@@ -11,6 +11,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { AiDesignationsPreviewGridComponent } from '../../components/ai-designations-preview-grid/ai-designations-preview-grid.component';
 import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 
 @Component({
@@ -52,6 +53,7 @@ export class DesignationsAutoCreateComponent {
     private aiDesignationsFacade: AiDesignationsFacade,
     private authenticateApi: AuthenticateApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private estimatesApi: EstimatesApi,
   ) { }
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
@@ -75,7 +77,7 @@ export class DesignationsAutoCreateComponent {
     this.aiDesignationsFacade.onScheduleSelected({
       drawingId: this.aiDesignationsFacade.aiSelectedDrawing()?.id,
       drawingSnapshotUrl: 'mock-drawing-snapshot-url',
-      estimateId: 'mock-estimate-id',
+      estimateId: this.estimatesApi.selectedEstimateId(),
     });
   }
 }

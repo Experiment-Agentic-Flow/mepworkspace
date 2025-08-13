@@ -38,6 +38,8 @@ export class AiDesignationsPreviewPanelComponent  {
           this.scheduleLoaded = true;
           }
         });
+      }else{
+        this.scheduleLoaded = false;
       }
     });
   }
