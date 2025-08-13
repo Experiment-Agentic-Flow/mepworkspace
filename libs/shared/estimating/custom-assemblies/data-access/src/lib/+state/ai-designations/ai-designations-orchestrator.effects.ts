@@ -16,7 +16,6 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { catchError, filter, map, merge, mergeMap, of, switchMap, withLatestFrom } from 'rxjs';
 import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { Guid } from 'guid-typescript';
-import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import * as AiDesignationsActions from './ai-designations.actions';
 import { AiDesignationsFacade } from './ai-designations.facade';
@@ -44,7 +43,6 @@ export class AiDesignationsOrchestratorEffects {
     private authenticateApi: AuthenticateApi,
     private aiDesignationsFacade: AiDesignationsFacade,
     private toastService: MepToastService,
-    private translocoService: TranslocoService,
     private aiDesignationsService: AiDesignationsService,
     private estimatesApi: EstimatesApi,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
@@ -52,7 +50,7 @@ export class AiDesignationsOrchestratorEffects {
 
   createAiDesignationsHub$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AiDesignationsActions.startGetAIDesignations),
+      ofType(AiDesignationsActions.startGetAiDesignations),
       withLatestFrom(this.authenticateApi.userId$),
       map(([action, userId]) => this.createSignalRHubConfig(userId, action.aiDesignationsRequest.estimateId))
     )
@@ -64,14 +62,14 @@ export class AiDesignationsOrchestratorEffects {
       filter((action) => action.hubName == this.aiDesignationsSagaHub.hubName),
       withLatestFrom(this.aiDesignationsFacade.aiDesignationsOrchestrationRequest$),
       map(([_, aiDesignationsOrchestrationRequest]) => {
-        return AiDesignationsActions.orchestrateGetAIDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest });
+        return AiDesignationsActions.orchestrateGetAiDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest });
       })
     )
   );
 
   orchestrateGetAiDesignations$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AiDesignationsActions.orchestrateGetAIDesignations),
+      ofType(AiDesignationsActions.orchestrateGetAiDesignations),
       switchMap((action) => {
         const aiDesignationsRequest: AiDesignationsRequest = {
           correlationId: Guid.create().toString(),
@@ -82,11 +80,11 @@ export class AiDesignationsOrchestratorEffects {
 
         return this.aiDesignationsService.orchestrateGetAiDesignations(aiDesignationsRequest).pipe(
           map((_) => {
-            return AiDesignationsActions.getAIDesignationsStarted();
+            return AiDesignationsActions.getAiDesignationsStarted();
           }),
           catchError((error) => {
             return of(
-             AiDesignationsActions.getAIDesignationsFailed({ errorMessage: error.message})
+             AiDesignationsActions.getAiDesignationsFailed({ errorMessage: error.message})
             );
           })
         );
@@ -105,7 +103,7 @@ export class AiDesignationsOrchestratorEffects {
           }>('GetAIDesignationsSuccess')
           .pipe(
               map((result) => {
-                return AiDesignationsActions.getAIDesignationsSuccess({
+                return AiDesignationsActions.getAiDesignationsSuccess({
                   aiSchedules: result.schedules
               })
           }));
@@ -117,9 +115,9 @@ export class AiDesignationsOrchestratorEffects {
     )
   );
 
-  getAIDesignationsSuccess$ = createEffect(() =>
+  getAiDesignationsSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AiDesignationsActions.getAIDesignationsSuccess),
+      ofType(AiDesignationsActions.getAiDesignationsSuccess),
       withLatestFrom(this.authenticateApi.userId$, this.estimatesApi.selectedEstimateId$),
       mergeMap(([_, userId, estimateId]) => {
         const hub = {
@@ -136,10 +134,10 @@ export class AiDesignationsOrchestratorEffects {
 
   getAiDesignationsFailed$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AiDesignationsActions.getAIDesignationsFailed),
+      ofType(AiDesignationsActions.getAiDesignationsFailed),
       withLatestFrom(this.authenticateApi.userId$, this.estimatesApi.selectedEstimateId$),
       mergeMap(([action, userId, estimateId]) => {
-        this.toastService.error(`Failed to update assembly: ${action.errorMessage}`);
+        this.toastService.error(`Failed to get designations: ${action.errorMessage}`);
 
         const hub = {
           url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,

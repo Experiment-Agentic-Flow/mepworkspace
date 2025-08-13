@@ -13,7 +13,7 @@ import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimati
 export class AiDesignationsFacade {
   constructor(protected store: Store<AssembliesPartialState>, private actions$: Actions,) {}
 
-  aiSchedules$ = this.store.select(aiDesignationsQuery.getAISchedules);
+  aiSchedules$ = this.store.select(aiDesignationsQuery.getAiSchedules);
   showAISchedulesPreviewPanel = this.store.selectSignal(aiDesignationsQuery.getShowAISchedulesPreviewPanel);
   aiSelectedDrawing = this.store.selectSignal(aiDesignationsQuery.getAiSelectedDrawing);
   aiSelectedDrawing$ = this.store.select(aiDesignationsQuery.getAiSelectedDrawing);
@@ -21,7 +21,7 @@ export class AiDesignationsFacade {
   aiSchedules = this.store.selectSignal(aiDesignationsQuery.getAiSchedules);
 
   onScheduleSelected(aiDesignationsOrchestrationRequest: AiDesignationsOrchestrationRequest) {
-    this.store.dispatch(AiDesignationsActions.startGetAIDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest }));
+    this.store.dispatch(AiDesignationsActions.startGetAiDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest }));
   }
 
   onShowHideAISChedulesPreviewPanelClicked() {
