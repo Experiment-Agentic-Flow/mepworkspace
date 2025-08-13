@@ -4,7 +4,6 @@ import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/a
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
-import { selectDrawing } from 'libs/shared/estimating/drawings/data-access/src/lib/+state/drawings.actions';
 
 /* This effects are used dispatch actions when broadcast actions are dispatched from split window drawing module in separate window scenario
  * in order to keep the state in sync between main application and split window drawing module
@@ -58,12 +57,4 @@ export class SplitWindowDrawingTakeoffOrchestratorEffects {
     )
   );
 
-  broadcastSelectDrawing$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitWindowBroadcastActions.broadcastSelectDrawing),
-      map((action) => {
-        return selectDrawing({ drawingId: action.payload.drawingId });
-      })
-    )
-  );
 }

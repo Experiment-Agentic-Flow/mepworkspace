@@ -62,7 +62,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       });
 
     if (window['stateOptions'] && window['stateOptions'].drawingId) {
-      console.log('Drawing ID from primary window:', window['stateOptions'].drawingId);
       this.drawingsApi.selectDrawing(window['stateOptions'].drawingId);
     }
 
@@ -90,10 +89,10 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
      .pipe(takeUntilDestroyed(), withLatestFrom(this.sharedGraphicalTakeoffApi.multiPageRunInfo$))
      .subscribe(([selectedDrawing, multiPageRunInfo]) => {
        this.activeDrawing = selectedDrawing;
-       this.splitWindowDrawingFacade.selectDrawing(selectedDrawing.id);
        if (multiPageRunInfo == null) {
          this.splitWindowDrawingFacade.cancelTakeoff();
        }
+       this.splitWindowDrawingFacade.selectDrawing(selectedDrawing?.id);
      });
 
     this.splitWindowDrawingFacade.deleteTakeoffFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
