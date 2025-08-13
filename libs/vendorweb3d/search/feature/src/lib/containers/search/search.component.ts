@@ -266,7 +266,10 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       this.loadProducts(this.searchKey, this.pageNumber, pageSizeCount);
     } else if (event === false) {
       this.areProductsLoading = true;
-      this.deselectAll();
+      setTimeout(() => {
+        this.deselectAll();
+        this.areProductsLoading = false;
+      });
     }
   }
 
@@ -274,6 +277,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectionService.deselectAllProductsOnPage(this.pageNumber);
     this.searchFacade.clearSelectedProductsWithFiles();
     this.resetPreviousSelectedIndex();
+    
   }
 
   getUnselectedItems(remainingSlots: number, selectedOnPage: number[]) {
@@ -593,7 +597,6 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   private resetPreviousSelectedIndex(): void {
     setTimeout(() => {
       this.previousSelectedIndex[this.pageNumber] = undefined;
-      this.areProductsLoading= false;
     });
   }
 }
