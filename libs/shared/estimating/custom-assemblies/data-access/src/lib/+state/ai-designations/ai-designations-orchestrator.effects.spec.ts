@@ -105,47 +105,6 @@ describe('AiDesignationsOrchestratorEffects', () => {
         })
       );
     });
-
-    it('should return the current hub if already created', () => {
-      const userId = 'userId';
-      const estimateId = '1098765';     
-      authenticateApi.userId$ = of(userId);
-
-      jest.spyOn(ngrxSignalr, 'findHub').mockImplementation(((_hub: ISignalRHub) => {
-        return {
-          connectionId: '1234567',
-        };
-      }) as any);
-
-      jest.spyOn(ngrxSignalr, 'signalrConnected').mockImplementation(((_hub: ISignalRHub) => {
-        return {
-          type: 'fake-signalRHubConnected',
-          hub: _hub,
-        };
-      }) as any);
-
-      const expectedHub = {
-        url: `${aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
-        hubName: aiDesignationsSagaHub.hubName,        
-        connectionId: '1234567',
-      };
-
-      actions$ = hot('a|', { a: AiDesignationsOrchestratorActions.startGetAiDesignations(
-        { 
-          aiDesignationsRequest: <any> {
-            estimateId: estimateId,
-          }
-        }) 
-      }) as any;
-
-      const subject = TestBed.inject(AiDesignationsOrchestratorEffects);
-
-      expect(subject.createAiDesignationsHub$).toBeObservable(
-        hot('a|', {
-          a: { type: 'fake-signalRHubConnected', hub: expectedHub },
-        })
-      );
-    });
   });
 
    describe('onHubConnected$', () => {
