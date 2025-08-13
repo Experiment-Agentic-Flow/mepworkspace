@@ -1,3 +1,17 @@
 <div id="estimateQuotesContainer" >
+    <!-- Note: The createNewContact event from cell templates won't reach here due to MEPGrid implementation [grayBackground]="true"-->
+    <div *ngIf="isContactsPanelVisible$ | async" class="contacts-panel-overlay"></div>
     <mep-grid id="estimateQuotesGrid" [gridOptions]="gridOptions"></mep-grid>
+    <mep-contacts-panel
+    #contactsPanel
+    id="contactsPanel"
+    [width]="384"
+    [isPanelOpen]="isContactsPanelVisible$ | async"
+    [isSpinnerVisible]="isContactsSpinnerVisible$ | async"
+    [selectedContact]="selectedContactForPanel"
+    (closeContactsPanel)="onCloseContactsPanel()"
+    (saveContact)="onSaveContact($event)"
+    (contactChanged)="onFormContactChanged($event)"
+  >
+  </mep-contacts-panel>
 </div>

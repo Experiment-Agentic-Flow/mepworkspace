@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, Input, QueryList, ViewChildren, AfterViewInit, DestroyRef, ViewChild, ElementRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, QueryList, ViewChildren, AfterViewInit, DestroyRef, ViewChild, ElementRef, effect } from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { map } from 'rxjs';
-import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
+import { ContactsFacade, ContactSelectionService } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { DxTemplateModule } from 'devextreme-angular';
@@ -33,7 +33,7 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   @Input() isGroupingApplied: boolean;
   @ViewChildren(NgSelectComponent) ngSelectComponents: QueryList<NgSelectComponent>;
   @ViewChild('searchInput') searchInput: ElementRef<HTMLInputElement>;
-  
+
   private cellDropdowns = new Map<string, NgSelectComponent>();
 
   get contactSelect(): NgSelectComponent {
@@ -43,8 +43,15 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   activeDropdownCellId: string = null;
   filteredContacts: Contact[] = [];
   searchTerm: string = '';
-  
-  constructor(private contactsFacade: ContactsFacade, private destroyRef: DestroyRef) {
+  isContactPanelOpen = false;
+  reopenDropdownCellId: string = null;
+  useCell: any;
+
+  constructor(
+    private contactsFacade: ContactsFacade, 
+    private contactSelectionService: ContactSelectionService,
+    private destroyRef: DestroyRef
+  ) {
     super();
     this.contactsFacade.loadContacts();
 
@@ -56,6 +63,45 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
       })
     ).subscribe(contacts => {
       this.filteredContacts = contacts;
+    });
+
+    this.contactsFacade.isPanelOpen$.pipe(
+      takeUntilDestroyed()
+    ).subscribe(isOpen => {
+      this.isContactPanelOpen = isOpen;
+    });
+    
+    // Listen for contact saved events from the selection service
+    this.contactSelectionService.contactSaved$.pipe(
+      takeUntilDestroyed()
+    ).subscribe(contact => {
+      // Get the current cell info
+      const cellInfo = this.contactSelectionService.getCurrentCellInfo();
+      if (cellInfo) {
+        console.log('Contact saved, applying to cell:', cellInfo);
+        // this.onContactChange(contact, cellInfo);
+        this.onContactChange(contact, this.useCell);
+      }
+    });
+    
+    // Listen for panel closed events from the selection service
+    this.contactSelectionService.panelClosed$.pipe(
+      takeUntilDestroyed()
+    ).subscribe(() => {
+      const cellInfo = this.contactSelectionService.getCurrentCellInfo();
+      if (cellInfo) {
+        console.log('Panel closed, reopening dropdown for cell:', cellInfo);
+        // Set the active dropdown cell ID to reopen the right dropdown
+        // this.activeDropdownCellId = this.getCellUniqueId(cellInfo);
+        
+        // Use setTimeout to ensure panel is fully closed
+        setTimeout(() => {
+          // Trigger dropdown open
+          // this.onOpen(cellInfo);
+          // this.onOpen(this.useCell);
+          this.onCellFocusIn(this.useCell)
+        }, 100);
+      }
     });
   }
 
@@ -84,6 +130,8 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     if (cell.data) {
       cell.data.supplier = displayObj;
     }
+
+    this.focusNextCell(cell);
   }
   
   onContactChange(contact: Contact, cell: any): void {
@@ -107,22 +155,57 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
       if (cell.data) {
         cell.data.supplier = displayObj;
       }
+
+      this.focusNextCell(cell);
     }
   }
 
   onCreateNewContact(): void {
     // TODO: Implement contact creation functionality (HON-33073)
-    // this.contactsFacade.openPanel();
+    this.contactsFacade.openPanel();
+      const dropdown = this.getDropdownForActiveCell();
+      if (dropdown && dropdown.isOpen) {
+        dropdown.close();
+      }
   }
 
-  onClose(): void {
+  onClose(cell: any): void {
+    // this.activeDropdownCellId = null;
+
+    const wasOpen = this.activeDropdownCellId !== null;
+    // this.activeDropdownCellId = null;
+    this.useCell = cell;
+    
+    // If the dropdown was previously open and the panel is also open,
+    // prevent the dropdown from responding to panel state changes
+    if (wasOpen && this.contactsFacade.isPanelOpen()) {
+      this.reopenDropdownCellId = this.activeDropdownCellId;
+      // this.useCell = cell;
+      // setTimeout(() => {
+        // Re-focus the dropdown if needed
+        // const dropdown = this.getDropdownForActiveCell();
+        // if (dropdown) {
+        //   dropdown.open();
+        // }
+      // }, 0);
+    } else {
+      // this.activeDropdownCellId = null;
+      this.searchTerm = '';
+      this.updateSearch('');
+    }
     this.activeDropdownCellId = null;
   }
 
   onOpen(cell: any): void {
-    this.activeDropdownCellId = this.getCellUniqueId(cell);
-    this.searchTerm = '';
-    this.updateSearch('');
+    console.log('Dropdown opened for cell:', cell);
+    if (this.reopenDropdownCellId !== null) {
+      this.activeDropdownCellId = this.reopenDropdownCellId;
+      this.reopenDropdownCellId = null;
+    } else {
+      this.activeDropdownCellId = this.getCellUniqueId(cell);
+    }
+    // this.searchTerm = '';
+    // this.updateSearch('');
     this.updateDropdownMap();
     
     // Focus on search input
@@ -133,14 +216,20 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     }, 50);
   }
 
-  onCellFocusIn(cell: any, event: FocusEvent): void {  
+  onCellFocusIn(cell: any, event?: FocusEvent): void {  
     // Do not reopen when already focused
-    const targetElement = event.target as HTMLElement;
-    if (targetElement.closest('.ng-select')) {
+    const targetElement = event?.target as HTMLElement;
+    if (targetElement?.closest('.ng-select')) {
       return;
     }
     
-    this.activeDropdownCellId = this.getCellUniqueId(cell);
+    // this.activeDropdownCellId = this.getCellUniqueId(cell);
+    if (this.reopenDropdownCellId !== null) {
+      this.activeDropdownCellId = this.reopenDropdownCellId;
+      this.reopenDropdownCellId = null;
+    } else {
+      this.activeDropdownCellId = this.getCellUniqueId(cell);
+    }
     
     this.updateDropdownMap();
     
@@ -154,6 +243,20 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     }, 50);
   }
   
+  onSearchInputKeyDown(event: KeyboardEvent, cell: any): void {
+    if (event.key === 'Tab') {
+      event.preventDefault();
+      event.stopPropagation();
+      
+      const dropdown = this.getDropdownForActiveCell();
+      if (dropdown && dropdown.isOpen) {
+        dropdown.close();
+      }
+      
+      this.focusNextCell(cell);
+    }
+  }
+
   compareContacts(a: Contact, b: Contact): number {
     const nameA = this.getContactFormattedName(a).toLowerCase();
     const nameB = this.getContactFormattedName(b).toLowerCase();
@@ -167,6 +270,36 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     const id2 = contact2.contactId ? contact2.contactId : contact2.supplierName;
 
     return id1 === id2;
+  }
+
+  focusNextCell (cell: any) {
+    const nextColumnIndex = cell.columnIndex + 1;
+    let nextRowIndex = cell.rowIndex;
+    let nextColIndex = nextColumnIndex;
+    
+    // Try to navigate to next cell in the same row
+    if (nextColumnIndex < cell.component.columnCount()) {
+      nextRowIndex = cell.rowIndex;
+      nextColIndex = nextColumnIndex;
+    } 
+    // If at the end of the row, move to the first cell of the next row
+    else if (cell.rowIndex + 1 < cell.component.getVisibleRows().length) {
+      nextRowIndex = cell.rowIndex + 1;
+      nextColIndex = 0;
+    } else {
+      return;
+    }
+    
+    // Focus the next cell and begin editing
+    const nextCellElement = cell.component.getCellElement(nextRowIndex, nextColIndex);
+    if (nextCellElement) {
+      cell.component.focus(nextCellElement);
+      
+      const nextColumn = cell.component.columnOption(nextColIndex);
+      if (nextColumn && nextColumn.allowEditing !== false) {
+        cell.component.editCell(nextRowIndex, nextColIndex);
+      }
+    }
   }
 
   getCellUniqueId(cell: any): string {
