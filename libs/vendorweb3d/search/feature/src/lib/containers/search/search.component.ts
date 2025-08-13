@@ -266,8 +266,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       this.loadProducts(this.searchKey, this.pageNumber, pageSizeCount);
     } else if (event === false) {
       this.areProductsLoading = true;
+      this.deselectAll();
       setTimeout(() => {
-        this.deselectAll();
         this.areProductsLoading = false;
       });
     }
