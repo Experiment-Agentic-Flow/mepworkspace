@@ -58,9 +58,9 @@ namespace hcui_e2e.Helpers.SearchReplace
 
     public void NavigateToAuditTrailAndSelectAnItemToReplace(int itemToReplaceindex)
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      //_contentSearchPage.ClickAuditTrailLink();
+      //_spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      //_auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailHelper.SelectAnItemToReplace(itemToReplaceindex);
     }
 
