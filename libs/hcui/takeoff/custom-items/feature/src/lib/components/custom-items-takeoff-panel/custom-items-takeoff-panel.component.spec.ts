@@ -12,10 +12,11 @@ import { CustomItemsTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/custom-
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { CustomItemsTakeoffDetailComponent } from '../custom-items-takeoff-detail/custom-items-takeoff-detail.component';
 import { CustomItemsTakeoffPanelComponent } from './custom-items-takeoff-panel.component';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CustomItemsTakeoffPanelComponent', () => {
   let component: CustomItemsTakeoffPanelComponent;
@@ -26,7 +27,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
   });
 
   beforeEach(async () => {
-    const customItemsTakeoffPanelFacade = MockService(CustomItemsTakeoffPanelFacade, { takeoffCommitted() { } });
+    const customItemsTakeoffPanelFacade = MockService(CustomItemsTakeoffPanelFacade, { takeoffCommitted() {} });
     estimatesApi = MockService(EstimatesApi, {
       currency: signal('USD'),
     });
@@ -149,9 +150,11 @@ describe('CustomItemsTakeoffPanelComponent', () => {
     it('should call takeoffCommitted()', () => {
       initComponent();
 
+      const mockAnnotationGroups = [{ id: '123', annotations: [] } as AnnotationGroup];
+
       const facade = TestBed.inject(CustomItemsTakeoffPanelFacade);
       const takeoffCommittedSpy = jest.spyOn(facade, 'takeoffCommitted');
-      component.onTakeoffCommitted();
+      component.onTakeoffCommitted(mockAnnotationGroups);
 
       expect(takeoffCommittedSpy).toHaveBeenCalled();
     });

@@ -4,7 +4,7 @@ import { FormBuilder, FormControl } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { LengthCountAssemblyComponent } from './length-count-assembly.component';
 import { provideNgReflectAttributes } from '@angular/core';

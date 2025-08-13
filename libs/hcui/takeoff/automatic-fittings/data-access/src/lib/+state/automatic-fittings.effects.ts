@@ -44,6 +44,7 @@ export class AutomaticFittingsEffects {
           lineSegments: { firstLine: firstLineConnection, secondLine: secondLineConnection },
           groupInformation: action.groupInformation,
           connectorId: action.connector.id,
+          drawingId: action.connector.drawingId,
         });
       })
     )
@@ -65,7 +66,8 @@ export class AutomaticFittingsEffects {
         const partialLineItemFittingSolution = this.automaticFittingsSolverService.getLineItemPartialSolution(
           bendAngle,
           action.groupInformation.id,
-          action.connectorId
+          action.connectorId,
+          action.drawingId
         );
 
         return AutomaticFittingsActions.generateCustomSolutionSuccess({

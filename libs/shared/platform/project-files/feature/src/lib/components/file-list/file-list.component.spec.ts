@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MepInfographicCompactComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxScrollViewComponent } from 'devextreme-angular';
 import { MockComponent } from 'ng-mocks';
 import { FileListComponent } from './file-list.component';

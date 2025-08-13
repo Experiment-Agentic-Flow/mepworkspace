@@ -9,7 +9,7 @@ import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimatin
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { AssembliesTakeoffSearchConfigFactoryService } from './assemblies-takeoff-search-config-factory.service';
 

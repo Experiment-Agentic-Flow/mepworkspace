@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Injectable({
   providedIn: 'root',

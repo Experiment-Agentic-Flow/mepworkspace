@@ -6,6 +6,7 @@
     [providerIdentifier]="providerIdentifier"
     (takeoffClicked)="onTakeoffClicked($event)"
   ></mep-takeoff-search>
-
-  <mep-library-takeoff-panel [isAutoFittingsEnabled]="isAutoFittingsEnabled"> </mep-library-takeoff-panel>
+  <ng-container *ngIf="isTakeoffPanelVisible">
+    <mep-library-takeoff-panel [isAutoFittingsEnabled]="isAutoFittingsEnabled"> </mep-library-takeoff-panel>
+  </ng-container>
 </div>

@@ -9,7 +9,7 @@ import {
   ViewChildren,
 } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable, skip, Subject, takeUntil, take, combineLatest, filter } from 'rxjs';
+import { Observable, skip, Subject, takeUntil, take, combineLatest, filter} from 'rxjs';
 import { ProductSelectionService } from '../../services/product-selection.service';
 import { SearchService } from '../../services/search.service';
 import { ProductsViewTypes, Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
@@ -58,7 +58,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChildren('productComponent') productComponents!: QueryList<ProductListItemComponent | ProductTileComponent>;
 
   toggleTreeView: boolean;
-  isBasicTreeStucture: boolean = false;
+  isBasicTreeStructure: boolean = false;
   productsViewTypes = ProductsViewTypes;
   productsViewType: string = ProductsViewTypes.GridView;
   pageNumber = 1;
@@ -85,6 +85,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   isConfirmDownloadPopupVisible$: Observable<boolean>;
   isReportFittingIssuesPopupVisible$: Observable<boolean>;
   isRequestStatusPopupVisible$: Observable<boolean>;
+  isDownloadInProgressPopupVisible$: Observable<boolean>;
   routePopupData: PopupState;
   treeContainerWidth: number = 0;
   resizeObserver: ResizeObserver;
@@ -121,7 +122,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToFiltersData();
     this.searchControlService.setIgnoreToggle(false);
     this.subscribeToToggleTreeViewBasicStructure();
-    this.searchService.loadTreeData(this.isBasicTreeStucture);
+    this.searchService.loadTreeData(this.isBasicTreeStructure);
     this.setDefaultFilters();
     this.searchFacade.resetToggleTreeView();
     this.subscribeToToggleTreeView();
@@ -144,6 +145,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isConfirmDownloadPopupVisible$ = this.popupControlService.showConfirmDownloadPopup;
     this.isReportFittingIssuesPopupVisible$ = this.popupControlService.showReportFittingIssuesPopup;
     this.isRequestStatusPopupVisible$ = this.popupControlService.showRequestStatusPopup;
+    this.isDownloadInProgressPopupVisible$ = this.popupControlService.showDownloadInProgressPopup;
   }
 
   /* istanbul ignore next */
@@ -203,11 +205,12 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       const mode = params['mode'];
       const showCategories = params['showCategories'];
       const path = params['path'];
+      const manufProductLine = params['manufProductLine'];
 
       this.searchFacade.toggleTreeView(showCategories);
       this.searchControlService.ignoreToggle.pipe(takeUntil(this.unsubscribe), take(1)).subscribe((ignoreToggle) => {
         if (mode === SearchViewModes.TreeView && path && !ignoreToggle) {
-          this.searchFacade.selectSchedule(undefined, path as string);
+          this.searchFacade.selectSchedule(undefined, path as string, manufProductLine as number);
         }
         if (mode !== SearchViewModes.TreeView && !ignoreToggle) {
           this.searchFacade.clearSelectedSchedule();
@@ -228,8 +231,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       )
       .subscribe((selectedSchedule: Schedule) => {
         const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
-        this.queryParamsService.setTreeViewMode(valuesToRemove, selectedSchedule.schedulePath);
-        this.runScheduleFilter(selectedSchedule.schedulePath);
+        this.queryParamsService.setTreeViewMode(valuesToRemove, selectedSchedule.schedulePath, selectedSchedule.manufProductLine);
+        this.runScheduleFilter(selectedSchedule.manufProductLine);
       });
   }
 
@@ -281,12 +284,12 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     };
   }
 
-  runScheduleFilter(path: string): void {
+  runScheduleFilter(manufProductLine: number): void {
     this.searchKey = '';
     this.isActiveSchedule = true;
     this.searchFacade.setFiltersState({
       ...FILTER_INITIAL_STATE,
-      path: path,
+      manufProductLine: manufProductLine,
       touched: true,
     });
   }
@@ -300,8 +303,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   subscribeToToggleTreeViewBasicStructure(): void {
     this.searchFacade.toggleTreeViewBasicStructure$
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe((isBasicTreeStucture) => {
-        this.isBasicTreeStucture = isBasicTreeStucture;
+      .subscribe((isBasicTreeStructure) => {
+        this.isBasicTreeStructure = isBasicTreeStructure;
       });
   }
 
@@ -339,10 +342,11 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
   transformToFilters(filters: FiltersState): FilterParam[] {
     return Object.keys(filters)
-      .filter((key) => filters[key] !== DEFAULT_FILTER_VALUE && filters[key] !== '' && key !== 'touched')
+      .filter((key) => filters[key] !== DEFAULT_FILTER_VALUE && filters[key] !== '' && 
+        filters[key] !== null && key !== 'touched')
       .map((key) => ({
         property: FILTERS_API_MAPPER_OBJ[key],
-        values: [filters[key]],
+        values: [String(filters[key])],
       }));
   }
 
@@ -530,7 +534,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onTreeViewChanged() {
-    this.searchFacade.loadTreeData(this.isBasicTreeStucture);
+    this.searchFacade.loadTreeData(this.isBasicTreeStructure);
   }
 
   getFirstSelectedProductId() {
@@ -567,6 +571,14 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
       product?.getNativeElement().scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+  }
+
+  get itemsCountText(): string {
+    if (!this.selectedProducts.length) {
+      return `${this.totalResultCount} results`;
+    }
+
+    return `${this.selectedProducts.length} of ${this.totalResultCount} selected`;
   }
 
   private checkUserAccess(): void {

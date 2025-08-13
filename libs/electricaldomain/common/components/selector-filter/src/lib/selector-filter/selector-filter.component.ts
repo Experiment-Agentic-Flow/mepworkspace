@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatListModule } from '@angular/material/list';
 import { MatSelectModule } from '@angular/material/select';
-import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { FilterOption, FilterOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { loader } from '../transloco.scope';
@@ -25,6 +25,7 @@ export class SelectorFilterComponent<T> {
   @Input({ required: true }) header: string = "<SPECIFYHEADER>";
   @Input({ required: true }) filterId!: string;
   @Input({ required: true }) filterOptions!: FilterOptions<T>;
+  @Input() isInputEnabledValue: boolean | undefined;
 
   //Approach to emit the whole FilterOptions list taken to make the implementation simple at this stage.
   //This can be made more efficient by only emitting the updated filter option rather than the whole list. 
@@ -90,5 +91,9 @@ export class SelectorFilterComponent<T> {
   // E.g.: <div id="mwc_id_1_accordion-item" class="body standard show collapse"
   getAccordionShadowSelector(): string {
     return '.body.standard.show.collapse';
+  }
+
+  get isInputEnabled(): boolean {
+    return this.isInputEnabledValue !== undefined ? this.isInputEnabledValue : true;
   }
 }

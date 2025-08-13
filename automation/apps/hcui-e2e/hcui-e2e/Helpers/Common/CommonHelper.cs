@@ -228,8 +228,6 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchPage.ClickCommitButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickAuditTrailLink();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     public void CommonStepsAfterTakeoffItemLibraryTradeService()
@@ -803,9 +801,10 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToUploadASinglePageDrawingAndSetScale();
     }
 
-    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(string source, string catalogNumber, EstimateLineItemData content)
+    public void CommonStepsToTakeoffACountBasedTradeServiceItemInFullscreen(string source, string catalogNumber, EstimateLineItemData content, bool notNecessaryForCopyEstimate = true)
     {
-      CommonStepsTillTakeOffWithoutDrawings();
+      if (notNecessaryForCopyEstimate)
+        CommonStepsTillTakeOffWithoutDrawings();
       _tradeServiceHelper.SearchForContent(source, catalogNumber);
       Takeoff(content, quantity, true);
     }
@@ -927,11 +926,14 @@ namespace hcui_e2e.Helpers.Common
       _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, _lengthBasedCustomItem);
     }
 
-    public void CommonStepsToTakeoffALengthBasedCustomItemInGraphical()
+    public void CommonStepsToTakeoffALengthBasedCustomItemInGraphical(bool notNecessaryForCopyEstimate = true)
     {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      if (notNecessaryForCopyEstimate)
+      {
+        CommonStepsTillTakeOffWithDrawings();
+        CommonStepsToUploadASinglePageDrawingAndSetScale();
+        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      }
       _auditTrailPage.ClickCustomItemsLink();
       _estimateItemsHelper.CreateEstimateItemUsingCoordinatesInTheCanvas(_lengthBasedCustomItem, drawingPointCoords);
       CommonStepsToContextMenuCommit();
@@ -1494,7 +1496,6 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsTillTakeOffWithoutDrawings();
       _assembliesHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
       Takeoff(_countBasedAssembly, quantity, true);
-      _contentSearchPage.ClickAuditTrailLink();
       _assembliesHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
       Takeoff(_lengthBasedAssembly, quantity, true);
     }
@@ -1504,7 +1505,6 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsTillTakeOffWithoutDrawings();
       _assembliesHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
       Takeoff(_countBasedAssembly, quantity, true);
-      _contentSearchPage.ClickAuditTrailLink();
       _assembliesHelper.SearchForAssembly(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
       Takeoff(_lengthAndCountBasedAssembly, quantity, true);
     }
@@ -1514,7 +1514,6 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsTillTakeOffWithoutDrawings();
       _assembliesHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
       Takeoff(_lengthBasedAssembly, quantity, true);
-      _contentSearchPage.ClickAuditTrailLink();
       _assembliesHelper.SearchForAssembly(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
       Takeoff(_lengthAndCountBasedAssembly, quantity, true);
     }
@@ -1524,10 +1523,8 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsTillTakeOffWithoutDrawings();
       _assembliesHelper.SearchForAssembly(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
       Takeoff(_lengthAndCountBasedAssembly, quantity, true);
-      _contentSearchPage.ClickAuditTrailLink();
       _assembliesHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
       Takeoff(_lengthBasedAssembly, quantity, true);
-      _contentSearchPage.ClickAuditTrailLink();
       _assembliesHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
       Takeoff(_countBasedAssembly, quantity, true);
     }

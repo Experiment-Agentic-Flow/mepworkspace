@@ -1,11 +1,9 @@
-import { AssemblyCategory } from "@hcworkspace/data-models/estimate-models";
-import { Assembly } from "@hcworkspace/hcui/takeoff/assemblies/model";
-import { createAction, props } from "@ngrx/store";
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { Assembly } from '@hcworkspace/hcui/takeoff/assemblies/model';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { createAction, props } from '@ngrx/store';
 
-export const assemblyLoaded = createAction(
-  '[Assembly Takeoff] Assembly Loaded',
-  props<{ assembly: Assembly }>()
-);
+export const assemblyLoaded = createAction('[Assembly Takeoff] Assembly Loaded', props<{ assembly: Assembly }>());
 
 export const assemblyCountChanged = createAction(
   '[Assembly Takeoff] Assembly Count Changed',
@@ -19,9 +17,12 @@ export const assemblyLengthChanged = createAction(
 
 export const assemblySelected = createAction(
   '[Assembly Takeoff] Assembly Selected',
-  props<{ catalog: string; itemId: string, assemblyName: string, assemblyCategory: AssemblyCategory }>()
+  props<{ catalog: string; itemId: string; assemblyName: string; assemblyCategory: AssemblyCategory }>()
 );
 
-export const takeoffCommitted = createAction('[Assembly Takeoff] Assembly Takeoff Committed');
+export const takeoffCommitted = createAction(
+  '[Assembly Takeoff] Assembly Takeoff Committed',
+  props<{ annotationGroups?: AnnotationGroup[] }>()
+);
 
-export const takeoffEdited = createAction('[Assembly Takeoff] Assembly Takeoff Edited');
+export const takeoffEdited = createAction('[Assembly Takeoff] Assembly Takeoff Edited', props<{ drawingId: string }>());

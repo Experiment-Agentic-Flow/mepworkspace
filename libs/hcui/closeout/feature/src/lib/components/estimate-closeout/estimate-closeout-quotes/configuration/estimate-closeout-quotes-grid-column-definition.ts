@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, createRangeRule, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
+import { ContactSelectCellTemplateComponent } from '@hcworkspace/shared-platform-mep-contacts-feature'
 
 @Injectable({
   providedIn: 'root',
@@ -23,39 +24,74 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
   });
 
   supplier = createColumnOptions({
-    dataField: 'supplier',
+    dataField: 'supplier', 
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.supplier'),
-    allowSorting: false,
-    allowFiltering: false,
+    allowSorting: true,
+    allowFiltering: true,
+    allowEditing: true,
     width: '15%',
-    cssClass: 'read-only-cell',
+    editCellTemplate: 'contactSelectTemplate',
+    customCellTemplate: {
+      templateName: 'contactSelectTemplate',
+      component: ContactSelectCellTemplateComponent,
+    },
   });
 
   cost = createColumnOptions({    
     dataField: 'cost',
+    dataType: 'number',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.cost'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,  
-    cssClass: 'read-only-cell',
+    allowEditing: true,
+    validationRules: [
+      createRequiredRule({
+        message: this.translocoService.translate(`closeoutFeature.quotesGrid.validation.costRequired`),
+      }),
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate(
+          'closeoutFeature.quotesGrid.validation.costInvalid'
+        ),
+      }),
+    ],
   });
 
 
   costAdjPercent = createColumnOptions({
     dataField: 'costAdjPercent',
+    dataType: 'number',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.costAdjPercent'),
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,  
-    cssClass: 'read-only-cell',
+    allowEditing: true,
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate(
+          'closeoutFeature.quotesGrid.validation.costAdjPercentInvalid'
+        ),
+      }),
+    ],
   });
 
   costAdjAmount = createColumnOptions({
     dataField: 'costAdjAmount',
+    dataType: 'number',
     caption: this.translocoService.translate('closeoutFeature.quotesGrid.columns.costAdjAmount'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
-    allowSorting: false,  
-    cssClass: 'read-only-cell',
+    allowSorting: false,
+    allowEditing: true,
+    validationRules: [
+      createRangeRule({
+        min: 0.0,
+        message: this.translocoService.translate(
+          'closeoutFeature.quotesGrid.validation.costAdjAmountInvalid'
+        ),
+      }),
+    ],
   });
 
   netCost = createColumnOptions({
@@ -128,6 +164,4 @@ export class EstimateCloseoutQuotesGridColumnDefinition {
     allowSorting: false, 
     cssClass: 'read-only-cell',
   });
-
-  
 }

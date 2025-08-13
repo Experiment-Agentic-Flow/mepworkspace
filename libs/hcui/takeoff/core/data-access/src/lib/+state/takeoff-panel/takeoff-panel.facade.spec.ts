@@ -4,11 +4,12 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ReplaySubject } from 'rxjs';
-import * as CoreakeoffAction from '../core-takeoff.actions';
+import * as CoreTakeoffAction from '../core-takeoff.actions';
 import { getTakeoff } from '../core-takeoff.selectors';
 import * as TakeoffPanelAction from './takeoff-panel.actions';
 import { TakeoffPanelFacade } from './takeoff-panel.facade';
 import { getIsTakeoffPanelBusy, getIsTakeoffPanelOpen } from './takeoff-panel.selectors';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('TakeoffPanelFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -47,15 +48,16 @@ describe('TakeoffPanelFacade', () => {
   });
 
   describe('commitTakeoff$', () => {
-    it('should emit when a comit takeoff action is receieved', () => {
+    it('should emit annotation groups when a commit takeoff action is received', () => {
       const subject = TestBed.inject(TakeoffPanelFacade);
+      const mockAnnotationGroups = [{ id: 'group1' } as AnnotationGroup, { id: 'group2' } as AnnotationGroup];
       const emits = [];
 
-      subject.commitTakeoff$.subscribe((action) => emits.push(action));
+      subject.commitTakeoff$.subscribe((annotationGroups) => emits.push(annotationGroups));
 
-      actions$.next(CoreakeoffAction.commitTakeoff());
+      actions$.next(CoreTakeoffAction.commitTakeoff({ annotationGroups: mockAnnotationGroups }));
 
-      expect(emits[0]).toEqual(CoreakeoffAction.commitTakeoff());
+      expect(emits[0]).toEqual(mockAnnotationGroups);
     });
   });
 
@@ -66,9 +68,9 @@ describe('TakeoffPanelFacade', () => {
 
       subject.cancelTakeoff$.subscribe((action) => emits.push(action));
 
-      actions$.next(CoreakeoffAction.cancelTakeoff());
+      actions$.next(CoreTakeoffAction.cancelTakeoff());
 
-      expect(emits[0]).toEqual(CoreakeoffAction.cancelTakeoff());
+      expect(emits[0]).toEqual(CoreTakeoffAction.cancelTakeoff());
     });
   });
 
@@ -100,6 +102,16 @@ describe('TakeoffPanelFacade', () => {
     subject.takeoffPanelCommitted();
 
     expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.panelCommitted());
+  });
+
+  it('takeoffPanelBusy() should dispatch takeoff panel busy action', () => {
+    const store = TestBed.inject(Store);
+    const subject = TestBed.inject(TakeoffPanelFacade);
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+    subject.takeoffPanelBusy();
+
+    expect(dispatchSpy).toHaveBeenCalledWith(TakeoffPanelAction.takeoffPanelBusy());
   });
 
   it('panelDestroyed() should dispatch takeoff panel destroyed action', () => {

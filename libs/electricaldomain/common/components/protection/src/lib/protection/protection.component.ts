@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { TranslocoDirective, provideTranslocoScope } from '@ngneat/transloco';
+import { TranslocoDirective, provideTranslocoScope } from '@jsverse/transloco';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceType, DeviceUseCase, VoltageLevel } from '../../../../../data-access/src/lib/common.models';
 import { DeviceComponent } from '../../../../device/src/lib/device/device.component';
 import { loader } from '../transloco.scope';
@@ -22,6 +22,7 @@ import { loader } from '../transloco.scope';
 })
 export class ProtectionComponent {
   @Input({ required: true }) deviceCombinationEntity!: DeviceCombinationEntity;
+  @Input() isInputEnabledValue: boolean | undefined;
   @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   @Output() removeDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();
   CircuitProtectionDeviceType = CircuitProtectionDeviceType;

@@ -1,16 +1,17 @@
 import { TestBed } from '@angular/core/testing';
 import { EstimateCloseoutQuotesComponent } from './estimate-closeout-quotes.component';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
 import { MockComponent, MockService } from 'ng-mocks';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { By } from '@angular/platform-browser';
-import { CloseoutQuote, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { signal } from '@angular/core';
 import CustomStore from 'devextreme/data/custom_store';
+import { of } from 'rxjs';
 
 describe('EstimateCloseoutQuotesComponent', () => {
 
@@ -36,10 +37,26 @@ describe('EstimateCloseoutQuotesComponent', () => {
       },
     } as any);
 
-    const customStoreProviderService = MockService(CustomStoreProviderService);
+    const customStoreProviderService = MockService(CustomStoreProviderService, {
+      createCustomStore: jest.fn().mockReturnValue({
+        key: 'id',
+        push: jest.fn(),
+      }),
+    });
 
     const estimateApi = MockService(EstimatesApi, {
       selectedEstimateId: signal('estimateId'),
+    });
+
+    const facadeStub = MockService(CloseoutQuotesFacade, {
+      quoteCreated: jest.fn(),
+      quoteCreatedSuccess$: of(null),
+      quoteUpdatedSuccess$: of({
+        quoteId: 'quoteId',
+        cost: 100,
+        netCost: 100,
+        quoteTotal: 100,
+      })
     });
    
     TestBed.configureTestingModule({
@@ -61,6 +78,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
         { provide: EstimateCloseoutQuotesGridConfig, useValue: estimateCloseoutQuotesGridConfig },
         { provide: CustomStoreProviderService, useFactory: () => customStoreProviderService },
         { provide: EstimatesApi, useFactory: () => estimateApi },
+        { provide: CloseoutQuotesFacade, useValue: facadeStub },
       ],
     })
     .overrideComponent(EstimateCloseoutQuotesComponent, {
@@ -88,6 +106,16 @@ describe('EstimateCloseoutQuotesComponent', () => {
     const component = fixture.componentInstance;
 
     expect(component).toBeTruthy();
+  });
+
+  describe('constructor', () => {
+    it('should subscribe to closeoutQuotesFacade.quoteUpdatedSuccess$ and push updates to the grid', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      jest.spyOn(component.gridOptions.dataSource as CustomStore, 'push');
+
+      expect((component.gridOptions.dataSource as CustomStore).push).toHaveBeenCalled();
+    });
   });
 
   describe('Grid datasource', () => {
@@ -120,6 +148,15 @@ describe('EstimateCloseoutQuotesComponent', () => {
       expect(component.gridOptions.toolbarOptions.items[0].template).toEqual('deleteAction');       
       expect(component.gridOptions.toolbarOptions.items[1].template).toEqual('createAction');       
     });
+
+    it('should call facade to start signalR connection', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+      jest.spyOn(facade, 'startQuotesSignalR');
+      component.ngOnInit();
+      expect(facade.startQuotesSignalR).toHaveBeenCalledWith('estimateId');
+    });
   });
 
   describe('New row', () => {
@@ -139,9 +176,9 @@ describe('EstimateCloseoutQuotesComponent', () => {
       const defaultNewRow = {
         id: null,
         estimateId: 'estimateId',
-        description: '',
+        description: null,
         supplier: null,
-        cost: null,
+        cost: undefined,
         costAdjPercent: null,
         costAdjAmount: null,
         netCost: null,

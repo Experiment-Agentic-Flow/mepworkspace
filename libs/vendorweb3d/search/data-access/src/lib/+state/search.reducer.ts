@@ -10,7 +10,7 @@ export const SEARCH_FEATURE_KEY = 'search';
 
 export interface Vendorweb3dSearchState {
   treeData: TreeNode[];
-  isBasicTreeStucture: boolean,
+  isBasicTreeStructure: boolean,
   selectedSchedule: Schedule;
   toggleTreeView: boolean;
   products: PaginatedProduct;
@@ -25,9 +25,9 @@ export interface SearchPartialState {
 
 export const initialState: Vendorweb3dSearchState = {
   treeData: [],
-  selectedSchedule: { path: '', schedulePath: '' },
+  selectedSchedule: { path: '', schedulePath: '', manufProductLine: null },
   toggleTreeView: false,
-  isBasicTreeStucture: false,
+  isBasicTreeStructure: false,
   products: {
     facets: {
       categories: [],
@@ -53,9 +53,9 @@ export const initialState: Vendorweb3dSearchState = {
 
 const emptyStateCopy: Vendorweb3dSearchState = {
   treeData: [],
-  selectedSchedule: { path: '', schedulePath: '' },
+  selectedSchedule: { path: '', schedulePath: '', manufProductLine: null },
   toggleTreeView: false,
-  isBasicTreeStucture: false,
+  isBasicTreeStructure: false,
   products: {
     facets: {
       categories: [],
@@ -82,6 +82,7 @@ const emptyStateCopy: Vendorweb3dSearchState = {
     productTypes: 'all',
     materialSchedule: 'all',
     pressureClass: 'all',
+    manufProductLine: null,
     path: '',
     touched: false,
   },
@@ -103,16 +104,17 @@ export const searchReducer = createReducer(
     ...state,
     toggleTreeView,
   })),
-  on(searchActions.toggleTreeViewBasicStructure, (state, { isBasicTreeStucture }) => ({
+  on(searchActions.toggleTreeViewBasicStructure, (state, { isBasicTreeStructure }) => ({
     ...state,
-    isBasicTreeStucture,
+    isBasicTreeStructure,
   })),
   on(searchActions.resetToggleTreeView, (state) => ({
     ...state,
     toggleTreeView: emptyStateCopy.toggleTreeView,
   })),
   on(searchActions.selectSchedule, (state, { selectedSchedule }) => ({ ...state, selectedSchedule })),
-  on(searchActions.clearSelectedSchedule, (state) => ({ ...state, selectedSchedule: { path: '', schedulePath: '' } })),
+  // eslint-disable-next-line max-len
+  on(searchActions.clearSelectedSchedule, (state) => ({ ...state, selectedSchedule: { path: '', schedulePath: '', manufProductLine: null } })),
   on(searchActions.loadProducts, (state) => {
     return {
       ...state,

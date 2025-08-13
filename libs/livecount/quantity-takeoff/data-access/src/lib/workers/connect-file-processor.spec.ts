@@ -1,11 +1,19 @@
 import { TestBed } from '@angular/core/testing';
 import { ConnectFileProcessor } from './connect-file-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { OriginType, PropertyDetail, PsetDefinition, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  OriginType,
+  PropertyDetail,
+  PsetDefinition,
+  QuantityTakeoffItemType,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffService } from '../services/quantity-takeoff.service';
 import { of } from 'rxjs';
-import { getCovertedPropertyValue } from '../utils/quantity-conversion.util';
+import { getCovertedPropertyValue } from '../utils/unit-conversion.util';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { getUnitForPropertyType } from '../utils/unit-conversion.util';
+import { ChangeSetDetails } from '../models/change-set-details';
+import { ConnectFileProcessingRequest } from '../models/data-processor';
 
 describe('ConnectFileProcessor', () => {
   let processor: ConnectFileProcessor;
@@ -78,23 +86,41 @@ describe('ConnectFileProcessor', () => {
 
   describe('convertAndAggregateItemsByGroup', () => {
     it('should return empty array for empty input', () => {
-      const result = processor.convertAndAggregateItemsByGroup([], ['Product Name,Product'], 'model-1', true, []);
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: [],
+        groupBy: ['Product Name,Product'],
+        modelId: 'model-1',
+        isMetricJob: true,
+        psetDefinitions: [],
+        changeSetDetails: [],
+      };
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
       expect(result).toEqual([]);
     });
 
     it('should return empty array for null input', () => {
-      const result = processor.convertAndAggregateItemsByGroup(null, ['Product Name,Product'], 'model-1', true, []);
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: null,
+        groupBy: ['Product Name,Product'],
+        modelId: 'model-1',
+        isMetricJob: true,
+        psetDefinitions: [],
+        changeSetDetails: [],
+      };
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
       expect(result).toEqual([]);
     });
 
     it('should group items by "Product Name,Product" property field', () => {
-      const result = processor.convertAndAggregateItemsByGroup(
-        mockConnectFileItems,
-        ['Product Name,Product'],
-        'model-1',
-        true,
-        mockPsetDefinitions
-      );
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: mockConnectFileItems,
+        groupBy: ['Product Name,Product'],
+        modelId: 'model-1',
+        isMetricJob: true,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
+      };
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
       expect(result.length).toBe(5); // 2 groups + 3 original items
 
@@ -125,13 +151,15 @@ describe('ConnectFileProcessor', () => {
     });
 
     it('should group items by "Family Name,Trimble Connect Identity Data" property field', () => {
-      const result = processor.convertAndAggregateItemsByGroup(
-        mockConnectFileItems,
-        ['Family Name,Trimble Connect Identity Data'],
-        'model-1',
-        true,
-        mockPsetDefinitions
-      );
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: mockConnectFileItems,
+        groupBy: ['Family Name,Trimble Connect Identity Data'],
+        modelId: 'model-1',
+        isMetricJob: true,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
+      };
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
       expect(result.length).toBe(5); // 2 groups + 3 original items
 
@@ -170,13 +198,15 @@ describe('ConnectFileProcessor', () => {
         'Product Name,Product': 'M_RPC Beetle',
         'Family Name,Trimble Connect Identity Data': 'Floor',
       });
-      const result = processor.convertAndAggregateItemsByGroup(
-        mockConnectFileItems,
-        ['Product Name,Product', 'Family Name,Trimble Connect Identity Data'],
-        'model-1',
-        true,
-        mockPsetDefinitions
-      );
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: mockConnectFileItems,
+        groupBy: ['Product Name,Product', 'Family Name,Trimble Connect Identity Data'],
+        modelId: 'model-1',
+        isMetricJob: true,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
+      };
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
       // This should create 3 groups:
       // 1. M_RPC Beetle + M_RPC Beetle
@@ -235,14 +265,15 @@ describe('ConnectFileProcessor', () => {
           'Product Name,Product': 'M_RPC Beetle',
         },
       ];
-
-      const result = processor.convertAndAggregateItemsByGroup(
-        itemsWithStringCounts,
-        ['Product Name,Product'],
-        'model-1',
-        true,
-        mockPsetDefinitions
-      );
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: itemsWithStringCounts,
+        groupBy: ['Product Name,Product'],
+        modelId: 'model-1',
+        isMetricJob: true,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
+      };
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
       // Find header by ID
       const header = result.find((h) => h.id === 'model-1_M_RPC Beetle' && h.parentId === null);
@@ -271,13 +302,15 @@ describe('ConnectFileProcessor', () => {
         },
       ];
 
-      const result = processor.convertAndAggregateItemsByGroup(
-        itemsWithMissingProps,
-        ['Product Name,Product'],
-        'model-1',
-        true,
-        mockPsetDefinitions
-      );
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: itemsWithMissingProps,
+        groupBy: ['Product Name,Product'],
+        modelId: 'model-1',
+        isMetricJob: true,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
+      };
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
 
       // Should have 2 headers - one for undefined and one for M_RPC Beetle
       const headers = result.filter((item) => item.parentId === null);
@@ -313,14 +346,15 @@ describe('ConnectFileProcessor', () => {
           'Product Name,Product': 'TestProduct',
         },
       ];
-
-      const result = processor.convertAndAggregateItemsByGroup(
-        items,
-        ['Product Name,Product'],
-        null,
-        false,
-        mockPsetDefinitions
-      );
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: items,
+        groupBy: ['Product Name,Product'],
+        modelId: null,
+        isMetricJob: false,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
+      };
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
       const header = result.find((h) => h.parentId === null);
       expect(header).toBeDefined();
       expect(header.id).toBe('TestProduct');
@@ -342,6 +376,7 @@ describe('ConnectFileProcessor', () => {
           hasAnnotation: false,
           originalValue: null,
           isManuallyEdited: false,
+          unit: '',
         },
         parentId: 'TestProduct',
         itemDescription: 'TestProduct (1)',
@@ -360,6 +395,7 @@ describe('ConnectFileProcessor', () => {
           hasAnnotation: false,
           originalValue: null,
           isManuallyEdited: false,
+          unit: '',
         },
         parentId: 'TestProduct',
         itemDescription: 'TestProduct (2)',
@@ -386,13 +422,15 @@ describe('ConnectFileProcessor', () => {
         },
       ];
 
-      const result = processor.convertAndAggregateItemsByGroup(
-        items,
-        ['Product Name,Product'],
-        'model-1',
-        false,
-        mockPsetDefinitions
-      );
+      const processingRequest: ConnectFileProcessingRequest = {
+        Items: items,
+        groupBy: ['Product Name,Product'],
+        modelId: 'model-1',
+        isMetricJob: false,
+        psetDefinitions: mockPsetDefinitions,
+        changeSetDetails: [],
+      };
+      const result = processor.convertAndAggregateItemsByGroup(processingRequest);
       const header = result.find((h) => h.parentId === null);
       expect(header).toBeDefined();
       expect(header.id).toBe('model-1_TestProduct');
@@ -408,6 +446,7 @@ describe('ConnectFileProcessor', () => {
         hasAnnotation: false,
         originalValue: null,
         isManuallyEdited: false,
+        unit: '',
       });
       expect(children[1]['Product Name,Product']).toEqual({
         quantityTakeoffId: null,
@@ -417,6 +456,7 @@ describe('ConnectFileProcessor', () => {
         hasAnnotation: false,
         originalValue: null,
         isManuallyEdited: false,
+        unit: '',
       });
     });
   });
@@ -572,7 +612,7 @@ describe('ConnectFileProcessor', () => {
     it('should convert based on property type and isMetricJob', () => {
       // Length
       expect(getCovertedPropertyValue(0, 1000, true)).toEqual(1);
-      expect(getCovertedPropertyValue(0, 1000, false)).toEqual(3.28084);// 1000 mm to ft
+      expect(getCovertedPropertyValue(0, 1000, false)).toEqual(3.28084); // 1000 mm to ft
       // Area
       expect(getCovertedPropertyValue(1, 2, true)).toEqual(2);
       expect(getCovertedPropertyValue(1, 2, false)).toEqual(21.5278); // 2 m² to ft²
@@ -588,11 +628,38 @@ describe('ConnectFileProcessor', () => {
     });
   });
 
+  describe('getUnitForPropertyType', () => {
+    it('should return correct metric units for supported property types', () => {
+      expect(getUnitForPropertyType(PropertyType.LengthMeasure, true)).toBe('m');
+      expect(getUnitForPropertyType(PropertyType.AreaMeasure, true)).toBe('m²');
+      expect(getUnitForPropertyType(PropertyType.VolumeMeasure, true)).toBe('m³');
+    });
+
+    it('should return correct imperial units for supported property types', () => {
+      expect(getUnitForPropertyType(PropertyType.LengthMeasure, false)).toBe('ft');
+      expect(getUnitForPropertyType(PropertyType.AreaMeasure, false)).toBe('ft²');
+      expect(getUnitForPropertyType(PropertyType.VolumeMeasure, false)).toBe('ft³');
+    });
+
+    it('should return empty string for unsupported property types', () => {
+      expect(getUnitForPropertyType(PropertyType.StringValue, true)).toBe('');
+      expect(getUnitForPropertyType(PropertyType.StringValue, false)).toBe('');
+    });
+  });
+
   describe('ConnectFileProcessor aggregation logic', () => {
     let processor: ConnectFileProcessor;
 
     beforeEach(() => {
       processor = new ConnectFileProcessor();
+    });
+
+    it('should return empty array if the groups are empty', () => {
+      const psetMap: Map<string, PsetDefinition> = new Map([
+        ['Length,Product', { propertyType: PropertyType.LengthMeasure, propertyName: 'Length', pSetName: 'Product' }],
+      ]);
+      const result = processor['createHeadersAndChildItems'](new Map([]), 'model1', [], psetMap);
+      expect(result).toEqual([]);
     });
 
     it('should aggregate measure type properties by summing values', () => {
@@ -624,10 +691,16 @@ describe('ConnectFileProcessor', () => {
           } as PropertyDetail,
         },
       ];
-      const result = processor['createHeadersAndChildItems'](new Map([[
-        'TypeA - ref1 - origin1', items
-      ]]), 'model1');
-      const header = result[0];
+      const psetMap: Map<string, PsetDefinition> = new Map([
+        ['Length,Product', { propertyType: PropertyType.LengthMeasure, propertyName: 'Length', pSetName: 'Product' }],
+      ]);
+      const result = processor['createHeadersAndChildItems'](
+        new Map([['TypeA - ref1 - origin1', items]]),
+        'model1',
+        [],
+        psetMap
+      );
+      const header = result[result.length - 1];
       expect(header.Length_Product.value).toBe(12);
     });
 
@@ -660,10 +733,19 @@ describe('ConnectFileProcessor', () => {
           } as PropertyDetail,
         },
       ];
-      const result = processor['createHeadersAndChildItems'](new Map([
-        ['TypeA - ref1 - origin1', items]
-      ]), 'model1');
-      const header = result[0];
+      const psetMap: Map<string, PsetDefinition> = new Map([
+        [
+          'Product Name,Product',
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+        ],
+      ]);
+      const result = processor['createHeadersAndChildItems'](
+        new Map([['TypeA - ref1 - origin1', items]]),
+        'model1',
+        [],
+        psetMap
+      );
+      const header = result[result.length - 1];
       expect(header['Product Name_Product'].value).toBe('Varies');
     });
 
@@ -696,10 +778,19 @@ describe('ConnectFileProcessor', () => {
           } as PropertyDetail,
         },
       ];
-      const result = processor['createHeadersAndChildItems'](new Map([
-        ['TypeA - ref1 - origin1', items]
-      ]), 'model1');
-      const header = result[0];
+      const psetMap: Map<string, PsetDefinition> = new Map([
+        [
+          'Product Name,Product',
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+        ],
+      ]);
+      const result = processor['createHeadersAndChildItems'](
+        new Map([['TypeA - ref1 - origin1', items]]),
+        'model1',
+        [],
+        psetMap
+      );
+      const header = result[result.length - 1];
       expect(header['Product Name_Product'].value).toBe('Product 1');
     });
 
@@ -729,10 +820,21 @@ describe('ConnectFileProcessor', () => {
           } as PropertyDetail,
         },
       ];
-      const result = processor['createHeadersAndChildItems'](new Map([
-        ['TypeA - ref1 - origin1', items]
-      ]), 'model1');
-      const header = result[0];
+      const psetMap: Map<string, PsetDefinition> = new Map([
+        [
+          'Product Name,Product',
+          { propertyType: PropertyType.StringValue, propertyName: 'Product Name', pSetName: 'Product' },
+        ],
+      ]);
+      const changeSetDetails = [{ id: '1', estimateId: 'est-1', changesets: [] }] as ChangeSetDetails[];
+
+      const result = processor['createHeadersAndChildItems'](
+        new Map([['TypeA - ref1 - origin1', items]]),
+        'model1',
+        changeSetDetails,
+        psetMap
+      );
+      const header = result[result.length - 1];
       expect(header['Product Name_Product'].value).toBe('Product 1');
     });
   });
@@ -748,7 +850,7 @@ describe('ConnectFileProcessor', () => {
       },
       {
         id: '2',
-        itemType: QuantityTakeoffItemType.sectionType,
+        itemType: QuantityTakeoffItemType.beam,
         referenceId: 'ref2',
         origin: OriginType.model3D,
         count: { value: 1 },
@@ -781,12 +883,14 @@ describe('ConnectFileProcessor', () => {
     it('should filter items by multiple item types', () => {
       const result = processor.filterItemsByType(items, [
         QuantityTakeoffItemType.objectType,
-        QuantityTakeoffItemType.sectionType,
+        QuantityTakeoffItemType.beam,
       ]);
       expect(result.length).toBe(3);
       expect(
         result.every((item) =>
-          [QuantityTakeoffItemType.objectType, QuantityTakeoffItemType.sectionType].includes(item.itemType)
+          [QuantityTakeoffItemType.objectType, QuantityTakeoffItemType.beam].includes(
+            item.itemType as QuantityTakeoffItemType
+          )
         )
       ).toBe(true);
     });
@@ -814,7 +918,7 @@ describe('ConnectFileProcessor', () => {
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 1 },
-        }
+        },
       ];
       const result = processor.filterItemsByType(items, undefined);
       expect(result).toEqual(items);
@@ -824,7 +928,7 @@ describe('ConnectFileProcessor', () => {
       // Create a large array of items
       const largeItemSet: ConnectFileItem[] = Array.from({ length: 10000 }, (_, i) => ({
         id: i.toString(),
-        itemType: i % 2 === 0 ? QuantityTakeoffItemType.objectType : QuantityTakeoffItemType.sectionType,
+        itemType: i % 2 === 0 ? QuantityTakeoffItemType.objectType : QuantityTakeoffItemType.beam,
         referenceId: `ref${i}`,
         origin: OriginType.model3D,
         count: { value: 1 },
@@ -834,8 +938,203 @@ describe('ConnectFileProcessor', () => {
       const result = processor.filterItemsByType(largeItemSet, [QuantityTakeoffItemType.objectType]);
       const endTime = performance.now();
 
-      expect(result.length).toBe(5000); 
-      expect(endTime - startTime).toBeLessThan(50); 
+      expect(result.length).toBe(5000);
+      expect(endTime - startTime).toBeLessThan(50);
+    });
+  });
+
+  describe('applyChangeSetToItem', () => {
+    let processor: ConnectFileProcessor;
+    beforeEach(() => {
+      processor = TestBed.inject(ConnectFileProcessor);
+    });
+    function makeItem(
+      id: string,
+      countValue: number = 5,
+      itemType: string = QuantityTakeoffItemType.objectType,
+      origin: OriginType = OriginType.model3D
+    ): ConnectFileItem {
+      return {
+        id,
+        count: { value: countValue },
+        itemType,
+        origin,
+        referenceId: 'ref',
+        estimateId: 'est',
+        jobModelId: 'job',
+      } as ConnectFileItem;
+    }
+    it('should do nothing if changeSetDetails is undefined', () => {
+      const items: ConnectFileItem[] = [makeItem('1')];
+      const original = JSON.parse(JSON.stringify(items));
+      processor[`applyChangeSetToItem`](items[0], undefined, new Map());
+      expect(items).toEqual(original);
+    });
+    it('should not update item if no changes in the changeSet', () => {
+      const items: ConnectFileItem[] = [makeItem('1')];
+      const changeSetDetails = [{ id: '1', estimateId: 'est-1', changesets: [] }] as ChangeSetDetails[];
+      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
+      expect(items[0].count.value).toBe(5);
+      expect(items[0].count.isManuallyEdited).toBeUndefined();
+    });
+
+    it('should not update item if no changes in the changeSet', () => {
+      const items: ConnectFileItem[] = [makeItem('1')];
+      const changeSetDetails = [{ id: '1', estimateId: 'est-1', changesets: [{}] }] as ChangeSetDetails[];
+      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
+      expect(items[0].count.value).toBe(5);
+      expect(items[0].count.isManuallyEdited).toBeUndefined();
+    });
+
+    it('should not update item if no changes in the changeSet', () => {
+      const items: ConnectFileItem[] = [makeItem('1')];
+      const changeSetDetails = [
+        { id: '1', estimateId: 'est-1', changesets: [{ fieldName: 'itemDescription', value: 'New Description' }] },
+      ] as ChangeSetDetails[];
+      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
+      expect(items[0].itemDescription).toBe('New Description');
+    });
+
+    it('should create PropertyDetail if property does not exist or is not object', () => {
+      const item = makeItem('1');
+      const items: ConnectFileItem[] = [item];
+      const changeSetDetails = [
+        { id: '1', estimateId: 'est-1', changesets: [{ fieldName: 'Length', value: '10' }] },
+      ] as ChangeSetDetails[];
+      const psetMap: Map<string, PsetDefinition> = new Map([
+        ['Length', { propertyType: PropertyType.LengthMeasure, propertyName: 'Length', pSetName: 'Product' }],
+      ]);
+      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], psetMap);
+      expect(items[0].Length).toEqual({
+        isManuallyEdited: true,
+        originalValue: null,
+        propertyType: PropertyType.LengthMeasure,
+        annotationId: null,
+        hasAnnotation: false,
+        quantityTakeoffId: null,
+        value: 10,
+      });
+    });
+
+    it('should update value and set isManuallyEdited and originalValue if property exists as object', () => {
+      const items: ConnectFileItem[] = [makeItem('1')];
+      const changeSetDetails = [
+        { id: '1', estimateId: 'est-1', changesets: [{ fieldName: 'count', value: '10' }] },
+      ] as ChangeSetDetails[];
+      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
+      expect(items[0].count.value).toBe(10);
+      expect(items[0].count.isManuallyEdited).toBe(true);
+      expect(items[0].count.originalValue).toBe(5);
+    });
+
+    it('should handle multiple changesets for one item', () => {
+      const items: ConnectFileItem[] = [makeItem('1')];
+      items[0].itemType = 'A';
+      const psetMap: Map<string, PsetDefinition> = new Map([
+        ['height', { propertyType: PropertyType.LengthMeasure, propertyName: 'Length', pSetName: 'Product' }],
+      ]);
+      const changeSetDetails = [
+        {
+          id: '1',
+          estimateId: 'est-1',
+          changesets: [
+            { fieldName: 'count', value: 10 },
+            { fieldName: 'height', value: '5' },
+          ],
+        },
+      ] as ChangeSetDetails[];
+      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], psetMap);
+      expect(items[0].count.value).toBe(10);
+      expect(items[0].count.isManuallyEdited).toBe(true);
+      expect(items[0].count.originalValue).toBe(5);
+      expect(items[0].height).toBeDefined();
+      expect(items[0].height.value).toBe(5);
+      expect(items[0].height.isManuallyEdited).toBe(true);
+      expect(items[0].height.originalValue).toBe(null);
+    });
+
+    it('should convert numeric string values to numbers', () => {
+      const items: ConnectFileItem[] = [makeItem('1')];
+      const changeSetDetails = [
+        { id: '1', estimateId: 'est-1', changesets: [{ fieldName: 'count', value: '42' }] },
+      ] as ChangeSetDetails[];
+      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
+      expect(items[0].count.value).toBe(42);
+    });
+
+    it('should keep non-numeric string values as is', () => {
+      const items: ConnectFileItem[] = [makeItem('1')];
+      items[0].itemType = 'A';
+      const changeSetDetails = [
+        { id: '1', estimateId: 'est-1', changesets: [{ fieldName: 'count', value: '2' }] },
+      ] as ChangeSetDetails[];
+      processor[`applyChangeSetToItem`](items[0], changeSetDetails[0], new Map());
+      expect(items[0].count.value).toBe(2);
+      expect(items[0].count.isManuallyEdited).toBe(true);
+    });
+  });
+
+  describe('propagateItemTypeChangeToChildElement', () => {
+    let processor: ConnectFileProcessor;
+    let childItem: ConnectFileItem;
+    let changeSetMap: Map<string, ChangeSetDetails>;
+
+    beforeEach(() => {
+      processor = TestBed.inject(ConnectFileProcessor);
+
+      // Setup a basic child item
+      childItem = {
+        id: 'child-1',
+        parentId: 'parent-1',
+        itemType: 'door',
+        referenceId: 'ref-child-1',
+        origin: OriginType.model3D,
+      };
+
+      // Setup an empty change set map
+      changeSetMap = new Map<string, ChangeSetDetails>();
+    });
+
+    it('should update child itemType when parent has itemType change', () => {
+      // Setup change set for parent with itemType change
+      const parentChangeSet: ChangeSetDetails = {
+        id: 'parent-1',
+        estimateId: 'est-1',
+        changesets: [{ fieldName: 'itemType', value: 'window' }],
+      };
+      changeSetMap.set('parent-1', parentChangeSet);
+
+      // Call the private method using type assertion to access it
+      (processor as any)['propagateItemTypeChangeToChildElement'](childItem, changeSetMap);
+
+      // Assert that the child's itemType was updated
+      expect(childItem.itemType).toBe('window');
+    });
+
+    it('should not update child itemType when parent has no changes', () => {
+      // Setup empty change set for parent
+      const parentChangeSet: ChangeSetDetails = {
+        id: 'parent-1',
+        estimateId: 'est-1',
+        changesets: [],
+      };
+      changeSetMap.set('parent-1', parentChangeSet);
+
+      // Call the private method
+      (processor as any)['propagateItemTypeChangeToChildElement'](childItem, changeSetMap);
+
+      // Assert that the child's itemType remains unchanged
+      expect(childItem.itemType).toBe('door');
+    });
+
+    it('should not update child itemType when parent is not in change set map', () => {
+      // Don't add any parent to the change set map
+
+      // Call the private method
+      (processor as any)['propagateItemTypeChangeToChildElement'](childItem, changeSetMap);
+
+      // Assert that the child's itemType remains unchanged
+      expect(childItem.itemType).toBe('door');
     });
   });
 });

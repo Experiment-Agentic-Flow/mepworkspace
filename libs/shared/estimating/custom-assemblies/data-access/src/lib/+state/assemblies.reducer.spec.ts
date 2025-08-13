@@ -14,6 +14,8 @@ import * as AssembliesActions from './assemblies.actions';
 import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
 import { AssembliesState, initialState as defaultInitialState, reducer } from './assemblies.reducer';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import * as AiDesignationsActions from './ai-designations/ai-designations.actions';
+import { aiDesignationsQuery } from './ai-designations/ai-designations.selectors';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
@@ -33,6 +35,9 @@ describe('Assemblies Reducer', () => {
       assembliesLoaded: false,
       splitterConfigurations: [],
       showOrderedContent: false,
+      showAISchedulesPreviewPanel: false,
+      aiSchedules: [],
+      aiSelectedDrawing: null,
     };
   });
 
@@ -136,6 +141,49 @@ describe('Assemblies Reducer', () => {
       });
     });
     
+  });
+
+  describe('showAISchedulesPreviewPanel' , () => {
+    it('should set the showAISchedulesPreviewPanel value to the opposite of its current value', () => {
+      initialState.showAISchedulesPreviewPanel = false;
+
+      const newState = reducer(initialState, AiDesignationsActions.showAISchedulesPreviewPanel);
+
+      expect(newState).toEqual({ 
+        ...initialState, 
+        showAISchedulesPreviewPanel: true
+      });
+    });
+  });
+
+   describe('drawingSelected' , () => {
+    it('should set the aiSelectedDrawing value to the selected drawing', () => {
+      const selectedDrawing = <any>{ id: 'drawing-123' };
+      initialState.aiSelectedDrawing = null;
+
+      const newState = reducer(initialState, AiDesignationsActions.drawingSelected({ drawing: selectedDrawing }));
+
+      expect(newState).toEqual({ 
+        ...initialState, 
+        aiSelectedDrawing: selectedDrawing
+      });
+    });
+  });
+
+  describe('getAISchedulesSuccess', () => {
+    it('should add aiSchedules and set showAISchedulesPreviewPanel to true on getAISchedulesSuccess', () => {
+      initialState.aiSchedules = [<any>{ id: '1', scheduleName: 'Schedule 1' }];
+      const newSchedules = [{ id: '2', scheduleName: 'Schedule 2' }, { id: '3', scheduleName: 'Schedule 3' }];
+      
+      const action = AiDesignationsActions.getAISchedulesSuccess({ aiSchedules: <any>newSchedules });
+      const result: AssembliesState = reducer(initialState, action);
+      
+      expect(result.aiSchedules.length).toBe(3);
+      expect(result.aiSchedules).toContainEqual({ id: '1', scheduleName: 'Schedule 1' });
+      expect(result.aiSchedules).toContainEqual({ id: '2', scheduleName: 'Schedule 2' });
+      expect(result.aiSchedules).toContainEqual({ id: '3', scheduleName: 'Schedule 3' });
+      expect(result.showAISchedulesPreviewPanel).toBe(true);
+    });
   });
 
   describe('createAssemblyFailed', () => {

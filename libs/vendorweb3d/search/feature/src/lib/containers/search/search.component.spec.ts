@@ -55,7 +55,7 @@ describe('SearchComponent', () => {
   let downloadNotificationsService: DownloadNotificationsService;
   let selectionService: ProductSelectionService;
   let productDetailsSubject: Subject<any>;
-  let isBasicTreeStucture$: BehaviorSubject<boolean>;
+  let isBasicTreeStructure$: BehaviorSubject<boolean>;
 
   beforeAll(() => {
     globalThis.ResizeObserver = jest.fn().mockImplementation(() => ({
@@ -66,7 +66,7 @@ describe('SearchComponent', () => {
   });
 
   beforeEach(async () => {
-    isBasicTreeStucture$ = new BehaviorSubject<boolean>(false);
+    isBasicTreeStructure$ = new BehaviorSubject<boolean>(false);
     downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
     productDetailsSubject = new Subject<any>();
     const downloadFilesFacadeStub = {
@@ -78,7 +78,7 @@ describe('SearchComponent', () => {
       selectSchedule$: selectSchedule$.asObservable(),
       allProducts$: of(PRODUCTS_OBJECT),
       selectProductsWithFiles$: of(PRODUCT_DETAILS_MOCK),
-      toggleTreeViewBasicStructure$: isBasicTreeStucture$.asObservable(),
+      toggleTreeViewBasicStructure$: isBasicTreeStructure$.asObservable(),
       selectProductsWithFiles: jest.fn(),
       resetToggleTreeView: jest.fn(),
       toggleTreeView: jest.fn(),
@@ -240,18 +240,18 @@ describe('SearchComponent', () => {
   });
 
   describe('subscribeToToggleTreeViewBasicStructure - onInit', () => {
-    it('should set isBasicTreeStucture=true when observable emits true', () => {
-      isBasicTreeStucture$.next(true);
+    it('should set isBasicTreeStructure=true when observable emits true', () => {
+      isBasicTreeStructure$.next(true);
       component.ngOnInit();
 
-      expect(component.isBasicTreeStucture).toBe(true);
+      expect(component.isBasicTreeStructure).toBe(true);
     });
 
-    it('should set isBasicTreeStucture=false when observable emits false', () => {
-      isBasicTreeStucture$.next(false);
+    it('should set isBasicTreeStructure=false when observable emits false', () => {
+      isBasicTreeStructure$.next(false);
       component.ngOnInit();
 
-      expect(component.isBasicTreeStucture).toBe(false);
+      expect(component.isBasicTreeStructure).toBe(false);
     });
   });
 
@@ -315,8 +315,8 @@ describe('SearchComponent', () => {
     searchFacade.selectSchedule$ = of(MOCKED_SCHEDULE, MOCKED_SCHEDULE);
     const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
     component.subscribeToSchedule();
-    expect(setTreeViewModeSpy).toHaveBeenCalledWith(valuesToRemove, MOCKED_SCHEDULE.schedulePath);
-    expect(runScheduleFilterSpy).toHaveBeenCalledWith(MOCKED_SCHEDULE.schedulePath);
+    expect(setTreeViewModeSpy).toHaveBeenCalledWith(valuesToRemove, MOCKED_SCHEDULE.schedulePath, MOCKED_SCHEDULE.manufProductLine);
+    expect(runScheduleFilterSpy).toHaveBeenCalledWith(MOCKED_SCHEDULE.manufProductLine);
   });
 
   it('should load products on search when call startSearchProcess', () => {
@@ -980,5 +980,31 @@ describe('SearchComponent', () => {
   it('should call loadTreeData on searchFacade when onTreeViewChanged is called', () => {
     component.onTreeViewChanged();
     expect(searchFacade.loadTreeData).toHaveBeenCalled();
+  });
+
+  describe('itemsCountText getter', () => {
+    it('should return totalResultCount results when no products are selected', () => {
+      component.selectedProducts = [];
+      component.totalResultCount = 42;
+      expect(component.itemsCountText).toBe('42 results');
+    });
+
+    it('should return selected count of total when products are selected', () => {
+      component.selectedProducts = [{ id: 1 } as any, { id: 2 } as any];
+      component.totalResultCount = 10;
+      expect(component.itemsCountText).toBe('2 of 10 selected');
+    });
+
+    it('should handle zero totalResultCount', () => {
+      component.selectedProducts = [];
+      component.totalResultCount = 0;
+      expect(component.itemsCountText).toBe('0 results');
+    });
+
+    it('should handle selectedProducts length equal to totalResultCount', () => {
+      component.selectedProducts = [{ id: 1 } as any, { id: 2 } as any];
+      component.totalResultCount = 2;
+      expect(component.itemsCountText).toBe('2 of 2 selected');
+    });
   });
 });

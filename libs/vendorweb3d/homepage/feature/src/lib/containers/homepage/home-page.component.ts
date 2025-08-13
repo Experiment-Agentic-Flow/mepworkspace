@@ -13,7 +13,7 @@ import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
   selector: 'mep-homepage',
   templateUrl: './home-page.component.html',
   styleUrls: ['./home-page.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class HomePageComponent implements OnInit, OnDestroy {
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
@@ -32,6 +32,7 @@ export class HomePageComponent implements OnInit, OnDestroy {
   isFileReplacePopupVisible$: Observable<boolean>;
   isReportFittingIssuesPopupVisible$: Observable<boolean>;
   isRequestStatusPopupVisible$: Observable<boolean>;
+  isDownloadInProgressPopupVisible$: Observable<boolean>;
   routePopupData: PopupState;
   categoriesRedirectLink = '/search';
   categoriesPageNum = 1;
@@ -55,6 +56,7 @@ export class HomePageComponent implements OnInit, OnDestroy {
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
     this.isReportFittingIssuesPopupVisible$ = this.popupControlService.showReportFittingIssuesPopup;
     this.isRequestStatusPopupVisible$ = this.popupControlService.showRequestStatusPopup;
+    this.isDownloadInProgressPopupVisible$ = this.popupControlService.showDownloadInProgressPopup;
   }
 
   loadItems(): void {

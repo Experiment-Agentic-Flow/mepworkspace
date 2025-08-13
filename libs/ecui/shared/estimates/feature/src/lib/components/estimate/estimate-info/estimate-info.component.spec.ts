@@ -3,14 +3,12 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { of } from 'rxjs';
-
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { SimpleChanges, SimpleChange } from "@angular/core";
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateInfoComponent } from './estimate-info.component';
-//import { Estimate } from '../spreadsheet/data/Estimate';
 import { EstimateError, EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { UnitRepository, UnitsFacade } from '@hcworkspace/ecui/shared/units/data-access';
-import { UiCommonModule, SuggestionSelection, UnitSearchType } from '@hcworkspace/ecui/ui-common';
-import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { KeyboardEventKey, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 
@@ -74,61 +72,24 @@ describe(EstimateInfoComponent.name, () => {
     fixture = TestBed.createComponent(EstimateInfoComponent);
     component = fixture.componentInstance;
     component.estimate = new Estimate('1', 'test');
-    component.estimate.info.projectSize = 1000;
-    component.estimate.info.projectUnit = 'm2';
+    component.estimate.estimateInfo.sections.jobEstimate.jobSize = 1000;
+    component.estimate.estimateInfo.sections.jobEstimate.jobUnit = 'm2';
     fixture.detectChanges();
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
-    expect(component.name.value).toBe('test');
-    expect(component.sizeLogic.value).toBe('1000');
-    expect(component.unitLogic.value).toBe('m2');
   });
 
   it('changeName', () => {
     component.changeName();
 
-    const spy = spyOn(component.updated, 'emit');
-    component.name.setValueDirect('ABC');
+    const spy = spyOn(component.estimateUpdated, 'emit');
+    component.nameLogic.setValueDirect('ABC');
     component.changeName();
 
     expect(spy).toHaveBeenCalled();
     expect(component.estimate.name).toBe('ABC');
-  });
-
-  it('changeSize', () => {
-    component.changeSize();
-
-    const spy = spyOn(component.updated, 'emit');
-    component.sizeLogic.setValueDirect('1234.56');
-    component.changeSize();
-
-    expect(spy).toHaveBeenCalled();
-    expect(component.estimate.info.projectSize).toBe(1234.56);
-  });
-
-  it('onUnitEntered', () => {
-    const u1 = new UnitDto();
-    u1.code =  'sqft';
-    const u2 = new UnitDto();
-    u2.code =  'm2';
-    component.unitSearchProvider.setItems([u1, u2]);
-
-    component.unitLogic.value = 'sqft';
-    component.onUnitEntered();
-    expect(component.estimate.info.projectUnit).toBe('sqft');
-
-    component.unitLogic.value = 'aaa';
-    component.onUnitEntered();
-    expect(component.unitLogic.hasError).toBeTruthy();
-
-    component.unitLogic.value = 'abc';
-    component.onUnitEntered();
-
-    component.unitLogic.value = '';
-    component.onUnitEntered();
-    expect(component.unitLogic.hasValue).toBeFalsy();
   });
 
   it('sidePanelVisible', () => {
@@ -136,40 +97,10 @@ describe(EstimateInfoComponent.name, () => {
     component.estimate = undefined;
 
     component.sidePanelVisible = true;
-    expect(component.name.errorCode).toBe('');
-    expect(component.unitLogic.errorCode).toBe('');
-    expect(component.sizeLogic.errorCode).toBe('');
-    expect(component.sizeLogic.errorArgs).toBe(undefined);
+    expect(component.nameLogic.errorCode).toBe('');
   });
 
-  it('onUnitSelected', () => {
-    const u1 = new UnitDto();
-    u1.name = 'sqft';
-    u1.code =  'sqft';
-
-    const u2 = new UnitDto();
-    u1.name = 'm2';
-    u2.code =  'm2';
-
-    const selection = new SuggestionSelection();
-    const v = new UnitDto();
-    v.name = 'sqft';
-    v.code =  'sqft';
-    selection.suggestion = new UnitSearchType(v, v.code);
-    component.unitSearchProvider.setItems([u1, u2]);
-
-    component.onUnitSelected(selection);
-    expect(component.unitLogic.hasError).toBeFalsy();
-
-    component.unitLogic.value = 'sqft';
-    component.onUnitSelected(selection);
-    expect(component.unitLogic.hasError).toBeFalsy();
-    // else path
-    selection.suggestion = new UnitSearchType(v, undefined);
-    component.onUnitSelected(selection);
-  });
-
-  it('ngOnInit', () => {
+  it('should initializeFromEstimate', () => {
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     let estimate = new MEPEstimateDto();
     estimate.id = '2';
@@ -184,51 +115,82 @@ describe(EstimateInfoComponent.name, () => {
     estimateList.push(estimate);
 
     spyOnProperty(estimatesFacade, 'allEstimates$').and.returnValue(of([estimateList]) as any);
-    component.ngOnInit();
+    component.initialize();
     expect(component.estimates.length).toBe(1);
 
     const loadError = new EstimateError('load', 'error');
     const loadErrorSpy = spyOnProperty(estimatesFacade, 'error$').and.returnValue(of(loadError) as any);
-    component.ngOnInit();
+    component.initialize();
     expect(loadErrorSpy).toHaveBeenCalled();
-
-    // let units = new UnitOfMeasureAndMetadata();
-    // let unit = new UnitDto();
-    // unit.code =  'sqft';
-    // let allUnitOfMeasureAndMetadata = [new UnitDto(), unit];
-    // units.uom = allUnitOfMeasureAndMetadata;
-    // const spy = spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(units));
-    // component.ngOnInit();
-    // expect(spy).toHaveBeenCalled();
   });
 
-  it('get empty name and size', () => {
-    component.name.value = '';
-    component.sizeLogic.value = '';
+  it('should initializeFromEstimate', () => {
+    let estimate = new Estimate("2");
+    estimate.name = 'project';
+
+    let changes: SimpleChanges = { estimate: new SimpleChange(undefined, estimate, true)};
+
+    component.ngOnChanges(changes);
+
+    expect(component.estimateInfoData).toBeDefined();
+    expect(component.estimateInfoData.estimateDataEntryLogicRows.length).toBeGreaterThan(0);
+    expect(component.estimateInfoData.clientDataEntryLogicRows.length).toBeGreaterThan(0);
+  });
+
+  it('should ngOnChanges', () => {
+    let estimate = new Estimate("2");
+    estimate.name = 'project';
+    component.initializeFromEstimate(estimate);
+
+    expect(component.estimateInfoData).toBeDefined();
+    expect(component.estimateInfoData.estimateDataEntryLogicRows.length).toBeGreaterThan(0);
+    expect(component.estimateInfoData.clientDataEntryLogicRows.length).toBeGreaterThan(0);
+  });
+
+  it('get empty name', () => {
+    component.nameLogic.value = '';
     expect(component.toolTipEstimateName).toEqual('');
-    expect(component.toolTipProjectSize).toEqual('');
+  });
+
+
+  it('should languageChanged', () => {
+    let estimate = new Estimate("2");
+    estimate.name = 'project';
+    component.initializeFromEstimate(estimate);
+    const spy = spyOn(component.estimateInfoData, 'languageChanged');
+    component.languageChanged();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('validate Name on Blur', () => {
     component.estimates = [new MEPEstimateDto()];
     component.estimates[0].id = '2';
-    component.name.value = '';
-    component.name.validateBlur();
-    expect(component.name.errorCode).toBe('fieldIsRequired');
+    component.nameLogic.value = '';
+    component.nameLogic.validateBlur();
+    expect(component.nameLogic.errorCode).toBe('fieldIsRequired');
     // Coverage
     component.beginEdit();
   });
 
-  it('on pressing enter key after editing estimate name', () => {
-    component.onKeyUp({ key: 'Enter' } as KeyboardEvent);
-    expect(document.getElementById('project-size').focus).toBeTruthy();
+  it('should check result of fieldNameToElementId', () => {
+    expect(component.fieldNameToElementId('test1')).toBe('estinfo-id:test1');
+  });  
 
-    document.getElementById('project-size').id = 'id';
-    component.onKeyUp({ key: 'Enter' } as KeyboardEvent);
-    expect(document.getElementById('project-size')).toBeNull();
+  it('should setFocusToFieldByFieldName', () => {
+    const spy = spyOn(component['focusHelper'], 'requestFocusAndSelectOnId');
 
-    component.onKeyUp({ key: 'Tab' } as KeyboardEvent);
-    expect(document.getElementById('project-size')).toBeNull();
+    component.setFocusToFieldByFieldName('test1');
+    expect(spy).toHaveBeenCalledWith('estinfo-id:test1');
+  });  
+
+  it('should handle onKeyUpName of Escape to revert the entered value', () => {
+    const event1 = { key: KeyboardEventKey.F2 } as KeyboardEvent
+    const event2 = { key: KeyboardEventKey.Escape } as KeyboardEvent
+
+    const spy = spyOn(component.nameLogic, 'revertToOriginal');
+    component.onKeyUpName(event1);
+    expect(spy).toHaveBeenCalledTimes(0);
+    component.onKeyUpName(event2);
+    expect(spy).toHaveBeenCalledTimes(1);
   });
-
 });

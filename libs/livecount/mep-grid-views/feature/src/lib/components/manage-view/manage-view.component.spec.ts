@@ -5,8 +5,8 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
 import { CreateViewComponent } from '../create-view/create-view.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
 describe('ManageViewComponent', () => {
   let component: ManageViewComponent;

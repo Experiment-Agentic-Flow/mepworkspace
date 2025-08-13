@@ -38,108 +38,132 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('broadcastUpdateLineItemByChangingAnnotationGroup$', () => {
-    it('should call GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup action when update fault tolerance is disabled', () => {
+  describe('broadcastUpdateLineItemsByChangingAnnotationGroups$', () => {
+    it('should call GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups action when update fault tolerance is disabled', () => {
       const actionType = ActionType.addToRun;
       effects.isUpdateFaultToleranceEnabled = signal(false);
 
-      actions$ = hot('a', {
-        a: SplitWindowBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
-          itemIds: [],
-          annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+      const annotationGroup1 = {
+        estimateId: 'test-estimate-id-1',
+        estimateLineItemId: 'test-line-item-id-1',
+        id: 'test-annotation-id-1',
+        annotations: [],
+        drawingId: 'test-drawing-id-1',
+      } as AnnotationGroup;
+
+      const annotationGroup2 = {
+        estimateId: 'test-estimate-id-1',
+        estimateLineItemId: 'test-line-item-id-2',
+        id: 'test-annotation-id-2',
+        annotations: [],
+        drawingId: 'test-drawing-id-1',
+      } as AnnotationGroup;
+
+      const batchToSend = [
+        {
+          itemIds: ['test-item-id-1'],
+          annotationDetails: {
+            annotationGroup: annotationGroup1,
+            countedCount: 5,
+            countedLength: 10,
+          },
           actionType: actionType,
+        },
+        {
+          itemIds: ['test-item-id-2'],
+          annotationDetails: {
+            annotationGroup: annotationGroup2,
+            countedCount: 8,
+            countedLength: 15,
+          },
+          actionType: actionType,
+        },
+      ];
+
+      actions$ = hot('a', {
+        a: SplitWindowBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
+          batchToSend: batchToSend,
         }),
       });
 
-      expect(effects.broadcastUpdateLineItemByChangingAnnotationGroup$).toBeObservable(
+      expect(effects.broadcastUpdateLineItemsByChangingAnnotationGroups$).toBeObservable(
         hot('a', {
-          a: GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
-            itemIds: [],
-            annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
-          },
-        ),
+          a: GraphicalTakeoffActions.updateLineItemsByChangingAnnotationGroups({
+            updateLineItemsBatch: batchToSend,
+          }),
         })
       );
     });
 
-    it('should call GraphicalTakeoffActions.updateTakeoff on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup action when update fault tolerance is enabled', () => {
+    it('should call GraphicalTakeoffActions.updateTakeoff on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups action when update fault tolerance is enabled', () => {
       effects.isUpdateFaultToleranceEnabled = signal(true);
 
-      const annotationGroup = {
+      const annotationGroup1 = {
         estimateId: 'test-estimate-id',
-        estimateLineItemId: 'test-line-item-id',
-        id: 'test-annotation-id',
+        estimateLineItemId: 'test-line-item-id-1',
+        id: 'test-annotation-id-1',
         annotations: [],
         drawingId: 'test-drawing-id',
       } as AnnotationGroup;
 
-      actions$ = hot('a', {
-        a: SplitWindowBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
-          itemIds: ['test-item-id'],
+      const annotationGroup2 = {
+        estimateId: 'test-estimate-id',
+        estimateLineItemId: 'test-line-item-id-2',
+        id: 'test-annotation-id-2',
+        annotations: [],
+        drawingId: 'test-drawing-id',
+      } as AnnotationGroup;
+
+      const batchToSend = [
+        {
+          itemIds: ['test-item-id-1'],
           annotationDetails: {
-            annotationGroup: annotationGroup,
+            annotationGroup: annotationGroup1,
             countedCount: 10,
             countedLength: 20,
           },
           actionType: ActionType.addToRun,
+        },
+        {
+          itemIds: ['test-item-id-2'],
+          annotationDetails: {
+            annotationGroup: annotationGroup2,
+            countedCount: 15,
+            countedLength: 30,
+          },
+          actionType: ActionType.addToRun,
+        },
+      ];
+
+      actions$ = hot('a', {
+        a: SplitWindowBroadcastActions.broadcastUpdateLineItemsByChangingAnnotationGroups({
+          batchToSend: batchToSend,
         }),
       });
 
-      expect(effects.broadcastUpdateLineItemByChangingAnnotationGroup$).toBeObservable(
+      expect(effects.broadcastUpdateLineItemsByChangingAnnotationGroups$).toBeObservable(
         hot('a', {
           a: GraphicalTakeoffActions.updateTakeoff({
             updateTakeoffInformation: {
               estimateId: 'test-estimate-id',
               estimateLineItemQuantityUpdates: [
                 {
-                  estimateLineItemId: 'test-line-item-id',
+                  estimateLineItemId: 'test-line-item-id-1',
                   length: 20,
                   count: 10,
                 },
+                {
+                  estimateLineItemId: 'test-line-item-id-2',
+                  length: 30,
+                  count: 15,
+                },
               ],
-              annotationGroups: [annotationGroup],
+              annotationGroups: [annotationGroup1, annotationGroup2],
             },
             actionType: ActionType.addToRun,
           }),
         })
       );
-    });
-  });
-
-  describe('broadcastSaveAnnotationGroups$', () => {
-    it('should call AnnotationCommands.saveAnnotationGroups on SplitPrimaryDrawingBroadcastActions.broadcastSaveAnnotationGroups action ', () => {
-      const unlinkedGroupToDelete = {
-        id: 'unlinked-group-to-delete-id-1',
-        estimateLineItemId: undefined,
-      } as AnnotationGroup;
-
-      const unlinkedGroupToSave = {
-        id: 'unlinked-group-to-save-id-1',
-        estimateLineItemId: undefined,
-      } as AnnotationGroup;
-
-      const payload = [
-        {
-          annotationGroup: unlinkedGroupToSave,
-          crudOperation: CrudOperation.save,
-        },
-        {
-          annotationGroup: unlinkedGroupToDelete,
-          crudOperation: CrudOperation.delete,
-        },
-      ] as AnnotationGroupSaveObject[];
-
-      actions$ = hot('a', {
-        a: SplitWindowBroadcastActions.broadcastSaveAnnotationGroups(payload),
-      });
-
-      const expected = hot('a', {
-        a: AnnotationCommands.saveAnnotationGroups(payload),
-      });
-
-      expect(effects.broadcastSaveAnnotationGroups$).toSatisfyOnFlush(() => {
-        expect(effects.broadcastSaveAnnotationGroups$).toBeObservable(expected);
-      });
     });
   });
 });

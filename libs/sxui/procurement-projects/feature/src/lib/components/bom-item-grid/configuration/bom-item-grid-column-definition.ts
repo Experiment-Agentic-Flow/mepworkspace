@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { createColumnOptions, getDateFormatter, createRangeRule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoService } from '@jsverse/transloco';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { BomOrderCalculationService } from '../../../services/bom-order-calculation.service';
 import { BomComponentIdGroupingTemplateComponent } from '../templates/bom-componentid-grouping/bom-componentid-grouping-template.component';
 import { BomSupplierGroupingTemplateComponent } from '../templates/bom-supplier-grouping-template.component';

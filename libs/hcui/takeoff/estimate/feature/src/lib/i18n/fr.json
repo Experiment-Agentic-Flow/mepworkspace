@@ -32,7 +32,10 @@
   "deleteMultipleButtonTooltip": "Supprimer le(s) article(s)",
   "disabledMultipleDeleteButtonTooltip": "Pour supprimer un ou plusieurs articles, sélectionnez une ou plusieurs lignes",
   "createNewTypicals": "Créer un nouveau type",
-  "takeoff": "Saisie",
+  "takeoff": "Prélèvement",
+  "search": "Recherche",
+  "auditTrail": "Historique d'audit",
+  "maximizeAuditTrail": "Maximiser la piste d'audit",
   "grid": {
     "source": "Source",
     "catalogueNumber": "Référence catalogue",
@@ -63,14 +66,15 @@
     "noData": "Pas de données",
     "noDataText": "Il n'y a pas d'articles à afficher.",
     "auditTrailEmpty": "Votre liste d'articles est actuellement vide",
-    "noItemsDescription": "Allez dans l'onglet <b>Favoris</b>, <b>Assemblages</b>, <b>Bibliothèque</b> ou <b>Articles d'estimation</b> pour ajouter des articles.",
+    "noItemsDescription": "Allez dans l'onglet <b>Favoris</b>, <b>Assemblages</b>, <b>Articles</b> ou <b>Articles d'estimation</b> pour ajouter des articles.",
     "count": "Compte",
     "length": "Longueur",
     "workBreakdown": "Subdivision",
     "drawing": "Dessin",
     "noDrawing": "Aucun dessin",
     "origin": "Origine",
-    "blank": "(Vide)"
+    "blank": "(Vide)",
+    "quotedItem": "Cité ?"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",

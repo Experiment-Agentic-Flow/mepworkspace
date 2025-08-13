@@ -27,9 +27,7 @@ export class DownloadNotificationsService {
         filter((status) => status.screenType === DownloadScreenType.ProductView),
         takeUntil(this.unsubscribe$),
         map((downloadFilesData: DownloadFilesData) => {
-          if (downloadFilesData.productsIds.length) {
-            return this.toastControlService.getFailedToastConfig(downloadFilesData.filesIds.length, '560px');
-          }
+            return this.toastControlService.getFailedToastConfig(downloadFilesData.filesIds.length, downloadFilesData.message, '560px');
         })
       )
       .subscribe((config: ToastConfig): void => {

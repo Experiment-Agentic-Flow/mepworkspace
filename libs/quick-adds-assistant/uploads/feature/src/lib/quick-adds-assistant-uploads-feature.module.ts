@@ -4,8 +4,8 @@ import { Route, RouterModule } from '@angular/router';
 import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoDirective, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import {
   DxTooltipModule,
   DxSelectBoxModule,
@@ -29,6 +29,7 @@ import { UploadStatusPipe } from './pipes/upload-status.pipe';
 import { UploadStatusTooltipPipe } from './pipes/upload-status-tooltip.pipe';
 import { RefreshUploadsComponent } from './components/refresh-uploads/refresh-uploads.component';
 import { ToastComponent } from './components/toast/toast.component';
+import { ConfirmationPopupComponent } from './components/confirmation-popup/confirmation-popup.component';
 
 export const uploadsRoutes: Route[] = [
   {
@@ -70,6 +71,7 @@ export const uploadsRoutes: Route[] = [
     UploadsGridComponent,
     RefreshUploadsComponent,
     ToastComponent,
+    ConfirmationPopupComponent
   ],
   exports: [
     UploadsComponent,
@@ -80,6 +82,7 @@ export const uploadsRoutes: Route[] = [
     UploadsGridComponent,
     RefreshUploadsComponent,
     ToastComponent,
+    ConfirmationPopupComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

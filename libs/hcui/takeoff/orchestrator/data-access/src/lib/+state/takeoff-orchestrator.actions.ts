@@ -7,7 +7,7 @@ import { UpdateTakeoffSagaRequest } from './models/update-takeoff-saga-request.m
 
 export const generateLineItem = createAction(
   '[TakeoffOrchestrator] Generate Line Item',
-  props<{ estimateLineItem: Partial<EstimateLineItem> }>()
+  props<{ estimateLineItem: Partial<EstimateLineItem>; annotationGroups?: AnnotationGroup[] }>()
 );
 
 export const editLineItem = createAction(
@@ -169,7 +169,7 @@ export const updateTakeoffByScaleChangeSuccess = createAction(
 
 export const updateTakeoffByScaleChangeFailed = createAction(
   '[TakeoffOrchestrator] Update Takeoff By Scale Change Failed',
-  props<{ errorMessage: any }>()
+  props<{ errorMessage: any; drawingId: string }>()
 );
 
 export const updateScaleCompleted = createAction('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
@@ -216,11 +216,21 @@ export const editTypical = createAction(
 
 export const editTypicalSuccess = createAction(
   '[TakeoffOrchestrator] Edit Typical Success',
-  props<{ success: boolean; typicalHeaderId: string }>()
+  props<{ success: boolean; typicalHeaderId: string; deletedAnnotationGroupIds: string[] }>()
 );
 
 export const editTypicalFailed = createAction(
   '[TakeoffOrchestrator] Edit Typical Failed',
+  props<{ errorMessage: string }>()
+);
+
+export const includeAnnotation = createAction(
+  '[TakeoffOrchestrator] Include Annotation',
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
+);
+
+export const includeAnnotationFailed = createAction(
+  '[TakeoffOrchestrator] Include Annotation Failed',
   props<{ errorMessage: string }>()
 );
 

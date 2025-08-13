@@ -1,9 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
-import { ContentListManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AiDesignationsFacade, AssembliesFacade, ContentListManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ContentListItem, ContentListItemsByIdsResponse } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Drawing } from 'libs/shared/estimating/drawings/model/src/lib/models/drawing-model';
 import { Observable, map, of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -16,8 +17,12 @@ import { Observable, map, of } from 'rxjs';
  * Consumers should instead inject the CustomAssembliesApi abstract type
  */
 export class CustomAssembliesApiService implements CustomAssembliesApi {
+
+  readonly aiDesignationsSelectedDrawing$ =  this.aiDesignationsFacade.aiSelectedDrawing$;
+
   constructor(private discoverySearchService: DiscoverySearchService,
-    private contentListManagerService: ContentListManagerService
+    private contentListManagerService: ContentListManagerService,
+    private aiDesignationsFacade: AiDesignationsFacade
   ) {
   }
 
@@ -35,5 +40,9 @@ export class CustomAssembliesApiService implements CustomAssembliesApi {
 
         return contentListItemResponse.items;
       }));
+  }
+
+  onShowHideAISChedulesPreviewPanelClicked(): void {
+    this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
 }

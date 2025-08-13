@@ -1,6 +1,7 @@
 export interface TreeNode {
   name: string;
   path?: string;
+  manufProductLine?: number;
   folders?: TreeNode[];
 }
 
@@ -10,6 +11,7 @@ export interface TreeViewNode {
   id: string;
   text: string;
   hasItems: boolean;
+  manufProductLine?: number;
 }
 
 export interface ParentNode {

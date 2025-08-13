@@ -5,7 +5,7 @@ import {
 } from '@mescius/wijmo.grid';
 
 import { Subject, Subscription } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { FlexGridUpdatableWrapper } from '@hcworkspace/ecui/ui-common';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from '@hcworkspace/ecui/ui-common';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
@@ -103,8 +103,12 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   @Output() actionKeyPressed = new EventEmitter<{ event: KeyboardEvent, rowIndex: number, columnIndex: number}>();
   @Output() refreshGrid = new EventEmitter();
 
+  readonly headerSelectionBackgroundColor = "#80ADBF";
+  readonly headerHighlightBackgroundColor = "#BFBFC6";
+  readonly headerNormalBackgroundColor = "#EEEEEE";
+
   // TODO: Strange thing is More may not show up after changing view
-  hoveringColumnFieldName: string;
+  hoveringColumnIndex: number;
   public focusHelper = new FocusHelper();
   private unsubscribe = new Subject<void>();
   gridWrapper: FlexGridUpdatableWrapper;
@@ -272,7 +276,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     this.viewState.applyUserChange(item, fieldName, newValue, ChangeMethod.CellEdit);
 
     // It seems this is not needed, and interferes with entering values in cells.
-    //const columnIndex = this.getSelectedColumnIndex();
+    //const columnIndex = this.getSelectedSingleCellColumnIndex();
     //const column = this.gridColumns[columnIndex];
     //this.viewState.getViewStateCellEdit().cellEditEnded(newValue, item, column);
   }
@@ -425,7 +429,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
   get autoCompleteSearchProvider(): SearchProvider {
     if (this.customAutoCompleteEditor) {
-      const columnInfo = this.getSelectedColumnInfo();
+      const columnInfo = this.getSelectedSingleCellColumnInfo();
       if (columnInfo) {
         return this.customAutoCompleteEditor.getSearchProvider(columnInfo.fieldName);
       }
@@ -436,7 +440,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
   get autoCompleteTextInputLogic(): TextInputLogic {
     if (this.customAutoCompleteEditor) {
-      const columnInfo = this.getSelectedColumnInfo();
+      const columnInfo = this.getSelectedSingleCellColumnInfo();
       if (columnInfo) {
         return this.customAutoCompleteEditor.getTextLogic(columnInfo.fieldName);
       }
@@ -447,7 +451,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
   get autoCompletePlaceholder(): string {
     if (this.customAutoCompleteEditor) {
-      const columnInfo = this.getSelectedColumnInfo();
+      const columnInfo = this.getSelectedSingleCellColumnInfo();
       if (columnInfo) {
         return this.customAutoCompleteEditor.getPlaceholder(columnInfo.fieldName);
       }
@@ -458,7 +462,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
   get autoCompleteDisabled(): boolean {
     if (this.customAutoCompleteEditor) {
-      const columnInfo = this.getSelectedColumnInfo();
+      const columnInfo = this.getSelectedSingleCellColumnInfo();
       if (columnInfo) {
         return this.customAutoCompleteEditor.getDisabled(columnInfo.fieldName);
       }
@@ -556,16 +560,16 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     this.focusHelper.setFocusOnPendingId();
   }
 
-  onMouseEnterColumnHeader(fieldName: string) {
-    this.hoveringColumnFieldName = fieldName;
+  onMouseEnterColumnHeader(columnIndex: number) {
+    this.hoveringColumnIndex = columnIndex;
   }
 
-  onMouseLeaveColumnHeader(fieldName: string) {
-    this.hoveringColumnFieldName = undefined;
+  onMouseLeaveColumnHeader(columnIndex: number) {
+    this.hoveringColumnIndex = undefined;
   }
 
-  isHovering(fieldName: string): boolean {
-    return fieldName === this.hoveringColumnFieldName;
+  isHoveringOverColumnHeader(columnIndex: number): boolean {
+    return columnIndex === this.hoveringColumnIndex;
   }
 
   menuDropStateChanged(event: Event) {
@@ -889,9 +893,10 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
   // Key event handler; move it out when the right place is ready
   onKeyUpGrid(event: KeyboardEvent) {
-    const col = this.getSelectedColumnIndex();
-    const twCol = this.viewState.getColumnAtIndex(col);
-    const rowIndex = this.getSelectedRowIndex();
+    const rowColumnIndexes = this.getSelectedSingleCellIndexes();
+    const rowIndex = rowColumnIndexes.rowIndex;
+    const columnIndex = rowColumnIndexes.columnIndex;
+    const twCol = this.viewState.getColumnAtIndex(columnIndex);
 
     if ((twCol && this.columnUsesCustomEditor(twCol)) && !event.ctrlKey && !event.shiftKey)
     {
@@ -914,7 +919,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
         //if (this.isAssemblyRowFormulaCell(twCol.fieldName, rowIndex)) {
         //  return;
         //}
-        this.startEditing(rowIndex, col);
+        this.startEditing(rowIndex, columnIndex);
       }
     }
   }
@@ -950,7 +955,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     return viewRec;
   }
 
-  getSelectedColumnIndex(): number {
+  getSelectedSingleCellColumnIndex(): number {
     const selection = this.viewState.getSelection();
 
     if (selection.isSingleCell)
@@ -958,22 +963,30 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
     return -1;
   }
-
   
-  getSelectedColumnInfo(): ColumnInfo {
-    const index = this.getSelectedColumnIndex();
+  getSelectedSingleCellColumnInfo(): ColumnInfo {
+    const index = this.getSelectedSingleCellColumnIndex();
     const columnInfo = this.viewState.getColumnAtIndex(index);
 
     return columnInfo;
   }
 
-  getSelectedRowIndex(): number {
+  getSelectedSingleCellRowIndex(): number {
     const selection = this.viewState.getSelection();
 
     if (selection.isSingleCell)
       return selection.range.row1;
 
     return -1;
+  }
+
+  getSelectedSingleCellIndexes(): { rowIndex: number, columnIndex: number } {
+    const selection = this.viewState.getSelection();
+
+    if (selection.isSingleCell)
+      return { rowIndex: selection.range.row1, columnIndex: selection.range.column1 };
+
+    return { rowIndex: -1, columnIndex: -1 };
   }
 
   onTextInputKeydown(event: KeyboardEvent): void {
@@ -991,7 +1004,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  onTextInputContextMenu(event: MouseEvent): void {
+  onTextInputContextMenu(event: Event): void {
     // TODO: some day implement our own context menu with cut/copy/paste/delete, but it must integrate with the TWINE clipboard
     // At the moment, the spreadsheet context menu is overriding this and the input element loses focus.
     // Would be nice to fix this.
@@ -1024,7 +1037,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    const columnInfo = this.getSelectedColumnInfo();    
+    const columnInfo = this.getSelectedSingleCellColumnInfo();    
 
     //don't interfere with the text input's internal keys like cut copy paste and delete
     if (this.textEditorIsActive &&
@@ -1077,10 +1090,10 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
             this.customEditEnded(this._customEditorRow, this._customEditorCol);
             this.moveSelectedCellBy(0, event.shiftKey ? -1 : 1);
           }
-          let rowIndex = this.getSelectedRowIndex();
-          const columnIndex = this.getSelectedColumnIndex();
+          let rowIndex = this.getSelectedSingleCellRowIndex();
+          const columnIndex = this.getSelectedSingleCellColumnIndex();
           this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
-        }
+          }
           break;
 
         case KeyboardEventKey.ArrowUp: 
@@ -1099,20 +1112,20 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
             this.updateRegularCell();
             this.moveSelectedCellBy(event.key == KeyboardEventKey.ArrowUp ? -1 : 1, 0);
           }
-          let rowIndex = this.getSelectedRowIndex();
-          const columnIndex = this.getSelectedColumnIndex();
+          let rowIndex = this.getSelectedSingleCellRowIndex();
+          const columnIndex = this.getSelectedSingleCellColumnIndex();
           this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
         }
         break;
         case KeyboardEventKey.ArrowLeft:{
-          let rowIndex = this.getSelectedRowIndex();
-          const columnIndex = this.getSelectedColumnIndex();
+          let rowIndex = this.getSelectedSingleCellRowIndex();
+          const columnIndex = this.getSelectedSingleCellColumnIndex();
           this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
         }
         break;
         case KeyboardEventKey.ArrowRight:{
-          let rowIndex = this.getSelectedRowIndex();
-          const columnIndex = this.getSelectedColumnIndex();
+          let rowIndex = this.getSelectedSingleCellRowIndex();
+          const columnIndex = this.getSelectedSingleCellColumnIndex();
           this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
         }
         break
@@ -1143,8 +1156,8 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
             //   event.preventDefault();
             //   this.startEditing(this.flexGrid.selection.row, this.flexGrid.selection.col);
             // }
-            const rowIndex = this.getSelectedRowIndex();
-            const columnIndex = this.getSelectedColumnIndex();
+            const rowIndex = this.getSelectedSingleCellRowIndex();
+            const columnIndex = this.getSelectedSingleCellColumnIndex();
             this.actionKeyPressed.emit({event: event, rowIndex: rowIndex, columnIndex: columnIndex});
           }
           break;
@@ -1160,8 +1173,8 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
           const isSpace = event.key === KeyboardEventKey.Space;
           const isF2 = event.key === KeyboardEventKey.F2;
-          const rowIndex = this.getSelectedRowIndex();
-          const columnIndex = this.getSelectedColumnIndex();
+          const rowIndex = this.getSelectedSingleCellRowIndex();
+          const columnIndex = this.getSelectedSingleCellColumnIndex();
           const dataItem = this.getDataItemByRowIndex(rowIndex);
 
           if (isSpace) {
@@ -1254,20 +1267,34 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     return showGrey ? "lightgray" : "";
   }
 
-  columnHeaderBackgroundColor(columnIndex: number): string {
-    const c1 = Math.min(this.flexGrid.selection.col, this.flexGrid.selection.col2);
-    const c2 = Math.max(this.flexGrid.selection.col, this.flexGrid.selection.col2);
-    if (columnIndex >= c1 && columnIndex <= c2) return '#DDDDDD';
+  private isInRange(value: number, start: number, end: number) {
+    if (start <= end)
+      return value >= start && value <= end;
+    
+    return value >= end && value <= start;
+  }
 
-    return '#EEEEEE';
+  columnHeaderBackgroundColor(columnIndex: number): string {
+    const selection = this.viewState.getSelection();
+    if (selection.isRowSelection)
+      return this.headerHighlightBackgroundColor;
+    
+    if (selection.ranges.any((range) => this.isInRange(columnIndex, range.column1, range.column2)))
+      return selection.isColumnSelection ? this.headerSelectionBackgroundColor : this.headerHighlightBackgroundColor;
+
+    return this.headerNormalBackgroundColor;
   }
 
   rowHeaderBackgroundColor(rowIndex: number): string {
-    const r1 = Math.min(this.flexGrid.selection.row, this.flexGrid.selection.row2);
-    const r2 = Math.max(this.flexGrid.selection.row, this.flexGrid.selection.row2);
-    if (rowIndex >= r1 && rowIndex <= r2) return '#DDDDDD';
+    const selection = this.viewState.getSelection();
 
-    return '#EEEEEE';
+    if (selection.isColumnSelection)
+      return this.headerHighlightBackgroundColor;
+
+    if (selection.ranges.any((range) => this.isInRange(rowIndex, range.row1, range.row2)))
+      return selection.isRowSelection ?  this.headerSelectionBackgroundColor : this.headerHighlightBackgroundColor;
+
+    return this.headerNormalBackgroundColor;
   }
 
   // trying to move complex logic out of the HTML and put some better error checking in
@@ -1355,12 +1382,12 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
-  columnHeaderWasDblClicked(/*event: MouseEvent, column: ColumnInfo*/) {
-    // do nothing for now
-    // TODO: someday we could invoke Edit Column Format command or Edit Column Header Test command
+  columnHeaderWasDblClicked(columnIndex: number) {
+    this.editColumnLabel(columnIndex)
+  }
 
-    // this is kind of ugly, need to figure out something better someday
-    //this.ignoreNextCellDblClick = true;
+  columnHeaderWasClicked(event: MouseEvent, columnIndex: number) {
+    this.gridWrapper.columnClicked(columnIndex, event.shiftKey, event.ctrlKey);
   }
 
   //this is used to enable/disable estimate toolbar buttons
@@ -1375,7 +1402,8 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   refresh() {
-    if (this.queryRefresh()) this.commandRouter.execute(SpreadsheetRowCellCommandNames.Refresh);
+    if (this.queryRefresh()) 
+      this.commandRouter.execute(SpreadsheetRowCellCommandNames.Refresh);
   }
 
   showInsertColumnModal() {
@@ -1392,7 +1420,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   //To disable the context menu on right clicking the hiden column blue bar
-  contextMenu(event: PointerEvent) {
+  contextMenu(event: MouseEvent) {
     const ht = this.flexGrid.hitTest(event);
     if (ht.panel) {
       event.preventDefault(); 
@@ -1407,7 +1435,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   isUnitEditor(column: ColumnInfo): boolean {
-    return column && column.dataEntryMode === DataEntryMode.UnitComboBox;
+    return column && column.dataEntryMode === DataEntryMode.UnitAutoComplete;
   }
 
   isAutoCompleteEditor(column: ColumnInfo): boolean {
@@ -1540,8 +1568,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
 
     let text = key;
 
-    const columIndex = this.getSelectedColumnIndex();
-    const rowIndex = this.getSelectedRowIndex();
+    const indexes = this.getSelectedSingleCellIndexes();
+    const columIndex = indexes.columnIndex;
+    const rowIndex = indexes.rowIndex;
     if (rowIndex >= 0 && columIndex >= 0) {
       if (!key || key == KeyboardEventKey.F2) {
         //const column = this.viewState.getColumns()[col];

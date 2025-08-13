@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { TestHelper } from '../../../test-helper';
 import { BetweenCondition, NoneCondition } from './filter-conditions';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { FilterConditionComponent } from "./filter-condition-component";
 
 describe(FilterConditionComponent.name, () => {

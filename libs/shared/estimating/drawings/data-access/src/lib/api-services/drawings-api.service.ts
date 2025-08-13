@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
@@ -13,7 +14,6 @@ import { Observable, Subject, switchMap } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 /**
  * `DrawingsApiService`
@@ -37,6 +37,8 @@ export class DrawingsApiService implements DrawingsApi {
   readonly isLoadDrawingsWithAnnotationsSuccess$ = this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$;
   readonly drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
   readonly isReviewingPages$ = this.trimbleConversionPageReviewer.reviewingPage$;
+  readonly isChangeScaleInProgress$ = this.drawingsFacade.isScaleChangeInProgress$;
+  readonly showSpinnerDuringScaleChange = this.drawingsFacade.showSpinnerDuringScaleChange;
 
   private scaleChangeRequestedSubject = new Subject<{
     changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
@@ -55,10 +57,10 @@ export class DrawingsApiService implements DrawingsApi {
     this.drawingsFacade.setRenameDrawingContext(context);
   }
 
-  checkDrawingNameExists(drawingName: string): Observable<boolean> {
+  checkDrawingNameAndNumberExists(excludeId: string, drawingName: string, numberText: string): Observable<boolean> {
     return this.estimatesApi.selectedEstimateId$.pipe(
       switchMap((selectedEstimateId) => {
-        return this.drawingsService.drawingNameExists(selectedEstimateId, drawingName);
+        return this.drawingsService.drawingNameAndNumberExists(selectedEstimateId, excludeId, drawingName, numberText);
       })
     );
   }

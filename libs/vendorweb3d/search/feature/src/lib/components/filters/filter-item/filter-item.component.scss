@@ -8,40 +8,20 @@
   padding-left: 12px;
   padding-right: 4px;
   height: 32px;
+  max-width: 350px;
 
   &.selected {
     background-color: $neutral-prog-grey2;
   }
 
-  .dx-template-wrapper {
-    height: 100%;
+  .clear-filter-button {
+    width: 13px;
+    height: 13px;
+    margin-right: 5px;
+    background-image: url('/assets/images/icons/close-bold-outline.svg');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    cursor: pointer;
   }
-
-  .select-field {
-    height: 100%;
-    display: flex;
-    align-items: center;
-
-    div {
-      font-size: $font-size-small;
-      font-weight: $font-weight-semi-bold;
-      line-height: 18px;
-      letter-spacing: 0.15px;
-      color: $buildable-content-primary;
-    }
-
-    dx-text-box {
-      width: 100% !important;
-      visibility: hidden;
-      position: absolute;
-    }
-  }
-}
-
-.clear-filter-button {
-  width: 13px;
-  height: 13px;
-  margin-left: 8px;
-  background-image: url("/assets/images/icons/close-bold-outline.svg");
-  display: inline-block;
 }

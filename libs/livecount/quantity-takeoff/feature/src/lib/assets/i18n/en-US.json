@@ -89,6 +89,11 @@
     "tooltip": "Download Takeoff Data",
     "label": "Takeoff Items"
   },
+  "publishTakeoffData": {
+    "tooltip": "Sync data for WinEst",
+    "successMessage": "Data successfully synced",
+    "failureMessage": "Failed to sync data"
+  },
   "varies": "Varies",
   "cancel": "Cancel"
 }

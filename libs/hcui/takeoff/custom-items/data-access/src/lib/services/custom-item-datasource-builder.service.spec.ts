@@ -2,7 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
@@ -11,6 +11,8 @@ import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { CustomItemDataSourceBuilderService } from './custom-item-datasource-builder.service';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 jest.mock('devextreme-aspnet-data-nojquery', () => {
   return {
@@ -21,6 +23,7 @@ jest.mock('devextreme-aspnet-data-nojquery', () => {
 
 describe('CustomItemDataSourceBuilderService', () => {
   const accessTokenValue = 'accessToken';
+  let estimateItemUpdateNotificationsService: EstimateItemUpdateNotificationsService;
 
   beforeEach(() => {
     const stateServiceStub = MockService(StateService, {
@@ -29,6 +32,8 @@ describe('CustomItemDataSourceBuilderService', () => {
     });
 
     const mepToastServiceStub = MockService(MepToastService);
+    estimateItemUpdateNotificationsService = MockService(EstimateItemUpdateNotificationsService);
+    spyOnAllFunctions(estimateItemUpdateNotificationsService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -46,6 +51,10 @@ describe('CustomItemDataSourceBuilderService', () => {
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        {
+          provide: EstimateItemUpdateNotificationsService,
+          useValue: estimateItemUpdateNotificationsService,
+        },
         provideMockStore(),
       ],
     });
@@ -172,5 +181,31 @@ describe('CustomItemDataSourceBuilderService', () => {
     configuredOptions.errorHandler(<any>{ message: 'load error' });
 
     expect(toastService.error).toHaveBeenCalledWith('load error');
+  });
+
+  it('should notify estimate item update when item is updated', () => {
+    // Arrange
+    const createStoreMock = jest.spyOn(AspNetData, 'createStore');
+    let configuredOptions: AspNetData.Options;
+    const store = new CustomStore({
+      load: () => Promise.resolve([]),
+    });
+    createStoreMock.mockImplementation((options) => {
+      configuredOptions = options;
+      return store;
+    });
+
+    const service = TestBed.inject(CustomItemDataSourceBuilderService);
+
+    // Act
+    service.getDataSourceConfiguration(null);
+    const itemId = 'test-item-id';
+    const values = { name: 'Updated Item' };
+
+    // Simulate successful item update
+    configuredOptions.onUpdated(itemId, values);
+
+    // Assert
+    expect(estimateItemUpdateNotificationsService.notifyEstimateItemUpdate).toHaveBeenCalled();
   });
 });

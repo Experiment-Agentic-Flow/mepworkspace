@@ -1,8 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { AssembliesGridColumnDefinition } from './assemblies-grid-column-definition';
+import { de } from 'date-fns/locale';
 
-describe('AssembliesGridColumnDefinition', () => {
+fdescribe('AssembliesGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [],
@@ -72,6 +73,24 @@ describe('AssembliesGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+
+    it('should translate the assemblyTakeoffType column', () => {
+      const transloco = TestBed.inject(TranslocoService);
+      
+      transloco.translate = (val) => {
+        return <any>val;
+      };
+      jest.spyOn(transloco, 'translate');
+
+      const definitions = TestBed.inject(AssembliesGridColumnDefinition);
+      
+      const calculateDisplayValue = definitions.assemblyTakeoffType.calculateDisplayValue;
+      if (typeof calculateDisplayValue === 'function') {
+        calculateDisplayValue.call(definitions.assemblyTakeoffType, {});
+      }
+
+      expect(transloco.translate).toHaveBeenCalled();
     });
   });
 });

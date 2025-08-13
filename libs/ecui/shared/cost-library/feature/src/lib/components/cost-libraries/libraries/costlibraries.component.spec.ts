@@ -9,8 +9,8 @@ import { CostLibrariesComponent } from './costlibraries.component';
 import { ViewCostLibrariesComponent } from '../viewcostlibraries/viewcostlibraries.component';
 import { ItemsContainerComponent } from '../../items/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from '../../items/ItemRowContainer/ItemRowContainerComponent';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { costLibrariesFacadeStub } from '../viewcostlibraries/viewcostlibraries.component.spec';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import {

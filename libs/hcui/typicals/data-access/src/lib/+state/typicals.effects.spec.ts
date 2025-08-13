@@ -5,7 +5,7 @@ import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estima
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TakeoffOrchestratorCommands } from '@hcworkspace/takeoff/orchestrator/api';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -176,8 +176,16 @@ describe('TypicalsEffects', () => {
 
       const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
       const deletedLineItemIdsWithLinkedAnnotations = [];
+      const annotationGroupIdsToDelete = [];
       const estimateId = '123';
-      actions$ = of(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations, estimateId }));
+      actions$ = of(
+        TypicalsActions.editTypical({
+          typicalData,
+          deletedLineItemIdsWithLinkedAnnotations,
+          annotationGroupIdsToDelete,
+          estimateId,
+        })
+      );
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const serviceSpy = jest.spyOn(typicalsServiceStub, 'editTypical').mockReturnValue(of(true));
@@ -202,8 +210,16 @@ describe('TypicalsEffects', () => {
 
       const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
       const deletedLineItemIdsWithLinkedAnnotations = ['1', '2', '3'];
+      const annotationGroupIdsToDelete = ['g1', 'g2', 'g3'];
       const estimateId = '123';
-      actions$ = of(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations, estimateId }));
+      actions$ = of(
+        TypicalsActions.editTypical({
+          typicalData,
+          deletedLineItemIdsWithLinkedAnnotations,
+          annotationGroupIdsToDelete,
+          estimateId,
+        })
+      );
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const serviceSpy = jest.spyOn(typicalsServiceStub, 'editTypical').mockReturnValue(of(true));
@@ -226,7 +242,18 @@ describe('TypicalsEffects', () => {
         }
       });
 
-      actions$ = of(TypicalsActions.editTypical);
+      const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
+      const deletedLineItemIdsWithLinkedAnnotations = [];
+      const annotationGroupIdsToDelete = [];
+      const estimateId = '123';
+      actions$ = of(
+        TypicalsActions.editTypical({
+          typicalData,
+          deletedLineItemIdsWithLinkedAnnotations,
+          annotationGroupIdsToDelete,
+          estimateId,
+        })
+      );
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const serviceSpy = jest.spyOn(typicalsServiceStub, 'editTypical').mockReturnValue(of(false));
@@ -245,6 +272,7 @@ describe('TypicalsEffects', () => {
       const action = TypicalsActions.editTypical({
         typicalData: <TypicalDefinition>{ typicalHeaderId: 'typicalHeaderId', typicalHeaderName: 'edit typical' },
         deletedLineItemIdsWithLinkedAnnotations: ['1', '2', '3'],
+        annotationGroupIdsToDelete: ['g1', 'g2', 'g3'],
         estimateId: '123',
       });
       const error = new Error('Error');
@@ -270,8 +298,16 @@ describe('TypicalsEffects', () => {
 
       const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
       const deletedLineItemIdsWithLinkedAnnotations = ['1', '2', '3'];
+      const annotationGroupIdsToDelete = ['g1', 'g2', 'g3'];
       const estimateId = '123';
-      actions$ = of(TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations, estimateId }));
+      actions$ = of(
+        TypicalsActions.editTypical({
+          typicalData,
+          deletedLineItemIdsWithLinkedAnnotations,
+          annotationGroupIdsToDelete,
+          estimateId,
+        })
+      );
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const serviceSpy = jest.spyOn(typicalsServiceStub, 'editTypical');
@@ -286,9 +322,9 @@ describe('TypicalsEffects', () => {
       expect(resultData[0]).toEqual(
         TakeoffOrchestratorCommands.editTypical({
           editTypicalRequest: {
-            editTypicalData: typicalData,
-            deletedLineItemIdsWithLinkedAnnotations: deletedLineItemIdsWithLinkedAnnotations,
             estimateId: estimateId,
+            editTypicalData: typicalData,
+            annotationGroupIdsToDelete: annotationGroupIdsToDelete,
           },
         })
       );

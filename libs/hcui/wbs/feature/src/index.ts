@@ -11,3 +11,4 @@ export * from './lib/containers/wbs-select/wbs-select.component';
 export * from './lib/components/wbs-tag-select/wbs-tag-select.component';
 export * from './lib/components/create-wbs-tag/create-wbs-tag.component';
 export * from './lib/components/templates/wbs-tag-select-cell-template/wbs-tag-select-cell-template.component';
+export * from './lib/services/wbs-nodes-resolver.service';
