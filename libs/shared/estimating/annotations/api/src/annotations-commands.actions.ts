@@ -5,8 +5,8 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, union } from '@ngrx/store';
 
-export const saveAnnotationGroups = createAction(
-  '[Annotations API] Save Annotation Groups',
+export const syncSaveAnnotationGroupsSuccess = createAction(
+  '[Annotations API] Sync Save Annotation Groups',
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
@@ -57,7 +57,7 @@ export const syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess = createActio
 export const reloadAnnotationGroups = createAction('[Annotations API] Reload Annotation Groups');
 
 export const AnnotationCommands = {
-  saveAnnotationGroups,
+  syncSaveAnnotationGroupsSuccess,
   setCurrentAnnotationGroup,
   syncLinkedAnnotationGroup,
   syncUnlinkedAnnotationGroup,
