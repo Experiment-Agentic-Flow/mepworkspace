@@ -8,28 +8,9 @@ import {
 import {
   UndoRedoStack,
 } from '@hcworkspace/ecui/utils-common';
-import {
-  DataType,
-} from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from '@jsverse/transloco';
 
-export class ModifyCellsCellData {
-  rowIndex: number;
-  columnIndex: number;
-
-  fieldName: string;
-  dataType: DataType;
-  value: string | number;
-
-  constructor(rowIndex : number, columnIndex : number) {
-    this.rowIndex = rowIndex;
-    this.columnIndex = columnIndex;
-  }  
-}
-
 export class ModifyCellsCommand  {
-    selectedCells: ModifyCellsCellData[] = [];
-
     constructor (
       public viewState: ViewState,
       public undoRedoStack: UndoRedoStack,
