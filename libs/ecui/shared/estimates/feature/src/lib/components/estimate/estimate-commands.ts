@@ -182,7 +182,7 @@ export class EstimateCommands {
       case "collapseRow":
         command = SpreadsheetRowCellCommandNames.CollapseRow;
         break;
-      case SpreadsheetRowCellCommandNames.ModifyCells:
+      case "modifyCells":
         command = SpreadsheetRowCellCommandNames.ModifyCells;
         break;
       }
