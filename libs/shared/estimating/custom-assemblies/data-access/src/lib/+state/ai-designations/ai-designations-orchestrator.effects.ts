@@ -151,27 +151,10 @@ export class AiDesignationsOrchestratorEffects {
   );
 
   private createSignalRHubConfig(userId: string, estimateId: string): HubAction {
-
-    let hub = ngrxSignalr.findHub({
-      hubName: this.aiDesignationsSagaHub.hubName,
+    return ngrxSignalr.createSignalRHub({
       url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+      hubName: this.aiDesignationsSagaHub.hubName,
+      automaticReconnect: true,
     });
-
-    if (!hub){
-      return ngrxSignalr.createSignalRHub({
-        url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
-        hubName: this.aiDesignationsSagaHub.hubName,
-        automaticReconnect: true,
-      });
-    }else{
-      return ngrxSignalr.signalrConnected({
-        hubName: this.aiDesignationsSagaHub.hubName,
-        url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
-        connectionId: hub.connectionId,
-      });
-    }
-
-   
   }
-  
 }
