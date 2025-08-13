@@ -3916,7 +3916,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.deleteSelectedRows).not.toHaveBeenCalled();
   });
 
-  it('should call reloadGrid when updateTakeoffSuccess$ emits and FF isUpdateFaultToleranceEnabled is true', () => {
+  it('should call reloadGrid and auditTrailRowUpdated when updateTakeoffSuccess$ emits and FF isUpdateFaultToleranceEnabled is true', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
       if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
@@ -3926,7 +3926,26 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-    graphicalTakeoffFacade.updateTakeoffSuccess$ = new BehaviorSubject(undefined);
+    const annotationGroupIds = ['group-1', 'group-2', 'group-3'];
+    graphicalTakeoffFacade.updateTakeoffSuccess$ = new BehaviorSubject(annotationGroupIds);
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const expandedRowDetails = [
+      {
+        lineItemId: 'line-1',
+        lineItems: [{ annotationGroupId: 'group-1' } as any],
+        rowUpdated: false,
+        selectedWbsCategoryName: 'category1',
+      },
+      {
+        lineItemId: 'line-2',
+        lineItems: [{ annotationGroupId: 'group-3' } as any],
+        rowUpdated: false,
+        selectedWbsCategoryName: 'category2',
+      },
+    ];
+    estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(expandedRowDetails);
+    estimateTakeoffFacade.auditTrailRowUpdated = jest.fn();
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
@@ -3935,6 +3954,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     fixture.detectChanges();
 
     expect(component.reloadGrid).toHaveBeenCalled();
+    expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('line-1');
+    expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('line-2');
+    expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledTimes(2);
   });
 
   it('should not call reloadGrid when updateTakeoffSuccess$ emits and FF isUpdateFaultToleranceEnabled is false', () => {
@@ -3947,7 +3969,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-    graphicalTakeoffFacade.updateTakeoffSuccess$ = new BehaviorSubject(undefined);
+    graphicalTakeoffFacade.updateTakeoffSuccess$ = new BehaviorSubject(['group-1', 'group-2']);
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of([]);
+    estimateTakeoffFacade.auditTrailRowUpdated = jest.fn();
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
@@ -3956,6 +3982,48 @@ describe('TakeoffAuditTrailGridComponent', () => {
     fixture.detectChanges();
 
     expect(component.reloadGrid).not.toHaveBeenCalled();
+    expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
+  });
+
+  it('should not call auditTrailRowUpdated for rows without matching annotation group IDs', () => {
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+      if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
+        return signal(true);
+      }
+      return signal(false);
+    });
+
+    const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+    const annotationGroupIds = ['group-1', 'group-2', 'group-3'];
+    graphicalTakeoffFacade.updateTakeoffSuccess$ = new BehaviorSubject(annotationGroupIds);
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const expandedRowDetails = [
+      {
+        lineItemId: 'line-1',
+        lineItems: [{ annotationGroupId: 'group-4' } as any, { annotationGroupId: 'group-5' } as any],
+        rowUpdated: false,
+        selectedWbsCategoryName: 'category1',
+      },
+      {
+        lineItemId: 'line-2',
+        lineItems: [{ annotationGroupId: 'group-6' } as any],
+        rowUpdated: false,
+        selectedWbsCategoryName: 'category2',
+      },
+    ];
+    estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(expandedRowDetails);
+    estimateTakeoffFacade.auditTrailRowUpdated = jest.fn();
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    component.reloadGrid = jest.fn();
+
+    fixture.detectChanges();
+
+    expect(component.reloadGrid).toHaveBeenCalled();
+    expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
   });
 
   describe('change Work Breakdowns toolbar button', () => {

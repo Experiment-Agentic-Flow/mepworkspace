@@ -25,6 +25,9 @@ describe('Uploads Selectors', () => {
         },
         failedToLoadUploads: false,
         failedToUploadCSVFile: false,
+        isResumed: false,
+        isPaused: false,
+        isCancelled: false,
       },
     };
   });
@@ -48,6 +51,9 @@ describe('Uploads Selectors', () => {
         },
         failedToLoadUploads: false,
         failedToUploadCSVFile: false,
+        isResumed: false,
+        isPaused: false,
+        isCancelled: false,
       };
       const state = {
         [UPLOADS_FEATURE_KEY]: mockUploadsState,
@@ -119,6 +125,27 @@ describe('Uploads Selectors', () => {
   describe('getFailedToUploadCSVFile', () => {
     it('should return the failedToUploadCSVFile state', () => {
       const result = uploadsQuery.getFailedToUploadCSVFile(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getIsResumed', () => {
+    it('should return the resume state', () => {
+      const result = uploadsQuery.getIsResumed(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getIsPaused', () => {
+    it('should return the pause state', () => {
+      const result = uploadsQuery.getIsPaused(storeState);
+      expect(result).toEqual(false);
+    });
+  });
+
+  describe('getIsCancelled', () => {
+    it('should return the cancel state', () => {
+      const result = uploadsQuery.getIsCancelled(storeState);
       expect(result).toEqual(false);
     });
   });
