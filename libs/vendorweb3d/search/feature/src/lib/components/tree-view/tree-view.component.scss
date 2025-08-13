@@ -58,10 +58,10 @@ h1 {
   scrollbar-color: #888 $primary-prog-grey1;
   
   ::ng-deep .dx-treeview-item.dx-state-hover {
-    // These colors were picked from DevExtreme
-    // They are here to override other DevExtreme styles
+    // The background-color came from DevExtreme
+    // Both are here to override other DevExtreme styles
     background-color: rgba(0,0,0,0.04) !important;
-    color: #333 !important;
+    color: $primary-prog-grey9 !important;
   }
 }
 
