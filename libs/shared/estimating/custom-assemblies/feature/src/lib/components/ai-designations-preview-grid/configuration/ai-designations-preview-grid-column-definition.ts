@@ -13,7 +13,6 @@ export class AiDesignationsPreviewGridColumnDefinition {
       allowResizing: false,
       allowSorting: false,
       allowFiltering: false,
-      //width: '100%',
     });
   }
 }
