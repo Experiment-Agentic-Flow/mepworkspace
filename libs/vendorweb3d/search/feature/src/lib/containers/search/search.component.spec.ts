@@ -315,7 +315,11 @@ describe('SearchComponent', () => {
     searchFacade.selectSchedule$ = of(MOCKED_SCHEDULE, MOCKED_SCHEDULE);
     const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
     component.subscribeToSchedule();
-    expect(setTreeViewModeSpy).toHaveBeenCalledWith(valuesToRemove, MOCKED_SCHEDULE.schedulePath, MOCKED_SCHEDULE.manufProductLine);
+    expect(setTreeViewModeSpy).toHaveBeenCalledWith(
+      valuesToRemove,
+      MOCKED_SCHEDULE.schedulePath,
+      MOCKED_SCHEDULE.manufProductLine
+    );
     expect(runScheduleFilterSpy).toHaveBeenCalledWith(MOCKED_SCHEDULE.manufProductLine);
   });
 
@@ -825,6 +829,43 @@ describe('SearchComponent', () => {
     });
   });
 
+  describe('initProductView', () => {
+    beforeEach(() => {
+      component.productsViewType = 'Grid View';
+
+      Object.defineProperty(window, 'localStorage', {
+        value: {
+          getItem: jest.fn(),
+          setItem: jest.fn(),
+        },
+        writable: true,
+      });
+    });
+
+    it('should set productsViewType in localStorage if nothing is in localStorage', () => {
+      jest.spyOn(localStorage, 'getItem').mockReturnValue(null);
+      jest.spyOn(localStorage, 'setItem');
+
+      component.initProductView();
+      expect(localStorage.setItem).toHaveBeenCalledWith('productsViewType', 'Grid View');
+    });
+
+    it('should set productsViewType in localStorage if views match', () => {
+      jest.spyOn(localStorage, 'getItem').mockReturnValue('Grid View');
+      jest.spyOn(localStorage, 'setItem');
+
+      component.initProductView();
+      expect(localStorage.setItem).toHaveBeenCalledWith('productsViewType', 'Grid View');
+    });
+
+    it('should set productsViewType to List View if localStorage value does not match', () => {
+      jest.spyOn(localStorage, 'getItem').mockReturnValue('List View');
+
+      component.initProductView();
+      expect(component.productsViewType).toBe('List View');
+    });
+  });
+
   describe('subscribeToProductSelection', () => {
     it('should update selectedProducts when receiving data', () => {
       const productsMock = [
@@ -842,12 +883,12 @@ describe('SearchComponent', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-              {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
         {
@@ -864,12 +905,12 @@ describe('SearchComponent', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-              {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
       ];
@@ -906,12 +947,12 @@ describe('SearchComponent', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-              {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
         {
@@ -928,12 +969,12 @@ describe('SearchComponent', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-              {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
       ];
