@@ -220,6 +220,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.elementRowSelected = true;
           this.mepGrid.dxGrid?.instance?.deselectAll();
         }
+      } else {
+        this.selectedRow = null;
+        this.selectedRows.next([]);
       }
     });
 
@@ -243,10 +246,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
           if (!this.hasQuantityTakeoffIds) {
             this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
-            this.toastService.success(
-              this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
-            );
-            this.endCustomLoading();
+            this.handleDeleteSuccess();
           }
           this.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [] });
         });
@@ -264,10 +264,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
         if (isTakeoffItemDeleted && this.hasQuantityTakeoffIds) {
           this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
-          this.toastService.success(
-            this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
-          );
-          this.endCustomLoading();
+          this.handleDeleteSuccess();
         }
       });
 
@@ -575,15 +572,17 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private onSelectionChanged(e) {
-    if (this.isRowSelected || this.rowDeselected(e)) {
+    if (this.isRowSelected || this.isValidSelectionChangeEvent(e)) {
       this.isOnlyRemainingElement = false;
       this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData[0]);
       this.selectedRows.next(e.selectedRowsData || []);
     }
   }
 
-  private rowDeselected(e): boolean {
-    return !this.elementRowSelected && e.currentDeselectedRowKeys.length > 0;
+  private isValidSelectionChangeEvent(e): boolean {
+    // This method checks if the selection change event is valid
+    // It returns true if the row is deselected or if a row is selected by clicking non-editable cells(not by selecting the row selector)
+    return (!this.elementRowSelected && e.currentDeselectedRowKeys.length > 0) || e.selectedRowsData.length > 0;
   }
 
   private onContentReady = (event) => {
@@ -1149,28 +1148,30 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   deleteTakeoffItem() {
-    let deleteItemId = this.selectedRow.id;
+    if (this.selectedRow) {
+      let deleteItemId = this.selectedRow.id;
 
-    const dialogOptions = createDialogOptions({
-      title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
-      primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
-      secondaryButtonText: this.translocoService.translate(featureScopeName + '.cancel'),
-      dialogWidth: '316px',
-      useInnerHTML: true,
-    });
-    dialogOptions.message = !Boolean(this.selectedRow.parentId)
-      ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage')
-      : this.isOnlyRemainingElement
-        ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteOnlyRemainingElementMessage ')
-        : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage');
+      const dialogOptions = createDialogOptions({
+        title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
+        primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
+        secondaryButtonText: this.translocoService.translate(featureScopeName + '.cancel'),
+        dialogWidth: '316px',
+        useInnerHTML: true,
+      });
+      dialogOptions.message = !Boolean(this.selectedRow.parentId)
+        ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage')
+        : this.isOnlyRemainingElement
+          ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteOnlyRemainingElementMessage ')
+          : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage');
 
-    const deleteDialog = this.dialogService.customDialog(dialogOptions);
+      const deleteDialog = this.dialogService.customDialog(dialogOptions);
 
-    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
-      if (deleteConfirmed) {
-        this.deleteRowFromGrid(deleteItemId);
-      }
-    });
+      deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+        if (deleteConfirmed) {
+          this.deleteRowFromGrid(deleteItemId);
+        }
+      });
+    }
   }
 
   /**
@@ -1195,6 +1196,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
       this.endCustomLoading();
     }
+  }
+
+  handleDeleteSuccess() {
+    this.toastService.success(this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful'));
+    this.endCustomLoading();
+    this.resetGridRowSelectionData();
   }
 
   updateIsOnlyRemainingElement(event) {
@@ -1275,6 +1282,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   endCustomLoading() {
     this.mepGrid.dxGrid?.instance?.instance().endCustomLoading();
+  }
+
+  resetGridRowSelectionData() {
+    this.selectedRow = null;
+    this.selectedRows.next([]);
   }
 }
 

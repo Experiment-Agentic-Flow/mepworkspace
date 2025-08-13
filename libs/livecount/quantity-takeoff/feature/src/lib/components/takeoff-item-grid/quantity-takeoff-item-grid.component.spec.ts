@@ -894,6 +894,29 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(spy).toHaveBeenCalled();
             expect(quantityTakeoffManagerFacade.rowSelected).toHaveBeenCalledWith(row);
           });
+
+          it('should select the row and update the selected row data on clicking non-editable cells and enable Delete icon', (done) => {
+            const spy = jest.spyOn(component as any, `onSelectionChanged`);
+            component.isRowSelected = false;
+            let row = {
+              id: '1',
+              itemDescription: 'item',
+              itemType: QuantityTakeoffItemType.other,
+              origin: OriginType.manual,
+              estimateId: '1',
+            };
+
+            component.gridOptions.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [row] } as any);
+
+            expect(spy).toHaveBeenCalled();
+            expect(quantityTakeoffManagerFacade.rowSelected).toHaveBeenCalledWith(row);
+
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
+            item.disableItem$.pipe(take(1)).subscribe((x) => {
+              expect(x).toBeFalse();
+              done();
+            });
+          });
         });
 
         describe('itemClicked', () => {
@@ -942,6 +965,14 @@ describe(TakeoffItemGridComponent.name, () => {
               items: jest.fn(),
             } as unknown as DataSource;
             component.isOnlyRemainingElement = false;
+          });
+
+          it('should show dialog with the message for takeoff item if item is being deleted only when there is any selected row', () => {
+            component.selectedRow = undefined;
+
+            component.deleteTakeoffItem();
+
+            expect(dialogService.customDialog).not.toHaveBeenCalled();
           });
 
           it('should show dialog with the message for takeoff item if item is being deleted', () => {
@@ -1163,6 +1194,24 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
           expect(toastService.success).toHaveBeenCalledWith(successMessage);
         }));
+
+        it('should show success toast when item deleted successfully and should reset selected row data and disable delete icon', (done) => {
+          const successMessage = 'Success';
+          translocoService.translate.mockReturnValueOnce(successMessage);
+          component.hasQuantityTakeoffIds = true;
+          (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
+          (stateService.isAnnotationGroupDeleted$ as Subject<boolean>).next(true);
+
+          expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
+          expect(toastService.success).toHaveBeenCalledWith(successMessage);
+          expect(component.selectedRow).toBeUndefined();
+          expect(component['selectedRows'].getValue()).toEqual([]);
+          const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
+          item.disableItem$.pipe(take(1)).subscribe((x) => {
+            expect(x).toBeTrue();
+            done();
+          });
+        });
 
         it('should show success toast when annotation group deleted successfully', () => {
           const successMessage = 'Success';
@@ -1672,6 +1721,26 @@ describe(TakeoffItemGridComponent.name, () => {
             (quantityTakeoffManagerFacade.selectedRowItem$ as Subject<QuantityTakeoffItem>).next(row);
 
             expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(1);
+          });
+
+          it('should reset the selected row and its observable, when deselcting a selected row in element grid', () => {
+            component.selectedRow = {
+              id: '1',
+              itemDescription: 'item',
+              itemType: QuantityTakeoffItemType.other,
+              origin: OriginType.manual,
+              estimateId: '1',
+              parentId: '2',
+            };
+            component.elementRowSelected = true;
+            const row = null;
+            const selectedRowsSpy = jest.spyOn(component[`selectedRows`], 'next');
+
+            (quantityTakeoffManagerFacade.selectedRowItem$ as Subject<QuantityTakeoffItem>).next(row);
+
+            expect(component.mepGrid.dxGrid.instance.deselectAll).not.toHaveBeenCalled();
+            expect(component.selectedRow).toBeNull();
+            expect(selectedRowsSpy).toHaveBeenCalledWith([]);
           });
         });
 
