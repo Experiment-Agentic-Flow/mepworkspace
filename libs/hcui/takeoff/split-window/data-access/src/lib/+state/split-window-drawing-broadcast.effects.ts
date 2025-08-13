@@ -7,6 +7,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 import * as SplitWindowDrawingBroadcastActions from './split-window-drawing-broadcast.actions';
 import * as SplitWindowDrawingActions from './split-window-drawing.actions';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable()
 export class SplitWindowDrawingBroadcastEffects {
@@ -366,18 +367,13 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastSelectDrawing$ = createEffect(
+  drawingChange$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(SplitWindowDrawingActions.selectDrawing),
-          map((action) =>
-            this.broadcastService.publish(
-              SplitWindowDrawingBroadcastActions.broadcastSelectDrawing({
-                drawingId: action.payload.drawingId,
-              })
-            )
-          )
-        ),
+        map((action) => this.broadcastService.publish(DrawingCommands.selectDrawing({ drawingId: action.drawingId })))
+      ),
     { dispatch: false }
   );
+
 }

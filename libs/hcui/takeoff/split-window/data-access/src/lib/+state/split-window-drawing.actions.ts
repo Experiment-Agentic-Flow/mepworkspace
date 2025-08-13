@@ -94,9 +94,7 @@ export const updateTakeoffByScaleChange = createAction(
 
 export const endRunThroughCanvasManager = createAction('[Split Window Drawing] End Run Through Canvas Manager');
 
-export const selectDrawing = createAction('[Split Window Drawing] Select Drawing',
-  (payload: { drawingId: string }) => ({ payload })
-);
+export const selectDrawing = createAction('[Split Window Drawing] Select Drawing', props<{ drawingId: string }>());
 
 export const SplitWindowActions = {
   splitWindowDrawing,

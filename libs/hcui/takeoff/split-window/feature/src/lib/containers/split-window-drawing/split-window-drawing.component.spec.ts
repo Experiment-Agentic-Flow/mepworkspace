@@ -16,6 +16,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { CancelRunData, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -39,6 +40,7 @@ describe('SplitWindowDrawingComponent', () => {
   let annotationsApi: AnnotationsApi;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
   let drawingCompareApi: DrawingCompareApi;
+  let drawingsApi: DrawingsApi;
   let mepDialogService: MepDialogService;
   let primaryDrawingStateService: PrimaryDrawingStateService;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
@@ -124,6 +126,10 @@ describe('SplitWindowDrawingComponent', () => {
       linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
     });
 
+    drawingsApi = MockService(DrawingsApi, {
+      selectDrawing: jest.fn()
+    });
+
     TestBed.configureTestingModule({
       declarations: [
         SplitWindowDrawingComponent,
@@ -140,6 +146,7 @@ describe('SplitWindowDrawingComponent', () => {
         { provide: PrimaryDrawingStateService, useValue: primaryDrawingStateService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacade },
+        { provide: DrawingsApi, useValue: drawingsApi },
       ],
     })
       .overrideComponent(SplitWindowDrawingComponent, {
@@ -177,6 +184,35 @@ describe('SplitWindowDrawingComponent', () => {
       initComponent();
 
       expect(splitWindowDrawingFacade.setIsWindowDrawingDetached).toHaveBeenCalled();
+    });
+
+    it('should call drawingsApi.selectDrawing with drawingId when window.stateOptions contains drawingId', () => {
+      const mockDrawingId = 'test-drawing-123';
+      window['stateOptions'] = { drawingId: mockDrawingId };
+
+      initComponent();
+
+      expect(drawingsApi.selectDrawing).toHaveBeenCalledWith(mockDrawingId);
+
+      delete window['stateOptions'];
+    });
+
+    it('should not call drawingsApi.selectDrawing when window.stateOptions is undefined', () => {
+      delete window['stateOptions'];
+
+      initComponent();
+
+      expect(drawingsApi.selectDrawing).not.toHaveBeenCalled();
+    });
+
+    it('should not call drawingsApi.selectDrawing when window.stateOptions does not contain drawingId', () => {
+      window['stateOptions'] = { someOtherProperty: 'value' };
+
+      initComponent();
+
+      expect(drawingsApi.selectDrawing).not.toHaveBeenCalled();
+
+      delete window['stateOptions'];
     });
 
     it('should call window.self.close when isWindowDrawingDetached$ emits false and focus window opened with PRIMARY_APPLICATION_WINDOW_NAME', () => {
@@ -262,6 +298,26 @@ describe('SplitWindowDrawingComponent', () => {
       });
 
       expect(drawingCanvasSnackbarService.toggleAnnotationLink).toHaveBeenCalledWith(true);
+    });
+
+    describe('stateService.selectedDrawing$ subscription', () => {
+      it('should call splitWindowDrawingFacade.selectDrawing with drawing id when a drawing is selected', () => {
+        const mockDrawing = {
+          id: 'test-drawing-id',
+          name: 'Test Drawing',
+          isDigitalDrawing: true
+        } as Drawing;
+
+        initComponent();
+
+        (sharedGraphicalTakeoffApi.multiPageRunInfo$ as BehaviorSubject<MultiPageRunInfo>).next(null);
+
+        (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next(mockDrawing);
+
+        expect(splitWindowDrawingFacade.selectDrawing).toHaveBeenCalledWith(mockDrawing.id);
+      });
+
+
     });
 
     describe('setRunOnTakeoffStarted', () => {
