@@ -204,11 +204,64 @@ describe('LassoToolbarButtonsConfig', () => {
       expect(await firstValueFrom(lasso.isDisabled$)).toBe(false);
     });
 
-    it('should have correct tooltip and icon', async () => {
+     it('should have the correct icon', async () => {
       const { lasso } = config();
-      expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lasso');
+      
       const icon = await firstValueFrom(lasso.icon$);
+
       expect(icon.svgSrc).toBe('/assets/estimation/images/box-select.svg');
+    });
+
+    describe('tooltipText$', () => {
+      it('should set the tooltip to lasso is active if a drawing is selected and a selection rectangle has been drawn', async () => {
+        customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+        sharedGraphicalTakeoffFacade.selectionRectangle$ = of({groupId: '123456'} as any);
+        sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
+        
+        const { lasso } = config();
+
+        expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
+      });
+
+      it('should set the tooltip to lasso is active if a the selection tool is in use', async () => {
+        customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+        sharedGraphicalTakeoffFacade.selectionRectangle$ = of(null);
+        sharedGraphicalTakeoffFacade.canvasTool$ = of({name: MiscFabricGroupType.selectionRectangle});
+        
+        const { lasso } = config();
+
+        expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lassoActiveToolTip');
+      });
+
+      it('should set the tooltip to lasso is not active if a drawing is selected and the selection tool is not in use', async () => {
+        customAssembliesApi.aiDesignationsSelectedDrawing$ = of({id: '1'} as Drawing);
+        sharedGraphicalTakeoffFacade.selectionRectangle$ = of(null);
+        sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
+        
+        const { lasso } = config();
+
+        expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip');
+      });
+
+       it('should set the tooltip to lasso is not active if the drawing tool is not active and a drawing is not selected', async () => {
+        customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+        sharedGraphicalTakeoffFacade.selectionRectangle$ = of(null);
+        sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
+        
+        const { lasso } = config();
+
+        expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip');
+      });
+
+       it('should set the tooltip to lasso is not active if a selection rectangle has been drawn but no drawing is active', async () => {
+        customAssembliesApi.aiDesignationsSelectedDrawing$ = of(null);
+        sharedGraphicalTakeoffFacade.selectionRectangle$ = of({groupId: '123456'} as any);
+        sharedGraphicalTakeoffFacade.canvasTool$ = of(null);
+        
+        const { lasso } = config();
+
+        expect(await firstValueFrom(lasso.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.canvas.lassoNotInUseToolTip');
+      });
     });
   });
 
@@ -232,7 +285,7 @@ describe('LassoToolbarButtonsConfig', () => {
 
     it('should have correct tooltip and icon', async () => {
       const { showHidePreviewPanel } = config();
-      expect(await firstValueFrom(showHidePreviewPanel.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.aiSchedules.showHidePreviewPanel');
+      expect(await firstValueFrom(showHidePreviewPanel.tooltipText$)).toBe('sharedGraphicalTakeoffFeature.aiSchedules.previewPanelTooltip');
       const icon = await firstValueFrom(showHidePreviewPanel.icon$);
       expect(icon.svgSrc).toBe('/assets/estimation/images/list-bulleted.svg');
     });

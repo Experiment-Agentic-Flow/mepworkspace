@@ -135,7 +135,7 @@ describe('UploadsService', () => {
       return document.createElement(tagName);
     });
 
-    uploadsService.downloadFile('http://example.com/file.csv', 'file.csv');
+    uploadsService.downloadFile('http://example.com/file.csv');
 
     expect(createElementSpy).toHaveBeenCalledWith('a');
     expect(appendChildSpy).toHaveBeenCalledWith(realAnchor);
@@ -146,5 +146,101 @@ describe('UploadsService', () => {
     appendChildSpy.mockRestore();
     removeChildSpy.mockRestore();
     clickSpy.mockRestore();
+  });
+
+  describe('cancel', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+
+    it('should cancel', () => {
+      const fileUploadId = 1;
+
+      uploadsService.cancel(fileUploadId).subscribe((data) => {
+        expect(data).toEqual(fileUploadId);
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/fileUploads/Cancel`);
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual({ fileUploadId });
+      req.flush(fileUploadId);
+    });
+
+    it('should handle errors when getting items', () => {
+      const fileUploadId = 1;
+      uploadsService.cancel(fileUploadId).subscribe({
+        next: () => fail('should have failed with a 400 error'),
+        error: (error) => {
+          expect(error.status).toEqual(400);
+        },
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/fileUploads/Cancel`);
+      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
+    });
+  });
+
+  describe('pause', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+
+    it('should pause', () => {
+      const fileUploadId = 1;
+
+      uploadsService.pause(fileUploadId).subscribe((data) => {
+        expect(data).toEqual(fileUploadId);
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/fileUploads/Pause`);
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual({ fileUploadId });
+      req.flush(fileUploadId);
+    });
+
+    it('should handle errors when getting items', () => {
+      const fileUploadId = 1;
+      uploadsService.pause(fileUploadId).subscribe({
+        next: () => fail('should have failed with a 400 error'),
+        error: (error) => {
+          expect(error.status).toEqual(400);
+        },
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/fileUploads/Pause`);
+      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
+    });
+  });
+
+  describe('resume', () => {
+    beforeEach(() => {
+      setupTestBed('dev');
+    });
+
+    it('should resume', () => {
+      const fileUploadId = 1;
+
+      uploadsService.resume(fileUploadId).subscribe((data) => {
+        expect(data).toEqual(fileUploadId);
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/fileUploads/Resume`);
+      expect(req.request.method).toEqual('POST');
+      expect(req.request.body).toEqual({ fileUploadId });
+      req.flush(fileUploadId);
+    });
+
+    it('should handle errors when getting items', () => {
+      const fileUploadId = 1;
+      uploadsService.resume(fileUploadId).subscribe({
+        next: () => fail('should have failed with a 400 error'),
+        error: (error) => {
+          expect(error.status).toEqual(400);
+        },
+      });
+
+      const req = httpTestingController.expectOne(`${baseUri}/fileUploads/Resume`);
+      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
+    });
   });
 });

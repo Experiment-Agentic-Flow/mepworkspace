@@ -293,7 +293,8 @@ export class TakeoffItemGridConfig {
     propertyName: string,
     values: any
   ): ChangeSetUpdateRequest {
-    const propertyValue = values[propertyName].value;
+    const rawValue = values[propertyName];
+    const propertyValue = rawValue && typeof rawValue === 'object' && 'value' in rawValue ? rawValue.value : rawValue;
     const serializedValue = typeof propertyValue === 'string' ? propertyValue : JSON.stringify(propertyValue);
 
     return {
@@ -319,7 +320,7 @@ export class TakeoffItemGridConfig {
     selectedEstimateId: string,
     parentId: string,
     key: string,
-    values: Record<string, { value: any }>
+    values: Record<string, { value: any } | string>
   ): Promise<boolean> {
     // Find the item to update
     const item = this.findItemToUpdate(key, parentId);
@@ -335,6 +336,11 @@ export class TakeoffItemGridConfig {
     const incomingPropertyChange = values[propertyUpdated];
     const existingProperty = item[propertyUpdated];
     const newValue = this.extractNewValue(incomingPropertyChange);
+
+     if (PRIMITIVE_FIELDS.includes(propertyUpdated)) {
+      item[propertyUpdated] = newValue; // Already a string from extractNewValue
+      return this.updateEstimateItemOrElementOnOPFS(selectedEstimateId, item, propertyUpdated, parentId, null);
+    }
 
     // Apply the update to the item
     const prevValue = this.updateItemProperty(item, propertyUpdated, existingProperty, newValue);
@@ -599,13 +605,27 @@ export class TakeoffItemGridConfig {
       }
       return success;
     } else {
-      await this.quantityTakeoffOPFSService.updateEstimateItem(
+      const result = await this.quantityTakeoffOPFSService.updateEstimateItem(
         selectedEstimateId,
         item.id,
         propertyUpdated,
         item[propertyUpdated]
       );
-      return true;
+
+      // If this is an itemType update and the parent update was successful,
+      // propagate the change to all child elements
+      if (result && propertyUpdated === 'itemType') {
+        const propagateResult = await this.quantityTakeoffOPFSService.updateEstimateElementOnItemTypeChange(
+          item.id,
+          propertyUpdated,
+          item[propertyUpdated]
+        );
+
+        // Return true only if both operations succeeded
+        return result && propagateResult;
+      }
+      // Default case: return the result for non-itemType updates
+      return result;
     }
   }
 
