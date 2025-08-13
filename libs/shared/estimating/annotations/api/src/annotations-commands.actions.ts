@@ -6,7 +6,7 @@ import {
 import { createAction, union } from '@ngrx/store';
 
 export const syncSaveAnnotationGroupsSuccess = createAction(
-  '[Annotations API] Save Annotation Groups',
+  '[Annotations API] Sync Save Annotation Groups',
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
