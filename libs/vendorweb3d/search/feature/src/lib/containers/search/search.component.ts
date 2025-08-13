@@ -134,6 +134,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToRouteFolderPopup();
     this.checkUserAccess();
     this.initDownloadNotifications();
+    this.initProductView();
 
     this.productDetails$ = this.productFacade.productDetails$;
     this.areProductDetailsLoading$ = this.productFacade.areProductDetailsLoading$;
@@ -407,13 +408,26 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.productsViewType === viewType) {
       return;
     }
-
+    
     this.productsViewType = viewType;
-
+    
+    localStorage.setItem('productsViewType', viewType);
+    
     const scrollProductId =
       this.selectedProducts.length > 0 ? this.getFirstSelectedProductId() : this.getLastViewedProductId();
 
     this.scrollToProduct(scrollProductId);
+  }
+
+  initProductView(): void {
+    const storedViewType = localStorage.getItem('productsViewType');
+
+    if (storedViewType && storedViewType !== this.productsViewType) {
+      this.productsViewType = storedViewType;
+    }
+    else{
+      localStorage.setItem('productsViewType', this.productsViewType);
+    }
   }
 
   onPageChange(event: CustomEvent): void {
