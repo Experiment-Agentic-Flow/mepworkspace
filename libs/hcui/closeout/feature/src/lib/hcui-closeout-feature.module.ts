@@ -66,6 +66,7 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { EstimateCloseoutQuotesComponent } from './components/estimate-closeout/estimate-closeout-quotes/estimate-closeout-quotes.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepNoDataPlaceholderComponent} from '@hcworkspace/shared/user-interface/mep-no-data-placeholder'
+import { SharedContactsFeatureModule } from '@hcworkspace/shared-platform-mep-contacts-feature';
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -251,7 +252,8 @@ export const estimateCloseoutRoutes = (menuType) => [
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceAutoSelectModule,
     SharedUserInterfaceMepGridModule,
-    MepNoDataPlaceholderComponent
+    MepNoDataPlaceholderComponent,
+    SharedContactsFeatureModule
   ],
   declarations: [
     LaborComponent,

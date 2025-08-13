@@ -3,6 +3,17 @@
 
 #estimateQuotesContainer{
     height: 100%;
+
+    .contacts-panel-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1501;
+        background-color: rgba(0,0,0, .33);
+        pointer-events: all;
+    }
 }
 
 :host ::ng-deep #estimateQuotesGrid {
