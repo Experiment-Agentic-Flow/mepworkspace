@@ -249,5 +249,5 @@ export const SplitWindowBroadcastActions = {
   broadcastUpdateTakeoffByScaleChangeSuccess,
   broadcastUpdateTakeoffByScaleChangeFailed,
   broadcastEndRunThroughCanvasManager,
-  broadcastEditTypicalSuccess,
+  broadcastEditTypicalSuccess
 };

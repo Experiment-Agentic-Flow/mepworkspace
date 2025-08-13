@@ -317,7 +317,6 @@ describe('SplitWindowDrawingComponent', () => {
         expect(splitWindowDrawingFacade.selectDrawing).toHaveBeenCalledWith(mockDrawing.id);
       });
 
-
     });
 
     describe('setRunOnTakeoffStarted', () => {
