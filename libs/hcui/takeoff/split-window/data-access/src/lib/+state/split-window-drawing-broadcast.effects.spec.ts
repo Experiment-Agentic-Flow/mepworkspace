@@ -501,7 +501,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   });
 
   describe('broadcastSaveAnnotationGroupsSuccess$', () => {
-    it('should call broadcastService.publish with broadcastSaveAnnotationGroupsSuccess when saveAnnotationGroupsSuccess is dispatched', () => {
+    it('should call broadcastService.publish with syncSaveAnnotationGroupsSuccess when saveAnnotationGroupsSuccess is dispatched', () => {
       const annotationGroup1 = {
         id: 'group-id-1',
         drawingId: 'drawing-id-1',
@@ -531,9 +531,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
 
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
-          SplitWindowDrawingBroadcastActions.broadcastSaveAnnotationGroupsSuccess({
-            annotationGroups: payload
-          })
+          AnnotationCommands.syncSaveAnnotationGroupsSuccess(payload)
         );
       });
     });
