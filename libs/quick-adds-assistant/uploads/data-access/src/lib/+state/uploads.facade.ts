@@ -37,4 +37,16 @@ export class QuickAddsAssistantUploadsFacade {
   clearUploads(): void {
     this.store.dispatch(UploadsActions.clearUploads());
   }
+
+  pause(fileUploadId: number, fileName: string): void {
+    this.store.dispatch(UploadsActions.pause({ fileUploadId, fileName }));
+  }
+
+  resume(fileUploadId: number): void {
+    this.store.dispatch(UploadsActions.resume({ fileUploadId }));
+  }
+
+  cancel(fileUploadId: number, fileName: string): void {
+    this.store.dispatch(UploadsActions.cancel({ fileUploadId, fileName }));
+  }
 }
