@@ -168,8 +168,8 @@ describe(SpreadsheetComponent.name, () => {
 
     component.flexGrid.select(2, 2);
     fixture.detectChanges();
-    expect(component.rowHeaderBackgroundColor(2)).toBe('#DDDDDD');
-    expect(component.rowHeaderBackgroundColor(1)).toBe('#EEEEEE');
+    expect(component.rowHeaderBackgroundColor(2)).toBe(component.headerHighlightBackgroundColor);
+    expect(component.rowHeaderBackgroundColor(1)).toBe(component.headerNormalBackgroundColor);
 
     // Just for coverage
     const row = component.flexGrid.rows[0] as ViewRow;
