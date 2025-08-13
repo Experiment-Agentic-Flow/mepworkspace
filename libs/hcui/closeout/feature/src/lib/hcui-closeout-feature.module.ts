@@ -69,6 +69,7 @@ import { MepNoDataPlaceholderComponent} from '@hcworkspace/shared/user-interface
 import { EquipmentResolverService } from './services/equipment-resolver.service';
 import { SubContractorsResolverService } from './services/sub-contractors-resolver.service';
 import { GeneralExpensesResolverService } from './services/general-expenses-resolver.service';
+import { LaborResolverService } from './services/labor-resolver.service';
 
 export const estimateCloseoutRoutes = (menuType) => [
   {
@@ -94,7 +95,8 @@ export const estimateCloseoutRoutes = (menuType) => [
           menuItemIds: ['menuLabor', 'menuCloseout'],
         },
         resolve: {
-          breadcrumbData: CloseoutBreadcrumbResolver
+          breadcrumbData: CloseoutBreadcrumbResolver,
+          LaborResolverService
         },
         // Resolvers will always run when a route is activated or deactivated.
         // Need here to call CloseoutBreadcrumbResolver for the Labor subsections (Direct Labor, Indirect Labor)
@@ -225,7 +227,8 @@ export const estimateCloseoutRoutes = (menuType) => [
           menuItemIds: ['menuFinalPricing', 'menuCloseout'],
         },
         resolve: {
-          breadcrumbData: CloseoutBreadcrumbResolver
+          breadcrumbData: CloseoutBreadcrumbResolver,
+          LaborResolverService
         },
       },
     ],

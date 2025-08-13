@@ -15,8 +15,7 @@ export const GeneralExpensesResolverService: ResolveFn<boolean> = () => {
   if (!selectedEstimateId) {
     return throwError(() => new Error('No valid estimate selected.'));
   }
-
-  closeoutFacade.loadGeneralExpense(selectedEstimateId);
+  
 
   const success$ = actions$.pipe(
     ofType(CloseoutActionTypes.GeneralExpenseLoaded),
@@ -31,5 +30,7 @@ export const GeneralExpensesResolverService: ResolveFn<boolean> = () => {
     })
   );
 
+  closeoutFacade.loadGeneralExpense(selectedEstimateId);
+  
   return merge(success$, error$).pipe(take(1));
 };
