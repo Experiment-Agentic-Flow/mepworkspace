@@ -277,7 +277,6 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.selectionService.deselectAllProductsOnPage(this.pageNumber);
     this.searchFacade.clearSelectedProductsWithFiles();
     this.resetPreviousSelectedIndex();
-    
   }
 
   getUnselectedItems(remainingSlots: number, selectedOnPage: number[]) {
