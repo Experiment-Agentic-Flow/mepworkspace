@@ -11,7 +11,7 @@ import {
   FabricManualCountTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -340,6 +340,17 @@ describe('objectFactory', () => {
         const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
         expect(circle.description).toBe('test description');
       }
+    });
+
+    it('should include custom description if it is defined in active style', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue(undefined);
+      jest
+        .spyOn(annotationStylesApi, 'activeStyle')
+        .mockImplementation(
+          signal({ annotationDescription: 'test-description', linePattern: LinePatternType.Solid } as Style)
+        );
+      const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
+      expect(circle.customDescription).toBe('test-description');
     });
   });
 

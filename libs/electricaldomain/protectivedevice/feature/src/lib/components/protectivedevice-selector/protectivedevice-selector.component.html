@@ -11,7 +11,7 @@
             <div *ngIf="isCancelButtonVisible()" class="pd-sel-button-container">
                 <!--Back or Cancel buttom section-->
                 <modus-button id="cancel" button-style="borderless" color="secondary" style="margin-left: 14px;"
-                    (click)="cancel()" icon-only="arrow_back">
+                    (click)="cancel()" icon-only="arrow_back" [disabled]="!isInputEnabledSignal()">
                 </modus-button>
             </div>
             <div class="pd-sel-body-container">
@@ -20,27 +20,27 @@
                     <div class="filter-title-area" style="margin-bottom:20px;">
                         <label class="common-content-area-section-header-text">{{t('pd.selector.filters')}}</label>
                         <modus-button class="clear-filters-button" id="clearFilters" color="primary"
-                            button-style="outline" size="small" (click)="clearFilters()">
+                            button-style="outline" size="small" (click)="clearFilters()" [disabled]="!isInputEnabledSignal()">
                             {{t('pd.selector.clearFilters')}}</modus-button>
                     </div>
                     <mep-electricaldomain-selector-filter [header]="t('pd.selector.category')" filterId="CategoryFilter"
-                        [filterOptions]=categoryFilterOpts!
+                        [filterOptions]=categoryFilterOpts! [isInputEnabledValue]="isInputEnabledSignal()"
                         (filterUpdated)="onFilterUpdated($event, PdSelectorAction.ModifyCategoryFilter)">
                     </mep-electricaldomain-selector-filter>
                     <mep-electricaldomain-selector-filter [header]="t('pd.selector.manufacturer')"
-                        filterId="ManufacturerFilter" [filterOptions]=manufacturerFilterOpts!
+                        filterId="ManufacturerFilter" [filterOptions]=manufacturerFilterOpts!  [isInputEnabledValue]="isInputEnabledSignal()"
                         (filterUpdated)="onFilterUpdated($event, PdSelectorAction.ModifyManufacturerFilter)">
                     </mep-electricaldomain-selector-filter>
                     <mep-electricaldomain-selector-filter [header]="t('pd.selector.family')" filterId="FamilyFilter"
-                        [filterOptions]=familyFilterOpts!
+                        [filterOptions]=familyFilterOpts! [isInputEnabledValue]="isInputEnabledSignal()"
                         (filterUpdated)="onFilterUpdated($event, PdSelectorAction.ModifyFamilyFilter)">
                     </mep-electricaldomain-selector-filter>
                     <mep-electricaldomain-selector-filter [header]="t('pd.selector.type')" filterId="TypeFilter"
-                        [filterOptions]=typeFilterOpts!
+                        [filterOptions]=typeFilterOpts! [isInputEnabledValue]="isInputEnabledSignal()"
                         (filterUpdated)="onFilterUpdated($event, PdSelectorAction.ModifyTypeFilter)">
                     </mep-electricaldomain-selector-filter>
                     <mep-electricaldomain-selector-filter [header]="t('pd.selector.protection')"
-                        filterId="ProtectionFilter" [filterOptions]=protectionFilterOpts!
+                        filterId="ProtectionFilter" [filterOptions]=protectionFilterOpts!  [isInputEnabledValue]="isInputEnabledSignal()"
                         (filterUpdated)="onFilterUpdated($event, PdSelectorAction.ModifyProtectionFilter)">
                     </mep-electricaldomain-selector-filter>
                     <div style="margin-bottom: 10px;"></div>
@@ -77,9 +77,9 @@
 
                                     <div class="pd-sel-card-details-ratings-btn-container">
                                         <div class="dropdown-container">
-                                            <div class="dropdown-input-container" style="width:120px">
+                                            <div class="dropdown-input-container" style="width:120px" [class.disabled]="!isInputEnabledSignal()">
                                                 <mat-select id="rating" class="dropdown-input-text dropdown-icon-16"
-                                                    [(ngModel)]="currentlySelectedDevice.rating">
+                                                    [(ngModel)]="currentlySelectedDevice.rating" [disabled]="!isInputEnabledSignal()">
                                                     <mat-option class="dropdown-input-text dropdown-option-notick"
                                                         *ngFor="let rating of currentlySelectedDevice.ratings"
                                                         [value]="rating">
@@ -89,7 +89,8 @@
                                             </div>
                                         </div>
                                         <modus-button id="select" button-style="outline" color="primary"
-                                            (click)="select(currentlySelectedDevice)" style="align-content: center;">
+                                            (click)="select(currentlySelectedDevice)" style="align-content: center;" 
+                                            [disabled]="!isInputEnabledSignal()">
                                             {{t('pd.general.select')}}
                                         </modus-button>
                                     </div>
@@ -108,11 +109,11 @@
                                     <modus-button button-style="borderless" style="border-radius: 4px;"
                                         [ngStyle]="{'background-color' : (isLayoutListMode==true) ? '#CBCDD6' : 'transparent'}"
                                         color="secondary" icon-only="view_list" aria-label="View List"
-                                        (click)="isLayoutListMode = true"></modus-button>
+                                        (click)="isLayoutListMode = true" [disabled]="!isInputEnabledSignal()"></modus-button>
                                     <modus-button button-style="borderless" style="border-radius: 4px;"
                                         [ngStyle]="{'background-color' : (isLayoutListMode==false) ? '#CBCDD6' : 'transparent'}"
                                         icon-only="view_grid" color="secondary" aria-label="View Grid"
-                                        (click)="isLayoutListMode = false">
+                                        (click)="isLayoutListMode = false" [disabled]="!isInputEnabledSignal()">
                                     </modus-button>
                                 </div>
                             </ng-container>
@@ -142,18 +143,19 @@
 
                                         <div class="pd-sel-card-details-ratings-btn-container">
                                             <div class="dropdown-container">
-                                                <div class="dropdown-input-container" style="width:120px">
+                                                <div class="dropdown-input-container" style="width:120px" 
+                                                [class.disabled]="!isInputEnabledSignal()">
                                                     <mat-select id="rating" class="dropdown-input-text dropdown-icon-16"
-                                                        [(ngModel)]="item.rating">
+                                                        [(ngModel)]="item.rating" [disabled]="!isInputEnabledSignal()">
                                                         <mat-option class="dropdown-input-text dropdown-option-notick"
                                                             *ngFor="let rating of item!.ratings" [value]="rating">
-                                                            {{rating == -1 ? t('pd.general.auto') : rating}}
+                                                            {{rating == -1 ? t('pd.general.auto') : rating | number}}
                                                         </mat-option>
                                                     </mat-select>
                                                 </div>
                                             </div>
                                             <modus-button id="select" button-style="outline" color="primary"
-                                                (click)="select(item)" style="align-content: center;">
+                                                (click)="select(item)" style="align-content: center;" [disabled]="!isInputEnabledSignal()">
                                                 {{t('pd.general.select')}}
                                             </modus-button>
                                         </div>
@@ -186,20 +188,20 @@
                                             </div>
                                             <div class="pd-sel-card-details-ratings-btn-container-grid">
                                                 <div class="dropdown-container">
-                                                    <div class="dropdown-input-container" style="width:120px">
+                                                    <div class="dropdown-input-container" style="width:120px" [class.disabled]="!isInputEnabledSignal()">
                                                         <mat-select id="rating"
                                                             class="dropdown-input-text dropdown-icon-16"
-                                                            [(ngModel)]="item.rating">
+                                                            [(ngModel)]="item.rating" [disabled]="!isInputEnabledSignal()"> 
                                                             <mat-option
                                                                 class="dropdown-input-text dropdown-option-notick"
                                                                 *ngFor="let rating of item!.ratings" [value]="rating">
-                                                                {{rating == -1 ? t('pd.general.auto') : rating}}
+                                                                {{rating == -1 ? t('pd.general.auto') : rating | number}}
                                                             </mat-option>
                                                         </mat-select>
                                                     </div>
                                                 </div>
                                                 <modus-button id="select" button-style="outline" color="primary"
-                                                    (click)="select(item)" style="align-content: center;">
+                                                    (click)="select(item)" style="align-content: center;" [disabled]="!isInputEnabledSignal()">
                                                     {{t('pd.general.select')}}
                                                 </modus-button>
                                             </div>
@@ -225,7 +227,7 @@
                         total:totalItems})}}</label>
                 </div>
                 <modus-button *ngIf="isShowMoreButtonVisible()" id="showMore" button-style="outline" color="primary"
-                    (click)="showMore()">
+                    (click)="showMore()" [disabled]="!isInputEnabledSignal()">
                     {{t('pd.general.showMore')}}
                 </modus-button>
             </div>

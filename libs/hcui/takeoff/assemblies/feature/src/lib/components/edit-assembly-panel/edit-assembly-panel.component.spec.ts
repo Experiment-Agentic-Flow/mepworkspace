@@ -1,7 +1,8 @@
 import { Component, Input, signal, SimpleChange } from '@angular/core';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AccordionComponent } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TakeoffAutoFittingsToggleComponent } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
@@ -10,33 +11,30 @@ import {
   TakeoffPanelComponent,
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
-import { EditAssemblyPanelComponent } from './edit-assembly-panel.component';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { EditAssemblyPanelComponent } from './edit-assembly-panel.component';
 
 @Component({
-    selector: 'mep-wbs-select',
-    template: '' // Empty template or minimal implementation
-    ,
-    standalone: false
+  selector: 'mep-wbs-select',
+  template: '', // Empty template or minimal implementation
+  standalone: false,
 })
 class MockWbsSelectComponent {
   @Input() useSuggestedTags: boolean = false;
   @Input() isTitleVisible: boolean = false;
   @Input() form: any = new FormGroup({});
 }
-
 
 describe('EditAssemblyPanelComponent', () => {
   const assemblyFacade = MockService(AssemblyFacade);
@@ -52,7 +50,6 @@ describe('EditAssemblyPanelComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(async () => {
-
     selectedItemsSignalService = MockService(SelectedItemsSignalService, {
       get getSelectedItems() {
         return signal([]);
@@ -124,30 +121,68 @@ describe('EditAssemblyPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set a translated panel title', () => {
+  it('should set a translated panel title for assembly when assemblyCategory is not Designation', () => {
     const estimatesApi = TestBed.inject(EstimatesApi);
     jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
 
     const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
+    const component = fixture.componentInstance;
+    component.editItem = { assemblyCategory: 'Assembly' } as any;
     fixture.detectChanges();
 
     let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
     expect(panel.title).toEqual('assembliesTakeoffFeature.editAssemblyPanel.editAssembly');
   });
 
+  it('should set a translated panel title for designation when assemblyCategory is Designation', () => {
+    const estimatesApi = TestBed.inject(EstimatesApi);
+    jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
+
+    const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
+    const component = fixture.componentInstance;
+    component.editItem = { assemblyCategory: 'Designation' } as any;
+    fixture.detectChanges();
+
+    let panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
+    expect(panel.title).toEqual('assembliesTakeoffFeature.editAssemblyPanel.editDesignation');
+  });
+
   describe('onTakeoffCommitted', () => {
-    it('should call takeoffSaveChanges when take off is committed', () => {
+    it('should call takeoffEdited with the drawingId from editItem when take off is committed', () => {
       const estimatesApi = TestBed.inject(EstimatesApi);
       jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
       let assemblyFacade = TestBed.inject(AssemblyFacade);
       jest.spyOn(assemblyFacade, 'takeoffEdited').mockImplementation();
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
+      const component = fixture.componentInstance;
+
+      const testDrawingId = 'test-drawing-id-123';
+      component.editItem = { drawingId: testDrawingId } as any;
+      fixture.detectChanges();
 
       const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
 
       panel.committed.emit();
 
-      expect(assemblyFacade.takeoffEdited).toHaveBeenCalled();
+      expect(assemblyFacade.takeoffEdited).toHaveBeenCalledWith(testDrawingId);
+    });
+
+    it('should call takeoffEdited with undefined when editItem has no drawingId', () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
+      let assemblyFacade = TestBed.inject(AssemblyFacade);
+      jest.spyOn(assemblyFacade, 'takeoffEdited').mockImplementation();
+      const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
+      const component = fixture.componentInstance;
+
+      component.editItem = { id: 'some-id' } as any;
+      fixture.detectChanges();
+
+      const panel = fixture.debugElement.query(By.directive(TakeoffPanelComponent)).injector.get(TakeoffPanelComponent);
+
+      panel.committed.emit();
+
+      expect(assemblyFacade.takeoffEdited).toHaveBeenCalledWith(undefined);
     });
   });
 
@@ -185,6 +220,8 @@ describe('EditAssemblyPanelComponent', () => {
       jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
 
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
+      const component = fixture.componentInstance;
+      component.editItem = { assemblyCategory: 'Assembly' } as any;
       fixture.detectChanges();
       const expectedForm = new FormGroup({});
 
@@ -258,6 +295,8 @@ describe('EditAssemblyPanelComponent', () => {
       jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(expectedCurrency));
 
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
+      const component = fixture.componentInstance;
+      component.editItem = { assemblyCategory: 'Assembly' } as any; // Not a Designation
       fixture.detectChanges();
       const expectedForm = new FormGroup({});
 
@@ -278,41 +317,30 @@ describe('EditAssemblyPanelComponent', () => {
         'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption'
       );
     });
-  });
 
-  describe('TakeoffPricingAndLaborComponent', () => {
-    it('should not show the price and labor quantity and set the currency and the price and labor captions', () => {
+    it('should not render pricing and labor component when assemblyCategory is Designation', () => {
       const expectedCurrency = 'USD';
       const estimatesApi = TestBed.inject(EstimatesApi);
       jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(expectedCurrency));
 
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
+      const component = fixture.componentInstance;
+      component.editItem = { assemblyCategory: 'Designation' } as any;
       fixture.detectChanges();
       const expectedForm = new FormGroup({});
 
       const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, expectedForm);
 
-      let pricingAndLaborComponent = fixture.debugElement
-        .query(By.directive(TakeoffPricingAndLaborComponent))
-        .injector.get(TakeoffPricingAndLaborComponent);
-
-      expect(pricingAndLaborComponent.currency).toBe('USD');
-      expect(pricingAndLaborComponent.showLaborQuantity).toBe(false);
-      expect(pricingAndLaborComponent.showPriceQuantity).toBe(false);
-      expect(pricingAndLaborComponent.priceColumnCaption).toBe(
-        'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption'
-      );
-      expect(pricingAndLaborComponent.laborColumnCaption).toBe(
-        'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption'
-      );
+      const pricingAndLaborComponents = fixture.debugElement.queryAll(By.directive(TakeoffPricingAndLaborComponent));
+      expect(pricingAndLaborComponents.length).toBe(0);
     });
   });
 
   describe('Disable Save', () => {
     it('should disable the save button when first loaded', fakeAsync(() => {
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
-      const takeoffForm = { setErrors: () => { } };
+      const takeoffForm = { setErrors: () => {} };
       fixture.componentInstance.detailComponent = { takeoffForm } as any;
 
       jest.spyOn(takeoffForm, 'setErrors').mockImplementation();
@@ -352,6 +380,8 @@ describe('EditAssemblyPanelComponent', () => {
     jest.spyOn(takeoffWbsService, 'getWbsTagsForLineItems').mockReturnValue(selectedTags);
 
     const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
+    const component = fixture.componentInstance;
+    component.editItem = { assemblyCategory: 'Designation' } as any;
     fixture.detectChanges();
 
     expect(hcuiWbsApi.setSelectedTags).toHaveBeenCalledWith(selectedTags);
@@ -366,7 +396,9 @@ describe('EditAssemblyPanelComponent', () => {
       });
 
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
-      fixture.detectChanges();      
+      const component = fixture.componentInstance;
+      component.editItem = { assemblyCategory: 'Designation' } as any;
+      fixture.detectChanges();
       const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, new FormGroup({}));
 
@@ -378,5 +410,4 @@ describe('EditAssemblyPanelComponent', () => {
       expect(wbsComponent.useSuggestedTags).toBe(false);
     });
   });
-
 });

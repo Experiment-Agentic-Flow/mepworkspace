@@ -5,7 +5,7 @@ import { CableFacade, ComplianceRule, ComplianceRuleOptions } from '@hcworkspace
 import { Observable } from 'rxjs';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { MatIconModule } from '@angular/material/icon';
-import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
 defineCustomElements();
 

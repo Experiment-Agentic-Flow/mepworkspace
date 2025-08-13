@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ActionType, AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { groupBy, sortBy } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';

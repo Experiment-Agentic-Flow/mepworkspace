@@ -8,7 +8,7 @@ import {
 import { FoldersTreeViewComponent } from '@hcworkspace/shared/platform/project-files/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxDropDownBoxComponent, DxTextBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';

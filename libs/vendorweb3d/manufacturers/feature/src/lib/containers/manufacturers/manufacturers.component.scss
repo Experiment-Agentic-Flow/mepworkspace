@@ -1,8 +1,34 @@
 @use 'trimbleThemes/theme.scss' as *;
 @use 'ferguson-colors.scss' as *;
 
+.loading-spinner-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  width: 100%;
+  z-index: 1001;
+  position: fixed;
+
+  .mep-spinner {
+    div {
+      border-color: $primary-prog-grey7 transparent transparent transparent;
+    }
+  }
+
+  .loading-spinner-text {
+    font-size: $font-size-18;
+    color: $primary-prog-grey9;
+    margin-top: 150px;
+    margin-left: 10px;
+    position: static;
+    display: block;
+    text-align: center;
+  }
+}
+
 .manufacturers-view-container {
-  margin-top: 64px; //height of header
   display: flex;
 }
 
@@ -24,14 +50,8 @@
   margin: 20px 0
 }
 
-.mep-spinner {
-  div {
-    border-color: $primary-prog-grey7 transparent transparent transparent;
-  }
-}
-
 .header-wrapper {
-  position: fixed;
+  position: sticky;
   top: 0;
   left: 0;
   z-index: 1000;

@@ -15,6 +15,7 @@ import {
   MODES,
   MultiPageRunInfo,
   PendingCalibrationScale,
+  SelectionRectangle,
   SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
@@ -40,6 +41,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Undo In Run': emptyProps(),
     'Cancel Run': props<{ isExternal: boolean }>(),
     'Cancel Run Success': props<CancelRunData>(),
+    'End Run': emptyProps(),
     'Set Canvas Tool': props<{ canvasTool: CanvasTool }>(),
     'Set Takeoff In Progress': props<{ takeoffInProgress: TakeoffInProgress }>(),
     'Clear Takeoff In Progress': emptyProps(),
@@ -84,5 +86,9 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
       drawingId: string;
       isExternal?: boolean;
     }>(),
+
+    //Will need to update this to save coordinantes, willdo in later story
+    'Save selection rectangle': props<{ rectangleToSave: SelectionRectangle}>(),
+    'Cancel selection rectangle': emptyProps(),
   },
 });

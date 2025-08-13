@@ -11,7 +11,7 @@ import { AssemblyLibrarySearchService } from '../services/assembly-library-searc
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Guid } from 'guid-typescript';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 export class DesignationsSearchAdapter implements ContentSearchAdapter {

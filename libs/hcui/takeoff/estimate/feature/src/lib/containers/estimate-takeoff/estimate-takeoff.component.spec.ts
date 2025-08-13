@@ -1,33 +1,51 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NavigationSkipped, Router, RouterEvent } from '@angular/router';
+import { NavigationSkipped, Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
-import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window/data-access';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
+import { AdaptiveLayoutTakeoffContainerComponent } from '../../components/adaptive-layout-takeoff-container/adaptive-layout-takeoff-container.component';
 import { TakeoffReplaceItemComponent } from '../../components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
-import { TakeoffContainerComponent } from '../../components/takeoff-container/takeoff-container.component';
 import { EstimateTakeoffComponent } from './estimate-takeoff.component';
 
 describe('EstimateTakeoffComponent', () => {
   let fixture: ComponentFixture<EstimateTakeoffComponent>;
   let component: EstimateTakeoffComponent;
   let customItemsTakeoffFacade: CustomItemsTakeoffFacade;
-
+  let splitWindowDrawingFacadeMock: Partial<SplitWindowDrawingFacade>;
+  let featureFlagsApiMock: Partial<FeatureFlagsApi>;
   let router;
-  const routerEvent$ = new BehaviorSubject<RouterEvent>(null);
+  let routerEvents$: BehaviorSubject<any>;
 
-  beforeEach(async () => {
+  let isWindowDrawingDetached$: BehaviorSubject<boolean>;
+
+  beforeEach(() => {
+    routerEvents$ = new BehaviorSubject<any>(null);
     const coreTakeoffFacade = MockService(CoreTakeoffFacade, { takeoffStarted$: of() });
+
+    isWindowDrawingDetached$ = new BehaviorSubject<boolean>(false);
+    splitWindowDrawingFacadeMock = {
+      isWindowDrawingDetached$: isWindowDrawingDetached$.asObservable(),
+      selectAnnotationByEstimateLineItemId: jest.fn(),
+    };
+
+    featureFlagsApiMock = {
+      getFlagStatus: () => signal(true),
+    };
 
     customItemsTakeoffFacade = MockService(CustomItemsTakeoffFacade);
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
         HttpClientTestingModule,
@@ -41,12 +59,16 @@ describe('EstimateTakeoffComponent', () => {
       ],
       declarations: [
         EstimateTakeoffComponent,
-        MockComponent(TakeoffContainerComponent),
+        MockComponent(AdaptiveLayoutTakeoffContainerComponent),
         MockComponent(TakeoffReplaceItemComponent),
       ],
       providers: [
         { provide: CustomItemsTakeoffFacade, useValue: customItemsTakeoffFacade },
         { provide: CoreTakeoffFacade, useValue: coreTakeoffFacade },
+        { provide: SplitWindowDrawingFacade, useValue: splitWindowDrawingFacadeMock },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
+        { provide: DrawingsApi, useValue: MockService(DrawingsApi) },
+        { provide: EstimatesApi, useValue: MockService(EstimatesApi) },
       ],
     })
       .overrideComponent(EstimateTakeoffComponent, {
@@ -63,16 +85,23 @@ describe('EstimateTakeoffComponent', () => {
       .compileComponents();
 
     router = TestBed.inject(Router);
-    jest.spyOn(router, 'events', 'get').mockReturnValue(routerEvent$.asObservable());
+    jest.spyOn(router, 'events', 'get').mockReturnValue(routerEvents$.asObservable());
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(EstimateTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
+  function initComponent() {
+    // Ensure injection context for takeUntilDestroyed
+    TestBed.runInInjectionContext(() => {
+      fixture = TestBed.createComponent(EstimateTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    });
+  }
   it('should create', () => {
+    initComponent();
     expect(component).toBeTruthy();
   });
 
@@ -84,69 +113,89 @@ describe('EstimateTakeoffComponent', () => {
       it(`should disable Graphical Takeoff when takeoff is started and linked is ${testCase.isLinked} `, () => {
         const coreTakeoffFacade = TestBed.inject(CoreTakeoffFacade);
         coreTakeoffFacade.takeoffStarted$ = of({ isLinked: testCase.isLinked } as ActiveTakeoff);
-
-        const fixture = TestBed.createComponent(EstimateTakeoffComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
+        initComponent();
         expect(component.disableTakeoff).toBe(testCase.isDisabled);
       });
     });
   });
 
-  it('should call loadCustomItems when the replacement is successful', () => {
-    fixture = TestBed.createComponent(EstimateTakeoffComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-    const spy = jest.spyOn(customItemsTakeoffFacade, 'loadCustomItems');
+  describe('toggleSeparateWindowsMode', () => {
+    it('should allow toggling of separate windows mode', (done) => {
+      jest.spyOn(featureFlagsApiMock, 'getFlagStatus').mockReturnValue(signal(true));
+      component.toggleSeparateWindowsMode(true);
+      component.isSplitAuditTrailMode$.subscribe((mode) => {
+        expect(mode).toBe(true);
+        done();
+      });
+    });
+  });
 
-    component.onReplacementSuccess();
-
-    expect(spy).toHaveBeenCalledTimes(1);
+  describe('onReplacementSuccess', () => {
+    it('should call loadCustomItems when the replacement is successful', () => {
+      const spy = jest.spyOn(customItemsTakeoffFacade, 'loadCustomItems');
+      initComponent();
+      component.onReplacementSuccess();
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('onTakeoffToolbarMenuClicked', () => {
     [
-      TakeoffBottomPanelType.Assemblies,
-      TakeoffBottomPanelType.AuditTrail,
-      TakeoffBottomPanelType.CustomItem,
-      TakeoffBottomPanelType.EstimateAssemblies,
-      TakeoffBottomPanelType.Favorites,
-      TakeoffBottomPanelType.HVAC,
-      TakeoffBottomPanelType.Library,
-      TakeoffBottomPanelType.Recommended,
+      TakeoffContainerType.Assemblies,
+      TakeoffContainerType.AuditTrail,
+      TakeoffContainerType.CustomItem,
+      TakeoffContainerType.EstimateAssemblies,
+      TakeoffContainerType.Favorites,
+      TakeoffContainerType.HVAC,
+      TakeoffContainerType.Library,
+      TakeoffContainerType.Recommended,
     ].forEach((testCase) => {
-      it(`should set the ${testCase} bottom panel`, () => {
-        component.activeBottomPanel = undefined;
-
+      it(`should set the ${testCase} container`, () => {
+        component.activeContainer = undefined;
         component.onTakeoffToolbarMenuClicked(testCase);
+        expect(component.activeContainer).toBe(testCase);
+      });
+    });
+  });
 
-        expect(component.activeBottomPanel).toBe(testCase);
+  describe('onSelectItemIdFromAuditTrail', () => {
+    it('should forward valid item ID to splitWindowDrawingFacade', () => {
+      const testId = 'test-item-123';
+      initComponent();
+      component.onSelectItemIdFromAuditTrail(testId);
+      expect(splitWindowDrawingFacadeMock.selectAnnotationByEstimateLineItemId).toHaveBeenCalledWith(testId);
+      expect(splitWindowDrawingFacadeMock.selectAnnotationByEstimateLineItemId).toHaveBeenCalledTimes(1);
+    });
+
+    ['', null, undefined].forEach((testCase) => {
+      it(`should not call selectAnnotationByEstimateLineItemId when ID is ${JSON.stringify(testCase)}`, () => {
+        component.onSelectItemIdFromAuditTrail(testCase);
+        expect(splitWindowDrawingFacadeMock.selectAnnotationByEstimateLineItemId).not.toHaveBeenCalled();
       });
     });
   });
 
   describe('routing', () => {
-    it('should set activeBottomPanel with AuditTrail when navigating to the route with the path: /estimate-takeoff', () => {
-      component.takeoffContainer.activeToolbarItem = ToolbarOptions.CustomItem;
+    it('should set activeContainer with AuditTrail when navigating to the route with the path: /estimate-takeoff', () => {
+      initComponent();
+      component.activeContainer = TakeoffContainerType.CustomItem;
       fixture.detectChanges();
-
       const navigationSkippedEvent = new NavigationSkipped(1, '/estimate-takeoff', 'Already on the page');
-      routerEvent$.next(navigationSkippedEvent);
-
-      expect(component.takeoffContainer.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
-      expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
+      routerEvents$.next(navigationSkippedEvent);
+      expect(component.activeContainer).toBe(TakeoffContainerType.AuditTrail);
     });
+  });
 
-    it('should not set activeBottomPanel with AuditTrail if activeToolbarItem is already set as AuditTrail', () => {
-      component.takeoffContainer.activeToolbarItem = ToolbarOptions.AuditTrail;
+  describe('Split window mode', () => {
+    it('should set isSplitAuditTrailMode$ to true', (done) => {
+      jest.spyOn(featureFlagsApiMock, 'getFlagStatus').mockReturnValue(signal(true));
+      initComponent();
+      isWindowDrawingDetached$.next(true);
       fixture.detectChanges();
-
-      const navigationSkippedEvent = new NavigationSkipped(1, '/estimate-takeoff', 'Already on the page');
-      routerEvent$.next(navigationSkippedEvent);
-
-      expect(component.takeoffContainer.activeToolbarItem).toBe(ToolbarOptions.AuditTrail);
-      expect(component.activeBottomPanel).toBe(TakeoffBottomPanelType.AuditTrail);
+      component.isSplitAuditTrailMode$.subscribe((mode) => {
+        expect(mode).toBe(true);
+        done();
+      });
     });
   });
 });

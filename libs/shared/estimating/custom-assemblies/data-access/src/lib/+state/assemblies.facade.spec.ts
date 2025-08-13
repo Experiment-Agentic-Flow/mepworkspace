@@ -24,7 +24,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssembliesFacade', () => {
-  const initialState: AssembliesState = {
+  const initialState: AssembliesState = <any>{
     assemblyItems: [],
     searchForItemsFailed: false,
     selectedCategories: {} as ListCategories,
@@ -630,4 +630,13 @@ describe('AssembliesFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.showOrderedContent());
     });
   });
+
+  it('isOrderedContentShown signal should return value from getIsOrderedContentShown', () => {
+    const storeMock = TestBed.inject(Store) as MockStore;
+    storeMock.overrideSelector(assembliesQuery.getIsOrderedContentShown, true);
+    
+    const subject = TestBed.inject(AssembliesFacade);
+    expect(subject.isOrderedContentShown()).toEqual(true);
+  });
+  
 });

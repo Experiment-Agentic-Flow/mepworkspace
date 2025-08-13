@@ -1,4 +1,4 @@
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { FilterCondition, FilterConditionTypes, FilterConditionTypeUtils } from "./filter-conditions"
 import { FieldPath, ProvidedValue, FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';

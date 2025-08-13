@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { TooltipProvider } from './tooltip-provider';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { featureScopeName } from '../../../transloco.scope';
 import { computed } from '@angular/core';
 

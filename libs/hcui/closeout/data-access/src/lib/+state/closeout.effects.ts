@@ -1,12 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { fetch, pessimisticUpdate } from '@ngrx/router-store/data-persistence';
 import { Store } from '@ngrx/store';
 import { forkJoin, of } from 'rxjs';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { BreakdownsPayload, CloseoutQuote } from '../models';
+import { BreakdownsPayload } from '../models';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
 import { CloseoutFacade } from './closeout.facade';
@@ -18,7 +18,7 @@ export class CloseoutEffects {
     private actions$: Actions,
     private closeoutFacade: CloseoutFacade,
     private closeoutPartialStateStore$: Store<CloseoutPartialState>,
-    private closeoutService: CloseoutService
+    private closeoutService: CloseoutService,
   ) {}
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
 
@@ -572,68 +572,6 @@ export class CloseoutEffects {
     )
   );
   //END FINAL PRICING
-
-  //QUOTES
-  loadQuotes$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(CloseoutActions.loadQuotes),
-      switchMap((action) => {
-        return this.closeoutService.getQuotes(action.estimateId).pipe(
-          map((quotes) => {
-            const quoteData: CloseoutQuote[] = quotes.map(quote => ({
-              id: quote.id,
-              estimateId: quote.estimateId,
-              description: quote.description,
-              supplier: null,
-              cost: null,
-              costAdjPercent: null,
-              costAdjAmount: null,
-              netCost: null,
-              tax: quote.tax,
-              overhead: quote.overhead,
-              markup: quote.markup,
-              total: quote.total
-            }));
-            return CloseoutActions.loadQuotesSuccess({ quotes: quoteData });
-          }),
-          catchError((error) => {
-            return of(CloseoutActions.loadQuotesFailure(error));
-          })
-        );
-      })
-    )
-  );
-
-  quoteCreated$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(CloseoutActions.quoteCreated),
-      switchMap((action) =>
-        this.closeoutService.createQuote(action.quote).pipe(
-          map((quote) => {
-            const quoteData: CloseoutQuote = {
-              id: quote.id,
-              estimateId: quote.estimateId,
-              description: quote.description,
-              supplier: null,
-              cost: null,
-              costAdjPercent: null,
-              costAdjAmount: null,
-              netCost: null,
-              tax: quote.tax,
-              overhead: quote.overhead,
-              markup: quote.markup,
-              total: quote.total
-            };
-            return CloseoutActions.quoteCreatedSuccess({ quote: quoteData });
-          }),
-          catchError(() => {
-            return of(CloseoutActions.quoteCreatedFailure({ quote: action.quote }));
-          })
-        )
-      )
-    )
-  );
-  //END OF QUOTES
 
   //BEGIN BREAKDOWN FACTORING
   loadBreakdownFactoring$ = createEffect(() =>

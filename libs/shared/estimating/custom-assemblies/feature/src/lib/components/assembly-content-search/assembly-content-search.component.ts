@@ -11,7 +11,7 @@ import {
   ContentSearchType,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { AssembliesSearchConfigFactoryService } from '../../services/assemblies-search-config-factory.service';
@@ -93,6 +93,7 @@ export class AssemblyContentSearchComponent implements OnInit {
     );
     this.assembliesContentSearchOptions.search.rememberLastUsedProvider = true;
     this.assembliesContentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-assembly-assemblies-${this.authenticateApi.userId()}`;
+    this.assembliesContentSearchOptions.searchResults.pageSize = 50;
   }
 
   ngOnInit() {

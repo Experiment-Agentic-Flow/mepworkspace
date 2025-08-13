@@ -22,7 +22,8 @@ aside {
     }
   }
 
-  h4 {
+  h4,
+  h5 {
     text-align: center;
     margin: 8px;
   }
@@ -34,6 +35,10 @@ aside {
   button,
   input {
     font-size: 1rem;
+  }
+
+  button {
+    margin-bottom: 2px;
   }
 
   details {

@@ -1,5 +1,5 @@
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Injectable } from '@angular/core';
 import { QuotesAndOrdersCustomCellTemplateComponent } from '../templates/quotes-and-orders-custom-cell-template.component';
 import { QuotesAndOrdersHeaderCustomCellTemplateComponent } from '../templates/quotes-and-orders-header-custom-cell-template';

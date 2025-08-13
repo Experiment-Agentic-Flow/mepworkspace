@@ -4,7 +4,7 @@ import { LoadTypeComponent } from './load-type.component';
 import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
 import { MockService } from 'ng-mocks';
 import { RouterModule } from '@angular/router';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('LoadTypeComponent', () => {
   let component: LoadTypeComponent;

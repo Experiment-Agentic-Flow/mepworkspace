@@ -28,7 +28,7 @@
   (click)="hideContextMenu()"
 >
   <wj-flex-grid-column
-    *ngFor="let column of gridColumns; let i = index"
+    *ngFor="let column of gridColumns; let columnIndex = index"
     [name]="column.fieldName"
     [visible]="!column.hidden && column.visible"
     [isReadOnly]="column.readOnly"
@@ -43,16 +43,17 @@
       <div
         class="row align-items-center"
         [id]="'header' + column.fieldName"
-        (dblclick)="columnHeaderWasDblClicked()"
-        (mouseenter)="onMouseEnterColumnHeader(column.fieldName)"
-        (mouseleave)="onMouseLeaveColumnHeader(column.fieldName)"
-        [style.backgroundColor]="columnHeaderBackgroundColor(i)"
+        (click)="columnHeaderWasClicked($event, columnIndex)"
+        (dblclick)="columnHeaderWasDblClicked(columnIndex)"
+        (mouseenter)="onMouseEnterColumnHeader(columnIndex)"
+        (mouseleave)="onMouseLeaveColumnHeader(columnIndex)"
+        [style.backgroundColor]="columnHeaderBackgroundColor(columnIndex)"
       >
         <div
-          *ngIf="!column.hidden && columnToLeftIsHidden(i)"
+          *ngIf="!column.hidden && columnToLeftIsHidden(columnIndex)"
           [id]="column.fieldName + 'unhideleft'"
           (contextmenu)="contextMenu($event)"
-          (click)="unhideColumnLeft(i)"
+          (click)="unhideColumnLeft(columnIndex)"
           [ngClass]="['col-auto', 'h-100', 'align-items-center']"
           style="background-color: #0085c7; width: 8px; cursor: pointer;"
         >
@@ -69,7 +70,7 @@
             cursor: 'default',
             'padding-left': '0px',
             left: '5px',
-            width: 'calc(100% - ' + (16 + (columnToLeftIsHidden(i) || columnToRightIsHidden(i) ? 8 : 0) + 'px')
+            width: 'calc(100% - ' + (16 + (columnToLeftIsHidden(columnIndex) || columnToRightIsHidden(columnIndex) ? 8 : 0) + 'px')
           }"
         >
           {{ column?.label }}
@@ -80,18 +81,18 @@
           style="position: absolute; width: 20px; right: 8px;"
           class="centerVertical"
           (click)="onMoreClicked($event)"
-        ><!--(mouseleave)="onContextMenu(i)"-->
+        ><!--(mouseleave)="onContextMenu(columnIndex)"-->
           <img
-            *ngIf="isHovering(column.fieldName)"
+            *ngIf="isHoveringOverColumnHeader(columnIndex)"
             style="font-size: 15px; color: #6A6976; cursor:pointer;"
             src="assets/images/common-more-icon.svg"
             class="more-icon"
           />
         </div>
         <div
-          *ngIf="columnIsLastVisible(i) && !columnToLeftIsHidden(i) && columnToRightIsHidden(i)"
+          *ngIf="columnIsLastVisible(columnIndex) && !columnToLeftIsHidden(columnIndex) && columnToRightIsHidden(columnIndex)"
           [id]="column.fieldName + 'unhideright'"
-          (click)="unhideColumnRight(i)"
+          (click)="unhideColumnRight(columnIndex)"
           (contextmenu)="contextMenu($event)"
           [ngClass]="['col-auto', 'h-100', 'align-items-center', 'float-right']"
           style="background-color: #0085c7; width: 8px;  cursor: pointer;"
@@ -132,7 +133,7 @@
           [id]="'theGridTextInput'"
           (keydown)="onTextInputKeydown($event)"
           (change)="onTextInputChange()"
-          (ccontextmenu)="onTextInputContextMenu()"
+          (ccontextmenu)="onTextInputContextMenu($event)"
           (blur)="onTextInputBlur()"
           [style.background-color]="textEditBackgroundColor"
           style="width:100%; outline:none; border:none; position:relative; top:0px; display:inline-block;"/>
@@ -370,6 +371,9 @@
     </div>
   </ng-template>
 </wj-flex-grid>
+
+<!== the spreadsheet loses focus momentarily when a custom editor completes and focus will jump to the side panel 'close' button, so this will catch the focus ==>
+<div id="temporary-focus-holder" tabindex="0" style="height: 0px;"></div>
 
 <twineworkspace-bs-component-modal [id]="'grid-settings-modal'" #gridOptionsModal [style]="columnModalStyle">
   <grid-options-popup

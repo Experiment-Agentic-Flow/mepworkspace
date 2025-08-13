@@ -1,4 +1,4 @@
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { Formula, FormulaMetaData, FormulaResult, Variable, VariableValue} from "@hcworkspace/ecui/shared/formulas/model";
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { ErrorMessageUtils, TwineException } from "@hcworkspace/ecui/utils-common";

@@ -10,7 +10,7 @@
       grid-template-columns: repeat(9, 1fr);
     }
 
-    mep-manufacturers-item:nth-child(n+17) {
+    mep-manufacturers-item:nth-child(n + 17) {
       display: none;
 
       @include ultra {
@@ -19,4 +19,3 @@
     }
   }
 }
-

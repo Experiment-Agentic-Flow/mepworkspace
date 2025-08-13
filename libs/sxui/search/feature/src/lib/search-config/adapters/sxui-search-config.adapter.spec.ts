@@ -4,7 +4,7 @@ import {
   DiscoverySearchAdapter,
   DiscoverySearchAdapterFactory,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
-import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { SxuiColumnFactory } from '../columns/column.factory';

@@ -15,15 +15,15 @@ import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-ac
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule, TranslocoLocaleService, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule, TranslocoLocaleService, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { environment } from '../environments/environment';
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
-import { AppComponent } from './app.component';
+import { AppComponent, SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS } from './app.component';
 import { menuType } from './menu/menu-type';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
 
@@ -457,15 +457,55 @@ describe('AppComponent', () => {
   });
 
   describe('signalRHubDisconnectedMessage()', () => {
+    beforeAll(() => {
+      jest.useFakeTimers();
+    });
+
+    afterAll(() => {
+      jest.useRealTimers();
+    });
+
     it('should return the correct message when disconnected', () => {
       notificationsFacade.disconnected.set(true);
+
       const component = createComponent();
+      expect(component.signalRHubDisconnectedMessage()).toBe(null); // debounced, not showing the message yet
+
+      jest.runAllTimers();
+      fixture.detectChanges();
+
       expect(component.signalRHubDisconnectedMessage()).toBe('connectionInterrupted.message');
+    });
+
+    it('should not show the message if reconnected quickly', async () => {
+      notificationsFacade.disconnected.set(true);
+
+      const component = createComponent();
+      expect(component.signalRHubDisconnectedMessage()).toBe(null); // debounced, not showing the message yet
+
+      await jest.advanceTimersByTimeAsync(SIGNALR_DISCONNECT_MESSAGE_DEBOUNCE_MS / 2);
+      fixture.detectChanges();
+
+      notificationsFacade.disconnected.set(false); // simulate quick reconnection
+      fixture.detectChanges();
+
+      expect(component.signalRHubDisconnectedMessage()).toBe(null); // message should not be shown
+
+      jest.runAllTimers();
+      fixture.detectChanges();
+
+      expect(component.signalRHubDisconnectedMessage()).toBe(null); // message should not be shown
     });
 
     it('should return null when not disconnected', () => {
       notificationsFacade.disconnected.set(false);
+
       const component = createComponent();
+      expect(component.signalRHubDisconnectedMessage()).toBe(null); // disconnected is false, hiding message immediately
+
+      jest.runAllTimers();
+      fixture.detectChanges();
+
       expect(component.signalRHubDisconnectedMessage()).toBe(null);
     });
   });

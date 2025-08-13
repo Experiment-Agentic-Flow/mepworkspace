@@ -1,0 +1,101 @@
+import { Component, effect, EventEmitter, Output } from '@angular/core';
+import { DxListModule } from 'devextreme-angular';
+import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { combineLatest } from 'rxjs';
+import { CommonModule } from '@angular/common';
+import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+@Component({
+  selector: 'mep-designations-drawing-thumbnails-list',
+  templateUrl: './designations-drawing-thumbnails-list.component.html',
+  styleUrls: ['./designations-drawing-thumbnails-list.component.scss'],
+  imports: [DxListModule, CommonModule],
+  providers: [],
+})
+export class DesignationsDrawingThumbnailsListComponent {
+
+  @Output() selectedDrawingChanged = new EventEmitter<Drawing | null>();
+
+  selectedDrawings: Drawing[] = [];
+  
+  drawings: any[] = [];
+  constructor(
+    private drawingsFacade: DrawingsFacade,
+    private aiDesignationsFacade: AiDesignationsFacade,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+  ) {
+     effect(() => {
+      const selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing();
+     
+      //clear the selected drawings on close
+      if (!selectedDrawing) {
+        this.selectedDrawings = [];
+      }
+    });
+
+    effect(() => {
+      const selectedRectangle = this.sharedGraphicalTakeoffApi.selectionRectangle();
+      
+      //Rectangle selection in progress
+      if (selectedRectangle) {
+        this.disableUnselectedDrawings();
+      }else{
+        this.enableAllDrawings();
+      }
+    });
+
+    combineLatest([this.drawingsFacade.currentActiveDrawings$, this.aiDesignationsFacade.aiSchedules$]).pipe(
+      takeUntilDestroyed())
+      .subscribe(([activeDrawings, aiSchedules]) => {
+        const filteredResults = [...activeDrawings.filter((d) => d.isDigitalDrawing)].sort((a, b) => {
+          // If both have numberText, compare by numberText
+          if (a.numberText && b.numberText) {
+            return a.numberText.localeCompare(b.numberText);
+          }
+          // If only a has numberText, a comes first
+          if (a.numberText && !b.numberText) {
+            return -1;
+          }
+          // If only b has numberText, b comes first
+          if (!a.numberText && b.numberText) {
+            return 1;
+          }
+          // If neither has numberText, compare by name and page number
+          return 0;
+        });
+
+        this.drawings = filteredResults.map((drawing) => {
+          const aiSchedule = aiSchedules?.find((schedule) => schedule.drawingId === drawing.id);
+          return {
+            ...drawing,
+            aiSchedule: aiSchedule ? aiSchedule : null,
+            hasAiSchedule: !!aiSchedule,
+            disabled: true, // This can be set based on your logic
+          };
+        });
+      });
+  }
+
+  disableUnselectedDrawings(){
+    this.drawings = this.drawings.map((drawing) => {
+      return {
+        ...drawing,
+        disabled: drawing.id !== this.aiDesignationsFacade.aiSelectedDrawing()?.id
+      }
+    });
+  }
+
+  enableAllDrawings() {
+    this.drawings.forEach((drawing) => {
+      drawing.disabled = false;
+    })
+  }
+
+  onDrawingSelected(e: any) {
+    const selectedDrawing = e.itemData as Drawing;
+    this.selectedDrawingChanged.emit(selectedDrawing);
+  }
+}

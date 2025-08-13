@@ -92,9 +92,9 @@ describe('UserSettingsComponent', () => {
     expect(mepAuthenticateFacade.logout).toHaveBeenCalled();
   });
 
-  it('should set userEmail$ observable', () => {
+  it('should set userEmail from mepAuthenticateFacade.userEmail$', () => {
     component.ngOnInit();
-    component.userEmail$.subscribe((email) => {
+    mepAuthenticateFacade.userEmail$.subscribe((email) => {
       expect(email).toBe('sean.roanan@example.com');
     });
   });

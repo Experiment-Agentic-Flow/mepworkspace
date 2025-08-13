@@ -1,4 +1,4 @@
-<div *ngIf="isTextInput" [style.width]="logic.width" class="data-ctrl">
+<div *ngIf="isTextInput" [style]="logic.width ? { width: logic.width} : null" class="data-ctrl">
   <!-- Text inputs no longer retain focus upon error to avoid "fighting" for focus -->
   <text-input
     id="{{id}}"
@@ -12,7 +12,7 @@
     [placeHolder]="logic.showPlaceHolders ? (logic.placeHolder || logic.label) : ''"
     [label]="logic.label"
     [textColor]="logic.textColor"
-    [isCssMedium]="true"
+    [isCssMedium]="isCssMedium"
     [isCssNoBorder]="logic.noBorder"
     [inheritBackground]="logic.inheritBackground"
     [escapeKeyReverts]="logic.textInputEscapeKeyReverts"
@@ -26,7 +26,7 @@
   >
   </text-input>
 </div>
-<div *ngIf="isAutoComplete" [style.width]="logic.width" class="data-ctrl">
+<div *ngIf="isAutoComplete" [style]="logic.width ? { width: logic.width} : null" class="data-ctrl">
   <div [ngClass]="'combo-box-no-border'">
     <auto-complete
       id="{{id}}"
@@ -38,7 +38,7 @@
       [alwaysShowLabel]="logic.alwaysShowLabel"
       [label]="logic.label"
       [maxLength]="logic.maxLength + 1"
-      [overrideCss]="true"
+      [overrideCss]="isCssMedium"
       [isCssNoBorder]="logic.noBorder"
       height="37px"
       width="100%"
@@ -57,7 +57,7 @@
     </auto-complete>
   </div>
 </div>
-<div *ngIf="isComboBox" [style.width]="logic.width" class="data-ctrl">
+<div *ngIf="isComboBox" [style]="logic.width ? { width: logic.width} : null" class="data-ctrl">
   <input-label
     *ngIf="logic.alwaysShowLabel"
     [label]="logic.label"
@@ -77,7 +77,7 @@
       [isSvgIcon]="false"
       icon="arrow_drop_down"
       iconSize="24px"
-      height="37px"
+      [height]="isCssMedium ? '37px' : '48px'"
       width="100%"
       menuWidth="100%"
       [itemsSource]="logic.comboBoxSource"
@@ -148,13 +148,36 @@
   </custom-checkbox>
 </div>
 
+@if (isDateTimePicker)
+{
+<div [style]="logic.width ? { width: logic.width} : null" class="data-ctrl">
+  <input-label
+    *ngIf="logic.alwaysShowLabel"
+    [label]="logic.label"
+    inputId="{{id}}"
+    [hasValue]="logic.hasValue"
+    [alwaysShowLabel]="logic.alwaysShowLabel"
+    [asterisk]="false"
+  ></input-label>
+  <datetime-input 
+    id="{{id}}"
+    [dateTimeValue]="logic.dateTimeValue" 
+    [showShort]="logic.dateTimeShowShort" 
+    [showDate]="logic.dateTimeShowDate" 
+    [showTime]="logic.dateTimeShowTime" 
+    [dateTimeValidator]="logic.dateTimeValidator"
+    [isCssMedium]="isCssMedium"
+    (dateTimeValueChanged)="logic.onDateValueChanged($event)">
+  </datetime-input>       
+</div>
+}
 <div *ngIf="isButton" class="flex-row d-flex align-self-end" [style.width]="logic.width" style="padding-top: 22px; padding-left: 5px;">
   <primary-button
     [dataTestField]="logic.dataEntryInfo.dataTestField"
     [text]="logic.label"
     [title]="logic.label"
     (onButton)="logic.onButtonClick()"
-    isButtonMedium="true"
+    [isButtonMedium]="true"
     width="100%"
     height="37px"
     borderRadius="2px"

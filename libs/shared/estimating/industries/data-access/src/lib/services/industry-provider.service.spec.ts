@@ -3,7 +3,7 @@ import { IndustriesConfigService } from '@hcworkspace/shared/estimating/industri
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { MockService } from 'ng-mocks';
 import { IndustryProviderService } from './industry-provider.service';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('IndustryProviderService', () => {
   let service: IndustryProviderService;

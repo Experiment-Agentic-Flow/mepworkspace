@@ -1,5 +1,5 @@
 import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Injectable } from '@angular/core';
 import { StateService } from '../../../application-services/state.service';
 import { AlternatesGroupingTemplateComponent } from '../templates/alternates-grouping-template.component';

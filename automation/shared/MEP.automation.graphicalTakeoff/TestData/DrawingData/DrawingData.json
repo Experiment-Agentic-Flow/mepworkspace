@@ -2,13 +2,13 @@
   {
     // 0 - Drawing Names
     "renamedDrawing": "RenamedDrawing",
-    "autoRenamedNamesDrawing1": "First Floor",
+    "autoRenamedNamesDrawing1": "Floor Plan",
     "autoRenamedNamesDrawing2": "First Floor Plan Lighting",
-    "autoRenamedNamesDrawing3": "Floor Plan",
+    "autoRenamedNamesDrawing3": "First Floor",
     "autoRenamedNamesDrawing4": "Plan Lighting",
-    "autoRenamedNumberAndNamesDrawing1": "E11 - First Floor",
+    "autoRenamedNumberAndNamesDrawing1": "E1 - Floor Plan",
     "autoRenamedNumberAndNamesDrawing2": "E1.1 - First Floor Plan Lighting",
-    "autoRenamedNumberAndNamesDrawing3": "E1 - Floor Plan",
+    "autoRenamedNumberAndNamesDrawing3": "E11 - First Floor",
     "autoRenamedNumberAndNamesDrawing4": "E111 - Plan Lighting",
     "oldDrawingName": "MultiPageDrawing1_OLD",
     "singlePageDrawing": "SinglePage",

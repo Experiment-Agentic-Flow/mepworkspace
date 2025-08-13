@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DrawingCanvasSnackbarService } from './drawing-canvas-snackbar-service';
 
 describe('DrawingCanvasSnackbarService', () => {

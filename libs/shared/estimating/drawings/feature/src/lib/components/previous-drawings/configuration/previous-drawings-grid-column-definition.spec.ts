@@ -1,24 +1,31 @@
 import { TestBed } from '@angular/core/testing';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockModule } from 'ng-mocks';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { ValidationCallbackData } from 'devextreme/common';
+import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';
 import { PreviousDrawingsGridColumnDefinition } from './previous-drawings-grid-column-definition';
 
 describe('PreviousDrawingsGridColumnDefinition', () => {
+  let drawingsService: DrawingsService;
+  let scalesService: ScalesService;
+  let drawingsFacade: DrawingsFacade;
+
   beforeEach(() => {
-    const scalesServiceStub = {
-      scales$: of([]),
-    };
-    const drawingsServiceStub = {
-      drawingNameExists() {},
-    };
-    const drawingsFacadeStub = {
-      allDrawings$: EMPTY,
+    drawingsFacade = MockService(DrawingsFacade, {
       allActiveAndInactiveDrawings$: EMPTY,
-    };
+    });
+
+    drawingsService = MockService(DrawingsService, {
+      drawingNameAndNumberExists: jest.fn().mockReturnValue(of(true)),
+    });
+
+    scalesService = MockService(ScalesService, {
+      scales$: EMPTY,
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -33,9 +40,9 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
       ],
       providers: [
         PreviousDrawingsGridColumnDefinition,
-        { provide: ScalesService, useFactory: () => scalesServiceStub },
-        { provide: DrawingsService, useFactory: () => drawingsServiceStub },
-        { provide: DrawingsFacade, useFactory: () => drawingsFacadeStub },
+        { provide: ScalesService, useValue: scalesService },
+        { provide: DrawingsService, useValue: drawingsService },
+        { provide: DrawingsFacade, useValue: drawingsFacade },
       ],
     });
   });
@@ -235,40 +242,68 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
   });
 
   describe('validateUniqueName', () => {
-    it('should pass validation if the current drawing name not exist in drawings list', () => {
-      const eventArg = <any>{
-        data: <any>{ id: 'test' },
+    it('should pass validation if the current drawing name is the same as the existing drawing name', async () => {
+      drawingsFacade.allActiveAndInactiveDrawings$ = of([
+        { id: 'drawing-id', name: 'test-data', numberText: 'test-number' } as Drawing,
+        { id: 'drawing-id1', name: 'test-data1', numberText: 'test-number1' } as Drawing,
+      ]);
+      const eventArg = {
+        data: { id: 'drawing-id', estimateId: '123' },
+        column: {
+          dataField: 'name',
+        },
         value: 'test-data',
-      };
-
+      } as ValidationCallbackData;
       const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
-      definitions.drawings = <any>[{ id: 'test', name: 'test-data' }];
-      const result = definitions.validateUniqueName(eventArg);
+      const result = await definitions.validateUniqueName(eventArg);
       expect(result).toBeTruthy();
+
+      expect(drawingsService.drawingNameAndNumberExists).not.toHaveBeenCalled();
     });
 
-    it('should fail validation if the current drawing name already exist', () => {
-      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
-      definitions.drawings = <any>[
-        { id: 'test', name: 'test-data' },
-        { id: 'test1', name: 'test-data1' },
-      ];
-      const eventArg = <any>{
-        data: <any>{ id: 'test' },
+    it('should pass validation if the current drawing number text is the same as the existing drawing number text', async () => {
+      drawingsFacade.allActiveAndInactiveDrawings$ = of([
+        { id: 'drawing-id', numberText: 'test-data' } as Drawing,
+        { id: 'drawing-id1', numberText: 'test-data1' } as Drawing,
+      ]);
+
+      const eventArg = {
+        data: { id: 'drawing-id', estimateId: '123' },
+        column: {
+          dataField: 'numberText',
+        },
         value: 'test-data',
-      };
+      } as ValidationCallbackData;
 
-      definitions.validateUniqueName(eventArg);
-      const eventArg2 = <any>{
-        data: <any>{ id: 'test', estimateId: '123' },
-        value: 'test-data1',
-      };
-      const drawingsService = TestBed.inject(DrawingsService);
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
+      const result = await definitions.validateUniqueName(eventArg);
+      expect(result).toBeTruthy();
 
-      const spy = jest.spyOn(drawingsService, 'drawingNameExists').mockReturnValue(of(true));
-      definitions.validateUniqueName(eventArg2);
+      expect(drawingsService.drawingNameAndNumberExists).not.toHaveBeenCalled();
+    });
 
-      expect(spy).toHaveBeenCalledTimes(1);
+    it('should fail validation if the current drawing name and number text already exist for estimate', async () => {
+      drawingsFacade.allActiveAndInactiveDrawings$ = of([
+        { id: 'drawing-id', name: 'test-data', numberText: 'test-number' } as Drawing,
+        { id: 'drawing-id1', name: 'test-data1', numberText: 'test-number1' } as Drawing,
+      ]);
+
+      const eventArg = {
+        data: { id: 'drawing-id', estimateId: '123' },
+        column: {
+          dataField: 'name',
+        },
+        value: 'new drawing name',
+      } as ValidationCallbackData;
+
+      const spy = jest.spyOn(drawingsService, 'drawingNameAndNumberExists').mockReturnValue(of(true));
+
+      const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
+
+      const result = await definitions.validateUniqueName(eventArg);
+      expect(result).toBeFalsy();
+
+      expect(spy).toHaveBeenCalledExactlyOnceWith('123', 'drawing-id', 'new drawing name', undefined);
     });
   });
 

@@ -6,8 +6,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 // import { InsertEstimateItemColumn, KnownCategory } from '../../../models/estimate-model';
 // import { FieldListComponent } from '../field-list/field-list.component';
 // import { SearchPipe } from '../pipes/search.pipe';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { UiCommonModule, FieldInfoSelectionMode } from '@hcworkspace/ecui/ui-common';
 
 describe('InsertColumnComponent', () => {

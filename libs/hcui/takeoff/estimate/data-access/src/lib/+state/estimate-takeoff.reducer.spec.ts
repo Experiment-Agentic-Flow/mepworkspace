@@ -1,8 +1,7 @@
+import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffState, estimatesTakeoffReducer, initialState } from './estimate-takeoff.reducer';
-import { select } from '@ngrx/store';
-import { WbsUpdate, WbsUpdateAction } from '@hcworkspace/hcui/wbs/model';
 
 describe('EstimateTakeoff Reducer', () => {
   it('should set the selectedEstimateLineItem in state when setSelectedLineItem is executed', () => {
@@ -185,28 +184,6 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
-  describe('updateEstimateLineItemQuantity', () => {
-    it('should set the isEstimateItemUpdated and isEstimateError to false', () => {
-      const action = EstimateTakeoffActions.updateLineItemQuantity({ itemId: '4151', quantity: 23.45 });
-      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
-
-      expect(result).toBeDefined();
-      expect(result.isEstimateItemQuantityUpdated).toBe(false);
-      expect(result.isEstimateItemError).toBe(false);
-    });
-  });
-
-  describe('updateEstimateLineItemQuantitySuccess', () => {
-    it('should set the isEstimateItemUpdated to true', () => {
-      const action = EstimateTakeoffActions.updateLineItemQuantitySuccess();
-      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
-
-      expect(result).toBeDefined();
-      expect(result.isEstimateItemQuantityUpdated).toBe(true);
-      expect(result.isEstimateItemError).toBe(false);
-    });
-  });
-
   describe('deleteEstimateLineItem', () => {
     it('should set the isEstimateItemDeleted and isEstimateError to false', () => {
       const action = EstimateTakeoffActions.deleteLineItem({ itemId: '4151' });
@@ -346,11 +323,11 @@ describe('EstimateTakeoff Reducer', () => {
       expect(result.isAuditTrailLoaded).toBe(true);
     });
 
-    it('auditTrailLoadedSuccess should set isLineItemQuantitiesUpdated on false when called', () => {
+    it('auditTrailLoadedSuccess should set isLineItemsQuantitiesUpdated on false when called', () => {
       const action = EstimateTakeoffActions.auditTrailLoadedSuccess();
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
-      expect(result.isLineItemQuantitiesUpdated).toBe(false);
+      expect(result.isLineItemsQuantitiesUpdated).toBe(false);
     });
   });
 
@@ -635,24 +612,26 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
-  describe('updateLineItemQuantities', () => {
-    it('should set the isEstimateItemUpdated and isEstimateError to false', () => {
-      const action = EstimateTakeoffActions.updateLineItemQuantities({ itemId: '4151', count: 2, length: 3.25 });
+  describe('updateLineItemsQuantities', () => {
+    it('should set the isLineItemsQuantitiesUpdated and isEstimateError to false', () => {
+      const action = EstimateTakeoffActions.updateLineItemsQuantities({
+        estimateLineItemsDataBatch: [{ itemId: '4151', count: 2, length: 3.25 }],
+      });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
       expect(result).toBeDefined();
-      expect(result.isLineItemQuantitiesUpdated).toBe(false);
+      expect(result.isLineItemsQuantitiesUpdated).toBe(false);
       expect(result.isEstimateItemError).toBe(false);
     });
   });
 
-  describe('updateLineItemQuantitiesSuccess', () => {
-    it('should set the isEstimateItemUpdated to true', () => {
-      const action = EstimateTakeoffActions.updateLineItemQuantitiesSuccess({ lineItemId: '4151' });
+  describe('updateLineItemsQuantitiesSuccess', () => {
+    it('should set the isLineItemsQuantitiesUpdated to true', () => {
+      const action = EstimateTakeoffActions.updateLineItemsQuantitiesSuccess({ lineItemId: ['4151'] });
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
       expect(result).toBeDefined();
-      expect(result.isLineItemQuantitiesUpdated).toBe(true);
+      expect(result.isLineItemsQuantitiesUpdated).toBe(true);
       expect(result.isEstimateItemError).toBe(false);
     });
 
@@ -676,7 +655,7 @@ describe('EstimateTakeoff Reducer', () => {
           },
         ],
       };
-      const action = EstimateTakeoffActions.updateLineItemQuantitiesSuccess({ lineItemId: '123456' });
+      const action = EstimateTakeoffActions.updateLineItemsQuantitiesSuccess({ lineItemId: ['123456'] });
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(updatedState.auditTrailExpandedRowDetails).toEqual([
@@ -710,7 +689,7 @@ describe('EstimateTakeoff Reducer', () => {
         ],
       };
 
-      const action = EstimateTakeoffActions.updateLineItemQuantitiesSuccess({ lineItemId: '10111213' });
+      const action = EstimateTakeoffActions.updateLineItemsQuantitiesSuccess({ lineItemId: ['10111213'] });
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(updatedState.auditTrailExpandedRowDetails).toEqual([
@@ -727,7 +706,7 @@ describe('EstimateTakeoff Reducer', () => {
       ]);
     });
 
-    it('should set the rowUpdated flag to true if the expanded row is part of a typical and the lineitem exists in the lineitems in the expanded row ', () => {
+    it('should set the rowUpdated flag to true if the expanded row is part of a typical and the line item exists in the line items in the expanded row ', () => {
       const currentState: EstimateTakeoffState = {
         ...initialState,
         auditTrailExpandedRowDetails: [
@@ -743,7 +722,7 @@ describe('EstimateTakeoff Reducer', () => {
           },
         ],
       };
-      const action = EstimateTakeoffActions.updateLineItemQuantitiesSuccess({ lineItemId: '123456' });
+      const action = EstimateTakeoffActions.updateLineItemsQuantitiesSuccess({ lineItemId: ['123456'] });
       const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
 
       expect(updatedState.auditTrailExpandedRowDetails).toEqual([

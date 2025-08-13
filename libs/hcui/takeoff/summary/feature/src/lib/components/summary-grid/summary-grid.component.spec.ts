@@ -21,8 +21,8 @@ import { MEPGridComponent, MEPToolbarOptions } from '@hcworkspace/shared/user-in
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { provideTranslocoLocale, TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule, TranslocoLocaleService } from '@jsverse/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject, throwError } from 'rxjs';
@@ -46,7 +46,8 @@ describe('SummaryGridComponent', () => {
       sorting: {},
       onOptionChanged: undefined,
       columns: [
-        <any>'itemId',
+        <any>'isDesignation',
+        'itemId',
         'catalogNumber',
         'drawing',
         'itemDescription',
@@ -763,7 +764,105 @@ describe('SummaryGridComponent', () => {
     }));
   });
 
-  describe('Discount Multiplier Editing', () => {
+  describe('Cell Preparation', () => {
+    it('should add read-only-cell class to designation item cells that allow editing', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      const cellElement = document.createElement('div');
+      const cellPreparedEvent = <any>{
+        rowType: 'data',
+        column: { allowEditing: true },
+        data: { isDesignation: true },
+        cellElement: cellElement,
+      };
+
+      mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
+
+      expect(cellElement.classList.contains('read-only-cell')).toBe(true);
+    });
+
+    it('should not add read-only-cell class to non-designation item cells', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      const cellElement = document.createElement('div');
+      const cellPreparedEvent = <any>{
+        rowType: 'data',
+        column: { allowEditing: true },
+        data: { isDesignation: false },
+        cellElement: cellElement,
+      };
+
+      mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
+
+      expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+    });
+
+    it('should not add read-only-cell class when row type is not data', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+
+      const cellElement = document.createElement('div');
+      const cellPreparedEvent = <any>{
+        rowType: 'header', // Different row type
+        column: { allowEditing: true },
+        data: { isDesignation: true },
+        cellElement: cellElement,
+      };
+
+      mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
+
+      expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+    });
+
+    it('should not add read-only-cell class when column does not allow editing', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cellElement = document.createElement('div');
+      const cellPreparedEvent = <any>{
+        rowType: 'data',
+        column: { allowEditing: false }, // Column does not allow editing
+        data: { isDesignation: true },
+        cellElement: cellElement,
+      };
+
+      mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
+
+      expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+    });
+
+    it('should not add read-only-cell class when supplier column for designation item', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const cellElement = document.createElement('div');
+      const cellPreparedEvent = <any>{
+        rowType: 'data',
+        column: {
+          allowEditing: true,
+          dataField: 'supplier',
+        },
+        data: { isDesignation: true },
+        cellElement: cellElement,
+      };
+
+      mepGrid.gridOptions.onCellPrepared(cellPreparedEvent);
+
+      expect(cellElement.classList.contains('read-only-cell')).toBe(false);
+    });
+  });
+
+  describe('Editor Preparing', () => {
     it('should cancel discount multiplier edit when unit price is zero', () => {
       const fixture = TestBed.createComponent(SummaryGridComponent);
       fixture.detectChanges();
@@ -805,6 +904,91 @@ describe('SummaryGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const editingEvent = <any>{
         dataField: 'discountMultiplier',
+        component: { cancelEditData() {} },
+      };
+      jest.spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
+    });
+
+    it('should cancel discount multiplier edit for designation items', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'discountMultiplier',
+        row: { data: { isDesignation: true } },
+        component: { cancelEditData() {} },
+      };
+      jest.spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+    });
+
+    it('should cancel netPrice edit for designation items', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'netPrice',
+        row: { data: { isDesignation: true } },
+        component: { cancelEditData() {} },
+      };
+      jest.spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+    });
+
+    it('should cancel labor edit for designation items', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'labor',
+        row: { data: { isDesignation: true } },
+        component: { cancelEditData() {} },
+      };
+      jest.spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.component.cancelEditData).toHaveBeenCalled();
+    });
+
+    it('should not cancel netPrice edit for non-designation items', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'netPrice',
+        row: { data: { isDesignation: false } },
+        component: { cancelEditData() {} },
+      };
+      jest.spyOn(editingEvent.component, 'cancelEditData');
+
+      mepGrid.gridOptions.onEditorPreparing(editingEvent);
+
+      expect(editingEvent.component.cancelEditData).not.toHaveBeenCalled();
+    });
+
+    it('should not cancel labor edit for non-designation items', () => {
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const editingEvent = <any>{
+        dataField: 'labor',
+        row: { data: { isDesignation: false } },
         component: { cancelEditData() {} },
       };
       jest.spyOn(editingEvent.component, 'cancelEditData');
@@ -922,6 +1106,25 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('Labor User Defined Cell Icon Notifications', () => {
+    it('should NOT show cell icon notification if row is designation', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      columnDefinition.labor.dataField = 'labor';
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        column: { dataField: columnDefinition.labor.dataField },
+        data: {
+          labor: 1.23,
+          isDesignation: true,
+        },
+      });
+
+      expect(result).toBeUndefined();
+    });
+
     it('should show cell icon notification if labor is user defined', () => {
       const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
       columnDefinition.labor.dataField = 'labor';
@@ -962,10 +1165,26 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('Net Price Cell Icon Notifications', () => {
-    [
-      { priceOrigin: PriceOrigin.UserDefined },
-      { priceOrigin: PriceOrigin.UserDiscounted },
-    ].forEach((arg) => {
+    it('should NOT show when the current row is designation', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      columnDefinition.netPrice.dataField = 'netPrice';
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        column: { dataField: columnDefinition.netPrice.dataField },
+        data: {
+          netPrice: 1.23,
+          isDesignation: true,
+        },
+      });
+
+      expect(result).toBeUndefined();
+    });
+
+    [{ priceOrigin: PriceOrigin.UserDefined }, { priceOrigin: PriceOrigin.UserDiscounted }].forEach((arg) => {
       it('should show when the net price is user-defined', () => {
         const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
         columnDefinition.netPrice.dataField = 'netPrice';
@@ -999,7 +1218,7 @@ describe('SummaryGridComponent', () => {
         column: { dataField: columnDefinition.netPrice.dataField },
         data: {
           netPrice: 1.23,
-          priceOrigin: undefined
+          priceOrigin: undefined,
         },
       });
 
@@ -1180,9 +1399,14 @@ describe('SummaryGridComponent', () => {
     });
   });
 
-  describe('Sorting', () => {
-    it('should maintain the position of the row being edited when sorting on ANY column(s) with non-distinct values', () => {
+  describe('Option Changed Handling', () => {
+    it('should apply sorting for isDesignation and itemId columns when any column sort order changes', () => {
+      // Arrange
       const columnDefinitions = TestBed.inject(SummaryGridColumnDefinition);
+      jest.spyOn(columnDefinitions, 'isDesignation', 'get').mockReturnValue({
+        dataField: 'isDesignation',
+        sortIndex: 0,
+      });
       jest.spyOn(columnDefinitions, 'itemId', 'get').mockReturnValue({
         dataField: 'itemId',
         sortIndex: 99,
@@ -1211,7 +1435,12 @@ describe('SummaryGridComponent', () => {
       subject.gridOptions.onOptionChanged(args);
 
       // Assert
-      expect(instance.columnOption).toHaveBeenCalledWith('itemId', {
+      expect(instance.columnOption).toHaveBeenCalledTimes(2);
+      expect(instance.columnOption).toHaveBeenNthCalledWith(1, 'isDesignation', {
+        sortOrder: 'desc',
+        sortIndex: 0,
+      });
+      expect(instance.columnOption).toHaveBeenNthCalledWith(2, 'itemId', {
         sortOrder: 'asc',
         sortIndex: 99,
       });
@@ -1710,7 +1939,7 @@ describe('SummaryGridComponent', () => {
       contentViewTypeSubject.next(ContentViewType.NAMechanical);
       fixture.detectChanges();
 
-      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns.length).toEqual(9);
+      expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns.length).toEqual(10);
       expect(component['gridConfigFactory'].getGridOptions(ContentViewType.NAMechanical).columns).toContain(
         <any>'priceUnit'
       );
