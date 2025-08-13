@@ -166,7 +166,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     if (this.doNotTriggerOnSelectionChanged) {
       return;
     }
-    if (this.isRowSelected || this.rowDeselected(e)) {
+    if (this.isRowSelected || this.isValidSelectionChangeEvent(e)) {
       const selectedData = e.selectedRowsData[0];
       this.quantityTakeoffManagerFacade.rowSelected(selectedData);
       this.selectedRows.next(e.selectedRowsData || []);
@@ -176,8 +176,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     }
   }
 
-  private rowDeselected(e): boolean {
-    return !this.isItemRowSelected && e.currentDeselectedRowKeys.length > 0;
+  private isValidSelectionChangeEvent(e): boolean {
+    return (!this.isItemRowSelected && e.currentDeselectedRowKeys.length > 0) || e.selectedRowsData.length > 0;
   }
 
   private onContentReady(e) {
