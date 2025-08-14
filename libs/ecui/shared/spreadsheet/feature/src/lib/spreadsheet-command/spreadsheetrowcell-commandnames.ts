@@ -6,6 +6,7 @@ export class SpreadsheetRowCellCommandNames {
   static get ClipboardCopy(): string { return "spreadsheetRowCell.ClipboardCopy"; }
   static get ClipboardPaste(): string { return "spreadsheetRowCell.ClipboardPaste"; }
   static get Filldown(): string { return "spreadsheetRowCell.Filldown"; }
+  static get ModifyCells(): string { return "spreadsheetRowCell.ModifyCells"; }
   static get Refresh(): string { return "spreadsheetRowCell.Refresh"; }
   static get ClipboardPasteInsert(): string { return "spreadsheetRowCell.ClipboardPasteInsert"; }
 
