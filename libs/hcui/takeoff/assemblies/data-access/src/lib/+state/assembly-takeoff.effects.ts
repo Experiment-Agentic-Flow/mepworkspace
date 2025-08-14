@@ -8,13 +8,13 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { catchError, concatMap, debounceTime, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import * as AssemblyTakeoffAction from '../../lib/+state/shared/assembly-takeoff.actions';
 import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
 import * as AssemblyItemAction from './assembly-items/assembly-items.actions';
-import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
-import { AssemblyTakeoffAction } from '../..';
+import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
@@ -23,7 +23,7 @@ export class AssemblyTakeoffEffects {
     private stateService: AssemblyTakeoffDataAccessStateServiceInterface,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private assemblyMapperService: AssemblyMapperService,
-    private store: Store,
+    private store: Store
   ) {}
 
   takeoffLoading$ = createEffect(() =>
@@ -50,7 +50,7 @@ export class AssemblyTakeoffEffects {
           .getContentDetails(action.itemId)
           .pipe(
             map((assemblyContent) => {
-              let assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent)
+              let assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent);
               if (action.assemblyName) assembly.description = action.assemblyName;
               return AssemblyAction.assemblyLoaded({ assembly: assembly });
             }),
@@ -67,19 +67,22 @@ export class AssemblyTakeoffEffects {
       ofType(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly),
       withLatestFrom(this.stateService.assembliesContentProviders$),
       switchMap(([action, providers]) => {
-        return providers.find((p) => p.providerKey === action.catalog).getContentDetails(action.itemId).pipe(
+        return providers
+          .find((p) => p.providerKey === action.catalog)
+          .getContentDetails(action.itemId)
+          .pipe(
             map((assemblyContent) => {
               const assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent);
               assembly.annotationGroupId = action.annotationGroup?.id;
-              assembly.count = !!action.annotationGroup ? action.annotationGroup?.annotations?.length: undefined;
+              assembly.count = !!action.annotationGroup ? action.annotationGroup?.annotations?.length : undefined;
               assembly.length = undefined;
               return AssemblyAction.assemblyLoaded({ assembly: assembly });
             }),
             catchError((error) => {
               return of(CoreTakeoffAction.contentLoadingFailure({ error }));
             })
-          )
-        })
+          );
+      })
     )
   );
 
@@ -93,10 +96,9 @@ export class AssemblyTakeoffEffects {
           .getContentDetails(action.itemId)
           .pipe(
             map((itemContent) => {
-              return AssemblyItemAction.assemblyItemDetailsLoaded(
-                {
-                  item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent),
-                });
+              return AssemblyItemAction.assemblyItemDetailsLoaded({
+                item: this.assemblyMapperService.mapContentItemToAssemblyItem(itemContent),
+              });
             }),
             catchError((error) => {
               return of(CoreTakeoffAction.contentLoadingFailure({ error }));
@@ -120,7 +122,7 @@ export class AssemblyTakeoffEffects {
             description: action.assembly.description,
             itemId: action.assembly.itemId,
             measureType: action.assembly.measureType,
-            isAssembly: true
+            isAssembly: true,
           },
         })
       )
@@ -154,22 +156,32 @@ export class AssemblyTakeoffEffects {
   generateLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyAction.takeoffCommitted),
-      withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState), this.store.select(CoreTakeoffQuery.getTakeoff)),
+      withLatestFrom(
+        this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState),
+        this.store.select(CoreTakeoffQuery.getTakeoff)
+      ),
       map(([action, assemblyTakeoff, coreTakeoff]) => {
         // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
-        const line: Partial<EstimateLineItem> =
-        {
+        const line: Partial<EstimateLineItem> = {
           assemblyCount: coreTakeoff.count || undefined,
           assemblyLength: coreTakeoff.length || undefined,
           assemblyType: assemblyTakeoff.assemblyType,
           assemblyCategory: assemblyTakeoff.assemblyCategory,
-          catalog: assemblyTakeoff.contentCatalog ? assemblyTakeoff.contentCatalog as Catalog : coreTakeoff.catalog as Catalog,
+          catalog: assemblyTakeoff.contentCatalog
+            ? (assemblyTakeoff.contentCatalog as Catalog)
+            : (coreTakeoff.catalog as Catalog),
           // Need to modify the orchestrator which is a down stream consumer (as part of HON-23650) to remove casting below
-          children: assemblyTakeoff.assemblyItems.map(this.assemblyMapperService.mapAssemblyItemToLineItem) as EstimateLineItem[],
-          isAssembly: true
+          children: assemblyTakeoff.assemblyItems.map(
+            this.assemblyMapperService.mapAssemblyItemToLineItem
+          ) as EstimateLineItem[],
+          isAssembly: true,
+          drawingId: action.annotationGroups?.[0]?.drawingId, // In MPR we give the line item the drawingId of the first annotation group
         };
 
-        return TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: line, annotationGroups: action?.annotationGroups });
+        return TakeoffOrchestratorAction.generateLineItem({
+          estimateLineItem: line,
+          annotationGroups: action?.annotationGroups,
+        });
       })
     )
   );
@@ -177,21 +189,26 @@ export class AssemblyTakeoffEffects {
   editLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyAction.takeoffEdited),
-      withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState), this.store.select(CoreTakeoffQuery.getTakeoff)),
-      map(([_, assemblyTakeoff, coreTakeoff]) => {
+      withLatestFrom(
+        this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState),
+        this.store.select(CoreTakeoffQuery.getTakeoff)
+      ),
+      map(([action, assemblyTakeoff, coreTakeoff]) => {
         // HON-23650 - Update generate to handle an array of partial lines and move assembly mapping below to own mapper function
-        const line: Partial<EstimateLineItem> =
-        {
+        const line: Partial<EstimateLineItem> = {
           assemblyCount: coreTakeoff.count || undefined,
           assemblyLength: coreTakeoff.length || undefined,
           assemblyType: assemblyTakeoff.assemblyType,
           assemblyCategory: assemblyTakeoff.assemblyCategory,
-          catalog: assemblyTakeoff.contentCatalog as Catalog || coreTakeoff.catalog as Catalog,
+          catalog: (assemblyTakeoff.contentCatalog as Catalog) || (coreTakeoff.catalog as Catalog),
           // Need to modify the orchestrator which is a down stream consumer (as part of HON-23650) to remove casting below
-          children: assemblyTakeoff.assemblyItems.map(this.assemblyMapperService.mapAssemblyItemToLineItem) as EstimateLineItem[],
+          children: assemblyTakeoff.assemblyItems.map(
+            this.assemblyMapperService.mapAssemblyItemToLineItem
+          ) as EstimateLineItem[],
           isAssembly: true,
           annotationGroupId: assemblyTakeoff.annotationGroupId,
-          id: coreTakeoff.id
+          id: coreTakeoff.id,
+          drawingId: action?.drawingId, // Use assembly drawingId that came from the action if available
         };
         return TakeoffOrchestratorAction.editLineItem({ estimateLineItem: line });
       })
@@ -208,7 +225,7 @@ export class AssemblyTakeoffEffects {
           priceTotal: action.assembly.priceTotal,
           labor: action.assembly.labor,
           laborQuantity: action.assembly.laborQuantity,
-          laborTotal: action.assembly.laborTotal
+          laborTotal: action.assembly.laborTotal,
         })
       )
     )
@@ -228,30 +245,30 @@ export class AssemblyTakeoffEffects {
         AssemblyItemAction.assemblyItemDetailsLoaded,
         AssemblyItemAction.assemblyCustomItemAdded,
         AssemblyItemAction.assemblyFavoriteItemAdded,
-        AssemblyItemAction.assemblyLibraryItemAdded,
+        AssemblyItemAction.assemblyLibraryItemAdded
       ),
-      withLatestFrom(
-        this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState),
-      ),
+      withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState)),
       debounceTime(100), // Length/count can both be updated simultaneously for length/count assemblies. We only want to make one request if possible
       withLatestFrom(this.store.select(AssemblyTakeoffQuery.getAssemblyTakeoffState)),
       filter(([_, state]) => state.assemblyItems?.length > 0 && state.assemblyCategory != AssemblyCategory.Designation),
       switchMap(([_, state]) => {
-        return this.assemblyTakeoffService.calculateLengthCountAssemblyPriceLabor(state.assemblyLength, state.assemblyCount, state.assemblyItems).pipe(
-          map((response) =>
-            CoreTakeoffAction.priceAndLaborCalculated({
-              price: response.unitPrice,
-              priceQuantity: 1,
-              priceTotal: response.totalPrice,
-              labor: response.unitLabor,
-              laborQuantity: 1,
-              laborTotal: response.totalLabor,
+        return this.assemblyTakeoffService
+          .calculateLengthCountAssemblyPriceLabor(state.assemblyLength, state.assemblyCount, state.assemblyItems)
+          .pipe(
+            map((response) =>
+              CoreTakeoffAction.priceAndLaborCalculated({
+                price: response.unitPrice,
+                priceQuantity: 1,
+                priceTotal: response.totalPrice,
+                labor: response.unitLabor,
+                laborQuantity: 1,
+                laborTotal: response.totalLabor,
+              })
+            ),
+            catchError(() => {
+              return of(CoreTakeoffAction.priceAndLaborCalculatedFailure());
             })
-          ),
-          catchError(() => {
-            return of(CoreTakeoffAction.priceAndLaborCalculatedFailure());
-          })
-        );
+          );
       })
     )
   );
@@ -266,7 +283,7 @@ export class AssemblyTakeoffEffects {
         AssemblyItemAction.assemblyItemDeleted,
         AssemblyItemAction.assemblyCustomItemAdded,
         AssemblyItemAction.assemblyFavoriteItemAdded,
-        AssemblyItemAction.assemblyLibraryItemAdded,
+        AssemblyItemAction.assemblyLibraryItemAdded
       ),
       map((action) => CoreTakeoffAction.generateNewItemId())
     )

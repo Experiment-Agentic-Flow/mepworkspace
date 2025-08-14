@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@angular/core';
+import { inject, Inject, Injectable } from '@angular/core';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
@@ -8,6 +8,7 @@ import { lastValueFrom } from 'rxjs';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -15,13 +16,14 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 export class EstimateAssembliesDataSourceBuilderService {
   dataSource!: DataSource;
   selectedEstimateId: string;
+  private estimateItemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
 
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI: string,
     private toastService: MepToastService,
-    private translocoService: TranslocoService,    
+    private translocoService: TranslocoService,
     private estimatesApi: EstimatesApi,
-    private authenticateApi: AuthenticateApi,
+    private authenticateApi: AuthenticateApi
   ) {
     this.estimatesApi.selectedEstimateId$.subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
@@ -49,7 +51,14 @@ export class EstimateAssembliesDataSourceBuilderService {
         return await lastValueFrom(accessToken$);
       },
       loadUrl: loadUrl,
-      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,      
+      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
+      onUpdated: (key, values) => {
+        // Notify audit trail only when an item is successfully updated
+        if (key) {
+          this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
+        }
+        return values;
+      },
       errorHandler: (error) => errorHandler(error),
     };
 
@@ -72,14 +81,16 @@ export class EstimateAssembliesDataSourceBuilderService {
 
   private onErrorHandler(method: any, error: Error) {
     if (method === 'update') {
-      this.toastService.error(this.translocoService.translate('takeoffEstimateAssembliesDataAccess.changeNotSavedMessage'));
+      this.toastService.error(
+        this.translocoService.translate('takeoffEstimateAssembliesDataAccess.changeNotSavedMessage')
+      );
     } else {
       this.toastService.error(error.message);
     }
   }
 
   private buildFilter() {
-    const filter = [['estimateId', '=', this.selectedEstimateId]];    
+    const filter = [['estimateId', '=', this.selectedEstimateId]];
     return filter;
   }
 }

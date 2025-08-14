@@ -65,4 +65,24 @@ describe('UploadsFacade', () => {
     uploadsFacade.clearUploads();
     expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.clearUploads());
   });
+
+  it('should dispatch pause action', () => {
+    const fileUploadId = 1;
+    const fileName = 'test';
+    uploadsFacade.pause(fileUploadId, fileName);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.pause({ fileUploadId, fileName }));
+  });
+
+  it('should dispatch resume action', () => {
+    const fileUploadId = 1;
+    uploadsFacade.resume(fileUploadId);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.resume({ fileUploadId }));
+  });
+
+  it('should dispatch cancel action', () => {
+    const fileUploadId = 1;
+    const fileName = 'test';
+    uploadsFacade.cancel(fileUploadId, fileName);
+    expect(store.dispatch).toHaveBeenCalledWith(UploadsActions.cancel({ fileUploadId, fileName }));
+  });
 });

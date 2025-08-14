@@ -48,6 +48,9 @@ describe('HomePageEffects', () => {
       getUploads: jest.fn().mockReturnValue(of({})),
       uploadCSVFile: jest.fn().mockReturnValue(of({})),
       uploadFileToBlob: jest.fn().mockReturnValue(of({})),
+      pause: jest.fn().mockReturnValue(of({})),
+      resume: jest.fn().mockReturnValue(of({})),
+      cancel: jest.fn().mockReturnValue(of({})),
     };
 
     TestBed.configureTestingModule({
@@ -152,7 +155,7 @@ describe('HomePageEffects', () => {
 
       jest.spyOn(uploadsService, 'getUploads').mockReturnValue(of(response as HttpResponse<PaginatedUploads>));
 
-      let result;
+      let result = null;
       effects.loadUploads$.subscribe((action) => (result = action));
 
       actions$.next(UploadsActions.loadUploads({ pageNumber: 1, pageSize: 1 }));
@@ -164,7 +167,6 @@ describe('HomePageEffects', () => {
     it('should dispatch loadUploadsFailure action when error is thrown', () => {
       let result = null;
       const error = new Error('error');
-      const props = { productId: 'test' };
 
       jest.spyOn(uploadsService, 'getUploads').mockReturnValue(throwError(() => error));
 
@@ -235,6 +237,100 @@ describe('HomePageEffects', () => {
       });
 
       actions$.next(UploadsActions.uploadCSVFile({ file }));
+    });
+  });
+
+  describe('pause$', () => {
+    it('should call pause and dispatch pauseSuccess', () => {
+      const fileUploadId = 1;
+      const fileName = 'test';
+      jest.spyOn(uploadsService, 'pause').mockReturnValue(of(void 0));
+
+      let result: Action | null = null;
+      effects.pause$.subscribe((action) => (result = action));
+
+      actions$.next(UploadsActions.pause({ fileUploadId, fileName }));
+
+      expect(uploadsService.pause).toHaveBeenCalledTimes(1);
+      expect(uploadsService.pause).toHaveBeenCalledWith(fileUploadId);
+      expect(result).toEqual(UploadsActions.pauseSuccess());
+    });
+
+    it('should dispatch pauseFailure on error', () => {
+      const fileUploadId = 1;
+      const fileName = 'test';
+      const error = 'pause failed';
+      jest.spyOn(uploadsService, 'pause').mockReturnValue(throwError(() => error));
+
+      let result: Action | null = null;
+      effects.pause$.subscribe((action) => (result = action));
+
+      actions$.next(UploadsActions.pause({ fileUploadId, fileName }));
+
+      expect(uploadsService.pause).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(UploadsActions.pauseFailure({ errorMessage: error }));
+    });
+  });
+
+  describe('resume$', () => {
+    it('should call resume and dispatch resumeSuccess', () => {
+      const fileUploadId = 1;
+      jest.spyOn(uploadsService, 'resume').mockReturnValue(of(void 0));
+
+      let result: Action | null = null;
+      effects.resume$.subscribe((action) => (result = action));
+
+      actions$.next(UploadsActions.resume({ fileUploadId }));
+
+      expect(uploadsService.resume).toHaveBeenCalledTimes(1);
+      expect(uploadsService.resume).toHaveBeenCalledWith(fileUploadId);
+      expect(result).toEqual(UploadsActions.resumeSuccess());
+    });
+
+    it('should dispatch resumeFailure on error', () => {
+      const fileUploadId = 1;
+      const error = 'resume failed';
+      jest.spyOn(uploadsService, 'resume').mockReturnValue(throwError(() => error));
+
+      let result: Action | null = null;
+      effects.resume$.subscribe((action) => (result = action));
+
+      actions$.next(UploadsActions.resume({ fileUploadId }));
+
+      expect(uploadsService.resume).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(UploadsActions.resumeFailure({ errorMessage: error }));
+    });
+  });
+
+  describe('cancel$', () => {
+    it('should call cancel and dispatch cancelSuccess', () => {
+      const fileUploadId = 1;
+      const fileName = 'test';
+      jest.spyOn(uploadsService, 'cancel').mockReturnValue(of(void 0));
+
+      let result: Action | null = null;
+      effects.cancel$.subscribe((action) => (result = action));
+
+      actions$.next(UploadsActions.cancel({ fileUploadId, fileName }));
+
+      expect(uploadsService.cancel).toHaveBeenCalledTimes(1);
+      expect(uploadsService.cancel).toHaveBeenCalledWith(fileUploadId);
+      expect(result).toEqual(UploadsActions.cancelSuccess());
+    });
+
+    it('should dispatch cancelFailure on error', () => {
+      const fileUploadId = 1;
+      const fileName = 'test';
+      const error = 'cancel failed';
+      jest.spyOn(uploadsService, 'cancel').mockReturnValue(throwError(() => error));
+
+      let result: Action | null = null;
+      effects.cancel$.subscribe((action) => (result = action));
+
+      actions$.next(UploadsActions.cancel({ fileUploadId, fileName }));
+
+      expect(uploadsService.cancel).toHaveBeenCalledTimes(1);
+      expect(result).toEqual(UploadsActions.cancelFailure({ errorMessage: error }));
     });
   });
 });

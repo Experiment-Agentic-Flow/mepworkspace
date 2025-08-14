@@ -67,11 +67,6 @@ export const toggleTakeoffOnDrawingCompare = createAction(
   (payload: { toggleTakeoff: boolean }) => ({ payload })
 );
 
-export const saveAnnotationGroups = createAction(
-  '[Split Window Drawing] Save Annotation Groups',
-  (payload: AnnotationGroupSaveObject[]) => ({ payload })
-);
-
 export const setIsWindowDrawingLoaded = createAction(
   '[Split Window Drawing] Set Is Window Drawing Loaded',
   props<{ isWindowDrawingLoaded: boolean }>()
@@ -110,7 +105,6 @@ export const SplitWindowActions = {
   updateLineItemsByChangingAnnotationGroups,
   cancelLinkAnnotation,
   toggleTakeoffOnDrawingCompare,
-  saveAnnotationGroups,
   setIsWindowDrawingLoaded,
   setIsWindowDrawingDisabled,
   selectAnnotationByEstimateLineItemId,
