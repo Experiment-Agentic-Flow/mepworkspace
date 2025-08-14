@@ -76,21 +76,21 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
       takeUntilDestroyed()
     ).subscribe(contact => {
       // Get the current cell info
-      const cellInfo = this.contactSelectionService.getCurrentCellInfo();
-      if (cellInfo) {
-        console.log('Contact saved, applying to cell:', cellInfo);
+      // const cellInfo = this.contactSelectionService.getCurrentCellInfo();
+      // if (cellInfo) {
+        // console.log('Contact saved, applying to cell:', cellInfo);
         // this.onContactChange(contact, cellInfo);
         this.onContactChange(contact, this.useCell);
-      }
+      // }
     });
     
     // Listen for panel closed events from the selection service
     this.contactSelectionService.panelClosed$.pipe(
       takeUntilDestroyed()
     ).subscribe(() => {
-      const cellInfo = this.contactSelectionService.getCurrentCellInfo();
-      if (cellInfo) {
-        console.log('Panel closed, reopening dropdown for cell:', cellInfo);
+      // const cellInfo = this.contactSelectionService.getCurrentCellInfo();
+      // if (cellInfo) {
+        // console.log('Panel closed, reopening dropdown for cell:', cellInfo);
         // Set the active dropdown cell ID to reopen the right dropdown
         // this.activeDropdownCellId = this.getCellUniqueId(cellInfo);
         
@@ -101,7 +101,7 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
           // this.onOpen(this.useCell);
           this.onCellFocusIn(this.useCell)
         }, 100);
-      }
+      // }
     });
   }
 
