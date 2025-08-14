@@ -717,7 +717,6 @@ export class CloseoutEffects {
   loadLaborDetailFromLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.CloseoutActionTypes.LoadLaborDetailFromLineItem),
-      withLatestFrom(this.closeoutPartialStateStore$),
       fetch({
         run: (action: CloseoutActions.LoadLaborDetailFromLineItem, state: any) => {
           return this.closeoutService.getLaborDetailFromLineItem(action.selectedEstimateId).pipe(
@@ -731,7 +730,6 @@ export class CloseoutEffects {
         },
         onError: (action: CloseoutActions.LoadLaborDetailFromLineItem, error) => {
           console.error('Error', error);
-          
           return new CloseoutActions.LoadLineItemError(error);
         },
       })
@@ -748,7 +746,6 @@ export class CloseoutEffects {
           }),
           catchError((error) => {
             console.error('Error', error);
-            this.apiErrorRaise(error, 'loadBreakdownUsingLineItem');
             return of(CloseoutActions.loadFinalPricingUsingLineItemFailure({ error }));
           })
         );
