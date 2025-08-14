@@ -1,5 +1,6 @@
 import { cloneDeep } from 'lodash';
 import { Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Observable } from 'rxjs';
@@ -20,17 +21,19 @@ export class EstimateCloseoutSubContractorsComponent implements OnInit, OnDestro
   currencySymbol$: Observable<string>;
   subcontractorGroups: SubContractorGroup[];
 
+  constructor() {
+    this.closeoutFacade.sub$.pipe(takeUntilDestroyed()).subscribe((sub: any) => {
+      if (sub && sub.groups) {
+        this.subcontractorGroups = cloneDeep(sub.groups);
+      }
+    });
+  }
+
   ngOnInit(): void {
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
       map((data) => getCurrencySymbol(data.toString(), 'narrow'))
     );
-
-    this.closeoutFacade.sub$.subscribe((sub) => {
-      if (sub && sub.groups) {
-        this.subcontractorGroups = cloneDeep(sub.groups);
-      }
-    });
   }
 
   ngOnDestroy(): void {

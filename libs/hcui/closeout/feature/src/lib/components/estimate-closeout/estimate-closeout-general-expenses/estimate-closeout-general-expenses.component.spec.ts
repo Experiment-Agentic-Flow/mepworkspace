@@ -69,14 +69,12 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set general expenses model with what is coming from the state', () => {
+  it('constructor should subscribe to generalExpense$ and set updatedGeneralExpensePayload and expenseState', () => {
     closeoutFacadeStub.generalExpense$ = of(generalExpenseModelMock);
     closeoutFacadeStub.loadedGeneralExpense$ = of(true);
+
     const fixture = TestBed.createComponent(EstimateCloseoutGeneralExpensesComponent);
     const component = fixture.componentInstance;
-
-    component.expenseState = null;
-    fixture.detectChanges();
 
     expect(component.updatedGeneralExpensePayload).toEqual(cloneDeep(generalExpenseModelMock));
     expect(component.expenseState).toEqual(generalExpenseModelMock);

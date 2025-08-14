@@ -10,11 +10,11 @@ export const EquipmentResolverService: ResolveFn<boolean> = () => {
   const actions$ = inject(Actions);
   const closeoutFacade = inject(CloseoutFacade);
   const estimatesApi = inject(EstimatesApi);
-  
+
   const selectedEstimateId = estimatesApi.selectedEstimateId();
   if (!selectedEstimateId) {
     return throwError(() => new Error('No valid estimate selected.'));
-  }  
+  }
 
   const success$ = actions$.pipe(
     ofType(CloseoutActionTypes.EquipmentLoaded),
@@ -30,6 +30,6 @@ export const EquipmentResolverService: ResolveFn<boolean> = () => {
   );
 
   closeoutFacade.loadEquipment(selectedEstimateId);
-  
+
   return merge(success$, error$).pipe(take(1));
 };

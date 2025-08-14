@@ -8,6 +8,7 @@ import { map, take } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-estimate-closeout-rental-equipment',
@@ -31,17 +32,18 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
   index: number;
   key: string;
   value: number;
+  constructor() {
+    this.closeoutFacade.equipment$.pipe(takeUntilDestroyed()).subscribe((rentalEquipment) => {
+      this.updatedEquipmentPayload = cloneDeep(rentalEquipment);
+      this.equipmentState = rentalEquipment;
+    });
+  }
 
   ngOnInit(): void {
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
       map((data) => getCurrencySymbol(data.toString(), 'narrow'))
     );
-
-    this.closeoutFacade.equipment$.subscribe((rentalEquipment) => {
-      this.updatedEquipmentPayload = cloneDeep(rentalEquipment);
-      this.equipmentState = rentalEquipment;
-    });
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {

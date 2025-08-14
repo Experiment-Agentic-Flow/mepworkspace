@@ -23,7 +23,8 @@ export const LaborResolverService: ResolveFn<boolean> = () => {
   if (!selectedEstimateId) {
     return throwError(() => new Error('No valid estimate selected.'));
   }
- 
+
+  //Defining success$ and error$ first ensures the resolver reliably subscribes to action streams before any actions are dispatched, preventing race conditions
   const totalLaborLoaded$ = actions$.pipe(ofType(CloseoutActionTypes.TotalLaborLoaded), take(1));
   const finalPricingLoaded$ = actions$.pipe(ofType(CloseoutActionTypes.FinalPricingLoaded), take(1));
   const breakdownLoaded$ = actions$.pipe(ofType(loadBreakdownUsingLineItemSuccess), take(1));
@@ -35,11 +36,13 @@ export const LaborResolverService: ResolveFn<boolean> = () => {
   const laborLoadError$ = actions$.pipe(ofType(CloseoutActionTypes.LaborLoadError), take(1));
   const finalPricingLoadError$ = actions$.pipe(ofType(CloseoutActionTypes.FinalPricingLoadError), take(1));
   const breakdownLoadError$ = actions$.pipe(ofType(loadFinalPricingUsingLineItemFailure), take(1));
+
   const totalLaborAndTotalPriceLoadError$ = actions$.pipe(
     ofType(loadTotalLaborAndTotalPriceFromLineItemFailure),
     take(1)
   );
   const laborDetailLoadError$ = actions$.pipe(ofType(CloseoutActionTypes.LoadLineItemError), take(1));
+
   const error$ = merge(
     laborLoadError$,
     finalPricingLoadError$,
@@ -56,7 +59,8 @@ export const LaborResolverService: ResolveFn<boolean> = () => {
 
   closeoutFacade.loadTotalLaborAndTotalPriceFromLineItem(selectedEstimateId);
   closeoutFacade.loadLaborDetailFromLineItem(selectedEstimateId);
-  
+
+  // Observables that emit when total labor and price data, and labor detail, are successfully loaded
   const totalLaborAndPriceLoaded$ = actions$.pipe(ofType(loadTotalLaborAndTotalPriceFromLineItemSuccess), take(1));
   const laborDetailLoaded$ = actions$.pipe(ofType(CloseoutActionTypes.LoadLaborDetailFromLineItemSuccess), take(1));
 

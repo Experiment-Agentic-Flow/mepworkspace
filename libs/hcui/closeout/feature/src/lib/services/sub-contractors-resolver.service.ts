@@ -15,7 +15,7 @@ export const SubContractorsResolverService: ResolveFn<boolean> = () => {
   if (!selectedEstimateId) {
     return throwError(() => new Error('No valid estimate selected.'));
   }
-  
+
   const success$ = actions$.pipe(
     ofType(CloseoutActionTypes.SubLoaded),
     switchMap(() => of(true))
@@ -30,6 +30,6 @@ export const SubContractorsResolverService: ResolveFn<boolean> = () => {
   );
 
   closeoutFacade.loadSubcontractors(selectedEstimateId);
-  
+
   return merge(success$, error$).pipe(take(1));
 };

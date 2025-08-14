@@ -5,6 +5,7 @@ import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { diff } from 'deep-object-diff';
 import { map, take } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { getCurrencySymbol } from '@angular/common';
 import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -31,16 +32,18 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
   key: string;
   value: number;
 
+  constructor() {
+    this.closeoutFacade.generalExpense$.pipe(takeUntilDestroyed()).subscribe((generalExpenses) => {
+      this.updatedGeneralExpensePayload = cloneDeep(generalExpenses);
+      this.expenseState = generalExpenses;
+    });
+  }
+
   ngOnInit() {
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
       map((data) => getCurrencySymbol(data.toString(), 'narrow'))
     );
-
-    this.closeoutFacade.generalExpense$.subscribe((generalExpenses) => {
-      this.updatedGeneralExpensePayload = cloneDeep(generalExpenses);
-      this.expenseState = generalExpenses;
-    });
   }
 
   onSaveGeneralExpense(e: GeneralExpensePayloadModel) {
