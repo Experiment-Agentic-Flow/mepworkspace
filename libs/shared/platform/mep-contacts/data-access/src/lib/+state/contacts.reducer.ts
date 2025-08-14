@@ -6,6 +6,7 @@ export const CONTACTS_FEATURE_KEY = 'contacts';
 
 export interface ContactsState {
   contacts: Contact[];
+  contactSaved: Contact;
   loadedContactsStatus: boolean;
   isBusy: boolean; // used for busy spinner
   isPanelOpen: boolean;
@@ -14,6 +15,7 @@ export interface ContactsState {
 
 export const initialContactsState: ContactsState = {
   contacts: [],
+  contactSaved: null,
   loadedContactsStatus: false,
   isBusy: false,
   isPanelOpen: false,
@@ -55,6 +57,7 @@ const reducer = createReducer(
     return {
       ...state,
       contacts: updatedContacts,
+      contactSaved: action.payload,
       isBusy: false,
       isPanelOpen: false,
       alterActionContactStatus: true,

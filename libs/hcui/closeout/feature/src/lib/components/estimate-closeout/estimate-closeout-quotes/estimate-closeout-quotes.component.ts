@@ -9,7 +9,6 @@ import CustomStore from 'devextreme/data/custom_store';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
-import { ContactSelectionService } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -33,8 +32,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
     private gridConfig: EstimateCloseoutQuotesGridConfig,
     private translocoService: TranslocoService,
     private closeoutQuotesFacade: CloseoutQuotesFacade,
-    private contactsFacade: ContactsFacade,
-    private contactSelectionService: ContactSelectionService
+    private contactsFacade: ContactsFacade
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(this.estimatesApi.selectedEstimateId());
@@ -133,21 +131,9 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
 
   onCloseContactsPanel(): void {
     this.contactsFacade.closePanel();
-    this.contactSelectionService.closeContactsPanel();
   }
   
   onSaveContact(contact: Contact): void {
     this.contactsFacade.saveContact(contact);
-    const supplierName = contact.company || `${contact.firstName} ${contact.lastName}`.trim();
-
-    const displayObj = {
-      contactId: contact.id,
-      supplierName: supplierName,
-      toString: () => supplierName,
-      value: supplierName
-    };
-    this.contactSelectionService.saveContact(displayObj);
-    
-    this.contactsFacade.closePanel();
   }
 }

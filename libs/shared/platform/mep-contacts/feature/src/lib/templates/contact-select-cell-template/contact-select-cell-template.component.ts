@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component, Input, QueryList, ViewChildren, Aft
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { map } from 'rxjs';
-import { ContactsFacade, ContactSelectionService } from '@hcworkspace/shared-platform-mep-contacts-data-access';
+import { map, skip } from 'rxjs';
+import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { DxTemplateModule } from 'devextreme-angular';
@@ -41,15 +41,14 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   }
 
   activeDropdownCellId: string = null;
+  contactSaved: boolean = false;
   filteredContacts: Contact[] = [];
+  reopenDropdownCell: any;
   searchTerm: string = '';
-  isContactPanelOpen = false;
-  reopenDropdownCellId: string = null;
-  useCell: any;
 
   constructor(
     private contactsFacade: ContactsFacade, 
-    private contactSelectionService: ContactSelectionService,
+    // private contactSelectionService: ContactSelectionService,
     private destroyRef: DestroyRef
   ) {
     super();
@@ -64,45 +63,52 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     ).subscribe(contacts => {
       this.filteredContacts = contacts;
     });
-
-    this.contactsFacade.isPanelOpen$.pipe(
-      takeUntilDestroyed()
-    ).subscribe(isOpen => {
-      this.isContactPanelOpen = isOpen;
-    });
     
-    // Listen for contact saved events from the selection service
-    this.contactSelectionService.contactSaved$.pipe(
+    this.contactsFacade.contactSaved$.pipe(
+      skip(1),
       takeUntilDestroyed()
     ).subscribe(contact => {
-      // Get the current cell info
-      // const cellInfo = this.contactSelectionService.getCurrentCellInfo();
-      // if (cellInfo) {
-        // console.log('Contact saved, applying to cell:', cellInfo);
-        // this.onContactChange(contact, cellInfo);
-        this.onContactChange(contact, this.useCell);
-      // }
+      this.contactSaved = true;
+      this.onContactChange(contact, this.reopenDropdownCell);
+      this.contactsFacade.closePanel();
     });
+
+    // this.contactSelectionService.contactSaved$.pipe(
+    //   takeUntilDestroyed()
+    // ).subscribe(contact => {
+    //   this.onContactChange(contact, this.reopenDropdownCell);
+    // });
     
-    // Listen for panel closed events from the selection service
-    this.contactSelectionService.panelClosed$.pipe(
+    // this.contactSelectionService.panelClosed$.pipe(
+    //   takeUntilDestroyed()
+    // ).subscribe(() => {
+    //   this.onCellFocusIn(this.reopenDropdownCell)
+    // });
+    this.contactsFacade.isPanelOpen$.pipe(
+      skip(1),
       takeUntilDestroyed()
-    ).subscribe(() => {
-      // const cellInfo = this.contactSelectionService.getCurrentCellInfo();
-      // if (cellInfo) {
-        // console.log('Panel closed, reopening dropdown for cell:', cellInfo);
-        // Set the active dropdown cell ID to reopen the right dropdown
-        // this.activeDropdownCellId = this.getCellUniqueId(cellInfo);
-        
-        // Use setTimeout to ensure panel is fully closed
-        setTimeout(() => {
-          // Trigger dropdown open
-          // this.onOpen(cellInfo);
-          // this.onOpen(this.useCell);
-          this.onCellFocusIn(this.useCell)
-        }, 100);
-      // }
+    ).subscribe(isOpen => {
+      if (!this.contactSaved && !isOpen) {
+        this.onCellFocusIn(this.reopenDropdownCell);
+      } else {
+        this.contactSaved = false;
+      }
     });
+
+    // combineLatest([
+    //   this.contactsFacade.isPanelOpen$.pipe(skip(1)),
+    //   this.contactsFacade.contactSaved$.pipe(skip(1))
+    // ]).pipe(
+    //   takeUntilDestroyed()
+    // ).subscribe(([isOpen, contact]) => {
+    //   if (contact) {
+    //     // If contactSaved is triggered, handle contact change
+    //     this.onContactChange(contact, this.reopenDropdownCell);
+    //   } else if (!isOpen) {
+    //     // If contactSaved is not triggered and panel is not open, handle panel open
+    //     this.onCellFocusIn(this.reopenDropdownCell);
+    //   }
+    // });
   }
 
   ngAfterViewInit(): void {
@@ -161,35 +167,17 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   }
 
   onCreateNewContact(): void {
-    // TODO: Implement contact creation functionality (HON-33073)
     this.contactsFacade.openPanel();
-      const dropdown = this.getDropdownForActiveCell();
-      if (dropdown && dropdown.isOpen) {
-        dropdown.close();
-      }
+    const dropdown = this.getDropdownForActiveCell();
+    if (dropdown && dropdown.isOpen) {
+      dropdown.close();
+    }
   }
 
   onClose(cell: any): void {
-    // this.activeDropdownCellId = null;
-
-    const wasOpen = this.activeDropdownCellId !== null;
-    // this.activeDropdownCellId = null;
-    this.useCell = cell;
+    this.reopenDropdownCell = cell;
     
-    // If the dropdown was previously open and the panel is also open,
-    // prevent the dropdown from responding to panel state changes
-    if (wasOpen && this.contactsFacade.isPanelOpen()) {
-      this.reopenDropdownCellId = this.activeDropdownCellId;
-      // this.useCell = cell;
-      // setTimeout(() => {
-        // Re-focus the dropdown if needed
-        // const dropdown = this.getDropdownForActiveCell();
-        // if (dropdown) {
-        //   dropdown.open();
-        // }
-      // }, 0);
-    } else {
-      // this.activeDropdownCellId = null;
+    if (!this.contactsFacade.isPanelOpen()) {
       this.searchTerm = '';
       this.updateSearch('');
     }
@@ -197,15 +185,7 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   }
 
   onOpen(cell: any): void {
-    console.log('Dropdown opened for cell:', cell);
-    if (this.reopenDropdownCellId !== null) {
-      this.activeDropdownCellId = this.reopenDropdownCellId;
-      this.reopenDropdownCellId = null;
-    } else {
-      this.activeDropdownCellId = this.getCellUniqueId(cell);
-    }
-    // this.searchTerm = '';
-    // this.updateSearch('');
+    this.activeDropdownCellId = this.getCellUniqueId(cell);
     this.updateDropdownMap();
     
     // Focus on search input
@@ -223,14 +203,7 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
       return;
     }
     
-    // this.activeDropdownCellId = this.getCellUniqueId(cell);
-    if (this.reopenDropdownCellId !== null) {
-      this.activeDropdownCellId = this.reopenDropdownCellId;
-      this.reopenDropdownCellId = null;
-    } else {
-      this.activeDropdownCellId = this.getCellUniqueId(cell);
-    }
-    
+    this.activeDropdownCellId = this.getCellUniqueId(cell);
     this.updateDropdownMap();
     
     // Use a short delay to let any other focus handling complete
