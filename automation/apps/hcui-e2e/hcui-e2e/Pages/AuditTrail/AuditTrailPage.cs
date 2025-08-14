@@ -54,7 +54,10 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
     private By _byManufacturer = By.CssSelector("#auditTrailGrid [data-test-field='manufacturer']");
     private By _byModalDialogDeleteButton = By.CssSelector("#modalContainer #modalSubmit");
-    private By _byMoveScrollbar = By.CssSelector("#auditTrailGrid div[class='dx-scrollable-scroll'] div[class='dx-scrollable-scroll-content']");
+
+    //private By _byMoveScrollbar = By.CssSelector("#auditTrailGrid div[class='dx-scrollable-scroll'] div[class='dx-scrollable-scroll-content']");
+    private By _byMoveScrollbar = By.CssSelector("div[class='dx-scrollable-scroll'] div[class='dx-scrollable-scroll-content']");
+
     private By _byNetPrice = By.CssSelector("#auditTrailGrid [data-test-field='netPrice']");
     private By _byNoData = By.CssSelector(".dx-datagrid-nodata > .nodatatext-content");
     private By _byOrigin = By.CssSelector("#auditTrailGrid [data-test-field='origin']");
@@ -62,7 +65,10 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byPrice = By.CssSelector("#auditTrailGrid [data-test-field='unitPrice']");
     private By _byPriceUnit = By.CssSelector("#auditTrailGrid [data-test-field='priceQuantity']");
     private By _byReplaceIcon = By.CssSelector("#auditTrailGrid #replace");
-    private By _byScrollBar = By.CssSelector("#auditTrailGrid div[class='dx-scrollable-scroll'] div[class='dx-scrollable-scroll-content']");
+
+    //private By _byScrollBar = By.CssSelector("#auditTrailGrid div[class='dx-scrollable-scroll'] div[class='dx-scrollable-scroll-content']");
+    private By _byScrollBar = By.CssSelector("#auditTrailGrid .dx-scrollable-scrollbar.dx-widget.dx-scrollbar-horizontal.dx-scrollbar-hoverable .dx-scrollable-scroll-content");
+
     private By _bySelectDrawingFromList = By.CssSelector("[aria-selected=false] .drawing-option-scale-value");
     private By _bySize = By.CssSelector("#auditTrailGrid [data-test-field='sizeString']");
     private By _bySource = By.CssSelector("#auditTrailGrid [data-test-field='catalog']");

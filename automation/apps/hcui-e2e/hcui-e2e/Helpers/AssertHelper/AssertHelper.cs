@@ -104,16 +104,8 @@ namespace hcui_e2e.Helpers.AssertHelper
 
       if (scrollRequired)
       {
-        if (lineItemRowIndex == 0)
-        {
-          _auditTrailPage.ClickScrollBar(lineItemRowIndex);
-          _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
-        }
-        else
-        {
-          _auditTrailPage.ClickScrollBar(index);
-          _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
-        }
+        _auditTrailPage.ClickScrollBar(0);
+        _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
       }
 
       if (scrollFullscreenAndSplitWindows)
