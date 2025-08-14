@@ -30,7 +30,7 @@ export class ContactSelectionService {
    * @param contact The contact that was saved
    * @param cellInfo Optional cell information to target a specific dropdown
    */
-  saveContact(contact: Contact, cellInfo?: any): void {
+  saveContact(contact: any, cellInfo?: any): void {
     this.contactSaved.next(contact);
   }
 

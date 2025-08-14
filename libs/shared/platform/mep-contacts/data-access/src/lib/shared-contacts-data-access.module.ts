@@ -6,8 +6,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { CONTACTS_FEATURE_KEY, contactsReducer, initialContactsState } from './+state/contacts.reducer';
 import { ContactsEffects } from './+state/contacts.effects';
 import { RouterModule } from '@angular/router';
-import { ContactsApiService } from './api-services/contacts-api.service';
-import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
 import { ContactSelectionService } from './services/contact-selection.service';
 
 @NgModule({
@@ -19,8 +17,6 @@ import { ContactSelectionService } from './services/contact-selection.service';
   ],
   providers: [
     ContactsService,
-    // { provide: ContactsApi, useExisting: ContactsApiService },
-    // Add the new contact selection service
     ContactSelectionService
   ],
 })
