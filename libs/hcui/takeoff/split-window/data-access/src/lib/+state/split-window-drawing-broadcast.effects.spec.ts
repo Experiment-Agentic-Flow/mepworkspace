@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
+import { saveAnnotationGroupsSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   ActionType,
   AnnotationGroup,
@@ -499,36 +500,38 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
     });
   });
 
-  describe('broadcastSaveAnnotationGroups$', () => {
-    it('should publish broadcastSaveAnnotationGroups action when saveAnnotationGroups action has been dispatched', () => {
-      const linkedGroupToSave1 = {
-        id: 'linked-group-to-save-id-1',
-        estimateLineItemId: 'takeoff-to-save-id-1',
-      } as AnnotationGroup;
-      const unlinkedGroupToSave = {
-        id: 'unlinked-group-to-save-id-1',
-        estimateLineItemId: undefined,
+  describe('broadcastSaveAnnotationGroupsSuccess$', () => {
+    it('should call broadcastService.publish with syncSaveAnnotationGroupsSuccess when saveAnnotationGroupsSuccess is dispatched', () => {
+      const annotationGroup1 = {
+        id: 'group-id-1',
+        drawingId: 'drawing-id-1',
+        annotations: []
       } as AnnotationGroup;
 
-      const data = [
+      const annotationGroup2 = {
+        id: 'group-id-2',
+        drawingId: 'drawing-id-1',
+        annotations: []
+      } as AnnotationGroup;
+
+      const payload = [
         {
-          annotationGroup: linkedGroupToSave1,
-          crudOperation: CrudOperation.save,
+          annotationGroup: annotationGroup1,
+          crudOperation: CrudOperation.save
         },
         {
-          annotationGroup: unlinkedGroupToSave,
-          crudOperation: CrudOperation.save,
-        },
+          annotationGroup: annotationGroup2,
+          crudOperation: CrudOperation.save
+        }
       ] as AnnotationGroupSaveObject[];
 
-      const action = SplitWindowDrawingActions.saveAnnotationGroups(data);
+      actions$ = hot('-a', { a: AnnotationEvents.saveAnnotationGroupsSuccess(payload) });
 
-      actions$ = hot('-a', { a: action });
+      effects.broadcastSaveAnnotationGroupsSuccess$.subscribe();
 
-      effects.broadcastSaveAnnotationGroups$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
-          SplitWindowDrawingBroadcastActions.broadcastSaveAnnotationGroups(data)
+          AnnotationCommands.syncSaveAnnotationGroupsSuccess(payload)
         );
       });
     });
@@ -565,6 +568,38 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
             })
           );
         });
+      });
+    });
+  });
+
+  describe('broadcastIsWindowDrawingLoaded$', () => {
+    it('should publish broadcastSetIsWindowDrawingLoaded action when setIsWindowDrawingLoaded action has been dispatched', () => {
+      const isWindowDrawingLoaded = true;
+      const action = SplitWindowDrawingActions.setIsWindowDrawingLoaded({ isWindowDrawingLoaded });
+
+      actions$ = hot('-a', { a: action });
+
+      effects.broadcastIsWindowDrawingLoaded$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingLoaded({ isWindowDrawingLoaded })
+        );
+      });
+    });
+  });
+
+  describe('isWindowDrawingDisabled$', () => {
+    it('should publish broadcastSetIsWindowDrawingDisabled action when setIsWindowDrawingDisabled action has been dispatched', () => {
+      const isWindowDrawingDisabled = true;
+      const action = SplitWindowDrawingActions.setIsWindowDrawingDisabled({ isWindowDrawingDisabled });
+
+      actions$ = hot('-a', { a: action });
+
+      effects.isWindowDrawingDisabled$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingDisabled({ isWindowDrawingDisabled })
+        );
       });
     });
   });
