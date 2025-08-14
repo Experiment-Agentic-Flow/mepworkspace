@@ -427,8 +427,9 @@ describe('ContactSelectCellTemplateComponent', () => {
 
   describe('UI interaction', () => {
     it('should clear activeDropdownCellId when dropdown closes', () => {
+      const mockCell = { key: 'cell-123' };
       component.activeDropdownCellId = 'cell-123';
-      component.onClose();
+      component.onClose(mockCell);
       
       expect(component.activeDropdownCellId).toBeNull();
     });

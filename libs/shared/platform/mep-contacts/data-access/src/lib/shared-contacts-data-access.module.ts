@@ -6,7 +6,6 @@ import { EffectsModule } from '@ngrx/effects';
 import { CONTACTS_FEATURE_KEY, contactsReducer, initialContactsState } from './+state/contacts.reducer';
 import { ContactsEffects } from './+state/contacts.effects';
 import { RouterModule } from '@angular/router';
-import { ContactSelectionService } from './services/contact-selection.service';
 
 @NgModule({
   imports: [
@@ -15,9 +14,6 @@ import { ContactSelectionService } from './services/contact-selection.service';
     StoreModule.forFeature(CONTACTS_FEATURE_KEY, contactsReducer, { initialState: initialContactsState }),
     EffectsModule.forFeature([ContactsEffects]),
   ],
-  providers: [
-    ContactsService,
-    ContactSelectionService
-  ],
+  providers: [ContactsService],
 })
 export class SharedContactsDataAccessModule {}
