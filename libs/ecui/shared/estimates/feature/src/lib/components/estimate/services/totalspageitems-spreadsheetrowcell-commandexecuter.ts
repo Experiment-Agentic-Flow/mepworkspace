@@ -857,4 +857,5 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
     public executeRepriceCostLibraryItem(arg?: any): boolean {
         return false;
     }
+    
 }

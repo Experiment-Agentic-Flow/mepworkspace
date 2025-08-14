@@ -45,18 +45,19 @@ describe('ModifyCellsCommand', () => {
 
       selection.ranges = [SelectionCellRange.createRowSelection(1, 1)];
       expect(subject.queryCommand(state)).toBeFalse();
-      expect(state.isHidden).toBeFalse();
+      expect(state.isDisabled).toBeTrue();
       expect(subject.executeCommand()).toBeFalse();
 
       selection.ranges = [SelectionCellRange.createCellSelection(1, 1)];
       expect(subject.queryCommand(state)).toBeTrue();
-      expect(state.isHidden).toBeFalse();
+      expect(state.isDisabled).toBeFalse();
       expect(subject.executeCommand()).toBeTrue();
 
       state = new CommandState();
-      state.isHidden = false;
+      state.isDisabled = false;
       viewInfo.key = ViewInfoKeys.TotalsPage;
       subject.queryCommand(state);
+      expect(state.isDisabled).toBeTrue();
       expect(state.isHidden).toBeTrue();
     });    
 
