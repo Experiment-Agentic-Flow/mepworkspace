@@ -17,6 +17,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Component({
   selector: 'mep-split-window-drawing',
@@ -46,7 +47,8 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     private splitWindowDrawingFacade: SplitWindowDrawingFacade,
     private stateService: PrimaryDrawingStateService,
     private takeoffAutomaticFittingService: TakeoffAutomaticFittingService,
-    public drawingSnackbarService: DrawingCanvasSnackbarService
+    public drawingSnackbarService: DrawingCanvasSnackbarService,
+    private drawingsApi: DrawingsApi
   ) {
     this.splitWindowDrawingFacade.setIsWindowDrawingDetached();
 
@@ -58,6 +60,10 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
           this.focusMainApplicationWindow();
         }
       });
+
+    if (window['stateOptions'] && window['stateOptions'].drawingId) {
+      this.drawingsApi.selectDrawing(window['stateOptions'].drawingId);
+    }
 
     this.prepareAnnotationLink();
     this.setRunOnTakeoffStarted();
@@ -86,6 +92,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
        if (multiPageRunInfo == null) {
          this.splitWindowDrawingFacade.cancelTakeoff();
        }
+       this.splitWindowDrawingFacade.selectDrawing(selectedDrawing?.id);
      });
 
     this.splitWindowDrawingFacade.deleteTakeoffFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
