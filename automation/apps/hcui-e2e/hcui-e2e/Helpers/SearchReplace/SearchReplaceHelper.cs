@@ -133,7 +133,9 @@ namespace hcui_e2e.Helpers.SearchReplace
       _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _searchAndReplacePage.ClickFavoritesLink();
       _searchAndReplacePage.ClickItemListName(index);
+      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _searchAndReplacePage.ClickFirstDataRow();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 

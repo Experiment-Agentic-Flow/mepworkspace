@@ -215,33 +215,42 @@ namespace hcui_e2e.Steps.ContentSearch
     public void GivenTheEstimatorTakeoffMultipleInstanceCountBasedTradeServiceItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      for (int i = 0; i < 2; i++)
-      {
-        _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
-        _commonHelper.Takeoff(_countBasedTradeServiceContent, quantity, true);
-      }
+      
+      // For the first item, click the library link
+      _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber, true);
+      _commonHelper.Takeoff(_countBasedTradeServiceContent, quantity, true);
+      
+      // For subsequent items, don't click the library link again
+      _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber, false);
+      _commonHelper.Takeoff(_countBasedTradeServiceContent, quantity, true);
     }
 
     [Given(@"the estimator takeoff multiple instance length based trade service item")]
     public void GivenTheEstimatorTakeoffMultipleInstanceLengthBasedTradeServiceItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      for (int i = 0; i < 2; i++)
-      {
-        _tradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
-        _commonHelper.Takeoff(_lengthBasedTradeService, quantity, true);
-      }
+      
+      // For the first item, click the library link
+      _tradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber, true);
+      _commonHelper.Takeoff(_lengthBasedTradeService, quantity, true);
+      
+      // For subsequent items, don't click the library link again
+      _tradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber, false);
+      _commonHelper.Takeoff(_lengthBasedTradeService, quantity, true);
     }
 
     [Given(@"the estimator takeoff no size trade service item")]
     public void GivenTheEstimatorTakeoffNoSizeTradeServiceItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      for (int i = 0; i < 2; i++)
-      {
-        _tradeServiceHelper.SearchForContent(_naElecNoSize.Source, _naElecNoSize.CatalogNumber);
-        _commonHelper.Takeoff(_naElecNoSize, _naElecNoSize.Quantity, true);
-      }
+      
+      // For the first item, click the library link
+      _tradeServiceHelper.SearchForContent(_naElecNoSize.Source, _naElecNoSize.CatalogNumber, true);
+      _commonHelper.Takeoff(_naElecNoSize, _naElecNoSize.Quantity, true);
+      
+      // For subsequent items, don't click the library link again
+      _tradeServiceHelper.SearchForContent(_naElecNoSize.Source, _naElecNoSize.CatalogNumber, false);
+      _commonHelper.Takeoff(_naElecNoSize, _naElecNoSize.Quantity, true);
     }
 
     [Given(@"the estimator takeoff a count based Trade Service item in Fullscreen Takeoff to get supplier pricing with Alternates OFF")]

@@ -14,13 +14,13 @@ namespace hcui_e2e.Pages.SearchAndReplace
 
     private By _byAllContentSourcesDisplayed = By.CssSelector(".ng-option-label");
     private By _byCatalogNumberHeader = By.CssSelector("#customItemTakeoffGrid [data-test-header='catalogNumber']");
-    private By _byContentSearchInput = By.Id("contentSearchInput");
-    private By _byContentSources = By.Id("content-sources");
+    private By _byContentSearchInput = By.CssSelector("#replaceItemSlider #contentSearchInput");
+    private By _byContentSources = By.CssSelector("#replaceItemSlider #content-sources");
     private By _byCusomItemLink = By.CssSelector(".audittrail-item-replace-toolbar #estimateTakeoffCustomItem");
-    private By _byFirstDataTestRow = By.CssSelector("[data-test-field = \"description\"]");
+    private By _byFirstDataTestRow = By.CssSelector("#replaceItemSlider [data-test-field = 'description']");
     private By _byFirstDataTestRowTradeService = By.CssSelector(".search-results-panel .dx-datagrid-rowsview .dx-datagrid-table.dx-datagrid-table-fixed tr.dx-row.dx-data-row[aria-rowindex=\"1\"]");
-    private By _byFirstItemListName = By.ClassName("dx-treelist-text-content");
-    private By _bySecondItemListName = By.CssSelector("[aria-level=\"1\"][aria-rowindex=\"2\"]");
+    private By _byFirstItemListName = By.CssSelector("#replaceItemSlider .dx-treelist-text-content");
+    private By _bySecondItemListName = By.CssSelector("#replaceItemSlider [aria-level='1'][aria-rowindex='2']");
     private By _byLibraryLink = By.CssSelector(".audittrail-item-replace-toolbar #estimateTakeoffSearch");
     private By _byReplaceItemButton = By.Id("replaceItemButton");
     private By _byRowSelector = By.CssSelector(".audittrail-item-replace-panel #mepGrid .dx-row.dx-data-row.dx-column-lines");

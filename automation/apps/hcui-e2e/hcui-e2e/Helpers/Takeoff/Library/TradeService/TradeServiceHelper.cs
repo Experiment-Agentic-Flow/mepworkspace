@@ -21,11 +21,14 @@ namespace hcui_e2e.Helpers.Takeoff.Library.TradeService
       _waitHelper = waitHelper;
     }
 
-    public void CommonStepsToSelectContentSourceFromLibrary(string contentSource)
+    public void CommonStepsToSelectContentSourceFromLibrary(string contentSource, bool clickLibraryLink = true)
     {
       _waitHelper.WaitUntilUrlContains("estimate-takeoff");
-      _contentSearchPage.ClickLibraryLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
+      if (clickLibraryLink)
+      {
+        _contentSearchPage.ClickLibraryLink();
+        _waitHelper.WaitUntilUrlContains("estimate-takeoff");
+      }
       _contentSearchPage.ClickContentSourcesDropdownArrow();
       _contentSearchPage.SelectContentSource(contentSource);
     }
@@ -50,11 +53,8 @@ namespace hcui_e2e.Helpers.Takeoff.Library.TradeService
 
     public void SearchContent(EstimateLineItemData contentRegion, string scenarioRegionIndustry, bool searchAssembly = false)
     {
-      _contentSearchPage.ClickLibraryLink();
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
-      _contentSearchPage.ClickContentSourcesDropdownArrow();
-
-      _contentSearchPage.SelectContentSource(contentRegion.Source);
+      // For SearchContent, we always want to click the library link
+      CommonStepsToSelectContentSourceFromLibrary(contentRegion.Source);
 
       switch (scenarioRegionIndustry)
       {
@@ -81,9 +81,9 @@ namespace hcui_e2e.Helpers.Takeoff.Library.TradeService
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
-    public void SearchForContent(string contentSource, string catalogNumber)
+    public void SearchForContent(string contentSource, string catalogNumber, bool clickLibraryLink = true)
     {
-      CommonStepsToSelectContentSourceFromLibrary(contentSource);
+      CommonStepsToSelectContentSourceFromLibrary(contentSource, clickLibraryLink);
       _contentSearchPage.EnterDataInContentSourceSearchTextbox(catalogNumber);
       _contentSearchPage.ClickSearchButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
