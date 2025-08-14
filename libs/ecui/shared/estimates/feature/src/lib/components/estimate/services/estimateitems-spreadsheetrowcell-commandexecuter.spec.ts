@@ -756,7 +756,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
     
     it("should query and execute the minimal ModifyCells", () => {
         let state = new CommandState(true);
-        expect(subject.queryModifyCells(state)).toBe(false);
-        expect(subject.executeModifyCells()).toBe(false);
+        expect(subject.queryModifyCells(state)).toBe(true);
+        expect(subject.executeModifyCells()).toBe(true);
       });
 });
