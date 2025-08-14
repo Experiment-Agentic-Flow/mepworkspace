@@ -131,17 +131,17 @@ describe('SelectionComponent', () => {
       }
     };
 
-    const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const expectedResult = new Promise<any>(() => null);
-    const expectedNumberOfSelectedElement = 0;
-    const expectedNumberOfSelectedSystems = 0;
-    const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(expectedResult);
+  const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
+  const expectedResult = Promise.resolve(null);
+  const expectedNumberOfSelectedElement = 0;
+  const expectedNumberOfSelectedSystems = 0;
+  const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(expectedResult);
 
-    component.sendSelectionMethod(event);
+  component.sendSelectionMethod(event);
 
-    expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
-    expect(component.numberOfSelectedElements).toEqual(expectedNumberOfSelectedElement);
-    expect(component.numberOfSelectedSystems).toEqual(expectedNumberOfSelectedSystems);
-    expect(component.isSystemSelected).toEqual(false);
+  expect(requestHandlerSpy).toHaveBeenCalledTimes(1);
+  expect(component.numberOfSelectedElements).toEqual(expectedNumberOfSelectedElement);
+  expect(component.numberOfSelectedSystems).toEqual(expectedNumberOfSelectedSystems);
+  expect(component.isSystemSelected).toEqual(false);
   });
 });
