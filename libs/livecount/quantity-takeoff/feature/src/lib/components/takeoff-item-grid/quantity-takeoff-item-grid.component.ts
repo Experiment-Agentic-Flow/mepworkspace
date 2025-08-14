@@ -221,8 +221,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.mepGrid.dxGrid?.instance?.deselectAll();
         }
       } else {
-        this.selectedRow = null;
-        this.selectedRows.next([]);
+        this.resetGridRowSelectionData();
       }
     });
 
