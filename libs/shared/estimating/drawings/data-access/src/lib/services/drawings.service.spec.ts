@@ -84,6 +84,22 @@ describe('DrawingService', () => {
 
         req.flush([]);
       });
+
+      it('should send a patch request to replace drawing name and set numberText to null if not provided', () => {
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const subject: DrawingsService = TestBed.inject(DrawingsService);
+        subject.updateDrawingNameAndNumber('drawing-1', 'new name', '').subscribe((drawings) => {});
+
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual([
+          { op: 'replace', path: '/name', value: 'new name' },
+          { op: 'replace', path: '/numberText', value: null },
+        ]);
+
+        req.flush([]);
+      });
     });
 
     describe('updateDrawingVersionText', () => {
@@ -304,6 +320,7 @@ describe('DrawingService', () => {
         scaleId: NOT_SET_SCALE_ID,
         connectFileId: 'connect-file-id',
         runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: false,
       };
 
       const subject = TestBed.inject(DrawingsService);

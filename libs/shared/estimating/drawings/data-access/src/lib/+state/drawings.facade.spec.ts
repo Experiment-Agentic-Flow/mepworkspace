@@ -1006,8 +1006,10 @@ describe('DrawingsFacade', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(DrawingsFacade);
-      subject.sortDrawings('scale', 'asc');
-      expect(dispatchSpy.mock.calls[0][0]).toEqual(sortDrawings({ sortName: 'scale', sortOrder: 'asc' }));
+      subject.sortDrawings([{ sortBy: 'scale', sortOrder: 'asc' }]);
+      expect(dispatchSpy.mock.calls[0][0]).toEqual(
+        sortDrawings({ sortOptions: [{ sortBy: 'scale', sortOrder: 'asc' }] })
+      );
     });
   });
 

@@ -19,10 +19,12 @@ import { EMPTY, of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { ExportService } from '../services/export.service';
 import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
+import { SelectionRectangleService } from '../services/selection-rectangle.service';
 
 describe('SharedGraphicalTakeoffApiService', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let exportService: ExportService;
+  let selectionRectangleService: SelectionRectangleService;
 
   beforeEach(() => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -63,6 +65,10 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
+    selectionRectangleService = MockService(SelectionRectangleService);
+    selectionRectangleService.cancelSelectionRectangle = jest.fn().mockName('cancelSelectionRectangle');
+    selectionRectangleService.hideSelectionRectangleButtons = jest.fn().mockName('hideSelectionRectangleButtons');
+
     exportService = MockService(ExportService, {
       exportDrawings() {
         return Promise.resolve();
@@ -76,6 +82,7 @@ describe('SharedGraphicalTakeoffApiService', () => {
         SharedGraphicalTakeoffApiService,
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: ExportService, useValue: exportService },
+        { provide: SelectionRectangleService, useValue: selectionRectangleService },
       ],
     });
   });
@@ -393,12 +400,12 @@ describe('SharedGraphicalTakeoffApiService', () => {
   });
 
    describe('cancelSelectionRectangle()', () => {
-    it('should call cancelSelectionRectangle from facade', () => {
+    it('should call cancelSelectionRectangle from the selection rectangle service', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
       
       api.cancelSelectionRectangle();
 
-      expect(sharedGraphicalTakeoffFacade.cancelSelectionRectangle).toHaveBeenCalled();
+      expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalled();
     });
   });
   

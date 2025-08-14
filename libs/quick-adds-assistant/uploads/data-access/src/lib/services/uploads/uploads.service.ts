@@ -37,11 +37,23 @@ export class UploadsService {
     });
   }
 
-  downloadFile(fileUrl: string, fileName: string): void {
+  downloadFile(fileUrl: string): void {
     const anchor = document.createElement('a');
     anchor.href = fileUrl;
     document.body.appendChild(anchor);
     anchor.click();
     document.body.removeChild(anchor);
+  }
+
+  cancel(fileUploadId: number): Observable<void> {
+    return this.httpClient.post<void>(`${this.baseUri}/fileUploads/Cancel`, { fileUploadId });
+  }
+
+  pause(fileUploadId: number): Observable<void> {
+    return this.httpClient.post<void>(`${this.baseUri}/fileUploads/Pause`, { fileUploadId });
+  }
+
+  resume(fileUploadId: number): Observable<void> {
+    return this.httpClient.post<void>(`${this.baseUri}/fileUploads/Resume`, { fileUploadId });
   }
 }

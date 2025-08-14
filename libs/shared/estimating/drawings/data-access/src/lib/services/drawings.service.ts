@@ -58,7 +58,7 @@ export class DrawingsService {
   updateDrawingNameAndNumber(drawingId: string, newName: string, newNumberText: string) {
     return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
       { op: 'replace', path: '/name', value: newName },
-      { op: 'replace', path: '/numberText', value: newNumberText },
+      { op: 'replace', path: '/numberText', value: newNumberText ? newNumberText : null },
     ]);
   }
 

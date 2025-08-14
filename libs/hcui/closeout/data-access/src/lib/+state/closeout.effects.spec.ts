@@ -11,22 +11,19 @@ import { Observable, of, throwError } from 'rxjs';
 import {
   AllLaborPayloadModel,
   BreakdownsPayload,
-  CloseoutQuote,
-  CloseoutQuoteResponse,
   FinalPricingAdjustmentResponse,
   FinalPricingPayloadModel,
   FinalPricingTOMmodel,
   LaborPayloadModel,
   LaborPricingModel,
   MaterialPricingModel,
-  QuoteType,
   RentalEquipmentPricingModel,
 } from '../models';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
-import { CloseoutEffects } from './closeout.effects';
 import { CloseoutFacade } from './closeout.facade';
 import { LaborSection } from './closeout.reducer';
+import { CloseoutEffects } from './closeout.effects';
 
 describe('CloseoutEffects', () => {
   let actions: Observable<any>;
@@ -95,7 +92,10 @@ describe('CloseoutEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [StoreModule.forRoot({}), EffectsModule.forRoot([])],
+      imports: [
+        StoreModule.forRoot({}),
+        EffectsModule.forRoot([])
+      ],
       providers: [
         CloseoutEffects,
         { provide: CloseoutService, useValue: closeoutService },
@@ -1703,23 +1703,21 @@ describe('CloseoutEffects', () => {
       expect(subject.loadQuotes$).toBeObservable(
         hot('-a', {
           a: CloseoutActions.loadQuotesSuccess({
-            quotes: [
-              {
-                id: 'quoteId',
-                description: 'quote',
-                cost: null,
-                costAdjAmount: null,
-                costAdjPercent: null,
-                estimateId: 'estimateId',
-                markup: undefined,
-                netCost: null,
-                overhead: undefined,
-                supplier: null,
-                tax: undefined,
-                total: undefined,
-              },
-            ] as CloseoutQuote[],
-          }),
+            quotes: [{
+              id: 'quoteId',
+              description: 'quote',
+              cost: null,
+              costAdjAmount: null,
+              costAdjPercent: null,
+              estimateId: 'estimateId',
+              markup: undefined,
+              netCost: null,
+              overhead: undefined,
+              supplier: null,
+              tax: undefined,
+              total: undefined
+            }] as CloseoutQuote[]
+          })
         })
       );
     });
@@ -1745,7 +1743,7 @@ describe('CloseoutEffects', () => {
     });
   });
 
-  describe('quoteCreated$', () => {
+   describe('quoteCreated$', () => {
     it('should dispatch an action to quoteCreatedSuccess when creating the quote is successful', () => {
       const serviceStub = TestBed.inject(CloseoutService);
       const subject = TestBed.inject(CloseoutEffects);
@@ -1762,10 +1760,10 @@ describe('CloseoutEffects', () => {
         tax: null,
         overhead: null,
         markup: null,
-        total: null,
+        total: null
       };
 
-      const quoteResponse: CloseoutQuoteResponse = {
+       const quoteResponse: CloseoutQuoteResponse = {
         id: 'quoteId',
         estimateId: 'estimateId',
         description: 'quote',
@@ -1775,7 +1773,7 @@ describe('CloseoutEffects', () => {
         total: null,
         selectedQuoteId: '',
         quoteType: QuoteType.Standard,
-        quoteOption: [],
+        quoteOption: []
       };
 
       jest.spyOn(serviceStub, 'createQuote').mockReturnValue(of(quoteResponse));
@@ -1786,7 +1784,7 @@ describe('CloseoutEffects', () => {
 
       expect(subject.quoteCreated$).toBeObservable(
         hot('-a', {
-          a: CloseoutActions.quoteCreatedSuccess({ quote }),
+          a: CloseoutActions.quoteCreatedSuccess({ quote })
         })
       );
     });
@@ -1812,7 +1810,7 @@ describe('CloseoutEffects', () => {
         tax: null,
         overhead: null,
         markup: null,
-        total: null,
+        total: null
       };
 
       const quoteResponse = cold('#', {}, errorResponse);
@@ -1823,7 +1821,7 @@ describe('CloseoutEffects', () => {
 
       expect(subject.quoteCreated$).toBeObservable(
         hot('-a', {
-          a: CloseoutActions.quoteCreatedFailure({ quote }),
+          a: CloseoutActions.quoteCreatedFailure({ quote })
         })
       );
     });

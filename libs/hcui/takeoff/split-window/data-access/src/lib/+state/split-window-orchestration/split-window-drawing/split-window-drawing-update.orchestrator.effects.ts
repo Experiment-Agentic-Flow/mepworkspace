@@ -57,13 +57,4 @@ export class SplitWindowDrawingUpdateOrchestratorEffects {
       })
     )
   );
-
-  broadcastSaveAnnotationGroups$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitWindowBroadcastActions.broadcastSaveAnnotationGroups),
-      map((action) => {
-        return AnnotationCommands.saveAnnotationGroups(action.payload);
-      })
-    )
-  );
 }

@@ -1,10 +1,9 @@
 import * as CloseoutActions from './closeout.actions';
-import { BehaviorSubject, map } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { CloseoutPartialState, LaborSection } from './closeout.reducer';
 import { Injectable, signal } from '@angular/core';
 import { closeoutQuery } from './closeout.selectors';
 import { select, Store } from '@ngrx/store';
-import { Actions, ofType } from '@ngrx/effects';
 import {
   Breakdown,
   BreakdownPayloadModel,
@@ -67,28 +66,8 @@ export class CloseoutFacade {
   closeoutState$ = this.store.pipe(select(closeoutQuery.getCloseoutState));
   isBusy$ = this.store.select(closeoutQuery.getStatus);
 
-  quoteCreatedSuccess$ = this.actions$.pipe(
-    ofType(CloseoutActions.quoteCreatedSuccess),
-    map((action) => action.quote)
-  );
-
-  quoteCreatedFailure$ = this.actions$.pipe(
-    ofType(CloseoutActions.quoteCreatedFailure),
-    map((action) => action.quote)
-  );
-
-  quoteLoadedSuccess$ = this.actions$.pipe(
-    ofType(CloseoutActions.loadQuotesSuccess),
-    map((action) => action.quotes)
-  );
-
-  quoteLoadedFailure$ = this.actions$.pipe(
-    ofType(CloseoutActions.loadQuotesFailure),
-    map((action) => action.error)
-  );
 
   constructor(
-    private actions$: Actions,
     private store: Store<CloseoutPartialState>
   ) {}
 
@@ -194,16 +173,6 @@ export class CloseoutFacade {
     this.store.dispatch(new CloseoutActions.UpdateQuoteSubPayloadModel(subContractor));
   }
   //END SUBCONTRACTORS
-
-  //BEGIN QUOTES
-  loadQuotes(estimateId: string) {
-    this.store.dispatch(CloseoutActions.loadQuotes({ estimateId: estimateId }));
-  }
-
-  quoteCreated(quote: CloseoutQuote) {
-    this.store.dispatch(CloseoutActions.quoteCreated({ quote: quote }));
-  }
-  //END QUOTES
 
   //BEGIN FINAL PRICING
   loadFinalPricing() {

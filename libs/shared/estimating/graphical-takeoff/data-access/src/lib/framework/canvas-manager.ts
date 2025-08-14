@@ -79,6 +79,7 @@ import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provide
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
 @Injectable({
@@ -135,7 +136,8 @@ export class CanvasManager {
     private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private annotationsApi: AnnotationsApi
   ) {
     fabricExtensionsService.initialize();
 
@@ -453,6 +455,7 @@ export class CanvasManager {
   private tryContinueMultiPageRun(selectedDrawing: Drawing) {
     const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
     if (multiPageRunInfo && selectedDrawing.id !== multiPageRunInfo.revisionId) {
+      this.annotationsApi.resetCurrentAnnotationGroup();
       switch (multiPageRunInfo.groupType) {
         case AnnotationGroupType.manualCountTakeoff: {
           this.sharedGraphicalTakeoffFacade.setCanvasTool({ name: AnnotationGroupType.manualCountTakeoff }, false);

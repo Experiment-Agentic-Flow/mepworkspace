@@ -34,6 +34,7 @@ namespace hcui_e2e.Helpers.AssertHelper
     private Spinners _spinner;
     private SummaryPage _summaryPage;
     private int index = 0;
+    private int indexFullscreenAndSplitWindows = 2;
     private AddItemsToFavoritesListsPage _addItemsToFavoritesListsPage;
 
     public AssertHelper(AddItemsToFavoritesListsPage addItemsToFavoritesListsPage, AuditTrailPage auditTrailPage, DrawingsPage drawingsPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, SettingsStylesPage settingsStylesPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
@@ -66,7 +67,11 @@ namespace hcui_e2e.Helpers.AssertHelper
       int lineItemRowIndex,
       bool companyWBS = false,
       string wbsTag = "WBS",
-      bool scrollRequired = true, bool typicalGraphical = false, bool necessaryToMultiDuplicate = false)
+      bool scrollRequired = true,
+      bool typicalGraphical = false,
+      bool necessaryToMultiDuplicate = false,
+      bool scrollFullscreenAndSplitWindows = false,
+      bool necessaryToScrollRight = false)
     {
       var assertionFailures = new List<string>();
 
@@ -109,6 +114,12 @@ namespace hcui_e2e.Helpers.AssertHelper
           _auditTrailPage.ClickScrollBar(index);
           _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
         }
+      }
+
+      if (scrollFullscreenAndSplitWindows)
+      {
+        _auditTrailPage.ClickScrollBar(indexFullscreenAndSplitWindows);
+        _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
       }
 
       if (estimateLineItemData.MeasureType == "Count Based")
@@ -162,6 +173,11 @@ namespace hcui_e2e.Helpers.AssertHelper
       if (necessaryToMultiDuplicate)
       {
         _auditTrailPage.ClickScrollBar(index);
+        _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
+      }
+      if (scrollFullscreenAndSplitWindows && necessaryToScrollRight)
+      {
+        _auditTrailPage.ClickScrollBar(indexFullscreenAndSplitWindows);
         _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
       }
       if (assertionFailures.Any())
@@ -376,13 +392,12 @@ namespace hcui_e2e.Helpers.AssertHelper
       }
     }
 
-    public void VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowIndex)
+    public void VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowIndex, bool necessaryOnlyGraphical = false)
     {
-      WaitForWhiteAndTinySpinners();
+      if (necessaryOnlyGraphical)
+        _contentSearchPage.ClickAuditTrailLink();
 
-      _contentSearchPage.ClickAuditTrailLink();
-
-      WaitForWhiteAndTinySpinners();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
 
       AssertHelper_AuditTrailGrid(regionIndustry, estimateLineItemData, lineItemRowIndex);
 
@@ -686,7 +701,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       Assert.Equal(userValueData.TotalLabor, _summaryPage.ReturnTotalLaborInFooter());
     }
 
-    public void VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(string regionIndustry, EstimateLineItemData userValueData, bool graphicalTakeOff = false, bool validateTwoLines = false)
+    public void VerifyCompanyValuesAreUpdatedWithUserValuesInAuditTrail(string regionIndustry, EstimateLineItemData userValueData, bool graphicalTakeOff = false, bool validateTwoLines = false, bool scrollRequired = false, bool scrollFullscreenAndSplitWindows = false)
     {
       if (graphicalTakeOff)
       {
@@ -697,10 +712,24 @@ namespace hcui_e2e.Helpers.AssertHelper
         _navigationMenuPage.ClickTakeoffLink();
       }
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 0);
-      if (validateTwoLines)
+
+      if (scrollFullscreenAndSplitWindows)
       {
-        AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 1);
+        AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 0, companyWBS: false,
+                           wbsTag: "", scrollRequired: false, scrollFullscreenAndSplitWindows: true);
+        if (validateTwoLines)
+        {
+          AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 1, companyWBS: false,
+                             wbsTag: "", scrollRequired: false, scrollFullscreenAndSplitWindows: true);
+        }
+      }
+      else
+      {
+        AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 0);
+        if (validateTwoLines)
+        {
+          AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 1);
+        }
       }
     }
   }
