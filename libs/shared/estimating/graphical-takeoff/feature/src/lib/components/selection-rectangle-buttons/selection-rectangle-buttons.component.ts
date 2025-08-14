@@ -41,10 +41,10 @@ export class SelectionRectangleButtonsComponent {
 
     if (!selectionUrl) {
       console.error('No selection rectangle available to submit.');
-      return;
     }
-
-    this.onSubmit.emit({drawingSnapshotUrl: selectionUrl});
+    else{
+      this.onSubmit.emit({drawingSnapshotUrl: selectionUrl});
+    }
 
     event.stopPropagation(); // Prevent event bubbling
   }
