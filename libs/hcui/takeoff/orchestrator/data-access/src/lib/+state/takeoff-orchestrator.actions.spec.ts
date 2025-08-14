@@ -283,6 +283,30 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
+  it('should return includeAnnotation action', () => {
+    expect(
+      TakeoffOrchestratorActions.includeAnnotation({
+        updateTakeoffInformation: {
+          estimateId: 'estimateId',
+          estimateLineItemQuantityUpdates: [
+            {
+              estimateLineItemId: 'lineItemId',
+              length: 10,
+              count: 2,
+            },
+          ],
+          annotationGroups: [],
+        },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Include Annotation');
+  });
+
+  it('should return includeAnnotationFailed action', () => {
+    expect(TakeoffOrchestratorActions.includeAnnotationFailed({ errorMessage: 'error' }).type).toBe(
+      '[TakeoffOrchestrator] Include Annotation Failed'
+    );
+  });
+
   it('should return updateTakeoffByScaleChangeSuccess action', () => {
     expect(
       TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({

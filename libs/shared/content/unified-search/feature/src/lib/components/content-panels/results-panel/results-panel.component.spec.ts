@@ -354,6 +354,7 @@ describe('ResultsPanelComponent', () => {
       componentCreatorService.loadComponent = () => of(resultsComponentMock);
 
       const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.componentInstance.options.pageSize = null;
       fixture.detectChanges();
 
       expect(resultsComponentMock.pageSize).toEqual(10);

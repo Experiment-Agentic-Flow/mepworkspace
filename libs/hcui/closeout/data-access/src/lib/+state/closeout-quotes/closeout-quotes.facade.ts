@@ -1,0 +1,66 @@
+import { Injectable } from "@angular/core";
+import { Actions, ofType } from "@ngrx/effects";
+import * as CloseoutQuotesActions from './closeout-quotes.actions';
+import { map } from "rxjs";
+import { CloseoutPartialState } from "../closeout.reducer";
+import { Store } from "@ngrx/store";
+import { CloseoutQuote } from "../../models";
+
+@Injectable({
+  providedIn: 'root',
+})
+export class CloseoutQuotesFacade {
+  constructor(
+    private actions$: Actions,
+    private store: Store<CloseoutPartialState>,
+  ) {}
+
+  // Quote related selectors for UI
+  quoteCreatedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.quoteCreatedSuccess),
+    map((action) => action.quote)
+  );
+
+  quoteCreatedFailure$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.quoteCreatedFailure),
+    map((action) => action.quote)
+  );
+
+  quoteLoadedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.loadQuotesSuccess),
+    map((action) => action.quotes)
+  );
+
+  quoteLoadedFailure$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.loadQuotesFailure),
+    map((action) => action.error)
+  );
+
+  quoteUpdatedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.updateQuoteCostSuccess), // Add other update successes here once added to trigger update on the UI
+    map((action) => {
+      return {
+        quoteId: action.quoteId,
+        cost: action.cost,
+        netCost: action.netCost,
+        quoteTotal: action.quoteTotal
+      };
+    })
+  );
+
+  startQuotesSignalR(estimateId: string) {
+    this.store.dispatch(CloseoutQuotesActions.createQuotesSignalR({ estimateId }));
+  }
+
+  loadQuotes(estimateId: string) {
+    this.store.dispatch(CloseoutQuotesActions.loadQuotes({ estimateId: estimateId }));
+  }
+
+  quoteCreated(quote: CloseoutQuote) {
+    this.store.dispatch(CloseoutQuotesActions.quoteCreated({ quote: quote }));
+  }
+
+  updateQuoteCost(estimateId: string, quoteId: string, cost: number) {
+    this.store.dispatch(CloseoutQuotesActions.updateQuoteCost({ estimateId, quoteId, cost }));
+  }
+}

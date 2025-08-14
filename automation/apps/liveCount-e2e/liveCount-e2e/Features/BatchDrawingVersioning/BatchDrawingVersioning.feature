@@ -39,7 +39,7 @@ Scenario:Verify that drawing names cannot be duplicated for both current and pre
   Given the estimator for LcSelenium has logged in
   And the estimator uploads multiple drawings and selects a drawing to version <versionCount> times
   When the estimator choose to Update the name of the current drawing and previous drawing
-  Then the validation error message Please enter a unique drawing name should be displayed
+  Then the validation error message Drawing number and name combination must be unique should be displayed
 
   Examples: 
   | unitOfMeasure           | versionCount |

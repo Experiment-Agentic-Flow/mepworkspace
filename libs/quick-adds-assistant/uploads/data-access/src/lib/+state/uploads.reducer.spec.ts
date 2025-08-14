@@ -33,6 +33,9 @@ describe('Uploads Reducer', () => {
         },
         failedToLoadUploads: false,
         failedToUploadCSVFile: false,
+        isResumed: false,
+        isPaused: false,
+        isCancelled: false,
       },
       action
     );
@@ -59,6 +62,9 @@ describe('Uploads Reducer', () => {
         },
         failedToLoadUploads: false,
         failedToUploadCSVFile: false,
+        isResumed: false,
+        isPaused: false,
+        isCancelled: false,
       };
 
       const action = UploadsActions.updateUploadsState({ restoredState });
@@ -251,6 +257,87 @@ describe('Uploads Reducer', () => {
 
       const newState = uploadsReducer(initialState, action);
       expect(newState.uploads).toEqual(emptyPaginatedState);
+    });
+  });
+
+  describe('Pause', () => {
+    it('should set isPaused to false', () => {
+      const action = UploadsActions.pause({  fileUploadId: 1, fileName: 'test' });
+      const newState = uploadsReducer(initialState, action);
+
+      expect(newState.isPaused).toBeFalsy();
+    });
+  });
+
+  describe('Pause Success', () => {
+    it('should set isPaused to true', () => {
+      const action = UploadsActions.pauseSuccess();
+      const newState = uploadsReducer(initialState, action);
+
+      expect(newState.isPaused).toBeTruthy();
+    });
+  });
+
+  describe('Pause Failure', () => {
+    it('should set isPaused to false', () => {
+      const action = UploadsActions.pauseFailure({ errorMessage: 'Failed to pause' });
+      const newState = uploadsReducer(initialState, action);
+
+      expect(newState.isPaused).toBeFalsy();
+    });
+  });
+
+  describe('Resume', () => {
+    it('should set isResumed to false', () => {
+      const action = UploadsActions.resume({  fileUploadId: 1 });
+      const newState = uploadsReducer(initialState, action);
+
+      expect(newState.isResumed).toBeFalsy();
+    });
+  });
+
+  describe('Resume Success', () => {
+    it('should set isResumed to true', () => {
+      const action = UploadsActions.resumeSuccess();
+      const newState = uploadsReducer(initialState, action);
+
+      expect(newState.isResumed).toBeTruthy();
+    });
+  });
+
+  describe('Resume Failure', () => {
+    it('should set isResumed to false', () => {
+      const action = UploadsActions.resumeFailure({ errorMessage: 'Failed to resume' });
+      const newState = uploadsReducer(initialState, action);
+
+      expect(newState.isResumed).toBeFalsy();
+    });
+  });
+
+  describe('Cancel', () => {
+    it('should set isCancelled to false', () => {
+      const action = UploadsActions.cancel({  fileUploadId: 1, fileName: 'test' });
+      const newState = uploadsReducer(initialState, action);
+
+      expect(newState.isCancelled).toBeFalsy();
+    });
+  });
+
+  describe('Cancel Success', () => {
+    it('should set isCancelled to true', () => {
+      const action = UploadsActions.cancelSuccess();
+      const newState = uploadsReducer(initialState, action);
+
+      expect(newState.isCancelled).toBeTruthy();
+    });
+  });
+
+  describe('Cancel Failure', () => {
+    it('should set isCancelled to false', () => {
+      const action = UploadsActions.cancelFailure({ errorMessage: 'Failed to cancel' });
+      const newState = uploadsReducer(initialState, action);
+
+      expect(newState.isCancelled).toBeFalsy();
     });
   });
 });
