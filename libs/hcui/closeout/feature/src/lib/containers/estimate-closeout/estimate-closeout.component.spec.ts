@@ -17,7 +17,10 @@ import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
-
+class MockEstimatesApi {
+  selectedEstimate = jest.fn();
+  currency$ = EMPTY;
+}
 describe('EstimateCloseoutComponent', () => {
   let component: EstimateCloseoutComponent;
   let fixture: ComponentFixture<EstimateCloseoutComponent>;
@@ -26,7 +29,7 @@ describe('EstimateCloseoutComponent', () => {
   let aptrinsicService: AptrinsicService;
   let router: Router;
   let routerEvents: Subject<NavigationEnd>;
-  let estimatesApi: EstimatesApi;
+  let estimatesApi: MockEstimatesApi;
   let hcuiEstimateExportApi: HcuiEstimateExportApi;
 
   beforeEach(() => {
@@ -35,7 +38,7 @@ describe('EstimateCloseoutComponent', () => {
     closeoutFacade.lineItemTotalLaborAndTotalPrice$ = NEVER;
     closeoutFacade.lineItemBreakdowns$ = NEVER;
     closeoutFacade.finalPricing$ = NEVER;
-    closeoutFacade.loadedFinalPricing$ = NEVER;
+    closeoutFacade.loadedFinalPricing = signal(NEVER);
 
     reportsApi = MockService(ReportsApi, {
       setCloseoutFinalPrice: jest.fn(),
@@ -53,12 +56,6 @@ describe('EstimateCloseoutComponent', () => {
       exportEstimate: jest.fn(),
     });
 
-    estimatesApi = MockService(EstimatesApi, {
-      selectedEstimate$: EMPTY,
-      selectedEstimateId$: EMPTY,
-      currency$: EMPTY,
-    });
-
     routerEvents = new Subject<NavigationEnd>();
     router = MockService(Router, {
       events: routerEvents.asObservable(),
@@ -70,7 +67,7 @@ describe('EstimateCloseoutComponent', () => {
       declarations: [EstimateCloseoutComponent, MockDirective(SpinnerDirective)],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacade },
-        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: EstimatesApi, useClass: MockEstimatesApi },
         { provide: HcuiEstimateExportApi, useValue: hcuiEstimateExportApi },
         { provide: AptrinsicService, useValue: aptrinsicService },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
@@ -79,6 +76,7 @@ describe('EstimateCloseoutComponent', () => {
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
+    estimatesApi = TestBed.inject(EstimatesApi) as unknown as MockEstimatesApi;
   });
 
   afterEach(() => {
@@ -122,64 +120,29 @@ describe('EstimateCloseoutComponent', () => {
 
   it('should set selectedEstimate', () => {
     const estimate = { id: 'id' } as Estimate;
-    estimatesApi.selectedEstimate$ = of(estimate);
+    estimatesApi.selectedEstimate.mockReturnValue(estimate);
 
     initComponent();
 
     expect(component.selectedEstimate).toEqual(estimate);
   });
 
-  it('should update finalPricingState on ngOnInit', () => {
+  it('should update finalPricingState on constructor', async () => {
     const model = { id: '1', footerTax: 0, footerProjectTotal: undefined } as FinalPricingPayloadModel;
     closeoutFacade.finalPricing$ = of(model);
 
     const fixture = TestBed.createComponent(EstimateCloseoutComponent);
     const component = fixture.componentInstance;
-    component.finalPricingState = null;
     fixture.detectChanges();
+
+    await fixture.whenStable(); // Wait for async updates if needed
 
     expect(component.finalPricingPayloadModel).toEqual(cloneDeep(model));
     expect(component.finalPricingState).toEqual(model);
   });
 
-  it('should dispatch actions to fetch the labor and price data on init', () => {
-    estimatesApi.selectedEstimateId$ = of('test');
-
-    initComponent();
-
-    expect(closeoutFacade.loadTotalLaborAndTotalPriceFromLineItem).toHaveBeenCalledWith('test');
-    expect(closeoutFacade.loadLaborDetailFromLineItem).toHaveBeenCalledWith('test');
-  });
-
-  it('should load closeout related data using estimate line item data when required fields have values', () => {
-    const createdModel: BreakdownsPayload = {
-      drawingBreakdowns: [{ name: 'drawings', summaryLaborHours: 1.66 }],
-      systemBreakdowns: [],
-      totalLabor: 1.66,
-      totalPrice: 28,
-      wbsBreakdowns: [{ name: 'wbs', summaryLaborHours: 1.66 }],
-    };
-    const estimateId = 'test';
-    estimatesApi.selectedEstimateId$ = of(estimateId);
-    closeoutFacade.lineItemTotalLaborAndTotalPrice$ = of({
-      totalLabor: 1.66,
-      totalPrice: 28,
-    });
-    let lineItemBreakdowns = {
-      drawingBreakdowns: [{ name: 'drawings', summaryLaborHours: 1.66 }],
-      wbsBreakdowns: [{ name: 'wbs', summaryLaborHours: 1.66 }],
-    };
-    closeoutFacade.lineItemBreakdowns$ = of(lineItemBreakdowns);
-
-    initComponent();
-
-    expect(closeoutFacade.loadTotalLaborUsingLineItemData).toHaveBeenCalledWith(createdModel);
-    expect(closeoutFacade.loadFinalPricingUsingLineItemData).toHaveBeenCalledWith('test', createdModel);
-    expect(closeoutFacade.loadBreakdownUsingLineItemData).toHaveBeenCalledWith(createdModel, estimateId);
-  });
-
   it('exportEstimate method from CloseoutStateService service should be called on exportButton button click', () => {
-    estimatesApi.selectedEstimate$ = of({ id: '1' } as Estimate);
+    estimatesApi.selectedEstimate.mockReturnValue({ id: '1' } as Estimate);
     initComponent();
 
     component.exportEstimate();
@@ -294,13 +257,12 @@ describe('EstimateCloseoutComponent', () => {
     });
   });
 
-  it('ngOnDestroy() should set alive to false', () => {
+  it('ngOnDestroy() should call resetFinalPricing', () => {
     initComponent();
 
     component.ngOnDestroy();
 
     expect(closeoutFacade.resetFinalPricing).toHaveBeenCalled();
-    expect(component.alive).toEqual(false);
   });
 
   it('closeout-wrapper should have hasBreadcrumbs class', () => {

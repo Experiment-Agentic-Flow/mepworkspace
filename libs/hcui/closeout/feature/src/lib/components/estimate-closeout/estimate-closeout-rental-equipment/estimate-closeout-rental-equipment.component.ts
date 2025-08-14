@@ -1,10 +1,10 @@
 import { cloneDeep } from 'lodash';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, EquipmentPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { Component, OnInit, OnDestroy } from '@angular/core';
-import { combineLatest, Observable } from 'rxjs';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
+import { Observable } from 'rxjs';
 import { diff } from 'deep-object-diff';
-import { filter, map, take, takeWhile } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -13,56 +13,40 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-estimate-closeout-rental-equipment',
   templateUrl: './estimate-closeout-rental-equipment.component.html',
   styleUrls: ['./estimate-closeout-rental-equipment.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestroy {
+  private closeoutFacade = inject(CloseoutFacade);
+  private aptrinsic = inject(AptrinsicService);
+  private estimatesApi = inject(EstimatesApi);
+
   currency$ = this.estimatesApi.currency$;
   currencySymbol$: Observable<string>;
 
-  alive = true;
   equipmentState: EquipmentPayloadModel;
   updatedEquipmentPayload: EquipmentPayloadModel;
-  estimateId: string;
+  selectedEstimateId = this.estimatesApi.selectedEstimateId();
 
   //aptrinsic required fields
   index: number;
   key: string;
   value: number;
 
-  constructor(
-    private closeoutFacade: CloseoutFacade,
-    private aptrinsic: AptrinsicService,
-    private estimatesApi: EstimatesApi
-  ) {}
-
   ngOnInit(): void {
-    this.closeoutFacade.loadEquipment();
-
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
-      map((data) => {
-        return getCurrencySymbol(data.toString(), 'narrow');
-      })
+      map((data) => getCurrencySymbol(data.toString(), 'narrow'))
     );
 
-    combineLatest([this.closeoutFacade.equipment$, this.closeoutFacade.loadedEquipment$])
-      .pipe(
-        takeWhile(() => this.alive),
-        filter(([rentalEquipment, loadedEquipment]) => loadedEquipment === true)
-      )
-      .subscribe(([rentalEquipment, loadedEquipment]) => {
-        this.updatedEquipmentPayload = cloneDeep(rentalEquipment);
-        this.equipmentState = rentalEquipment;
-      });
-
-    this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
-      this.estimateId = selectedEstimate.id;
+    this.closeoutFacade.equipment$.subscribe((rentalEquipment) => {
+      this.updatedEquipmentPayload = cloneDeep(rentalEquipment);
+      this.equipmentState = rentalEquipment;
     });
   }
 
   onSaveEquipment(e: EquipmentPayloadModel) {
     this.handleEquipmentChange(e);
-    this.closeoutFacade.saveEquipmentUsingLineItemData(e, this.estimateId);
+    this.closeoutFacade.saveEquipmentUsingLineItemData(e, this.selectedEstimateId);
   }
 
   handleEquipmentChange(equipment: EquipmentPayloadModel) {
@@ -138,6 +122,5 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
 
   ngOnDestroy(): void {
     this.closeoutFacade.unloadEquipment();
-    this.alive = false;
   }
 }
