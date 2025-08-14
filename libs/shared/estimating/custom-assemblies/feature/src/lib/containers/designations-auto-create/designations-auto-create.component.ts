@@ -65,4 +65,8 @@ export class DesignationsAutoCreateComponent {
   onCloseSchedulesPanel() {    
     this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
+
+  onSelectionRectangleSubmit(e) {
+    console.log('snapshotUrl', e.drawingSnapshotUrl);
+  }
 }
