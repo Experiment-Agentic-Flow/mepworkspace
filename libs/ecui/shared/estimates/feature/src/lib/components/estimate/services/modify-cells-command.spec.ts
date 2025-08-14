@@ -60,8 +60,4 @@ describe('ModifyCellsCommand', () => {
       expect(state.isDisabled).toBeTrue();
       expect(state.isHidden).toBeTrue();
     });    
-
-    afterAll(() => {
-      TestBed.resetTestingModule();
-    });    
 });

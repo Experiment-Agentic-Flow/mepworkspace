@@ -36,6 +36,9 @@ import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard
 import { EffectsModule } from '@ngrx/effects';
 import { GridOptions, RowHeight, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { AutoCompleteCustomEditor } from './spreadsheet.component';
+import { SpreadsheetRowCellCommandNames } from './spreadsheet-command/spreadsheetrowcell-commandnames';
+import { SpreadsheetColumnCommandNames } from './spreadsheet-command/spreadsheetcolumn-commandnames';
+import { EstimateItemCommandNames } from './estimate/estimateitem-commandnames';
 
 class TestItem {
   typeId: string;
@@ -986,6 +989,41 @@ describe(SpreadsheetComponent.name, () => {
     component.ngAfterViewInit();
     expect(serviceSpyOn).toHaveBeenCalled();
   }); 
+
+  describe('menu commands', () => {
+    const commands = [
+      SpreadsheetColumnCommandNames.EditColumnFormat, 
+      SpreadsheetColumnCommandNames.EditColumnLabel,
+      SpreadsheetColumnCommandNames.InsertColumnLeft,
+      SpreadsheetColumnCommandNames.InsertColumnRight,
+      SpreadsheetColumnCommandNames.HideColumn,
+      SpreadsheetColumnCommandNames.RemoveColumn,
+      SpreadsheetColumnCommandNames.SetFrozenColumn,
+      SpreadsheetColumnCommandNames.ClearFrozenColumn,
+      SpreadsheetRowCellCommandNames.ClipboardCopy,
+      SpreadsheetRowCellCommandNames.ClipboardCut,
+      SpreadsheetRowCellCommandNames.ClipboardPaste,
+      SpreadsheetRowCellCommandNames.Delete,
+      SpreadsheetRowCellCommandNames.ClipboardPasteInsert,
+      SpreadsheetRowCellCommandNames.Filldown,
+      SpreadsheetRowCellCommandNames.ModifyCells,
+      EstimateItemCommandNames.EstimateItemExplorer,
+      EstimateItemCommandNames.RepriceEstimateItem,
+      EstimateItemCommandNames.RepriceCostLibraryItem,
+      SpreadsheetRowCellCommandNames.ExpandAllRows,
+      SpreadsheetRowCellCommandNames.CollapseAllRows,
+      SpreadsheetRowCellCommandNames.ExpandRow,
+      SpreadsheetRowCellCommandNames.CollapseRow,
+    ];
+
+    commands.forEach((command) => {
+      it('should check menu: ' + command, ()=> {
+        let item = component.menu.menuItems.find((item) => item.name === command);
+        expect(item).toBeDefined();
+        expect(item.caption).toBeDefined();
+      });
+    });
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();
