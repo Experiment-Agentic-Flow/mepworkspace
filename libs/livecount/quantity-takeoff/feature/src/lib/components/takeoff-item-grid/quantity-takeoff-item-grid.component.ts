@@ -884,7 +884,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  onAddTakeoffItemOrElementClick(isTakeoffElementButtonClick?: boolean) {
+ onAddTakeoffItemOrElementClick(isTakeoffElementButtonClick?: boolean) {
     //on Add Item Click, deselect the annotation selected
     this.selectedTakeoffId.emit(clearSelectedAnnotation);
     if (isTakeoffElementButtonClick) {
@@ -898,11 +898,24 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           scrollable.scrollTo({ top: 0, left: 0 }); // Properly scroll to the top position
         }
         
-        // Always add the row, even if scrolling fails
+        // Repaint the grid to ensure proper rendering after scrolling
+        this.mepGrid.dxGrid.instance.repaint();
+        
+        // Configure the editing options to ensure new rows are added at the top
+        const currentEditingOptions = this.mepGrid.dxGrid.instance.option('editing');
+        this.mepGrid.dxGrid.instance.option('editing', {
+          ...currentEditingOptions,
+          newRowPosition: 'first' // Make sure new rows are added at the top
+        });
+        
+        // Use setTimeout to ensure scroll completes before adding the row
         setTimeout(() => {
-          // Adding a small delay ensures the scrolling has completed
+          // Add row (will be added at the top due to newRowPosition setting)
           this.mepGrid.dxGrid.instance.addRow();
-        }, 50); // Increased delay to ensure scrolling completes
+          
+          // Refresh the grid view to make sure the new row is visible
+          this.mepGrid.dxGrid.instance.refresh();
+        }, 100);
         
         // The grid will handle showing the row in edit mode since we configured
         // newRowHasExclusivity: true in the editing options
@@ -910,7 +923,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       this.isAddNewTakeoffItemRowVisibleSubject.next(true);
     }
   }
-  
+
   onAddTakeoffItemCancel() {
     // Cancel the editing state in the grid
     if (this.mepGrid && this.mepGrid.dxGrid && this.mepGrid.dxGrid.instance) {
