@@ -102,14 +102,36 @@ describe('SelectionRectangleButtonsComponent', () => {
   });
 
   describe('onOkButtonClicked', () => {
-    it('should prevent event bubbling on Ok button click', () => {
+    it('should emit the base 64 url of the selection', async () => {
       const event = new MouseEvent('click');
       jest.spyOn(event, 'stopPropagation');
+      jest.spyOn(selectionRectangleService, 'getSelectionAsImageUrl').mockReturnValue(Promise.resolve('mockImageUrl'));
       initComponent();
+      jest.spyOn(component.onSubmit, 'emit');
 
-      component.onOkButtonClicked(event);
+      await component.onOkButtonClicked(event);
 
+      expect(selectionRectangleService.getSelectionAsImageUrl).toHaveBeenCalled();
+      expect(component.onSubmit.emit).toHaveBeenCalledWith({ drawingSnapshotUrl: 'mockImageUrl' });
       expect(event.stopPropagation).toHaveBeenCalled();
+    });
+
+    it('should not emit the base 64 url of the selection if the selection url is invalid', async () => {
+      const event = new MouseEvent('click');
+      const consoleSpy = jest.spyOn(console, 'error');
+      jest.spyOn(event, 'stopPropagation');
+      jest.spyOn(selectionRectangleService, 'getSelectionAsImageUrl').mockReturnValue(Promise.resolve(null));
+      initComponent();
+      jest.spyOn(component.onSubmit, 'emit');
+
+      await component.onOkButtonClicked(event);
+
+      expect(selectionRectangleService.getSelectionAsImageUrl).toHaveBeenCalled();
+      expect(component.onSubmit.emit).not.toHaveBeenCalled();
+      expect(event.stopPropagation).toHaveBeenCalled();
+      expect(consoleSpy).toHaveBeenCalledWith('No selection rectangle available to submit.');
+
+      consoleSpy.mockRestore();
     });
   });
 
