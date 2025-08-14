@@ -23,12 +23,26 @@ export enum ModifyCellsWarning {
   TextTooLong = "textTooLong",
 }
 
+export class ModifyCellsCellData {
+  rowIndex: number;
+  columnIndex: number;
+
+  fieldName: string;
+  dataType: DataType;
+  value: string | number;
+
+  constructor(rowIndex : number, columnIndex : number) {
+    this.rowIndex = rowIndex;
+    this.columnIndex = columnIndex;
+  }  
+}
+
 export class ModifyCellsState {
   modalAdapter: ModalAdapter;
+  selectedCells: ModifyCellsCellData[] = []
   operation = ModifyCellsOperation.Replace;
   operations: ModifyCellsOperation[] = [];
   value: string | number | boolean;
-  numberOfCells: number;
   skipEmptyCells = false;  
   dataType: DataType;
   maxTextValueLength: number;

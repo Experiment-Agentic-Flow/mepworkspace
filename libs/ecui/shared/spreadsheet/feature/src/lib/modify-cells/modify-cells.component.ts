@@ -156,7 +156,9 @@ export class ModifyCellsComponent implements OnDestroy {
     
     value = this.isStringData ? this.textInputLogic.value : this.textInputLogic.floatingPointValue;
 
-    this.modifyCellsState.modalAdapter.confirmClicked({ operation: this.modifyCellsState.operation, skipEmptyCells: this.skipEmptyCells, value: value});
+    // run pre-flight check on the data
+
+    this.modifyCellsState.modalAdapter.confirmClicked({ operation: this.modifyCellsState.operation, skipEmptyCells: this.skipEmptyCells, value: value });
   }
 
   onCancelClicked() {
