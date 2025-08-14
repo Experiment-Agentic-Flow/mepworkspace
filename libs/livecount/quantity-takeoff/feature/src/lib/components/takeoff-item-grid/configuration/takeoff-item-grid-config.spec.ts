@@ -845,8 +845,10 @@ describe('TakeoffItemGridConfig', () => {
       config = TestBed.inject(TakeoffItemGridConfig);
       opfsService = TestBed.inject(QuantityTakeoffOPFSService);
 
+      jest.spyOn(console, 'error').mockImplementation(() => {});
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateElement').mockResolvedValue(true);
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateItem').mockResolvedValue(true);
+      jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateElementOnItemTypeChange').mockResolvedValue(true);
 
       config.loadedItems = [
         {
@@ -868,6 +870,18 @@ describe('TakeoffItemGridConfig', () => {
           origin: OriginType.model3D,
           count: { value: 1 },
           parentId,
+          'height,Dimensions': { value: 10, isManuallyEdited: false },
+        } as ConnectFileItem,
+      ]);
+      (config as any).loadedElementsMap.set(key, [
+        {
+          id: 'Element_1',
+          itemDescription: 'Element 1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: { value: 1 },
+          parentId: key,
           'height,Dimensions': { value: 10, isManuallyEdited: false },
         } as ConnectFileItem,
       ]);
@@ -1008,6 +1022,66 @@ describe('TakeoffItemGridConfig', () => {
       expect(console.error).toHaveBeenCalledWith(
         `Failed to update processed items or elements for estimate ${selectedEstimateId}`
       );
+    });
+
+    it('should handle primitive item type updates on parent and propagate to children', async () => {
+      // Setup - Mock service to update child elements
+      jest
+        .spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateElementOnItemTypeChange')
+        .mockImplementation(async (parentId, propertyName, value) => {
+          const childElements = (config as any).loadedElementsMap.get(parentId);
+          if (childElements) {
+            childElements.forEach(child => child[propertyName] = value);
+          }
+          return true;
+        });
+
+      // Act
+      const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, { itemType: 'door' });
+      
+      // Assert
+      expect(config.loadedItems[0].itemType).toBe('door');
+      expect(typeof config.loadedItems[0].itemType).toBe('string');
+      expect(quantityTakeoffOPFSServiceStub.updateEstimateItem).toHaveBeenCalledWith(
+        selectedEstimateId,
+        key,
+        'itemType',
+        'door'
+      );
+      expect(quantityTakeoffOPFSServiceStub.updateEstimateElementOnItemTypeChange).toHaveBeenCalledWith(
+        key,
+        'itemType',
+        'door'
+      );
+      expect(config[`loadedElementsMap`].get(key)[0].itemType).toBe('door');
+      expect(result).toBe(true);
+    });
+
+    it('should return false if itemType update propagation fails', async () => {
+      // Setup
+      const values = { itemType: 'door' };
+      
+      // Mock services - item update succeeds but element propagation fails
+      jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateItem').mockResolvedValue(true);
+      jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateElementOnItemTypeChange').mockResolvedValue(false);
+      
+      // Act
+      const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, values);
+      
+      // Assert
+      expect(config.loadedItems[0].itemType).toBe('door');
+      expect(quantityTakeoffOPFSServiceStub.updateEstimateItem).toHaveBeenCalledWith(
+        selectedEstimateId,
+        key,
+        'itemType',
+        'door'
+      );
+      expect(quantityTakeoffOPFSServiceStub.updateEstimateElementOnItemTypeChange).toHaveBeenCalledWith(
+        key,
+        'itemType',
+        'door'
+      );
+      expect(result).toBe(false);
     });
   });
 

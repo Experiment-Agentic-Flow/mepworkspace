@@ -1,9 +1,8 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AfterViewInit, Component, ElementRef, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { Subject, Subscription } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-rename-drawing',
@@ -11,29 +10,27 @@ import { takeUntil } from 'rxjs/operators';
   styleUrls: ['./rename-drawing.component.scss'],
   standalone: false,
 })
-export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit {
+export class RenameDrawingComponent implements AfterViewInit {
   @ViewChild('numberText') numberText: ElementRef<HTMLInputElement>;
-  readonly unsubscribe$ = new Subject<void>();
-  renameDrawingForm: FormGroup;
-  submitted = false;
-  duplicateName = false;
+  renameDrawingForm: FormGroup<{
+    numberText: FormControl<string>;
+    drawingName: FormControl<string>;
+  }>;
+  duplicateNameAndNumber = false;
   selectedDrawing: Drawing;
   unchangedValue = true;
-  private renameDrawingFormValueChangesSubscription: Subscription | undefined;
 
   constructor(
     private drawingsFacade: DrawingsFacade,
-    private drawingsService: DrawingsService,
-    public formBuilder: FormBuilder
-  ) {}
-
-  ngOnInit(): void {
-    this.renameDrawingForm = this.formBuilder.group({
-      numberText: [''],
-      drawingName: ['', [Validators.required]],
+    private drawingsService: DrawingsService
+  ) {
+    this.renameDrawingForm = new FormGroup({
+      numberText: new FormControl(''),
+      drawingName: new FormControl('', [Validators.required]),
     });
+
     // Populating the input value with the selected drawing's name
-    this.drawingsFacade.selectedDrawing$.pipe(takeUntil(this.unsubscribe$)).subscribe((drawing) => {
+    this.drawingsFacade.selectedDrawing$.pipe(takeUntilDestroyed()).subscribe((drawing) => {
       this.selectedDrawing = drawing;
       this.renameDrawingForm.patchValue({
         numberText: this.selectedDrawing?.numberText,
@@ -41,74 +38,51 @@ export class RenameDrawingComponent implements OnInit, OnDestroy, AfterViewInit 
       });
     });
 
-    this.renameDrawingForm
-      .get('drawingName')
-      ?.valueChanges.pipe(takeUntil(this.unsubscribe$))
-      .subscribe((newDrawingName) => {
-        const hasDrawingNameChanged = newDrawingName !== this.selectedDrawing.name;
+    this.renameDrawingForm.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      const newDrawingName = this.renameDrawingForm.value.drawingName?.trim();
+      const hasDrawingNameChanged = newDrawingName !== this.selectedDrawing.name;
 
-        if (hasDrawingNameChanged) {
-          this.duplicateName = false;
-        }
-      });
+      const newDrawingNumberText = this.renameDrawingForm.value.numberText?.trim();
+      const hasNumberTextChanged = newDrawingNumberText !== this.selectedDrawing.numberText;
 
-    this.renameDrawingFormValueChangesSubscription = this.renameDrawingForm.valueChanges.subscribe(
-      (renamedDrawingFormValues) => {
-        const newDrawingNumberText = renamedDrawingFormValues.numberText;
-        const hasNumberTextChanged = newDrawingNumberText !== this.selectedDrawing.numberText;
-        const hasDrawingNameChanged = renamedDrawingFormValues.drawingName !== this.selectedDrawing.name;
-
-        this.unchangedValue = !(hasNumberTextChanged || hasDrawingNameChanged);
-      }
-    );
-  }
-
-  public get showErrorForDuplicateName() {
-    const newDrawingName = this.renameDrawingForm.value.drawingName;
-    return this.duplicateName && this.selectedDrawing.name != newDrawingName;
+      this.unchangedValue = !(hasNumberTextChanged || hasDrawingNameChanged);
+      this.duplicateNameAndNumber = false;
+    });
   }
 
   ngAfterViewInit(): void {
     this.selectInputText();
   }
 
-  ngOnDestroy() {
-    this.unsubscribe$.next();
-  }
-
-  get formControls(): { [key: string]: AbstractControl } {
-    return this.renameDrawingForm.controls;
-  }
-
   onClose(event: Event) {
-    this.submitted = false;
     // Closing the window
     this.drawingsFacade.setRenameDrawingContext('none');
     this.stopEventPropagation(event);
   }
 
   onCommit(event: Event) {
-    this.submitted = true;
-    const newDrawingName: string = this.renameDrawingForm.value.drawingName;
-    const newDrawingNumberText: string = this.renameDrawingForm.value.numberText;
+    const newDrawingName: string = this.renameDrawingForm.value.drawingName?.trim();
+    const newDrawingNumberText: string = this.renameDrawingForm.value.numberText?.trim();
 
     this.drawingsService
-      .drawingNameExists(this.selectedDrawing.estimateId, newDrawingName)
+      .drawingNameAndNumberExists(
+        this.selectedDrawing.estimateId,
+        this.selectedDrawing.id,
+        newDrawingName,
+        newDrawingNumberText
+      )
       .subscribe((duplicateName: boolean) => {
-        this.duplicateName = duplicateName;
-        if (this.duplicateName && this.selectedDrawing.name != newDrawingName) {
+        this.duplicateNameAndNumber = duplicateName;
+
+        if (this.duplicateNameAndNumber) {
           return;
-        } else {
-          this.duplicateName = false;
         }
 
-        if (this.selectedDrawing.name != newDrawingName) {
-          this.drawingsFacade.editDrawingName(this.selectedDrawing.id, newDrawingName, this.selectedDrawing.name);
-        }
-
-        if (this.selectedDrawing.numberText != newDrawingNumberText) {
-          this.drawingsFacade.editDrawingNumberText(
+        if (this.selectedDrawing.name != newDrawingName || this.selectedDrawing.numberText !== newDrawingNumberText) {
+          this.drawingsFacade.editDrawingNameAndNumber(
             this.selectedDrawing.id,
+            newDrawingName,
+            this.selectedDrawing.name,
             newDrawingNumberText,
             this.selectedDrawing.numberText
           );

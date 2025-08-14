@@ -37,7 +37,6 @@
   },
   "drawings": {
     "convertDrawing": "Échec du traitement du dessin",
-    "editDrawingName": "Échec de la mise à jour de l'état du dessin vers ",
     "physicalDrawing": "Dessin physique",
     "physicalDrawingPlaceholder": "Vous pouvez effectuer un décollage contre ces dessins en entrant manuellement les quantités dans votre estimation.",
     "drawingExportError": "Le dessin n'a pas pu être téléchargé. Veuillez réessayer.",

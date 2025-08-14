@@ -18,10 +18,10 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   @Input() showCategories: boolean;
   private unsubscribe = new Subject<void>();
   isExpanded = false;
-  isPathActive = false;
+  isManufProductLineActive = false;
   activeValue: string;
   previousValue: string;
-  width: number;
+  width: number | undefined;
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
   protected readonly DEFAULT_FILTER_VALUE = DEFAULT_FILTER_VALUE;
 
@@ -43,7 +43,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     this.searchFacade.filtersState$.pipe(takeUntil(this.unsubscribe)).subscribe((filterState) => {
       const filterValue = filterState[this.filterType];
       const issetFilter = this.filters.find((filter) => filter.key === filterValue);
-      this.isPathActive = filterState.path !== '';
+      this.isManufProductLineActive = filterState.manufProductLine !== null;
       this.activeValue = issetFilter ? filterValue : DEFAULT_FILTER_VALUE;
     });
   }
@@ -52,8 +52,10 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     if (selectEvent.value === this.activeValue && selectEvent.value !== DEFAULT_FILTER_VALUE ) {
       return;
     }
+    this.width = undefined;
+
     this.searchControlService.setIgnoreToggle(false);
-    if (!this.isPathActive || selectEvent.event) {
+    if (!this.isManufProductLineActive || selectEvent.event) {
       selectEvent.event?.stopPropagation();
       this.queryParamsService.setFilterQuery(
         this.filterType,

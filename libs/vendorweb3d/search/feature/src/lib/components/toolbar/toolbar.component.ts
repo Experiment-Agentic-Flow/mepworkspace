@@ -63,7 +63,7 @@ export class ToolbarComponent implements OnInit {
 
   setQuery(showCategories?: boolean): void {
     this.router.navigate([], {
-      queryParams: { showCategories: showCategories, path: null, mode: SearchViewModes.Filter },
+      queryParams: { showCategories: showCategories, path: null, manufProductLine: null, mode: SearchViewModes.Filter },
       queryParamsHandling: 'merge',
     });
   }
