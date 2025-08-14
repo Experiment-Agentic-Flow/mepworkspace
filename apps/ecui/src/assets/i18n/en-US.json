@@ -1922,6 +1922,28 @@
   },
 
   "spreadsheet": {
+    "modifyCells": {
+      "title": "Modify Selected Cells",
+      "skipZeroCells": "Do not modify zero cells",
+      "skipBlankCells": "Do not modify blank cells",
+      "valueLabel": "Value",
+      "operationsLabel": "Modify Method",
+      "operations": {
+        "replace": "Replace",
+        "addValue": "Add Amount",
+        "addPercentage": "Add Percentage",
+        "multiplyBy": "Multiply By Amount",
+        "prefixText": "Insert text at start",
+        "postfixText": "Append text at end"
+      },
+      "messages": {
+        "notAllowed": "Modify cells is not allowed for the selected cells.",
+        "disallowedCells": "On row {{rowNumber}}, the {{fieldName}} cell is not directly editable.",
+        "mixedDataTypes": "On row {{rowNumber}}, the {{fieldName}} cell is not of the same data type (text or number) as on row {{rowNumber2}}, {{fieldName2}}.",
+        "readonlyCells": "On row {{rowNumber}}, the {{fieldName}} cell is read-only.",
+        "lockedColumn": "On row {{rowNumber}}, the {{fieldName}} cell is in a locked column."
+      }
+    },
     "columnPopup": {
       "formatDateType": "Date Format",
       "formatTimeType": "Time Format",

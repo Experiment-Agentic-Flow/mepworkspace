@@ -1,0 +1,83 @@
+<!-- TODO: this was borrowed from another dialog, should clean it up a bit -->
+<div class="w-100 h-100" style="padding: 40px" *transloco="let tl; read: 'spreadsheet.modifyCells'" (keydown)="onKeyDown($event)">
+  <div class="row">
+    <div id="{{id}}-id" class="modal-title">{{tl('title')}}</div>
+  </div>
+
+  @if (showOperationDropList)
+  {
+    <div style="width: 250px; height: 87px; padding-top: 20px">
+      <input-label [label]="tl('operationsLabel')" inputId="{{id}}-operations-combo" [hasValue]="true" [alwaysShowLabel]="true"></input-label>
+      <bs-combo-box id="{{id}}-operation-combo" [itemFontIcon]="true" [itemsSource]="operationSource" [selectedValue]="selectedOperationId" [disabled]="false"
+        [fontSize]="'14px'" [icon]="'arrow_drop_down'" iconSize="24px" height="37px" width="100%" menuWidth="100%"
+        (onItem)="operationChanged($event)">      
+      </bs-combo-box>
+    </div>
+  }
+
+  @if (showTextInput)
+  {
+    <div style="width: 250px; height: 87px; padding-top: 25px">
+      <text-input 
+        [id]="id + '-input'"
+        [textInput]="textInputLogic"
+        [alwaysShowLabel]="true"
+        [includeMagicLabel]="true"
+        [label]="tl('valueLabel')"
+        [rightPlaceholder]="isPercentOperation ? '%' : ''"
+        [isCssMedium]="true"
+        [escapeKeyReverts]="true"
+        [isBubbleErrorToolTip]="true"
+        [maxLength]="maxLengthInputText + 1"
+        (keyup)="onKeyUpInput($event)">
+      </text-input>
+    </div>
+  }
+
+  @if (showMessage1)
+  {
+  <div id="{{id}}-message1" class="row d-flex align-items-center"
+    style="width: 250px; height: 76px; padding-top: 25px; font-size: 14px;">
+    <span>{{message1}}</span>
+  </div>
+  }
+  @if (showMessage2)
+  {
+  <div id="{{id}}-message2" class="row d-flex align-items-center"
+    style="width: 250px; height: 76px; padding-top: 25px; font-size: 14px;">
+    <span>{{message2}}</span>
+  </div>
+  }
+
+  @if (showSkipEmptyCellsCheckbox)
+  {
+    <div class="row mt-4" style="cursor:pointer">
+      <div class="col-auto mr-2">
+        <custom-checkbox
+          id="checkbox-skip"
+          [value]="'skipEmptyCells'"
+          [checked]="skipEmptyCells"
+          (onCheckbox)="onSkipCheckboxClicked()"
+          [paddingLeft]="22"
+          [disabled]= "false">
+        </custom-checkbox>
+      </div>
+      <div class="col-auto mr-2" (click)="onSkipCheckboxClicked()">
+        {{tl(isStringData ? 'skipBlankCells' : 'skipZeroCells')}}
+      </div>
+    </div>
+  }
+
+  <div id="{{id}}-buttons" class="modal-footer flex-row d-flex justify-content-between" *transloco="let tl2; read: ''" style="margin-top: 40px">
+    <primary-button [text]="tl2('cancelButton')" (onButton)="onCancelClicked()" [isButtonMedium]="true" width="112px"
+      height="32px" borderRadius="2px" [isColorChanged]="true" [id]="id + '-cancel'">
+    </primary-button>
+
+    @if (showOkButton)
+    {
+      <primary-button [text]="tl2('okButton')" [disabled]="okDisabled" (onButton)="onOkClicked()" [isButtonMedium]="true"
+        width="112px" height="32px" borderRadius="2px" [id]="id + '-ok'">
+      </primary-button>
+    }
+  </div>
+</div>

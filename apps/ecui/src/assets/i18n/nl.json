@@ -1908,6 +1908,26 @@
     }
   },
   "spreadsheet": {
+    "modifyCells": {
+      "title": "nl - Modify Selected Cells",
+      "valueLabel": "nl - Value",
+      "operationsLabel": "nl - Modify Method",
+      "operations": {
+        "replace": "nl - Replace",
+        "addValue": "nl - Add Amount",
+        "addPercentage": "nl - Add Percentage",
+        "multiplyBy": "nl - Multiply By Amount",
+        "prefixText": "nl - Insert text at start",
+        "postfixText": "nl - Append text at end"
+      },
+      "messages": {
+        "notAllowed": "nl - Modify cells is not allowed.",
+        "disallowedCells": "nl - One or more selected cells is not directly editable.",
+        "mixedDataTypes": "nl - On row {{rowNumber}}, the {{fieldName}} cell is not of the same data type (text or number) as on row {{rowNumber2}}, {{fieldName2}}.",
+        "readonlyCells": "nl - One or more selected cells is read-only.",
+        "lockedColumn": "nl - One or more selected cells is in a locked column."
+      }
+    },    
     "columnPopup": {
       "formatDateType": "nl - Date Format",
       "formatTimeType": "nl - Time Format",
