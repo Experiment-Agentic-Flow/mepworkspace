@@ -54,6 +54,7 @@ describe('LaborResolverService', () => {
 
   it('should throw error when no estimate is selected', async () => {
     estimatesApi.selectedEstimateId = signal<string | null>(null);
+
     await expect(
       firstValueFrom(
         TestBed.runInInjectionContext(() => LaborResolverService(undefined, undefined)) as Observable<boolean>
@@ -62,11 +63,11 @@ describe('LaborResolverService', () => {
   });
 
   it('should load labor and resolve true on all success actions', async () => {
+    const mockEstimateId = '12345';
     // Simulate selectors emitting required values
     (closeoutFacade.lineItemTotalLaborAndTotalPrice$ as ReplaySubject<any>).next({ totalLabor: 10, totalPrice: 100 });
     (closeoutFacade.lineItemBreakdowns$ as ReplaySubject<any>).next({ drawingBreakdowns: [], wbsBreakdowns: [] });
 
-    // Start resolver
     const resolverPromise = firstValueFrom(
       TestBed.runInInjectionContext(() => LaborResolverService(undefined, undefined)) as Observable<boolean>
     );

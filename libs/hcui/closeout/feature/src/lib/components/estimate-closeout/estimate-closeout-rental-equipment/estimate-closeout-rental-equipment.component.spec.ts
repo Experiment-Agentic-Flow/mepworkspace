@@ -70,14 +70,12 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set rental equipment model with what is coming from the state', () => {
+  it('constructor should subscribe to equipment$ and set updatedEquipmentPayload and equipmentState', () => {
     closeoutFacadeStub.equipment$ = of(rentalEquipmentModelMock);
     closeoutFacadeStub.loadedEquipment$ = of(true);
+
     const fixture = TestBed.createComponent(EstimateCloseoutRentalEquipmentComponent);
     const component = fixture.componentInstance;
-
-    component.equipmentState = null;
-    fixture.detectChanges();
 
     expect(component.updatedEquipmentPayload).toEqual(cloneDeep(rentalEquipmentModelMock));
     expect(component.equipmentState).toEqual(rentalEquipmentModelMock);

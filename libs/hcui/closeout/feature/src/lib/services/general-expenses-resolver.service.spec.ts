@@ -41,10 +41,8 @@ describe('GeneralExpensesResolverService', () => {
   });
 
   it('should throw error when no estimate is selected', async () => {
-    // Arrange
     estimatesApi.selectedEstimateId = signal<string | null>(null);
 
-    // Act & Assert
     await expect(
       firstValueFrom(
         TestBed.runInInjectionContext(() => GeneralExpensesResolverService(undefined, undefined)) as Observable<boolean>
@@ -53,10 +51,8 @@ describe('GeneralExpensesResolverService', () => {
   });
 
   it('should load general expenses and return true on successful load', async () => {
-    // Arrange
     const mockEstimateId = '12345';
-    
-    // Act
+
     const resolverPromise = firstValueFrom(
       TestBed.runInInjectionContext(() => GeneralExpensesResolverService(undefined, undefined)) as Observable<boolean>
     );
@@ -64,20 +60,15 @@ describe('GeneralExpensesResolverService', () => {
     // Emit success action
     actions$.next({ type: CloseoutActionTypes.GeneralExpenseLoaded });
 
-    // Assert
     await expect(resolverPromise).resolves.toBe(true);
     expect(closeoutFacade.loadGeneralExpense).toHaveBeenCalledWith(mockEstimateId);
   });
 
-  it('should throw error when general expense load fails', async () => {
-    // Arrange
+  it('should throw error when general expenses load fails', async () => {
     const mockEstimateId = '12345';
     const mockError = { message: 'GeneralExpensesResolverService: General Expenses failed to load' };
-    
-    // Spy on console.error to prevent actual logging during test
     jest.spyOn(console, 'error').mockImplementation();
 
-    // Act
     const resolverPromise = firstValueFrom(
       TestBed.runInInjectionContext(() => GeneralExpensesResolverService(undefined, undefined)) as Observable<boolean>
     );
@@ -86,7 +77,6 @@ describe('GeneralExpensesResolverService', () => {
     // Emit error action
     actions$.next(loadError);
 
-    // Assert
     expect(closeoutFacade.loadGeneralExpense).toHaveBeenCalledWith(mockEstimateId);
     await expect(resolverPromise).rejects.toEqual(loadError);
     expect(console.error).toHaveBeenCalledWith(mockError.message, {

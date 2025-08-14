@@ -41,10 +41,8 @@ describe('EquipmentResolverService', () => {
   });
 
   it('should throw error when no estimate is selected', async () => {
-    // Arrange
     estimatesApi.selectedEstimateId = signal<string | null>(null);
 
-    // Act & Assert
     await expect(
       firstValueFrom(
         TestBed.runInInjectionContext(() => EquipmentResolverService(undefined, undefined)) as Observable<boolean>
@@ -53,10 +51,8 @@ describe('EquipmentResolverService', () => {
   });
 
   it('should load equipment and return true on successful load', async () => {
-    // Arrange
     const mockEstimateId = '12345';
-   
-    // Act
+
     const resolverPromise = firstValueFrom(
       TestBed.runInInjectionContext(() => EquipmentResolverService(undefined, undefined)) as Observable<boolean>
     );
@@ -64,20 +60,15 @@ describe('EquipmentResolverService', () => {
     // Emit success action
     actions$.next({ type: CloseoutActionTypes.EquipmentLoaded });
 
-    // Assert
     await expect(resolverPromise).resolves.toBe(true);
     expect(closeoutFacade.loadEquipment).toHaveBeenCalledWith(mockEstimateId);
   });
 
   it('should throw error when equipment load fails', async () => {
-    // Arrange
     const mockEstimateId = '12345';
     const mockError = { message: 'EquipmentResolverService: Equipment failed to load' };
-   
-    // Spy on console.error to prevent actual logging during test
     jest.spyOn(console, 'error').mockImplementation();
 
-    // Act
     const resolverPromise = firstValueFrom(
       TestBed.runInInjectionContext(() => EquipmentResolverService(undefined, undefined)) as Observable<boolean>
     );
@@ -86,7 +77,6 @@ describe('EquipmentResolverService', () => {
     // Emit error action
     actions$.next(loadError);
 
-    // Assert
     expect(closeoutFacade.loadEquipment).toHaveBeenCalledWith(mockEstimateId);
     await expect(resolverPromise).rejects.toEqual(loadError);
     expect(console.error).toHaveBeenCalledWith(mockError.message, {

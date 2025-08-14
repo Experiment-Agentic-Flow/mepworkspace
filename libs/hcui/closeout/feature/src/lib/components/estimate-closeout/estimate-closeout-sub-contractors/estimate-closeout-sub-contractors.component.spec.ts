@@ -47,18 +47,17 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
     expect(emits[0]).toEqual('$');
   });
 
-  it('should set subcontractor groups with what is coming from the state', () => {
+  it('constructor should subscribe to sub$ and set subcontractorGroups', () => {
     closeoutFacadeStub.loadedSub$ = of(true);
     closeoutFacadeStub.sub$ = of({
       id: '1',
       estimateId: '12341',
-      groups: [] as SubContractorGroup[],
+      groups: [{ name: 'Group1' }] as SubContractorGroup[],
     } as ContractPayloadModel);
     const fixture = TestBed.createComponent(EstimateCloseoutSubContractorsComponent);
     const component = fixture.componentInstance;
-    fixture.detectChanges();
 
-    expect(component.subcontractorGroups).toEqual([] as SubContractorGroup[]);
+    expect(component.subcontractorGroups).toEqual([{ name: 'Group1' }] as SubContractorGroup[]);
   });
 
   it('ngOnDestroy() should call unloadSubcontractors', () => {
