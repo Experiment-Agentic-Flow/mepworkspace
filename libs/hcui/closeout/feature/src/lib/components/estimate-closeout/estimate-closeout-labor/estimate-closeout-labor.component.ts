@@ -15,15 +15,14 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   styleUrls: ['./estimate-closeout-labor.component.scss'],
   standalone: false
 })
-export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
-  currency$: Observable<string>;
+export class EstimateCloseoutLaborComponent implements OnInit {
+  currency$ = this.estimatesApi.currency$;
   currencySymbol$: Observable<string>;
   laborState: LaborPayloadModel;
   key: string;
   value: number;
   index: number;
-  alive = true;
-  estimateId: string;
+  selectedEstimateId = this.estimatesApi.selectedEstimateId();
 
   constructor(
     private closeoutFacade: CloseoutFacade,
@@ -31,23 +30,17 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
     private estimatesApi: EstimatesApi
   ) {}
 
-  ngOnInit(): void {
-    this.currency$ = this.estimatesApi.currency$;
-
-    this.currencySymbol$ = this.currency$.pipe(
+  ngOnInit(): void {    
+     this.currencySymbol$ = this.currency$.pipe(
       take(1),
-      map((data) => {
-        return getCurrencySymbol(data.toString(), 'narrow');
-      })
+      map((data) => getCurrencySymbol(data.toString(), 'narrow'))
     );
 
-    this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe((labor) => {
+
+    this.closeoutFacade.labor$.subscribe((labor) => {
       this.laborState = cloneDeep(labor);
     });
 
-    this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
-      this.estimateId = selectedEstimate.id;
-    });
   }
 
   aptrinsicHandleLaborChange(labor: LaborPayloadModel) {
@@ -140,10 +133,8 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
 
   onSaveLabor(e: LaborPayloadModel) {
     this.aptrinsicHandleLaborChange(e);
-    this.closeoutFacade.saveLaborUsingLineItemData(e, this.estimateId);
+    this.closeoutFacade.saveLaborUsingLineItemData(e, this.selectedEstimateId);
   }
 
-  ngOnDestroy(): void {
-    this.alive = false;
-  }
+ 
 }
