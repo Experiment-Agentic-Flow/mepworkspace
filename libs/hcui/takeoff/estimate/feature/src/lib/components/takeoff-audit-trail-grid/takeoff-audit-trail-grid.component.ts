@@ -71,6 +71,7 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -135,6 +136,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   private readonly isScaleChangeEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
   private readonly isDesignationsEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations);
+  private itemUpdates: Signal<number | null> = inject(EstimateItemUpdateNotificationsService).getEstimateItemUpdates();
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -187,6 +189,16 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       const node = this.hcuiWbsApi.lastCreatedNode();
       if (this.hcuiWbsApi.createNodeSuccess() && node) {
         this.updateWbsFilterDataSource(node.treeId);
+      }
+    });
+
+    effect(() => {
+      const update = this.itemUpdates();
+      if (update) {
+        // Refresh the audit trail when an estimate item is updated
+        this.refreshGrid();
+        // Clear expanded rows to force assemblies and typicals to reload
+        this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
       }
     });
   }
@@ -416,16 +428,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           .pipe(
             map(
               (rows) =>
-                rows.length != 1 ||
-                rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
+                rows.length != 1 || rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
             )
           ),
         tooltipText$: this.selectedRows
           .asObservable()
           .pipe(
             map((rows) =>
-              rows?.length == 1 &&
-              !rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
+              rows?.length == 1 && !rows.every((row) => !!row.annotationGroupId || row.catalog === Catalog.Typical)
                 ? this.translocoService.translate('estimateTakeoffFeature.linkButtonTooltip')
                 : this.translocoService.translate('estimateTakeoffFeature.disabledLinkButtonTooltip')
             )
@@ -445,17 +455,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             map(
               (rows) =>
                 rows.length != 1 ||
-                rows.every(
-                  (row) => !row.annotationGroupId || row.isAutomaticFitting || row.catalog === Catalog.Typical
-                )
+                rows.every((row) => !row.annotationGroupId || row.isAutomaticFitting || row.catalog === Catalog.Typical)
             )
           ),
         tooltipText$: this.selectedRows.asObservable().pipe(
           map((rows) => {
-            if (
-              rows?.length == 1 &&
-              rows.every((row) => !!row.annotationGroupId && row.catalog !== Catalog.Typical)
-            ) {
+            if (rows?.length == 1 && rows.every((row) => !!row.annotationGroupId && row.catalog !== Catalog.Typical)) {
               if (rows.every((row) => row.isAutomaticFitting)) {
                 return this.translocoService.translate('estimateTakeoffFeature.automaticBendUnlinkButtonToolTip');
               } else {
@@ -689,11 +694,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.graphicalTakeoffFacade.updateTakeoffSuccess$
       .pipe(
+        withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$),
         takeUntil(this.unsubscribe$),
         filter(() => this.isUpdateFaultToleranceEnabled())
       )
-      .subscribe(() => {
+      .subscribe(([annotationsGroupIds, auditTrailExpandedRowDetails]) => {
         this.reloadGrid();
+        auditTrailExpandedRowDetails.forEach((item) => {
+          if (item.lineItems.some((lineItem) => annotationsGroupIds.includes(lineItem.annotationGroupId))) {
+            this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
+          }
+        });
       });
 
     combineLatest([

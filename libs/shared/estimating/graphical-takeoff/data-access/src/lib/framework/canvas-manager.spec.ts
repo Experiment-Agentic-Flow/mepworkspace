@@ -88,6 +88,7 @@ import { CanvasToolHandler } from './tools/tool.handler';
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('CanvasManager', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
@@ -117,11 +118,16 @@ describe('CanvasManager', () => {
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let annotationsApi: AnnotationsApi;
 
   let spyResults;
   let spies;
 
-  beforeEach(() => {
+  beforeEach(() => { 
+    annotationsApi = MockService(AnnotationsApi, {
+      resetCurrentAnnotationGroup: jest.fn().mockName('resetCurrentAnnotationGroup'),
+    });
+
     annotationMergeProcessor = MockService(AnnotationMergeProcessor);
     spyOnAllFunctions(annotationMergeProcessor);
 
@@ -351,6 +357,7 @@ describe('CanvasManager', () => {
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         // using actual implementation of RequestUtils
 
         // injected by tool classes (which are not mocked) with injector
@@ -1552,10 +1559,12 @@ describe('CanvasManager', () => {
 
       const canvasManager = TestBed.inject(CanvasManager);
       jest.spyOn(canvasManager, 'setView');
+      const resetCurrentAnnotationGroupSpy = jest.spyOn(annotationsApi, 'resetCurrentAnnotationGroup');
 
       await canvasManager.loadDrawing(drawing);
 
       const setCanvasToolSpy = jest.spyOn(sharedGraphicalTakeoffFacade, 'setCanvasTool');
+      expect(sharedGraphicalTakeoffFacade.setLoadedDrawing).toHaveBeenCalledBefore(resetCurrentAnnotationGroupSpy);
       expect(sharedGraphicalTakeoffFacade.setLoadedDrawing).toHaveBeenCalledBefore(setCanvasToolSpy);
     });
 
@@ -1570,6 +1579,7 @@ describe('CanvasManager', () => {
           const canvasManager = TestBed.inject(CanvasManager);
           await canvasManager.loadDrawing({ id: 'different-drawing-id' } as Drawing);
 
+          expect(annotationsApi.resetCurrentAnnotationGroup).toHaveBeenCalled();
           expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
             { name: tool.groupType } as CanvasTool,
             false
@@ -1582,6 +1592,7 @@ describe('CanvasManager', () => {
           const canvasManager = TestBed.inject(CanvasManager);
           await canvasManager.loadDrawing({ id: 'drawing-id' } as Drawing);
 
+          expect(annotationsApi.resetCurrentAnnotationGroup).not.toHaveBeenCalled();
           expect(sharedGraphicalTakeoffFacade.setCanvasTool).not.toHaveBeenCalled();
         });
 
@@ -1593,6 +1604,7 @@ describe('CanvasManager', () => {
           const canvasManager = TestBed.inject(CanvasManager);
           await canvasManager.loadDrawing({ id: 'drawing-id' } as Drawing);
 
+          expect(annotationsApi.resetCurrentAnnotationGroup).not.toHaveBeenCalled();
           expect(sharedGraphicalTakeoffFacade.setCanvasTool).not.toHaveBeenCalled();
         });
       }

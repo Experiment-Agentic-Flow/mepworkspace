@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { TranslocoService } from '@jsverse/transloco';
@@ -282,13 +282,13 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastSaveAnnotationGroups$ = createEffect(
+  broadcastSaveAnnotationGroupsSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitWindowDrawingActions.saveAnnotationGroups),
+        ofType(AnnotationEvents.saveAnnotationGroupsSuccess),
         map((action) =>
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastSaveAnnotationGroups(action.payload)
+            AnnotationCommands.syncSaveAnnotationGroupsSuccess(action.payload)
           )
         )
       ),

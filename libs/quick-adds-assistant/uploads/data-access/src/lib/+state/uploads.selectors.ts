@@ -12,6 +12,9 @@ export const getUploads = createSelector(getUploadsState, (state) => state.uploa
 export const getReloadUploads = createSelector(getUploadsState, (state) => state.reloadUploads);
 export const getFailedToLoadUploads = createSelector(getUploadsState, (state) => state.failedToLoadUploads);
 export const getFailedToUploadCSVFile = createSelector(getUploadsState, (state) => state.failedToUploadCSVFile);
+export const getIsResumed = createSelector(getUploadsState, (state) => state.isResumed);
+export const getIsPaused = createSelector(getUploadsState, (state) => state.isPaused);
+export const getIsCancelled = createSelector(getUploadsState, (state) => state.isCancelled);
 
 export const uploadsQuery = {
   getIsCsvUploading,
@@ -22,4 +25,7 @@ export const uploadsQuery = {
   getReloadUploads,
   getFailedToLoadUploads,
   getFailedToUploadCSVFile,
+  getIsResumed,
+  getIsPaused,
+  getIsCancelled
 };

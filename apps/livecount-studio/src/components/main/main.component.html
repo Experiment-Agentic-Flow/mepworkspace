@@ -15,6 +15,21 @@
   </label>
   <button (click)="createJob()">Create job</button>
 
+  <dialog #jsonLegacyDrawingsDialog>
+    <button type="button" (click)="jsonLegacyDrawingsDialog.close()">X</button>
+    @if (getLegacyDrawingsRequest(); as req) {
+      @if (req.status === 'success') {
+        <lcs-json-table [json]="req.data" />
+      } @else if (req.status === 'error') {
+        <h3>Failed to get drawings.</h3>
+        <pre>{{ req.message }}</pre>
+      } @else {
+        <h3>Getting drawings...</h3>
+      }
+    }
+  </dialog>
+  <button (click)="getLegacyDrawings()">Get drawings</button>
+
   <hr />
 
   <h4>LiveCount SignalR API</h4>
