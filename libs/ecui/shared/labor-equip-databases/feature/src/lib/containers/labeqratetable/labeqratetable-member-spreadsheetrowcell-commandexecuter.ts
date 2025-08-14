@@ -71,6 +71,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     return allow;
   }
 
+
   public executeDelete(arg?: any): boolean {
     //For multiselect, delete key is working when delete icon is in disabled state too
     //so checking condition in spreadsheet
