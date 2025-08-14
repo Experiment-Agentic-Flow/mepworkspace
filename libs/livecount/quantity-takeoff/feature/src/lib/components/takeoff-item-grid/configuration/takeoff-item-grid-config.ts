@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import {
   MEPColumnOptions,
   MEPGridOptions,
+  createEditingOptions,
   createGridOptions,
   createToolbarOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -95,6 +96,16 @@ export class TakeoffItemGridConfig {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
+      editing: createEditingOptions({
+        mode: 'row',
+        allowAdding: true,
+        allowUpdating: true, 
+        newRowHasExclusivity: true,
+      }),
+      onInitNewRow(e) {
+        e.data.itemType = "other";
+        e.data.origin = OriginType.manual;
+      },
     });
     const userId = await firstValueFrom(this.stateService.userId$);
     this.options.stateStoring.storageKey = `takeoff-manager-grid-user-state-${userId}`;
