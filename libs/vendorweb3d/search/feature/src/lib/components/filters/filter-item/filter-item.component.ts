@@ -21,7 +21,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   isManufProductLineActive = false;
   activeValue: string;
   previousValue: string;
-  width: number;
+  width: number | undefined;;
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
   protected readonly DEFAULT_FILTER_VALUE = DEFAULT_FILTER_VALUE;
 
@@ -52,6 +52,8 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     if (selectEvent.value === this.activeValue && selectEvent.value !== DEFAULT_FILTER_VALUE ) {
       return;
     }
+    this.width = undefined;
+
     this.searchControlService.setIgnoreToggle(false);
     if (!this.isManufProductLineActive || selectEvent.event) {
       selectEvent.event?.stopPropagation();
