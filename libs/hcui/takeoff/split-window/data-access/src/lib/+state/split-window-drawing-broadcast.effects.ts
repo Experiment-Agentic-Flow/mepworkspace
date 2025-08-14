@@ -90,7 +90,9 @@ export class SplitWindowDrawingBroadcastEffects {
       this.actions$.pipe(
         ofType(SplitWindowDrawingActions.commitTakeoff),
         map((action) =>
-          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(action.payload.annotationGroups))
+          this.broadcastService.publish(
+            SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(action.payload.annotationGroups)
+          )
         )
       ),
     { dispatch: false }
@@ -287,9 +289,7 @@ export class SplitWindowDrawingBroadcastEffects {
       this.actions$.pipe(
         ofType(AnnotationEvents.saveAnnotationGroupsSuccess),
         map((action) =>
-          this.broadcastService.publish(
-            AnnotationCommands.syncSaveAnnotationGroupsSuccess(action.payload)
-          )
+          this.broadcastService.publish(AnnotationCommands.syncSaveAnnotationGroupsSuccess(action.payload))
         )
       ),
     { dispatch: false }
@@ -362,12 +362,14 @@ export class SplitWindowDrawingBroadcastEffects {
     () =>
       this.actions$.pipe(
         ofType(SplitWindowDrawingActions.endRunThroughCanvasManager),
-        map(() => this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastEndRunThroughCanvasManager()))
+        map(() =>
+          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastEndRunThroughCanvasManager())
+        )
       ),
     { dispatch: false }
   );
 
-  drawingChange$ = createEffect(
+  selectDrawing$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(SplitWindowDrawingActions.selectDrawing),
@@ -375,5 +377,4 @@ export class SplitWindowDrawingBroadcastEffects {
       ),
     { dispatch: false }
   );
-
 }

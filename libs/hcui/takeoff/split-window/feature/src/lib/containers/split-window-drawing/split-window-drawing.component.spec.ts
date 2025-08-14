@@ -80,7 +80,9 @@ describe('SplitWindowDrawingComponent', () => {
       isWindowDrawingLoaded: boolean;
     }>();
     splitWindowDrawingFacade.takeoffQuantityCleared$ = new Subject<void>();
-    splitWindowDrawingFacade.broadcastEndRunThroughCanvasManager$ = new Subject<Action<"[Split Window Drawing Broadcast] End Run Through Canvas Manager">>();
+    splitWindowDrawingFacade.broadcastEndRunThroughCanvasManager$ = new Subject<
+      Action<'[Split Window Drawing Broadcast] End Run Through Canvas Manager'>
+    >();
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
@@ -114,7 +116,7 @@ describe('SplitWindowDrawingComponent', () => {
       startTakeoff: jest.fn(),
       clearTakeoffInProgress: jest.fn(),
       cancelRun: jest.fn(),
-      endRun: jest.fn()
+      endRun: jest.fn(),
     });
 
     takeoffAutomaticFittingService = MockService(TakeoffAutomaticFittingService);
@@ -127,7 +129,7 @@ describe('SplitWindowDrawingComponent', () => {
     });
 
     drawingsApi = MockService(DrawingsApi, {
-      selectDrawing: jest.fn()
+      selectDrawing: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -186,9 +188,9 @@ describe('SplitWindowDrawingComponent', () => {
       expect(splitWindowDrawingFacade.setIsWindowDrawingDetached).toHaveBeenCalled();
     });
 
-    it('should call drawingsApi.selectDrawing with drawingId when window.stateOptions contains drawingId', () => {
+    it('should call selectDrawing from drawingsApi with selectedDrawingId when window.stateOptions contains selectedDrawingId', () => {
       const mockDrawingId = 'test-drawing-123';
-      window['stateOptions'] = { drawingId: mockDrawingId };
+      window['stateOptions'] = { selectedDrawingId: mockDrawingId };
 
       initComponent();
 
@@ -197,12 +199,13 @@ describe('SplitWindowDrawingComponent', () => {
       delete window['stateOptions'];
     });
 
-    it('should not call drawingsApi.selectDrawing when window.stateOptions is undefined', () => {
-      delete window['stateOptions'];
-
+    it('should not call drawingsApi.selectDrawing when window.stateOptions is undefined', () => {      
       initComponent();
 
       expect(drawingsApi.selectDrawing).not.toHaveBeenCalled();
+
+      delete window['stateOptions'];
+
     });
 
     it('should not call drawingsApi.selectDrawing when window.stateOptions does not contain drawingId', () => {
@@ -305,7 +308,7 @@ describe('SplitWindowDrawingComponent', () => {
         const mockDrawing = {
           id: 'test-drawing-id',
           name: 'Test Drawing',
-          isDigitalDrawing: true
+          isDigitalDrawing: true,
         } as Drawing;
 
         initComponent();
@@ -316,7 +319,6 @@ describe('SplitWindowDrawingComponent', () => {
 
         expect(splitWindowDrawingFacade.selectDrawing).toHaveBeenCalledWith(mockDrawing.id);
       });
-
     });
 
     describe('setRunOnTakeoffStarted', () => {
@@ -882,36 +884,36 @@ describe('SplitWindowDrawingComponent', () => {
       expect(splitWindowDrawingFacade.commitTakeoff).toHaveBeenCalledTimes(1);
     });
 
-     it('should call commitTakeoff on multi page run when there are multiple groups to create', () => {
-       const annotationGroup1 = {
-         id: 'annotationGroupId1',
-         estimateId: 'estimateId',
-         estimateLineItemId: 'estimateLineItemId',
-       } as AnnotationGroup;
-       const annotationGroup2 = {
-         id: 'annotationGroupId2',
-         estimateId: 'estimateId',
-         estimateLineItemId: 'estimateLineItemId',
-       } as AnnotationGroup;
-       const annotationGroupPersistenceData = {
-         groupsToCreate: [annotationGroup1, annotationGroup2],
-         groupsToUpdate: [],
-         groupIdsToDelete: [],
-       };
+    it('should call commitTakeoff on multi page run when there are multiple groups to create', () => {
+      const annotationGroup1 = {
+        id: 'annotationGroupId1',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+      const annotationGroup2 = {
+        id: 'annotationGroupId2',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
+      } as AnnotationGroup;
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [annotationGroup1, annotationGroup2],
+        groupsToUpdate: [],
+        groupIdsToDelete: [],
+      };
 
-       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+      const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
-       jest.spyOn(splitWindowDrawingFacade, 'commitTakeoff');
+      jest.spyOn(splitWindowDrawingFacade, 'commitTakeoff');
 
-       initComponent();
+      initComponent();
 
-       linkedAnnotationGroupsPersistenceRequiresHandling$.next(
-         annotationGroupPersistenceData as AnnotationGroupPersistenceData
-       );
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
+        annotationGroupPersistenceData as AnnotationGroupPersistenceData
+      );
 
-       expect(splitWindowDrawingFacade.commitTakeoff).toHaveBeenCalledTimes(1);
-     });
+      expect(splitWindowDrawingFacade.commitTakeoff).toHaveBeenCalledTimes(1);
+    });
 
     describe('when there is more than 1 group to create', () => {
       it('should update line items for linked annotations groups and should persist any unlinked annotations', () => {
@@ -1184,19 +1186,19 @@ describe('SplitWindowDrawingComponent', () => {
   });
 
   it('should not cancel takeoff if multi page run is active', () => {
-     initComponent();
+    initComponent();
 
-     (sharedGraphicalTakeoffApi.multiPageRunInfo$ as Subject<MultiPageRunInfo>).next(<any>{
-       multiPageId: 'multi-page-id',
-     });
+    (sharedGraphicalTakeoffApi.multiPageRunInfo$ as Subject<MultiPageRunInfo>).next(<any>{
+      multiPageId: 'multi-page-id',
+    });
 
-     (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
-       id: '2',
-       isDigitalDrawing: true,
-     } as Drawing);
+    (primaryDrawingStateService.selectedDrawing$ as Subject<Drawing>).next({
+      id: '2',
+      isDigitalDrawing: true,
+    } as Drawing);
 
-     expect(splitWindowDrawingFacade.cancelTakeoff).not.toHaveBeenCalled();
-   });
+    expect(splitWindowDrawingFacade.cancelTakeoff).not.toHaveBeenCalled();
+  });
 
   describe('ngAfterViewInit', () => {
     it('should call setIsWindowDrawingLoaded with true to notify the primary application', () => {
@@ -1218,9 +1220,11 @@ describe('SplitWindowDrawingComponent', () => {
       expect(broadcastSpy).not.toHaveBeenCalled();
 
       component.isPrimaryDrawingDisabled = false;
-      (splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ as Subject<{
-        isWindowDrawingLoaded: boolean;
-      }>).next({ isWindowDrawingLoaded: true });
+      (
+        splitWindowDrawingFacade.broadcastedSetIsWindowDrawingLoaded$ as Subject<{
+          isWindowDrawingLoaded: boolean;
+        }>
+      ).next({ isWindowDrawingLoaded: true });
 
       expect(component.isPrimaryDrawingDisabled).toBe(false);
     });

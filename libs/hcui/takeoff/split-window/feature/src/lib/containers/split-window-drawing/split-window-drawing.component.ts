@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, HostListener } from '@angular/core';
+import { AfterViewInit, Component, HostListener, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
@@ -38,6 +38,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   private activeDrawing: Drawing;
   private estimateLineItemId: string;
 
+  private drawingsApi = inject(DrawingsApi)
   constructor(
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsApi: AnnotationsApi,
@@ -47,8 +48,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     private splitWindowDrawingFacade: SplitWindowDrawingFacade,
     private stateService: PrimaryDrawingStateService,
     private takeoffAutomaticFittingService: TakeoffAutomaticFittingService,
-    public drawingSnackbarService: DrawingCanvasSnackbarService,
-    private drawingsApi: DrawingsApi
+    public drawingSnackbarService: DrawingCanvasSnackbarService,    
   ) {
     this.splitWindowDrawingFacade.setIsWindowDrawingDetached();
 
@@ -61,8 +61,9 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
         }
       });
 
-    if (window['stateOptions'] && window['stateOptions'].drawingId) {
-      this.drawingsApi.selectDrawing(window['stateOptions'].drawingId);
+    if (window['stateOptions'] && window['stateOptions'].selectedDrawingId) {
+      console.log('Drawing ID from primary window:', window['stateOptions'].selectedDrawingId);
+      this.drawingsApi.selectDrawing(window['stateOptions'].selectedDrawingId);
     }
 
     this.prepareAnnotationLink();
