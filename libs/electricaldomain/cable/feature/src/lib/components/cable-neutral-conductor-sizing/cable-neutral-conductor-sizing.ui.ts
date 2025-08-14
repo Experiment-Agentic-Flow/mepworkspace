@@ -41,7 +41,7 @@ export class CableNeutralConductorSizingUi {
     if (!setting || !opts) {
       return -1;
     }
-    if ((setting.reducedNeutral === ReducedNeutral.Auto || setting.reducedNeutral === ReducedNeutral.Double) && opts.calculatedNeutralSize != undefined && opts.calculatedNeutralSize != null) {
+    if ((setting.reducedNeutral === ReducedNeutral.Auto || setting.reducedNeutral === ReducedNeutral.Double) && opts.calculatedNeutralSize != null) {
       const matchedSizeOption = opts.reducedNeutralSizeId.availableOptions.find((opt) => {
         const numberPart = Number(opt.displayValue.replace(/[^\d.]/g, ''));
         return numberPart === opts.calculatedNeutralSize;
