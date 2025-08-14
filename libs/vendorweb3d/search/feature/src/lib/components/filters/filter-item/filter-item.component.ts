@@ -21,7 +21,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   isManufProductLineActive = false;
   activeValue: string;
   previousValue: string;
-  width: number | undefined;;
+  width: number | undefined;
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
   protected readonly DEFAULT_FILTER_VALUE = DEFAULT_FILTER_VALUE;
 
