@@ -25,22 +25,8 @@ EstimateItemParentFooter,
 } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { TranslocoService } from '@jsverse/transloco';
-import { ModifyCellsState, ModifyCellsOperation, ModifyCellsNotAllowedError, ModifyCellsWarning } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { ModifyCellsState, ModifyCellsOperation, ModifyCellsNotAllowedError, ModifyCellsWarning, ModifyCellsCellData } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { Estimate } from '../../../data/Estimate';
-
-export class ModifyCellsCellData {
-  rowIndex: number;
-  columnIndex: number;
-
-  fieldName: string;
-  dataType: DataType;
-  value: string | number;
-
-  constructor(rowIndex : number, columnIndex : number) {
-    this.rowIndex = rowIndex;
-    this.columnIndex = columnIndex;
-  }  
-}
 
 export class ModifyCellsCommand  {
     selectedCells: ModifyCellsCellData[] = [];
@@ -90,8 +76,8 @@ export class ModifyCellsCommand  {
 
         modifyCellsState.modalAdapter = this.modalAdapter;
         
-        this.modalAdapter.confirmClicked = (state) => {
-          let calculateTotalsPage = this.processModifyOperation(state);
+        this.modalAdapter.confirmClicked = (result: { operation: ModifyCellsOperation, skipEmptyCells: boolean, value: string | number}) => {
+          let calculateTotalsPage = this.processModifyOperation(result.operation, result.skipEmptyCells, result.value);
           this.modalAdapter.hide();
 
           if (calculateTotalsPage) {
@@ -206,10 +192,10 @@ export class ModifyCellsCommand  {
         }
       }
 
-      state.numberOfCells = this.selectedCells.length;
+      state.selectedCells = this.selectedCells;
     }
 
-    processModifyOperation(state: ModifyCellsState): boolean {
+    processModifyOperation(operation: ModifyCellsOperation, skipEmptyCells: boolean, value: string | number): boolean {
       let calculateTotalsPage = false;
       
       // this is where all the changes get applied to this.selectedCells
