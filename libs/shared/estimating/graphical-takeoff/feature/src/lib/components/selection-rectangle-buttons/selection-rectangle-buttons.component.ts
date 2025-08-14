@@ -1,4 +1,4 @@
-import { Component, effect } from '@angular/core';
+import { Component, effect, EventEmitter, Output } from '@angular/core';
 import { SelectionRectangleService, SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MiscFabricGroupType, SelectionRectangle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 @Component({
@@ -18,6 +18,8 @@ export class SelectionRectangleButtonsComponent {
   displayButtonPanel: boolean = false;
   buttonsList: { id: string; label: string; action: string }[] = [];
 
+  @Output() onSubmit = new EventEmitter<{drawingSnapshotUrl: string}>();
+
   constructor(
     private selectionRectangleService: SelectionRectangleService,
   ) {
@@ -34,7 +36,16 @@ export class SelectionRectangleButtonsComponent {
       });
   }
 
-  onOkButtonClicked(event: MouseEvent): void {
+  async onOkButtonClicked(event: MouseEvent) {
+     const selectionUrl = await this.selectionRectangleService.getSelectionAsImageUrl();
+
+    if (!selectionUrl) {
+      console.error('No selection rectangle available to submit.');
+      return;
+    }
+
+    this.onSubmit.emit({drawingSnapshotUrl: selectionUrl});
+
     event.stopPropagation(); // Prevent event bubbling
   }
 
