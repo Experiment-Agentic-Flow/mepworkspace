@@ -15,6 +15,7 @@
   (onFocusedCellChanging)="onFocusedCellChanging($event)"
   (onRowValidating)="onRowValidating($event)"
   (onContextMenuPreparing)="onGridContextMenuPreparing($event)"
+  (onInitialized)="onDxGridInitialized.emit($event)"
   [sorting]="gridOptions?.sorting"
 >
   <dxo-load-panel
@@ -92,6 +93,7 @@
   <mep-grid-items-count
     [totalItemsCount]="totalItemsCount()"
     [selectedItemsCount]="selectedItemsCount()"
-    (clearSelectionClicked)="onClearGridSelection()">
+    (clearSelectionClicked)="onClearGridSelection()"
+  >
   </mep-grid-items-count>
 </ng-template>

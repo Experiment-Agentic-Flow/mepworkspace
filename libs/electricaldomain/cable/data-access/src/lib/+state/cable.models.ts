@@ -359,6 +359,7 @@ export interface NeutralSizeConductorOptions {
   reducedNeutral: SelectionOptions<ReducedNeutral>;
   reducedNeutralSizeId: SelectionOptions<number>;
   showReducedNeutralSizeSettings: boolean;
+  calculatedNeutralSize?: number | null;
 }
 
 export interface ParallelCablesSettingsOptions {

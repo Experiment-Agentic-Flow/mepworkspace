@@ -55,7 +55,6 @@ import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/f
 import { RedirectComponent, canDeactivate } from '@hcworkspace/shared/utilities/routing';
 import {
   EstimateTakeoffComponent,
-  WbsNodesResolverService,
   canActivateGraphicalOrEstimateTakeoff,
   featureScopeName as estimateTakeoffScope,
 } from '@hcworkspace/takeoff/estimate/feature';
@@ -64,6 +63,7 @@ import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { WbsNodesLazyResolver } from './services/wbs-nodes-lazy-resolver';
 
 const appRoutes: Routes = [
   {
@@ -469,7 +469,7 @@ const appRoutes: Routes = [
       menuType: menuType.estimates,
     },
     resolve: {
-      WbsNodesResolverService,
+      WbsNodesLazyResolver,
       breadcrumbData: BreadcrumbRoutingResolver,
       TrimbleContentExplorerResolver,
     },
@@ -501,7 +501,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuGraphicalTakeoff'],
     },
     resolve: {
-      WbsNodesResolverService,
+      WbsNodesLazyResolver,
       breadcrumbData: BreadcrumbRoutingResolver,
       TrimbleContentExplorerResolver,
     },
@@ -528,7 +528,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuGraphicalTakeoff'],
     },
     resolve: {
-      WbsNodesResolverService,
+      WbsNodesLazyResolver,
       breadcrumbData: BreadcrumbRoutingResolver,
     },
   },

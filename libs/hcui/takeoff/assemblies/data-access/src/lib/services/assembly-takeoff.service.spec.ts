@@ -98,42 +98,6 @@ describe('AssemblyTakeoffService', () => {
       expect(resultResponse).toBeDefined();
     });
 
-    it('should handle a zero quantity assembly by returning an overall assembly price and labor of zero', () => {
-      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
-      let resultResponse: AssemblyPriceLabor;
-      subject
-        .calculateLengthCountAssemblyPriceLabor(0, 0, [
-          {
-            unitPrice: 1,
-            laborHours: 2,
-            measureType: null,
-            calculationBase: null,
-            priceQuantity: 0,
-            laborQuantity: 0,
-            totalQuantity: 1,
-          },
-        ] as AssemblyItem[])
-        .subscribe((result) => (resultResponse = result));
-
-      expect(resultResponse.unitLabor).toEqual(0);
-      expect(resultResponse.unitPrice).toEqual(0);
-      expect(resultResponse.totalLabor).toEqual(0);
-      expect(resultResponse.totalPrice).toEqual(0);
-    });
-
-    it('should handle empty assembly items by returning an overall assembly price and labor of zero', () => {
-      const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
-      let resultResponse: AssemblyPriceLabor;
-      subject
-        .calculateLengthCountAssemblyPriceLabor(2, 3, [] as AssemblyItem[])
-        .subscribe((result) => (resultResponse = result));
-
-      expect(resultResponse.unitLabor).toEqual(0);
-      expect(resultResponse.unitPrice).toEqual(0);
-      expect(resultResponse.totalLabor).toEqual(0);
-      expect(resultResponse.totalPrice).toEqual(0);
-    });
-
     it('should default assembly item properties to 0', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: AssemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);

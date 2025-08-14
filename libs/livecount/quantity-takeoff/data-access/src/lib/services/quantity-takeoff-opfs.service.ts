@@ -345,6 +345,56 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     // 3. Save the updated array back to OPFS
     return await firstValueFrom(this.saveEstimateItems(estimateId, items));
   }
+  
+
+  /**
+   * Applies a parent item's property to all its child elements
+   * This method should be called explicitly when a parent property changes that needs to be synchronized to children
+   *
+   * @param parentItemId The ID of the parent item whose property changed
+   * @param propertyName The property name to update (e.g., 'itemType')
+   * @param propertyValue The new property value
+   * @returns Promise<boolean> indicating whether the update was successful
+   */
+  async updateEstimateElementOnItemTypeChange(
+    parentItemId: string,
+    propertyName: string,
+    propertyValue: any
+  ): Promise<boolean> {
+    try {
+      // Get the current estimate ID
+      const estimateId = this.estimatesApi.selectedEstimateId();
+
+      // Get all elements in one call
+      const elements = await firstValueFrom(this.getAllEstimateElements(estimateId));
+
+      // Filter for child elements with the specified parentId
+      const childElements = elements.filter((element) => element.parentId === parentItemId);
+
+      if (childElements.length === 0) {
+        return true; // Nothing to do
+      }
+
+      // Filter for elements that need updating
+      const elementsToUpdate = childElements.filter((element) => element[propertyName] !== propertyValue);
+
+      // If we have elements to update, process them
+      if (elementsToUpdate.length > 0) {
+        // Update all matching elements
+        elementsToUpdate.forEach((element) => {
+          element[propertyName] = propertyValue;
+        });
+
+        // Save all elements in a single write operation
+        return await firstValueFrom(this.saveEstimateElements(estimateId, elements));
+      }
+
+      return true; // No elements needed updating
+    } catch (error) {
+      console.error(`Error applying parent item type to child elements:`, error);
+      return false;
+    }
+  }
 
   /**
    * Update an estimate element (child item) in OPFS

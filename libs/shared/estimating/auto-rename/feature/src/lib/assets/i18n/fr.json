@@ -27,7 +27,7 @@
       "saveEditTooltip": "Enregistrer Modifier",
       "cancelEditTooltip": "Annuler Modifier",
       "noValueValidationMessage": "Un nom doit être saisi",
-      "duplicateValueValidationMessage": "Nom en double, veuillez mettre à jour",
+      "duplicateValueValidationMessage": "La combinaison numéro de dessin et nom doit être unique",
       "originalName": "Nom d'origine",
       "nameBasedOnSearch": "Nom basé sur la recherche",
       "nameNotDetected": "Nom non détecté"

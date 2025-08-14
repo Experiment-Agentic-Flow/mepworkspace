@@ -7,7 +7,7 @@ import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, 
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { of } from 'rxjs';
-import { StateService, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { SelectionCellRange, StateService, UserAppSettingManager, ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
@@ -119,14 +119,35 @@ describe(SpreadsheetComponent.name, () => {
     expect(component.insertColumnModalStyle).toBeDefined();
   });
 
-  it('columnHeaderBackgroundColor', () => {
+  it ('should show highlight colors for row, col for selected cell, not show highlight for unselected', () => {
     setupViewColumns();
     setupRows(3);
-
     component.flexGrid.select(0, 2);
     fixture.detectChanges();
-    expect(component.columnHeaderBackgroundColor(2)).toBe('#DDDDDD');
-    expect(component.columnHeaderBackgroundColor(3)).toBe('#EEEEEE');
+    expect(component.columnHeaderBackgroundColor(2)).toBe(component.headerHighlightBackgroundColor);
+    expect(component.columnHeaderBackgroundColor(3)).toBe(component.headerNormalBackgroundColor);
+    expect(component.rowHeaderBackgroundColor(0)).toBe(component.headerHighlightBackgroundColor);
+    expect(component.rowHeaderBackgroundColor(1)).toBe(component.headerNormalBackgroundColor);
+  });
+
+  it ('should display row selection colors', () => {
+    setupViewColumns();
+    setupRows(3);
+      const range = new CellRange(2, undefined, 4, undefined);
+    component.flexGrid.select(range);
+    fixture.detectChanges();
+    expect(component.rowHeaderBackgroundColor(1)).toBe(component.headerNormalBackgroundColor);
+    expect(component.rowHeaderBackgroundColor(2)).toBe(component.headerSelectionBackgroundColor);
+  });
+
+  it ('should display column selection colors', () => {
+    setupViewColumns();
+    setupRows(3);
+      let event = { shiftKey: false, ctrlKey: false } as MouseEvent;
+    component.columnHeaderWasClicked(event, 2);
+    fixture.detectChanges();
+    expect(component.columnHeaderBackgroundColor(1)).toBe(component.headerNormalBackgroundColor);
+    expect(component.columnHeaderBackgroundColor(2)).toBe(component.headerSelectionBackgroundColor);
   });
 
   it('should edit column', () => {
@@ -150,8 +171,8 @@ describe(SpreadsheetComponent.name, () => {
 
     component.flexGrid.select(2, 2);
     fixture.detectChanges();
-    expect(component.rowHeaderBackgroundColor(2)).toBe('#DDDDDD');
-    expect(component.rowHeaderBackgroundColor(1)).toBe('#EEEEEE');
+    expect(component.rowHeaderBackgroundColor(2)).toBe(component.headerHighlightBackgroundColor);
+    expect(component.rowHeaderBackgroundColor(1)).toBe(component.headerNormalBackgroundColor);
 
     // Just for coverage
     const row = component.flexGrid.rows[0] as ViewRow;
@@ -207,19 +228,19 @@ describe(SpreadsheetComponent.name, () => {
   it('onMouseEnterColumnHeader', () => {
     setupViewColumns();
     const column2 = viewColumns[1];
-    component.onMouseEnterColumnHeader(column2.fieldName);
-    expect(component.hoveringColumnFieldName).toEqual(column2.fieldName);
+    component.onMouseEnterColumnHeader(1);
+    expect(component.hoveringColumnIndex).toEqual(1);
 
-    component.onMouseLeaveColumnHeader(column2.fieldName);
-    expect(component.hoveringColumnFieldName).toBeFalsy();
+    component.onMouseLeaveColumnHeader(1);
+    expect(component.hoveringColumnIndex).toBeFalsy();
   });
 
   it('is hovering', () => {
     setupViewColumns();
     const column2 = viewColumns[1];
-    component.onMouseEnterColumnHeader(column2.fieldName);
-    expect(component.hoveringColumnFieldName).toEqual(column2.fieldName);
-    expect(component.isHovering(column2.fieldName)).toBeTruthy();
+    component.onMouseEnterColumnHeader(1);
+    expect(component.hoveringColumnIndex).toEqual(1);
+    expect(component.isHoveringOverColumnHeader(1)).toBeTruthy();
   });
 
   it('should click menu item', () => {
@@ -285,7 +306,7 @@ describe(SpreadsheetComponent.name, () => {
     component.viewState.setSelectionToCell(0, 4);
     expect(component.onKeyUpGrid(createKeyboardEvent(KeyboardEventKey.Space))).toBeUndefined();
 
-    component.columnHeaderWasDblClicked();
+    component.columnHeaderWasDblClicked(0);
     const row = component.flexGrid.rows[0] as ViewRow;
     component.dblClickCell(undefined, {row: row, col: component.flexGrid.columns[4]});
     expect(component.onKeyUpGrid(createKeyboardEvent(KeyboardEventKey.ArrowDown))).toBeUndefined();
@@ -676,7 +697,6 @@ describe(SpreadsheetComponent.name, () => {
     expect(component.getGridOptions().rowHeight).toBe(RowHeight.thin);
   });
   
-
   it('unhideColumnLeft', () => {
     component.onMoreClicked({ preventDefault: () => {}, stopPropagation: () => {} } as MouseEvent);
     expect(component.unhideColumnLeft(1)).toEqual(-1);
@@ -702,7 +722,6 @@ describe(SpreadsheetComponent.name, () => {
     spyOn(component.flexGrid, 'hitTest').and.returnValue(<any>{} as any);
     component.contextMenu(new PointerEvent('contextmenu', { clientX: 10, clientY: 10 }));
   });
-
 
   it('should work w/ autocomplete', () => {
     const mockCustomEditor = {
@@ -735,8 +754,8 @@ describe(SpreadsheetComponent.name, () => {
 
     const estimateAutoCompleteCustomEditor = mockCustomEditor;
     component.customAutoCompleteEditor = estimateAutoCompleteCustomEditor;
-    const save = component.getSelectedColumnInfo;
-    component.getSelectedColumnInfo = () => {return {fieldName: "formulaId"} as ColumnInfo};
+    const save = component.getSelectedSingleCellColumnInfo;
+    component.getSelectedSingleCellColumnInfo = () => {return {fieldName: "formulaId"} as ColumnInfo};
 
     provider = component.autoCompleteSearchProvider;
     expect(provider).toBeTruthy();
@@ -750,7 +769,7 @@ describe(SpreadsheetComponent.name, () => {
     disabled = component.autoCompleteDisabled;
     expect(disabled).toBeFalsy();
 
-    component.getSelectedColumnInfo = () => {return undefined as ColumnInfo};
+    component.getSelectedSingleCellColumnInfo = () => {return undefined as ColumnInfo};
 
     provider = component.autoCompleteSearchProvider;
     expect(provider).toBeFalsy();
@@ -764,7 +783,7 @@ describe(SpreadsheetComponent.name, () => {
     disabled = component.autoCompleteDisabled;
     expect(disabled).toBeFalsy();
 
-    component.getSelectedColumnInfo = save; 
+    component.getSelectedSingleCellColumnInfo = save; 
 
   });
 
@@ -904,7 +923,7 @@ describe(SpreadsheetComponent.name, () => {
     setupViewColumns();
     setupRows(3);
 
-    component.columnHeaderWasDblClicked();
+    component.columnHeaderWasDblClicked(0);
     component.viewState.setSelectionToCell(0, 1);
     //component.onDoubleClickGrid(undefined);
 
@@ -989,6 +1008,27 @@ describe(SpreadsheetComponent.name, () => {
     component.ngAfterViewInit();
     expect(serviceSpyOn).toHaveBeenCalled();
   }); 
+
+  it('should getSelectedSingleCellIndexes', ()=> {
+    const userDataModelValue = {} as UserDataModelValue;
+    let gridOptions = new GridOptions();
+    gridOptions.rowHeight = RowHeight.medium;    
+    const selection = new ViewSelection(1, 3);
+    const range1 = SelectionCellRange.createCellSelection(1,2,1,2);
+    const range2 = SelectionCellRange.createCellSelection(1,2,3,2);
+    
+    selection.ranges = [range1];
+    spyOn(component.viewState, 'getSelection').and.returnValue(selection);  
+
+    let result = component.getSelectedSingleCellIndexes();
+    expect(result.rowIndex).toBe(1);
+    expect(result.columnIndex).toBe(2);
+
+    selection.ranges = [range2];
+    result = component.getSelectedSingleCellIndexes();
+    expect(result.rowIndex).toBe(-1);
+    expect(result.columnIndex).toBe(-1);
+  });     
 
   describe('menu commands', () => {
     const commands = [

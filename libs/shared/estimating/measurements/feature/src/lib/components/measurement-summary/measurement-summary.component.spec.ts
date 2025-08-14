@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-
-import { CUSTOM_ELEMENTS_SCHEMA, Signal, signal } from '@angular/core';
+import { ElementRef, Signal, signal } from '@angular/core';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -16,14 +15,15 @@ import {
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ColumnPickerItem, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoDirective, TranslocoTestingModule } from '@jsverse/transloco';
 import CustomStore from 'devextreme/data/custom_store';
-import { Column, ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
+import dxDataGrid, { Column, ContextMenuPreparingEvent, InitializedEvent } from 'devextreme/ui/data_grid';
 import { MockDirective, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import {
   MeasurementRowData,
+  measurementSummary_hiddenColumns_settingsKey,
   measurementSummary_showOnlyFromCurrentDrawing_settingsKey,
   MeasurementSummaryComponent,
 } from './measurement-summary.component';
@@ -38,7 +38,7 @@ describe('MeasurementSummaryComponent', () => {
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let userSettingsApi: UserSettingsApi;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     annotationLayersApi = MockService(AnnotationLayersApi, {
       layers$: EMPTY,
     });
@@ -53,7 +53,7 @@ describe('MeasurementSummaryComponent', () => {
     });
 
     measurementsFacade = MockService(MeasurementsFacade, {
-      selectedEstimateMeasurements: signal(undefined),
+      selectedEstimateMeasurements: signal([]),
       measurementIdToSelect$: EMPTY,
     });
     spyOnAllFunctions(measurementsFacade);
@@ -67,8 +67,9 @@ describe('MeasurementSummaryComponent', () => {
       updateUserSettings: jest.fn(),
     });
 
-    TestBed.configureTestingModule({
+    await TestBed.configureTestingModule({
       imports: [
+        MeasurementSummaryComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -88,9 +89,7 @@ describe('MeasurementSummaryComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: UserSettingsApi, useValue: userSettingsApi },
       ],
-    })
-      .overrideComponent(MeasurementSummaryComponent, { set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] } })
-      .compileComponents();
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -114,22 +113,19 @@ describe('MeasurementSummaryComponent', () => {
     const measurementId = 'measurement-id';
     const measurementIdToSelectSubject = new Subject<string>();
     measurementsFacade.measurementIdToSelect$ = measurementIdToSelectSubject.asObservable();
+    const component = {
+      columnOption: jest.fn().mockName('columnOption') as any,
+      selectRows: jest.fn().mockName('selectRows') as any,
+      navigateToRow: jest.fn().mockName('navigateToRow') as any,
+    } as dxDataGrid;
 
-    createComponent();
-
-    component.mepGrid = {
-      dxGrid: {
-        instance: {
-          selectRows: jest.fn().mockName('selectRows'),
-          navigateToRow: jest.fn().mockName('navigateToRow'),
-        },
-      },
-    } as any;
+    createComponent().onMepGridInit({ component });
+    fixture.detectChanges();
 
     measurementIdToSelectSubject.next(measurementId);
 
-    expect(component.mepGrid.dxGrid.instance.selectRows).toHaveBeenCalledExactlyOnceWith([measurementId], false);
-    expect(component.mepGrid.dxGrid.instance.navigateToRow).toHaveBeenCalledExactlyOnceWith(measurementId);
+    expect(component.selectRows).toHaveBeenCalledExactlyOnceWith([measurementId], false);
+    expect(component.navigateToRow).toHaveBeenCalledExactlyOnceWith(measurementId);
   });
 
   describe('gridOptions', () => {
@@ -172,6 +168,33 @@ describe('MeasurementSummaryComponent', () => {
       expect(gridOptions.stateStoring.storageKey).toEqual('mep-measurement-summary_grid');
       expect(gridOptions.filterRow.visible).toEqual(true);
       expect(gridOptions.filterRow.showOperationChooser).toEqual(true);
+    });
+
+    it('should use the same reference to sorting options even if data source changes so that mep-grid does not flicker (scenario of HON-33255)', () => {
+      const measurements = signal([]);
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(measurements);
+
+      createComponent();
+      const initialSorting = component.gridOptions().sorting;
+
+      // Simulate a change in data source
+      measurements.set([
+        {
+          id: 'test-measurement-id',
+          layerId: 'layer-id',
+          itemDescription: 'item-description',
+          annotationDescription: 'annotation-description',
+          length: 5,
+          count: 6,
+          area: 7,
+          groupType: AnnotationGroupType.lengthTakeoff,
+          isLinked: true,
+          drawingIds: ['drawing-id'],
+          userName: 'user-name',
+        } as Measurement,
+      ]);
+
+      expect(component.gridOptions().sorting).toBe(initialSorting);
     });
 
     describe('dataSource', () => {
@@ -298,8 +321,6 @@ describe('MeasurementSummaryComponent', () => {
       it('should filter out measurements that are not found in the active drawings', async () => {
         drawingsApi.allActiveDrawings = signal([{ id: 'drawing-id-active', name: 'drawing-name' } as Drawing]);
 
-        createComponent();
-
         jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
           signal([
             {
@@ -330,6 +351,8 @@ describe('MeasurementSummaryComponent', () => {
             } as Measurement,
           ])
         );
+
+        createComponent();
 
         const data = await loadGridDataSource();
 
@@ -566,6 +589,53 @@ describe('MeasurementSummaryComponent', () => {
         expect(sortingMethod(nameB, nameA)).toBeGreaterThan(0); // Z-202 comes after A-101
         expect(sortingMethod(nameA, nameC)).toBeLessThan(0); // A-101 comes before M (alphabetically)
         expect(sortingMethod(nameC, nameB)).toBeLessThan(0); // M comes before Z-202
+      });
+
+      it('should set the visibility of columns with values from user settings', async () => {
+        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
+          signal({
+            [measurementSummary_hiddenColumns_settingsKey]: ['isLinked'],
+          })
+        );
+        const columnOption = jest.fn().mockName('columnOption');
+
+        createComponent().onMepGridInit({ component: { columnOption: columnOption as any } } as InitializedEvent);
+        fixture.detectChanges();
+
+        expect(columnOption).toHaveBeenCalledWith('isLinked', 'visible', false);
+        expect(columnOption).toHaveBeenCalledWith('type', 'visible', true);
+      });
+
+      it(`should set the visibility of 'Item Description' and 'Linked' columns with false if data source does not contain takeoffs`, () => {
+        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
+          signal({
+            [measurementSummary_hiddenColumns_settingsKey]: [],
+          })
+        );
+        jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+          signal([
+            {
+              layerId: 'layer-id',
+              itemDescription: 'item-description',
+              annotationDescription: 'annotation-description',
+              length: 5,
+              count: 6,
+              area: 7,
+              groupType: AnnotationGroupType.lengthTakeoff,
+              isLinked: false,
+              drawingIds: ['drawing-id'],
+              userName: 'user-name',
+            } as Measurement,
+          ])
+        );
+        const columnOption = jest.fn().mockName('columnOption');
+
+        createComponent().onMepGridInit({ component: { columnOption: columnOption as any } } as InitializedEvent);
+        fixture.detectChanges();
+
+        expect(columnOption).toHaveBeenCalledWith('isLinked', 'visible', false);
+        expect(columnOption).toHaveBeenCalledWith('itemDescription', 'visible', false);
+        expect(columnOption).toHaveBeenCalledWith('type', 'visible', true);
       });
 
       it(`should display 'Item Description' and 'Linked' columns if measurement summary data source contains takeoffs`, () => {
@@ -969,6 +1039,288 @@ describe('MeasurementSummaryComponent', () => {
 
       const data = await loadGridDataSource();
       expect(data[0].drawingName).toBe('X-999 - Test Plan');
+    });
+  });
+
+  describe('onColumnPickerHidden', () => {
+    it('should set column picker visibility to false', () => {
+      createComponent().onColumnPickerHidden();
+
+      expect(component.isColumnPickerVisible()).toBe(false);
+    });
+  });
+
+  describe('column pickerItems', () => {
+    beforeEach(() => {
+      estimatesApi.selectedEstimate$ = of({ measurementSystem: MeasurementSystem.MetricScale } as Estimate);
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+        signal([
+          {
+            id: 'test-measurement-id',
+            layerId: 'layer-id',
+            itemDescription: 'item-description',
+            annotationDescription: 'annotation-description',
+            length: 5,
+            count: 6,
+            area: 7,
+            groupType: AnnotationGroupType.lengthTakeoff,
+            isLinked: true,
+            drawingIds: ['drawing-id'],
+            userName: 'user-name',
+          } as Measurement,
+        ])
+      );
+    });
+
+    it('should not re-setup column picker if column picker is not visible', () => {
+      const visibleColumns = [
+        {
+          dataField: 'quantity',
+          caption: 'Quantity',
+          name: 'quantity',
+          isBand: true,
+          columns: [
+            { datafield: 'length', name: 'length' },
+            { dataField: 'area', name: 'area' },
+            { dataField: 'count', name: 'count' },
+          ],
+        },
+        { dataField: 'length', name: 'length' },
+        { dataField: 'count', name: 'count' },
+      ];
+      const dxGridInstance = {
+        columnOption: jest.fn().mockName('columnOption') as any,
+        refresh: jest.fn().mockName('refresh') as any,
+        selectRows: jest.fn().mockName('selectRows') as any,
+        navigateToRow: jest.fn().mockName('navigateToRow') as any,
+        getVisibleColumns: jest
+          .fn()
+          .mockName('getVisibleColumns')
+          .mockReturnValueOnce(visibleColumns)
+          .mockReturnValueOnce(visibleColumns)
+          .mockReturnValueOnce([]) as any,
+      } as dxDataGrid;
+
+      const component = createComponent();
+      jest.spyOn(component.columnPickerMaxHeight, 'set').mockImplementation();
+
+      component.onMepGridInit({ component: dxGridInstance });
+      fixture.detectChanges();
+
+      component.setupGridColumnPickerItems();
+      component.setupGridColumnPickerItems();
+
+      expect(component.columnPickerMaxHeight.set).toHaveBeenCalledOnce();
+    });
+
+    it('should setup column picker items', () => {
+      const visibleColumns = [
+        {
+          dataField: 'quantity',
+          caption: 'Quantity',
+          name: 'quantity',
+          isBand: true,
+          columns: [
+            { datafield: 'length', name: 'length' },
+            { dataField: 'area', name: 'area' },
+            { dataField: 'count', name: 'count' },
+          ],
+        },
+        { dataField: 'length', name: 'length' },
+        { dataField: 'count', name: 'count' },
+      ];
+      const dxGridInstance = {
+        columnOption: jest.fn().mockName('columnOption') as any,
+        refresh: jest.fn().mockName('refresh') as any,
+        selectRows: jest.fn().mockName('selectRows') as any,
+        navigateToRow: jest.fn().mockName('navigateToRow') as any,
+        getVisibleColumns: jest
+          .fn()
+          .mockName('getVisibleColumns')
+          .mockReturnValueOnce(visibleColumns)
+          .mockReturnValueOnce(visibleColumns)
+          .mockReturnValueOnce([]) as any,
+      } as dxDataGrid;
+
+      createComponent().onMepGridInit({ component: dxGridInstance });
+      fixture.detectChanges();
+
+      component.setupGridColumnPickerItems();
+
+      const columnPickerItems = component.columnPickerItems;
+      expect(columnPickerItems).toBeDefined();
+      expect(columnPickerItems.length).toBeGreaterThan(0);
+    });
+
+    it('should setup column picker height based on the elementRef height', () => {
+      const visibleColumns = [
+        {
+          dataField: 'quantity',
+          caption: 'Quantity',
+          name: 'quantity',
+          isBand: true,
+          columns: [
+            { datafield: 'length', name: 'length' },
+            { dataField: 'area', name: 'area' },
+            { dataField: 'count', name: 'count' },
+          ],
+        },
+        { dataField: 'length', name: 'length' },
+        { dataField: 'count', name: 'count' },
+      ];
+      const dxGridInstance = {
+        columnOption: jest.fn().mockName('columnOption') as any,
+        refresh: jest.fn().mockName('refresh') as any,
+        selectRows: jest.fn().mockName('selectRows') as any,
+        navigateToRow: jest.fn().mockName('navigateToRow') as any,
+        getVisibleColumns: jest
+          .fn()
+          .mockName('getVisibleColumns')
+          .mockReturnValueOnce(visibleColumns)
+          .mockReturnValueOnce(visibleColumns)
+          .mockReturnValueOnce([]) as any,
+      } as dxDataGrid;
+
+      const component = createComponent();
+
+      const elementRef = {
+        nativeElement: { clientHeight: 400 },
+      } as ElementRef<HTMLElement>;
+      Object.assign(component, { elementRef });
+
+      component.onMepGridInit({ component: dxGridInstance });
+      fixture.detectChanges();
+
+      component.setupGridColumnPickerItems();
+      expect(component.columnPickerMaxHeight()).toBe('300px');
+    });
+
+    it('should setup visibility of columns and its children based on user settings', () => {
+      const visibleColumns = [
+        {
+          dataField: 'quantity',
+          caption: 'Quantity',
+          name: 'quantity',
+          isBand: true,
+          columns: [
+            { datafield: 'length', name: 'length' },
+            { dataField: 'area', name: 'area' },
+            { dataField: 'count', name: 'count' },
+          ],
+        },
+        { dataField: 'layerId', name: 'layerId' },
+        { dataField: 'type', name: 'type' },
+      ];
+      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
+        signal({
+          [measurementSummary_hiddenColumns_settingsKey]: ['quantity'],
+        })
+      );
+      const dxGridInstance = {
+        columnOption: jest.fn().mockName('columnOption') as any,
+        refresh: jest.fn().mockName('refresh') as any,
+        selectRows: jest.fn().mockName('selectRows') as any,
+        navigateToRow: jest.fn().mockName('navigateToRow') as any,
+        getVisibleColumns: jest
+          .fn()
+          .mockName('getVisibleColumns')
+          .mockReturnValueOnce(visibleColumns)
+          .mockReturnValueOnce(visibleColumns)
+          .mockReturnValueOnce([]) as any,
+      } as dxDataGrid;
+
+      createComponent().onMepGridInit({ component: dxGridInstance });
+      fixture.detectChanges();
+
+      component.setupGridColumnPickerItems();
+
+      const columnPickerItems = component.columnPickerItems;
+
+      const quantityColumn = columnPickerItems.find((item) => item.key === 'quantity');
+      const lengthColumn = quantityColumn.children.find((item) => item.key === 'length');
+      const area = quantityColumn.children.find((item) => item.key === 'area');
+      const count = quantityColumn.children.find((item) => item.key === 'count');
+
+      const layerIdColumn = columnPickerItems.find((item) => item.key === 'layerId');
+      const typeColumn = columnPickerItems.find((item) => item.key === 'type');
+
+      expect(columnPickerItems).toBeDefined();
+
+      expect(quantityColumn.isSelected).toBe(false);
+      expect(lengthColumn.isSelected).toBe(false);
+      expect(area.isSelected).toBe(false);
+      expect(count.isSelected).toBe(false);
+
+      expect(layerIdColumn.isSelected).toBe(true);
+      expect(typeColumn.isSelected).toBe(true);
+    });
+
+    it('should update column picker items when columns change', () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(
+        signal({
+          [measurementSummary_hiddenColumns_settingsKey]: [],
+        })
+      );
+      const dxGridInstance = {
+        beginUpdate: jest.fn().mockName('beginUpdate') as any,
+        endUpdate: jest.fn().mockName('endUpdate') as any,
+        refresh: jest.fn().mockName('refresh') as any,
+        selectRows: jest.fn().mockName('selectRows') as any,
+        navigateToRow: jest.fn().mockName('navigateToRow') as any,
+        columnOption: jest.fn().mockName('columnOption') as any,
+      } as dxDataGrid;
+
+      createComponent().onMepGridInit({ component: dxGridInstance });
+      fixture.detectChanges();
+
+      (dxGridInstance.columnOption as jest.Mock).mockClear();
+
+      component.onColumnPickerSelectionChanged({
+        selection: [
+          { key: 'layerId', isSelected: true },
+          { key: 'type', isSelected: true },
+        ] as any,
+      });
+
+      // Assert
+      expect(dxGridInstance.beginUpdate).toHaveBeenCalledTimes(1);
+      expect((dxGridInstance.columnOption as jest.Mock).mock.calls[0]).toEqual(['layerId', 'visible', true]);
+      expect((dxGridInstance.columnOption as jest.Mock).mock.calls[1]).toEqual(['type', 'visible', true]);
+      expect(dxGridInstance.endUpdate).toHaveBeenCalledTimes(1);
+    });
+
+    it('should update hidden columns saved in user settings', () => {
+      const dxGridInstance = {
+        beginUpdate: jest.fn().mockName('beginUpdate') as any,
+        endUpdate: jest.fn().mockName('endUpdate') as any,
+        refresh: jest.fn().mockName('refresh') as any,
+        selectRows: jest.fn().mockName('selectRows') as any,
+        navigateToRow: jest.fn().mockName('navigateToRow') as any,
+        columnOption: jest.fn().mockName('columnOption') as any,
+      } as dxDataGrid;
+
+      createComponent().onMepGridInit({ component: dxGridInstance });
+      fixture.detectChanges();
+
+      component.onColumnPickerSelectionChanged({
+        selection: [{ key: 'type', isSelected: false }] as ColumnPickerItem[],
+      });
+      expect(component.hiddenColumns()).toEqual(['type']);
+
+      component.onColumnPickerSelectionChanged({
+        selection: [
+          { key: 'quantity', isSelected: false },
+          { key: 'count', isSelected: false },
+          { key: 'length', isSelected: false },
+          { key: 'area', isSelected: false },
+        ] as ColumnPickerItem[],
+      });
+      expect(component.hiddenColumns()).toEqual(['type', 'quantity', 'count', 'length', 'area']);
+
+      component.onColumnPickerSelectionChanged({
+        selection: [{ key: 'type', isSelected: true }] as ColumnPickerItem[],
+      });
+      expect(component.hiddenColumns()).toEqual(['quantity', 'count', 'length', 'area']);
     });
   });
 
