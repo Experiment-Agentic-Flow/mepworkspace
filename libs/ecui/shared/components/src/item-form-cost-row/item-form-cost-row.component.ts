@@ -657,6 +657,17 @@ export class ItemFormCostRowColumns {
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("unitCost"), "dataType": DataType.Number, format: "Nc", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
     ];
 
+    // order appropriate for the CL rest
+    static genericColInfosCostLibEquipment = [
+        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("conversionByUnit"), "dataType": DataType.Number, "format": "V8", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("conversionUnit"), "dataType": DataType.String, format: "", align: "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
+        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("code"), "dataType": DataType.String, format: "", align: "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput, "isReadOnly" : true },
+        //{ "fieldDisplayName": "", "fieldName": ItemFormCostRowComponent.selectCrewButtonFieldName, align: "right", "width": 150, "height": 37, "dataEntryMode": DataEntryMode.Button },
+        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("rate"), "dataType": DataType.Number, format: "Nc", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, align: "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
+        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("unitCost"), "dataType": DataType.Number, format: "Nc", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+    ];
+
     // order appropriate for estimate material
     static genericColInfosEstMat = [
         { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rate"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
@@ -740,6 +751,8 @@ export class ItemFormCostRowColumns {
                 genericColInfos = ItemFormCostRowColumns.genericColInfosCostLibMat;
             else if (ItemFormCostRowColumns.isLaborCostType(costType))
                 genericColInfos = ItemFormCostRowColumns.genericColInfosCostLibLabor;
+            else if (ItemFormCostRowColumns.isEquipmentCostType(costType))
+                genericColInfos = ItemFormCostRowColumns.genericColInfosCostLibEquipment;
           } else {
               genericColInfos = ItemFormCostRowColumns.genericColInfosEst;
               if (ItemFormCostRowColumns.isMaterialCostType(costType))
@@ -797,6 +810,10 @@ export class ItemFormCostRowColumns {
 
     static isLaborCostType(costType: CostType): boolean {
         return costType.costCategory === CostCategory.Labor;
+    }
+
+    static isEquipmentCostType(costType: CostType): boolean {
+        return costType.costCategory === CostCategory.Equipment;
     }
 }
 
