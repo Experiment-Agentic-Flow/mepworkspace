@@ -441,6 +441,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private showCellNotification = (cell: { data?: any; column?: Column }) => {
+    // Skip notifications for designation items in specific fields
+    if (cell.data?.isDesignation &&
+        (cell.column.dataField === this.summaryGridColumnDefinition.labor.dataField ||
+         cell.column.dataField === this.summaryGridColumnDefinition.netPrice.dataField)) {
+      return;
+    }
+
     switch (cell.column.dataField) {
       case this.summaryGridColumnDefinition.unitPrice.dataField:
         return this.showPricingUpdateCellNotification(cell);

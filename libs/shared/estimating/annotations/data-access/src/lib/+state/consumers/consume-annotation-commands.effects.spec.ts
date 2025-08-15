@@ -109,8 +109,8 @@ describe('ConsumeAnnotationCommandsEffects', () => {
     });
   });
 
-  describe('saveAnnotationGroups$', () => {
-    it('should dispatch saveAnnotationGroups action from AnnotationCommands', () => {
+  describe('syncSaveAnnotationGroupsSuccess$', () => {
+    it('should dispatch saveAnnotationGroupsSuccess action from AnnotationCommands', () => {
       const annotationGroupSaveObject = [
         {
           annotationGroup: { user: { id: '', name: '' } },
@@ -123,14 +123,14 @@ describe('ConsumeAnnotationCommandsEffects', () => {
       ] as AnnotationGroupSaveObject[];
 
       actions$ = hot('a', {
-        a: AnnotationCommands.saveAnnotationGroups(annotationGroupSaveObject),
+        a: AnnotationCommands.syncSaveAnnotationGroupsSuccess(annotationGroupSaveObject),
       });
 
       const expected = hot('a', {
-        a: AnnotationActions.saveAnnotationGroups(annotationGroupSaveObject),
+        a: AnnotationActions.saveAnnotationGroupsSuccess(annotationGroupSaveObject),
       });
 
-      expect(effects.saveAnnotationGroups$).toBeObservable(expected);
+      expect(effects.syncSaveAnnotationGroupsSuccess$).toBeObservable(expected);
     });
   });
 

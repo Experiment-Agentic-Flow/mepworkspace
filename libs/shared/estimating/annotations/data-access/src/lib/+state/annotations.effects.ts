@@ -337,9 +337,12 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       concatMap((action) => {
         return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
           retryRequestWithIncrementalDelay(5, 500),
-          map((_) => {
+          mergeMap((_) => {
             this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
+            return [
+              AnnotationActions.saveAnnotationGroupsSuccess(action.payload),
+              AnnotationEvents.saveAnnotationGroupsSuccess(action.payload)
+            ];
           }),
           catchError((_) => {
             return of(AnnotationActions.saveAnnotationGroupsError());
