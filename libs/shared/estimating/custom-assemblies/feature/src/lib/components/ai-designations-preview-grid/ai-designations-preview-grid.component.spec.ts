@@ -5,6 +5,7 @@ import { AiDesignationsPreviewGridConfig } from './configuration/ai-designations
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal } from '@angular/core';
 import { AiDesignationsPreviewGridComponent } from './ai-designations-preview-grid.component';
 import { Designation } from 'libs/shared/estimating/custom-assemblies/model/src/lib/models/designation.model';
+import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -19,6 +20,7 @@ describe('AiDesignationsPreviewGridComponent', () => {
   let fixture: ComponentFixture<AiDesignationsPreviewGridComponent>;
   let component: AiDesignationsPreviewGridComponent;
   let aiDesignationsPreviewGridConfig: AiDesignationsPreviewGridConfig;
+  let aiDesignationsFacade: AiDesignationsFacade;
 
   beforeEach(async () => {
     const mockGridOptions = {
@@ -36,6 +38,7 @@ describe('AiDesignationsPreviewGridComponent', () => {
     } as MEPGridOptions;
 
    
+    aiDesignationsFacade = MockService(AiDesignationsFacade);
 
     aiDesignationsPreviewGridConfig = MockService(AiDesignationsPreviewGridConfig, {
       getGridOptions: () => mockGridOptions,
@@ -44,7 +47,8 @@ describe('AiDesignationsPreviewGridComponent', () => {
     await TestBed.configureTestingModule({
       imports: [AiDesignationsPreviewGridComponent],
       providers: [
-        { provide: AiDesignationsPreviewGridConfig, useFactory: () => aiDesignationsPreviewGridConfig },      
+        { provide: AiDesignationsPreviewGridConfig, useFactory: () => aiDesignationsPreviewGridConfig },     
+        { provide: AiDesignationsFacade, useValue: aiDesignationsFacade }, 
       ],
     }).compileComponents();
     TestBed.overrideComponent(AiDesignationsPreviewGridComponent, {
@@ -77,22 +81,7 @@ describe('AiDesignationsPreviewGridComponent', () => {
 
       expect(component.gridOptions.dataSource).toEqual([]);
       expect(component.setupGridOptions).toHaveBeenCalled();
-    });
-
-    it('should set designations to the passed in list of set', () => {
-      initializeComponent();
-      jest.spyOn(component, 'setupGridOptions').mockReturnValue();
-      fixture.componentRef.setInput('designations', [
-        { id: '1', description: 'Designation 1' }
-      ]);
-      component.ngOnInit();
-      fixture.detectChanges();
-
-      expect(component.gridOptions.dataSource).toEqual([
-        { id: '1', description: 'Designation 1' }
-      ]);
-      expect(component.setupGridOptions).toHaveBeenCalled();
-    });
+    });   
   });
 
   describe('setupGridOptions', () => {
@@ -103,6 +92,41 @@ describe('AiDesignationsPreviewGridComponent', () => {
       
       expect(component.gridOptions.columnAutoWidth).toBe(false);
     });
+  });
+
+  describe('onSaving', () => {
+    it('should call aiDesignationsFacade.aiDesignationsDescriptionChanged with correct parameters', () => {
+      initializeComponent();
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      jest.spyOn(aiDesignationsFacade, 'aiDesignationsDescriptionChanged').mockReturnValue();
+
+      const change = {
+        key: 'designation-1',
+        data: { description: 'New Description' },
+      };
+      component.schedule = signal({ id: 'schedule-1' }) as any;
+      const event = { changes: [change], cancel: false };
+
+      component.onSaving(event);
+
+      expect(aiDesignationsFacade.aiDesignationsDescriptionChanged).toHaveBeenCalledWith(
+        'schedule-1',
+        'designation-1',
+        'New Description'
+      );
+    });
+    it('should not call aiDesignationsFacade.aiDesignationsDescriptionChanged if change is empty', () => {
+      initializeComponent();
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      jest.spyOn(aiDesignationsFacade, 'aiDesignationsDescriptionChanged');
+
+      const event = { changes: [], cancel: false };
+
+      component.onSaving(event);
+
+      expect(aiDesignationsFacade.aiDesignationsDescriptionChanged).not.toHaveBeenCalled();
+    });
+
   });
 
    

@@ -75,7 +75,7 @@ describe('AiDesignationsPreviewPanelComponent  ', () => {
   });
 
   describe('On Selected Drawing change', () => {
-    it('should set designations, schedule name and schedule loaded to true if selectedDrawing and aischedules is truthy', () => {
+    it('should set the schedule and schedule loaded to true if selectedDrawing and aischedules is truthy', () => {
       selectedDrawingSignal.set(null);  
       aiSchedulesSignal.set([{ id: '1', name: 'Schedule 1', drawingId: '1234', designations: [{ id: '1', description: 'Designation 1' }]}]);
 
@@ -85,12 +85,11 @@ describe('AiDesignationsPreviewPanelComponent  ', () => {
 
       fixture.detectChanges();
 
-      expect(component.designations).toEqual([{ id: '1', description: 'Designation 1' }]);
-      expect(component.scheduleName).toEqual('Schedule 1');
+      expect(component.schedule).toEqual({ id: '1', name: 'Schedule 1', drawingId: '1234', designations: [{ id: '1', description: 'Designation 1' }]});    
       expect(component.scheduleLoaded).toBe(true);
     });
 
-     it('should not set designations, schedule name and schedule loaded to true if selectedDrawing is null', () => {
+     it('should not set scheduland schedule loaded to true if selectedDrawing is null', () => {
       selectedDrawingSignal.set(null);  
       aiSchedulesSignal.set([{ id: '1', name: 'Schedule 1', drawingId: '1234', designations: [{ id: '1', description: 'Designation 1' }]}]);
 
@@ -100,8 +99,7 @@ describe('AiDesignationsPreviewPanelComponent  ', () => {
 
       fixture.detectChanges();
 
-      expect(component.designations).toEqual([]);
-      expect(component.scheduleName).toEqual('');
+      expect(component.schedule).toEqual(undefined);      
       expect(component.scheduleLoaded).toBe(false);
     });
   });

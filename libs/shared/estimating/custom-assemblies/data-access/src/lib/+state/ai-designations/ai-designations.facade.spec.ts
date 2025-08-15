@@ -153,6 +153,16 @@ describe('AiDesignationsFacade', () => {
     );
   });
 
+  it('onaiDesignationsDescriptionChanged should dispatch aiDesignationDescriptionChanged action', () => {
+    const subject = TestBed.inject(AiDesignationsFacade);    
+
+    subject.aiDesignationsDescriptionChanged('schedule-1', 'designation-1', 'New Description');
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AiDesignationsActions.aiDesignationDescriptionChanged({ scheduleId: 'schedule-1', designationId: 'designation-1', newDescription: 'New Description' })
+    );
+  });
+
   it('onShowHideAISChedulesPreviewPanelClicked should dispatch showAISchedulesPreviewPanel action', () => {
     const subject = TestBed.inject(AiDesignationsFacade);
 
