@@ -224,42 +224,30 @@ describe('DesignationsAutoCreateComponent ', () => {
 
     describe('onSelectionRectangleSubmit', () => {
       it('should call AiDesignationsFacade.onScheduleSelected with a the drawing id, estimateId and snapshot url', () => {
-      aiDesignationsFacade.aiSelectedDrawing = signal({ id: '123', name: 'Test Drawing', isDigitalDrawing: true } as Drawing);
-      estimatesApi.selectedEstimateId = signal('456');
+        aiDesignationsFacade.aiSelectedDrawing = signal({ id: '123', name: 'Test Drawing', isDigitalDrawing: true } as Drawing);
+        estimatesApi.selectedEstimateId = signal('456');
 
-      initComponent();
-      
-      // Spy on the facade method
-      jest.spyOn(aiDesignationsFacade, 'onScheduleSelected');
-      
-      // Call the method with a mock event
-      component.onSelectionRectangleSubmit({ drawingSnapshotUrl: 'mock-drawing-snapshot-url' });
-      
-      // Verify the facade method was called with the correct ID
-      expect(aiDesignationsFacade .onScheduleSelected).toHaveBeenCalledWith({
-        drawingId: '123',
-        drawingSnapshotUrl: 'mock-drawing-snapshot-url',
-        estimateId: '456'
-      });
-      });
-    });
-  });
-
-   describe('onSelectionRectangleSubmit', () => {
-      it('should log message to console when selection rectangle is submitted', () => {
         initComponent();
         
+        // Spy on the facade method
+        jest.spyOn(aiDesignationsFacade, 'onScheduleSelected');
         // Spy on console.log
         const consoleSpy = jest.spyOn(console, 'log');
         
-        // Call the method
-        component.onSelectionRectangleSubmit({ drawingSnapshotUrl: 'mock-url' });
+        // Call the method with a mock event
+        component.onSelectionRectangleSubmit({ drawingSnapshotUrl: 'mock-drawing-snapshot-url' });
         
-        // Verify console.log was called with the expected message
-        expect(consoleSpy).toHaveBeenCalledWith('snapshotUrl', 'mock-url');
-        
-        // Clean up
+        // Verify the facade method was called with the correct ID
+        expect(aiDesignationsFacade .onScheduleSelected).toHaveBeenCalledWith({
+          drawingId: '123',
+          drawingSnapshotUrl: 'mock-drawing-snapshot-url',
+          estimateId: '456'
+        });
+        expect(consoleSpy).toHaveBeenCalledWith('snapshotUrl', 'mock-drawing-snapshot-url');
+
+         // Clean up
         consoleSpy.mockRestore();
       });
     });
+  });
 });
