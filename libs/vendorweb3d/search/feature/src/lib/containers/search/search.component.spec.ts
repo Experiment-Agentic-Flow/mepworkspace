@@ -91,6 +91,8 @@ describe('SearchComponent', () => {
       loadTreeData: jest.fn(),
       filtersState$: of({ touched: true, ...FILTER_INITIAL_STATE }),
       filtersData$: of(FILTERS_TEST_DATA_MOCK),
+      productViewType$: new BehaviorSubject<ProductsViewTypes>(null),
+      setProductViewType: jest.fn(),
     };
 
     const searchServiceStub = {
@@ -830,36 +832,25 @@ describe('SearchComponent', () => {
   });
 
   describe('initProductView', () => {
-    beforeEach(() => {
+    it('should save productsViewType in the store if there is no view saved', () => {
       component.productsViewType = 'Grid View';
-
-      Object.defineProperty(window, 'localStorage', {
-        value: {
-          getItem: jest.fn(),
-          setItem: jest.fn(),
-        },
-        writable: true,
-      });
+      (searchFacade.productViewType$ as BehaviorSubject<string>).next(null);
+      
+      component.initProductView();
+      expect(searchFacade.setProductViewType).toHaveBeenCalledWith('Grid View');
     });
 
-    it('should set productsViewType in localStorage if nothing is in localStorage', () => {
-      jest.spyOn(localStorage, 'getItem').mockReturnValue(null);
-      jest.spyOn(localStorage, 'setItem');
+    it('should set same productsViewType in store if views match', () => {
+      component.productsViewType = 'List View';
+      (searchFacade.productViewType$ as BehaviorSubject<string>).next('List View');
 
       component.initProductView();
-      expect(localStorage.setItem).toHaveBeenCalledWith('productsViewType', 'Grid View');
+      expect(searchFacade.setProductViewType).toHaveBeenCalledWith('List View');
     });
 
-    it('should set productsViewType in localStorage if views match', () => {
-      jest.spyOn(localStorage, 'getItem').mockReturnValue('Grid View');
-      jest.spyOn(localStorage, 'setItem');
-
-      component.initProductView();
-      expect(localStorage.setItem).toHaveBeenCalledWith('productsViewType', 'Grid View');
-    });
-
-    it('should set productsViewType to List View if localStorage value does not match', () => {
-      jest.spyOn(localStorage, 'getItem').mockReturnValue('List View');
+    it('should set productsViewType in store if views do not match', () => {
+      component.productsViewType = 'Grid View';
+      (searchFacade.productViewType$ as BehaviorSubject<string>).next('List View');
 
       component.initProductView();
       expect(component.productsViewType).toBe('List View');
