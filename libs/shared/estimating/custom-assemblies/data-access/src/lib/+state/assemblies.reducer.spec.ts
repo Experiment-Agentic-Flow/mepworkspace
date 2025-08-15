@@ -205,6 +205,81 @@ describe('Assemblies Reducer', () => {
     });
   });
 
+  describe('aiDesignationDescriptionChanged', () => {
+    it('should update the description of the designation in the schedule', () => {
+      const scheduleId = 'schedule-1';
+      const designationId = 'designation-1';
+      const newDescription = 'Updated Description';
+
+      initialState.aiSchedules = [
+        {
+          id: scheduleId,
+          drawingId: 'drawing-123',
+          name: 'Schedule 1',
+          designations: [
+            { id: designationId, description: 'Old Description' },
+          ],
+        },
+        {
+          id: scheduleId,
+          drawingId: 'drawing-123',
+          name: 'Schedule 3',
+          designations: [
+            { id: '123', description: 'Old Description' },
+          ],
+        },
+      ];
+
+      const action = AiDesignationsActions.aiDesignationDescriptionChanged({
+        scheduleId,
+        designationId,
+        newDescription,
+      });
+
+      const result: AssembliesState = reducer(initialState, action);
+
+      expect(result.aiSchedules[0].designations[0].description).toBe(newDescription);
+      expect(result.aiSchedules[1].designations[0].description).toBe('Old Description');
+    });
+
+    it('should not update the description of the designation if the schedule is not in state', () => {
+      const scheduleId = 'schedule-2';
+      const designationId = 'designation-1';
+      const newDescription = 'Updated Description';
+
+      initialState.aiSchedules = [
+        {
+          id: '123',
+          drawingId: 'drawing-123',
+          name: 'Schedule 1',
+          designations: [
+            { id: designationId, description: 'Old Description' },
+          ],
+        },
+        {
+          id: '456',
+          drawingId: 'drawing-123',
+          name: 'Schedule 3',
+          designations: [
+            { id: '123', description: 'Old Description' },
+          ],
+        },
+      ];
+
+      const action = AiDesignationsActions.aiDesignationDescriptionChanged({
+        scheduleId,
+        designationId,
+        newDescription,
+      });
+
+      const result: AssembliesState = reducer(initialState, action);
+
+      expect(result.aiSchedules[0].designations[0].description).toBe('Old Description');
+      expect(result.aiSchedules[1].designations[0].description).toBe('Old Description');
+    });
+
+  });
+
   describe('createAssemblyFailed', () => {
     it('should set the assemblyOrchestrationRequest to undefined', () => {
       initialState.assemblyOrchestrationRequest = <any>{

@@ -21,7 +21,6 @@ import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/mod
 export class AiDesignationsPreviewPanelComponent  {
 
   schedule: AISchedule;
-  scheduleName: string = '';
   scheduleLoaded = false;
   
   constructor(private aiDesignationsFacade: AiDesignationsFacade){
@@ -34,8 +33,8 @@ export class AiDesignationsPreviewPanelComponent  {
       if (selectedDrawing && aiSchedules) {
         aiSchedules.forEach((schedule) => {
           if (schedule.drawingId == this.aiDesignationsFacade.aiSelectedDrawing()?.id) {
-          this.schedule = {...schedule};
-          this.scheduleLoaded = true;
+            this.schedule = {...schedule};
+            this.scheduleLoaded = true;
           }
         });
       }else{

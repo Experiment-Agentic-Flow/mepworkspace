@@ -22,6 +22,7 @@ fdescribe('AiDesignationsPreviewGridColumnDefinition', () => {
           caption: 'translated',
           allowSorting: false,
           allowFiltering: false,
+          allowEditing: true,
         },
       },    
     ];
