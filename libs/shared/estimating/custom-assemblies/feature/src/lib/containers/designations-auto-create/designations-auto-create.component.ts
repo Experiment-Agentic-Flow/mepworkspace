@@ -69,15 +69,13 @@ export class DesignationsAutoCreateComponent {
     this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
 
-  onSelectionRectangleSubmit() {
-    console.log('Selection rectangle submitted');
-  }
+  onSelectionRectangleSubmit(e) {
+    console.log('snapshotUrl', e.drawingSnapshotUrl);
 
-  onImportMockDataButtonClicked(e: Event) {
     this.aiDesignationsFacade.onScheduleSelected({
       drawingId: this.aiDesignationsFacade.aiSelectedDrawing()?.id,
-      drawingSnapshotUrl: 'mock-drawing-snapshot-url',
+      drawingSnapshotUrl: e.drawingSnapshotUrl,
       estimateId: this.estimatesApi.selectedEstimateId(),
     });
-  }
+  } 
 }

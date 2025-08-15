@@ -18,7 +18,7 @@ export class SelectionRectangleButtonsComponent {
   displayButtonPanel: boolean = false;
   buttonsList: { id: string; label: string; action: string }[] = [];
 
-  @Output() onSubmit = new EventEmitter<void>();
+ @Output() onSubmit = new EventEmitter<{drawingSnapshotUrl: string}>();
 
   constructor(
     private selectionRectangleService: SelectionRectangleService,
@@ -36,8 +36,16 @@ export class SelectionRectangleButtonsComponent {
       });
   }
 
-  onOkButtonClicked(event: MouseEvent): void {
-    this.onSubmit.emit();
+ async onOkButtonClicked(event: MouseEvent) {
+     const selectionUrl = await this.selectionRectangleService.getSelectionAsImageUrl();
+
+    if (!selectionUrl) {
+      console.error('No selection rectangle available to submit.');
+    }
+    else{
+      this.onSubmit.emit({drawingSnapshotUrl: selectionUrl});
+    }
+
     event.stopPropagation(); // Prevent event bubbling
   }
 
