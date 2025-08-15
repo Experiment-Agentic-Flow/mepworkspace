@@ -4,6 +4,7 @@ import { CommonModule } from '@angular/common';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Designation } from 'libs/shared/estimating/custom-assemblies/model/src/lib/models/designation.model';
+import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Component({
   selector: 'mep-ai-designations-preview-panel',
@@ -19,7 +20,7 @@ import { Designation } from 'libs/shared/estimating/custom-assemblies/model/src/
 })
 export class AiDesignationsPreviewPanelComponent  {
 
-  designations: Designation[] = [];
+  schedule: AISchedule;
   scheduleName: string = '';
   scheduleLoaded = false;
   
@@ -33,8 +34,7 @@ export class AiDesignationsPreviewPanelComponent  {
       if (selectedDrawing && aiSchedules) {
         aiSchedules.forEach((schedule) => {
           if (schedule.drawingId == this.aiDesignationsFacade.aiSelectedDrawing()?.id) {
-          this.designations = [...schedule.designations];
-          this.scheduleName = schedule.name;
+          this.schedule = {...schedule};
           this.scheduleLoaded = true;
           }
         });
