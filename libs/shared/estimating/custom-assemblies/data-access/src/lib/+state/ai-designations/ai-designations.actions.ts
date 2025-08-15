@@ -32,4 +32,9 @@ export const getAiDesignationsFailed = createAction(
   props<{ errorMessage: string }>()
 );
 
+export const aiDesignationDescriptionChanged = createAction(
+   '[Designations AI Orchestrator] AI Designation Description Changed',
+  props<{scheduleId: string, designationId: string, newDescription: string }>()
+);
+
 

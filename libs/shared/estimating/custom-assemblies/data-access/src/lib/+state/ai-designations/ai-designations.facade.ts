@@ -31,4 +31,8 @@ export class AiDesignationsFacade {
   aiDrawingSelected(drawing: Drawing | null) {
     this.store.dispatch(AiDesignationsActions.drawingSelected({ drawing }));
   }
+
+  aiDesignationsDescriptionChanged(scheduleId: string, designationId: string, newDescription: string) {
+    this.store.dispatch(AiDesignationsActions.aiDesignationDescriptionChanged({scheduleId, designationId, newDescription }));
+  }
 }

@@ -3,11 +3,11 @@
   <div id="ai-designations-preview-panel" *transloco="let t; read: 'sharedAnnotations.drawingsPanel'">
     
     <div class="schedule-name">
-      {{scheduleName}}
+      {{schedule?.name}}
     </div>
 
     <mep-ai-designations-preview-grid
-      [designations]="designations"
+      [schedule]="schedule"
     ></mep-ai-designations-preview-grid>
   </div>
 }
