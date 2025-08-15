@@ -261,4 +261,22 @@ describe('DesignationsAutoCreateComponent ', () => {
       });
     });
   });
+
+   describe('onSelectionRectangleSubmit', () => {
+      it('should log message to console when selection rectangle is submitted', () => {
+        initComponent();
+        
+        // Spy on console.log
+        const consoleSpy = jest.spyOn(console, 'log');
+        
+        // Call the method
+        component.onSelectionRectangleSubmit({ drawingSnapshotUrl: 'mock-url' });
+        
+        // Verify console.log was called with the expected message
+        expect(consoleSpy).toHaveBeenCalledWith('snapshotUrl', 'mock-url');
+        
+        // Clean up
+        consoleSpy.mockRestore();
+      });
+    });
 });
