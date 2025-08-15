@@ -43,12 +43,11 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   activeDropdownCellId: string = null;
   contactSaved: boolean = false;
   filteredContacts: Contact[] = [];
-  reopenDropdownCell: any;
+  reopenDropdownCell = null;
   searchTerm: string = '';
 
   constructor(
     private contactsFacade: ContactsFacade, 
-    // private contactSelectionService: ContactSelectionService,
     private destroyRef: DestroyRef
   ) {
     super();
@@ -64,51 +63,49 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
       this.filteredContacts = contacts;
     });
     
-    this.contactsFacade.contactSaved$.pipe(
-      skip(1),
-      takeUntilDestroyed()
-    ).subscribe(contact => {
-      this.contactSaved = true;
-      this.onContactChange(contact, this.reopenDropdownCell);
-      this.contactsFacade.closePanel();
-    });
-
-    // this.contactSelectionService.contactSaved$.pipe(
+    // this.contactsFacade.contactSaved$.pipe(
+    //   skip(1),
     //   takeUntilDestroyed()
     // ).subscribe(contact => {
+    //   this.contactSaved = true;
     //   this.onContactChange(contact, this.reopenDropdownCell);
+    //   this.contactsFacade.closePanel();
+    //   this.searchTerm = '';
+    //   this.updateSearch('');
     // });
-    
-    // this.contactSelectionService.panelClosed$.pipe(
+
+    effect(() => {
+      const contact = this.contactsFacade.contactSaved();
+
+      if (contact) {
+        this.contactSaved = true;
+        this.onContactChange(contact, this.reopenDropdownCell);
+        this.contactsFacade.closePanel();
+        // this.searchTerm = '';
+        // this.updateSearch('');
+      }
+    });
+
+    // this.contactsFacade.isPanelOpen$.pipe(
+    //   skip(1),
     //   takeUntilDestroyed()
-    // ).subscribe(() => {
-    //   this.onCellFocusIn(this.reopenDropdownCell)
+    // ).subscribe(isOpen => {
+    //   if (!this.contactSaved && !isOpen) {
+    //     this.onCellFocusIn(this.reopenDropdownCell);
+    //   } else {
+    //     this.contactSaved = false;
+    //   }
     // });
-    this.contactsFacade.isPanelOpen$.pipe(
-      skip(1),
-      takeUntilDestroyed()
-    ).subscribe(isOpen => {
-      if (!this.contactSaved && !isOpen) {
+
+    effect(() => {
+      const isOpen = this.contactsFacade.isPanelOpen();
+
+      if (this.reopenDropdownCell && !this.contactSaved && !isOpen) {
         this.onCellFocusIn(this.reopenDropdownCell);
       } else {
         this.contactSaved = false;
       }
     });
-
-    // combineLatest([
-    //   this.contactsFacade.isPanelOpen$.pipe(skip(1)),
-    //   this.contactsFacade.contactSaved$.pipe(skip(1))
-    // ]).pipe(
-    //   takeUntilDestroyed()
-    // ).subscribe(([isOpen, contact]) => {
-    //   if (contact) {
-    //     // If contactSaved is triggered, handle contact change
-    //     this.onContactChange(contact, this.reopenDropdownCell);
-    //   } else if (!isOpen) {
-    //     // If contactSaved is not triggered and panel is not open, handle panel open
-    //     this.onCellFocusIn(this.reopenDropdownCell);
-    //   }
-    // });
   }
 
   ngAfterViewInit(): void {
@@ -122,7 +119,7 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   }
 
   onAddSearchTermAsContact(name: string, cell: any): void {
-    this.activeDropdownCellId = null;
+    // this.activeDropdownCellId = null;
 
     const displayObj = {
       contactId: null,
@@ -141,7 +138,7 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   }
   
   onContactChange(contact: Contact, cell: any): void {
-    this.activeDropdownCellId = null;
+    // this.activeDropdownCellId = null;
     
     if (cell.component) {
       let displayObj = null;
@@ -221,10 +218,10 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
       event.preventDefault();
       event.stopPropagation();
       
-      const dropdown = this.getDropdownForActiveCell();
-      if (dropdown && dropdown.isOpen) {
-        dropdown.close();
-      }
+      // const dropdown = this.getDropdownForActiveCell();
+      // if (dropdown && dropdown.isOpen) {
+      //   dropdown.close();
+      // }
       
       this.focusNextCell(cell);
     }
@@ -246,6 +243,14 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   }
 
   focusNextCell (cell: any) {
+    const dropdown = this.getDropdownForActiveCell();
+    if (dropdown && dropdown.isOpen) {
+      dropdown.close();
+    }
+    this.searchTerm = '';
+    this.updateSearch('');
+    this.activeDropdownCellId = null;
+
     const nextColumnIndex = cell.columnIndex + 1;
     let nextRowIndex = cell.rowIndex;
     let nextColIndex = nextColumnIndex;

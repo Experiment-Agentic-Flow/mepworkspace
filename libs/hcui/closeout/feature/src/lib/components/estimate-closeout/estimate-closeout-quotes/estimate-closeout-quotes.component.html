@@ -3,15 +3,21 @@
     <div class="contacts-panel-overlay"></div>
   }
   <mep-grid id="estimateQuotesGrid" [gridOptions]="gridOptions"></mep-grid>
-  <mep-contacts-panel
-    #quotesContactsPanel
-    id="quotesContactsPanel"
-    [width]="384"
-    [isPanelOpen]="isContactsPanelVisible$ | async"
-    [isSpinnerVisible]="isContactsSpinnerVisible$ | async"
-    [selectedContact]="selectedContactForPanel"
-    (closeContactsPanel)="onCloseContactsPanel()"
-    (saveContact)="onSaveContact($event)"
+  <div 
+    class="contact-panel-container" 
+    (mousedown)="$event.stopPropagation()" 
+    (click)="$event.stopPropagation()"
   >
-  </mep-contacts-panel>
+    <mep-contacts-panel
+      #quotesContactsPanel
+      id="quotesContactsPanel"
+      [width]="384"
+      [isPanelOpen]="isContactsPanelVisible$ | async"
+      [isSpinnerVisible]="isContactsSpinnerVisible$ | async"
+      [selectedContact]="selectedContactForPanel"
+      (closeContactsPanel)="onCloseContactsPanel()"
+      (saveContact)="onSaveContact($event)"
+    >
+    </mep-contacts-panel>
+  </div>
 </div>
