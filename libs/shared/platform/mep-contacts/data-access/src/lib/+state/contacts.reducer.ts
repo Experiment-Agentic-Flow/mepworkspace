@@ -31,6 +31,7 @@ const reducer = createReducer(
   on(ContactsActions.loadContactsSuccess, (state, action) => ({
     ...state,
     contacts: action.payload,
+    contactSaved: null,
     loadedContactsStatus: true,
     alterActionContactStatus: false,
   })),
@@ -96,6 +97,7 @@ const reducer = createReducer(
   })),
   on(ContactsActions.closePanel, (state) => ({
     ...state,
+    contactSaved: null,
     isPanelOpen: false,
     alterActionContactStatus: false,
   }))

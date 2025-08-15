@@ -10,6 +10,7 @@ export class ContactsFacade {
   contacts$ = this.store.select(contactsQuery.getContacts);
   contacts = this.store.selectSignal(contactsQuery.getContacts);
   contactSaved$ = this.store.select(contactsQuery.getContactSaved);
+  contactSaved = this.store.selectSignal(contactsQuery.getContactSaved);
   loadedContactsStatus$ = this.store.select(contactsQuery.getLoadedContactsStatus);
   isBusy$ = this.store.select(contactsQuery.getStatus);
   isPanelOpen$ = this.store.select(contactsQuery.getStatusPanel);

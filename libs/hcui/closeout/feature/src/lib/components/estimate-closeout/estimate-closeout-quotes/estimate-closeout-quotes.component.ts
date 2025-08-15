@@ -7,9 +7,10 @@ import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from 
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import CustomStore from 'devextreme/data/custom_store';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { Observable } from 'rxjs';
+import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
+import { ContactsPanelComponent } from 'libs/shared/platform/mep-contacts/feature/src/lib/contacts-panel/contacts-panel.component';
 
 @Component({
   selector: 'mep-estimate-closeout-quotes',
@@ -20,6 +21,7 @@ import { Observable } from 'rxjs';
 })
 export class EstimateCloseoutQuotesComponent implements OnInit {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+  @ViewChild('quotesContactsPanel') contactsPanel: ContactsPanelComponent;
   gridOptions: MEPGridOptions;
   
   isContactsPanelVisible$: Observable<boolean>;
@@ -32,7 +34,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
     private gridConfig: EstimateCloseoutQuotesGridConfig,
     private translocoService: TranslocoService,
     private closeoutQuotesFacade: CloseoutQuotesFacade,
-    private contactsFacade: ContactsFacade
+    private contactsApi: ContactsApi
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(this.estimatesApi.selectedEstimateId());
@@ -96,9 +98,9 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
   }
 
   private initContactsPanel(): void {
-    this.isContactsPanelVisible$ = this.contactsFacade.isPanelOpen$;
-    this.isContactsSpinnerVisible$ = this.contactsFacade.isBusy$;
-    
+    this.isContactsPanelVisible$ = this.contactsApi.isPanelOpen$;
+    this.isContactsSpinnerVisible$ = this.contactsApi.isBusy$;
+
     this.selectedContactForPanel = {
       id: '',
       firstName: '',
@@ -130,10 +132,32 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
   }
 
   onCloseContactsPanel(): void {
-    this.contactsFacade.closePanel();
+    this.contactsApi.closePanel();
   }
   
   onSaveContact(contact: Contact): void {
-    this.contactsFacade.saveContact(contact);
+    this.contactsApi.saveContact(contact);
+    
+    // Reset the contacts panel
+    setTimeout(() => {
+      if (this.contactsPanel) {
+        this.contactsPanel.reset();
+      }
+      
+      this.selectedContactForPanel = {
+        id: '',
+        firstName: '',
+        lastName: '',
+        email: '',
+        phoneNumber: '',
+        company: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
+    }, 100);
   }
 }
