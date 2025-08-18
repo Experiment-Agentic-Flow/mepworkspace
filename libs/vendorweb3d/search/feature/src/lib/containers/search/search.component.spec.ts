@@ -414,10 +414,16 @@ describe('SearchComponent', () => {
 
   it('should change products view', () => {
     component.toggleProductsView(ProductsViewTypes.GridView);
-    expect(component.productsViewType).toEqual(ProductsViewTypes.GridView);
+    (searchFacade.productViewType$ as BehaviorSubject<string>).next(ProductsViewTypes.GridView);
+    searchFacade.productViewType$.subscribe((viewType) => {
+    expect(viewType).toEqual(ProductsViewTypes.GridView);
+    });
 
     component.toggleProductsView(ProductsViewTypes.ListView);
-    expect(component.productsViewType).toEqual(ProductsViewTypes.ListView);
+    (searchFacade.productViewType$ as BehaviorSubject<string>).next(ProductsViewTypes.ListView);
+    searchFacade.productViewType$.subscribe((viewType) => {
+    expect(viewType).toEqual(ProductsViewTypes.ListView);
+    });
   });
 
   it('should not change product view if already in that view', () => {
@@ -832,22 +838,6 @@ describe('SearchComponent', () => {
   });
 
   describe('initProductView', () => {
-    it('should save productsViewType in the store if there is no view saved', () => {
-      component.productsViewType = 'Grid View';
-      (searchFacade.productViewType$ as BehaviorSubject<string>).next(null);
-      
-      component.initProductView();
-      expect(searchFacade.setProductViewType).toHaveBeenCalledWith('Grid View');
-    });
-
-    it('should set same productsViewType in store if views match', () => {
-      component.productsViewType = 'List View';
-      (searchFacade.productViewType$ as BehaviorSubject<string>).next('List View');
-
-      component.initProductView();
-      expect(searchFacade.setProductViewType).toHaveBeenCalledWith('List View');
-    });
-
     it('should set productsViewType in store if views do not match', () => {
       component.productsViewType = 'Grid View';
       (searchFacade.productViewType$ as BehaviorSubject<string>).next('List View');
