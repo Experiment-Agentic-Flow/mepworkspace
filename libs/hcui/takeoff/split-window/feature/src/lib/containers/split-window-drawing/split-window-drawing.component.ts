@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, HostListener } from '@angular/core';
+import { AfterViewInit, Component, HostListener, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
@@ -17,6 +17,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { TakeoffAutomaticFittingService } from '@hcworkspace/takeoff/estimate/data-access';
 import { BehaviorSubject, distinctUntilChanged, filter, withLatestFrom } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Component({
   selector: 'mep-split-window-drawing',
@@ -37,6 +38,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
   private activeDrawing: Drawing;
   private estimateLineItemId: string;
 
+  private drawingsApi = inject(DrawingsApi);
   constructor(
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
     private annotationsApi: AnnotationsApi,
@@ -59,6 +61,10 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
         }
       });
 
+    if (window['stateOptions'] && window['stateOptions'].selectedDrawingId) {
+      this.drawingsApi.selectDrawing(window['stateOptions'].selectedDrawingId);
+    }
+
     this.prepareAnnotationLink();
     this.setRunOnTakeoffStarted();
     this.resetRunOnTakeoffFinished();
@@ -80,13 +86,14 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     });
 
     this.stateService.selectedDrawing$
-     .pipe(takeUntilDestroyed(), withLatestFrom(this.sharedGraphicalTakeoffApi.multiPageRunInfo$))
-     .subscribe(([selectedDrawing, multiPageRunInfo]) => {
-       this.activeDrawing = selectedDrawing;
-       if (multiPageRunInfo == null) {
-         this.splitWindowDrawingFacade.cancelTakeoff();
-       }
-     });
+      .pipe(takeUntilDestroyed(), withLatestFrom(this.sharedGraphicalTakeoffApi.multiPageRunInfo$))
+      .subscribe(([selectedDrawing, multiPageRunInfo]) => {
+        this.activeDrawing = selectedDrawing;
+        if (multiPageRunInfo == null) {
+          this.splitWindowDrawingFacade.cancelTakeoff();
+        }
+        this.splitWindowDrawingFacade.selectDrawing(selectedDrawing?.id);
+      });
 
     this.splitWindowDrawingFacade.deleteTakeoffFailed$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isSpinnerVisible = false;
@@ -128,22 +135,16 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntilDestroyed())
       .subscribe((data) => {
-        if (
-          data.groupsToCreate.length >= 1 &&
-          data.groupsToUpdate.length === 0 &&
-          data.groupIdsToDelete.length === 0
-        ) {
+        if (data.groupsToCreate.length >= 1 && data.groupsToUpdate.length === 0 && data.groupIdsToDelete.length === 0) {
           this.splitWindowDrawingFacade.commitTakeoff(data.groupsToCreate);
         } else {
           this.saveAnnotationGroups(data);
         }
       });
 
-      this.splitWindowDrawingFacade.broadcastEndRunThroughCanvasManager$
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => {
-        this.sharedGraphicalTakeoffApi.endRun();
-      });
+    this.splitWindowDrawingFacade.broadcastEndRunThroughCanvasManager$.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.sharedGraphicalTakeoffApi.endRun();
+    });
   }
 
   private handleCancelRunSuccess() {
