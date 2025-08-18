@@ -164,7 +164,7 @@ describe('DesignationsAutoCreateComponent ', () => {
       // Verify the facade method was called with the correct ID
       expect(aiDesignationsFacade .onScheduleSelected).toHaveBeenCalledWith({
         drawingId: '123',
-        drawingSnapshotUrl: 'mock-drawing-snapshot-url',
+        snapshotImageUrl: 'mock-drawing-snapshot-url',
         estimateId: '456'
       });
     });
