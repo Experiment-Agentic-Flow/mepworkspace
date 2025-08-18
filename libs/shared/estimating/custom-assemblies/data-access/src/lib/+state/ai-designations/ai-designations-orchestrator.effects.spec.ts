@@ -140,7 +140,7 @@ describe('AiDesignationsOrchestratorEffects', () => {
 
   describe('orchestrateGetAiDesignations$', () => {
     const aiDesignationsRequest: AiDesignationsOrchestrationRequest = {
-      drawingSnapshotUrl: 'testurl',
+      snapshotImageUrl: 'testurl',
       correlationId: '',         
       drawingId: "Test 1234",
       estimateId: '1098765',

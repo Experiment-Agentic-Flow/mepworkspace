@@ -71,7 +71,7 @@ describe('DesignationsAutoCreateComponent ', () => {
       ],
       providers: [
         { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
-        { provide: AuthenticateApi, useValue: authenticateApi }
+        { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
       ],
@@ -147,7 +147,6 @@ describe('DesignationsAutoCreateComponent ', () => {
       expect(sharedGraphicalTakeoffApi.cancelSelectionRectangle).toHaveBeenCalled();
     });
   });
-
 
   describe('onCancelButtonClicked', () => {
     it('should emit cancelButtonClicked event when called', () => {

@@ -74,7 +74,7 @@ export class DesignationsAutoCreateComponent {
 
     this.aiDesignationsFacade.onScheduleSelected({
       drawingId: this.aiDesignationsFacade.aiSelectedDrawing()?.id,
-      drawingSnapshotUrl: e.drawingSnapshotUrl,
+      snapshotImageUrl: e.drawingSnapshotUrl,
       estimateId: this.estimatesApi.selectedEstimateId(),
     });
   } 
