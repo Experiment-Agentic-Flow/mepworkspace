@@ -1183,8 +1183,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           result.costCenterId
         );
       } else if (value.event === "graphicalTakeoffInitialized") {
+        console.log("graphicalTakeoffInitialized received in estimate view");
         const row = this.viewState.getActiveRow();
         this.spreadSheetSelectedItemChanged(row, true);
+        this.sendVisibleItemsToTakeoffCalculator();
       }
     });
 
@@ -3213,8 +3215,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   setTakeoffCalculatorEstimateItem(estimateItem: EstimateItem) {
-    // for now, the only reason we send item data to the other window is to do takeoff.  If that changes, then maybe this code will too
-    if ( ! estimateItem) {
+    this.sendVisibleItemsToTakeoffCalculator();
+    if (!estimateItem) {
       this.sendMultiWindowSelectedItemMessage(this.estimate.id, "estimateItem"); // no item sent
     } else {
       if (estimateItem.isAssemblyHeader || estimateItem.isNormalItem) {
@@ -3569,31 +3571,24 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
    */
   public sendVisibleItemsToTakeoffCalculator(): void {
     // Get visible rows from the current view
-    const visibleRows = [];
+    const estimateItems = [];
     const rowCount = this.viewState.getRowCount();
     
-    for (let i = 0; i < rowCount; i++) {
-      const row = this.viewState.getRowAtIndex(i);
-      if (row && ViewRow.isDataItemRow(row)) {
-        const item = row.dataItem;
-        if (item && item.typeId === EstimateItem.typeId) {
-          visibleRows.push({
-            id: item.id,
-            description: item.description,
-            quantity: item.quantity,
-            unit: item.unit,
-            takeoffId: item.takeoffId || null,
-            hasTakeoff: !!item.takeoffId,
-            selected: row === this.viewState.getActiveRow()
-          });
+    // Only collect items if in estimate item view
+    if (this.viewTypeIsEstimateItem) {
+      // Process each visible row in the current view
+      for (let i = 0; i < rowCount; i++) {
+        const row = this.viewState.getRowAtIndex(i);
+        if (row && row.dataItem instanceof EstimateItem) {
+          const estimateItem = row.dataItem as EstimateItem;
+          estimateItems.push(estimateItem);
         }
       }
     }
-
+   
     // Send the entries to child windows
     this.multiWindowManager.sendMessageToChild("spreadsheetVisibleItems", {
-      estimateId: this.estimate.id,
-      entries: visibleRows
+      estimateItems: estimateItems
     });
   }
 }
