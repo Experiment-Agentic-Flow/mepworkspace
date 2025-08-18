@@ -1,8 +1,13 @@
-<div id="estimateQuotesContainer" >
+<div id="estimateQuotesContainer">
   @if (isContactsPanelVisible$ | async) {
-    <div class="contacts-panel-overlay"></div>
+    <div 
+      class="contacts-panel-overlay"
+      (mousedown)="$event.stopPropagation()" 
+      (keydown)="$event.stopPropagation()"
+      (click)="$event.stopPropagation()"
+    ></div>
   }
-  <mep-grid id="estimateQuotesGrid" [gridOptions]="gridOptions"></mep-grid>
+  <mep-grid id="estimateQuotesGrid" [gridOptions]="gridOptions" [attr.inert]="gridDisabled ? true : null"></mep-grid>
   <div 
     class="contact-panel-container" 
     (mousedown)="$event.stopPropagation()" 

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Input, QueryList, ViewChildren, Aft
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { map, skip } from 'rxjs';
+import { map } from 'rxjs';
 import { ContactsFacade } from '@hcworkspace/shared-platform-mep-contacts-data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
@@ -62,17 +62,6 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     ).subscribe(contacts => {
       this.filteredContacts = contacts;
     });
-    
-    // this.contactsFacade.contactSaved$.pipe(
-    //   skip(1),
-    //   takeUntilDestroyed()
-    // ).subscribe(contact => {
-    //   this.contactSaved = true;
-    //   this.onContactChange(contact, this.reopenDropdownCell);
-    //   this.contactsFacade.closePanel();
-    //   this.searchTerm = '';
-    //   this.updateSearch('');
-    // });
 
     effect(() => {
       const contact = this.contactsFacade.contactSaved();
@@ -81,21 +70,8 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
         this.contactSaved = true;
         this.onContactChange(contact, this.reopenDropdownCell);
         this.contactsFacade.closePanel();
-        // this.searchTerm = '';
-        // this.updateSearch('');
       }
     });
-
-    // this.contactsFacade.isPanelOpen$.pipe(
-    //   skip(1),
-    //   takeUntilDestroyed()
-    // ).subscribe(isOpen => {
-    //   if (!this.contactSaved && !isOpen) {
-    //     this.onCellFocusIn(this.reopenDropdownCell);
-    //   } else {
-    //     this.contactSaved = false;
-    //   }
-    // });
 
     effect(() => {
       const isOpen = this.contactsFacade.isPanelOpen();
@@ -119,8 +95,6 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   }
 
   onAddSearchTermAsContact(name: string, cell: any): void {
-    // this.activeDropdownCellId = null;
-
     const displayObj = {
       contactId: null,
       supplierName: name,
@@ -138,8 +112,6 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
   }
   
   onContactChange(contact: Contact, cell: any): void {
-    // this.activeDropdownCellId = null;
-    
     if (cell.component) {
       let displayObj = null;
 
@@ -217,11 +189,6 @@ export class ContactSelectCellTemplateComponent extends BaseCellTemplateComponen
     if (event.key === 'Tab') {
       event.preventDefault();
       event.stopPropagation();
-      
-      // const dropdown = this.getDropdownForActiveCell();
-      // if (dropdown && dropdown.isOpen) {
-      //   dropdown.close();
-      // }
       
       this.focusNextCell(cell);
     }
