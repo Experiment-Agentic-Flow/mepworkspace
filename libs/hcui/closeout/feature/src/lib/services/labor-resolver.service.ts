@@ -29,9 +29,7 @@ export const LaborResolverService: ResolveFn<boolean> = () => {
   const finalPricingLoaded$ = actions$.pipe(ofType(CloseoutActionTypes.FinalPricingLoaded), take(1));
   const breakdownLoaded$ = actions$.pipe(ofType(loadBreakdownUsingLineItemSuccess), take(1));
 
-  const success$ = forkJoin([totalLaborLoaded$, finalPricingLoaded$, breakdownLoaded$]).pipe(
-    switchMap(() => of(true as boolean))
-  );
+  const success$ = forkJoin([totalLaborLoaded$, finalPricingLoaded$, breakdownLoaded$]).pipe(switchMap(() => of(true)));
 
   const laborLoadError$ = actions$.pipe(ofType(CloseoutActionTypes.LaborLoadError), take(1));
   const finalPricingLoadError$ = actions$.pipe(ofType(CloseoutActionTypes.FinalPricingLoadError), take(1));

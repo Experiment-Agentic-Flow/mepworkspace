@@ -70,7 +70,7 @@ export class CloseoutEffects {
     this.actions$.pipe(
       ofType(CloseoutActions.CloseoutActionTypes.LoadTotalLaborUsingLineItemData),
       fetch({
-        run: (action: CloseoutActions.LoadTotalLaborUsingLineItemData, state: any) => {
+        run: (action: CloseoutActions.LoadTotalLaborUsingLineItemData) => {
           return this.closeoutService
             .getTotalLaborUsingLineItemData(action.estimateId, action.payload)
             .pipe(
@@ -158,7 +158,7 @@ export class CloseoutEffects {
     this.actions$.pipe(
       ofType(CloseoutActions.CloseoutActionTypes.LoadEquipment),
       fetch({
-        run: (action: CloseoutActions.LoadEquipment, state: any) => {
+        run: (action: CloseoutActions.LoadEquipment) => {
           return this.closeoutService.getEquipment(action.estimateId).pipe(
             map((data) => {
               return new CloseoutActions.EquipmentLoaded(data);
@@ -205,7 +205,7 @@ export class CloseoutEffects {
     this.actions$.pipe(
       ofType(CloseoutActions.CloseoutActionTypes.LoadGeneralExpense),
       fetch({
-        run: (action: CloseoutActions.LoadGeneralExpense, state: any) => {
+        run: (action: CloseoutActions.LoadGeneralExpense) => {
           return this.closeoutService.getGeneralExpense(action.estimateId).pipe(
             map((data) => {
               return new CloseoutActions.GeneralExpenseLoaded(data);
@@ -252,7 +252,7 @@ export class CloseoutEffects {
     this.actions$.pipe(
       ofType(CloseoutActions.CloseoutActionTypes.LoadSub),
       fetch({
-        run: (action: CloseoutActions.LoadSub, state: any) => {
+        run: (action: CloseoutActions.LoadSub) => {
           return this.closeoutService.getSub(action.estimateId).pipe(
             map((data) => {
               return new CloseoutActions.SubLoaded(data);
@@ -718,7 +718,7 @@ export class CloseoutEffects {
     this.actions$.pipe(
       ofType(CloseoutActions.CloseoutActionTypes.LoadLaborDetailFromLineItem),
       fetch({
-        run: (action: CloseoutActions.LoadLaborDetailFromLineItem, state: any) => {
+        run: (action: CloseoutActions.LoadLaborDetailFromLineItem) => {
           return this.closeoutService.getLaborDetailFromLineItem(action.selectedEstimateId).pipe(
             map((data) => {
               return new CloseoutActions.LoadLaborDetailFromLineItemSuccess({
