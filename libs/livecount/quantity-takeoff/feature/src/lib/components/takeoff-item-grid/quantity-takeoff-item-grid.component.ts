@@ -1147,30 +1147,37 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   deleteTakeoffItem() {
-    if (this.selectedRow) {
-      let deleteItemId = this.selectedRow.id;
+    if (!this.selectedRow) return;
 
-      const dialogOptions = createDialogOptions({
-        title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
-        primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
-        secondaryButtonText: this.translocoService.translate(featureScopeName + '.cancel'),
-        dialogWidth: '316px',
-        useInnerHTML: true,
-      });
-      dialogOptions.message = !Boolean(this.selectedRow.parentId)
-        ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage')
-        : this.isOnlyRemainingElement
-          ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteOnlyRemainingElementMessage ')
-          : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage');
+    const selectedItemIdToDelete =
+      this.isOnlyRemainingElement && this.selectedRow.parentId ? this.selectedRow.parentId : this.selectedRow.id;
 
-      const deleteDialog = this.dialogService.customDialog(dialogOptions);
+    const dialogOptions = this.createDeleteDialogOptions();
+    const deleteDialog = this.dialogService.customDialog(dialogOptions);
 
-      deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
-        if (deleteConfirmed) {
-          this.deleteRowFromGrid(deleteItemId);
-        }
-      });
-    }
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        this.deleteRowFromGrid(selectedItemIdToDelete);
+      }
+    });
+  }
+
+  private createDeleteDialogOptions() {
+    const hasParent = Boolean(this.selectedRow?.parentId);
+    const messageKey = !hasParent
+      ? '.deleteTakeoff.deleteTakeoffMessage'
+      : this.isOnlyRemainingElement
+        ? '.deleteTakeoff.deleteOnlyRemainingElementMessage'
+        : '.deleteTakeoff.deleteTakeoffElementMessage';
+
+    return createDialogOptions({
+      title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
+      primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
+      secondaryButtonText: this.translocoService.translate(featureScopeName + '.cancel'),
+      dialogWidth: '316px',
+      useInnerHTML: true,
+      message: this.translocoService.translate(featureScopeName + messageKey),
+    });
   }
 
   /**
