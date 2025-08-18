@@ -220,8 +220,9 @@ describe('DesignationsAutoCreateComponent ', () => {
       
       expect(cancelSpy).toHaveBeenCalled();
     });
+  });
 
-    describe('onSelectionRectangleSubmit', () => {
+  describe('onSelectionRectangleSubmit', () => {
       it('should call AiDesignationsFacade.onScheduleSelected with a the drawing id, estimateId and snapshot url', () => {
         aiDesignationsFacade.aiSelectedDrawing = signal({ id: '123', name: 'Test Drawing', isDigitalDrawing: true } as Drawing);
         estimatesApi.selectedEstimateId = signal('456');
@@ -239,7 +240,7 @@ describe('DesignationsAutoCreateComponent ', () => {
         // Verify the facade method was called with the correct ID
         expect(aiDesignationsFacade .onScheduleSelected).toHaveBeenCalledWith({
           drawingId: '123',
-          drawingSnapshotUrl: 'mock-drawing-snapshot-url',
+          snapshotImageUrl: 'mock-drawing-snapshot-url',
           estimateId: '456'
         });
         expect(consoleSpy).toHaveBeenCalledWith('snapshotUrl', 'mock-drawing-snapshot-url');
@@ -248,5 +249,4 @@ describe('DesignationsAutoCreateComponent ', () => {
         consoleSpy.mockRestore();
       });
     });
-  });
 });
