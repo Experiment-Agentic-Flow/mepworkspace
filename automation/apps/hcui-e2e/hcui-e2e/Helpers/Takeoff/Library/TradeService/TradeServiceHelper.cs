@@ -1,5 +1,7 @@
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.TestData;
+using MEP.automation.core;
+using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 
@@ -10,23 +12,30 @@ namespace hcui_e2e.Helpers.Takeoff.Library.TradeService
     private ContentSearchPage _contentSearchPage;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
 
     public TradeServiceHelper(
        ContentSearchPage contentSearchPage, Spinners spinner,
-      WaitHelper waitHelper
+      WaitHelper waitHelper, WebDriverManager webDriverManager
       )
     {
       _contentSearchPage = contentSearchPage;
       _spinner = spinner;
       _waitHelper = waitHelper;
+      _webDriverManager = webDriverManager;
     }
 
-    public void CommonStepsToSelectContentSourceFromLibrary(string contentSource, bool clickLibraryLink = true)
+    public void CommonStepsToSelectContentSourceFromLibrary(string contentSource, bool clickItemsTab = true)
     {
-      _waitHelper.WaitUntilUrlContains("estimate-takeoff");
-      if (clickLibraryLink)
+      if (clickItemsTab && _contentSearchPage.IsItemsTabDisplayed())
       {
-        _contentSearchPage.ClickLibraryLink();
+        _contentSearchPage.ClickItemsTab();
+        _waitHelper.WaitUntilUrlContains("estimate-takeoff");
+      }
+      else
+      {
+        _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff");
+        _contentSearchPage.ClickItemsTab();
         _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       }
       _contentSearchPage.ClickContentSourcesDropdownArrow();
@@ -35,7 +44,7 @@ namespace hcui_e2e.Helpers.Takeoff.Library.TradeService
 
     public void DrilldownForTradeService()
     {
-      _contentSearchPage.ClickLibraryLink();
+      _contentSearchPage.ClickItemsTab();
       _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickRow1Drilldown();
       _spinner.WaitForTinyBlueSpinnerToBeVisible();

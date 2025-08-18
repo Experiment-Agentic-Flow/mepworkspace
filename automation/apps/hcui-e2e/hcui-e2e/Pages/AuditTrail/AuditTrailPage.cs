@@ -43,7 +43,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byEditAssemblyIcon = By.Id("editAssemblyDesignationOrTypical");
     private By _byEstimateAssembliesLink = By.Id("estimateAssembliesTakeoff");
     private By _byFavoritesLink = By.Id("favoritesTakeoff");
-    private By _byFreeSpace = By.ClassName("dx-freespace-row");
+    private By _byFreeSpace = By.CssSelector("#takeoffBottomPanelSplit .dx-freespace-row");
     private By _byGreenToastMessage = By.Id("toastSuccess");
     private By _byInput = By.CssSelector("dx-number-box[id='unlinedCellText'] input[role='spinbutton']");
     private By _byItemDescription = By.CssSelector("#auditTrailGrid [data-test-field='itemDescription']");
@@ -54,8 +54,6 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
     private By _byManufacturer = By.CssSelector("#auditTrailGrid [data-test-field='manufacturer']");
     private By _byModalDialogDeleteButton = By.CssSelector("#modalContainer #modalSubmit");
-
-    //private By _byMoveScrollbar = By.CssSelector("#auditTrailGrid div[class='dx-scrollable-scroll'] div[class='dx-scrollable-scroll-content']");
     private By _byMoveScrollbar = By.CssSelector("div[class='dx-scrollable-scroll'] div[class='dx-scrollable-scroll-content']");
 
     private By _byNetPrice = By.CssSelector("#auditTrailGrid [data-test-field='netPrice']");
@@ -65,8 +63,6 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byPrice = By.CssSelector("#auditTrailGrid [data-test-field='unitPrice']");
     private By _byPriceUnit = By.CssSelector("#auditTrailGrid [data-test-field='priceQuantity']");
     private By _byReplaceIcon = By.CssSelector("#auditTrailGrid #replace");
-
-    //private By _byScrollBar = By.CssSelector("#auditTrailGrid div[class='dx-scrollable-scroll'] div[class='dx-scrollable-scroll-content']");
     private By _byScrollBar = By.CssSelector("#auditTrailGrid .dx-scrollable-scrollbar.dx-widget.dx-scrollbar-horizontal.dx-scrollbar-hoverable .dx-scrollable-scroll-content");
 
     private By _bySelectDrawingFromList = By.CssSelector("[aria-selected=false] .drawing-option-scale-value");
@@ -214,7 +210,7 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void IsLengthFieldEnabled() => ActionsHelper.IsElementEnabled(_byLength, Times.FIVE_SECONDS);
 
-    public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byMoveScrollbar, coords);
+    public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollBar, coords);
 
     public void MoveSummaryScrollbarToLeft(int[] coords) => ActionsHelper.MoveScrollbarToLeft(_byMoveScrollbar, coords);
 

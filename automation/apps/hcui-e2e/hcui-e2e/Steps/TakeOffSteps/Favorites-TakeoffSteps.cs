@@ -4,6 +4,8 @@ using hcui_e2e.Helpers.Takeoff.favoritesHelper;
 using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.TestData;
+using MEP.automation.core;
+using MEP.automation.core.Configuration;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -27,6 +29,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private List<EstimateLineItemData> item = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
     private List<EstimateLineItemData> favoritesData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
+    private WebDriverManager _webDriverManager;
 
     private List<EstimateLineItemData> proLicenseAuditTrailData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>
    (File.ReadAllText(@"TestData/ProLicenseData/ProLicenseAuditTrailData.json"));
@@ -43,7 +46,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
       CommonHelper commonHelper, ContentSearchPage contentSearchPage, Spinners spinners,
       FavoritesHelper favoritesHelper,
       ItemLibraryHelper itemLibraryHelper, ProjectHelper projectHelper,
-      ScenarioContext scenarioContext
+      ScenarioContext scenarioContext,
+      WebDriverManager webDriverManager
       )
     {
       _assertHelper = assertHelper;
@@ -55,6 +59,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _spinner = spinners;
+      _webDriverManager = webDriverManager;
     }
 
     [When(@"the estimator take off a favorite Assembly item")]
@@ -97,9 +102,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
       WaitForSpinnersToBeInvisible();
 
       var drilldownText = _contentSearchPage.ReturnTextFrom5Drilldown();
-      _contentSearchPage.ClickAuditTrailLink();
-
       WaitForSpinnersToBeInvisible();
+      _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff");
 
       int dataIndex = drilldownText == "Pipe" ? 12 : drilldownText == "Valves" ? 13 : -1;
 
