@@ -1,6 +1,6 @@
 import { Component, EventEmitter, inject, Input, OnInit, Output, ViewChild, OnDestroy } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
+import { EstimateItemModel, PassValueModel } from '@hcworkspace/ecui/shared/estimates/model';
 import {
   AddEstimateItemFromTakeoffCalculator,
   AnnotationsChange,
@@ -23,16 +23,7 @@ import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { PassModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { MultiWindowManager } from '@hcworkspace/ecui/utils-common';
-
-export interface SpreadsheetVisibleItem {
-  id: string;
-  description: string;
-  quantity: number;
-  unit: string;
-  takeoffId: string | null;
-  hasTakeoff: boolean;
-  selected: boolean;
-}
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 
 //Note: This component used as template child of existing annotation properties
 @Component({
@@ -61,7 +52,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   selectedEstimateItem: EstimateItemModel;
   
   // Items currently visible in the spreadsheet
-  spreadsheetVisibleItems: SpreadsheetVisibleItem[] = [];
+  spreadsheetVisibleItems: EstimateItemModel[] = [];
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -300,22 +291,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   showLinkedItems() {
     console.log(this.selectedAnnotationGroup);
     if (this.selectedAnnotationGroup) {
-      if(this.selectedAnnotationGroup.estimateLineItemId) {
-        // Find any items in the spreadsheet with a matching takeoffId
-        const linkedItems = this.spreadsheetVisibleItems.filter(
-          item => item.takeoffId === this.selectedAnnotationGroup.estimateLineItemId
-        );
-
-        if (linkedItems.length === 0) {
-          this.snackbarService.show('ecui-takeoff-calculator', SnackbarEntryMessageType.Warning,
-            this.noLinkedItemsInViewLabel, SnackbarEntryActionType.None);
-        } else {
-           this.multiWindowsManager.sendMessageToParent('showLinkedItems', { linkedItems });
-        }
-      } else {
-        this.snackbarService.show('ecui-takeoff-calculator', SnackbarEntryMessageType.Warning,
-           this.annotationNotLinkedLabel, SnackbarEntryActionType.None);
-      }
+      this.sendVisibleItemsToTakeoffCalculator();
     } else {
        this.snackbarService.show('ecui-takeoff-calculator', SnackbarEntryMessageType.Warning,
            this.noAnnotationSelectedLabel, SnackbarEntryActionType.None);
@@ -323,14 +299,38 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     }
   }
 
+  private sendVisibleItemsToTakeoffCalculator() {
+    let linkedItems: EstimateItemModel[] = [];
+    for (const item of this.spreadsheetVisibleItems) {
+      if(this.estItemIsLinkedToAnnotationId(item, this.selectedAnnotationGroup.id)) {
+        linkedItems.push(item);
+      }
+    }
+    this.multiWindowsManager.sendMessageToParent('showLinkedItems', { linkedItems });
+  }
+
   /**
    * Handles the spreadsheet visible items data received from the estimate component
    * @param data The data containing the visible spreadsheet items
    */
-  private handleSpreadsheetVisibleItems(data: { estimateId: string, entries: SpreadsheetVisibleItem[] }) {
-    if (!data || !data.entries) {
+  private handleSpreadsheetVisibleItems(data: { estimateItems: EstimateItem[] }) {
+    if (!data || !data.estimateItems) {
       return;
     }
-    this.spreadsheetVisibleItems = data.entries;
+    console.log('Received spreadsheet visible items:', data.estimateItems);
+    this.spreadsheetVisibleItems = data.estimateItems;
+  }
+
+  public estItemIsLinkedToAnnotationId(estimateItem: EstimateItemModel, annotationId: string) {
+    const passes = Object.values(estimateItem.passesByNumber);
+    for (let pass of passes) {
+      for (let passValue of pass.values) {
+        if (passValue.annotationId === annotationId) {
+          return true;
+        }
+      }
+    }
+
+    return false;
   }
 }
