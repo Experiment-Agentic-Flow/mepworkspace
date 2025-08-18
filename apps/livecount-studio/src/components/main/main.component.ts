@@ -66,10 +66,11 @@ export class MainComponent {
   readonly logger = new Logger();
 
   readonly signalrApi = new LiveCountSignalrApi(this.logger);
-  readonly httpApi = new LiveCountLegacyHttpApi();
+  readonly legacyHttpApi = new LiveCountLegacyHttpApi();
 
   readonly internalApi = new LiveCountInternalApi();
 
+  readonly jsonLegacyDrawingsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonLegacyDrawingsDialog');
   readonly jsonJobsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonJobsDialog');
   readonly jsonMeasurementsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonMeasurementsDialog');
 
@@ -103,7 +104,7 @@ export class MainComponent {
       return;
     }
 
-    this.httpApi
+    this.legacyHttpApi
       .createJob(jobId, jobName)
       .then(async (response) => {
         if (!response.ok) {
@@ -117,6 +118,26 @@ export class MainComponent {
         console.error('Failed to create job', error);
         alert(`Failed to create job\n${error?.message || error}`);
       });
+  }
+
+  readonly getLegacyDrawingsRequest = signal<RequestResult<any[]>>({ status: 'none' });
+
+  getLegacyDrawings() {
+    this.legacyHttpApi
+      .getDrawingsByJobId(this.jobId())
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(await response.text());
+        }
+        const data = (await response.json()).data;
+        this.getLegacyDrawingsRequest.set({ status: 'success', data });
+      })
+      .catch((error) => {
+        this.getLegacyDrawingsRequest.set({ status: 'error', message: error?.message || String(error) });
+      });
+
+    this.getLegacyDrawingsRequest.set({ status: 'pending' });
+    this.jsonLegacyDrawingsDialog()?.nativeElement.showModal();
   }
 
   readonly jobsInitialRequest = (page: { index: number; size: number }) => {
