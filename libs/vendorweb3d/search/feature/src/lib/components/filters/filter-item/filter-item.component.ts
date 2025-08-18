@@ -34,7 +34,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
 
   getDisplayExpr(item: FilterItem | null): string {
     return item?.value;
-  };
+  }
 
   ngOnInit() {
     this.subscribeToFilterState();
@@ -50,6 +50,14 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   }
 
   onValueChanged(selectEvent: DxSelectBoxTypes.ValueChangedEvent) {
+    if (selectEvent.event) {
+      setTimeout(() => {
+        const element = this.selectBox?.element?.nativeElement as HTMLElement;
+        const input: HTMLInputElement | null = element?.querySelector('input.dx-texteditor-input');
+        input?.blur();
+      }, 200);
+    }
+
     if (selectEvent.value === this.activeValue && selectEvent.value !== DEFAULT_FILTER_VALUE) {
       return;
     }
