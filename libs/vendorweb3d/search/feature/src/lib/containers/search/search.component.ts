@@ -418,7 +418,6 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
     
-    this.productsViewType = viewType
     this.searchFacade.setProductViewType(viewType);
 
     const scrollProductId =
@@ -431,8 +430,6 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.searchFacade.productViewType$.pipe(takeUntil(this.unsubscribe)).subscribe((storedViewType) => {
       if (storedViewType && storedViewType !== this.productsViewType) {
         this.productsViewType = storedViewType;
-      } else {
-       this.searchFacade.setProductViewType(this.productsViewType);
       }
     });
   }
