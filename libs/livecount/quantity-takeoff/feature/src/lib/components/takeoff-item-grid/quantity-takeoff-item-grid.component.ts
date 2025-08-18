@@ -391,6 +391,27 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.updatePreviousInactiveColumnsList(this.inactiveColumnsList);
         }
       });
+
+    this.quantityTakeoffManagerFacade.createTakeoffItemResponse$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter((response) => response !== undefined)
+      )
+      .subscribe((response) => {
+        if (response.isSuccess) {
+          this.isAddNewTakeoffItemRowVisibleSubject.next(false);
+          this.takeoffItems.reload().then(() => {
+            this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
+            this.toastService.success(
+              this.translocoService.translate('quantityTakeoffFeature.addTakeoff.createTakeoffItemSuccessMessage')
+            );
+          });
+        } else {
+          this.toastService.error(
+            this.translocoService.translate('quantityTakeoffFeature.addTakeoff.craeteTakeoffItemErrorMessage')
+          );
+        }
+      });
   }
 
   ngOnDestroy() {
@@ -910,8 +931,37 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   onAddTakeoffItemCommit() {
     // Save the editing state in the grid
-    this.mepGrid?.dxGrid?.instance?.cancelEditData();
+    if (this.mepGrid && this.mepGrid.dxGrid && this.mepGrid.dxGrid.instance) {
+      // Get the grid instance
+      const newRowData = this.getNewTakeoffItemRowData();
+      const takeoffItem = this.getTakeoffItemFromRowData(newRowData);
+      console.log('New Row Data:', newRowData, takeoffItem);
+      this.quantityTakeoffManagerFacade.createTakeoffItem(takeoffItem);
+      this.mepGrid.dxGrid.instance.cancelEditData();
+    }
     this.isAddNewTakeoffItemRowVisibleSubject.next(false);
+  }
+
+  getNewTakeoffItemRowData(): any {
+    if (this.mepGrid && this.mepGrid.dxGrid && this.mepGrid.dxGrid.instance) {
+      // Find the inserted row (DevExtreme keeps inserted rows in editData)
+      const editData = this.mepGrid.dxGrid.instance.option('editing')?.changes;
+      if (Array.isArray(editData)) {
+        const insertedRow = editData.find((e) => e.type === 'insert');
+        if (insertedRow && insertedRow.data) {
+          return insertedRow.data;
+        }
+      }
+    }
+    return null;
+  }
+
+  getTakeoffItemFromRowData(rowData: any): ConnectFileItem {
+    if (!rowData) {
+      return null;
+    }
+    let takeoffItem = rowData as ConnectFileItem;
+    return takeoffItem;
   }
 
   selectedElementTakeoffId(takeoffId: string) {

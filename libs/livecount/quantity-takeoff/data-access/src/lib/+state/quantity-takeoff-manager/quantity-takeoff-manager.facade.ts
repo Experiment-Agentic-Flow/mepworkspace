@@ -38,6 +38,16 @@ export class QuantityTakeoffManagerFacade {
       map(() => ({ isSuccess: false }))
     )
   );
+  createTakeoffItemResponse$ = merge(
+    this.actions$.pipe(
+      ofType(quantityTakeoffManagerAction.createTakeoffItemSuccess),
+      map(() => ({ isSuccess: true }))
+    ),
+    this.actions$.pipe(
+      ofType(quantityTakeoffManagerAction.createTakeoffItemFailure),
+      map(() => ({ isSuccess: false }))
+    )
+  );
   private destroy$ = new Subject<void>();
   constructor(
     private store: Store<any>,
@@ -102,6 +112,10 @@ export class QuantityTakeoffManagerFacade {
 
   setFieldsToProject(value: (keyof ConnectFileItem)[]) {
     this.store.dispatch(quantityTakeoffManagerAction.setFieldsToProject({ value }));
+  }
+
+  createTakeoffItem(takeoffItem: ConnectFileItem) {
+    this.store.dispatch(quantityTakeoffManagerAction.createTakeoffItem({ takeoffItem }));
   }
 
   ngOnDestroy() {

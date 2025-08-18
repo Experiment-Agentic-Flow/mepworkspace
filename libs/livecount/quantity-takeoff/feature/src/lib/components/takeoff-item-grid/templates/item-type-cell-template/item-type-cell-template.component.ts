@@ -26,6 +26,6 @@ export class ItemTypeCellTemplateComponent extends BaseCellTemplateComponent {
   }
 
   isElement(data) {
-    return data.parentId !== null;
+    return data.parentId && data.parentId !== null;
   }
 }

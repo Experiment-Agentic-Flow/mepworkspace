@@ -99,11 +99,11 @@ export class TakeoffItemGridConfig {
       editing: createEditingOptions({
         mode: 'row',
         allowAdding: true,
-        allowUpdating: true, 
+        allowUpdating: true,
         newRowHasExclusivity: true,
       }),
       onInitNewRow(e) {
-        e.data.itemType = "other";
+        e.data.itemType = 'other';
         e.data.origin = OriginType.manual;
       },
     });
@@ -191,6 +191,7 @@ export class TakeoffItemGridConfig {
     if (!propertyInfo || propertyInfo.propertyType === undefined) {
       return '';
     }
+
     const unitSymbol = getUnitForPropertyType(
       propertyInfo.propertyType,
       this.selectedEstimateMeasurementSystem === MeasurementSystem.MetricScale
