@@ -7,6 +7,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 import * as SplitWindowDrawingBroadcastActions from './split-window-drawing-broadcast.actions';
 import * as SplitWindowDrawingActions from './split-window-drawing.actions';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable()
 export class SplitWindowDrawingBroadcastEffects {
@@ -89,7 +90,9 @@ export class SplitWindowDrawingBroadcastEffects {
       this.actions$.pipe(
         ofType(SplitWindowDrawingActions.commitTakeoff),
         map((action) =>
-          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(action.payload.annotationGroups))
+          this.broadcastService.publish(
+            SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(action.payload.annotationGroups)
+          )
         )
       ),
     { dispatch: false }
@@ -286,9 +289,7 @@ export class SplitWindowDrawingBroadcastEffects {
       this.actions$.pipe(
         ofType(AnnotationEvents.saveAnnotationGroupsSuccess),
         map((action) =>
-          this.broadcastService.publish(
-            AnnotationCommands.syncSaveAnnotationGroupsSuccess(action.payload)
-          )
+          this.broadcastService.publish(AnnotationCommands.syncSaveAnnotationGroupsSuccess(action.payload))
         )
       ),
     { dispatch: false }
@@ -361,7 +362,18 @@ export class SplitWindowDrawingBroadcastEffects {
     () =>
       this.actions$.pipe(
         ofType(SplitWindowDrawingActions.endRunThroughCanvasManager),
-        map(() => this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastEndRunThroughCanvasManager()))
+        map(() =>
+          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastEndRunThroughCanvasManager())
+        )
+      ),
+    { dispatch: false }
+  );
+
+  selectDrawing$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitWindowDrawingActions.selectDrawing),
+        map((action) => this.broadcastService.publish(DrawingCommands.selectDrawing({ drawingId: action.drawingId })))
       ),
     { dispatch: false }
   );
