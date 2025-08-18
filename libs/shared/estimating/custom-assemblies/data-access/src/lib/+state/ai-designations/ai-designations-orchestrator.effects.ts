@@ -19,9 +19,9 @@ import { Guid } from 'guid-typescript';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import * as AiDesignationsActions from './ai-designations.actions';
 import { AiDesignationsFacade } from './ai-designations.facade';
-import { AiDesignationsRequest } from '../../models/ai-designations-request';
 import { AiDesignationsService } from '../../services/ai-designations.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -71,9 +71,9 @@ export class AiDesignationsOrchestratorEffects {
     this.actions$.pipe(
       ofType(AiDesignationsActions.orchestrateGetAiDesignations),
       switchMap((action) => {
-        const aiDesignationsRequest: AiDesignationsRequest = {
+        const aiDesignationsRequest: AiDesignationsOrchestrationRequest = {
           correlationId: Guid.create().toString(),
-          snapshotImageUrl: action.aiDesignationsRequest.drawingSnapshotUrl,
+          snapshotImageUrl: action.aiDesignationsRequest.snapshotImageUrl,
           drawingId: action.aiDesignationsRequest.drawingId,
           estimateId: action.aiDesignationsRequest.estimateId,
         };
