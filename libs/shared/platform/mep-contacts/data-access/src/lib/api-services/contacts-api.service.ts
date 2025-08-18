@@ -18,6 +18,7 @@ export class ContactsApiService implements ContactsApi {
   
   isBusy$ = this.contactsFacade.isBusy$;
   isPanelOpen$ = this.contactsFacade.isPanelOpen$;
+  isPanelOpen = this.contactsFacade.isPanelOpen;
 
   closePanel() {
     this.contactsFacade.closePanel();

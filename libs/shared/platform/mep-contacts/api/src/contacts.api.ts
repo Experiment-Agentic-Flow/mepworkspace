@@ -1,5 +1,6 @@
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { Observable } from 'rxjs';
+import { Signal } from '@angular/core';
 
 /**
  * `ContactsApi` - Defines state and operations that are exposed as part of the libraries public interface
@@ -11,9 +12,14 @@ export abstract class ContactsApi {
   isBusy$: Observable<boolean>;
 
   /**
-   * The value indicating the panel is open.
+   * Emits the value indicating the panel is open.
    */
   isPanelOpen$: Observable<boolean>;
+
+  /**
+   * The value indicating the panel is open.
+   */
+  isPanelOpen: Signal<boolean>;
 
   /**
    * Close create contacts panel.

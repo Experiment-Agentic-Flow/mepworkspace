@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, effect, OnInit, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -27,6 +27,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
   isContactsPanelVisible$: Observable<boolean>;
   isContactsSpinnerVisible$: Observable<boolean>;
   selectedContactForPanel: Contact;
+  gridDisabled: boolean = false;
 
   constructor(
     private customStoreProviderService: CustomStoreProviderService,
@@ -39,6 +40,10 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(this.estimatesApi.selectedEstimateId());
     this.subscribeToQuoteUpdates();
+
+    effect(() => {
+      this.gridDisabled = this.contactsApi.isPanelOpen();
+    });
   }
 
   ngOnInit() {
