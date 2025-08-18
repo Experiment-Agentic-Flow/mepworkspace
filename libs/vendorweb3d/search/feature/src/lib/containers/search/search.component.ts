@@ -9,7 +9,7 @@ import {
   ViewChildren,
 } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable, skip, Subject, takeUntil, take, combineLatest, filter} from 'rxjs';
+import { Observable, skip, Subject, takeUntil, take, combineLatest, filter } from 'rxjs';
 import { ProductSelectionService } from '../../services/product-selection.service';
 import { SearchService } from '../../services/search.service';
 import { ProductsViewTypes, Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
@@ -134,6 +134,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToRouteFolderPopup();
     this.checkUserAccess();
     this.initDownloadNotifications();
+    this.initProductView();
 
     this.productDetails$ = this.productFacade.productDetails$;
     this.areProductDetailsLoading$ = this.productFacade.areProductDetailsLoading$;
@@ -178,7 +179,9 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
         this.areProductsLoading = products.loading;
         this.totalPages = products.totalPages;
         const itemIds = this.items.map((item) => item.id);
-        const selectedIdsOnPage = itemIds.filter((id) => this.selectedProducts.some((selectedProduct) => selectedProduct.id === id));
+        const selectedIdsOnPage = itemIds.filter((id) =>
+          this.selectedProducts.some((selectedProduct) => selectedProduct.id === id)
+        );
 
         if (selectedIdsOnPage.length > 0) {
           this.selectionService.selectAllProductsOnPage(selectedIdsOnPage, this.pageNumber);
@@ -231,7 +234,11 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       )
       .subscribe((selectedSchedule: Schedule) => {
         const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
-        this.queryParamsService.setTreeViewMode(valuesToRemove, selectedSchedule.schedulePath, selectedSchedule.manufProductLine);
+        this.queryParamsService.setTreeViewMode(
+          valuesToRemove,
+          selectedSchedule.schedulePath,
+          selectedSchedule.manufProductLine
+        );
         this.runScheduleFilter(selectedSchedule.manufProductLine);
       });
   }
@@ -262,7 +269,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     const selectedOnPage = [...(this.selectionService.selectedProductsPerPage[this.pageNumber] || [])];
     if ((event && !this.productsPageSelectionState) || (event === null && !selectedOnPage.length)) {
       this.pageNumber = 1;
-      const pageSizeCount = this.totalResultCount < this.maxPageSizeCount ? this.totalResultCount : this.maxPageSizeCount;
+      const pageSizeCount =
+        this.totalResultCount < this.maxPageSizeCount ? this.totalResultCount : this.maxPageSizeCount;
       this.loadProducts(this.searchKey, this.pageNumber, pageSizeCount);
     } else if (event === false) {
       this.areProductsLoading = true;
@@ -346,8 +354,10 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
   transformToFilters(filters: FiltersState): FilterParam[] {
     return Object.keys(filters)
-      .filter((key) => filters[key] !== DEFAULT_FILTER_VALUE && filters[key] !== '' && 
-        filters[key] !== null && key !== 'touched')
+      .filter(
+        (key) =>
+          filters[key] !== DEFAULT_FILTER_VALUE && filters[key] !== '' && filters[key] !== null && key !== 'touched'
+      )
       .map((key) => ({
         property: FILTERS_API_MAPPER_OBJ[key],
         values: [String(filters[key])],
@@ -411,13 +421,21 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.productsViewType === viewType) {
       return;
     }
-
-    this.productsViewType = viewType;
+    
+    this.searchFacade.setProductViewType(viewType);
 
     const scrollProductId =
       this.selectedProducts.length > 0 ? this.getFirstSelectedProductId() : this.getLastViewedProductId();
 
     this.scrollToProduct(scrollProductId);
+  }
+
+  initProductView(): void {
+    this.searchFacade.productViewType$.pipe(takeUntil(this.unsubscribe)).subscribe((storedViewType) => {
+      if (storedViewType && storedViewType !== this.productsViewType) {
+        this.productsViewType = storedViewType;
+      }
+    });
   }
 
   onPageChange(event: CustomEvent): void {
