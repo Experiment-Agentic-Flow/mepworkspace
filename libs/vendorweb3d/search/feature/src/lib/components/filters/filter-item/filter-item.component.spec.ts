@@ -209,7 +209,7 @@ describe('FilterItemComponent', () => {
   it('should not throw if input is not found and event is present', () => {
     jest.useFakeTimers();
     const mockEvent = {
-      event: { stopPropagation: jest.fn() }, // event must be present!
+      event: { stopPropagation: jest.fn() },
       value: 'newValue',
     } as unknown as DxSelectBoxTypes.ValueChangedEvent;
     const mockElement = { querySelector: jest.fn().mockReturnValue(null) };
