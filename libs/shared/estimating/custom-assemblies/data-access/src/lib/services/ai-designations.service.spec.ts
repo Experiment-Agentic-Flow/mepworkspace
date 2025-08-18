@@ -24,7 +24,7 @@ describe('AiDesignationsService ', () => {
       const updateRequest = <any>{
         drawingUrl: 'drawingUrl',
         estimateId: 'estimateId',
-        snapshotUrl: 'drawingSnapshotUrl',
+        snapshotImageUrl: 'drawingSnapshotUrl',
       };
 
       const result = [];
