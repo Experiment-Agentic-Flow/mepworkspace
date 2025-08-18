@@ -183,4 +183,20 @@ describe('FilterItemComponent', () => {
     const result = component.getDisplayExpr(null);
     expect(result).toBeUndefined();
   });
+
+  it('should set noDataText with the user input value', () => {
+    const mockEvent = {
+      event: { target: { value: 'test123' } },
+    };
+    component.onSearch(mockEvent as unknown as { event: Event });
+    expect(component.noDataText).toBe('No results found for test123');
+  });
+
+  it('should set noDataText to default when input is empty', () => {
+    const mockEvent = {
+      event: { target: { value: '' } },
+    };
+    component.onSearch(mockEvent as unknown as { event: Event });
+    expect(component.noDataText).toBe('No results found');
+  });
 });

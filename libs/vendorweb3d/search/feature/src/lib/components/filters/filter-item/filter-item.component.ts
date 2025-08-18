@@ -9,7 +9,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-filter-item',
   templateUrl: './filter-item.component.html',
   styleUrl: './filter-item.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class FilterItemComponent implements OnInit, OnDestroy {
   @ViewChild('selectBox', { static: false }) selectBox: any;
@@ -22,6 +22,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   activeValue: string;
   previousValue: string;
   width: number | undefined;
+  noDataText = 'No results found for';
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
   protected readonly DEFAULT_FILTER_VALUE = DEFAULT_FILTER_VALUE;
 
@@ -31,7 +32,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     private searchControlService: SearchControlService
   ) {}
 
-  getDisplayExpr(item: FilterItem | null): string  {
+  getDisplayExpr(item: FilterItem | null): string {
     return item?.value;
   };
 
@@ -49,7 +50,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   }
 
   onValueChanged(selectEvent: DxSelectBoxTypes.ValueChangedEvent) {
-    if (selectEvent.value === this.activeValue && selectEvent.value !== DEFAULT_FILTER_VALUE ) {
+    if (selectEvent.value === this.activeValue && selectEvent.value !== DEFAULT_FILTER_VALUE) {
       return;
     }
     this.width = undefined;
@@ -76,7 +77,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
       this.previousValue = this.activeValue;
     }
 
-    this.activeValue = null;     
+    this.activeValue = null;
   }
 
   onClosed(): void {
@@ -84,6 +85,11 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     if (!this.activeValue) {
       this.activeValue = this.previousValue ?? DEFAULT_FILTER_VALUE;
     }
+  }
+
+  onSearch(e: { event: Event }) {
+    const value = (e.event.target as HTMLInputElement).value;
+    this.noDataText = value ? `No results found for ${value}` : 'No results found';
   }
 
   ngOnDestroy(): void {
