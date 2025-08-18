@@ -2,6 +2,6 @@
 export class AiDesignationsOrchestrationRequest {
     estimateId: string;
     drawingId?: string;
-    drawingSnapshotUrl?: string;
+    snapshotImageUrl?: string;
     correlationId?: string;
 }
