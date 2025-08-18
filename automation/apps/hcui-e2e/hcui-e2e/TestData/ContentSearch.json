@@ -104,7 +104,7 @@
     "CatalogNumber": "TP709",
     "ItemDescription": "Add-A-Depth Ring for Switch Box",
     "Price": "998.09",
-    "Labor": "6.000",
+    "Labor": "7.000",
     "LaborUnit": "100",
     "PriceUnit": "100",
     "Manufacturer": "Crouse-Hinds",
@@ -117,7 +117,7 @@
     "MeasureType": "Count Based",
     "Count": "10.00",
     "Size": "No Size",
-    "TotalLabor": "0.600",
+    "TotalLabor": "0.700",
     "TotalPrice": "99.81"
   },
   // 6 NA Elec Count based Assembly
@@ -584,7 +584,7 @@
     "MeasureType": "Count Based",
     "Source": "Trade Service",
     "Price": "998.09",
-    "Labor": "6.000",
+    "Labor": "7.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "Area": "Area 1"

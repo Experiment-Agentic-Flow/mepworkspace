@@ -124,8 +124,6 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
       _contentSearchPage.ClickCommitButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _contentSearchPage.ClickAuditTrailLink();
-      _spinner.WaitForTinyBlueSpinnerToBeInvisible();
     }
 
     private void CommonStepsToEnterDataInTakeoffPanel(EstimateLineItemData content, string quantity, bool takeoffAssembly = false)

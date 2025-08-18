@@ -215,11 +215,11 @@ namespace hcui_e2e.Steps.ContentSearch
     public void GivenTheEstimatorTakeoffMultipleInstanceCountBasedTradeServiceItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      
+
       // For the first item, click the library link
       _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber, true);
       _commonHelper.Takeoff(_countBasedTradeServiceContent, quantity, true);
-      
+
       // For subsequent items, don't click the library link again
       _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber, false);
       _commonHelper.Takeoff(_countBasedTradeServiceContent, quantity, true);
@@ -229,11 +229,11 @@ namespace hcui_e2e.Steps.ContentSearch
     public void GivenTheEstimatorTakeoffMultipleInstanceLengthBasedTradeServiceItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      
+
       // For the first item, click the library link
       _tradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber, true);
       _commonHelper.Takeoff(_lengthBasedTradeService, quantity, true);
-      
+
       // For subsequent items, don't click the library link again
       _tradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber, false);
       _commonHelper.Takeoff(_lengthBasedTradeService, quantity, true);
@@ -243,11 +243,11 @@ namespace hcui_e2e.Steps.ContentSearch
     public void GivenTheEstimatorTakeoffNoSizeTradeServiceItem()
     {
       _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      
+
       // For the first item, click the library link
       _tradeServiceHelper.SearchForContent(_naElecNoSize.Source, _naElecNoSize.CatalogNumber, true);
       _commonHelper.Takeoff(_naElecNoSize, _naElecNoSize.Quantity, true);
-      
+
       // For subsequent items, don't click the library link again
       _tradeServiceHelper.SearchForContent(_naElecNoSize.Source, _naElecNoSize.CatalogNumber, false);
       _commonHelper.Takeoff(_naElecNoSize, _naElecNoSize.Quantity, true);
@@ -716,7 +716,6 @@ namespace hcui_e2e.Steps.ContentSearch
     [When(@"the estimator takes off a count based Trade service item")]
     public void WhenTheEstimatorTakesOffACountBasedTradeServiceItem()
     {
-      _contentSearchPage.ClickAuditTrailLink();
       WhenTheEstimatorSearchesForACountBasedTradeService();
       WhenTheEstimatorTakesOffTheTradeServiceContent();
     }
@@ -724,7 +723,6 @@ namespace hcui_e2e.Steps.ContentSearch
     [When(@"the estimator takes off a length based Trade service item")]
     public void WhenTheEstimatorTakesOffALengthBasedTradeServiceItem()
     {
-      _contentSearchPage.ClickAuditTrailLink();
       WhenTheEstimatorSearchesForLengthBasedTradeService();
       WhenTheEstimatorTakesOffTheLengthBasedTradeServiceContent();
     }

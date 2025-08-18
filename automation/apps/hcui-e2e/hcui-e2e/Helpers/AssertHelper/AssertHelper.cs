@@ -104,13 +104,13 @@ namespace hcui_e2e.Helpers.AssertHelper
 
       if (scrollRequired)
       {
-        _auditTrailPage.ClickScrollBar(0);
+        _auditTrailPage.ClickScrollBar(index);
         _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
       }
 
       if (scrollFullscreenAndSplitWindows)
       {
-        _auditTrailPage.ClickScrollBar(indexFullscreenAndSplitWindows);
+        _auditTrailPage.ClickScrollBar(index);
         _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
       }
 
@@ -169,7 +169,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       }
       if (scrollFullscreenAndSplitWindows && necessaryToScrollRight)
       {
-        _auditTrailPage.ClickScrollBar(indexFullscreenAndSplitWindows);
+        _auditTrailPage.ClickScrollBar(index);
         _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
       }
       if (assertionFailures.Any())

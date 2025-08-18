@@ -296,7 +296,7 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
     public void CommonStepsToSelectContentSourceFromLibrary(string contentSource)
     {
       _waitHelper.WaitUntilUrlContains("estimate-takeoff");
-      _contentSearchPage.ClickLibraryLink();
+      _contentSearchPage.ClickItemsTab();
       _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       _contentSearchPage.ClickContentSourcesDropdownArrow();
       _contentSearchPage.SelectContentSource(contentSource);
@@ -304,7 +304,7 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
 
     public void CommonStepsToSelectContentSourceFromLibraryInGraphical(string contentSource)
     {
-      _contentSearchPage.ClickLibraryLink();
+      _contentSearchPage.ClickItemsTab();
       _contentSearchPage.ClickContentSourcesDropdownArrow();
       _contentSearchPage.SelectContentSource(contentSource);
     }

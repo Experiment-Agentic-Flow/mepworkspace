@@ -18,13 +18,13 @@ namespace hcui_e2e.Pages.SearchAndReplace
     private By _byContentSources = By.CssSelector("#replaceItemSlider #content-sources");
     private By _byCusomItemLink = By.CssSelector(".audittrail-item-replace-toolbar #estimateTakeoffCustomItem");
     private By _byFirstDataTestRow = By.CssSelector("#replaceItemSlider [data-test-field = 'description']");
-    private By _byFirstDataTestRowTradeService = By.CssSelector(".search-results-panel .dx-datagrid-rowsview .dx-datagrid-table.dx-datagrid-table-fixed tr.dx-row.dx-data-row[aria-rowindex=\"1\"]");
+    private By _byFirstDataTestRowTradeService = By.CssSelector(".audittrail-item-replace-panel #mepGrid [aria-rowindex='1']");
     private By _byFirstItemListName = By.CssSelector("#replaceItemSlider .dx-treelist-text-content");
     private By _bySecondItemListName = By.CssSelector("#replaceItemSlider [aria-level='1'][aria-rowindex='2']");
     private By _byLibraryLink = By.CssSelector(".audittrail-item-replace-toolbar #estimateTakeoffSearch");
     private By _byReplaceItemButton = By.Id("replaceItemButton");
     private By _byRowSelector = By.CssSelector(".audittrail-item-replace-panel #mepGrid .dx-row.dx-data-row.dx-column-lines");
-    private By _bySearchButton = By.Id("btnSearch");
+    private By _bySearchButton = By.CssSelector("#replaceItemSlider #btnSearch");
     private By _byReplaceMultipleInstanceCheckBox = By.Id("replaceCheckbox");
     private By _bySelectSizeDropDown = By.Id("sizeSelect");
     private By _bySelectSizeDropDownOptions = By.CssSelector(".dx-item-content.dx-list-item-content");
