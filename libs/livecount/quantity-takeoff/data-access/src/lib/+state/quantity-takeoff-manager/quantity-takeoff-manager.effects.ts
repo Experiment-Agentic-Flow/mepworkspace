@@ -141,4 +141,22 @@ export class QuantityTakeoffManagerEffects {
       )
     )
   );
+
+  createTakeoffItem$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.createTakeoffItem),
+      exhaustMap(({ takeoffItem }) =>
+        this.quantityTakeoffOPFSService.handleCreateTakeoffItem(
+         takeoffItem
+        ).pipe(
+          map((createdItem) => 
+            QuantityTakeoffManagerAction.createTakeoffItemSuccess({ result: createdItem })
+          ),
+          catchError((error) => 
+            of(QuantityTakeoffManagerAction.createTakeoffItemFailure({ error }))
+          )
+        )
+      )
+    )
+  );
 }

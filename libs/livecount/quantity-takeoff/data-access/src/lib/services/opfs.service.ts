@@ -436,4 +436,36 @@ export class OPFSService {
 
     return estimates;
   }
+
+  async createTakeoffItem(estimateId: string, takeoffItem: ConnectFileItem): Promise<boolean> {
+    try {
+      // Load existing items
+      let existingItems: ConnectFileItem[] = await this.loadEstimateItems(estimateId);
+
+      // Add the new item
+      existingItems = [takeoffItem, ...existingItems];
+
+      // Write back the updated items
+      return await this.saveEstimateItems(estimateId, existingItems);
+    } catch (err) {
+      console.error(`Failed to create takeoff item for estimate ${estimateId}:`, err);
+      return false;
+    }
+  }
+
+  async createTakeoffElement(estimateId: string, takeoffElement: ConnectFileItem): Promise<boolean> {
+    try {
+      // Load existing items
+      let existingElements: ConnectFileItem[] = await this.loadEstimateElements(estimateId);
+
+      // Add the new item
+      existingElements = [takeoffElement, ...existingElements];
+
+      // Write back the updated items
+      return await this.saveEstimateElements(estimateId, existingElements);
+    } catch (err) {
+      console.error(`Failed to create takeoff item for estimate ${estimateId}:`, err);
+      return false;
+    }
+  }
 }

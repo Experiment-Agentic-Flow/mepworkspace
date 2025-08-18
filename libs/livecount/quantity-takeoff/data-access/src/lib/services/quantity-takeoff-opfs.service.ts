@@ -1,6 +1,6 @@
 import { Injectable, OnDestroy, Signal } from '@angular/core';
 import { Observable, Subject, from, of, forkJoin, firstValueFrom } from 'rxjs';
-import { map, catchError, takeUntil, switchMap } from 'rxjs/operators';
+import { map, catchError, takeUntil, switchMap, take } from 'rxjs/operators';
 
 /**
  * Simple UUID generator that works in both browser and test environments
@@ -35,6 +35,7 @@ import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeo
 import { ChangeSetDetails } from '../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/connect-file.constants';
+import { Guid } from 'guid-typescript';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -464,6 +465,55 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       // After cleanup, validate and process the models
       switchMap(() => this.processModelFileDownloads(jobModelsList))
     );
+  }
+
+  handleCreateTakeoffItem(partialTakeoffItem: ConnectFileItem): Observable<boolean> {
+    const estimateId = this.estimatesApi.selectedEstimateId();
+    let takeoffItem: ConnectFileItem = {
+      id: Guid.create().toString(),
+      estimateId: estimateId,
+      ...partialTakeoffItem,
+    };
+    // Create the takeoff item in OPFS
+    return this.createTakeoffItem(estimateId, takeoffItem).pipe(
+      switchMap((success) => {
+        if (!success) {
+          throw new Error('Failed to create takeoff item');
+        }
+        let takeoffElement: ConnectFileItem = {
+          id: Guid.create().toString(), // Generate a new ID for the element
+          parentId: takeoffItem.id, // Set the parent ID to the created item
+          estimateId: estimateId,
+          ...partialTakeoffItem,
+        };
+
+        takeoffElement.itemDescription = partialTakeoffItem.itemDescription + ' (1)';
+        // If successful, also create the takeoff element
+        return this.createTakeoffElement(estimateId, takeoffElement);
+      }),
+      catchError((error) => {
+        console.error('Error creating takeoff item:', error);
+        return of(false);
+      })
+    );
+  }
+
+  /**
+   * Create a new takeoff item in OPFS
+   * @param takeoffItem The takeoff item to create
+   * @returns observable of boolean indicating whether the creation was successful
+   */
+  private createTakeoffItem(estimateId: string, takeoffItem: ConnectFileItem): Observable<boolean> {
+    return from(this.opfsService.createTakeoffItem(estimateId, takeoffItem));
+  }
+
+  /**
+   * Create a new takeoff element in OPFS
+   * @param takeoffElement The takeoff element to create
+   * @returns observable of boolean indicating whether the creation was successful
+   */
+  private createTakeoffElement(estimateId: string, takeoffElement: ConnectFileItem): Observable<boolean> {
+    return from(this.opfsService.createTakeoffElement(estimateId, takeoffElement));
   }
 
   /**
