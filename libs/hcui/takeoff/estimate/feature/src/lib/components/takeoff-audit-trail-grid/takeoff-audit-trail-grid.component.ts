@@ -694,11 +694,17 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.graphicalTakeoffFacade.updateTakeoffSuccess$
       .pipe(
+        withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$),
         takeUntil(this.unsubscribe$),
         filter(() => this.isUpdateFaultToleranceEnabled())
       )
-      .subscribe(() => {
+      .subscribe(([annotationsGroupIds, auditTrailExpandedRowDetails]) => {
         this.reloadGrid();
+        auditTrailExpandedRowDetails.forEach((item) => {
+          if (item.lineItems.some((lineItem) => annotationsGroupIds.includes(lineItem.annotationGroupId))) {
+            this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
+          }
+        });
       });
 
     combineLatest([

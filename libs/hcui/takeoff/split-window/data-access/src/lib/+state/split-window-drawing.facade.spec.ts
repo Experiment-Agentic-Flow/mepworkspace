@@ -372,35 +372,6 @@ describe('WindowDrawingFacade', () => {
     });
   });
 
-  it('should dispatch saveAnnotationGroups action', () => {
-    facade = TestBed.inject(SplitWindowDrawingFacade);
-    const spy = jest.spyOn(store, 'dispatch');
-
-    const linkedGroupToSave1 = {
-      id: 'linked-group-to-save-id-1',
-      estimateLineItemId: 'takeoff-to-save-id-1',
-    } as AnnotationGroup;
-    const unlinkedGroupToSave = {
-      id: 'unlinked-group-to-save-id-1',
-      estimateLineItemId: undefined,
-    } as AnnotationGroup;
-
-    const data = [
-      {
-        annotationGroup: linkedGroupToSave1,
-        crudOperation: CrudOperation.save,
-      },
-      {
-        annotationGroup: unlinkedGroupToSave,
-        crudOperation: CrudOperation.save,
-      },
-    ] as AnnotationGroupSaveObject[];
-
-    facade.saveAnnotationGroups(data);
-
-    expect(spy).toHaveBeenCalledWith(SplitWindowDrawingActions.saveAnnotationGroups(data));
-  });
-
   [true, false].forEach((testCase) => {
     it('should subscribe to SplitWindowDrawingBroadcastedActions.broadcastSetIsWindowDrawingDisabled and broadcastedSetIsWindowDrawingDisabled$ should return the action payload', () => {
       facade = TestBed.inject(SplitWindowDrawingFacade);

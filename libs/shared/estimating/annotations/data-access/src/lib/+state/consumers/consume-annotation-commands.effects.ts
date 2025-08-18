@@ -42,11 +42,11 @@ export class ConsumeAnnotationCommandsEffects {
     { dispatch: false }
   );
 
-  saveAnnotationGroups$ = createEffect(() => {
+  syncSaveAnnotationGroupsSuccess$ = createEffect(() => {
     return this.actions$.pipe(
-      ofType(AnnotationCommands.saveAnnotationGroups),
+      ofType(AnnotationCommands.syncSaveAnnotationGroupsSuccess),
       map((action) => {
-        return AnnotationActions.saveAnnotationGroups(action.payload);
+        return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
       })
     );
   });
