@@ -23,11 +23,9 @@ import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, PRIMITIVE_FIELDS } from '../constants
 })
 export class ConnectFileProcessor {
   /**
-   * Converts and aggregates ConnectFileItems by specified fields
-   * @param connectFileItems The connect file items to group
-   * @param groupBy Array of fields to group by (composite key)
-   * @param modelId ID of the model to assign to the jobModelId field
-   * @returns Flat array of ConnectFileItems with parent-child relationships
+   * Processes connect file items by normalizing units, grouping, and applying change sets
+   * @param processingRequest Object containing items to process, grouping criteria, model ID, and other processing parameters
+   * @returns Flat array of ConnectFileItems with parent-child relationships and applied change sets
    */
   convertAndAggregateItemsByGroup(processingRequest: ConnectFileProcessingRequest): ConnectFileItem[] {
     // Early return if no data
@@ -53,12 +51,9 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Converts and groups ConnectFileItems by composite key based on specified fields
-   * @param items The connect file items to process
-   * @param groupBy Array of fields to group by (composite key)
-   * @param modelId ID of the model to assign to the jobModelId field
-   * @param isMetricJob Whether the job is metric or imperial
-   * @param psetDefinitions Pset definitions for property conversion
+   * Normalizes item property units and groups items by composite key
+   * @param processingRequest Contains items to process, grouping criteria, and metric/imperial flag
+   * @param psetDefMap Map of property set definitions for unit conversion
    * @returns Map of grouped items by composite key
    */
   private normalizeUnitsAndGroupItemsByProperties(
@@ -76,11 +71,12 @@ export class ConnectFileProcessor {
     return groups;
   }
 
-  /** Converts item property values based on pset definitions
-   * @param item The ConnectFileItem to convert
-   * @param isMetricJob Whether the job is metric or imperial
-   * @param psetDefinitionMap Map of pset definitions for property conversion
-   * @returns Converted ConnectFileItem with updated property values
+  /**
+   * Converts item property values based on their property type and metric/imperial settings
+   * @param item The ConnectFileItem to convert properties for
+   * @param isMetricJob Whether the job uses metric (true) or imperial (false) units
+   * @param psetDefinitionMap Map of property set definitions for type information
+   * @returns Converted ConnectFileItem with transformed property values and correct units
    */
   private convertItemPropertyValues(
     item: ConnectFileItem,
@@ -121,11 +117,12 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Adds an item to the appropriate group based on its composite key
-   * @param item The ConnectFileItem to group
-   * @param groupBy Array of fields to group by
+   * Groups an item based on a composite key created from specified fields
+   * @param item The ConnectFileItem to add to a group
+   * @param groupBy Array of property keys to use when building the composite key
    * @param modelId Model ID to assign to the jobModelId field
-   * @returns Map of grouped items by composite key
+   * @param groups Existing map of grouped items to update
+   * @returns Updated map with the item added to its appropriate group
    */
   private addItemToGroup(
     item: ConnectFileItem,
@@ -152,12 +149,12 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Creates header records and child items for each group with optimized change set application
-   * @param groups Grouped items by composite key
-   * @param modelId Model ID to assign
-   * @param changeSetDetails Change sets to apply
-   * @param psetDefMap Map of property definitions
-   * @returns Flat array with header and child items
+   * Creates header and child records from grouped items with change set application
+   * @param groups Map of items grouped by composite key
+   * @param modelId Model ID to assign to created items
+   * @param changeSetDetails Array of change sets to apply to items
+   * @param psetDefMap Map of property definitions for change set application
+   * @returns Flat array containing both header records and their child items, with deleted items filtered out
    */
   private createHeadersAndChildItems(
     groups: Map<string, ConnectFileItem[]>,
@@ -228,11 +225,10 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Propagates itemType from parent to child element item if applicable
-   * Child itemType is always inherited from parent when parent itemType changes
-   *
-   * @param childItem The child element item to update
-   * @param changeSetMap Map of change sets by item ID
+   * Propagates itemType changes from parent to child elements
+   * @param childItem The child element item to update with parent's itemType
+   * @param changeSetMap Map of change sets indexed by item ID
+   * @description Ensures child items inherit itemType changes from their parent elements
    */
   private propagateItemTypeChangeToChildElement(
     childItem: ConnectFileItem,
@@ -253,6 +249,13 @@ export class ConnectFileProcessor {
     }
   }
 
+  /**
+   * Creates a parent/header record from a group of child items
+   * @param childItems Array of child items belonging to the same group
+   * @param groupKey The composite key identifying this group
+   * @param modelId Model ID to assign to the header record
+   * @returns A new ConnectFileItem representing the header/parent for the group
+   */
   private createHeaderRecord(childItems: ConnectFileItem[], groupKey: string, modelId: string): ConnectFileItem {
     const firstItem = childItems[0];
     const aggregatedProperties = this.aggregateItemProperties(childItems);
@@ -270,16 +273,22 @@ export class ConnectFileProcessor {
     };
   }
 
+  /**
+   * Creates a lookup map for change sets indexed by their ID
+   * @param changeSetDetails Array of change set details to index
+   * @returns Map of change sets with O(1) lookup by ID
+   */
   private buildChangeSetMap(changeSetDetails: ChangeSetDetails[]): Map<string, ChangeSetDetails> {
     const map = new Map<string, ChangeSetDetails>();
     changeSetDetails?.forEach((cs) => cs?.id && map.set(cs.id, cs));
     return map;
   }
   /**
-   * Applies a change set to a single item (helper method to avoid redundant code)
-   * @param item The item to update
-   * @param changeSet The change set to apply
-   * @param psetDefMap Map of property definitions
+   * Applies change set modifications to a ConnectFileItem
+   * @param item The ConnectFileItem to update with changes
+   * @param changeSet The change set containing modifications to apply
+   * @param psetDefMap Map of property definitions for type information
+   * @description Handles both primitive fields and property detail objects differently
    */
   private applyChangeSetToItem(
     item: ConnectFileItem,
@@ -326,9 +335,10 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Aggregates item properties from a list of ConnectFileItems
-   * @param items The ConnectFileItems to aggregate
-   * @returns An object with aggregated property details and total count value
+   * Aggregates properties across multiple ConnectFileItems for a header record
+   * @param items Array of ConnectFileItems to aggregate properties from
+   * @returns Object containing totalCountValue and aggregated property values
+   * @description Sums numeric properties and determines consistent values for non-numeric properties
    */
   aggregateItemProperties(items: ConnectFileItem[]): AggregatedPropertyDetails {
     const propertyValuesMap: PropertyValuesMap = {};
@@ -373,9 +383,10 @@ export class ConnectFileProcessor {
     return { totalCountValue, otherAggregatedProperties };
   }
   /**
-   * Segregates ConnectFileItems into parent and child items based on parentId
-   * @param items The ConnectFileItem array to segregate
-   * @returns A SegregatedConnectFileItems object with parent items and child items
+   * Separates ConnectFileItems into parent and child categories based on parentId
+   * @param items Array of ConnectFileItems to segregate
+   * @returns Object containing separate arrays for parent and child items
+   * @description Parent items have null/undefined parentId, child items have a valid parentId
    */
   segregateItemsByParentId(items: ConnectFileItem[]): SegregatedConnectFileItems {
     if (!items || items.length === 0) {
@@ -389,10 +400,11 @@ export class ConnectFileProcessor {
     return { parentItems, childItems };
   }
   /**
-   * Filters items by selected item types
-   * @param items The items to filter
-   * @param selectedItemTypes Array of item types to filter by
-   * @returns Filtered items based on selected item types
+   * Filters ConnectFileItems based on their itemType property
+   * @param items Array of ConnectFileItems to filter
+   * @param selectedItemTypes Array of itemType values to include in results
+   * @returns Filtered array of ConnectFileItems matching the selected types
+   * @description Returns all items if no filter types are specified
    */
   filterItemsByType(items: ConnectFileItem[], selectedItemTypes: string[] | null | undefined): ConnectFileItem[] {
     // Early return if no items
@@ -407,9 +419,10 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Safely parse a count value that might be a number or string
-   * @param countValue The value to parse
-   * @returns A numeric value, or 0 if parsing failed
+   * Safely parses count values that may be in different formats
+   * @param countValue Value to parse, which could be a number, string, or other type
+   * @returns Parsed numeric value, or 0 if the value couldn't be parsed as a number
+   * @description Handles type coercion for count values that might come in different formats
    */
   private parseCountValue(countValue: unknown): number {
     if (typeof countValue === 'number') {
