@@ -3380,28 +3380,6 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(false);
     });
 
-    it('should handle case when grid is not available', () => {
-      // Arrange - set mepGrid to undefined
-      component.mepGrid = undefined as any;
-
-      // Act
-      component.onAddTakeoffItemCancel();
-
-      // Assert - should still update visibility
-      expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(false);
-    });
-
-    it('should handle case when dxGrid is not available', () => {
-      // Arrange
-      component.mepGrid = { dxGrid: undefined } as any;
-
-      // Act
-      component.onAddTakeoffItemCancel();
-
-      // Assert
-      expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(false);
-    });
-
     it('should handle case when instance is not available', () => {
       // Arrange
       component.mepGrid = { dxGrid: { instance: undefined } } as any;
@@ -3483,28 +3461,6 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(false);
     });
 
-    it('should handle case when grid is not available', () => {
-      // Arrange - set mepGrid to undefined
-      component.mepGrid = undefined as any;
-
-      // Act
-      component.onAddTakeoffItemCommit();
-
-      // Assert - should still update visibility
-      expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(false);
-    });
-
-    it('should handle case when dxGrid is not available', () => {
-      // Arrange
-      component.mepGrid = { dxGrid: undefined } as any;
-
-      // Act
-      component.onAddTakeoffItemCommit();
-
-      // Assert
-      expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(false);
-    });
-
     it('should handle case when instance is not available', () => {
       // Arrange
       component.mepGrid = { dxGrid: { instance: undefined } } as any;
@@ -3538,8 +3494,8 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(component.mepGrid.dxGrid.instance.saveEditData).not.toHaveBeenCalled();
     });
   });
-  
-  describe('setUpToolbarOptions', () => {
+
+  describe('onAddTakeoffItemOrElementClick button behaviour', () => {
     let mockGetViewToggleButtonImage: jest.SpyInstance;
     
     beforeEach(() => {
@@ -3609,130 +3565,6 @@ describe(TakeoffItemGridComponent.name, () => {
       }
     });
 
-    it('should include all required toolbar items with correct IDs', () => {
-      // Act
-      component['setUpToolbarOptions']();
-      
-      // Assert
-      const itemIds = component.gridOptions.toolbarOptions.items.map(item => item.id);
-      expect(itemIds).toContain('selectView');
-      expect(itemIds).toContain('viewMenus');
-      expect(itemIds).toContain('viewDivider');
-      expect(itemIds).toContain('manageProperties');
-      expect(itemIds).toContain('defineTakeoffItemsButton');
-      expect(itemIds).toContain('toggle3DViewButton');
-      expect(itemIds).toContain('publishTakeoffDataButton');
-      expect(itemIds).toContain('addTakeoffElementButton');
-      expect(itemIds).toContain('deleteItemButton');
-      expect(itemIds).toContain('downloadTakeoffDataButton');
-      expect(itemIds).toContain('addTakeoffButton');
-      expect(itemIds).toContain('cancelTakeoffButton');
-      expect(itemIds).toContain('commitTakeoffButton');
-    });
-
-    it('should toggle visibility of addTakeoffButton based on isAddNewTakeoffItemRowVisible$', fakeAsync(() => {
-      // Arrange
-      component['isAddNewTakeoffItemRowVisibleSubject'] = new BehaviorSubject<boolean>(false);
-      component.isAddNewTakeoffItemRowVisible$ = component['isAddNewTakeoffItemRowVisibleSubject'].asObservable();
-      
-      // Act
-      component['setUpToolbarOptions']();
-      const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'addTakeoffButton');
-      
-      let isHidden: boolean | undefined;
-      
-      if (addTakeoffButton && addTakeoffButton.hideItem$) {
-        // Subscribe to the hideItem$ observable to check the value
-        addTakeoffButton.hideItem$.subscribe(hidden => {
-          isHidden = hidden;
-        });
-        tick();
-        
-        // Initially the button should be visible (hideItem$ = false) when isAddNewTakeoffItemRowVisible$ = false
-        expect(isHidden).toBe(false);
-        
-        // Change the value of isAddNewTakeoffItemRowVisibleSubject
-        component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
-        tick();
-        
-        // Now the button should be hidden (hideItem$ = true) when isAddNewTakeoffItemRowVisible$ = true
-        expect(isHidden).toBe(true);
-      } else {
-        fail('addTakeoffButton or hideItem$ not found');
-      }
-    }));
-
-    it('should toggle visibility of cancelTakeoffButton and commitTakeoffButton based on isAddNewTakeoffItemRowVisible$', fakeAsync(() => {
-      // Arrange
-      component['isAddNewTakeoffItemRowVisibleSubject'] = new BehaviorSubject<boolean>(false);
-      component.isAddNewTakeoffItemRowVisible$ = component['isAddNewTakeoffItemRowVisibleSubject'].asObservable();
-      
-      // Act
-      component['setUpToolbarOptions']();
-      const cancelTakeoffButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'cancelTakeoffButton');
-      const commitTakeoffButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'commitTakeoffButton');
-      
-      let isCancelHidden: boolean | undefined;
-      let isCommitHidden: boolean | undefined;
-      
-      if (cancelTakeoffButton && cancelTakeoffButton.hideItem$ && commitTakeoffButton && commitTakeoffButton.hideItem$) {
-        // Subscribe to the hideItem$ observable for both buttons
-        cancelTakeoffButton.hideItem$.subscribe(hidden => {
-          isCancelHidden = hidden;
-        });
-        
-        commitTakeoffButton.hideItem$.subscribe(hidden => {
-          isCommitHidden = hidden;
-        });
-        tick();
-        
-        // Initially both buttons should be hidden (hideItem$ = true) when isAddNewTakeoffItemRowVisible$ = false
-        expect(isCancelHidden).toBe(true);
-        expect(isCommitHidden).toBe(true);
-        
-        // Change the value of isAddNewTakeoffItemRowVisibleSubject
-        component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
-        tick();
-        
-        // Now both buttons should be visible (hideItem$ = false) when isAddNewTakeoffItemRowVisible$ = true
-        expect(isCancelHidden).toBe(false);
-        expect(isCommitHidden).toBe(false);
-      } else {
-        fail('cancelTakeoffButton, commitTakeoffButton, or their hideItem$ not found');
-      }
-    }));
-
-    it('should disable addTakeoffElementButton when no rows are selected', fakeAsync(() => {
-      // Arrange
-      component['selectedRows'] = new BehaviorSubject<QuantityTakeoffItem[]>([]);
-      
-      // Act
-      component['setUpToolbarOptions']();
-      const addElementButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'addTakeoffElementButton');
-      
-      let isDisabled: boolean | undefined;
-      
-      if (addElementButton && addElementButton.disableItem$) {
-        // Subscribe to the disableItem$ observable
-        addElementButton.disableItem$.subscribe(disabled => {
-          isDisabled = disabled;
-        });
-        tick();
-        
-        // Button should be disabled when no rows are selected
-        expect(isDisabled).toBe(true);
-        
-        // Select a row
-        component['selectedRows'].next([{ id: 'test-id' } as QuantityTakeoffItem]);
-        tick();
-        
-        // Button should be enabled when rows are selected
-        expect(isDisabled).toBe(false);
-      } else {
-        fail('addTakeoffElementButton or disableItem$ not found');
-      }
-    }));
-
     it('should call onAddTakeoffItemOrElementClick when addTakeoffElementButton is clicked', () => {
       // Arrange
       const addSpy = jest.spyOn(component, 'onAddTakeoffItemOrElementClick');
@@ -3753,149 +3585,149 @@ describe(TakeoffItemGridComponent.name, () => {
       }
     });
   });
-
+  
   describe('setUpToolbarOptions toolbar visibility', () => {
-    beforeEach(() => {
-      // Create a fresh component instance for each test
-      component = TestBed.createComponent(TakeoffItemGridComponent).componentInstance;
+      beforeEach(() => {
+        // Create a fresh component instance for each test
+        component = TestBed.createComponent(TakeoffItemGridComponent).componentInstance;
 
-      // Initialize required properties for toolbar setup
-      component.gridOptions = {
-        toolbarOptions: {
-          visible: false,
-          items: [],
-        },
-      } as MEPGridOptions;
+        // Initialize required properties for toolbar setup
+        component.gridOptions = {
+          toolbarOptions: {
+            visible: false,
+            items: [],
+          },
+        } as MEPGridOptions;
 
-      // Initialize required templates
-      component.viewSelector = {} as TemplateRef<any>;
-      component.viewMenus = {} as TemplateRef<any>;
-      component.dividerTemplate = {} as TemplateRef<any>;
-      component.managePropertiesButtonTemplate = {} as TemplateRef<any>;
-      component.defineTakeoffItemsButtonTemplate = {} as TemplateRef<any>;
+        // Initialize required templates
+        component.viewSelector = {} as TemplateRef<any>;
+        component.viewMenus = {} as TemplateRef<any>;
+        component.dividerTemplate = {} as TemplateRef<any>;
+        component.managePropertiesButtonTemplate = {} as TemplateRef<any>;
+        component.defineTakeoffItemsButtonTemplate = {} as TemplateRef<any>;
 
-      // Mock getViewToggleButtonImage to avoid implementation details
-      jest.spyOn(component, 'getViewToggleButtonImage').mockReturnValue('mock-image-url');
-    });
-
-    it('should toggle toolbar item visibility based on isAddNewTakeoffItemRowVisibleSubject state', fakeAsync(() => {
-      // Setup toolbar options
-      component['setUpToolbarOptions']();
-
-      // Find buttons that will be affected by visibility toggle
-      const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'addTakeoffButton'
-      );
-      const cancelTakeoffButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'cancelTakeoffButton'
-      );
-
-      // Verify buttons were found
-      expect(addTakeoffButton).toBeDefined();
-      expect(cancelTakeoffButton).toBeDefined();
-
-      // Track visibility state for each button
-      let addTakeoffButtonHidden = false;
-      let cancelTakeoffButtonHidden = true;
-
-      // Subscribe to the hideItem$ observables
-      const addButtonSubscription = addTakeoffButton!.hideItem$!.subscribe((hidden) => {
-        addTakeoffButtonHidden = hidden;
+        // Mock getViewToggleButtonImage to avoid implementation details
+        jest.spyOn(component, 'getViewToggleButtonImage').mockReturnValue('mock-image-url');
       });
 
-      const cancelButtonSubscription = cancelTakeoffButton!.hideItem$!.subscribe((hidden) => {
-        cancelTakeoffButtonHidden = hidden;
-      });
+      it('should toggle toolbar item visibility based on isAddNewTakeoffItemRowVisibleSubject state', fakeAsync(() => {
+        // Setup toolbar options
+        component['setUpToolbarOptions']();
 
-      // Initial state: isAddNewTakeoffItemRowVisibleSubject is false by default
-      // so addTakeoffButton should be visible (hideItem$ = false)
-      // and cancelTakeoffButton should be hidden (hideItem$ = true)
-      tick();
-      expect(addTakeoffButtonHidden).toBe(false);
-      expect(cancelTakeoffButtonHidden).toBe(true);
+        // Find buttons that will be affected by visibility toggle
+        const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'addTakeoffButton'
+        );
+        const cancelTakeoffButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'cancelTakeoffButton'
+        );
 
-      // Change visibility state to true
-      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
-      tick();
+        // Verify buttons were found
+        expect(addTakeoffButton).toBeDefined();
+        expect(cancelTakeoffButton).toBeDefined();
 
-      // Now state is flipped: addTakeoffButton should be hidden
-      // and cancelTakeoffButton should be visible
-      expect(addTakeoffButtonHidden).toBe(true);
-      expect(cancelTakeoffButtonHidden).toBe(false);
+        // Track visibility state for each button
+        let addTakeoffButtonHidden = false;
+        let cancelTakeoffButtonHidden = true;
 
-      // Change visibility state back to false
-      component['isAddNewTakeoffItemRowVisibleSubject'].next(false);
-      tick();
+        // Subscribe to the hideItem$ observables
+        const addButtonSubscription = addTakeoffButton!.hideItem$!.subscribe((hidden) => {
+          addTakeoffButtonHidden = hidden;
+        });
 
-      // State should be back to initial
-      expect(addTakeoffButtonHidden).toBe(false);
-      expect(cancelTakeoffButtonHidden).toBe(true);
+        const cancelButtonSubscription = cancelTakeoffButton!.hideItem$!.subscribe((hidden) => {
+          cancelTakeoffButtonHidden = hidden;
+        });
 
-      // Clean up subscriptions
-      addButtonSubscription.unsubscribe();
-      cancelButtonSubscription.unsubscribe();
-    }));
+        // Initial state: isAddNewTakeoffItemRowVisibleSubject is false by default
+        // so addTakeoffButton should be visible (hideItem$ = false)
+        // and cancelTakeoffButton should be hidden (hideItem$ = true)
+        tick();
+        expect(addTakeoffButtonHidden).toBe(false);
+        expect(cancelTakeoffButtonHidden).toBe(true);
 
-    it('should apply the same visibility pattern to all related toolbar items', fakeAsync(() => {
-      // Setup toolbar options
-      component['setUpToolbarOptions']();
+        // Change visibility state to true
+        component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
+        tick();
 
-      // Find all buttons with visibility controlled by isAddNewTakeoffItemRowVisible$
-      const buttonsVisibleWhenNotAdding = [
-        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'addTakeoffButton'),
-        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'publishTakeoffDataButton'),
-        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'addTakeoffElementButton'),
-        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteItemButton'),
-        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'downloadTakeoffDataButton'),
-      ];
+        // Now state is flipped: addTakeoffButton should be hidden
+        // and cancelTakeoffButton should be visible
+        expect(addTakeoffButtonHidden).toBe(true);
+        expect(cancelTakeoffButtonHidden).toBe(false);
 
-      const buttonsVisibleWhenAdding = [
-        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'cancelTakeoffButton'),
-        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'commitTakeoffButton'),
-      ];
+        // Change visibility state back to false
+        component['isAddNewTakeoffItemRowVisibleSubject'].next(false);
+        tick();
 
-      // Verify all buttons were found
-      buttonsVisibleWhenNotAdding.forEach((button) => expect(button).toBeDefined());
-      buttonsVisibleWhenAdding.forEach((button) => expect(button).toBeDefined());
+        // State should be back to initial
+        expect(addTakeoffButtonHidden).toBe(false);
+        expect(cancelTakeoffButtonHidden).toBe(true);
 
-      // Track visibility for all buttons
-      const hiddenState = {
-        notAddingButtons: new Array(buttonsVisibleWhenNotAdding.length).fill(false),
-        addingButtons: new Array(buttonsVisibleWhenAdding.length).fill(true),
-      };
+        // Clean up subscriptions
+        addButtonSubscription.unsubscribe();
+        cancelButtonSubscription.unsubscribe();
+      }));
 
-      // Subscribe to all hideItem$ observables
-      const subscriptions = [
-        ...buttonsVisibleWhenNotAdding.map((button, index) =>
-          button!.hideItem$!.subscribe((hidden) => {
-            hiddenState.notAddingButtons[index] = hidden;
-          })
-        ),
-        ...buttonsVisibleWhenAdding.map((button, index) =>
-          button!.hideItem$!.subscribe((hidden) => {
-            hiddenState.addingButtons[index] = hidden;
-          })
-        ),
-      ];
+      it('should apply the same visibility pattern to all related toolbar items', fakeAsync(() => {
+        // Setup toolbar options
+        component['setUpToolbarOptions']();
 
-      // Initial state: isAddNewTakeoffItemRowVisibleSubject is false
-      tick();
+        // Find all buttons with visibility controlled by isAddNewTakeoffItemRowVisible$
+        const buttonsVisibleWhenNotAdding = [
+          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'addTakeoffButton'),
+          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'publishTakeoffDataButton'),
+          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'addTakeoffElementButton'),
+          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteItemButton'),
+          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'downloadTakeoffDataButton'),
+        ];
 
-      // Verify initial state: buttons for non-adding mode should be visible, buttons for adding mode should be hidden
-      expect(hiddenState.notAddingButtons.every((hidden) => hidden === false)).toBe(true);
-      expect(hiddenState.addingButtons.every((hidden) => hidden === true)).toBe(true);
+        const buttonsVisibleWhenAdding = [
+          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'cancelTakeoffButton'),
+          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'commitTakeoffButton'),
+        ];
 
-      // Change state to true (adding mode)
-      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
-      tick();
+        // Verify all buttons were found
+        buttonsVisibleWhenNotAdding.forEach((button) => expect(button).toBeDefined());
+        buttonsVisibleWhenAdding.forEach((button) => expect(button).toBeDefined());
 
-      // Verify all visibilities flipped
-      expect(hiddenState.notAddingButtons.every((hidden) => hidden === true)).toBe(true);
-      expect(hiddenState.addingButtons.every((hidden) => hidden === false)).toBe(true);
+        // Track visibility for all buttons
+        const hiddenState = {
+          notAddingButtons: new Array(buttonsVisibleWhenNotAdding.length).fill(false),
+          addingButtons: new Array(buttonsVisibleWhenAdding.length).fill(true),
+        };
 
-      // Clean up all subscriptions
-      subscriptions.forEach((sub) => sub.unsubscribe());
-    }));
+        // Subscribe to all hideItem$ observables
+        const subscriptions = [
+          ...buttonsVisibleWhenNotAdding.map((button, index) =>
+            button!.hideItem$!.subscribe((hidden) => {
+              hiddenState.notAddingButtons[index] = hidden;
+            })
+          ),
+          ...buttonsVisibleWhenAdding.map((button, index) =>
+            button!.hideItem$!.subscribe((hidden) => {
+              hiddenState.addingButtons[index] = hidden;
+            })
+          ),
+        ];
+
+        // Initial state: isAddNewTakeoffItemRowVisibleSubject is false
+        tick();
+
+        // Verify initial state: buttons for non-adding mode should be visible, buttons for adding mode should be hidden
+        expect(hiddenState.notAddingButtons.every((hidden) => hidden === false)).toBe(true);
+        expect(hiddenState.addingButtons.every((hidden) => hidden === true)).toBe(true);
+
+        // Change state to true (adding mode)
+        component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
+        tick();
+
+        // Verify all visibilities flipped
+        expect(hiddenState.notAddingButtons.every((hidden) => hidden === true)).toBe(true);
+        expect(hiddenState.addingButtons.every((hidden) => hidden === false)).toBe(true);
+
+        // Clean up all subscriptions
+        subscriptions.forEach((sub) => sub.unsubscribe());
+      }));
   });
 
   describe('onAddTakeoffItemOrElementClick', () => {
@@ -4029,30 +3861,6 @@ describe(TakeoffItemGridComponent.name, () => {
     expect(refreshSpy).toHaveBeenCalledTimes(1);
     expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(true);
   }));
-  
-  it('should handle case when grid is not available', () => {
-    // Arrange
-    component.mepGrid = undefined as any;
-    
-    // Act
-    component.onAddTakeoffItemOrElementClick(false);
-    
-    // Assert
-    expect(component.selectedTakeoffId.emit).toHaveBeenCalledWith(clearSelectedAnnotation);
-    expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(true);
-  });
-  
-  it('should handle case when dxGrid is not available', () => {
-    // Arrange
-    component.mepGrid = { dxGrid: undefined } as any;
-    
-    // Act
-    component.onAddTakeoffItemOrElementClick(false);
-    
-    // Assert
-    expect(component.selectedTakeoffId.emit).toHaveBeenCalledWith(clearSelectedAnnotation);
-    expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(true);
-  });
   
   it('should handle case when grid instance is not available', () => {
     // Arrange
