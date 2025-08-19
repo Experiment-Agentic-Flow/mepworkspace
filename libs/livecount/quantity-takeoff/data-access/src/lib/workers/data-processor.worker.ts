@@ -14,14 +14,14 @@ import {
   ErrorResponse,
   InitResponse,
   ModelProcessingConfigMap,
-  ConnectFileDataMap,
   ConnectFileProcessingRequest,
+  RecomputeItemPropertiesRequest,
+  RecomputeItemPropertiesResponse,
 } from '../models/data-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
 import { SegregatedConnectFileItems } from '../models/data-processor';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, DEFAULT_PRODUCT_NAME_FIELD } from '../constants/connect-file.constants';
-import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 // Initialize processor instance
 const connectFileProcessor = new ConnectFileProcessor();
@@ -102,6 +102,24 @@ self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage
           {
             parentItems,
             childItems,
+          },
+          requestId
+        );
+        break;
+      }
+
+      case DataProcessorMessageType.RecomputeItemProperties: {
+        // This is used to recompute properties for items based on their child elements
+        const request = payload as RecomputeItemPropertiesRequest;
+        
+        // Use the specialized method to recompute property values from elements
+        const recomputedValues = connectFileProcessor.recomputeItemPropertiesFromElements(request.items);
+
+        // Send recomputed values back to main thread
+        sendResponse<RecomputeItemPropertiesResponse>(
+          DataProcessorMessageType.Success,
+          {
+            recomputedValues
           },
           requestId
         );

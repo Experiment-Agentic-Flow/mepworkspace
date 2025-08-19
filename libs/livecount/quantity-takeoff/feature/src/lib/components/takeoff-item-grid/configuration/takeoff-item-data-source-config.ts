@@ -9,6 +9,7 @@ import {
   getUnitForPropertyType,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
+  DEFAULT_CONNECT_FILE_ITEM_FIELDS,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Store } from '@ngrx/store';
 import DataSource from 'devextreme/data/data_source';
@@ -104,7 +105,7 @@ export class TakeoffItemDataSourceConfig {
    * @returns Promise with loaded data
    */
   private loadTakeoffData(parentId?: string): Promise<{ data: ConnectFileItem[]; totalCount: number }> {
-    const fieldsToLoad = this.fieldsToProject;
+    const fieldsToLoad = this.fieldsToProject ?? DEFAULT_CONNECT_FILE_ITEM_FIELDS;
 
     // If parentId is provided, load elements; otherwise, load items
     const dataObservable = parentId
@@ -169,7 +170,7 @@ export class TakeoffItemDataSourceConfig {
 
       // If the item has a parentId, deletes the element; otherwise, deletes the item
       const deleteSuccessful = item.parentId
-        ? await this.deleteTakeoffElement(item.id)
+        ? await this.deleteTakeoffElement(item)
         : await this.deleteTakeoffItem(item.id);
 
       if (deleteSuccessful) {
@@ -190,11 +191,81 @@ export class TakeoffItemDataSourceConfig {
 
   /**
    * Deletes a takeoff element by its ID
-   * @param elementId The ID of the element to delete
+   * @param element The element to delete
    * @returns Promise resolving to deletion success
    */
-  private async deleteTakeoffElement(elementId: string): Promise<boolean> {
-    return await this.quantityTakeoffOPFSService.deleteEstimateElement(elementId);
+  private async deleteTakeoffElement(element: ConnectFileItem): Promise<boolean> {
+    try {
+      // Get the parent ID for potential parent updates
+      const parentId = element.parentId;
+
+      // Delete the element first
+      const success = await this.quantityTakeoffOPFSService.deleteEstimateElement(element.id);
+      if (!success) {
+        console.error(`Failed to delete element with ID: ${element.id}`);
+        return false;
+      }
+
+      // Always update the parent item after element deletion if a parentId exists
+      if (parentId) {
+        await this.updateParentAfterElementDeletion(parentId, element);
+      }
+
+      return true;
+    } catch (error) {
+      console.error('Error deleting takeoff element:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Updates a parent item after an element is deleted
+   * @param parentId The ID of the parent item
+   * @param deletedElement The element that was deleted
+   */
+  private async updateParentAfterElementDeletion(parentId: string, deletedElement: ConnectFileItem): Promise<void> {
+    try {
+      // Get the parent item
+      const parentItem = await this.getItemFromOPFS(parentId);
+      if (!parentItem) {
+        console.warn(`Parent item ${parentId} not found for updating after element deletion`);
+        return;
+      }
+
+      // Get all remaining child elements
+      const childElements = await firstValueFrom(
+        this.quantityTakeoffOPFSService.loadEstimateElementsByParentId(parentId)
+      );
+
+      // Use the data processor worker to recompute item properties from remaining elements
+      const recomputedValues = await firstValueFrom(
+        this.quantityTakeoffOPFSService.recomputeItemProperties(childElements)
+      );
+
+      // Apply the recomputed values to the parent
+      if (recomputedValues && recomputedValues.propertyValues) {
+        // Update all properties (including count)
+        for (const key in recomputedValues.propertyValues) {
+          if (key in parentItem) {
+            // Apply the value to the existing PropertyDetail object
+            if (parentItem[key] && typeof parentItem[key] === 'object' && 'value' in parentItem[key]) {
+              parentItem[key].value = recomputedValues.propertyValues[key];
+            }
+          }
+        }
+      }
+
+      // Update the parent item in OPFS
+      for (const key in parentItem) {
+        if (PRIMITIVE_FIELDS.includes(key)) continue;
+
+        if (parentItem[key] && typeof parentItem[key] === 'object' && 'value' in parentItem[key]) {
+          await this.quantityTakeoffOPFSService.updateEstimateItem(parentId, key, parentItem[key]);
+        }
+      }
+    } catch (error) {
+      console.error('Error updating parent after element deletion:', error);
+    }
   }
 
   /**
@@ -274,14 +345,19 @@ export class TakeoffItemDataSourceConfig {
     // Handle primitive fields directly
     if (PRIMITIVE_FIELDS.includes(propertyUpdated)) {
       item[propertyUpdated] = newValue; // Directly set primitive field
-      return this.updateEstimateItemOrElementOnOPFS(item, propertyUpdated, false);// Update the item on OPFS
+      return this.updateEstimateItemOrElementOnOPFS(item, propertyUpdated, false); // Update the item on OPFS
     }
 
     // If the property is not primitive, we need to handle it as a PropertyDetail
     return this.handleNonPrimitiveUpdate(item, propertyUpdated, newValue, parentId);
   }
 
-  private async handleNonPrimitiveUpdate(item: ConnectFileItem, propertyUpdated: string, newValue: any, parentId?: string): Promise<boolean> {
+  private async handleNonPrimitiveUpdate(
+    item: ConnectFileItem,
+    propertyUpdated: string,
+    newValue: any,
+    parentId?: string
+  ): Promise<boolean> {
     // Apply the update to the item
     const prevValue = this.updateItemProperty(item, propertyUpdated, item[propertyUpdated], newValue);
     const updateSuccess = await this.updateEstimateItemOrElementOnOPFS(item, propertyUpdated, !!parentId);
