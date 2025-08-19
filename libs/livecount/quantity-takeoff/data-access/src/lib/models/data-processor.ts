@@ -8,7 +8,8 @@ export enum DataProcessorMessageType {
   Init = 'Init',
   ProcessConnectFileData = 'ProcessConnectFileData',
   GroupItems = 'GroupItems',
-  ProjectFields = 'ProjectFields', // New message type for field projection
+  ProjectFields = 'ProjectFields', // For field projection
+  RecomputeItemProperties = 'RecomputeItemProperties', // For recomputing item properties from elements
 
   // Response Types
   Error = 'Error',
@@ -63,6 +64,16 @@ export interface ProjectFieldsResponse {
   items: ConnectFileItem[];
 }
 
+// Recompute Item Properties Request
+export interface RecomputeItemPropertiesRequest {
+  items: ConnectFileItem[]; // The elements to recompute item properties from
+}
+
+// Recompute Item Properties Response
+export interface RecomputeItemPropertiesResponse {
+  recomputedValues: RecomputedPropertyValues; // The simplified recomputed property values
+}
+
 // Response Payloads
 export interface ProcessConnectFileDataResponse {
   parentItems: ConnectFileItem[];
@@ -87,9 +98,21 @@ export interface SegregatedConnectFileItems {
   childItems: ConnectFileItem[];
 }
 
+/**
+ * Represents aggregated property details from multiple ConnectFileItems
+ * All properties (including count) are handled uniformly in the aggregatedProperties map
+ */
 export interface AggregatedPropertyDetails {
-  totalCountValue: number;
-  otherAggregatedProperties: { [key: string]: PropertyDetail };
+  aggregatedProperties: { [key: string]: PropertyDetail };
+}
+
+/**
+ * Represents the result of recomputing item properties from a collection of elements
+ * Contains simplified aggregated values without full PropertyDetail objects
+ * All properties (including count) are handled uniformly in the propertyValues map
+ */
+export interface RecomputedPropertyValues {
+  propertyValues: { [key: string]: string | number };
 }
 
 export interface PropertyValuesMap {

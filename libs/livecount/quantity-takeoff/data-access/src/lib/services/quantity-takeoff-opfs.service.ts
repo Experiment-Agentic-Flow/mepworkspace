@@ -23,6 +23,10 @@ import {
   ProjectFieldsRequest,
   ProjectFieldsResponse,
   InitResponse,
+  AggregatedPropertyDetails,
+  RecomputeItemPropertiesRequest,
+  RecomputeItemPropertiesResponse,
+  RecomputedPropertyValues,
 } from '../models/data-processor';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
 import { Model3D } from '@hcworkspace/livecount/models/model';
@@ -31,7 +35,6 @@ import { OPFSService } from './opfs.service';
 import { createDataProcessorWorker } from '../utils/data-processor-worker.util';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
-import { ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/connect-file.constants';
@@ -259,12 +262,12 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @returns Observable of the loaded parent items
    */
   loadEstimateItems(
-    projectFields: (keyof ConnectFileItem)[] = DEFAULT_CONNECT_FILE_ITEM_FIELDS
+    projectFields?: (keyof ConnectFileItem)[]
   ): Observable<ConnectFileItem[]> {
     return from(this.opfsService.loadEstimateItems(this.estimateId)).pipe(
       switchMap((items) => {
         // If no projection needed or no items to process, return as-is
-        if (!projectFields || projectFields.length === 0 || items.length === 0) {
+        if (!projectFields?.length || !items.length) {
           return of(items);
         }
         // Project fields using the worker
@@ -282,7 +285,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   loadEstimateElementsByParentId(
     parentId: string,
-    projectFields: (keyof ConnectFileItem)[] = DEFAULT_CONNECT_FILE_ITEM_FIELDS
+    projectFields?: (keyof ConnectFileItem)[]
   ): Observable<ConnectFileItem[]> {
     return from(this.opfsService.loadEstimateElements(this.estimateId)).pipe(
       map((elements) => {
@@ -290,7 +293,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       }),
       switchMap((filteredElements) => {
         // If no projection needed or no elements to process, return as-is
-        if (!projectFields || projectFields.length === 0 || filteredElements.length === 0) {
+        if (!projectFields?.length || !filteredElements.length) {
           return of(filteredElements);
         }
         // Project fields using the worker
@@ -694,6 +697,47 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
       catchError((error) => {
         console.error('Error projecting item fields:', error);
         return of([]);
+      })
+    );
+  }
+  
+  /**
+   * Recomputes item properties from a list of `ConnectFileItem` elements using the worker thread
+   * @param elements Array of `ConnectFileItem` elements to compute item properties from
+   * @returns Observable of the recomputed property values that can be applied to the parent
+   */
+  public recomputeItemProperties(elements: ConnectFileItem[]): Observable<RecomputedPropertyValues> {
+    // If no elements to aggregate, return default values
+    if (!elements || !elements.length) {
+      return of({
+        propertyValues: {}
+      });
+    }
+    
+    // Ensure worker is available
+    if (!this.dataProcessorWorker) {
+      return of({
+        propertyValues: {}
+      }).pipe(
+        catchError(() => {
+          throw new Error('Data processor worker not initialized for item property recomputation');
+        })
+      );
+    }
+    
+    // Use the worker to perform property recomputation with the specialized method
+    return this.sendToDataProcessor<RecomputeItemPropertiesResponse, RecomputeItemPropertiesRequest>(
+      DataProcessorMessageType.RecomputeItemProperties,
+      {
+        items: elements
+      }
+    ).pipe(
+      map((response) => response.recomputedValues),
+      catchError((error) => {
+        console.error('Error recomputing item properties:', error);
+        return of({
+          propertyValues: {}
+        });
       })
     );
   }
