@@ -333,7 +333,7 @@ describe('ContextProcessor', () => {
         } as ContextInfo);
         expect(result).toBe(testCase.expected);
       });
-    });
+    });      
   });
 
   describe('canToggleAddersAndElevations', () => {

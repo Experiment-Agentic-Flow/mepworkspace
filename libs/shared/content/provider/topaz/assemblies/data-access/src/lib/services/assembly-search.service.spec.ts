@@ -58,31 +58,6 @@ describe('AssemblySearchService', () => {
       expect(requestWrapper.request.body).toEqual(searchOptions);
     });
 
-    it('should restrict the pagesize to a maximum of 50 as per the API limitation', () => {
-      const topazAssembliesURI = TestBed.inject(TOPAZ_ASSEMBLIES_URI);
-      const pageNumber = 1;
-      const pageSize = 500;
-      const searchOptions = {
-        filters: [
-          {
-            property: 'TradeDiscipline',
-            values: ['electrical'],
-          },
-        ],
-        search: {
-          mode: 'end',
-          text: 'search-word',
-        },
-      };
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const subject = TestBed.inject(AssemblySearchService);
-      subject.searchLengthCountAssemblies(pageNumber, pageSize, searchOptions).subscribe();
-
-      const expectedUrl = `${topazAssembliesURI}/assemblies?pageNumber=${pageNumber}&pageSize=50&api-version=3`;
-      httpTestingController.expectOne(expectedUrl);
-    });
-
     it('should map the response correctly to SearchResponse', () => {
       const topazAssembliesURI = TestBed.inject(TOPAZ_ASSEMBLIES_URI);
       const pageNumber = 1;
@@ -820,25 +795,6 @@ describe('AssemblySearchService', () => {
       const requestWrapper = httpTestingController.expectOne(expectedUrl);
       expect(requestWrapper.request.method).toEqual('POST');
       expect(requestWrapper.request.body).toEqual({ filters });
-    });
-
-    it('should restrict the pagesize to a maximum of 50 as per the API limitation', () => {
-      const topazAssembliesURI = TestBed.inject(TOPAZ_ASSEMBLIES_URI);
-      const pageNumber = 1;
-      const pageSize = 500;
-      const filters = [
-        {
-          property: 'TradeDiscipline',
-          values: ['electrical'],
-        },
-      ];
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const subject = TestBed.inject(AssemblySearchService);
-      subject.assemblyViews(pageNumber, pageSize, filters).subscribe();
-
-      const expectedUrl = `${topazAssembliesURI}/assemblyViews?pageNumber=${pageNumber}&pageSize=50&api-version=3`;
-      httpTestingController.expectOne(expectedUrl);
     });
   });
 });

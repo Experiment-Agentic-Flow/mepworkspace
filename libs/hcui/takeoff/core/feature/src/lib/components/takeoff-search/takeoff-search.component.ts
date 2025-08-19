@@ -14,6 +14,7 @@ export class TakeoffSearchComponent implements OnInit {
   @Input() providerConfigs: ContentSearchProviderConfig[];
   @Input() providerIdentifier: string; // Optional identifier for the provider, used for remembering last used provider
   @Output() takeoffClicked = new EventEmitter<{ providerKey: string; item: any }>();
+  @Input() pageSize: number;
   contentSearchOptions = new ContentSearchOptions();
 
   constructor(
@@ -22,8 +23,12 @@ export class TakeoffSearchComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    if(!!this.pageSize) {
+      this.contentSearchOptions.searchResults.pageSize = this.pageSize;
+    }
+
     this.contentSearchOptions.providers = this.providerConfigs;
-    
+
     if(this.providerIdentifier) {
       this.contentSearchOptions.search.rememberLastUsedProvider = true;
       this.contentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-takeoff-${this.providerIdentifier}-${this.authenticateApi.userId()}`;

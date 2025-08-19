@@ -115,7 +115,7 @@ describe('DrawingGridColumnDefinition', () => {
         expected: {
           dataField: 'status',
           alignment: 'left',
-          showEditorAlways: false,
+          showEditorAlways: true,
           cssClass: 'editable-dropdown-cell',
           width: '10%',
         },

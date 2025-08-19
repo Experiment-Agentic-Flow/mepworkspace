@@ -86,4 +86,64 @@ export class QuickAddsAssistantUploadsEffects {
       })
     )
   );
+
+  pause$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UploadsActions.pause),
+      concatMap((action) => {
+        return this.uploadsService.pause(action.fileUploadId).pipe(
+          map(() => {
+            return UploadsActions.pauseSuccess();
+          }),
+          catchError((error) => {
+            return of(
+              UploadsActions.pauseFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
+
+  resume$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UploadsActions.resume),
+      concatMap((action) => {
+        return this.uploadsService.resume(action.fileUploadId).pipe(
+          map(() => {
+            return UploadsActions.resumeSuccess();
+          }),
+          catchError((error) => {
+            return of(
+              UploadsActions.resumeFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
+
+  cancel$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(UploadsActions.cancel),
+      concatMap((action) => {
+        return this.uploadsService.cancel(action.fileUploadId).pipe(
+          map(() => {
+            return UploadsActions.cancelSuccess();
+          }),
+          catchError((error) => {
+            return of(
+              UploadsActions.cancelFailure({
+                errorMessage: error,
+              })
+            );
+          })
+        );
+      })
+    )
+  );
 }

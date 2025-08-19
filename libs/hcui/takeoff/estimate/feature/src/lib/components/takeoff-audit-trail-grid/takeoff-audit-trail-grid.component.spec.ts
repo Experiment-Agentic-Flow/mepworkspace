@@ -35,6 +35,7 @@ import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-a
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
@@ -55,7 +56,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       paging: {
         pageSize: undefined,
       },
-      sorting : {
+      sorting: {
         mode: 'none',
       },
       onContentReady: undefined,
@@ -103,6 +104,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
   let createNodeSuccessSignal: WritableSignal<boolean>;
   let lastCreatedNodeSignal: WritableSignal<WbsNode | null>;
+  let estimateItemUpdateNotificationsService: { getEstimateItemUpdates: () => Signal<number | null> };
+  let updateSignal: WritableSignal<number | null>;
 
   beforeEach(() => {
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
@@ -250,6 +253,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const takeoffAudtiTrailGridToolbarHelperService = MockService(TakeoffAuditTrailGridToolbarHelperService);
 
+    updateSignal = signal<number | null>(null);
+    estimateItemUpdateNotificationsService = {
+      getEstimateItemUpdates: () => updateSignal,
+    };
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -290,6 +298,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApiStub },
         { provide: ContentViewTypeService, useValue: contentViewTypeSerivceStub },
         { provide: TakeoffAuditTrailGridToolbarHelperService, useValue: takeoffAudtiTrailGridToolbarHelperService },
+        { provide: EstimateItemUpdateNotificationsService, useValue: estimateItemUpdateNotificationsService },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -3583,7 +3592,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       ] as EstimateLineItem[]);
     });
 
-     it('should call assemblySelectedForEdit and set selected items when editing a designation item', () => {
+    it('should call assemblySelectedForEdit and set selected items when editing a designation item', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
@@ -3597,7 +3606,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       component.mepGrid.dxGrid = <any>{
         instance: <any>{
-          getSelectedRowsData: jest.fn().mockReturnValue([{ id: '1', quantity: 10, assemblyCategory: AssemblyCategory.Designation }]),
+          getSelectedRowsData: jest
+            .fn()
+            .mockReturnValue([{ id: '1', quantity: 10, assemblyCategory: AssemblyCategory.Designation }]),
         },
       };
 
@@ -3905,7 +3916,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     expect(component.deleteSelectedRows).not.toHaveBeenCalled();
   });
 
-  it('should call reloadGrid when updateTakeoffSuccess$ emits and FF isUpdateFaultToleranceEnabled is true', () => {
+  it('should call reloadGrid and auditTrailRowUpdated when updateTakeoffSuccess$ emits and FF isUpdateFaultToleranceEnabled is true', () => {
     const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
       if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
@@ -3915,7 +3926,26 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-    graphicalTakeoffFacade.updateTakeoffSuccess$ = new BehaviorSubject(undefined);
+    const annotationGroupIds = ['group-1', 'group-2', 'group-3'];
+    graphicalTakeoffFacade.updateTakeoffSuccess$ = new BehaviorSubject(annotationGroupIds);
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const expandedRowDetails = [
+      {
+        lineItemId: 'line-1',
+        lineItems: [{ annotationGroupId: 'group-1' } as any],
+        rowUpdated: false,
+        selectedWbsCategoryName: 'category1',
+      },
+      {
+        lineItemId: 'line-2',
+        lineItems: [{ annotationGroupId: 'group-3' } as any],
+        rowUpdated: false,
+        selectedWbsCategoryName: 'category2',
+      },
+    ];
+    estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(expandedRowDetails);
+    estimateTakeoffFacade.auditTrailRowUpdated = jest.fn();
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
@@ -3924,6 +3954,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     fixture.detectChanges();
 
     expect(component.reloadGrid).toHaveBeenCalled();
+    expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('line-1');
+    expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('line-2');
+    expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledTimes(2);
   });
 
   it('should not call reloadGrid when updateTakeoffSuccess$ emits and FF isUpdateFaultToleranceEnabled is false', () => {
@@ -3936,7 +3969,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-    graphicalTakeoffFacade.updateTakeoffSuccess$ = new BehaviorSubject(undefined);
+    graphicalTakeoffFacade.updateTakeoffSuccess$ = new BehaviorSubject(['group-1', 'group-2']);
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of([]);
+    estimateTakeoffFacade.auditTrailRowUpdated = jest.fn();
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
     const component = fixture.componentInstance;
@@ -3945,6 +3982,48 @@ describe('TakeoffAuditTrailGridComponent', () => {
     fixture.detectChanges();
 
     expect(component.reloadGrid).not.toHaveBeenCalled();
+    expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
+  });
+
+  it('should not call auditTrailRowUpdated for rows without matching annotation group IDs', () => {
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+      if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
+        return signal(true);
+      }
+      return signal(false);
+    });
+
+    const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+    const annotationGroupIds = ['group-1', 'group-2', 'group-3'];
+    graphicalTakeoffFacade.updateTakeoffSuccess$ = new BehaviorSubject(annotationGroupIds);
+
+    const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+    const expandedRowDetails = [
+      {
+        lineItemId: 'line-1',
+        lineItems: [{ annotationGroupId: 'group-4' } as any, { annotationGroupId: 'group-5' } as any],
+        rowUpdated: false,
+        selectedWbsCategoryName: 'category1',
+      },
+      {
+        lineItemId: 'line-2',
+        lineItems: [{ annotationGroupId: 'group-6' } as any],
+        rowUpdated: false,
+        selectedWbsCategoryName: 'category2',
+      },
+    ];
+    estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(expandedRowDetails);
+    estimateTakeoffFacade.auditTrailRowUpdated = jest.fn();
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    component.reloadGrid = jest.fn();
+
+    fixture.detectChanges();
+
+    expect(component.reloadGrid).toHaveBeenCalled();
+    expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
   });
 
   describe('change Work Breakdowns toolbar button', () => {
@@ -4550,6 +4629,27 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       mepGrid = queryMepGridInstance();
       expect(mepGrid.isLoadPanelDisabled).toBeFalsy(); // load panel should not be disabled after editing
+    });
+  });
+
+  describe('EstimateItemUpdateNotificationsService getEstimateItemUpdates() effect', () => {
+    it('should call refreshGrid and clearAuditTrailExpandedRowDetails when itemUpdates signal changes', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      jest.spyOn(component, 'refreshGrid');
+      fixture.detectChanges();
+      expect(component.refreshGrid).not.toHaveBeenCalled();
+      // this is already called once in the constructor
+      expect(estimateTakeoffFacade.clearAuditTrailExpandedRowDetails).toHaveBeenCalledTimes(1);
+
+      // Act
+      updateSignal.set(1);
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.refreshGrid).toHaveBeenCalled();
+      expect(estimateTakeoffFacade.clearAuditTrailExpandedRowDetails).toHaveBeenCalledTimes(2);
     });
   });
 });
