@@ -680,5 +680,17 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         expect(broadcastService.publish).toHaveBeenCalledWith(DrawingCommands.selectDrawing({ drawingId }));
       });
     });
+
+    it('should publish a loadAnnotationGroupsForDrawing command action when selectDrawing action has been dispatched', () => {
+      const drawingId = 'test-drawing-id';
+      const action = SplitWindowDrawingActions.selectDrawing({ drawingId });
+
+      actions$ = hot('-a', { a: action });
+
+      effects.selectDrawing$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(AnnotationCommands.loadAnnotationGroupsForDrawing(drawingId));
+      });
+    });
   });
 });
