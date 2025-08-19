@@ -25,6 +25,7 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   noDataText = 'No results found for';
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
   protected readonly DEFAULT_FILTER_VALUE = DEFAULT_FILTER_VALUE;
+  valueChangedWhileOpen = false;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
@@ -61,9 +62,11 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     if (selectEvent.value === this.activeValue && selectEvent.value !== DEFAULT_FILTER_VALUE) {
       return;
     }
-    this.width = undefined;
 
+    this.valueChangedWhileOpen = true;
+    this.width = undefined;
     this.searchControlService.setIgnoreToggle(false);
+  
     if (!this.isManufProductLineActive || selectEvent.event) {
       selectEvent.event?.stopPropagation();
       this.queryParamsService.setFilterQuery(
@@ -86,11 +89,12 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     }
 
     this.activeValue = null;
+    this.valueChangedWhileOpen = false;
   }
 
   onClosed(): void {
     this.isExpanded = false;
-    if (!this.activeValue) {
+    if (!this.valueChangedWhileOpen) {
       this.activeValue = this.previousValue ?? DEFAULT_FILTER_VALUE;
     }
   }
