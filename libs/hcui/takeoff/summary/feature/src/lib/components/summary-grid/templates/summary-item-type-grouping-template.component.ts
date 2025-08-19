@@ -10,7 +10,7 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
     <div
       *dxTemplate="let cell of 'summaryItemTypeGroupingTemplate'"
       [attr.data-test-group-header]="cell.column.dataField"
-      [attr.data-test-group-value]="cell.key"
+      [attr.data-test-group-value]="cell.value"
       style="margin-left:8px"
     >
       {{ getItemTypeName(cell) }}
@@ -29,11 +29,11 @@ export class SummaryItemTypeGroupingTemplateComponent extends BaseCellTemplateCo
 
   getItemTypeName = (rowData) => {
     // Check if this is a designation
-    if (rowData.key == AssemblyCategory.Designation) {
+    if (rowData.value == AssemblyCategory.Designation) {
       return this.translocoService.translate(`${featureScopeName}.grid.designation`);
     }
 
     // Return the item type value
-    return rowData.key;
+    return rowData.value;
   };
 }
