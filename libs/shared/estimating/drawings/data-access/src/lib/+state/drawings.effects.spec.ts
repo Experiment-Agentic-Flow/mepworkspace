@@ -2085,7 +2085,7 @@ describe('DrawingsEffects', () => {
       });
     });
 
-    it('when handleScaleChange is undefined, should call facade/api methods and dispatch event if conditions are valid', () => {
+    it('when handleScaleChange is undefined and conditions are valid, it should call facade and api methods', () => {
       const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
         handleScaleChange: undefined,
       });
@@ -2103,12 +2103,7 @@ describe('DrawingsEffects', () => {
         }),
       });
 
-      const expectedAction = DrawingsEvents.scaleChanged({
-        drawingId: mockDrawing.id,
-        scaleMultiplierRatio: mockScaleMultiplier,
-      });
-
-      expect(drawingsEffects.scaleChange$).toBeObservable(hot('-a', { a: expectedAction }));
+      expect(drawingsEffects.scaleChange$).toBeObservable(hot('-'));
 
       expect(drawingsEffects.scaleChange$).toSatisfyOnFlush(() => {
         expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, mockScale, mockDrawing.scaleId);
@@ -2116,7 +2111,7 @@ describe('DrawingsEffects', () => {
       });
     });
 
-    it('when handleScaleChange is undefined, should call only facade.editDrawingScale and not dispatch if scaleMultiplier is 1', () => {
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale and not updateAnnotationsScale if scaleMultiplier is 1', () => {
       const invalidScaleMultiplier = 1;
 
       const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
@@ -2143,7 +2138,7 @@ describe('DrawingsEffects', () => {
       });
     });
 
-    it('when handleScaleChange is undefined, should call only facade.editDrawingScale and not dispatch if scaleMultiplier is Infinity', () => {
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale and not updateAnnotationsScale if scaleMultiplier is Infinity', () => {
       jest.clearAllMocks();
       const infiniteScaleMultiplier = Infinity;
 
@@ -2171,7 +2166,7 @@ describe('DrawingsEffects', () => {
       });
     });
 
-    it('when handleScaleChange is undefined, should call only facade.editDrawingScale and not dispatch if newScale type is NoScale', () => {
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale and not updateAnnotationsScale if newScale type is NoScale', () => {
       jest.clearAllMocks();
       const noScaleType = { ...mockScale, scaleType: ScaleType.NoScale };
 
@@ -2199,7 +2194,7 @@ describe('DrawingsEffects', () => {
       });
     });
 
-    it('when handleScaleChange is undefined, should call only facade.editDrawingScale if drawing.scale.scaleType and not dispatch is NoScale', () => {
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale and not updateAnnotationsScale if drawing.scale.scaleType is NoScale', () => {
       jest.clearAllMocks();
       const drawingWithNoScale = {
         ...mockDrawing,
@@ -2234,7 +2229,7 @@ describe('DrawingsEffects', () => {
       });
     });
 
-    it('when handleScaleChange is undefined, should not call any service methods or dispatch if newScale is null', () => {
+    it('when handleScaleChange is undefined, should not call any service methods if newScale is null', () => {
       const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
         handleScaleChange: undefined,
       });
@@ -2259,7 +2254,7 @@ describe('DrawingsEffects', () => {
       });
     });
 
-    it('when handleScaleChange is undefined, should not call any service methods or dispatch if drawing is null', () => {
+    it('when handleScaleChange is undefined, should not call any service methods if drawing is null', () => {
       const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
         handleScaleChange: undefined,
       });
