@@ -42,7 +42,7 @@ describe('SummaryItemTypeGroupingTemplateComponent', () => {
         return key;
       });
       const cell = {
-        key: 'designation',
+        value: 'designation',
       };
 
       const result = component.getItemTypeName(cell);
@@ -52,7 +52,7 @@ describe('SummaryItemTypeGroupingTemplateComponent', () => {
 
     it('should return item type key when not a designation', () => {
       const cell = {
-        key: 'someItemType',
+        value: 'someItemType',
       };
 
       const result = component.getItemTypeName(cell);
