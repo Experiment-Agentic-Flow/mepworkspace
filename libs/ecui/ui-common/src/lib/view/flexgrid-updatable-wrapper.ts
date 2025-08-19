@@ -628,6 +628,42 @@ export class FlexGridUpdatableWrapper {
     this._flexGrid.scrollIntoView(-1, 0);
   }
 
+  /**
+   * Selects multiple rows based on an array of row indices
+   * @param rowIndexes Array of row indices to select
+   * @param scrollIntoView Whether to scroll to make the first selected row visible
+   */
+  public setSelectionToRowsByIndexes(rowIndexes: number[], scrollIntoView = true): void {
+    if (!rowIndexes?.length || !this._flexGrid) {
+      return;
+    }
+
+    const columnCount = this._flexGrid.columns.length;
+    const ranges: CellRange[] = [];
+    // Create a cell range for each row index
+    rowIndexes.forEach(rowIndex => {
+      if (rowIndex >= 0 && rowIndex < this._flexGrid.rows.length) {
+        const row = this._flexGrid.rows[rowIndex];
+        if (!ViewRow.isPaddingRow(row)) {
+          const range = new CellRange(rowIndex, 0, rowIndex, columnCount - 1);
+          ranges.push(range);
+          this.selectionChanging(range);
+        }
+      }
+    });
+
+    if (ranges.length > 0) {
+      // Set selection on FlexGrid
+      this._flexGrid.selectedRanges = ranges;
+
+      // Scroll to make the first selected row visible
+      if (scrollIntoView && ranges.length > 0) {
+        this._flexGrid.scrollIntoView(ranges[0].row, 0);
+        this._flexGrid.scrollIntoView(-1, 0);
+      }
+    }
+  }
+
   public setSelectionToColumn(colIndex: number, scrollIntoView = true): void {
     const rowCount = this._flexGrid.rows.length;
     // this is the best we can do from the perspective of wijmo
