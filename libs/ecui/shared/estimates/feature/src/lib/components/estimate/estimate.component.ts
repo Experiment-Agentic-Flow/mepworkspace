@@ -1186,7 +1186,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         console.log("graphicalTakeoffInitialized received in estimate view");
         const row = this.viewState.getActiveRow();
         this.spreadSheetSelectedItemChanged(row, true);
-        this.sendVisibleItemsToTakeoffCalculator();
+      } else if (value.event === "showLinkedItems") {
+        const annotationId = value.data.annotationId;
+        if (annotationId) {
+          this.selectLinkedItemsInSpreadsheet(annotationId);
+        }
       }
     });
 
@@ -2166,9 +2170,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   changeView(viewId: string, synchronous = false) {
-    // Send the visible items to the takeoff calculator when estimate data is loaded
-    this.sendVisibleItemsToTakeoffCalculator();
-
     this.viewToChangeToId = viewId;
     this.doChangeView(synchronous);
     this.viewToChangeToId = undefined;
@@ -3215,7 +3216,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   setTakeoffCalculatorEstimateItem(estimateItem: EstimateItem) {
-    this.sendVisibleItemsToTakeoffCalculator();
     if (!estimateItem) {
       this.sendMultiWindowSelectedItemMessage(this.estimate.id, "estimateItem"); // no item sent
     } else {
@@ -3566,14 +3566,51 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return of(inUse);
   }
 
-  /**
-   * Sends visible view entries to the takeoff calculator component via the MultiWindowManager
-   */
-  public sendVisibleItemsToTakeoffCalculator(): void {
+  private selectLinkedItemsInSpreadsheet(annotationId: string): void {
+    const visibleItems = this.getVisibleItems();
+    let linkedItems: EstimateItem[] = [];
+    for (const item of visibleItems) {
+      if (this.estItemIsLinkedToAnnotationId(item, annotationId)) {
+        linkedItems.push(item);
+      }
+    }
+
+    if (linkedItems.length > 0 && this.viewTypeIsEstimateItem) {
+      const rowIndexes = this.getRowIndicesForItems(linkedItems);
+
+      if (rowIndexes.length > 0) {
+        this.viewState.setSelectionToRowsByIndexes(rowIndexes);
+        // Trigger selection changed to update UI
+        this.spreadSheetSelectionChanged();
+      }
+    }
+  }
+
+  private getRowIndicesForItems(items: EstimateItem[]): number[] {
+    const rowIndexes: number[] = [];
+    const rowCount = this.viewState.getRowCount();
+    
+    // Collect all the row indexes we need to select
+    for (let i = 0; i < rowCount; i++) {
+      const row = this.viewState.getRowAtIndex(i);
+      if (row && row.dataItem instanceof EstimateItem) {
+        for (const item of items) {
+          if (row.dataItem.id === item.id) {
+            rowIndexes.push(i);
+            break;
+          }
+        }
+      }
+    }
+    
+    return rowIndexes;
+  }
+
+  private getVisibleItems(): EstimateItem[] {
     // Get visible rows from the current view
     const estimateItems = [];
     const rowCount = this.viewState.getRowCount();
-    
+
     // Only collect items if in estimate item view
     if (this.viewTypeIsEstimateItem) {
       // Process each visible row in the current view
@@ -3585,10 +3622,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         }
       }
     }
-   
-    // Send the entries to child windows
-    this.multiWindowManager.sendMessageToChild("spreadsheetVisibleItems", {
-      estimateItems: estimateItems
-    });
+    return estimateItems;
   }
 }

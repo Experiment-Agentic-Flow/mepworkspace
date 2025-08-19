@@ -138,9 +138,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
           this.selectAnnotationAndValue();
         }
         this.estimateItemAddInProgress = false;
-      } else if (value.event === 'spreadsheetVisibleItems') {
-        // Handle the spreadsheet visible items message
-        this.handleSpreadsheetVisibleItems(value.data);
       }
     });
 
@@ -289,48 +286,12 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   }
  
   showLinkedItems() {
-    console.log(this.selectedAnnotationGroup);
     if (this.selectedAnnotationGroup) {
-      this.sendVisibleItemsToTakeoffCalculator();
+      console.log("Showing linked items for annotation group:", this.selectedAnnotationGroup);
+      this.multiWindowsManager.sendMessageToParent('showLinkedItems', { annotationId: this.selectedAnnotationGroup.id });
     } else {
        this.snackbarService.show('ecui-takeoff-calculator', SnackbarEntryMessageType.Warning,
            this.noAnnotationSelectedLabel, SnackbarEntryActionType.None);
-      return;
     }
-  }
-
-  private sendVisibleItemsToTakeoffCalculator() {
-    let linkedItems: EstimateItemModel[] = [];
-    for (const item of this.spreadsheetVisibleItems) {
-      if(this.estItemIsLinkedToAnnotationId(item, this.selectedAnnotationGroup.id)) {
-        linkedItems.push(item);
-      }
-    }
-    this.multiWindowsManager.sendMessageToParent('showLinkedItems', { linkedItems });
-  }
-
-  /**
-   * Handles the spreadsheet visible items data received from the estimate component
-   * @param data The data containing the visible spreadsheet items
-   */
-  private handleSpreadsheetVisibleItems(data: { estimateItems: EstimateItem[] }) {
-    if (!data || !data.estimateItems) {
-      return;
-    }
-    console.log('Received spreadsheet visible items:', data.estimateItems);
-    this.spreadsheetVisibleItems = data.estimateItems;
-  }
-
-  public estItemIsLinkedToAnnotationId(estimateItem: EstimateItemModel, annotationId: string) {
-    const passes = Object.values(estimateItem.passesByNumber);
-    for (let pass of passes) {
-      for (let passValue of pass.values) {
-        if (passValue.annotationId === annotationId) {
-          return true;
-        }
-      }
-    }
-
-    return false;
   }
 }
