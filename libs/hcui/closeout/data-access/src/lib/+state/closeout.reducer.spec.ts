@@ -1,7 +1,11 @@
 import {
-  GeneralExpensePricingModel, LaborPricingModel,
+  GeneralExpensePricingModel,
+  LaborPricingModel,
   MaterialPricingModel,
-  RentalEquipmentPricingModel, SubContractor, SubContractorGroup, SubContractorsPricingModel
+  RentalEquipmentPricingModel,
+  SubContractor,
+  SubContractorGroup,
+  SubContractorsPricingModel,
 } from '@hcworkspace/hcui/closeout/data-access';
 import {
   BreakdownPayloadModel,
@@ -11,12 +15,10 @@ import {
   FinalPricingPayloadModel,
   FinalPricingTOMmodel,
   GeneralExpensePayloadModel,
-  LaborPayloadModel
+  LaborPayloadModel,
 } from '../models';
 import * as CloseoutActions from './closeout.actions';
-import {
-  closeoutReducer, CloseoutState, initialCloseoutState, LaborSection
-} from './closeout.reducer';
+import { closeoutReducer, CloseoutState, initialCloseoutState, LaborSection } from './closeout.reducer';
 
 describe('Closeout Reducer', () => {
   let createLabor;
@@ -25,6 +27,7 @@ describe('Closeout Reducer', () => {
   let createGeneralExpense;
   let createSub;
   let createFinalPricing;
+  const estimateId = '123451';
 
   beforeEach(() => {
     createLabor = (id: string): LaborPayloadModel =>
@@ -174,7 +177,14 @@ describe('Closeout Reducer', () => {
     });
 
     // Equipment
-    it('EquipmentLoaded should set equipment and equipmentLoaded true', () => {
+    it('LoadEquipment should set equipment to null and equipmentLoaded to false', () => {
+      const action = new CloseoutActions.LoadEquipment(estimateId);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.equipmentLoaded).toEqual(false);
+      expect(result.equipment).toBeNull();
+    });
+
+    it('EquipmentLoaded should set equipment to received object from action and equipmentLoaded to true', () => {
       const equipment = createEquipment('CCC');
       const action = new CloseoutActions.EquipmentLoaded(equipment);
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
@@ -186,6 +196,13 @@ describe('Closeout Reducer', () => {
       const action = new CloseoutActions.EquipmentLoadError('error');
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.equipmentLoaded).toEqual(false);
+    });
+
+    it('CreateEquipmentPayloadModel should set equipment to null and equipmentLoaded to false', () => {
+      const action = new CloseoutActions.CreateEquipmentPayloadModel({} as EquipmentPayloadModel);
+      const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
+      expect(result.equipmentLoaded).toEqual(false);
+      expect(result.equipment).toBeNull();
     });
 
     it('CreateEquipmentPayloadModelSaved should set equipment and equipmentLoaded true', () => {
@@ -202,10 +219,11 @@ describe('Closeout Reducer', () => {
       expect(result.equipmentLoaded).toEqual(false);
     });
 
-    it('UnloadEquipment should set equipmentLoaded to false', () => {
+    it('UnloadEquipment should set equipment to null and equipmentLoaded to false', () => {
       const action = new CloseoutActions.UnloadEquipment();
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.equipmentLoaded).toEqual(false);
+      expect(result.equipment).toBeNull();
     });
 
     // General expense
@@ -306,11 +324,12 @@ describe('Closeout Reducer', () => {
                 lumpSum: 0,
                 deleted: false,
                 active: false,
-              }
+              },
             ],
             total: 0,
-            deleted: false
-          }]
+            deleted: false,
+          },
+        ],
       };
       const subContractorsGroup: SubContractorGroup = {
         id: 'new',
@@ -328,14 +347,18 @@ describe('Closeout Reducer', () => {
             lumpSum: 0,
             deleted: false,
             active: false,
-          }
+          },
         ],
         total: 0,
-        deleted: false
+        deleted: false,
       };
       const estimateId = 'estimate';
 
-      const action = CloseoutActions.updateSubPayloadState({ contractPayload: expectedSub, subContractorGroup: subContractorsGroup, estimateId: estimateId });
+      const action = CloseoutActions.updateSubPayloadState({
+        contractPayload: expectedSub,
+        subContractorGroup: subContractorsGroup,
+        estimateId: estimateId,
+      });
       const result: CloseoutState = closeoutReducer(initialCloseoutState, action);
       expect(result.sub.estimateId).toEqual(estimateId);
       expect(result.sub.groups[0].subContractors[0].id).toEqual('update');
@@ -516,12 +539,12 @@ describe('Closeout Reducer', () => {
     });
 
     it('should update the labor and price information with the specified values', () => {
-
       const action = CloseoutActions.loadTotalLaborAndTotalPriceFromLineItemSuccess({
-        totalPrice: 10, totalLabor: 12
+        totalPrice: 10,
+        totalLabor: 12,
       });
       const updatedState: CloseoutState = closeoutReducer(initialCloseoutState, action);
-      
+
       expect(updatedState.lineItemTotalLaborAndPrice.totalLabor).toEqual(12);
       expect(updatedState.lineItemTotalLaborAndPrice.totalPrice).toEqual(10);
     });
@@ -535,10 +558,8 @@ describe('Closeout Reducer', () => {
 
       expect(updatedState.lineItemBreakdowns).toEqual({
         drawingBreakdowns: [{ name: 'drawings', summaryLaborHours: 1.66 }],
-        wbsBreakdowns: [{ name: 'wbs', summaryLaborHours: 1.66 }]
-
+        wbsBreakdowns: [{ name: 'wbs', summaryLaborHours: 1.66 }],
       });
-
     });
   });
 
