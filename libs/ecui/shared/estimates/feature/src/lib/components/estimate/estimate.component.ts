@@ -1235,19 +1235,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   private selectedEstimateLoading = false;
 
-  public estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: string) {
-    const passes = Object.values(estimateItem.passesByNumber);
-    for (let pass of passes) {
-      for (let passValue of pass.values) {
-        if (passValue.annotationId === annotationId) {
-          return true;
-        }
-      }
-    }
-
-    return false;
-  }
-
   resetForEstimate() {
     if (this.titleBarService.titleBarMode === TitleBarMode.Estimate)
       this.titleBarService.setTitleBarItem(undefined);    
@@ -3575,7 +3562,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     }
 
-    if (linkedItems.length > 0 && this.viewTypeIsEstimateItem) {
+    if (linkedItems.length > 0) {
       const rowIndexes = this.getRowIndicesForItems(linkedItems);
 
       if (rowIndexes.length > 0) {
@@ -3583,7 +3570,30 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         // Trigger selection changed to update UI
         this.spreadSheetSelectionChanged();
       }
+    } else {
+      // Check if any items in the estimate, including non-visible ones, are linked to the annotation
+      const allLinkedItems = this.getAllItemsLinkedToAnnotation(annotationId);
+      if (allLinkedItems.length > 0) {
+        // Items linked but are not in the current view
+        this.multiWindowManager.sendMessageToChild("showLinkedItemsMessage", { messageKey: 'noLinkedItemsInView' });
+      } else {
+        // No items in the entire estimate are linked to this annotation
+        this.multiWindowManager.sendMessageToChild("showLinkedItemsMessage", { messageKey: 'annotationNotLinked' });
+      }
     }
+  }
+
+  private estItemIsLinkedToAnnotationId(estimateItem: EstimateItem, annotationId: string) {
+    const passes = Object.values(estimateItem.passesByNumber);
+    for (let pass of passes) {
+      for (let passValue of pass.values) {
+        if (passValue.annotationId === annotationId) {
+          return true;
+        }
+      }
+    }
+
+    return false;
   }
 
   private getRowIndicesForItems(items: EstimateItem[]): number[] {
@@ -3623,5 +3633,20 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       }
     }
     return estimateItems;
+  }
+  
+  private getAllItemsLinkedToAnnotation(annotationId: string): EstimateItem[] {
+    // Check all estimate items (not just visible ones) to find any linked to this annotation
+    const linkedItems: EstimateItem[] = [];
+    
+    if (this.estimate && this.estimate.estimateItems) {
+      for (const item of this.estimate.estimateItems.getAll()) {
+        if (this.estItemIsLinkedToAnnotationId(item, annotationId)) {
+          linkedItems.push(item);
+        }
+      }
+    }
+    
+    return linkedItems;
   }
 }

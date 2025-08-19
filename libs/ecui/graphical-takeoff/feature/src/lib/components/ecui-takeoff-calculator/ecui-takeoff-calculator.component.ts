@@ -1,6 +1,6 @@
 import { Component, EventEmitter, inject, Input, OnInit, Output, ViewChild, OnDestroy } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { EstimateItemModel, PassValueModel } from '@hcworkspace/ecui/shared/estimates/model';
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import {
   AddEstimateItemFromTakeoffCalculator,
   AnnotationsChange,
@@ -23,7 +23,6 @@ import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { PassModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { MultiWindowManager } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 
 //Note: This component used as template child of existing annotation properties
 @Component({
@@ -78,8 +77,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   public showingPassReview = false;
 
   private noAnnotationSelectedLabel: string;
-  private annotationNotLinkedLabel: string;
-  private noLinkedItemsInViewLabel: string;
 
   get itemCalculatorHeader(): string { 
     if (this.showingPassReview)
@@ -138,6 +135,9 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
           this.selectAnnotationAndValue();
         }
         this.estimateItemAddInProgress = false;
+      } else if (value.event === 'showLinkedItemsMessage') {
+        this.snackbarService.show('ecui-takeoff-calculator', SnackbarEntryMessageType.Warning,
+           this.translocoService.translate("canvasSidePanel." + value.data.messageKey), SnackbarEntryActionType.None);
       }
     });
 
@@ -157,8 +157,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     
     // Set up warning messages for the linked items functionality
     this.noAnnotationSelectedLabel = this.translocoService.translate("canvasSidePanel.noAnnotationSelected");
-    this.annotationNotLinkedLabel = this.translocoService.translate("canvasSidePanel.annotationNotLinked");
-    this.noLinkedItemsInViewLabel = this.translocoService.translate("canvasSidePanel.noLinkedItemsInView");
   }
 
   ngOnDestroy(): void {
@@ -287,9 +285,9 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
  
   showLinkedItems() {
     if (this.selectedAnnotationGroup) {
-      console.log("Showing linked items for annotation group:", this.selectedAnnotationGroup);
       this.multiWindowsManager.sendMessageToParent('showLinkedItems', { annotationId: this.selectedAnnotationGroup.id });
     } else {
+      // Show the warning when no annotation is selected
        this.snackbarService.show('ecui-takeoff-calculator', SnackbarEntryMessageType.Warning,
            this.noAnnotationSelectedLabel, SnackbarEntryActionType.None);
     }
