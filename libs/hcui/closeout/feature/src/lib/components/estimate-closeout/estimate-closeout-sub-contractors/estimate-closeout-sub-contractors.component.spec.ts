@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutFacade, ContractPayloadModel, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { NEVER, of } from 'rxjs';
 import { EstimateCloseoutSubContractorsComponent } from './estimate-closeout-sub-contractors.component';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -13,7 +13,7 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
 
   beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
-    closeoutFacadeStub.subGroups$ = NEVER;
+    closeoutFacadeStub.sub$ = NEVER;
     closeoutFacadeStub.loadedSub$ = NEVER;
     spyOnAllFunctions(closeoutFacadeStub);
 
@@ -23,7 +23,7 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
       declarations: [EstimateCloseoutSubContractorsComponent, MockComponent(SubgrouplistComponent)],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        { provide: EstimatesApi, useValue: estimatesApi }
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
   });
@@ -47,35 +47,20 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
     expect(emits[0]).toEqual('$');
   });
 
-  it('should set subcontractor groups with what is coming from the state', () => {
+  it('constructor should subscribe to sub$ and set subcontractorGroups', () => {
     closeoutFacadeStub.loadedSub$ = of(true);
-    closeoutFacadeStub.subGroups$ = of([] as SubContractorGroup[]);
+    closeoutFacadeStub.sub$ = of({
+      id: '1',
+      estimateId: '12341',
+      groups: [{ name: 'Group1' }] as SubContractorGroup[],
+    } as ContractPayloadModel);
     const fixture = TestBed.createComponent(EstimateCloseoutSubContractorsComponent);
     const component = fixture.componentInstance;
-    fixture.detectChanges();
 
-    const emits = [];
-    component.subGroups$.subscribe((group) => emits.push(group));
-    expect(emits[0]).toEqual([]);
+    expect(component.subcontractorGroups).toEqual([{ name: 'Group1' }] as SubContractorGroup[]);
   });
 
-  it('should load subcontractors', () => {
-    const fixture = TestBed.createComponent(EstimateCloseoutSubContractorsComponent);
-    fixture.detectChanges();
-
-    expect(closeoutFacadeStub.loadSubcontractors).toHaveBeenCalled();
-  });
-
-  it('should not set subcontractors model with what is coming from the state when loadedSub is false', () => {
-    closeoutFacadeStub.loadedSub$ = of(false);
-    const fixture = TestBed.createComponent(EstimateCloseoutSubContractorsComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.subcontractorGroups).toBeUndefined();
-  });
-
-  it('ngOnDestroy() should call unloadSubcontractors and set alive to false', () => {
+  it('ngOnDestroy() should call unloadSubcontractors', () => {
     const fixture = TestBed.createComponent(EstimateCloseoutSubContractorsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
@@ -83,6 +68,5 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
     component.ngOnDestroy();
 
     expect(closeoutFacadeStub.unloadSubcontractors).toHaveBeenCalled();
-    expect(component.alive).toBeFalsy();
   });
 });
