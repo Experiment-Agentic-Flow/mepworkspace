@@ -26,6 +26,7 @@ import {
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
+  defaultSecondaryButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import {
   ConnectFileItem,
@@ -747,7 +748,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         disableItem$: this.isTakeoffItemsAvailable.asObservable().pipe(map((isAvailable) => !isAvailable)),
         tooltipText: this.translocoService.translate(featureScopeName + '.publishTakeoffData.tooltip'),
         itemClicked: () => this.publishTakeoffData(),
-        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map(visible => visible)),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => visible)),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -758,7 +759,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           featureScopeName + '.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'
         ),
         itemClicked: (_) => this.onAddTakeoffItemOrElementClick(true),
-        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map(visible => visible)),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => visible)),
       },
       {
         ...defaultDeleteToolbarItem,
@@ -768,7 +769,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         itemClicked: () => {
           this.deleteTakeoffItem();
         },
-        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map(visible => visible)),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => visible)),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -780,28 +781,28 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         iconOnly: true,
         templateCssClass: 'ticons ticons-file_download',
         tooltipText: this.translocoService.translate(featureScopeName + '.downloadTakeoffData.tooltip'),
-        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map(visible => visible)),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => visible)),
       },
       {
         ...defaultCreateToolbarItem,
         id: 'addTakeoffButton',
         text: this.translocoService.translate(featureScopeName + '.addTakeoff.addTakeoffButtonText'),
         itemClicked: (_) => this.onAddTakeoffItemOrElementClick(),
-        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map(visible => visible)),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => visible)),
       },
       {
-        ...defaultCreateToolbarItem,
+        ...defaultSecondaryButtonToolbarItem,
         id: 'cancelTakeoffButton',
         text: this.translocoService.translate(featureScopeName + '.addTakeoff.cancelTakeoffButtonText'),
         itemClicked: (_) => this.onAddTakeoffItemCancel(),
-        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map(visible => !visible)),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => !visible)),
       },
       {
         ...defaultCreateToolbarItem,
         id: 'commitTakeoffButton',
         text: this.translocoService.translate(featureScopeName + '.addTakeoff.commitTakeoffButtonText'),
         itemClicked: (_) => this.onAddTakeoffItemCommit(),
-        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map(visible => !visible)),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => !visible)),
       },
     ];
   }
@@ -884,7 +885,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
- onAddTakeoffItemOrElementClick(isTakeoffElementButtonClick?: boolean) {
+  onAddTakeoffItemOrElementClick(isTakeoffElementButtonClick?: boolean) {
     //on Add Item Click, deselect the annotation selected
     this.selectedTakeoffId.emit(clearSelectedAnnotation);
     if (isTakeoffElementButtonClick) {
@@ -900,13 +901,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         
         // Repaint the grid to ensure proper rendering after scrolling
         this.mepGrid.dxGrid.instance.repaint();
-        
-        // Configure the editing options to ensure new rows are added at the top
-        const currentEditingOptions = this.mepGrid.dxGrid.instance.option('editing');
-        this.mepGrid.dxGrid.instance.option('editing', {
-          ...currentEditingOptions,
-          newRowPosition: 'first' // Make sure new rows are added at the top
-        });
         
         // Use setTimeout to ensure scroll completes before adding the row
         setTimeout(() => {
@@ -935,6 +929,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   onAddTakeoffItemCommit() {
     // Save the editing state in the grid
     if (this.mepGrid && this.mepGrid.dxGrid && this.mepGrid.dxGrid.instance) {
+      //This is a temporary addition and will be changed in HON-32865.
       this.mepGrid.dxGrid.instance.cancelEditData();
     }
     this.isAddNewTakeoffItemRowVisibleSubject.next(false);
