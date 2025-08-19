@@ -41,6 +41,7 @@ export class ToastControlService {
       filesCount: downloadedFilesCount,
       message: this.getToastMessage(actionType, downloadedFilesCount),
       icon: '/assets/images/icons/icon-check.svg',
+      altText: 'success icon',
     };
   }
 
@@ -50,6 +51,7 @@ export class ToastControlService {
       mode: ToastMode.Error,
       message: ToastMessage.BrowserNotSupport,
       icon: '/assets/images/icons/error-icon.svg',
+      altText: 'error icon',
     };
   }
 
@@ -64,6 +66,7 @@ export class ToastControlService {
         ? 'Items have ' + ToastMessage.DownloadFailed
         : (failedFilesCount === 1 ? 'item has' : 'items have') + ' ' + ToastMessage.DownloadFailed),
       icon: '/assets/images/icons/error-icon.svg',
+      altText: 'error icon',
     };
   }
 
@@ -73,6 +76,7 @@ export class ToastControlService {
       message: MAX_SELECTION_LIMIT_MESSAGE,
       width: '510px',
       icon: '/assets/images/icons/alert-icon.svg',
+      altText: 'warning icon',
     };
   }
 
