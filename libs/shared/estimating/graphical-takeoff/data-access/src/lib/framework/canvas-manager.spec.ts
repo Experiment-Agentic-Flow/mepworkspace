@@ -1,6 +1,7 @@
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   Annotation,
@@ -33,6 +34,7 @@ import {
   CanvasToolSource,
   DecorationSpecialTypes,
   FABRIC_LEGEND_ID,
+  FabricAutoCountTakeoffAnnotation,
   FabricFreehandHighlighterAnnotation,
   FabricLegend,
   FabricLengthTakeoffCircleAnnotation,
@@ -88,7 +90,6 @@ import { CanvasToolHandler } from './tools/tool.handler';
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('CanvasManager', () => {
   let annotationMergeProcessor: AnnotationMergeProcessor;
@@ -123,7 +124,7 @@ describe('CanvasManager', () => {
   let spyResults;
   let spies;
 
-  beforeEach(() => { 
+  beforeEach(() => {
     annotationsApi = MockService(AnnotationsApi, {
       resetCurrentAnnotationGroup: jest.fn().mockName('resetCurrentAnnotationGroup'),
     });
@@ -2787,6 +2788,8 @@ describe('CanvasManager', () => {
           opacity: 1,
           symbolPointId: 'id1',
         });
+
+        jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({ workspaceId: '' });
       });
 
       it('should draw search results for the given matches', () => {
@@ -2962,6 +2965,16 @@ describe('CanvasManager', () => {
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
         expect(sharedGraphicalTakeoffFacade.takeoffInProgress).toHaveBeenCalled();
+      });
+
+      it('should set workspaceId', () => {
+        (workspaceUtil.getDetailScale as jest.Mock).mockReturnValue({ workspaceId: 'workspaceId' });
+
+        TestBed.inject(CanvasManager).drawSearchResults(resultsToDraw);
+
+        const addedCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0] as FabricAutoCountTakeoffAnnotation;
+
+        expect(addedCircle.workspaceId).toEqual('workspaceId');
       });
     });
 
