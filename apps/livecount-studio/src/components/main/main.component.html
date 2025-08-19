@@ -45,16 +45,16 @@
 
   <hr />
 
-  <h4 style="margin-bottom: 0">LiveCount Internal API</h4>
-
-  <h5>Jobs</h5>
+  <h4>LiveCount Internal API</h4>
   <label>
-    <select [(ngModel)]="lcInternalJobsApiUrl">
-      @for (url of lcInternalJobsApiUrls; track url) {
+    <select [(ngModel)]="lcInternalApiUrl">
+      @for (url of lcInternalApiUrls; track url) {
         <option [value]="url">{{ url }}</option>
       }
     </select>
   </label>
+
+  <h5>Jobs</h5>
   <button (click)="showJobsDialog()">Get jobs</button>
 
   <dialog #jsonJobsDialog>
@@ -63,13 +63,6 @@
   </dialog>
 
   <h5>Measurements</h5>
-  <label>
-    <select [(ngModel)]="lcInternalMeasurementsApiUrl">
-      @for (url of lcInternalMeasurementsApiUrls; track url) {
-        <option [value]="url">{{ url }}</option>
-      }
-    </select>
-  </label>
   <button (click)="getMeasurements()" [disabled]="getMeasurementsRequest().status === 'pending'">
     Get Measurements for selected JobId
   </button>
