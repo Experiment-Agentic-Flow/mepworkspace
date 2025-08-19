@@ -16,6 +16,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { LaborComponent } from '../../labor/labor.component';
 import { SubgroupComponent } from '../../subgroup/subgroup.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { signal } from '@angular/core';
 
 describe('EstimateCloseoutLaborComponent', () => {
   let component: EstimateCloseoutLaborComponent;
@@ -24,14 +25,15 @@ describe('EstimateCloseoutLaborComponent', () => {
   let estimatesApi: EstimatesApi;
   let aptrinsicStub: AptrinsicService;
 
-  beforeEach(waitForAsync( () => {
+  beforeEach(waitForAsync(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.labor$ = NEVER;
     spyOnAllFunctions(closeoutFacadeStub);
 
-    estimatesApi = MockService(EstimatesApi);
-    estimatesApi.currency$ = NEVER;
-    estimatesApi.selectedEstimate$ = NEVER;
+  estimatesApi = MockService(EstimatesApi);
+  estimatesApi.currency$ = NEVER;
+  estimatesApi.selectedEstimate$ = NEVER;
+  estimatesApi.selectedEstimateId = signal('mock-estimate-id');
 
     aptrinsicStub = MockService(AptrinsicService);
     aptrinsicStub.aptrinsicTrack = jest.fn();
@@ -54,6 +56,32 @@ describe('EstimateCloseoutLaborComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('constructor should subscribe to labor$ and set laborState', () => {
+    const laborMock: LaborPayloadModel = {
+      id: 'test-id',
+      estimateId: 'test-estimate-id',
+      rateType: LaborRateType.Blended,
+      crewItemList: [],
+      indirectLaborCrewItemList: [],
+      blended: { cost: 0, burden: 1, fringe: 2, total: 3 },
+      crewCostPerHour: 0,
+      directLaborTotalHours: 0,
+      directLaborCostTotal: 0,
+      indirectLaborCostTotal: 0,
+      indirectLaborHoursTotal: 0,
+      totalHours: 0,
+      laborCostTotal: 0,
+      directStarted: false,
+      indirectStarted: false,
+      breakdownStarted: false,
+    };
+    closeoutFacadeStub.labor$ = of(laborMock);
+
+    const fixture = TestBed.createComponent(EstimateCloseoutLaborComponent);
+    const component = fixture.componentInstance;
+
+    expect(component.laborState).toEqual(laborMock);
+  });
   it('should save general labor using line item data', () => {
     class LaborPayloadModelMock implements LaborPayloadModel {
       id: string;
@@ -86,7 +114,7 @@ describe('EstimateCloseoutLaborComponent', () => {
     };
     component.laborState = mockLaborState;
     const estimateId = '123';
-    component.estimateId = estimateId;
+    component.selectedEstimateId = estimateId;
 
     const laborPayloadModel = new LaborPayloadModelMock();
     laborPayloadModel.rateType = LaborRateType.Blended;
@@ -169,15 +197,5 @@ describe('EstimateCloseoutLaborComponent', () => {
       expect(aptrinsicStub.aptrinsicTrack).toHaveBeenCalled();
       expect(args[1]['Are Both Populated']).toBe(false);
     });
-  });
-
-  it('ngOnDestroy() should set alive to false', () => {
-    const fixture = TestBed.createComponent(EstimateCloseoutLaborComponent);
-    const component = fixture.componentInstance;
-
-    component.ngOnDestroy();
-    fixture.detectChanges();
-
-    expect(component.alive).toEqual(false);
   });
 });
