@@ -342,8 +342,8 @@ export class DrawingsFacade {
     this.store.dispatch(restoreDrawing({ drawingId }));
   }
 
-  sortDrawings(sortName: keyof Drawing, sortOrder: 'asc' | 'desc') {
-    this.store.dispatch(sortDrawings({ sortName, sortOrder }));
+  sortDrawings(sortOptions: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' }[]) {
+    this.store.dispatch(sortDrawings({ sortOptions }));
   }
 
   setDrawingsListFilterText(text: string) {

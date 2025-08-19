@@ -73,3 +73,8 @@ export const getConnectModelsDataProcessed = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.connectModelsDataProcessed
 );
+
+export const getFieldsToProject = createSelector(
+  getQuantityTakeoffManagerState,
+  (state: QuantityTakeoffManagerState) => state.fieldsToProject
+);

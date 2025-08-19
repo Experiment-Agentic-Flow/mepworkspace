@@ -15,8 +15,8 @@ import { ObjectFactory } from '../core/object-factory';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import WorkspaceUtil from '../core/utilities.workspace';
-import { RectangleAnnotationToolHandler } from './rectangle-annotation.tool-handler';
 import { SelectionRectangleToolHandler } from './selection-rectangle.tool-handler';
+import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 
 describe('SelectionRectangleToolHandler', () => {
   let spyResult: any;
@@ -27,6 +27,7 @@ describe('SelectionRectangleToolHandler', () => {
   let tool: SelectionRectangleToolHandler;
   let canvas: fabric.Canvas;
   let calculate: Calculate;
+  let selectionRectangleService: SelectionRectangleService;
 
   beforeEach(() => {
     canvas = FabricCanvasMock.getCanvas();
@@ -41,6 +42,14 @@ describe('SelectionRectangleToolHandler', () => {
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    selectionRectangleService = MockService(SelectionRectangleService,
+      {
+        hideSelectionRectangleButtons: jest.fn(),
+        saveSelectionRectangle: jest.fn(),
+      }
+    );
+    spyOnAllFunctions(selectionRectangleService);
 
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
@@ -83,6 +92,7 @@ describe('SelectionRectangleToolHandler', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: SelectionRectangleService, useValue: selectionRectangleService },
       ],
     }).inject(SelectionRectangleToolHandler);
     tool.initialize(canvas);

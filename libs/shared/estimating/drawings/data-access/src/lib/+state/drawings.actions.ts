@@ -315,7 +315,7 @@ export const refreshDrawingsSuccess = createAction(
 
 export const sortDrawings = createAction(
   '[Drawings] Sort Drawings',
-  props<{ sortName: keyof Drawing; sortOrder: 'asc' | 'desc' }>()
+  props<{ sortOptions: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' }[] }>()
 );
 
 export const setDrawingsListFilterText = createAction(

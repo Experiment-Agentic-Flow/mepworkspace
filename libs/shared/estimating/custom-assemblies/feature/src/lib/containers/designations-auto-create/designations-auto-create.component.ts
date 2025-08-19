@@ -8,7 +8,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Component({
     selector: 'mep-designations-auto-create',
@@ -26,13 +26,11 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
     ]
 })
 export class DesignationsAutoCreateComponent {
-
   @Output() cancelButtonClicked = new EventEmitter<void>();
   
   //this may need to be implemented once the lasso is working.
   //If not can be removed from here and the html
-   readonly activeAnnotations$ = of([]);
-  
+  readonly activeAnnotations$ = of([]);
   readonly showPreviewPanel = this.aiDesignationsFacade.showAISchedulesPreviewPanel;
   readonly selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing;
 
@@ -48,12 +46,12 @@ export class DesignationsAutoCreateComponent {
   constructor(
     private aiDesignationsFacade: AiDesignationsFacade,
     private authenticateApi: AuthenticateApi,
-  ) {
-  }
-  
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+  ) { }
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
     this.aiDesignationsFacade.aiDrawingSelected(drawing);
+    this.sharedGraphicalTakeoffApi.cancelSelectionRectangle();
   }
 
   onCancelButtonClicked(e){
