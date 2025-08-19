@@ -128,14 +128,11 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.panelCommitted$
       .pipe(takeUntilDestroyed(this.destroy), withLatestFrom(this.coreTakeoffFacade.activeTakeoff$))
       .subscribe(([_, activeTakeoff]) => {
-        if (activeTakeoff.isLinked && activeTakeoff.mode === TakeoffMode.Add)
-        {
+        if (activeTakeoff.isLinked && activeTakeoff.mode === TakeoffMode.Add) {
           this.splitWindowDrawingFacade.endRunThroughCanvasManager();
+        } else {
+          this.coreTakeoffFacade.commitTakeoff();
         }
-        else
-          {
-            this.coreTakeoffFacade.commitTakeoff();
-          } 
       });
   }
 
@@ -156,6 +153,10 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
 
   onSelectItemIdFromAuditTrail(selectedLineItemId: string) {
     this.splitWindowDrawingFacade.selectAnnotationByEstimateLineItemId(selectedLineItemId);
+  }
+
+  onReplacementSuccess() {
+    //TODO: loadCustomItems from custom item takeoff
   }
 
   private updateTakeoffCountOnAnnotationDrawn() {

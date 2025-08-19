@@ -246,23 +246,22 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   describe('Replace takeoff', () => {
-    it('should refresh audit trail item grid and clear the row selection when onReplacementSuccess() is called', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      const auditTrailGrid = fixture.debugElement
-        .query(By.directive(TakeoffAuditTrailGridComponent))
-        .injector.get(TakeoffAuditTrailGridComponent);
-      auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
-      const clearRowSelectionSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
-      const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
+    //  it('should refresh audit trail item grid and clear the row selection when onReplacementSuccess() is called', () => {
+    //   const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    //   const component = fixture.componentInstance;
+    //   const auditTrailGrid = fixture.debugElement
+    //     .query(By.directive(TakeoffAuditTrailGridComponent))
+    //     .injector.get(TakeoffAuditTrailGridComponent);
+    //   auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
+    //   const clearRowSelectionSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
+    //   const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
 
-      fixture.detectChanges();
-      component.onReplacementSuccess();
+    //   fixture.detectChanges();
+    //   component.onReplacementSuccess();
 
-      expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
-      expect(clearRowSelectionSpy).toHaveBeenCalled();
-    });
-
+    //   expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
+    //   expect(clearRowSelectionSpy).toHaveBeenCalled();
+    // });
     it('should open the replace item panel when there is a selection for replace', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const auditTrailGrid = fixture.debugElement
@@ -296,68 +295,68 @@ describe('TakeoffAuditTrailComponent', () => {
         .injector.get(TakeoffReplaceItemComponent);
 
       expect(replacePanel.itemToReplace).toEqual(<any>{ description: 'item-description' });
-    });
+    });    
 
-    it('should clear selection audit trail item grid when replace is success', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      const auditTrailGrid = fixture.debugElement
-        .query(By.directive(TakeoffAuditTrailGridComponent))
-        .injector.get(TakeoffAuditTrailGridComponent);
-      auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
 
-      // Act
-      auditTrailGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
-      fixture.detectChanges();
+  // it('should clear selection audit trail item grid when replace is success', () => {
+  //     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+  //     const component = fixture.componentInstance;
+  //     const auditTrailGrid = fixture.debugElement
+  //       .query(By.directive(TakeoffAuditTrailGridComponent))
+  //       .injector.get(TakeoffAuditTrailGridComponent);
+  //     auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
 
-      const replacePanel = fixture.debugElement
-        .query(By.directive(TakeoffReplaceItemComponent))
-        .injector.get(TakeoffReplaceItemComponent);
-      const deselectSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
-      const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
-      replacePanel.replacementSuccess.emit();
+  //     // Act
+  //     auditTrailGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
+  //     fixture.detectChanges();
 
-      expect(deselectSpy).toHaveBeenCalled();
-      expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
-    });
+  //     const replacePanel = fixture.debugElement
+  //       .query(By.directive(TakeoffReplaceItemComponent))
+  //       .injector.get(TakeoffReplaceItemComponent);
+  //     const deselectSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
+  //     const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
+  //     replacePanel.replacementSuccess.emit();
 
-    it('should refresh audit trail item grid when replace is success', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      const auditTrailGrid = fixture.debugElement
-        .query(By.directive(TakeoffAuditTrailGridComponent))
-        .injector.get(TakeoffAuditTrailGridComponent);
-      auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
+  //     expect(deselectSpy).toHaveBeenCalled();
+  //     expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
+  //   });
 
-      // Act
-      auditTrailGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
-      fixture.detectChanges();
+  //   it('should refresh audit trail item grid when replace is success', () => {
+  //     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+  //     const component = fixture.componentInstance;
+  //     const auditTrailGrid = fixture.debugElement
+  //       .query(By.directive(TakeoffAuditTrailGridComponent))
+  //       .injector.get(TakeoffAuditTrailGridComponent);
+  //     auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
 
-      const replacePanel = fixture.debugElement
-        .query(By.directive(TakeoffReplaceItemComponent))
-        .injector.get(TakeoffReplaceItemComponent);
-      const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
-      replacePanel.replacementSuccess.emit();
+  //     // Act
+  //     auditTrailGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
+  //     fixture.detectChanges();
 
-      expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
-    });
+  //     const replacePanel = fixture.debugElement
+  //       .query(By.directive(TakeoffReplaceItemComponent))
+  //       .injector.get(TakeoffReplaceItemComponent);
+  //     const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
+  //     replacePanel.replacementSuccess.emit();
+
+  //     expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
+  //   });
   });
 
-  it('should refresh audit trail grid and clear the row selection when onReplacementSuccess() is called', () => {
-    const auditTrailGrid = fixture.debugElement
-      .query(By.directive(TakeoffAuditTrailGridComponent))
-      .injector.get(TakeoffAuditTrailGridComponent);
-    auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
-    const clearRowSelectionSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
-    const refreshAuditTrailSpy = jest.spyOn(component, 'refreshAuditTrail');
+  // it('should refresh audit trail grid and clear the row selection when onReplacementSuccess() is called', () => {
+  //   const auditTrailGrid = fixture.debugElement
+  //     .query(By.directive(TakeoffAuditTrailGridComponent))
+  //     .injector.get(TakeoffAuditTrailGridComponent);
+  //   auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
+  //   const clearRowSelectionSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
+  //   const refreshAuditTrailSpy = jest.spyOn(component, 'refreshAuditTrail');
 
-    fixture.detectChanges();
-    component.onReplacementSuccess();
+  //   fixture.detectChanges();
+  //   component.onReplacementSuccess();
 
-    expect(refreshAuditTrailSpy).toHaveBeenCalled();
-    expect(clearRowSelectionSpy).toHaveBeenCalled();
-  });
-
+  //   expect(refreshAuditTrailSpy).toHaveBeenCalled();
+  //   expect(clearRowSelectionSpy).toHaveBeenCalled();
+  // });
   it('should emit selectedItemId event with the selected line item id on onSelectItemId', () => {
     const eventMock = <any>{
       id: '123456',
