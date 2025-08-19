@@ -14,22 +14,22 @@ namespace hcui_e2e.Pages.AuditTrail
 
     #region By elements
 
-    private By _byArea = By.CssSelector("[data-test-field=\"workBreakdown4\"]");
+    private By _byArea = By.CssSelector("#auditTrailGrid [data-test-field=\"workBreakdown4\"]");
     private By _byDropdown = By.CssSelector(".ng-arrow-wrapper");
     private By _byAreaInputField = By.CssSelector("[data-test-field=\"WorkBreakdown4\"]");
     private By _byAreaFilter = By.CssSelector("[data-test-field='wbsTagSearchFilter']");
     private By _byAssembliesLink = By.Id("assembliesTakeoff");
     private By _byAuditTrailLink = By.Id("estimateTakeoffAuditTrail");
-    private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
+    private By _byCatalogNumber = By.CssSelector("#auditTrailGrid [data-test-field='catalogNumber']");
     private By _byCatalogNumberHeader = By.CssSelector("[data-test-header='catalogNumber']");
-    private By _byCount = By.CssSelector("[data-test-field='count']");
+    private By _byCount = By.CssSelector("#auditTrailGrid [data-test-field='count']");
     private By _byCountTextbox = By.CssSelector("#countInput .dx-texteditor-input");
     private By _byCustomItemLink = By.Id("estimateTakeoffCustomItem");
     private By _byCreateNewAreaTag = By.CssSelector("[data-test-field=\"createNewTag\"]");
     private By _byCreateNewAreaTagButton = By.Id("btnCreateWbsTag");
     private By _byCreateNewTagInputField = By.CssSelector("[data-test-field=\"tagName\"]");
     private By _byDeleteButton = By.CssSelector("#auditTrailGridToolbar #deleteButton");
-    private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
+    private By _byDiscountMultiplier = By.CssSelector("#auditTrailGrid [data-test-field='discountMultiplier']");
     private By _byDrawing = By.CssSelector("[data-test-field='drawingId']");
     private By _byDrawingOption = By.CssSelector(".drawing-option");
     private By _byDrawingInput = By.CssSelector("[data-test-field='drawingSearchFilter']");
@@ -43,32 +43,34 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byEditAssemblyIcon = By.Id("editAssemblyDesignationOrTypical");
     private By _byEstimateAssembliesLink = By.Id("estimateAssembliesTakeoff");
     private By _byFavoritesLink = By.Id("favoritesTakeoff");
-    private By _byFreeSpace = By.ClassName("dx-freespace-row");
+    private By _byFreeSpace = By.CssSelector("#takeoffBottomPanelSplit .dx-freespace-row");
     private By _byGreenToastMessage = By.Id("toastSuccess");
     private By _byInput = By.CssSelector("dx-number-box[id='unlinedCellText'] input[role='spinbutton']");
-    private By _byItemDescription = By.CssSelector("[data-test-field='itemDescription']");
-    private By _byLaborHrs = By.CssSelector("[data-test-field='labor']");
-    private By _byLaborUnit = By.CssSelector("[data-test-field='laborQuantity']");
-    private By _byLength = By.CssSelector("[data-test-field='length']");
+    private By _byItemDescription = By.CssSelector("#auditTrailGrid [data-test-field='itemDescription']");
+    private By _byLaborHrs = By.CssSelector("#auditTrailGrid [data-test-field='labor']");
+    private By _byLaborUnit = By.CssSelector("#auditTrailGrid [data-test-field='laborQuantity']");
+    private By _byLength = By.CssSelector("#auditTrailGrid [data-test-field='length']");
     private By _byLengthTextbox = By.CssSelector("#lengthInput .dx-texteditor-input");
     private By _byLibraryLink = By.Id("estimateTakeoffSearch");
-    private By _byManufacturer = By.CssSelector("[data-test-field='manufacturer']");
+    private By _byManufacturer = By.CssSelector("#auditTrailGrid [data-test-field='manufacturer']");
     private By _byModalDialogDeleteButton = By.CssSelector("#modalContainer #modalSubmit");
     private By _byMoveScrollbar = By.CssSelector("div[class='dx-scrollable-scroll'] div[class='dx-scrollable-scroll-content']");
-    private By _byNetPrice = By.CssSelector("[data-test-field='netPrice']");
+
+    private By _byNetPrice = By.CssSelector("#auditTrailGrid [data-test-field='netPrice']");
     private By _byNoData = By.CssSelector(".dx-datagrid-nodata > .nodatatext-content");
-    private By _byOrigin = By.CssSelector("[data-test-field='origin']");
+    private By _byOrigin = By.CssSelector("#auditTrailGrid [data-test-field='origin']");
     private By _byPhase = By.CssSelector("[data-test-field=\"workBreakdown3\"]");
-    private By _byPrice = By.CssSelector("[data-test-field='unitPrice']");
-    private By _byPriceUnit = By.CssSelector("[data-test-field='priceQuantity']");
-    private By _byReplaceIcon = By.Id("replace");
-    private By _byScrollBar = By.CssSelector(".dx-scrollable-scrollbar.dx-widget.dx-scrollbar-horizontal.dx-scrollbar-hoverable .dx-scrollable-scroll-content");
+    private By _byPrice = By.CssSelector("#auditTrailGrid [data-test-field='unitPrice']");
+    private By _byPriceUnit = By.CssSelector("#auditTrailGrid [data-test-field='priceQuantity']");
+    private By _byReplaceIcon = By.CssSelector("#auditTrailGrid #replace");
+    private By _byScrollBar = By.CssSelector("#auditTrailGrid .dx-scrollable-scrollbar.dx-widget.dx-scrollbar-horizontal.dx-scrollbar-hoverable .dx-scrollable-scroll-content");
+
     private By _bySelectDrawingFromList = By.CssSelector("[aria-selected=false] .drawing-option-scale-value");
-    private By _bySize = By.CssSelector("[data-test-field='sizeString']");
-    private By _bySource = By.CssSelector("[data-test-field='catalog']");
+    private By _bySize = By.CssSelector("#auditTrailGrid [data-test-field='sizeString']");
+    private By _bySource = By.CssSelector("#auditTrailGrid [data-test-field='catalog']");
     private By _bySystem = By.CssSelector("[data-test-field=\"workBreakdown2\"]");
-    private By _byTotalLaborHrs = By.CssSelector("[data-test-field=\"laborTotal\"]");
-    private By _byTotalPrice = By.CssSelector("[data-test-field=\"priceTotal\"]");
+    private By _byTotalLaborHrs = By.CssSelector("#auditTrailGrid [data-test-field=\"laborTotal\"]");
+    private By _byTotalPrice = By.CssSelector("#auditTrailGrid [data-test-field=\"priceTotal\"]");
     private By _byWbsOption = By.CssSelector(".ng-dropdown-panel-items.scroll-host [aria-selected=\"false\"]");
 
     #endregion By elements
@@ -208,7 +210,7 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void IsLengthFieldEnabled() => ActionsHelper.IsElementEnabled(_byLength, Times.FIVE_SECONDS);
 
-    public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byMoveScrollbar, coords);
+    public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byScrollBar, coords);
 
     public void MoveSummaryScrollbarToLeft(int[] coords) => ActionsHelper.MoveScrollbarToLeft(_byMoveScrollbar, coords);
 

@@ -1,12 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { ESTIMATES_FEATURE_KEY } from '@hcworkspace/hcui/estimates/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { fetch, pessimisticUpdate } from '@ngrx/router-store/data-persistence';
 import { Store } from '@ngrx/store';
 import { forkJoin, of } from 'rxjs';
 import { catchError, concatMap, map, switchMap, withLatestFrom } from 'rxjs/operators';
-import { BreakdownsPayload, CloseoutQuote } from '../models';
+import { BreakdownsPayload } from '../models';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
 import { CloseoutFacade } from './closeout.facade';
@@ -18,7 +18,7 @@ export class CloseoutEffects {
     private actions$: Actions,
     private closeoutFacade: CloseoutFacade,
     private closeoutPartialStateStore$: Store<CloseoutPartialState>,
-    private closeoutService: CloseoutService
+    private closeoutService: CloseoutService,
   ) {}
   // This handles the button text of Start or Review on the libs>closeout>labor>labor.component
 
@@ -69,12 +69,10 @@ export class CloseoutEffects {
   loadTotalLaborUsingLineItemData$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.CloseoutActionTypes.LoadTotalLaborUsingLineItemData),
-      withLatestFrom(this.closeoutPartialStateStore$),
       fetch({
-        run: (action: CloseoutActions.LoadTotalLaborUsingLineItemData, state: any) => {
-          const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
+        run: (action: CloseoutActions.LoadTotalLaborUsingLineItemData) => {
           return this.closeoutService
-            .getTotalLaborUsingLineItemData(stateEstimate.selectedEstimate.id, action.payload)
+            .getTotalLaborUsingLineItemData(action.estimateId, action.payload)
             .pipe(
               map((data) => {
                 return new CloseoutActions.TotalLaborLoaded(data);
@@ -83,7 +81,6 @@ export class CloseoutEffects {
         },
         onError: (action: CloseoutActions.LoadTotalLaborUsingLineItemData, error) => {
           console.error('Error', error);
-          this.apiErrorRaise(error, 'LoadLabor');
           return new CloseoutActions.LaborLoadError(error);
         },
       })
@@ -160,10 +157,9 @@ export class CloseoutEffects {
   loadEquipment$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.CloseoutActionTypes.LoadEquipment),
-      withLatestFrom(this.closeoutPartialStateStore$),
       fetch({
-        run: (action: CloseoutActions.LoadEquipment, state: any) => {
-          return this.closeoutService.getEquipment(state.estimates.selectedEstimate.id).pipe(
+        run: (action: CloseoutActions.LoadEquipment) => {
+          return this.closeoutService.getEquipment(action.estimateId).pipe(
             map((data) => {
               return new CloseoutActions.EquipmentLoaded(data);
             })
@@ -171,7 +167,6 @@ export class CloseoutEffects {
         },
         onError: (action: CloseoutActions.LoadEquipment, error) => {
           console.error('Error', error);
-          this.apiErrorRaise(error, 'LoadEquipment');
           return new CloseoutActions.EquipmentLoadError(error);
         },
       })
@@ -209,10 +204,9 @@ export class CloseoutEffects {
   loadGeneralExpenses$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.CloseoutActionTypes.LoadGeneralExpense),
-      withLatestFrom(this.closeoutPartialStateStore$),
       fetch({
-        run: (action: CloseoutActions.LoadGeneralExpense, state: any) => {
-          return this.closeoutService.getGeneralExpense(state.estimates.selectedEstimate.id).pipe(
+        run: (action: CloseoutActions.LoadGeneralExpense) => {
+          return this.closeoutService.getGeneralExpense(action.estimateId).pipe(
             map((data) => {
               return new CloseoutActions.GeneralExpenseLoaded(data);
             })
@@ -220,7 +214,6 @@ export class CloseoutEffects {
         },
         onError: (action: CloseoutActions.LoadGeneralExpense, error) => {
           console.error('Error', error);
-          this.apiErrorRaise(error, 'LoadGeneralExpense');
           return new CloseoutActions.GeneralExpenseLoadError(error);
         },
       })
@@ -258,11 +251,9 @@ export class CloseoutEffects {
   loadSub$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.CloseoutActionTypes.LoadSub),
-      withLatestFrom(this.closeoutPartialStateStore$),
       fetch({
-        run: (action: CloseoutActions.LoadSub, state: any) => {
-          const stateEstimate = { ...state[ESTIMATES_FEATURE_KEY] };
-          return this.closeoutService.getSub(stateEstimate.selectedEstimate.id).pipe(
+        run: (action: CloseoutActions.LoadSub) => {
+          return this.closeoutService.getSub(action.estimateId).pipe(
             map((data) => {
               return new CloseoutActions.SubLoaded(data);
             })
@@ -270,7 +261,6 @@ export class CloseoutEffects {
         },
         onError: (action: CloseoutActions.LoadSub, error) => {
           console.error('Error', error);
-          this.apiErrorRaise(error, 'LoadSub');
           return new CloseoutActions.SubLoadError(error);
         },
       })
@@ -399,7 +389,6 @@ export class CloseoutEffects {
           }),
           catchError((error) => {
             console.error('Error', error);
-            this.apiErrorRaise(error, 'loadFinalPricingUsingLineItem');
             return of(new CloseoutActions.FinalPricingLoadError(error));
           })
         )
@@ -573,68 +562,6 @@ export class CloseoutEffects {
   );
   //END FINAL PRICING
 
-  //QUOTES
-  loadQuotes$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(CloseoutActions.loadQuotes),
-      switchMap((action) => {
-        return this.closeoutService.getQuotes(action.estimateId).pipe(
-          map((quotes) => {
-            const quoteData: CloseoutQuote[] = quotes.map(quote => ({
-              id: quote.id,
-              estimateId: quote.estimateId,
-              description: quote.description,
-              supplier: quote.supplier,
-              cost: quote.cost,
-              costAdjPercent: null,
-              costAdjAmount: null,
-              netCost: null,
-              tax: quote.tax,
-              overhead: quote.overhead,
-              markup: quote.markup,
-              total: quote.total
-            }));
-            return CloseoutActions.loadQuotesSuccess({ quotes: quoteData });
-          }),
-          catchError((error) => {
-            return of(CloseoutActions.loadQuotesFailure(error));
-          })
-        );
-      })
-    )
-  );
-
-  quoteCreated$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(CloseoutActions.quoteCreated),
-      switchMap((action) =>
-        this.closeoutService.createQuote(action.quote).pipe(
-          map((quote) => {
-            const quoteData: CloseoutQuote = {
-              id: quote.id,
-              estimateId: quote.estimateId,
-              description: quote.description,
-              supplier: quote.supplier,
-              cost: quote.cost,
-              costAdjPercent: null,
-              costAdjAmount: null,
-              netCost: null,
-              tax: quote.tax,
-              overhead: quote.overhead,
-              markup: quote.markup,
-              total: quote.total
-            };
-            return CloseoutActions.quoteCreatedSuccess({ quote: quoteData });
-          }),
-          catchError(() => {
-            return of(CloseoutActions.quoteCreatedFailure({ quote: action.quote }));
-          })
-        )
-      )
-    )
-  );
-  //END OF QUOTES
-
   //BEGIN BREAKDOWN FACTORING
   loadBreakdownFactoring$ = createEffect(() =>
     this.actions$.pipe(
@@ -790,9 +717,8 @@ export class CloseoutEffects {
   loadLaborDetailFromLineItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.CloseoutActionTypes.LoadLaborDetailFromLineItem),
-      withLatestFrom(this.closeoutPartialStateStore$),
       fetch({
-        run: (action: CloseoutActions.LoadLaborDetailFromLineItem, state: any) => {
+        run: (action: CloseoutActions.LoadLaborDetailFromLineItem) => {
           return this.closeoutService.getLaborDetailFromLineItem(action.selectedEstimateId).pipe(
             map((data) => {
               return new CloseoutActions.LoadLaborDetailFromLineItemSuccess({
@@ -804,7 +730,6 @@ export class CloseoutEffects {
         },
         onError: (action: CloseoutActions.LoadLaborDetailFromLineItem, error) => {
           console.error('Error', error);
-          this.apiErrorRaise(error, 'LoadLaborDetailFromLineItem');
           return new CloseoutActions.LoadLineItemError(error);
         },
       })
@@ -821,7 +746,6 @@ export class CloseoutEffects {
           }),
           catchError((error) => {
             console.error('Error', error);
-            this.apiErrorRaise(error, 'loadBreakdownUsingLineItem');
             return of(CloseoutActions.loadFinalPricingUsingLineItemFailure({ error }));
           })
         );

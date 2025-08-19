@@ -148,4 +148,12 @@ describe('SearchFacade', () => {
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearSelectedProductsWithFiles());
     });
   });
+
+  describe('Product View Type', () => {
+    it('should dispatch setProductViewType action', () => {
+      const viewType = 'Grid View';
+      searchFacade.setProductViewType(viewType);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setProductViewType({ viewType }));
+    });
+  });
 });
