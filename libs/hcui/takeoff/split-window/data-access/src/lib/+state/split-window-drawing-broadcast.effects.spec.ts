@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
-import { saveAnnotationGroupsSuccess } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -505,24 +505,24 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       const annotationGroup1 = {
         id: 'group-id-1',
         drawingId: 'drawing-id-1',
-        annotations: []
+        annotations: [],
       } as AnnotationGroup;
 
       const annotationGroup2 = {
         id: 'group-id-2',
         drawingId: 'drawing-id-1',
-        annotations: []
+        annotations: [],
       } as AnnotationGroup;
 
       const payload = [
         {
           annotationGroup: annotationGroup1,
-          crudOperation: CrudOperation.save
+          crudOperation: CrudOperation.save,
         },
         {
           annotationGroup: annotationGroup2,
-          crudOperation: CrudOperation.save
-        }
+          crudOperation: CrudOperation.save,
+        },
       ] as AnnotationGroupSaveObject[];
 
       actions$ = hot('-a', { a: AnnotationEvents.saveAnnotationGroupsSuccess(payload) });
@@ -628,11 +628,11 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         drawingId: 'drawingId',
         scaleMultiplier: 1.4,
       };
-      const estiamteId = 'estimateId';
+      const estimateId = 'estimateId';
 
       actions$ = hot('a', {
         a: SplitWindowDrawingActions.updateTakeoffByScaleChange({
-          estimateId: estiamteId,
+          estimateId: estimateId,
           scale: scaleInfo.scale,
           drawingId: scaleInfo.drawingId,
           scaleMultiplier: scaleInfo.scaleMultiplier,
@@ -643,7 +643,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChange({
-            estimateId: estiamteId,
+            estimateId: estimateId,
             scale: scaleInfo.scale,
             drawingId: scaleInfo.drawingId,
             scaleMultiplier: scaleInfo.scaleMultiplier,
@@ -664,6 +664,20 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastEndRunThroughCanvasManager()
         );
+      });
+    });
+  });
+
+  describe('selectDrawing$', () => {
+    it('should publish a selectDrawing command action when selectDrawing action has been dispatched', () => {
+      const drawingId = 'test-drawing-id';
+      const action = SplitWindowDrawingActions.selectDrawing({ drawingId });
+
+      actions$ = hot('-a', { a: action });
+
+      effects.selectDrawing$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(DrawingCommands.selectDrawing({ drawingId }));
       });
     });
   });

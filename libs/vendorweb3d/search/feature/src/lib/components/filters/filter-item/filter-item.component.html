@@ -5,6 +5,7 @@
   [displayExpr]="getDisplayExpr"
   [value]="activeValue"
   [searchExpr]="['field']"
+  [noDataText]="noDataText"
   [placeholder]="' '"
   [searchEnabled]="true"
   [showClearButton]="false"
@@ -12,15 +13,15 @@
   [ngClass]="{ selected: activeValue !== DEFAULT_FILTER_VALUE }"
   [style.width.px]="isExpanded ? width : null"
   [disabled]="filters?.length < minOptions || showCategories"
+  (onInput)="onSearch($event)"
   (onValueChanged)="onValueChanged($event)"
   (onOpened)="onOpened()"
   (onClosed)="onClosed()"
   [elementAttr]="{ class: 'filter-select' }"
 >
   <div *dxTemplate="let data of 'item'">
-      <div class="filter-item">{{ data.field }}</div>
-    </div>
-
+    <div class="filter-item">{{ data.field }}</div>
+  </div>
   <div *dxTemplate="let data of 'dropDownButton'">
     <span
       *ngIf="activeValue && activeValue !== DEFAULT_FILTER_VALUE"
