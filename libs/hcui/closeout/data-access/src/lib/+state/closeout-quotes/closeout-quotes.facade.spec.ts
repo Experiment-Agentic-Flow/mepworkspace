@@ -68,6 +68,12 @@ describe('CloseoutQuotesFacade', () => {
       // Assert
       expect(emits[0]).toEqual(updatedQuote);
     });
+
+     it('disconnectQuotesSignalR() should dispatch disconnectQuotesSignalR', () => {
+      const spy = jest.spyOn(store, 'dispatch');
+      facade.disconnectQuotesSignalR('estId');
+      expect(spy).toHaveBeenCalledWith(CloseoutQuotesActions.disconnectQuotesSignalR({ estimateId: 'estId' }));
+    });
   });
 
   describe('loadQuotes', () => {

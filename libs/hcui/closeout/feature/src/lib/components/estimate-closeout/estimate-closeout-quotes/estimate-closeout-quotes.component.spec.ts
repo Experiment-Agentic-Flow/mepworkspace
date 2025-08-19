@@ -214,5 +214,18 @@ describe('EstimateCloseoutQuotesComponent', () => {
       }, 0);
     });
   });
+
+  describe('ngOnDestroy', () => {
+    it('should call disconnectQuotesSignalR on the facade', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+      jest.spyOn(facade, 'disconnectQuotesSignalR');
+
+      component.ngOnDestroy();
+
+      expect(facade.disconnectQuotesSignalR).toHaveBeenCalledWith('estimateId');
+    });
+  });
 });
 
