@@ -125,7 +125,7 @@ export class LoadTotalLabor implements Action {
 
 export class LoadTotalLaborUsingLineItemData implements Action {
   readonly type = CloseoutActionTypes.LoadTotalLaborUsingLineItemData;
-  constructor(public payload: BreakdownsPayload) {}
+  constructor(public estimateId: string, public payload: BreakdownsPayload) {}  
 }
 
 export class LaborLoaded implements Action {
@@ -162,6 +162,7 @@ export class CreateLaborPayloadModelSaved implements Action {
 //BEGIN EQUIPMENT
 export class LoadEquipment implements Action {
   readonly type = CloseoutActionTypes.LoadEquipment;
+  constructor(public estimateId: string) {}
 }
 
 export class UnloadEquipment implements Action {
@@ -197,6 +198,7 @@ export class CreateEquipmentPayloadModelSaved implements Action {
 //BEGIN GENERAL EXPENSE
 export class LoadGeneralExpense implements Action {
   readonly type = CloseoutActionTypes.LoadGeneralExpense;
+  constructor(public estimateId: string) {}
 }
 
 export class UnloadGeneralExpense implements Action {
@@ -232,6 +234,7 @@ export class CreateGeneralExpensePayloadModelSaved implements Action {
 //BEGIN SUBCONTRACTORS
 export class LoadSub implements Action {
   readonly type = CloseoutActionTypes.LoadSub;
+  constructor(public estimateId: string) {}
 }
 
 export class UnloadSubcontractors implements Action {
