@@ -1,10 +1,21 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { EstimateAssembliesDataSourceBuilderService, EstimateAssembliesGridFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
-import { MEPGridComponent, MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
-  defaultCreateToolbarItem,
-} from '@hcworkspace/shared/user-interface/mep-toolbar';
+  Component,
+  EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
+  Output,
+  TemplateRef,
+  ViewChild,
+  ViewContainerRef,
+} from '@angular/core';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import {
+  EstimateAssembliesDataSourceBuilderService,
+  EstimateAssembliesGridFacade,
+} from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
+import { MEPGridComponent, MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { defaultCreateToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -18,7 +29,7 @@ import { EstimateAssembliesGridColumnDefinition } from './configuration/estimate
   templateUrl: './estimate-assemblies-grid.component.html',
   styleUrls: ['./estimate-assemblies-grid.component.scss'],
   providers: [EstimateAssembliesGridFacade],
-  standalone: false
+  standalone: false,
 })
 export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
@@ -46,7 +57,7 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
     private estimateAssembliesDataSourceBuilderService: EstimateAssembliesDataSourceBuilderService,
     private coreTakeoffFacade: CoreTakeoffFacade,
     private estimateAssembliesGridFacade: EstimateAssembliesGridFacade,
-    private viewContainerRef: ViewContainerRef,
+    private viewContainerRef: ViewContainerRef
   ) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
@@ -59,9 +70,8 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
 
     this.stateService.userId$.pipe(take(1)).subscribe((userId) => {
       this.gridOptions.stateStoring.storageKey = `${this.gridStoreKey}-user-state-${userId}`;
-      const descriptionColumn = this.gridOptions.columns.find(c => c.dataField == 'itemDescription');
-      if (descriptionColumn)
-        descriptionColumn.allowEditing = !this.isGridEditingDisabled;
+      const descriptionColumn = this.gridOptions.columns.find((c) => c.dataField == 'itemDescription');
+      if (descriptionColumn) descriptionColumn.allowEditing = !this.isGridEditingDisabled;
     });
     this.gridOptions.dataSource = this.dataSource;
     this.gridOptions.toolbarOptions.visible = this.isToolbarVisible;
@@ -77,7 +87,7 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
 
     this.estimateAssembliesGridFacade.refreshEstimateAssemblies$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
-    })
+    });
 
     combineLatest([this.stateService.isDeleteTakeoffSuccessfully$, this.stateService.deleteErrorInformation$])
       .pipe(
