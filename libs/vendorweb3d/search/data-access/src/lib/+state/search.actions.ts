@@ -65,6 +65,11 @@ export const loadProductsFailure = createAction(
   props<{ errorMessage: any }>()
 );
 
+export const setProductViewType = createAction(
+  '[Search] Set Product View Type', 
+  props<{ viewType: string }>()
+);
+
 export const clearSearchResults = createAction('[Search] Clear Search Results');
 
 export const setFiltersState = createAction(
