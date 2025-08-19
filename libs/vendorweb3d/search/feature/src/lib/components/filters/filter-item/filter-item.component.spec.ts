@@ -240,4 +240,22 @@ describe('FilterItemComponent', () => {
     component.onSearch(mockEvent as unknown as { event: Event });
     expect(component.noDataText).toBe('No results found');
   });
+
+  it('should revert to previous value if filter is opened and closed without selection (click outside or esc)', () => {
+    component.activeValue = 'val1';
+    component.previousValue = 'val1';
+    component.valueChangedWhileOpen = false;
+
+    component.onClosed();
+    expect(component.activeValue).toBe('val1');
+  });
+
+  it('should not revert to previous value if value was changed while open', () => {
+    component.activeValue = 'val2';
+    component.previousValue = 'val1';
+    component.valueChangedWhileOpen = true;
+
+    component.onClosed();
+    expect(component.activeValue).toBe('val2');
+  });
 });
