@@ -13,6 +13,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 export class TakeoffSearchComponent implements OnInit {
   @Input() providerConfigs: ContentSearchProviderConfig[];
   @Input() providerIdentifier: string; // Optional identifier for the provider, used for remembering last used provider
+  @Input() enablePaginationMargin = false;
   @Output() takeoffClicked = new EventEmitter<{ providerKey: string; item: any }>();
   @Input() pageSize: number;
   contentSearchOptions = new ContentSearchOptions();
@@ -36,6 +37,8 @@ export class TakeoffSearchComponent implements OnInit {
 
     this.contentSearchOptions.actions.addSearchItem.text =
       this.translocoService.translate(`${featureScopeName}.takeoffSearch.addTakeoffButton`);
+
+      this.contentSearchOptions.searchResults.enablePaginationMargin = this.enablePaginationMargin;
   }
 
   onContentSearchReady(options: ContentSearchOptions) {
