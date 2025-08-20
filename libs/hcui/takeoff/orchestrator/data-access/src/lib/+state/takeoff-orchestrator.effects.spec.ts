@@ -866,16 +866,16 @@ describe('TakeoffOrchestratorEffects', () => {
   describe('createAssemblyLineItemAnnotation$', () => {
     it('should trigger the saga orchestration workflow by performing a request using createAssemblyLineItemAnnotation() method', () => {
       const lineItem = { id: '1' } as EstimateLineItem;
-      const annotation = {
+      const annotations: AnnotationGroup[] = [{
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         annotations: [],
-      };
+      } as AnnotationGroup];
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.createAssemblyLineItemAnnotation({
           lineItem: lineItem,
-          annotationGroup: annotation as AnnotationGroup,
+          annotationGroups: annotations,
         }),
       });
 
@@ -892,16 +892,16 @@ describe('TakeoffOrchestratorEffects', () => {
 
     it('should dispatch takeoffError when there is an error thrown by takeoffOrchestratorService.createAssemblyLineItemAnnotation()', () => {
       const lineItem = { id: '1' } as EstimateLineItem;
-      const annotation = {
+      const annotations: AnnotationGroup[] = [{
         drawingId: 'drawingId',
         estimateId: 'estimateId',
         annotations: [],
-      };
+      } as AnnotationGroup];
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.createAssemblyLineItemAnnotation({
           lineItem: lineItem,
-          annotationGroup: annotation as AnnotationGroup,
+          annotationGroups: annotations,
         }),
       });
 

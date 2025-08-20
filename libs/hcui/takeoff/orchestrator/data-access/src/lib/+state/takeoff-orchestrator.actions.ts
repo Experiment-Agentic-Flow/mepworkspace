@@ -48,7 +48,7 @@ export const createComponentLineItemsAnnotations = createAction(
 
 export const createAssemblyLineItemAnnotation = createAction(
   '[TakeoffOrchestrator] Create Assembly Line Item Annotation',
-  props<{ lineItem: EstimateLineItem; annotationGroup: AnnotationGroup }>()
+  props<{ lineItem: EstimateLineItem; annotationGroups: AnnotationGroup[] }>()
 );
 
 export const unlinkLineItemAnnotation = createAction(
