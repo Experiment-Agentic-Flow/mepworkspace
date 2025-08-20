@@ -171,7 +171,13 @@ export class ConnectFileProcessor {
     }
 
     // Create change set lookup map for O(1) access
-    const changeSetMap = this.buildChangeSetMap(changeSetDetails);
+    const changeSetMap = this.buildChangeSetMap(changeSetDetails.filter((cs) => !cs?.isDeleted));
+    const deletedItemIds = new Set<string>(
+      changeSetDetails
+        .filter((cs) => cs?.isDeleted)
+        .map((cs) => cs?.id)
+        .filter(Boolean)
+    );
     // Create result arrays for headers and children
     const result: ConnectFileItem[] = [];
     const headerRecords: ConnectFileItem[] = [];
@@ -179,14 +185,22 @@ export class ConnectFileProcessor {
     // Process each group once
     groups.forEach((items, groupKey) => {
       const parentId = modelId ? `${modelId}_${groupKey}` : groupKey;
+      if (deletedItemIds.has(parentId)) {
+        return; // Skip processing if this group is marked as deleted
+      }
       // Process child items
-      const childItems = items.map((item, index) => {
-        const childItem = {
-          ...item,
-          id: modelId ? `${modelId}_${item.id}` : item.id,
-          parentId,
-          itemDescription: `${groupKey} (${index + 1})`,
-        };
+      const childItems = items
+        .map((item, index) => {
+          const childId = modelId ? `${modelId}_${item.id}` : item.id;
+          if (deletedItemIds.has(childId)) {
+            return null; // Skip processing if this child item is marked as deleted
+          }
+          const childItem = {
+            ...item,
+            id: childId,
+            parentId,
+            itemDescription: `${groupKey} (${index + 1})`,
+          };
 
           // Apply change set to child item inline
           this.applyChangeSetToItem(childItem, changeSetMap.get(childItem.id), psetDefMap);
@@ -195,7 +209,8 @@ export class ConnectFileProcessor {
           this.propagateItemTypeChangeToChildElement(childItem, changeSetMap);
 
           return childItem;
-        });
+        })
+        .filter((item) => item !== null);
       // Add child items to result
       result.push(...childItems);
 

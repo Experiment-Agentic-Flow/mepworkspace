@@ -12,7 +12,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
 import { ChangeDetectorRef } from '@angular/core';
-import { BehaviorSubject, of, Subject, take } from 'rxjs';
+import { BehaviorSubject, of, Subject, take, throwError } from 'rxjs';
 import {
   ConnectFilePsetDefinition,
   OriginType,
@@ -66,20 +66,19 @@ describe(TakeoffItemGridComponent.name, () => {
   beforeEach(async () => {
     gridConfig = {
       initializeConfigurations: jest.fn(),
-      updateFieldsToProject: jest.fn(),
       getDataSourceConfiguration: jest.fn(),
       validateGridEditEvent: jest.fn(),
       getPropertiesColumnConfiguration: jest.fn().mockImplementation((value) => value),
       getAllApplicableColumns: jest.fn().mockImplementation(() => []),
       getCustomCellDisplayValue: jest.fn(),
       getGridColumns: jest.fn(),
-      setActiveProperties: jest.fn(),
       validEditOperations: [
         ValidEditOperations.filtering,
         ValidEditOperations.orderChange,
         ValidEditOperations.resizing,
         ValidEditOperations.sorting,
       ],
+      updateActivePropertiesInModelsList: jest.fn(),
     };
     translocoService = { translate: jest.fn() };
     quantityTakeoffManagerFacade = {
@@ -101,10 +100,9 @@ describe(TakeoffItemGridComponent.name, () => {
       deleteQuantityTakeoffItem: jest.fn(),
       isDrawingSelected$: new Subject<boolean>(),
       set3DView: jest.fn(),
-      loadActiveProperties: jest.fn(),
-      activeProperties$: new Subject(),
       processModelUpdates: jest.fn(),
       publishTakeoffData: jest.fn(),
+      setFieldsToProject: jest.fn(),
     };
     stateService = {
       isAnnotationGroupDeleted$: new Subject<boolean>(),
@@ -141,7 +139,7 @@ describe(TakeoffItemGridComponent.name, () => {
           activeProperties: [],
           customerId: 'CustomerId',
           projectId: 'ProjectId',
-          versionId: '1'
+          versionId: '1',
         },
       ]),
     };
@@ -287,9 +285,9 @@ describe(TakeoffItemGridComponent.name, () => {
               mode: 'virtual',
             }),
             columnAutoWidth: false,
-            paging: expect.objectContaining({ 
+            paging: expect.objectContaining({
               enabled: true,
-              pageSize: 100 
+              pageSize: 100,
             }),
             editing: expect.objectContaining({
               mode: 'cell',
@@ -825,28 +823,6 @@ describe(TakeoffItemGridComponent.name, () => {
             ],
           },
         ];
-        it('should call loadActiveProperties when activeProperties$ emits a value', () => {
-          const activePropertiesSubject = quantityTakeoffManagerFacade.activeProperties$ as Subject<any>;
-          // Act
-          component['initializeSubscriptions']();
-          activePropertiesSubject.next(mockResponse);
-
-          // Assert
-          expect(component.activePropertiesList).toEqual(mockResponse);
-          expect(gridConfig.setActiveProperties).toHaveBeenCalledWith(mockResponse);
-        });
-        it('should not update activePropertiesList if activeProperties$ emits null', () => {
-          // Arrange
-          const activePropertiesSubject = quantityTakeoffManagerFacade.activeProperties$ as Subject<any>;
-
-          // Act
-          component.ngOnInit(); // This will call initializeSubscriptions
-          activePropertiesSubject.next(null); // Emit null
-
-          // Assert
-          expect(component.activePropertiesList).toEqual([]);
-          expect(gridConfig.setActiveProperties).not.toHaveBeenCalled();
-        });
       });
 
       describe('connectModelsDataProcessed$', () => {
@@ -918,6 +894,29 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(spy).toHaveBeenCalled();
             expect(quantityTakeoffManagerFacade.rowSelected).toHaveBeenCalledWith(row);
           });
+
+          it('should select the row and update the selected row data on clicking non-editable cells and enable Delete icon', (done) => {
+            const spy = jest.spyOn(component as any, `onSelectionChanged`);
+            component.isRowSelected = false;
+            let row = {
+              id: '1',
+              itemDescription: 'item',
+              itemType: QuantityTakeoffItemType.other,
+              origin: OriginType.manual,
+              estimateId: '1',
+            };
+
+            component.gridOptions.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [row] } as any);
+
+            expect(spy).toHaveBeenCalled();
+            expect(quantityTakeoffManagerFacade.rowSelected).toHaveBeenCalledWith(row);
+
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
+            item.disableItem$.pipe(take(1)).subscribe((x) => {
+              expect(x).toBeFalse();
+              done();
+            });
+          });
         });
 
         describe('itemClicked', () => {
@@ -968,6 +967,14 @@ describe(TakeoffItemGridComponent.name, () => {
             component.isOnlyRemainingElement = false;
           });
 
+          it('should show dialog with the message for takeoff item if item is being deleted only when there is any selected row', () => {
+            component.selectedRow = undefined;
+
+            component.deleteTakeoffItem();
+
+            expect(dialogService.customDialog).not.toHaveBeenCalled();
+          });
+
           it('should show dialog with the message for takeoff item if item is being deleted', () => {
             selectedRow.parentId = null;
             component.selectedRow = selectedRow;
@@ -1011,10 +1018,90 @@ describe(TakeoffItemGridComponent.name, () => {
           it('should delete the item if confirmation is provided from the dialog', (done) => {
             component.selectedRow = selectedRow;
             component.isOnlyRemainingElement = false; // Ensure this is set correctly
+            const removeSpy = jest.fn();
+            const loadingSpy = jest.fn();
+            component.mepGrid = {
+              dxGrid: {
+                instance: {
+                  instance: jest.fn().mockReturnValue({
+                    beginCustomLoading: loadingSpy,
+                    endCustomLoading: jest.fn(),
+                  }),
+                  getDataSource: jest.fn().mockReturnValue({
+                    reload: jest.fn(),
+                    store: jest.fn().mockReturnValue({
+                      remove: removeSpy,
+                    }),
+                  }),
+                },
+              },
+            } as any;
             component.deleteTakeoffItem();
 
             dialogResult.afterClosed$.pipe(take(1)).subscribe(() => {
-              expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem).toHaveBeenCalledWith(selectedRow.id); // Assert only the id is passed
+              expect(loadingSpy).toHaveBeenCalled(); // Assert loading is started
+              expect(removeSpy).toHaveBeenCalledWith(selectedRow.id); // Assert only the id is passed
+              done();
+            });
+
+            dialogResult.afterClosed$.next(true);
+          });
+
+          it('should handle errors in the catch block and call reset and endCustomLoading', () => {
+            // Arrange
+            const error = new Error('Delete failed');
+            const beginCustomLoadingSpy = jest.spyOn(component, 'beginCustomLoading');
+            const endCustomLoadingSpy = jest.spyOn(component, 'endCustomLoading');
+            const resetSpy = jest.spyOn(
+              component['quantityTakeoffManagerFacade'],
+              'resetQuantityTakeoffIdsAndIsTakeoffItemDeleted'
+            );
+            const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation(() => {});
+
+            // Mock grid and store to throw error
+            const store = {
+              remove: jest.fn(() => {
+                throw error;
+              }),
+            };
+            const dataSource = { store: () => store };
+            component.mepGrid = {
+              dxGrid: {
+                instance: {
+                  instance: jest.fn().mockReturnValue({
+                    beginCustomLoading: jest.fn(),
+                    endCustomLoading: jest.fn(),
+                  }),
+                  getDataSource: () => dataSource,
+                },
+              },
+            } as any;
+
+            // Act
+            component.deleteRowFromGrid('some-id');
+
+            // Assert
+            expect(beginCustomLoadingSpy).toHaveBeenCalled();
+            expect(store.remove).toHaveBeenCalledWith('some-id');
+            expect(consoleLogSpy).toHaveBeenCalledWith('Failed to Delete Item', error);
+            expect(resetSpy).toHaveBeenCalled();
+            expect(endCustomLoadingSpy).toHaveBeenCalled();
+
+            // Cleanup
+            consoleLogSpy.mockRestore();
+          });
+
+          it('should not delete the item if confirmation is provided from the dialog but the grid is not initialised yet', (done) => {
+            component.selectedRow = selectedRow;
+            component.isOnlyRemainingElement = false; // Ensure this is set correctly
+            const consoleSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+            component.mepGrid = {
+              dxGrid: undefined as any,
+            } as any;
+            component.deleteTakeoffItem();
+
+            dialogResult.afterClosed$.pipe(take(1)).subscribe(() => {
+              expect(consoleSpy).toHaveBeenCalled(); // Assert warning is logged
               done();
             });
 
@@ -1084,7 +1171,16 @@ describe(TakeoffItemGridComponent.name, () => {
             reload: jest.fn().mockReturnValue(reloadPromise),
             items: jest.fn().mockReturnValue([]),
           } as any;
-
+          component.mepGrid = {
+            dxGrid: {
+              instance: {
+                instance: jest.fn().mockReturnValue({
+                  beginCustomLoading: jest.fn(),
+                  endCustomLoading: jest.fn(),
+                }),
+              },
+            },
+          } as any;
           // Trigger the events in the correct order
           (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
           (quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$ as Subject<string[]>).next([]);
@@ -1098,6 +1194,24 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
           expect(toastService.success).toHaveBeenCalledWith(successMessage);
         }));
+
+        it('should show success toast when item deleted successfully and should reset selected row data and disable delete icon', (done) => {
+          const successMessage = 'Success';
+          translocoService.translate.mockReturnValueOnce(successMessage);
+          component.hasQuantityTakeoffIds = true;
+          (quantityTakeoffManagerFacade.isTakeoffItemDeleted$ as Subject<boolean>).next(true);
+          (stateService.isAnnotationGroupDeleted$ as Subject<boolean>).next(true);
+
+          expect(quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted).toHaveBeenCalled();
+          expect(toastService.success).toHaveBeenCalledWith(successMessage);
+          expect(component.selectedRow).toBeUndefined();
+          expect(component['selectedRows'].getValue()).toEqual([]);
+          const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'deleteItemButton');
+          item.disableItem$.pipe(take(1)).subscribe((x) => {
+            expect(x).toBeTrue();
+            done();
+          });
+        });
 
         it('should show success toast when annotation group deleted successfully', () => {
           const successMessage = 'Success';
@@ -1498,7 +1612,7 @@ describe(TakeoffItemGridComponent.name, () => {
           });
         });
 
-         describe('onElementUpdated', () => {
+        describe('onElementUpdated', () => {
           it('should reload the dataSource', () => {
             const mockEvent = 'id';
             const endCustomLoadingSpy = jest.fn();
@@ -1607,6 +1721,26 @@ describe(TakeoffItemGridComponent.name, () => {
             (quantityTakeoffManagerFacade.selectedRowItem$ as Subject<QuantityTakeoffItem>).next(row);
 
             expect(component.mepGrid.dxGrid.instance.deselectAll).toHaveBeenCalledTimes(1);
+          });
+
+          it('should reset the selected row and its observable, when deselcting a selected row in element grid', () => {
+            component.selectedRow = {
+              id: '1',
+              itemDescription: 'item',
+              itemType: QuantityTakeoffItemType.other,
+              origin: OriginType.manual,
+              estimateId: '1',
+              parentId: '2',
+            };
+            component.elementRowSelected = true;
+            const row = null;
+            const selectedRowsSpy = jest.spyOn(component[`selectedRows`], 'next');
+
+            (quantityTakeoffManagerFacade.selectedRowItem$ as Subject<QuantityTakeoffItem>).next(row);
+
+            expect(component.mepGrid.dxGrid.instance.deselectAll).not.toHaveBeenCalled();
+            expect(component.selectedRow).toBeNull();
+            expect(selectedRowsSpy).toHaveBeenCalledWith([]);
           });
         });
 
@@ -2146,7 +2280,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
             // Verify 3D properties handling
             expect(convertSpy).toHaveBeenCalledWith([updatedActiveColumns[2], updatedActiveColumns[3]]);
-            expect((component as any).gridConfig.setActiveProperties).toHaveBeenCalled();
+            expect((component as any).gridConfig.updateActivePropertiesInModelsList).toHaveBeenCalled();
             expect(createRequestsSpy).toHaveBeenCalled();
             expect(updateModelsSpy).toHaveBeenCalled();
 
@@ -2266,7 +2400,7 @@ describe(TakeoffItemGridComponent.name, () => {
         it('should return correct image path based on show3DView value', () => {
           // Remove any existing spies on getViewToggleButtonImage
           jest.spyOn(component, 'getViewToggleButtonImage').mockRestore();
-          
+
           component.show3DView = true;
           expect(component.getViewToggleButtonImage()).toBe('assets/images/SegmentedSwitch_3D.svg');
 
@@ -2309,7 +2443,7 @@ describe(TakeoffItemGridComponent.name, () => {
           it('should update toolbar button image with correct image source', () => {
             // Remove any existing spies on getViewToggleButtonImage
             jest.spyOn(component, 'getViewToggleButtonImage').mockRestore();
-            
+
             component.show3DView = true;
 
             component.setUpdtatedImageinToolbar();
@@ -2450,7 +2584,7 @@ describe(TakeoffItemGridComponent.name, () => {
         { id: 'Width,Dimensions', name: 'Width', isHidden: false },
       ];
 
-      const updateFieldsToProjectSpy = jest.spyOn(gridConfig, 'updateFieldsToProject');
+      const setFieldsToProjectSpy = jest.spyOn(quantityTakeoffManagerFacade, 'setFieldsToProject');
 
       // Mock reload method
       const reloadSpy = jest.spyOn(dataSource, 'reload');
@@ -2472,7 +2606,7 @@ describe(TakeoffItemGridComponent.name, () => {
       component['activeColumnsListChange$'].next(activeColumnsList);
 
       // Verify fields are projected correctly
-      expect(updateFieldsToProjectSpy).toHaveBeenCalledWith(expectedFieldsToProject);
+      expect(setFieldsToProjectSpy).toHaveBeenCalledWith(expectedFieldsToProject);
 
       // Verify data source is reloaded
       expect(reloadSpy).toHaveBeenCalledTimes(1);
@@ -2491,7 +2625,7 @@ describe(TakeoffItemGridComponent.name, () => {
         },
       } as any;
 
-      const updateFieldsToProjectSpy = jest.spyOn(gridConfig, 'updateFieldsToProject');
+      const setFieldsToProjectSpy = jest.spyOn(quantityTakeoffManagerFacade, 'setFieldsToProject');
 
       // Mock reload method
       const reloadSpy = jest.spyOn(dataSource, 'reload');
@@ -2502,7 +2636,7 @@ describe(TakeoffItemGridComponent.name, () => {
       // Verify updateFieldsToProject was called with core attributes
       // When activeColumnsList is empty, the visibleColumns array will also be empty
       // so only CORE_CONNECT_FILE_ITEM_ATTRIBUTES should be projected.
-      expect(updateFieldsToProjectSpy).toHaveBeenCalledWith(CORE_CONNECT_FILE_ITEM_ATTRIBUTES);
+      expect(setFieldsToProjectSpy).toHaveBeenCalledWith(CORE_CONNECT_FILE_ITEM_ATTRIBUTES);
 
       // Verify data source is reloaded
       expect(reloadSpy).toHaveBeenCalledTimes(1);
@@ -3177,10 +3311,10 @@ describe(TakeoffItemGridComponent.name, () => {
           instance: {
             instance: jest.fn().mockReturnValue({
               beginCustomLoading: jest.fn(),
-              endCustomLoading: jest.fn()
-            })
-          }
-        }
+              endCustomLoading: jest.fn(),
+            }),
+          },
+        },
       } as any;
 
       // Set up required component properties
@@ -3191,9 +3325,9 @@ describe(TakeoffItemGridComponent.name, () => {
         { id: 'count', name: 'Count' },
         { id: 'documentName', name: 'Document Name' },
         { id: 'origin', name: 'Origin' },
-        { id: 'Length,Dimensions', name: 'Length' }
+        { id: 'Length,Dimensions', name: 'Length' },
       ];
-      
+
       // Mock gridConfig.rowSelector
       component['gridConfig'].rowSelector = 'rowSelector';
 
@@ -3206,51 +3340,53 @@ describe(TakeoffItemGridComponent.name, () => {
       // Arrange
       const buildRequestSpy = jest.spyOn(component as any, 'buildPublishTakeoffDataRequest');
       const handleResponseSpy = jest.spyOn(component as any, 'handlePublishResponse');
-      
+
       // Act - Start the publish process
       const responsePromise = component.publishTakeoffData();
-      
+
       // Assert - Loading indicator started
       expect(component.mepGrid.dxGrid.instance.instance().beginCustomLoading).toHaveBeenCalled();
-      
+
       // Assert - Request built correctly
       expect(buildRequestSpy).toHaveBeenCalled();
-      
+
       // Assert - Facade method called
       expect(quantityTakeoffManagerFacade.publishTakeoffData).toHaveBeenCalled();
-      
+
       // Get the request that was sent to facade
       const request = quantityTakeoffManagerFacade.publishTakeoffData.mock.calls[0][0];
-      
+
       // Assert - Request has correct structure
       expect(request).toHaveProperty('estimateId', 'est123');
       expect(request).toHaveProperty('activeColumns');
-      
+
       // Assert - Required fields are included
       expect(request.activeColumns).toContain('id');
       expect(request.activeColumns).toContain('jobModelId');
       expect(request.activeColumns).toContain('estimateId');
-      
+
       // Assert - Visible columns are included
       expect(request.activeColumns).toContain('itemDescription');
       expect(request.activeColumns).toContain('itemType');
       expect(request.activeColumns).toContain('count');
       expect(request.activeColumns).toContain('Length,Dimensions');
-      
+
       // Assert - Excluded columns are not included
       expect(request.activeColumns).not.toContain('documentName');
       expect(request.activeColumns).not.toContain('origin');
       expect(request.activeColumns).not.toContain('rowSelector');
-      
+
       // Complete the process - Emit response to resolve the promise
-      (quantityTakeoffManagerFacade.publishTakeoffDataResponse$ as Subject<{isSuccess: boolean}>).next({ isSuccess: true });
-      
+      (quantityTakeoffManagerFacade.publishTakeoffDataResponse$ as Subject<{ isSuccess: boolean }>).next({
+        isSuccess: true,
+      });
+
       // Wait for promise to resolve
       await responsePromise;
-      
+
       // Assert - Loading indicator ended
       expect(component.mepGrid.dxGrid.instance.instance().endCustomLoading).toHaveBeenCalled();
-      
+
       // Assert - Response handled
       expect(handleResponseSpy).toHaveBeenCalledWith({ isSuccess: true });
     });
@@ -3259,47 +3395,55 @@ describe(TakeoffItemGridComponent.name, () => {
       // Arrange
       const successMessage = 'Success message';
       translocoService.translate = jest.fn().mockReturnValue(successMessage);
-      
+
       // Act
       const responsePromise = component.publishTakeoffData();
-      (quantityTakeoffManagerFacade.publishTakeoffDataResponse$ as Subject<{isSuccess: boolean}>).next({ isSuccess: true });
+      (quantityTakeoffManagerFacade.publishTakeoffDataResponse$ as Subject<{ isSuccess: boolean }>).next({
+        isSuccess: true,
+      });
       await responsePromise;
-      
+
       // Assert
       expect(toastService.success).toHaveBeenCalledWith(successMessage);
-      expect(translocoService.translate).toHaveBeenCalledWith(expect.stringContaining('publishTakeoffData.successMessage'));
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        expect.stringContaining('publishTakeoffData.successMessage')
+      );
     });
 
     it('should show error toast when publish fails', async () => {
       // Arrange
       const errorMessage = 'Error message';
       translocoService.translate = jest.fn().mockReturnValue(errorMessage);
-      
+
       // Act
       const responsePromise = component.publishTakeoffData();
-      (quantityTakeoffManagerFacade.publishTakeoffDataResponse$ as Subject<{isSuccess: boolean}>).next({ isSuccess: false });
+      (quantityTakeoffManagerFacade.publishTakeoffDataResponse$ as Subject<{ isSuccess: boolean }>).next({
+        isSuccess: false,
+      });
       await responsePromise;
-      
+
       // Assert
       expect(toastService.error).toHaveBeenCalledWith(errorMessage);
-      expect(translocoService.translate).toHaveBeenCalledWith(expect.stringContaining('publishTakeoffData.failureMessage'));
+      expect(translocoService.translate).toHaveBeenCalledWith(
+        expect.stringContaining('publishTakeoffData.failureMessage')
+      );
     });
 
     it('should include required takeoff properties and active columns in the request', () => {
       // Arrange
       const requiredProperties = ['id', 'jobModelId', 'estimateId'];
-      
+
       // Act
       component.publishTakeoffData();
-      
+
       // Assert
       const request = quantityTakeoffManagerFacade.publishTakeoffData.mock.calls[0][0];
-      
+
       // Check all required properties are included
-      requiredProperties.forEach(property => {
+      requiredProperties.forEach((property) => {
         expect(request.activeColumns).toContain(property);
       });
-      
+
       // Check that filtered active columns are included
       expect(request.activeColumns).toContain('itemDescription');
       expect(request.activeColumns).toContain('itemType');

@@ -4,7 +4,9 @@ import {
   RestoreTakeoffQuantity
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Model3D } from '@hcworkspace/livecount/models/model';
+import { ChangeSetUpdateRequest } from '../../models/change-set-details';
 import { TakeoffDataPublishRequest } from '../../models/takeoff-publish-data-request';
+import { ConnectFileItem } from '../../models/connect-file-data.interface';
 
 export enum QuantityTakeoffManagerActionTypes {
   RowSelected = '[Quantity Takeoff Manager] Selected Row',
@@ -35,7 +37,8 @@ export enum QuantityTakeoffManagerActionTypes {
   ProcessModelUpdates = '[Quantity Takeoff Manager] Process Model Updates',
   PublishTakeoffData = '[Quantity Takeoff Manager] Publish Takeoff Data',
   PublishTakeoffDataSuccess = '[Quantity Takeoff Manager] Publish Takeoff Data Success',
-  PublishTakeoffDataFailure = '[Quantity Takeoff Manager] Publish Takeoff Data Failure'
+  PublishTakeoffDataFailure = '[Quantity Takeoff Manager] Publish Takeoff Data Failure',
+  SetFieldsToProject = '[Quantity Takeoff Manager] Set the Fields To Project on the Grid'
 }
 
 export const rowSelected = createAction(
@@ -56,11 +59,11 @@ export const resetIsTakeoffManagerLoaded = createAction(
 );
 export const itemDelete = createAction(
   QuantityTakeoffManagerActionTypes.ItemDelete, 
-  props<{ id: string }>()
+  props<{ deleteRequest: ChangeSetUpdateRequest }>()
 );
 export const itemDeleteSuccess = createAction(
   QuantityTakeoffManagerActionTypes.ItemDeleteSuccess,
-  props<{ quantityTakeoffIds: string[] }>()
+    props<{ quantityTakeoffIds: string[] }>()
 );
 export const itemDeleteFailed = createAction(
   QuantityTakeoffManagerActionTypes.ItemDeleteFailed
@@ -163,4 +166,9 @@ export const publishTakeoffDataSuccess = createAction(
 export const publishTakeoffDataFailure = createAction(
   QuantityTakeoffManagerActionTypes.PublishTakeoffDataFailure,
   props<{ error: any }>()
+);
+
+export const setFieldsToProject = createAction(
+  QuantityTakeoffManagerActionTypes.SetFieldsToProject,
+  props<{ value: (keyof ConnectFileItem)[] }>()
 );
