@@ -183,4 +183,79 @@ describe('FilterItemComponent', () => {
     const result = component.getDisplayExpr(null);
     expect(result).toBeUndefined();
   });
+
+  it('should blur the search input only if event is present (user interaction)', () => {
+    jest.useFakeTimers();
+    const mockEvent = {
+      event: { stopPropagation: jest.fn() },
+      value: 'newValue',
+    } as unknown as DxSelectBoxTypes.ValueChangedEvent;
+    const blurSpy = jest.fn();
+    const mockInput = { blur: blurSpy };
+    const mockElement = { querySelector: jest.fn().mockReturnValue(mockInput) };
+    component.selectBox = { element: { nativeElement: mockElement } };
+    component.activeValue = 'oldValue';
+    component.isManufProductLineActive = false;
+
+    component.onValueChanged(mockEvent);
+
+    jest.runAllTimers();
+
+    expect(mockElement.querySelector).toHaveBeenCalledWith('input.dx-texteditor-input');
+    expect(blurSpy).toHaveBeenCalled();
+    jest.useRealTimers();
+  });
+
+  it('should not throw if input is not found and event is present', () => {
+    jest.useFakeTimers();
+    const mockEvent = {
+      event: { stopPropagation: jest.fn() },
+      value: 'newValue',
+    } as unknown as DxSelectBoxTypes.ValueChangedEvent;
+    const mockElement = { querySelector: jest.fn().mockReturnValue(null) };
+    component.selectBox = { element: { nativeElement: mockElement } };
+    component.activeValue = 'oldValue';
+    component.isManufProductLineActive = false;
+
+    expect(() => component.onValueChanged(mockEvent)).not.toThrow();
+
+    jest.runAllTimers();
+
+    expect(mockElement.querySelector).toHaveBeenCalledWith('input.dx-texteditor-input');
+    jest.useRealTimers();
+  });
+
+  it('should set noDataText with the user input value', () => {
+    const mockEvent = {
+      event: { target: { value: 'test123' } },
+    };
+    component.onSearch(mockEvent as unknown as { event: Event });
+    expect(component.noDataText).toBe('No results found for test123');
+  });
+
+  it('should set noDataText to default when input is empty', () => {
+    const mockEvent = {
+      event: { target: { value: '' } },
+    };
+    component.onSearch(mockEvent as unknown as { event: Event });
+    expect(component.noDataText).toBe('No results found');
+  });
+
+  it('should revert to previous value if filter is opened and closed without selection (click outside or esc)', () => {
+    component.activeValue = 'val1';
+    component.previousValue = 'val1';
+    component.valueChangedWhileOpen = false;
+
+    component.onClosed();
+    expect(component.activeValue).toBe('val1');
+  });
+
+  it('should not revert to previous value if value was changed while open', () => {
+    component.activeValue = 'val2';
+    component.previousValue = 'val1';
+    component.valueChangedWhileOpen = true;
+
+    component.onClosed();
+    expect(component.activeValue).toBe('val2');
+  });
 });

@@ -356,7 +356,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
         window.name = 'PrimaryApplicationWindow';
         const primaryDrawingWindow = window.open(url, '_blank');
-        primaryDrawingWindow['stateOptions'] = { isPrimaryDrawingDetached: true };
+        primaryDrawingWindow['stateOptions'] = { isPrimaryDrawingDetached: true, selectedDrawingId: this.drawingsApi.selectedDrawing()?.id };
 
         this.router.navigate(['split-window-takeoff']);
       });

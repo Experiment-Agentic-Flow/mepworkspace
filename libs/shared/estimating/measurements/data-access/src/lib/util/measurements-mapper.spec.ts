@@ -27,22 +27,24 @@ describe('MeasurementsMapper', () => {
 
   beforeEach(() => {
     annotationObjectInfo = MockService(AnnotationObjectInfo);
-    jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockImplementation(
-      (annotation: Annotation | FabricObject): annotation is TakeoffAnnotation | FabricTakeoffAnnotation => {
-        if (!(annotation && 'groupType' in annotation)) {
-          return false;
+    jest
+      .spyOn(annotationObjectInfo, 'isTakeoffType')
+      .mockImplementation(
+        (annotation: Annotation | FabricObject): annotation is TakeoffAnnotation | FabricTakeoffAnnotation => {
+          if (!(annotation && 'groupType' in annotation)) {
+            return false;
+          }
+
+          const groupType = annotation.groupType as AnnotationGroupType;
+
+          return [
+            AnnotationGroupType.areaTakeoff,
+            AnnotationGroupType.lengthTakeoff,
+            AnnotationGroupType.manualCountTakeoff,
+            AnnotationGroupType.autoCountTakeoff,
+          ].includes(groupType);
         }
-
-        const groupType = annotation.groupType as AnnotationGroupType;
-
-        return [
-          AnnotationGroupType.areaTakeoff,
-          AnnotationGroupType.lengthTakeoff,
-          AnnotationGroupType.manualCountTakeoff,
-          AnnotationGroupType.autoCountTakeoff,
-        ].includes(groupType);
-      }
-    );
+      );
 
     spyOnAllFunctions(annotationObjectInfo);
 
@@ -100,6 +102,7 @@ describe('MeasurementsMapper', () => {
         customDescription: 'Custom Length',
         estimateLineItemId: 'tid1',
         description: 'Length Item Description',
+        workspaceId: 'aid-workspace',
         annotations: [
           {
             groupType: AnnotationGroupType.lengthTakeoff,
@@ -219,15 +222,18 @@ describe('MeasurementsMapper', () => {
         }
       });
 
-      const result = measurementsMapper.fromAnnotationGroups([
-        manualCountGroup,
-        autoCountGroup,
-        lengthGroup,
-        nonTakeoffGroup, // expected to be ignored
-        areaGroup,
-        multiPageCountGroup1, // expected to return a single measurement for both multi-page count groups
-        multiPageCountGroup2,
-      ]);
+      const result = measurementsMapper.fromAnnotationGroups(
+        [
+          manualCountGroup,
+          autoCountGroup,
+          lengthGroup,
+          nonTakeoffGroup, // expected to be ignored
+          areaGroup,
+          multiPageCountGroup1, // expected to return a single measurement for both multi-page count groups
+          multiPageCountGroup2,
+        ],
+        { 'aid-workspace': 'The Workspace Name' }
+      );
 
       expect(result).toEqual([
         {
@@ -242,6 +248,7 @@ describe('MeasurementsMapper', () => {
           layerId: 'lid-manual-count',
           length: 0,
           userName: 'Ford Prefect',
+          workspaceNames: [],
         },
         {
           annotationDescription: 'Custom Auto Count',
@@ -255,6 +262,7 @@ describe('MeasurementsMapper', () => {
           layerId: 'lid-auto-count',
           length: 0,
           userName: 'Arthur Dent',
+          workspaceNames: [],
         },
         {
           annotationDescription: 'Custom Length',
@@ -268,6 +276,7 @@ describe('MeasurementsMapper', () => {
           layerId: 'lid-length',
           length: 300,
           userName: 'Zaphod Beeblebrox',
+          workspaceNames: ['The Workspace Name'],
         },
         {
           annotationDescription: 'Custom Area',
@@ -281,6 +290,7 @@ describe('MeasurementsMapper', () => {
           layerId: 'lid-area',
           length: 400,
           userName: undefined,
+          workspaceNames: [],
         },
         {
           annotationDescription: 'Custom Multi-Page Count',
@@ -294,6 +304,7 @@ describe('MeasurementsMapper', () => {
           layerId: 'lid-multi-page-count-1',
           length: 0,
           userName: 'Trillian',
+          workspaceNames: [],
         },
       ]);
     });
