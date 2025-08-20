@@ -9,6 +9,10 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
 import { of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { AiDesignationsPreviewGridComponent } from '../../components/ai-designations-preview-grid/ai-designations-preview-grid.component';
+import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+
 
 @Component({
     selector: 'mep-designations-auto-create',
@@ -19,7 +23,9 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
        CommonModule,
        DesignationsDrawingThumbnailsListComponent,
        TranslocoDirective,
-       SharedEstimatingGraphicalTakeoffFeatureModule
+       SharedEstimatingGraphicalTakeoffFeatureModule,
+       AiDesignationsPreviewPanelComponent
+
     ],
     providers: [
         
@@ -47,6 +53,7 @@ export class DesignationsAutoCreateComponent {
     private aiDesignationsFacade: AiDesignationsFacade,
     private authenticateApi: AuthenticateApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private estimatesApi: EstimatesApi,
   ) { }
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
@@ -58,11 +65,19 @@ export class DesignationsAutoCreateComponent {
     this.cancelButtonClicked.emit();
   }
 
-  onImportMockDataButtonClicked(e: Event) {
-    this.aiDesignationsFacade.onDrawingThumbnailSelected(this.selectedDrawing()?.id);   
-  }
-
   onCloseSchedulesPanel() {    
     this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
+  }
+
+  onSelectionRectangleSubmit() {
+    console.log('Selection rectangle submitted');
+  }
+
+  onImportMockDataButtonClicked(e: Event) {
+    this.aiDesignationsFacade.onScheduleSelected({
+      drawingId: this.aiDesignationsFacade.aiSelectedDrawing()?.id,
+      snapshotImageUrl: 'mock-drawing-snapshot-url',
+      estimateId: this.estimatesApi.selectedEstimateId(),
+    });
   }
 }

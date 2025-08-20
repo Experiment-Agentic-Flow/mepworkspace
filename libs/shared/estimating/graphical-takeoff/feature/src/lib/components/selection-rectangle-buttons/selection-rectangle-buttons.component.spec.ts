@@ -102,14 +102,16 @@ describe('SelectionRectangleButtonsComponent', () => {
   });
 
   describe('onOkButtonClicked', () => {
-    it('should prevent event bubbling on Ok button click', () => {
+    it('should emit submit and  prevent event bubbling on Ok button click', () => {
       const event = new MouseEvent('click');
       jest.spyOn(event, 'stopPropagation');
       initComponent();
+      jest.spyOn(component.onSubmit, 'emit');
 
       component.onOkButtonClicked(event);
 
       expect(event.stopPropagation).toHaveBeenCalled();
+      expect(component.onSubmit.emit).toHaveBeenCalled();
     });
   });
 
