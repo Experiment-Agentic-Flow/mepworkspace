@@ -1511,8 +1511,6 @@ describe('EstimateComponent', () => {
 
     expect(spy).toHaveBeenCalled();
   });
-  
-
 
   describe('takeoffCalculatorService', () => {
     function createComponent() {
@@ -2009,7 +2007,4 @@ describe('EstimateComponent', () => {
   afterEach(() => {
     TestBed.resetTestingModule();
   });
-
-
-  
 });
