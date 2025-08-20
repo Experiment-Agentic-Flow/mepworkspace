@@ -202,26 +202,12 @@ describe('FlexGridUpdatableWrapper', () => {
 
     it('should select multiple rows by indexes', () => {
         const viewState = new ViewState();
-        
-        // Create spies for FlexGrid event handlers
-        const mockFlexGrid = {
-            columns: { length: 3 },
-            rows: { length: 10 },
-            selectedRanges: [],
-            autoSizeMode: null,
-            scrollIntoView: jest.fn(),
-            draggedColumn: { addHandler: jest.fn() },
-            resizedColumn: { addHandler: jest.fn() },
-            selectionChanging: { addHandler: jest.fn() },
-            selectionChanged: { addHandler: jest.fn() },
-            formatItem: { addHandler: jest.fn() },
-            beginningEdit: { addHandler: jest.fn() },
-            hostElement: {
-            addEventListener: jest.fn()
-            }
-        } as unknown as FlexGrid;
-
-        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(mockFlexGrid, viewState);
+      
+        const flexGridMock = new FlexGridMock();
+        flexGridMock.columns.length = 3;
+        flexGridMock.rows.length = 10;
+        const scrollIntoViewSpy = jest.spyOn(flexGridMock, 'scrollIntoView');
+        const flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(flexGridMock as unknown as FlexGrid, viewState);
 
         const selectionChangingSpy = jest.spyOn(flexGridUpdatableWrapper, 'selectionChanging');
         
@@ -229,17 +215,17 @@ describe('FlexGridUpdatableWrapper', () => {
         flexGridUpdatableWrapper.setSelectionToRowsByIndexes(rowIndexes);
         
         expect(selectionChangingSpy).toHaveBeenCalledTimes(rowIndexes.length);
-        expect(mockFlexGrid.selectedRanges.length).toBe(rowIndexes.length);
+        expect(flexGridMock.selectedRanges.length).toBe(rowIndexes.length);
         
         rowIndexes.forEach((rowIndex, index) => {
-            expect(mockFlexGrid.selectedRanges[index].row).toBe(rowIndex);
-            expect(mockFlexGrid.selectedRanges[index].col).toBe(0);
-            expect(mockFlexGrid.selectedRanges[index].row2).toBe(rowIndex);
-            expect(mockFlexGrid.selectedRanges[index].col2).toBe(mockFlexGrid.columns.length - 1);
+            expect(flexGridMock.selectedRanges[index].row).toBe(rowIndex);
+            expect(flexGridMock.selectedRanges[index].col).toBe(0);
+            expect(flexGridMock.selectedRanges[index].row2).toBe(rowIndex);
+            expect(flexGridMock.selectedRanges[index].col2).toBe(flexGridMock.columns.length - 1);
         });
         
-        expect(mockFlexGrid.scrollIntoView).toHaveBeenCalledWith(rowIndexes[0], 0);
-        expect(mockFlexGrid.scrollIntoView).toHaveBeenCalledWith(-1, 0);
+        expect(scrollIntoViewSpy).toHaveBeenCalledWith(rowIndexes[0], 0);
+        expect(scrollIntoViewSpy).toHaveBeenCalledWith(-1, 0);
     });
 
     describe('contextMenuHitTest',()=> {
