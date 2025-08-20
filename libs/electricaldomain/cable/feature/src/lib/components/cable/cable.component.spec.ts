@@ -7,6 +7,7 @@ import { Store, StoreModule } from '@ngrx/store';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import * as CableActions from '../../../../../data-access/src/lib/+state/cable.actions';
 import { CableComponent } from './cable.component';
+import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 
 interface TestSchema {
   supply: CableState;
@@ -28,7 +29,9 @@ describe('CableComponent', () => {
           defaultLang: 'en',
         }
       })],
-      providers: [{ provide: CableFacade }],
+      providers: [{ provide: CableFacade },
+                  { provide: ProtectivedeviceFacade },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CableComponent);

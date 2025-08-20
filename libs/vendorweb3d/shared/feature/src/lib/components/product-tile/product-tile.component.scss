@@ -94,8 +94,13 @@
       overflow: hidden;
       text-overflow: ellipsis;
 
+
       span {
         font-weight: $font-weight-bold;
+      }
+
+      div { 
+        display: inline;
       }
     }
 

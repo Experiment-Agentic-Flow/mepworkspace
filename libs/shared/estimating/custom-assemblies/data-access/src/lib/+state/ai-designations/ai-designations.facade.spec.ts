@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  AiDesignationsOrchestrationRequest,
   ListCategories,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
@@ -64,7 +65,7 @@ describe('AiDesignationsFacade', () => {
       { id: '741292' },
     ];
     const storeMock = TestBed.inject(Store) as MockStore;
-    storeMock.overrideSelector(aiDesignationsQuery.getAISchedules, <any>expectedValue);
+    storeMock.overrideSelector(aiDesignationsQuery.getAiSchedules, <any>expectedValue);
 
     const subject = TestBed.inject(AiDesignationsFacade);
 
@@ -87,6 +88,37 @@ describe('AiDesignationsFacade', () => {
     expect(emits[0]).toEqual(expectedValue);
   });
 
+  it('aiDesignationsOrchestrationRequest$ should return the ai designation request as an observable', () => {
+    const expectedValue: AiDesignationsOrchestrationRequest = {
+      drawingSnapshotUrl: 'testurl',
+      correlationId: '',         
+      drawingId: "Test 1234",
+      estimateId: '1098765',
+    };
+    const storeMock = TestBed.inject(Store) as MockStore;
+    storeMock.overrideSelector(aiDesignationsQuery.getAiDesignationsOrchestrationRequest, expectedValue);
+
+    const subject = TestBed.inject(AiDesignationsFacade);
+
+    const emits = [];
+    subject.aiDesignationsOrchestrationRequest$.subscribe((request) => emits.push(request));
+
+    expect(emits[0]).toEqual(expectedValue);
+  });
+
+   it('aiSchedules should return a list of schedules', () => {
+    const expectedValue = <any>[
+      { id: 'schedule-1' },
+      { id: 'schedule-2' },
+    ];
+    const storeMock = TestBed.inject(Store) as MockStore;
+    storeMock.overrideSelector(aiDesignationsQuery.getAiSchedules, expectedValue);
+
+    const subject = TestBed.inject(AiDesignationsFacade);
+
+    expect(subject.aiSchedules()).toEqual(expectedValue);
+  });
+
   it('showAISchedulesPreviewPanel should true if the panel should be shown', () => {
     const storeMock = TestBed.inject(Store) as MockStore;
     storeMock.overrideSelector(aiDesignationsQuery.getShowAISchedulesPreviewPanel, true);
@@ -105,14 +137,29 @@ describe('AiDesignationsFacade', () => {
     expect(subject.aiSelectedDrawing()).toEqual({ id: 'drawing-123' });
   });
 
-  it('onDrawingThumbnailSelected should dispatch getAISchedules action', () => {
+  it('onScheduleSelected should dispatch startGetAIDesignations action', () => {
     const subject = TestBed.inject(AiDesignationsFacade);
-    const drawingId = 'drawing-123';
+     const aiDesignationsRequest: AiDesignationsOrchestrationRequest = {
+          drawingSnapshotUrl: 'testurl',
+          correlationId: '',         
+          drawingId: "Test 1234",
+          estimateId: '1098765',
+        };
 
-    subject.onDrawingThumbnailSelected(drawingId);
+    subject.onScheduleSelected(aiDesignationsRequest);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AiDesignationsActions.getAISchedules({ drawingId })
+      AiDesignationsActions.startGetAiDesignations({ aiDesignationsRequest })
+    );
+  });
+
+  it('onaiDesignationsDescriptionChanged should dispatch aiDesignationDescriptionChanged action', () => {
+    const subject = TestBed.inject(AiDesignationsFacade);    
+
+    subject.aiDesignationsDescriptionChanged('schedule-1', 'designation-1', 'New Description');
+
+    expect(store.dispatch).toHaveBeenCalledWith(
+      AiDesignationsActions.aiDesignationDescriptionChanged({ scheduleId: 'schedule-1', designationId: 'designation-1', newDescription: 'New Description' })
     );
   });
 
