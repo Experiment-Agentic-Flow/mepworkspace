@@ -29,6 +29,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -71,7 +72,6 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
-import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -692,16 +692,19 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.refreshGrid();
     });
 
-    this.graphicalTakeoffFacade.updateTakeoffSuccess$
+    this.takeoffOrchestratorApi.updateTakeoffSuccess$
       .pipe(
         withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$),
         takeUntil(this.unsubscribe$),
         filter(() => this.isUpdateFaultToleranceEnabled())
       )
-      .subscribe(([annotationsGroupIds, auditTrailExpandedRowDetails]) => {
+      .subscribe(([result, auditTrailExpandedRowDetails]) => {
         this.reloadGrid();
         auditTrailExpandedRowDetails.forEach((item) => {
-          if (item.lineItems.some((lineItem) => annotationsGroupIds.includes(lineItem.annotationGroupId))) {
+          if (
+            item.lineItems.some((lineItem) => result.estimateLineItemIds.includes(lineItem.id)) ||
+            result.estimateLineItemIds.includes(item.lineItemId)
+          ) {
             this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
           }
         });

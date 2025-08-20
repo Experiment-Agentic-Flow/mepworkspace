@@ -155,7 +155,7 @@ export class TakeoffOrchestratorService {
   }
 
   modifyAnnotations(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
-    debugger
+    debugger;
     const request = {
       ...updateTakeoffInformation,
       correlationId: Guid.create().toString(),
