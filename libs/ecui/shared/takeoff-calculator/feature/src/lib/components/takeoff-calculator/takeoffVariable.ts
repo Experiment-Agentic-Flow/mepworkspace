@@ -15,9 +15,6 @@ export class TakeoffVariable {
   annotationId: string;
   drawingId: string;
   linkedIcon = TakeoffVariable.linkedIcon; // this can be assigned to the broken link icon too
-  get autoLinkIcon() {
-    return this.autoLinkCanvasToolMismatch ? TakeoffVariable.linkBrokenIcon : TakeoffVariable.autoLinkIcon;
-  }
   autoLinkInProgressAnnotationId: string;
   autoLinkPlaceholderKey = "";
   autoLinkCanvasToolMismatch = false;
@@ -40,6 +37,11 @@ export class TakeoffVariable {
 
   get linked(): boolean {
     return !!this.annotationId;
+  }
+
+  resetAutoLinkProgress() {
+    this.autoLinkInProgressAnnotationId = undefined;
+    this.textInputLogic.isPendingNumber = false;
   }
 
   validateValue() {

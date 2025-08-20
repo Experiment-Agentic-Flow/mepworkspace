@@ -1272,6 +1272,18 @@ describe('TakeoffCalculatorComponent', () => {
     expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
     expect(tvArea2.isCurrentAutoLink).toBeFalse();
 
+    // check the case where the user switches variables in middle of creating an annotation 
+    component.selectedAnnotationGroup = undefined;
+    component.currentAnnotationGroupInProgress = { id: 'group-id-123' } as AnnotationGroup;
+    takeoffVariableArea.isCurrentAutoLink = true;
+    takeoffVariableArea.autoLinkInProgressAnnotationId = 'group-id-123';
+    component.onFocusVariable(tvArea2);
+    expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
+    expect(takeoffVariableArea.autoLinkInProgressAnnotationId).toBeFalsy(); 
+    expect(tvArea2.isCurrentAutoLink).toBeTrue(); 
+    expect(tvArea2.autoLinkInProgressAnnotationId).toBe('group-id-123'); 
+
+    // haveing a selection cancels
     component.selectedAnnotationGroup = { id: 'group-id-123' } as AnnotationGroup;
     takeoffVariableArea.isCurrentAutoLink = true;
     component.onFocusVariable(tvArea2);

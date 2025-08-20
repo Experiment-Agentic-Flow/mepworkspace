@@ -953,7 +953,6 @@
     "clickToLink": "Click to link",
     "clickToUnlink": "Click to unlink",
     "showLink": "Show linked Annotation",
-    "autoLinkVariablePlaceholder": "Auto-linking... ",
     "autoLinkCountVariablePlaceholder": "Auto-link Count... ",
     "autoLinkLengthVariablePlaceholder": "Auto-link Length... ",
     "autoLinkAreaVariablePlaceholder": "Auto-link Area... ",
