@@ -1,10 +1,12 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@jsverse/transloco';
-import { CloseoutQuote, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
+import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import CustomStore from 'devextreme/data/custom_store';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-estimate-closeout-quotes',
@@ -22,19 +24,24 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
     private estimatesApi: EstimatesApi,
     private gridConfig: EstimateCloseoutQuotesGridConfig,
     private translocoService: TranslocoService,
+    private closeoutQuotesFacade: CloseoutQuotesFacade,
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(this.estimatesApi.selectedEstimateId());
+    this.subscribeToQuoteUpdates();
   }
 
   ngOnInit() {
     this.configureGridOptions();
+    this.closeoutQuotesFacade.startQuotesSignalR(this.estimatesApi.selectedEstimateId());
   }
 
   private configureGridOptions() {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;
     this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.editing.refreshMode = 'repaint';
+    this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.height = '100%';
     this.gridOptions.width = '100%';
@@ -65,7 +72,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
       e.data = {
         id: null,
         estimateId: this.estimatesApi.selectedEstimateId(),
-        description: undefined,
+        description: null,
         supplier: null,
         cost: undefined,
         costAdjPercent: null,
@@ -77,5 +84,19 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
         total: null
       } as CloseoutQuote;
     };
+  }
+
+  private subscribeToQuoteUpdates() {
+    this.closeoutQuotesFacade.quoteUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
+      (this.gridOptions.dataSource as CustomStore).push([{ 
+        type: 'update', 
+        key: updatedQuoteValues.quoteId, 
+        data: {
+          cost: updatedQuoteValues.cost,
+          netCost: updatedQuoteValues.netCost,
+          total: updatedQuoteValues.quoteTotal
+        } 
+      }]);
+    });
   }
 }

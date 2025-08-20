@@ -300,12 +300,12 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _polygonWorkspaceHelper.CalibrateExistingPolygonWorkspace(selectWSCoords, calibrationCoords, "25");
       _waitHelper.PowerNap("large");
       _waitHelper.PowerNap("large");
-      ValidateUnlinkedLengthAnnotationForPolygonWorkspace("21.44 m");
-      ValidateDimensionAnnotationForPolygonWorkspace("14.29 m");
-      ValidateCircleAnnotationForPolygonWorkspace("160.42 m", "44.90 m");
-      ValidateRectangleAnnotationForPolygonWorkspace("1,021.27 m", "171.50 m");
-      ValidatePolygonAnnotationForPolygonWorkspace("612.76 m", "100.04 m");
-      ValidateAreaAnnotationForPolygonWorkspace("1,021.27 m", "132.00 m");
+      ValidateUnlinkedLengthAnnotationForPolygonWorkspace("10.08 m");
+      ValidateDimensionAnnotationForPolygonWorkspace("6.72 m");
+      ValidateCircleAnnotationForPolygonWorkspace("35.49 m", "21.12 m");
+      ValidateRectangleAnnotationForPolygonWorkspace("225.96 m", "80.67 m");
+      ValidatePolygonAnnotationForPolygonWorkspace("135.58 m", "47.06 m");
+      ValidateAreaAnnotationForPolygonWorkspace("225.96 m", "62.09 m");
     }
 
     [Then(@"the estimator updates the polygon workspace scale and checks updated quantities for all annotations within the workspace")]

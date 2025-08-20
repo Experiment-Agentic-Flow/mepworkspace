@@ -53,7 +53,46 @@ describe('HvacTakeoffEffects', () => {
   });
 
   describe('generateLineItem$', () => {
-    it('should dispatch the takeoff orchestrator generateLineItem action with partial line details', () => {
+    it('should dispatch the generateLineItem action with drawingId when first annotation group has a drawingId', () => {
+      const takeoffState = {
+        ...cloneDeep(initialState),
+        catalog: 'catalog',
+      } as HvacTakeoffState;
+
+      const testDrawingId = 'drawing-123';
+      const testAnnotationGroups = [
+        { id: 'group1', drawingId: testDrawingId }, 
+        { id: 'group2' }
+      ] as AnnotationGroup[];
+      
+      const testEstimateLineItem = <any>{
+        catalog: 'Custom',
+      }
+      
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(getHvacTakeoffState, takeoffState);
+
+      actions$.next(HvacTakeoffAction.takeoffCommitted({ annotationGroups: testAnnotationGroups }));
+      const effect = TestBed.inject(HvacTakeoffEffects);
+
+      const emits = [];
+      effect.generateLineItem$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(
+        expect.objectContaining(
+          TakeoffOrchestratorAction.generateLineItem({ 
+            estimateLineItem: expect.objectContaining({
+              catalog: 'Custom',
+              drawingId: testDrawingId
+            }), 
+            annotationGroups: testAnnotationGroups 
+          })
+      ));
+      
+      expect(emits[0].estimateLineItem.drawingId).toBe(testDrawingId);
+    });
+
+    it('should dispatch the generateLineItem action without drawingId when annotation groups have no drawingId', () => {
       const takeoffState = {
         ...cloneDeep(initialState),
         catalog: 'catalog',
@@ -79,6 +118,8 @@ describe('HvacTakeoffEffects', () => {
             annotationGroups: testAnnotationGroups 
           })
       ));
+      
+      expect(emits[0].estimateLineItem.drawingId).toBeUndefined();
     });
   });
 

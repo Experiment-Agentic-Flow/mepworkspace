@@ -1,8 +1,9 @@
-import { map, take, takeWhile } from 'rxjs/operators';
+import { map, take } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { diff } from 'deep-object-diff';
 import { Observable } from 'rxjs';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { cloneDeep } from 'lodash';
@@ -13,41 +14,32 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-estimate-closeout-labor',
   templateUrl: './estimate-closeout-labor.component.html',
   styleUrls: ['./estimate-closeout-labor.component.scss'],
-  standalone: false
+  standalone: false,
 })
-export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
-  currency$: Observable<string>;
+export class EstimateCloseoutLaborComponent implements OnInit {
+  private closeoutFacade = inject(CloseoutFacade);
+  private aptrinsic = inject(AptrinsicService);
+  private estimatesApi = inject(EstimatesApi);
+
+  currency$ = this.estimatesApi.currency$;
   currencySymbol$: Observable<string>;
   laborState: LaborPayloadModel;
   key: string;
   value: number;
   index: number;
-  alive = true;
-  estimateId: string;
+  selectedEstimateId = this.estimatesApi.selectedEstimateId();
 
-  constructor(
-    private closeoutFacade: CloseoutFacade,
-    private aptrinsic: AptrinsicService,
-    private estimatesApi: EstimatesApi
-  ) {}
-
-  ngOnInit(): void {
-    this.currency$ = this.estimatesApi.currency$;
-
-    this.currencySymbol$ = this.currency$.pipe(
-      take(1),
-      map((data) => {
-        return getCurrencySymbol(data.toString(), 'narrow');
-      })
-    );
-
-    this.closeoutFacade.labor$.pipe(takeWhile(() => this.alive)).subscribe((labor) => {
+  constructor() {
+    this.closeoutFacade.labor$.pipe(takeUntilDestroyed()).subscribe((labor) => {
       this.laborState = cloneDeep(labor);
     });
+  }
 
-    this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
-      this.estimateId = selectedEstimate.id;
-    });
+  ngOnInit(): void {
+    this.currencySymbol$ = this.currency$.pipe(
+      take(1),
+      map((data) => getCurrencySymbol(data.toString(), 'narrow'))
+    );
   }
 
   aptrinsicHandleLaborChange(labor: LaborPayloadModel) {
@@ -140,10 +132,6 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
 
   onSaveLabor(e: LaborPayloadModel) {
     this.aptrinsicHandleLaborChange(e);
-    this.closeoutFacade.saveLaborUsingLineItemData(e, this.estimateId);
-  }
-
-  ngOnDestroy(): void {
-    this.alive = false;
+    this.closeoutFacade.saveLaborUsingLineItemData(e, this.selectedEstimateId);
   }
 }

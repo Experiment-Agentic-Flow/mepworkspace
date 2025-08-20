@@ -1,6 +1,7 @@
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   Annotation,
@@ -33,6 +34,7 @@ import {
   CanvasToolSource,
   DecorationSpecialTypes,
   FABRIC_LEGEND_ID,
+  FabricAutoCountTakeoffAnnotation,
   FabricFreehandHighlighterAnnotation,
   FabricLegend,
   FabricLengthTakeoffCircleAnnotation,
@@ -117,11 +119,16 @@ describe('CanvasManager', () => {
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let annotationsApi: AnnotationsApi;
 
   let spyResults;
   let spies;
 
   beforeEach(() => {
+    annotationsApi = MockService(AnnotationsApi, {
+      resetCurrentAnnotationGroup: jest.fn().mockName('resetCurrentAnnotationGroup'),
+    });
+
     annotationMergeProcessor = MockService(AnnotationMergeProcessor);
     spyOnAllFunctions(annotationMergeProcessor);
 
@@ -351,6 +358,7 @@ describe('CanvasManager', () => {
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         // using actual implementation of RequestUtils
 
         // injected by tool classes (which are not mocked) with injector
@@ -1552,10 +1560,12 @@ describe('CanvasManager', () => {
 
       const canvasManager = TestBed.inject(CanvasManager);
       jest.spyOn(canvasManager, 'setView');
+      const resetCurrentAnnotationGroupSpy = jest.spyOn(annotationsApi, 'resetCurrentAnnotationGroup');
 
       await canvasManager.loadDrawing(drawing);
 
       const setCanvasToolSpy = jest.spyOn(sharedGraphicalTakeoffFacade, 'setCanvasTool');
+      expect(sharedGraphicalTakeoffFacade.setLoadedDrawing).toHaveBeenCalledBefore(resetCurrentAnnotationGroupSpy);
       expect(sharedGraphicalTakeoffFacade.setLoadedDrawing).toHaveBeenCalledBefore(setCanvasToolSpy);
     });
 
@@ -1570,6 +1580,7 @@ describe('CanvasManager', () => {
           const canvasManager = TestBed.inject(CanvasManager);
           await canvasManager.loadDrawing({ id: 'different-drawing-id' } as Drawing);
 
+          expect(annotationsApi.resetCurrentAnnotationGroup).toHaveBeenCalled();
           expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
             { name: tool.groupType } as CanvasTool,
             false
@@ -1582,6 +1593,7 @@ describe('CanvasManager', () => {
           const canvasManager = TestBed.inject(CanvasManager);
           await canvasManager.loadDrawing({ id: 'drawing-id' } as Drawing);
 
+          expect(annotationsApi.resetCurrentAnnotationGroup).not.toHaveBeenCalled();
           expect(sharedGraphicalTakeoffFacade.setCanvasTool).not.toHaveBeenCalled();
         });
 
@@ -1593,6 +1605,7 @@ describe('CanvasManager', () => {
           const canvasManager = TestBed.inject(CanvasManager);
           await canvasManager.loadDrawing({ id: 'drawing-id' } as Drawing);
 
+          expect(annotationsApi.resetCurrentAnnotationGroup).not.toHaveBeenCalled();
           expect(sharedGraphicalTakeoffFacade.setCanvasTool).not.toHaveBeenCalled();
         });
       }
@@ -2775,6 +2788,8 @@ describe('CanvasManager', () => {
           opacity: 1,
           symbolPointId: 'id1',
         });
+
+        jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({ workspaceId: '' });
       });
 
       it('should draw search results for the given matches', () => {
@@ -2950,6 +2965,16 @@ describe('CanvasManager', () => {
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
         expect(sharedGraphicalTakeoffFacade.takeoffInProgress).toHaveBeenCalled();
+      });
+
+      it('should set workspaceId', () => {
+        (workspaceUtil.getDetailScale as jest.Mock).mockReturnValue({ workspaceId: 'workspaceId' });
+
+        TestBed.inject(CanvasManager).drawSearchResults(resultsToDraw);
+
+        const addedCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0] as FabricAutoCountTakeoffAnnotation;
+
+        expect(addedCircle.workspaceId).toEqual('workspaceId');
       });
     });
 

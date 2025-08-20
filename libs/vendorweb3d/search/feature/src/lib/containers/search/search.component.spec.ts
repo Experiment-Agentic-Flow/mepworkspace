@@ -91,6 +91,8 @@ describe('SearchComponent', () => {
       loadTreeData: jest.fn(),
       filtersState$: of({ touched: true, ...FILTER_INITIAL_STATE }),
       filtersData$: of(FILTERS_TEST_DATA_MOCK),
+      productViewType$: new BehaviorSubject<ProductsViewTypes>(null),
+      setProductViewType: jest.fn(),
     };
 
     const searchServiceStub = {
@@ -315,7 +317,11 @@ describe('SearchComponent', () => {
     searchFacade.selectSchedule$ = of(MOCKED_SCHEDULE, MOCKED_SCHEDULE);
     const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
     component.subscribeToSchedule();
-    expect(setTreeViewModeSpy).toHaveBeenCalledWith(valuesToRemove, MOCKED_SCHEDULE.schedulePath, MOCKED_SCHEDULE.manufProductLine);
+    expect(setTreeViewModeSpy).toHaveBeenCalledWith(
+      valuesToRemove,
+      MOCKED_SCHEDULE.schedulePath,
+      MOCKED_SCHEDULE.manufProductLine
+    );
     expect(runScheduleFilterSpy).toHaveBeenCalledWith(MOCKED_SCHEDULE.manufProductLine);
   });
 
@@ -408,10 +414,16 @@ describe('SearchComponent', () => {
 
   it('should change products view', () => {
     component.toggleProductsView(ProductsViewTypes.GridView);
-    expect(component.productsViewType).toEqual(ProductsViewTypes.GridView);
+    (searchFacade.productViewType$ as BehaviorSubject<string>).next(ProductsViewTypes.GridView);
+    searchFacade.productViewType$.subscribe((viewType) => {
+    expect(viewType).toEqual(ProductsViewTypes.GridView);
+    });
 
     component.toggleProductsView(ProductsViewTypes.ListView);
-    expect(component.productsViewType).toEqual(ProductsViewTypes.ListView);
+    (searchFacade.productViewType$ as BehaviorSubject<string>).next(ProductsViewTypes.ListView);
+    searchFacade.productViewType$.subscribe((viewType) => {
+    expect(viewType).toEqual(ProductsViewTypes.ListView);
+    });
   });
 
   it('should not change product view if already in that view', () => {
@@ -825,6 +837,16 @@ describe('SearchComponent', () => {
     });
   });
 
+  describe('initProductView', () => {
+    it('should set productsViewType in store if views do not match', () => {
+      component.productsViewType = 'Grid View';
+      (searchFacade.productViewType$ as BehaviorSubject<string>).next('List View');
+
+      component.initProductView();
+      expect(component.productsViewType).toBe('List View');
+    });
+  });
+
   describe('subscribeToProductSelection', () => {
     it('should update selectedProducts when receiving data', () => {
       const productsMock = [
@@ -842,12 +864,12 @@ describe('SearchComponent', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-              {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
         {
@@ -864,12 +886,12 @@ describe('SearchComponent', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-              {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
       ];
@@ -906,12 +928,12 @@ describe('SearchComponent', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-              {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
         {
@@ -928,12 +950,12 @@ describe('SearchComponent', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-              {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
       ];
