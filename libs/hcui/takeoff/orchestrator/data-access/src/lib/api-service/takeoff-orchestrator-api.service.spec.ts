@@ -5,7 +5,9 @@ import { TakeoffOrchestratorApiService } from './takeoff-orchestrator-api.servic
 import { ISignalRHub, createSignalRHub, stopSignalRHub, findHub } from 'ngrx-signalr-core';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
-import { of } from 'rxjs';
+import { of, ReplaySubject } from 'rxjs';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -14,6 +16,7 @@ export const ngrxSignalr = {
 };
 
 describe('TakeoffOrchestratorApiService', () => {
+  let actions$: ReplaySubject<any>;
   const takeoffOrchestratorHubConfigStub = {
     takeoffSagaHubConfig: { hubName: undefined, url: 'undefined' },
   };
@@ -25,11 +28,13 @@ describe('TakeoffOrchestratorApiService', () => {
   };
 
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
         TakeoffOrchestratorApiService,
         provideMockStore(),
+        provideMockActions(() => actions$),
         { provide: TAKEOFF_SAGA_HUB_HOST_URI_BASE, useFactory: () => takeoffOrchestratorHubConfigStub },
         { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacadeStub },
 
@@ -156,6 +161,25 @@ describe('TakeoffOrchestratorApiService', () => {
       takeoffOrchestratorApi.unlinkLineItemAnnotation(unlinkItem);
 
       expect(takeoffOrchestratorFacadeStub.unlinkLineItemAnnotation).toHaveBeenCalledWith(unlinkItem);
+    });
+  });
+
+  describe('updateTakeoffSuccess$', () => {
+    it('should map updateTakeoffSuccess action to drawingId', (done) => {
+      const api = TestBed.inject(TakeoffOrchestratorApiService);
+      const mockEstimateLineItemIds = ['item1', 'item2'];
+
+      api.updateTakeoffSuccess$.subscribe((result) => {
+        expect(result).toEqual({ estimateLineItemIds: mockEstimateLineItemIds });
+        done();
+      });
+
+      actions$.next(
+        TakeoffOrchestratorEvents.updateTakeoffSuccess({
+          annotationGroupSaveObjects: null,
+          estimateLineItemIds: mockEstimateLineItemIds,
+        })
+      );
     });
   });
 });

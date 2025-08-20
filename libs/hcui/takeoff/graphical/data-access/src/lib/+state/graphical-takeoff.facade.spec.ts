@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ActionType, Annotation, AnnotationGroup, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
@@ -153,49 +153,6 @@ describe('ItemManagerFacade', () => {
       GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess({
         drawingId: 'drawing-123',
         newScale: <Scale>{ id: 'scale-1', name: 'Test Scale' },
-      })
-    );
-  });
-
-  it('should map annotation group ids from updateTakeoffSuccess action payload to updateTakeoffSuccess$ stream', (done) => {
-    const subject = TestBed.inject(GraphicalTakeoffFacade);
-    
-    const mockAnnotationGroups = [
-      { 
-        annotationGroup: { 
-          id: 'group-1',
-          annotations: [],
-          drawingId: 'drawing-1',
-          estimateId: 'estimate-1',
-          estimateLineItemId: 'line-item-1',
-          order: 1
-        }, 
-        crudOperation: CrudOperation.save,
-        actionType: null
-      },
-      { 
-        annotationGroup: { 
-          id: 'group-2',
-          annotations: [],
-          drawingId: 'drawing-1',
-          estimateId: 'estimate-1',
-          estimateLineItemId: 'line-item-2',
-          order: 2
-        },
-        crudOperation: CrudOperation.save,
-        actionType: null
-      }
-    ];
-
-    subject.updateTakeoffSuccess$.subscribe((ids) => {
-      expect(ids).toEqual(['group-1', 'group-2']);
-      expect(ids.length).toBe(2);
-      done();
-    });
-
-    actions$.next(
-      GraphicalTakeoffActions.updateTakeoffSuccess({
-        annotationGroupSaveObjects: mockAnnotationGroups
       })
     );
   });

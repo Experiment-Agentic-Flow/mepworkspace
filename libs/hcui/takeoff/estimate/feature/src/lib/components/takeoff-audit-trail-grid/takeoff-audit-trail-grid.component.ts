@@ -699,7 +699,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         filter(() => this.isUpdateFaultToleranceEnabled())
       )
       .subscribe(([result, auditTrailExpandedRowDetails]) => {
-        this.reloadGrid();
         auditTrailExpandedRowDetails.forEach((item) => {
           if (
             item.lineItems.some((lineItem) => result.estimateLineItemIds.includes(lineItem.id)) ||
@@ -708,6 +707,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
             this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
           }
         });
+        this.reloadGrid();
       });
 
     combineLatest([

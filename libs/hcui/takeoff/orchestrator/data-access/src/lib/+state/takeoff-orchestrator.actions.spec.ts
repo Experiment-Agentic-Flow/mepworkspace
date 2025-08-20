@@ -370,4 +370,28 @@ describe('TakeoffOrchestrator Actions', () => {
       ).toBe('[TakeoffOrchestrator] Edit Typical Failed');
     });
   });
+
+  it('should return modifyAnnotations action', () => {
+    expect(
+      TakeoffOrchestratorActions.modifyAnnotations({
+        updateTakeoffInformation: {
+          estimateId: 'estimateId',
+          estimateLineItemQuantityUpdates: [
+            {
+              estimateLineItemId: 'lineItemId',
+              length: 10,
+              count: 2,
+            },
+          ],
+          annotationGroups: [],
+        },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Modify Annotations');
+  });
+
+  it('should return modifyAnnotationsFailed action', () => {
+    expect(TakeoffOrchestratorActions.modifyAnnotationsFailed({ errorMessage: 'error' }).type).toBe(
+      '[TakeoffOrchestrator] Modify Annotations Failed'
+    );
+  });
 });
