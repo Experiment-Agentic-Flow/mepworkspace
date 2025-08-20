@@ -14,14 +14,15 @@ import {
 import { TranslocoService } from '@jsverse/transloco';
 import { Formula, FormulaResult, FormulaTools, Variable, VariableValue} from '@hcworkspace/ecui/shared/formulas/model';
 import { TakeoffVariable } from './takeoffVariable';
-import { TextInputLogicMode, TextInputLogic, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType } from '@hcworkspace/ecui/ui-common';
+import { TextInputLogicMode, TextInputLogic, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import {
   FocusHelper,
   FormatParse,
   RepositoryByKey,
   TranslationLanguageChanged,
   TwineException,
-  FieldUtils
+  FieldUtils,
+  FieldPath
 } from '@hcworkspace/ecui/utils-common';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
@@ -30,14 +31,15 @@ import { forkJoin, Observable, of, Subject, Subscription } from 'rxjs';
 import { AssemblyFormulaRepository, FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitRepository, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { StateService } from '../../application-services/state.service';
-import { AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
-//import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
+import { AnnotationGroup, AnnotationGroupType, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 import { takeUntil } from 'rxjs/operators';
 import { Pass, PassTable, PassType, PassValue } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
 import { FormulaEngineService } from "@hcworkspace/ecui/shared/formula-engine/data-access";
 import { FormulaSearchProvider } from "@hcworkspace/ecui/shared/components";
 import { SuggestionSelection } from '@hcworkspace/ecui/ui-common';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
+import { CancelRunData, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 export enum TakeoffCalculatorStatus {
   None = "none",
@@ -76,13 +78,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Input() canLinkVariables: boolean = false;
   @Input() showAddSubButtons: boolean = true;
   @Input() showPassControls = true;
-
+  @Input() showAutoLinkSwitch = false;
   @Input() containerHeight = 0;
   @Input() heightWithoutVariables = 0;
   @Input() titleHeight = 0;
 
   public showTakeoff2DButton = false;
-
+  
   @Input("isActive") set isActive(newActiveState: boolean) {
     // if activating, set focus
     if (newActiveState && newActiveState !== this.isActiveState) {
@@ -170,6 +172,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       //this.prepareVariableLinkValue(variable, takeoffVariable);
       this.variablesList.push(takeoffVariable);
     });
+
+    if (this.autoLinkEnabled) {
+      this.setAutoLinkToNextVariable(-1);
+    }
   }
 
   // allow consumer of the takeoff calculator to push new values (including links) into the calculator
@@ -276,6 +282,24 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
   
   setSelectedAnnotationGroup(selectedAnnotationGroup: AnnotationGroup) {
+    if (!this.selectedAnnotationGroup && selectedAnnotationGroup) {
+      // no annotation was selected but now something is
+      if (this.autoLinkEnabled) {
+        this.setAutoLink(false);
+        this.showSnackBar("takeoffCalculator.selectedAnnotationTurnsOffAutoLink", {}, SnackbarEntryMessageType.Warning);
+        // // we don't want to do any autolink if something is selected (the user could instead manually link)
+        this.variablesList.forEach(takeoffVariable => {
+          takeoffVariable.isCurrentAutoLink = false;
+          this.resetAutoLinkVariable(takeoffVariable);
+        });
+      }
+    } else if (this.selectedAnnotationGroup && !selectedAnnotationGroup) {
+      // an annotation was previously selected but now no annotation is
+      if (this.autoLinkEnabled) {
+        this.setAutoLinkToNextVariable(-1);
+      }    
+    }
+
     this.selectedAnnotationGroup = selectedAnnotationGroup;
 
     if ( ! this.selectedAnnotationGroup) {
@@ -304,12 +328,14 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   takeoffCalculatorValues: VariableValue[] = []; // keeps track of values generated from Takeoff calc locally
 
   showLinkButtons = false;
+  showShowLinkedButtons = false;
 
+  currentCanvasTool: CanvasTool;
   isAHeaderRow = false;
   @Input() isAnEmptyRow = false;
   @Input() enableTakeoff2D: boolean;
   @Input() itemTitleVisible = false;
-
+  @Input() autoLinkEnabled = false;
   @Output() addToQuantity = new EventEmitter<TakeoffCalculatorResult>();
   @Output() subtractFromQuantity = new EventEmitter<TakeoffCalculatorResult>();
   @Output() updateQuantity = new EventEmitter<TakeoffCalculatorResult>();
@@ -320,7 +346,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Output() onValueChanged = new EventEmitter();
   @Output() takeoff2DButtonClicked = new EventEmitter();
   @Output() isInvalidLink = new EventEmitter<{value: number, unit: string, annotationUnitTypeName: string}>();
-  @Output() selectAnnotationGroup = new EventEmitter<string>()
+  @Output() annotationGroupSelected = new EventEmitter<string>();
+  @Output() autoLinkChanged = new EventEmitter<boolean>();
   
   @ViewChild("variableField") variableField: ElementRef;
   @ViewChild("addSubtract") addSubtract: ElementRef;
@@ -362,6 +389,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   // not sure why we need this, but it probably should be translated
   public missingUnitPlaceholderText = " ";
+
+  currentAnnotationGroupInProgress: AnnotationGroup;
   selectedAnnotationGroup: AnnotationGroup;
   annotationGroups: AnnotationGroup[];
   allUnits: UnitWithCode[];
@@ -395,9 +424,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     private readonly formulaRepository: FormulaRepository,
     private readonly assemblyFormulaRepository: AssemblyFormulaRepository,
     private formulaEngineService: FormulaEngineService,
-    //public takeoffCalculatorService: TakeoffCalculatorService,
     public snackbarService: SnackbarService,
     public stateService: StateService,
+    public readonly graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     public readonly unitRepository: UnitRepository
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
@@ -430,12 +459,20 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.numberOfOutOfSyncPasses = this.getNumberOfOutOfSyncPasses();
     });
 
+    this.graphicalTakeoffApi.canvasTool$.pipe(takeUntil(this.unsubscribe)).subscribe((canvasTool) => {
+      this.canvasToolChanged(canvasTool);
+    });
+
     this.stateService.annotationsSaved$.pipe(takeUntil(this.unsubscribe)).subscribe((annotationsSaved) => {
-      if (!this.selectedAnnotationGroup) {
-        this.selectedAnnotationGroup = this.annotationGroups.find(
-          (annotationGroup) => annotationGroup.id === annotationsSaved.annotationGroupIds[0]
-        );
-      }
+      this.annotationWasCommitted(annotationsSaved);
+    });
+
+    this.stateService.currentAnnotation$.pipe(takeUntil(this.unsubscribe)).subscribe((currentAnnotationGroup) => {
+      this.currentAnnotationGroupChanging(currentAnnotationGroup);
+    });
+
+    this.graphicalTakeoffApi.cancelRunSuccess$.pipe(takeUntil(this.unsubscribe)).subscribe((result) => {
+      this.annotationRunWasCancelled(result);
     });
 
     this.formulaCalculationCompleteSubscription = this.takeoffCalculatorState.formulaCalculationComplete$.subscribe((change) => {
@@ -447,7 +484,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.languageChanged();
   }
 
-  
   isNearlyEqual(value1: number, value2: number): boolean {
     const value1Trimmed = Number(value1.toFixed(3));
     const value2Trimmed = Number(value2.toFixed(3));
@@ -545,7 +581,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   ngOnInit() {
     this.showTakeoff2DButton = this.enableTakeoff2D;
-    this.updateShowLinkButtons();
+    this.updateLinkButtons();
+    this.updateShowLinkedButtons();
     
     if (this.takeoffCalculatorState.status === TakeoffCalculatorStatus.Loading)
       this.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
@@ -561,6 +598,12 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.containerHeight = changes["containerHeight"].currentValue;
       this.heightOfVariablesList.set(this.calcHeightOfVariablesList());
     }
+
+    const autoLinkFieldName = FieldPath.nameof<TakeoffCalculatorComponent>("autoLinkEnabled");
+    const autoLinkChange = changes[autoLinkFieldName];
+    if (autoLinkChange) {
+      this.setAutoLink(autoLinkChange.currentValue);
+    }    
   }
 
   ngOnDestroy() {
@@ -569,13 +612,20 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.formulaCalculationCompleteSubscription.unsubscribe();
   }
 
-  updateShowLinkButtons() {
+  updateLinkButtons() {
     this.showLinkButtons = this.canLinkVariables;
     if ( ! this.showLinkButtons && this.variablesList) {
       this.showLinkButtons = this.variablesList.any(takeoffVariable =>  { return !!takeoffVariable.annotationId; });
     }
   }
 
+  updateShowLinkedButtons() {
+    this.showShowLinkedButtons = this.canLinkVariables;
+    if ( ! this.showShowLinkedButtons && this.variablesList) {
+      this.showShowLinkedButtons = this.variablesList.any(takeoffVariable =>  { return !!takeoffVariable.annotationId; });
+    }
+  }
+ 
   get resultPlaceholder(): string {
     let placeholder = "";
     if (this.takeoffCalculatorState.status === TakeoffCalculatorStatus.Calculating) {
@@ -638,6 +688,11 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   } 
 
   onEnteringVariableValue(event: KeyboardEvent, variable: TakeoffVariable) {
+    if (this.autoLinkEnabled) {
+      variable.isCurrentAutoLink = false;
+      this.resetAutoLinkVariable(variable);
+    }
+    
     // while the user is changeing text, blank out the result
     this.calculationResultLogic.setValueDirect(0);
   }
@@ -853,6 +908,38 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   onFocusVariable(variable: TakeoffVariable) {
+    if (this.autoLinkEnabled) {
+      const currentAutoLinkVariable = this.getCurrentAutoLinkVariable();
+
+      let transferAnnotationToNewVariable = false;
+      if (this.currentAnnotationGroupInProgress) {
+        if (currentAutoLinkVariable && currentAutoLinkVariable != variable && currentAutoLinkVariable.autoLinkInProgressAnnotationId === this.currentAnnotationGroupInProgress.id) {
+          // if the user is in the middle of building an annotation and they switch the current variable focus,
+          // then if the new variable is the same unit type, move the annotation in progress to the new variable
+          transferAnnotationToNewVariable = this.getVariableUnitTypeName(currentAutoLinkVariable.variable) === this.getVariableUnitTypeName(variable.variable);
+          // clear out the variable that was using the in-0progress annotation
+          this.resetAutoLinkVariable(currentAutoLinkVariable);
+          currentAutoLinkVariable.textInputLogic.setValueDirect(0);
+        }
+      }
+
+      this.variablesList.forEach(tv => {
+        tv.isCurrentAutoLink = false;
+        this.resetAutoLinkVariable(tv);
+      });
+      
+      if (!this.selectedAnnotationGroup) {
+        if (this.takeoffVariableIsAutoLinkable(variable)) { 
+          this.setVariableIsAutoLink(variable);
+          if (transferAnnotationToNewVariable) {
+            this.applyAnnotationGroupToTakeoffVariable(variable, this.currentAnnotationGroupInProgress);
+          }
+        } else if (this.currentCanvasTool) {
+          this.clearCanvasTool();
+        }
+      }
+    }
+
     if (variable.textInputLogic.errorCode) {
       const index = this.variablesList.findIndex((item) => item === variable);
       if (index === this.variablesList.length - 1) {
@@ -1160,7 +1247,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
 
-  onFormulaSelectEntered(): void {
+  onFormulaSelectEntered(event?: string): void {
     if (this.formulaSelectLogic.hasValue) {
       const formulaName = this.formulaSelectLogic.value;
       if (formulaName) {
@@ -1195,17 +1282,20 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   onLinkButtonClick(variable: TakeoffVariable) {
-    if (this.canLinkVariables && this.selectedAnnotationGroup) {
+    this.linkTakeoffVariable(variable, this.selectedAnnotationGroup);
+  }
 
-      let result = this.getAnnotationValueByUnit(this.selectedAnnotationGroup, variable.variable.unit);
+  linkTakeoffVariable(variable: TakeoffVariable, annotationGroup: AnnotationGroup) {
+    if (this.canLinkVariables && annotationGroup) {
+      let result = this.getAnnotationValueByUnit(annotationGroup, variable.variable.unit);
       this.linkedVariableAnnotationValue = result.value;
 
       if (this.linkedVariableAnnotationValue) {
         if (variable.textInputLogic.hasError) {
           return;
         }
-        variable.annotationId = this.selectedAnnotationGroup.id;
-        variable.drawingId = this.selectedAnnotationGroup.drawingId;
+        variable.annotationId = annotationGroup.id;
+        variable.drawingId = annotationGroup.drawingId;
         variable.textInputLogic.setValueDirect(this.trimAnnotationValue(this.linkedVariableAnnotationValue));
 
         this.onChangeVariableValue(variable); //this.onLinkingVariable.emit(true);
@@ -1220,14 +1310,19 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     if (this.canLinkVariables) {
       variable.annotationId = undefined;
       variable.drawingId = undefined;
-      variable.textInputLogic.setValueDirect(0); //this.quantityResult.setValueDirect(0);
-      this.onChangeVariableValue(variable); //this.onLinkingVariable.emit(true);
+      variable.textInputLogic.setValueDirect(0); //this.quantityResult.setValueDirect(0); 
+      this.onChangeVariableValue(variable); //this.onLinkingVariable.emit(true); 
+      this.resetAutoLinkVariable(variable);
+      if (this.autoLinkEnabled && this.takeoffVariableIsAutoLinkable(variable)) {
+        this.setVariableIsAutoLink(variable);
+        this.focusHelper.requestFocusOnId(variable.id);      
       }
+    }
   }
 
   onShowLinkButtonClick(variable: TakeoffVariable) {
     if (variable.annotationId) {
-      this.selectAnnotationGroup.emit(variable.annotationId);
+      this.annotationGroupSelected.emit(variable.annotationId);
     }
   }
 
@@ -1461,6 +1556,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         tv.textInputLogic.setValueDirect(tv.variable.initialValue ?? 0); 
         tv.drawingId = undefined; 
         tv.annotationId = undefined;
+        this.resetAutoLinkVariable(tv);
+        tv.isCurrentAutoLink = false;
         this.takeoffCalculatorValues.push(Variable.toVariableValue(tv.variable));
       });
 
@@ -1501,6 +1598,258 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   get editingExistingPass(): boolean {
     return this.passTable && this.passTable.currentPassIndex < this.passTable.passes.length-1;
+  }
+
+  takeoffVariableIsAutoLinkable(takeoffVariable: TakeoffVariable) {
+    if (takeoffVariable.annotationId)
+      return false;  // already linked
+    
+    const unitWithCode = this.allUnits.find(unit => unit.code === takeoffVariable.variable.unit);
+    if ( ! unitWithCode)
+      return false; // no unit
+
+    if (unitWithCode.dimensionTime || unitWithCode.dimensionWeight || unitWithCode.dimensionMoney)
+      return false; 
+
+    // allow count, length, or area
+    return (unitWithCode.dimensionLength < 3);
+  }
+
+  // can send in -1 for start at the top
+  setAutoLinkToNextVariable(currentVariableIndex: number) {
+    if (this.variablesList.length <= 0)
+      return;
+
+    const takeoffVariableCurrentAutoLink = this.getCurrentAutoLinkVariable();
+
+    while (currentVariableIndex < this.variablesList.length-1) {
+      ++currentVariableIndex;
+      const takeoffVariable = this.variablesList[currentVariableIndex];
+      if (this.takeoffVariableIsAutoLinkable(takeoffVariable) && takeoffVariable != takeoffVariableCurrentAutoLink) {
+        this.setVariableIsAutoLink(takeoffVariable);
+        this.focusHelper.requestFocusOnId(takeoffVariable.id);
+        break;
+      }
+    }
+
+    if (takeoffVariableCurrentAutoLink) {
+      this.resetAutoLinkVariable(takeoffVariableCurrentAutoLink);
+      takeoffVariableCurrentAutoLink.isCurrentAutoLink = false;
+    }
+  }
+
+  setVariableIsAutoLink(takeoffVariable: TakeoffVariable) {
+    const variableUnit = this.allUnits.firstOrDefault((unit) => unit.code === takeoffVariable.variable.unit);
+    if (variableUnit && !(variableUnit.dimensionWeight || variableUnit.dimensionTime || variableUnit.dimensionMoney)) {
+      if (variableUnit.dimensionLength === 0) {
+        takeoffVariable.isCurrentAutoLink = true;
+        this.setCanvasTool({ name: AnnotationGroupType.manualCountTakeoff}, false);
+      } else if (variableUnit.dimensionLength === 1) {
+        takeoffVariable.isCurrentAutoLink = true;
+        this.setCanvasTool({ name: AnnotationGroupType.lengthTakeoff}, false);
+      } else if (variableUnit.dimensionLength === 2) {
+        takeoffVariable.isCurrentAutoLink = true;
+        this.setCanvasTool({ name: AnnotationGroupType.areaTakeoff}, false);
+      } 
+    }    
+  }
+
+  getCurrentAutoLinkVariable(): TakeoffVariable | undefined {
+    return this.variablesList.find(takeoffVariable => takeoffVariable.isCurrentAutoLink);
+  }
+
+  resetAutoLinkVariable(takeoffVariable: TakeoffVariable) {
+    takeoffVariable.autoLinkInProgressAnnotationId = undefined;
+    takeoffVariable.textInputLogic.isPendingNumber = false;
+  }
+
+  onAutoLinkClicked() {
+    this.setAutoLink(!this.autoLinkEnabled);
+  }
+
+  setAutoLink(autoLinkEnabled: boolean) {
+    if (this.autoLinkEnabled != autoLinkEnabled) {
+      this.autoLinkEnabled = autoLinkEnabled;
+
+      this.variablesList.forEach(takeoffVariable => {
+        this.resetAutoLinkVariable(takeoffVariable);
+        takeoffVariable.isCurrentAutoLink = false;
+      });
+
+      if (this.autoLinkEnabled) {
+        this.setAutoLinkToNextVariable(-1);
+      }
+
+      this.updateLinkButtons();
+      this.autoLinkChanged.emit(this.autoLinkEnabled);
+    }
+  }
+
+  clearCanvasTool(): void {
+    const emptyTool = { name: undefined} as CanvasTool;
+    this.graphicalTakeoffApi.setCanvasTool(emptyTool, false);
+  }
+
+  setCanvasTool(tool: CanvasTool, isExternal: boolean): void {
+    this.graphicalTakeoffApi.setCanvasTool(tool, isExternal);
+  }
+
+  annotationRunWasCancelled(result: CancelRunData) {
+    if (result) {
+      this.currentAnnotationGroupInProgress = undefined;
+
+      const takeoffVariableCurrentAutoLink = this.variablesList.find(takeoffVariable => takeoffVariable.autoLinkInProgressAnnotationId === result.groupId);
+      if (takeoffVariableCurrentAutoLink) {
+        this.resetAutoLinkVariable(takeoffVariableCurrentAutoLink);
+        takeoffVariableCurrentAutoLink.textInputLogic.setValueDirect(0);
+        this.setVariableIsAutoLink(takeoffVariableCurrentAutoLink);
+      }
+    }
+  }
+  
+  annotationWasCommitted(annotation: { annotationGroupIds: string[]; correlationId: string; }) {
+    const annotationGroup = this.annotationGroups.find((annotationGroup) => annotationGroup.id === annotation.annotationGroupIds[0]);
+
+    this.currentAnnotationGroupInProgress = undefined;
+
+    if (!this.autoLinkEnabled) {
+      // before we added autolink, the two lines below is were here.  It seems like the idea is that a freshly created annotation, even though it is not 
+      // actually selected, should become the "selectedAnnotationGroup" here, presumably so that the user can then link to it
+      if (!this.selectedAnnotationGroup) {
+        this.selectedAnnotationGroup = annotationGroup;
+      }
+    } else {
+      if (annotationGroup) {
+        const takeoffVariableCurrentAutoLink = this.getCurrentAutoLinkVariable();
+        if (takeoffVariableCurrentAutoLink) {
+          let result = this.getAnnotationValueByUnit(annotationGroup, takeoffVariableCurrentAutoLink.variable.unit);
+          if (result.value != undefined) {
+            const index = this.variablesList.indexOf(takeoffVariableCurrentAutoLink);
+            this.linkTakeoffVariable(takeoffVariableCurrentAutoLink, annotationGroup);
+            this.setAutoLinkToNextVariable(index);
+          }
+        }
+      }
+    }
+  }
+
+  currentAnnotationGroupChanging(currentAnnotationGroup: AnnotationGroup) {
+    this.currentAnnotationGroupInProgress = currentAnnotationGroup;
+
+    const takeoffVariableCurrentAutoLink = this.getCurrentAutoLinkVariable();
+    if (takeoffVariableCurrentAutoLink) {
+      this.applyAnnotationGroupToTakeoffVariable(takeoffVariableCurrentAutoLink, currentAnnotationGroup);
+    }
+  }
+
+  applyAnnotationGroupToTakeoffVariable(takeoffVariable: TakeoffVariable, currentAnnotationGroup: AnnotationGroup) {
+    let result = this.getAnnotationValueByUnit(currentAnnotationGroup, takeoffVariable.variable.unit);
+    if (result.value != undefined) {
+      takeoffVariable.autoLinkInProgressAnnotationId = currentAnnotationGroup.id;
+      takeoffVariable.textInputLogic.setValueDirect(result.value);
+      takeoffVariable.textInputLogic.isPendingNumber = false;
+    } else { 
+      // Special case: the annotation service does no report incremental area, we will only get the area when the commit happens.
+      // This is inconsistent with Counts and Lengths and hopefully we can get that changed someday
+      if (result.annotationUnitTypeName === UnitTypeTypeName.Area && this.currentCanvasTool?.name === AnnotationGroupType.areaTakeoff) {
+        takeoffVariable.autoLinkInProgressAnnotationId = currentAnnotationGroup.id;
+        takeoffVariable.textInputLogic.setValueDirect(0);
+        takeoffVariable.textInputLogic.isPendingNumber = true;
+      }
+    }
+  }
+
+  canvasToolChanged(canvasTool: CanvasTool) {
+    const takeoffVariable = this.getCurrentAutoLinkVariable();
+    if (takeoffVariable) {
+      if (!canvasTool) {
+        takeoffVariable.autoLinkPlaceholderKey = "takeoffCalculator.autoLinkVariableNoToolPlaceholder";
+      } else {
+        takeoffVariable.autoLinkCanvasToolMismatch = !this.canVariableUseCanvasTool(takeoffVariable, canvasTool);
+        if (takeoffVariable.autoLinkCanvasToolMismatch)
+          takeoffVariable.autoLinkPlaceholderKey = "takeoffCalculator.autoLinkVariableMismatchToolPlaceholder";
+        else
+          takeoffVariable.autoLinkPlaceholderKey = this.autoLinkPlaceholderKey(canvasTool);
+      }
+    }
+
+    this.currentCanvasTool = canvasTool;
+  }
+
+  autoLinkPlaceholderKey(canvasTool: CanvasTool): string {
+    let key = "";
+    switch( canvasTool.name) {
+      case AnnotationGroupType.autoCountTakeoff:
+      case AnnotationGroupType.manualCountTakeoff: {
+        key = "takeoffCalculator.autoLinkCountVariablePlaceholder"
+        break;
+      }
+
+      case AnnotationGroupType.lengthTakeoff: {
+        key = "takeoffCalculator.autoLinkLengthVariablePlaceholder"
+        break;
+      }
+
+      case AnnotationGroupType.areaTakeoff: {
+        key = "takeoffCalculator.autoLinkAreaVariablePlaceholder"
+        break;
+      }
+    }
+
+    return key;
+  }
+
+  canVariableUseCanvasTool(takeoffVariable: TakeoffVariable, canvasTool: CanvasTool): boolean {
+    let toolDimensionLength: number;
+    switch( canvasTool.name) {
+      case AnnotationGroupType.autoCountTakeoff:
+      case AnnotationGroupType.manualCountTakeoff: {
+        toolDimensionLength = 0;
+        break;
+      }
+
+      case AnnotationGroupType.lengthTakeoff: {
+        toolDimensionLength = 1;
+        break;
+      }
+
+      case AnnotationGroupType.areaTakeoff: {
+        toolDimensionLength = 2;
+        break;
+      }
+    }
+
+    if (toolDimensionLength == undefined)
+      return false;
+
+    const variableUnit = this.allUnits.firstOrDefault((unit) => unit.code === takeoffVariable.variable.unit);
+    if (variableUnit && !(variableUnit.dimensionWeight || variableUnit.dimensionTime || variableUnit.dimensionMoney)) {
+      return toolDimensionLength >= variableUnit.dimensionLength;
+    }
+
+    return false;
+  }
+
+  getVariableAutoLinkIcon(takeoffVariable: TakeoffVariable) {
+    if (takeoffVariable.linked)
+      return takeoffVariable.linkedIcon;
+    
+    if (takeoffVariable.isCurrentAutoLink) {
+      if ( ! this.currentCanvasTool || this.selectedAnnotationGroup)
+        return '';
+      
+      return takeoffVariable.autoLinkCanvasToolMismatch ? TakeoffVariable.linkBrokenIcon : TakeoffVariable.autoLinkIcon
+    }
+
+    return '';
+  }
+
+  getVariablePlaceholder(takeoffVariable: TakeoffVariable) {
+    return !takeoffVariable.isCurrentAutoLink || !!this.selectedAnnotationGroup ? '' : this.translation.translate(takeoffVariable.autoLinkPlaceholderKey);
+  }
+
+  getVariableIsReadonly(takeoffVariable: TakeoffVariable) {
+    return takeoffVariable.isCurrentAutoLink && !!takeoffVariable.autoLinkInProgressAnnotationId;
   }
 }
 
