@@ -14,10 +14,10 @@
       tr.dx-row.dx-data-row.dx-row-inserted {
         &.dx-state-hover td,
         &:hover td {
-          background-color: $col_blue_pale !important;
+          background-color: $col_blue_pale;
   
           & div.dx-template-wrapper {
-            background-color: $col_blue_pale !important;
+            background-color: $col_blue_pale;
           }
         }
       }
