@@ -237,7 +237,7 @@ export class ConnectFileProcessor {
   ): void {
     // Get parent change set directly using the child's parentId
     const parentId = childItem.parentId;
-    
+
     // Get parent change set using the parentId
     const parentChangeSet = changeSetMap.get(parentId);
 
@@ -260,7 +260,7 @@ export class ConnectFileProcessor {
   private createHeaderRecord(childItems: ConnectFileItem[], groupKey: string, modelId: string): ConnectFileItem {
     const firstItem = childItems[0];
     const aggregatedResult = this.aggregateItemProperties(childItems);
-    
+
     // Create the base header record
     const headerRecord: ConnectFileItem = {
       id: modelId ? `${modelId}_${groupKey}` : groupKey,
@@ -273,7 +273,7 @@ export class ConnectFileProcessor {
       jobModelId: modelId || firstItem.jobModelId,
       ...aggregatedResult.aggregatedProperties, // Add all aggregated properties using spread operator
     };
-    
+
     return headerRecord;
   }
 
@@ -354,9 +354,10 @@ export class ConnectFileProcessor {
       for (const key in item) {
         // Skip default fields except count
         if (DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key) && key !== 'count') continue;
-        
+
         const value = item[key];
-        if (value && typeof value === 'object' && 'propertyType' in value && 'value' in value) {
+        // Update the property check condition to properly handle count property
+        if (value && typeof value === 'object' && 'value' in value && (key === 'count' || 'propertyType' in value)) {
           if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
           const clonedProperty = { ...value };
           clonedProperty.isManuallyEdited = false; // Reset manual edit flag from child items
@@ -370,16 +371,16 @@ export class ConnectFileProcessor {
     for (const key in propertyValuesMap) {
       const values = propertyValuesMap[key];
       if (values.length === 0) continue;
-      
+
       const propertyType = values[0].propertyType;
       if (
         propertyType === PropertyType.LengthMeasure ||
         propertyType === PropertyType.AreaMeasure ||
         propertyType === PropertyType.VolumeMeasure ||
-        key === 'count'  // Count is always treated as a summable numeric property
+        key === 'count' // Count is always treated as a summable numeric property
       ) {
         // Sum all values for quantitative properties
-        const sum = values.reduce((acc, v) => acc + (typeof v.value === 'number' ? v.value : 0), 0);
+        const sum = values.reduce((acc, v) => acc + this.parseCountValue(v.value), 0);
         aggregatedProperties[key] = { ...values[0], value: sum };
       } else {
         // For other types, check if all values are the same
@@ -391,7 +392,7 @@ export class ConnectFileProcessor {
 
     return { aggregatedProperties };
   }
-  
+
   /**
    * Recomputes aggregated property values from a set of elements for updating an existing parent item
    * @param elements Array of child ConnectFileItems to aggregate properties from
@@ -407,13 +408,12 @@ export class ConnectFileProcessor {
       for (const key in element) {
         // Only skip default fields except 'count' and 'origin'
         if (DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key) && key !== 'count' && key !== 'origin') continue;
-        
+
         const propValue = element[key];
-        if (propValue && typeof propValue === 'object' && 'propertyType' in propValue && 'value' in propValue) {
+        if (propValue && typeof propValue === 'object' && 'value' in propValue && (key === 'count' || 'propertyType' in propValue)) {
           if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
           propertyValuesMap[key].push(propValue.value);
-        }
-        else {
+        } else {
           // Handle non-property detail values (e.g., primitive fields)
           if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
           propertyValuesMap[key].push(propValue);
@@ -426,16 +426,16 @@ export class ConnectFileProcessor {
     for (const key in propertyValuesMap) {
       const values = propertyValuesMap[key];
       if (values.length === 0) continue;
-      
+
       const propertyType = values[0].propertyType;
       if (
         propertyType === PropertyType.LengthMeasure ||
         propertyType === PropertyType.AreaMeasure ||
         propertyType === PropertyType.VolumeMeasure ||
-        key === 'count'  // Count is always treated as a summable numeric property
+        key === 'count' // Count is always treated as a summable numeric property
       ) {
         // Sum all values for quantitative properties
-        propertyValues[key] = values.reduce((acc, v) => acc + (typeof v === 'number' ? v : 0), 0);
+        propertyValues[key] = values.reduce((acc, v) => acc + this.parseCountValue(v), 0);
       } else {
         // For descriptive properties and origin, check if all values are the same
         const firstVal = values[0];
@@ -446,7 +446,7 @@ export class ConnectFileProcessor {
 
     return { propertyValues };
   }
-  
+
   /**
    * Separates ConnectFileItems into parent and child categories based on parentId
    * @param items Array of ConnectFileItems to segregate

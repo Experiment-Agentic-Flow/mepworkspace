@@ -242,26 +242,23 @@ export class TakeoffItemDataSourceConfig {
         this.quantityTakeoffOPFSService.recomputeItemProperties(childElements)
       );
 
-      // Apply the recomputed values to the parent
-      if (recomputedValues && recomputedValues.propertyValues) {
-        // Update all properties (including count)
-        for (const key in recomputedValues.propertyValues) {
-          if (key in parentItem) {
-            // Apply the value to the existing PropertyDetail object
-            if (parentItem[key] && typeof parentItem[key] === 'object' && 'value' in parentItem[key]) {
-              parentItem[key].value = recomputedValues.propertyValues[key];
-            }
-          }
-        }
+      // Skip update if no recomputed values are available
+      if (!recomputedValues?.propertyValues) {
+        console.warn('No recomputed values available for updating parent item');
+        return;
       }
+      
+      // Apply the recomputed values to the parent
+      this.updateParentPropertiesWithRecomputedValues(parentItem, recomputedValues.propertyValues);
 
-      // Update the parent item in OPFS
-      for (const key in parentItem) {
-        if (PRIMITIVE_FIELDS.includes(key)) continue;
-
-        if (parentItem[key] && typeof parentItem[key] === 'object' && 'value' in parentItem[key]) {
-          await this.quantityTakeoffOPFSService.updateEstimateItem(parentId, key, parentItem[key]);
+      try {
+        const replaceSuccess = await this.quantityTakeoffOPFSService.replaceEstimateItem(parentItem);
+        
+        if (!replaceSuccess) {
+          console.error(`Failed to replace parent item ${parentId} during update after element deletion`);
         }
+      } catch (error) {
+        console.error(`Error replacing parent item ${parentId}:`, error);
       }
     } catch (error) {
       console.error('Error updating parent after element deletion:', error);
@@ -646,5 +643,40 @@ export class TakeoffItemDataSourceConfig {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+  }
+
+  /**
+   * Updates parent item properties with recomputed values from child elements
+   * @param parentItem The parent item to update
+   * @param recomputedValues The recomputed property values from child elements
+   */
+  private updateParentPropertiesWithRecomputedValues(
+    parentItem: ConnectFileItem, 
+    recomputedValues: { [key: string]: any }
+  ): void {
+    // Create a Map for constant-time property lookups
+    const keys = Object.keys(recomputedValues);
+    
+    // Process only keys that exist in the parent item
+    for (const key of keys) {
+      if (!(key in parentItem)) continue;
+      
+      const parentProp = parentItem[key];
+      const recomputedValue = recomputedValues[key];
+      
+      // Handle PropertyDetail objects
+      if (this.isPropertyDetail(parentProp)) {
+        if (parentProp.isManuallyEdited) {
+          // For manually edited properties, only update originalValue
+          parentProp.originalValue = recomputedValue;
+        } else {
+          // For auto-calculated properties, update the value directly
+          parentProp.value = recomputedValue;
+        }
+      } else {
+        // For primitive fields, set the value directly
+        parentItem[key] = recomputedValue;
+      }
+    }
   }
 }

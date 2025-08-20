@@ -9,7 +9,7 @@ export const DEFAULT_PRODUCT_NAME_FIELD = 'Product Name,Product' as keyof Connec
  * Default fields for projection operations
   */
 export const DEFAULT_CONNECT_FILE_ITEM_FIELDS: (keyof ConnectFileItem)[] = [
-  'id',
+  '_id',
   'parentId',
   'itemDescription',
   'itemType',
