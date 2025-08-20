@@ -1183,7 +1183,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
           result.costCenterId
         );
       } else if (value.event === "graphicalTakeoffInitialized") {
-        console.log("graphicalTakeoffInitialized received in estimate view");
         const row = this.viewState.getActiveRow();
         this.spreadSheetSelectedItemChanged(row, true);
       } else if (value.event === "showLinkedItems") {
@@ -2327,7 +2326,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
       if (viewToChangeToId) {
         const view = this.views.firstOrDefault((ev) => ev.id === viewToChangeToId);
-        console.log(view);
         if (view) {
           viewRecTypeIdChanged = view.viewRecTypeId != oldViewInfoViewRecTypeId;
 
@@ -2426,7 +2424,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   confirmSaveViewCancel() {
     const view = this.viewState.getViewInfo();
-    console.log(view);
     if (this.deactivating) {
       // For TakeoffView Save As
       this.restoreView(view);
