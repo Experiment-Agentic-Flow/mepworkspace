@@ -50,12 +50,18 @@ describe('ContactSelectCellTemplateComponent', () => {
 
   const contactsSubject = new BehaviorSubject<Contact[]>(mockContacts);
   const contactsSignal = signal<Contact[]>(mockContacts);
-  
+  const contactSavedSignal = signal<Contact>(null);
+  const isPanelOpenSignal = signal<boolean>(false);
+
   beforeEach(async () => {
     contactsFacade = {
       loadContacts: jest.fn(),
+      closePanel: jest.fn(),
+      openPanel: jest.fn(),
       contacts$: contactsSubject.asObservable(),
-      contacts: contactsSignal
+      contacts: contactsSignal,
+      contactSaved: contactSavedSignal,
+      isPanelOpen: isPanelOpenSignal,
     };
 
     await TestBed.configureTestingModule({
@@ -78,6 +84,13 @@ describe('ContactSelectCellTemplateComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    jest.clearAllMocks();
+    contactSavedSignal.set(null);
+    isPanelOpenSignal.set(false);
+    component.reopenDropdownCell = null;
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -97,6 +110,118 @@ describe('ContactSelectCellTemplateComponent', () => {
     fixture.detectChanges();
 
     expect(component.filteredContacts.length).toBe(0);
+  });
+
+  describe('contactSaved effect', () => {
+    it('should handle saved contact when contactSaved signal emits', () => {
+      jest.spyOn(component, 'onContactChange').mockImplementation(() => {});
+
+      component.reopenDropdownCell = {
+        component: { 
+          cellValue: jest.fn(),
+          columnCount: jest.fn().mockReturnValue(5),
+          getVisibleRows: jest.fn().mockReturnValue([{}, {}, {}]),
+          getCellElement: jest.fn().mockReturnValue({}),
+          focus: jest.fn(),
+          columnOption: jest.fn().mockReturnValue({ allowEditing: true }),
+          editCell: jest.fn()
+        },
+        rowIndex: 0,
+        columnIndex: 0,
+        column: { dataField: 'supplier' },
+        data: { supplier: null }
+      };
+
+      contactSavedSignal.set(mockContacts[0]);
+      fixture.detectChanges();
+      
+      expect(component.contactSaved).toBe(true);
+      expect(component.onContactChange).toHaveBeenCalledWith(mockContacts[0], component.reopenDropdownCell);
+      expect(contactsFacade.closePanel).toHaveBeenCalled();
+    });
+
+    it('should not trigger actions when contactSaved signal is null', () => {
+      jest.spyOn(component, 'onContactChange').mockImplementation(() => {});
+
+      contactSavedSignal.set(null);
+      fixture.detectChanges();
+      
+      expect(component.onContactChange).not.toHaveBeenCalled();
+      expect(contactsFacade.closePanel).not.toHaveBeenCalled();
+    });
+  });
+  
+  describe('isPanelOpen effect', () => {
+    beforeEach(() => {
+      component.reopenDropdownCell = {
+        component: { 
+          cellValue: jest.fn(),
+          columnCount: jest.fn().mockReturnValue(5),
+          getVisibleRows: jest.fn().mockReturnValue([{}, {}, {}]),
+          getCellElement: jest.fn().mockReturnValue({}),
+          focus: jest.fn(),
+          columnOption: jest.fn().mockReturnValue({ allowEditing: true }),
+          editCell: jest.fn()
+        },
+        rowIndex: 0,
+        columnIndex: 0,
+        column: { dataField: 'supplier' },
+        data: { supplier: null }
+      };
+
+      jest.spyOn(component, 'onCellFocusIn').mockImplementation(() => {});
+    });
+    
+    it('should focus cell when panel closes and contact was not saved', () => {
+      // Set panel to open state initially
+      isPanelOpenSignal.set(true);
+      fixture.detectChanges();
+
+      component.contactSaved = false;
+      isPanelOpenSignal.set(false);
+      fixture.detectChanges();
+      
+      expect(component.onCellFocusIn).toHaveBeenCalledWith(component.reopenDropdownCell);
+    });
+    
+    it('should not focus cell when panel is open', () => {
+      // Set panel to closed state initially
+      isPanelOpenSignal.set(false);
+      fixture.detectChanges();
+
+      component.contactSaved = false;
+      isPanelOpenSignal.set(true);
+      fixture.detectChanges();
+      
+      expect(component.onCellFocusIn).not.toHaveBeenCalled();
+      expect(component.contactSaved).toBe(false);
+    });
+    
+    it('should not focus cell when contact was saved', () => {
+      // Set panel to open state initially
+      isPanelOpenSignal.set(true);
+      fixture.detectChanges();
+
+      component.contactSaved = true;
+      isPanelOpenSignal.set(false);
+      fixture.detectChanges();
+      
+      expect(component.onCellFocusIn).not.toHaveBeenCalled();
+      expect(component.contactSaved).toBe(false);
+    });
+    
+    it('should not focus cell when reopenDropdownCell is null', () => {
+      // Set panel to open state initially
+      isPanelOpenSignal.set(true);
+      fixture.detectChanges();
+
+      component.contactSaved = false;
+      component.reopenDropdownCell = null;
+      isPanelOpenSignal.set(false);
+      fixture.detectChanges();
+      
+      expect(component.onCellFocusIn).not.toHaveBeenCalled();
+    });
   });
 
   describe('getContactFormattedName', () => {
@@ -297,7 +422,6 @@ describe('ContactSelectCellTemplateComponent', () => {
 
       expect(preventDefaultSpy).toHaveBeenCalled();
       expect(stopPropagationSpy).toHaveBeenCalled();
-      expect(mockDropdown.close).toHaveBeenCalled();
       expect(component.focusNextCell).toHaveBeenCalledWith(mockCell);
     });
   });
@@ -379,10 +503,30 @@ describe('ContactSelectCellTemplateComponent', () => {
   });
   
   describe('onCreateNewContact', () => {
-    // TODO: Implement contact creation functionality (HON-33073)
-    it('should have a placeholder for contact creation functionality', () => {
-      expect(component.onCreateNewContact).toBeDefined();
+    it('should call openPanel on the contactsFacade', () => {
+      component.onCreateNewContact();
+      expect(contactsFacade.openPanel).toHaveBeenCalled();
+    });
+
+    it('should close the active dropdown if one is open', () => {
+      const mockDropdown = {
+        isOpen: true,
+        close: jest.fn()
+      };
+      
+      jest.spyOn(component as any, 'getDropdownForActiveCell').mockReturnValue(mockDropdown);
+      
+      component.onCreateNewContact();
+      
+      expect(mockDropdown.close).toHaveBeenCalled();
+      expect(contactsFacade.openPanel).toHaveBeenCalled();
+    });
+
+    it('should not attempt to close dropdown if none is available', () => {
+      jest.spyOn(component as any, 'getDropdownForActiveCell').mockReturnValue(null);
+      
       expect(() => component.onCreateNewContact()).not.toThrow();
+      expect(contactsFacade.openPanel).toHaveBeenCalled();
     });
   });
 
@@ -426,12 +570,50 @@ describe('ContactSelectCellTemplateComponent', () => {
   });
 
   describe('UI interaction', () => {
-    it('should clear activeDropdownCellId when dropdown closes', () => {
-      const mockCell = { key: 'cell-123' };
-      component.activeDropdownCellId = 'cell-123';
-      component.onClose(mockCell);
+    describe('onClose', () => {
+      beforeEach(() => {
+        const isPanelOpenSignal = signal<boolean>(false);
+        contactsFacade.isPanelOpen = isPanelOpenSignal;
+        component.updateSearch = jest.fn();
+      });
       
-      expect(component.activeDropdownCellId).toBeNull();
+      it('should clear activeDropdownCellId when dropdown closes', () => {
+        const mockCell = { key: 'cell-123' };
+        component.activeDropdownCellId = 'cell-123';
+        component.onClose(mockCell);
+        
+        expect(component.activeDropdownCellId).toBeNull();
+      });
+
+      it('should set reopenDropdownCell to the provided cell', () => {
+        const mockCell = { key: 'cell-123' };
+        component.onClose(mockCell);
+        
+        expect(component.reopenDropdownCell).toBe(mockCell);
+      });
+      
+      it('should reset search term and update filtered contacts when panel is not open', () => {
+        const mockCell = { key: 'cell-123' };
+        component.searchTerm = 'test';
+        
+        component.onClose(mockCell);
+        
+        expect(component.searchTerm).toBe('');
+        expect(component.updateSearch).toHaveBeenCalledWith('');
+      });
+      
+      it('should not reset search term when contacts panel is open', () => {
+        const isPanelOpenSignal = signal<boolean>(true);
+        contactsFacade.isPanelOpen = isPanelOpenSignal;
+        
+        const mockCell = { key: 'cell-123' };
+        component.searchTerm = 'test';
+        
+        component.onClose(mockCell);
+        
+        expect(component.searchTerm).toBe('test');
+        expect(component.updateSearch).not.toHaveBeenCalled();
+      });
     });
 
     it('should generate unique cell ID', () => {
@@ -458,19 +640,11 @@ describe('ContactSelectCellTemplateComponent', () => {
       jest.useRealTimers();
     });
     
-    it('should set activeDropdownCellId and reset search term', () => {
+    it('should set activeDropdownCellId, update dropdown map, and focus on search input', () => {
       const mockCell = { key: 'cell-123' };
       component.onOpen(mockCell);
       
       expect(component.activeDropdownCellId).toBe('cell-123');
-      expect(component.updateSearch).toHaveBeenCalledWith('');
-      expect(component.searchTerm).toBe('');
-    });
-    
-    it('should update dropdown map and focus on search input', () => {
-      const mockCell = { key: 'cell-123' };
-      component.onOpen(mockCell);
-      
       expect(component.searchInput.nativeElement.focus).not.toHaveBeenCalled();
       
       jest.advanceTimersByTime(50);
@@ -480,6 +654,42 @@ describe('ContactSelectCellTemplateComponent', () => {
   });
 
   describe('focusNextCell', () => {
+    let mockDropdown;
+    
+    beforeEach(() => {
+      mockDropdown = {
+        isOpen: true,
+        close: jest.fn()
+      };
+      
+      component.searchTerm = 'test';
+      component.updateSearch = jest.fn();
+      component.activeDropdownCellId = 'cell-123';
+      jest.spyOn(component as any, 'getDropdownForActiveCell').mockReturnValue(mockDropdown);
+    });
+    
+    it('should close any open dropdown and reset search state', () => {
+      const mockCell = {
+        component: {
+          columnCount: jest.fn().mockReturnValue(5),
+          getVisibleRows: jest.fn().mockReturnValue([{}, {}, {}]),
+          getCellElement: jest.fn().mockReturnValue({}),
+          focus: jest.fn(),
+          columnOption: jest.fn().mockReturnValue({ allowEditing: true }),
+          editCell: jest.fn()
+        },
+        rowIndex: 1,
+        columnIndex: 2
+      };
+      
+      component.focusNextCell(mockCell);
+      
+      expect(mockDropdown.close).toHaveBeenCalled();
+      expect(component.searchTerm).toBe('');
+      expect(component.updateSearch).toHaveBeenCalledWith('');
+      expect(component.activeDropdownCellId).toBeNull();
+    });
+    
     it('should navigate to the next cell in the same row', () => {
       const mockCell = {
         component: {
@@ -561,6 +771,52 @@ describe('ContactSelectCellTemplateComponent', () => {
       
       expect(mockCell.component.getCellElement).toHaveBeenCalledWith(1, 3);
       expect(mockCell.component.focus).toHaveBeenCalled();
+      expect(mockCell.component.editCell).not.toHaveBeenCalled();
+    });
+    
+    it('should handle when dropdown is not available', () => {
+      jest.spyOn(component as any, 'getDropdownForActiveCell').mockReturnValue(null);
+      
+      const mockCell = {
+        component: {
+          columnCount: jest.fn().mockReturnValue(5),
+          getVisibleRows: jest.fn().mockReturnValue([{}, {}, {}]),
+          getCellElement: jest.fn().mockReturnValue({}),
+          focus: jest.fn(),
+          columnOption: jest.fn().mockReturnValue({ allowEditing: true }),
+          editCell: jest.fn()
+        },
+        rowIndex: 1,
+        columnIndex: 2
+      };
+      
+      // Should not throw error
+      expect(() => component.focusNextCell(mockCell)).not.toThrow();
+      
+      // State should still be reset
+      expect(component.searchTerm).toBe('');
+      expect(component.updateSearch).toHaveBeenCalledWith('');
+      expect(component.activeDropdownCellId).toBeNull();
+    });
+    
+    it('should handle when cell element is not available', () => {
+      const mockCell = {
+        component: {
+          columnCount: jest.fn().mockReturnValue(5),
+          getVisibleRows: jest.fn().mockReturnValue([{}, {}, {}]),
+          getCellElement: jest.fn().mockReturnValue(null),
+          focus: jest.fn(),
+          columnOption: jest.fn(),
+          editCell: jest.fn()
+        },
+        rowIndex: 1,
+        columnIndex: 2
+      };
+      
+      component.focusNextCell(mockCell);
+      
+      expect(mockCell.component.getCellElement).toHaveBeenCalledWith(1, 3);
+      expect(mockCell.component.focus).not.toHaveBeenCalled();
       expect(mockCell.component.editCell).not.toHaveBeenCalled();
     });
   });

@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, Input, QueryList, ViewChildren, AfterViewInit, DestroyRef, ViewChild, ElementRef, effect } from '@angular/core';
+import { 
+  ChangeDetectionStrategy, 
+  Component, 
+  Input, 
+  QueryList, 
+  ViewChildren, 
+  AfterViewInit, 
+  DestroyRef, 
+  ViewChild, 
+  ElementRef, 
+  effect 
+} from '@angular/core';
 import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { NgSelectComponent } from '@ng-select/ng-select';

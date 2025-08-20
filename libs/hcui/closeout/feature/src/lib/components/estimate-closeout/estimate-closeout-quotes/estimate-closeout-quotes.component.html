@@ -7,7 +7,11 @@
       (click)="$event.stopPropagation()"
     ></div>
   }
-  <mep-grid id="estimateQuotesGrid" [gridOptions]="gridOptions" [attr.inert]="gridDisabled ? true : null"></mep-grid>
+  <mep-grid 
+    id="estimateQuotesGrid" 
+    [gridOptions]="gridOptions" 
+    [attr.inert]="gridDisabled ? true : null"
+  ></mep-grid>
   <div 
     class="contact-panel-container" 
     (mousedown)="$event.stopPropagation()" 
