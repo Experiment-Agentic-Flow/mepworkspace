@@ -18,6 +18,7 @@ import { AssembliesOrchestratorEffects } from './+state/assemblies-orchestrator.
 import { SignalREffects } from 'ngrx-signalr-core';
 import { AiDesignationsFacade } from './+state/ai-designations/ai-designations.facade';
 import { AiDesignationsOrchestratorEffects } from './+state/ai-designations/ai-designations-orchestrator.effects';
+import { EstimateLineItemService } from './services/estimate-line-item.service';
 
 @NgModule({
   imports: [
@@ -28,7 +29,7 @@ import { AiDesignationsOrchestratorEffects } from './+state/ai-designations/ai-d
     EffectsModule.forFeature([AssembliesEffects, AssembliesOrchestratorEffects, SignalREffects, AiDesignationsOrchestratorEffects]),
   ],
   providers: [
-    AssembliesService, 
+    AssembliesService,
     AssembliesFacade,
     AiDesignationsFacade,
     ContentListManagerService,
@@ -37,7 +38,8 @@ import { AiDesignationsOrchestratorEffects } from './+state/ai-designations/ai-d
     TopazLibraryConverterService,
     TopazAssemblyItemConverterService,
     WorkbenchAssemblyItemConverterService,
-    AssembliesContentSearchProviders
+    AssembliesContentSearchProviders,
+    EstimateLineItemService
   ],
 })
 export class SharedAssembliesDataAccessModule {}

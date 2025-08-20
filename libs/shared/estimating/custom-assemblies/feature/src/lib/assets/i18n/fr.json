@@ -18,6 +18,7 @@
     "deleteButtonDisabledTooltip": "Sélectionner un assemblage à supprimer",
     "deleteDesignationButtonTooltip": "Supprimer une désignation",
     "deleteDesignationButtonDisabledTooltip": "Sélectionnez une désignation à supprimer",
+    "deleteDesignationButtonDisabledDetailedTooltip": "Impossible de supprimer une désignation qui a été supprimée",
     "successDelete": "L'assemblage a été supprimé",
     "failureDelete": "L'assemblage n'a pas été supprimé",
     "successDeleteDesignation": "La désignation a été supprimée avec succès",
