@@ -11,13 +11,16 @@ import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-asse
 import { CommonModule } from '@angular/common';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
   let fixture: ComponentFixture<DesignationsAutoCreateComponent>;
   let aiDesignationsFacade: AiDesignationsFacade;
   let authenticateApi: AuthenticateApi;
-  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let estimatesApi: EstimatesApi;
   
   // Mock translations for testing
   const translations = {
@@ -32,7 +35,11 @@ describe('DesignationsAutoCreateComponent ', () => {
   beforeEach(() => {
     aiDesignationsFacade = MockService(AiDesignationsFacade, {
       showAISchedulesPreviewPanel: signal(false),
-      aiSelectedDrawing: signal(null)
+      aiSelectedDrawing: signal(null),
+    });
+
+     estimatesApi = MockService(EstimatesApi, {
+      selectedEstimateId: signal(null),
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
@@ -51,6 +58,7 @@ describe('DesignationsAutoCreateComponent ', () => {
         MockComponent(DesignationsDrawingThumbnailsListComponent),
         MockComponent(CanvasLayoutComponent),
         MockComponent(CanvasLassoToolbarComponent),
+        MockComponent(AiDesignationsPreviewPanelComponent),
         TranslocoTestingModule.forRoot({
           langs: { en: translations },
           translocoConfig: {
@@ -63,8 +71,9 @@ describe('DesignationsAutoCreateComponent ', () => {
       ],
       providers: [
         { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
-        { provide: AuthenticateApi, useValue: authenticateApi }
-        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi }
+        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
       ],
     }).compileComponents();
     TestBed.overrideComponent(DesignationsAutoCreateComponent, {
@@ -136,38 +145,6 @@ describe('DesignationsAutoCreateComponent ', () => {
       
       expect(aiDesignationsFacade.aiDrawingSelected).toHaveBeenCalledWith(mockDrawing);
       expect(sharedGraphicalTakeoffApi.cancelSelectionRectangle).toHaveBeenCalled();
-    });
-  });
-
-  describe('onImportMockDataButtonClicked', () => {
-    it('should call AiDesignationsFacade.onDrawingThumbnailSelected with selectedDrawing id when clicked', () => {
-      aiDesignationsFacade.aiSelectedDrawing = signal({ id: '123', name: 'Test Drawing', isDigitalDrawing: true } as Drawing);
-
-      initComponent();
-      
-      // Spy on the facade method
-      jest.spyOn(aiDesignationsFacade, 'onDrawingThumbnailSelected');
-      
-      // Call the method with a mock event
-      component.onImportMockDataButtonClicked(new Event('click'));
-      
-      // Verify the facade method was called with the correct ID
-      expect(aiDesignationsFacade .onDrawingThumbnailSelected).toHaveBeenCalledWith('123');
-    });
-    
-    it('should call AiDesignationsFacade.onDrawingThumbnailSelected with undefined when no drawing selected', () => {
-      aiDesignationsFacade.aiSelectedDrawing = signal(null);
-      
-      initComponent();
-      
-      // Spy on the facade method
-      jest.spyOn(aiDesignationsFacade, 'onDrawingThumbnailSelected');
-      
-      // Call the method with a mock event
-      component.onImportMockDataButtonClicked(new Event('click'));
-      
-      // Verify the facade method was called with undefined
-      expect(aiDesignationsFacade.onDrawingThumbnailSelected).toHaveBeenCalledWith(undefined);
     });
   });
 
@@ -244,4 +221,32 @@ describe('DesignationsAutoCreateComponent ', () => {
       expect(cancelSpy).toHaveBeenCalled();
     });
   });
+
+  describe('onSelectionRectangleSubmit', () => {
+      it('should call AiDesignationsFacade.onScheduleSelected with a the drawing id, estimateId and snapshot url', () => {
+        aiDesignationsFacade.aiSelectedDrawing = signal({ id: '123', name: 'Test Drawing', isDigitalDrawing: true } as Drawing);
+        estimatesApi.selectedEstimateId = signal('456');
+
+        initComponent();
+        
+        // Spy on the facade method
+        jest.spyOn(aiDesignationsFacade, 'onScheduleSelected');
+        // Spy on console.log
+        const consoleSpy = jest.spyOn(console, 'log');
+        
+        // Call the method with a mock event
+        component.onSelectionRectangleSubmit({ drawingSnapshotUrl: 'mock-drawing-snapshot-url' });
+        
+        // Verify the facade method was called with the correct ID
+        expect(aiDesignationsFacade .onScheduleSelected).toHaveBeenCalledWith({
+          drawingId: '123',
+          snapshotImageUrl: 'mock-drawing-snapshot-url',
+          estimateId: '456'
+        });
+        expect(consoleSpy).toHaveBeenCalledWith('snapshotUrl', 'mock-drawing-snapshot-url');
+
+         // Clean up
+        consoleSpy.mockRestore();
+      });
+    });
 });

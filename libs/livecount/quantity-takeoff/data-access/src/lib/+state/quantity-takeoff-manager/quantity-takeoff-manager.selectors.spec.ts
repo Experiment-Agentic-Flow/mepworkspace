@@ -156,4 +156,12 @@ describe('Takeoff Labor Selectors', () => {
       expect(result).toBe(true);
     });
   });
+
+  describe('getFieldsToProject', () => {
+    it('should return FieldsToProject  from state', () => {
+      quantityTakeoffManagerState.fieldsToProject  = ['count', 'length'];
+      const result = quantityTakeoffManagerQuery.getFieldsToProject(storeState);
+      expect(result).toEqual(['count', 'length']);
+    });
+  });
 });
