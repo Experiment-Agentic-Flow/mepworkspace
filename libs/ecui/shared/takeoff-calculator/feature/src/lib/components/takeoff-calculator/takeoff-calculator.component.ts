@@ -285,13 +285,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     if (!this.selectedAnnotationGroup && selectedAnnotationGroup) {
       // no annotation was selected but now something is
       if (this.autoLinkEnabled) {
-        this.setAutoLink(false);
+        this.setAutoLinkEnabled(false);
         this.showSnackBar("takeoffCalculator.selectedAnnotationTurnsOffAutoLink", {}, SnackbarEntryMessageType.Warning);
-        // // we don't want to do any autolink if something is selected (the user could instead manually link)
-        this.variablesList.forEach(takeoffVariable => {
-          takeoffVariable.isCurrentAutoLink = false;
-          this.resetAutoLinkVariable(takeoffVariable);
-        });
+        // we don't want to do any autolink if something is selected (the user could instead manually link)
+        this.clearAutoLinkFromAllVariables();
       }
     } else if (this.selectedAnnotationGroup && !selectedAnnotationGroup) {
       // an annotation was previously selected but now no annotation is
@@ -602,7 +599,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     const autoLinkFieldName = FieldPath.nameof<TakeoffCalculatorComponent>("autoLinkEnabled");
     const autoLinkChange = changes[autoLinkFieldName];
     if (autoLinkChange) {
-      this.setAutoLink(autoLinkChange.currentValue);
+      this.setAutoLinkEnabled(autoLinkChange.currentValue);
     }    
   }
 
@@ -690,7 +687,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   onEnteringVariableValue(event: KeyboardEvent, variable: TakeoffVariable) {
     if (this.autoLinkEnabled) {
       variable.isCurrentAutoLink = false;
-      this.resetAutoLinkVariable(variable);
+      variable.resetAutoLinkProgress();
     }
     
     // while the user is changeing text, blank out the result
@@ -917,16 +914,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
           // if the user is in the middle of building an annotation and they switch the current variable focus,
           // then if the new variable is the same unit type, move the annotation in progress to the new variable
           transferAnnotationToNewVariable = this.getVariableUnitTypeName(currentAutoLinkVariable.variable) === this.getVariableUnitTypeName(variable.variable);
-          // clear out the variable that was using the in-0progress annotation
-          this.resetAutoLinkVariable(currentAutoLinkVariable);
+          // clear out the variable that was using the in-progress annotation
+          currentAutoLinkVariable.resetAutoLinkProgress();
           currentAutoLinkVariable.textInputLogic.setValueDirect(0);
         }
       }
 
-      this.variablesList.forEach(tv => {
-        tv.isCurrentAutoLink = false;
-        this.resetAutoLinkVariable(tv);
-      });
+      this.clearAutoLinkFromAllVariables();
       
       if (!this.selectedAnnotationGroup) {
         if (this.takeoffVariableIsAutoLinkable(variable)) { 
@@ -1312,7 +1306,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       variable.drawingId = undefined;
       variable.textInputLogic.setValueDirect(0); //this.quantityResult.setValueDirect(0); 
       this.onChangeVariableValue(variable); //this.onLinkingVariable.emit(true); 
-      this.resetAutoLinkVariable(variable);
+      variable.resetAutoLinkProgress();
       if (this.autoLinkEnabled && this.takeoffVariableIsAutoLinkable(variable)) {
         this.setVariableIsAutoLink(variable);
         this.focusHelper.requestFocusOnId(variable.id);      
@@ -1556,7 +1550,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         tv.textInputLogic.setValueDirect(tv.variable.initialValue ?? 0); 
         tv.drawingId = undefined; 
         tv.annotationId = undefined;
-        this.resetAutoLinkVariable(tv);
+        tv.resetAutoLinkProgress();
         tv.isCurrentAutoLink = false;
         this.takeoffCalculatorValues.push(Variable.toVariableValue(tv.variable));
       });
@@ -1633,7 +1627,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     }
 
     if (takeoffVariableCurrentAutoLink) {
-      this.resetAutoLinkVariable(takeoffVariableCurrentAutoLink);
+      takeoffVariableCurrentAutoLink.resetAutoLinkProgress();
       takeoffVariableCurrentAutoLink.isCurrentAutoLink = false;
     }
   }
@@ -1654,27 +1648,26 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     }    
   }
 
+  clearAutoLinkFromAllVariables() {
+    this.variablesList.forEach(takeoffVariable => {
+      takeoffVariable.isCurrentAutoLink = false;
+      takeoffVariable.resetAutoLinkProgress();
+    });
+  }
+
   getCurrentAutoLinkVariable(): TakeoffVariable | undefined {
     return this.variablesList.find(takeoffVariable => takeoffVariable.isCurrentAutoLink);
   }
 
-  resetAutoLinkVariable(takeoffVariable: TakeoffVariable) {
-    takeoffVariable.autoLinkInProgressAnnotationId = undefined;
-    takeoffVariable.textInputLogic.isPendingNumber = false;
-  }
-
   onAutoLinkClicked() {
-    this.setAutoLink(!this.autoLinkEnabled);
+    this.setAutoLinkEnabled(!this.autoLinkEnabled);
   }
 
-  setAutoLink(autoLinkEnabled: boolean) {
+  setAutoLinkEnabled(autoLinkEnabled: boolean) {
     if (this.autoLinkEnabled != autoLinkEnabled) {
       this.autoLinkEnabled = autoLinkEnabled;
 
-      this.variablesList.forEach(takeoffVariable => {
-        this.resetAutoLinkVariable(takeoffVariable);
-        takeoffVariable.isCurrentAutoLink = false;
-      });
+      this.clearAutoLinkFromAllVariables();
 
       if (this.autoLinkEnabled) {
         this.setAutoLinkToNextVariable(-1);
@@ -1700,7 +1693,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
       const takeoffVariableCurrentAutoLink = this.variablesList.find(takeoffVariable => takeoffVariable.autoLinkInProgressAnnotationId === result.groupId);
       if (takeoffVariableCurrentAutoLink) {
-        this.resetAutoLinkVariable(takeoffVariableCurrentAutoLink);
+        takeoffVariableCurrentAutoLink.resetAutoLinkProgress();
         takeoffVariableCurrentAutoLink.textInputLogic.setValueDirect(0);
         this.setVariableIsAutoLink(takeoffVariableCurrentAutoLink);
       }
@@ -1749,7 +1742,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       takeoffVariable.textInputLogic.setValueDirect(result.value);
       takeoffVariable.textInputLogic.isPendingNumber = false;
     } else { 
-      // Special case: the annotation service does no report incremental area, we will only get the area when the commit happens.
+      // Special case: the annotation facade does not report incremental area, we will only get the area when the commit happens.
       // This is inconsistent with Counts and Lengths and hopefully we can get that changed someday
       if (result.annotationUnitTypeName === UnitTypeTypeName.Area && this.currentCanvasTool?.name === AnnotationGroupType.areaTakeoff) {
         takeoffVariable.autoLinkInProgressAnnotationId = currentAnnotationGroup.id;
