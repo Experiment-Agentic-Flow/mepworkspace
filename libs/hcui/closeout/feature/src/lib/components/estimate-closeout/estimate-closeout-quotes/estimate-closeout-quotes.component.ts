@@ -87,12 +87,24 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
   }
 
   private subscribeToQuoteUpdates() {
-    this.closeoutQuotesFacade.quoteUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
+    this.closeoutQuotesFacade.quoteCostUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
       (this.gridOptions.dataSource as CustomStore).push([{ 
         type: 'update', 
         key: updatedQuoteValues.quoteId, 
         data: {
           cost: updatedQuoteValues.cost,
+          netCost: updatedQuoteValues.netCost,
+          total: updatedQuoteValues.quoteTotal
+        } 
+      }]);
+    });
+
+    this.closeoutQuotesFacade.quoteTaxUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
+      (this.gridOptions.dataSource as CustomStore).push([{ 
+        type: 'update', 
+        key: updatedQuoteValues.quoteId, 
+        data: {
+          tax: updatedQuoteValues.tax,
           netCost: updatedQuoteValues.netCost,
           total: updatedQuoteValues.quoteTotal
         } 

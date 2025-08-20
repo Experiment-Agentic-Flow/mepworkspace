@@ -94,6 +94,13 @@ export class CloseoutService {
       { Id: quoteId, Cost: cost }
     );
   }
+
+   updateQuoteTax(quoteId: string, tax: number): Observable<CloseoutQuote> {
+    return this.httpClient.patch<CloseoutQuote>(
+      `${this.closeoutBaseUri}/quotes/quote`,
+      { Id: quoteId, Tax: tax }
+    );
+  }
   //END QUOTES
 
 

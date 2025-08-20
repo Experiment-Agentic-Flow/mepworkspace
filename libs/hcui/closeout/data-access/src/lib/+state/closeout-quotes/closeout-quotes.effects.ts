@@ -18,6 +18,7 @@ import {
   signalrError,
   findHub,
 } from 'ngrx-signalr-core';
+import { on } from "devextreme/events";
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -133,6 +134,22 @@ export class CloseoutQuotesEffects {
     )
   );
 
+  updateQuoteTax$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateQuoteTax),
+      switchMap(({ quoteId, tax }) =>
+        this.closeoutService.updateQuoteTax(quoteId, tax).pipe(
+          map(() =>
+            CloseoutActions.updateQuoteTaxSent({ quoteId, tax })
+          ),
+          catchError((error) =>
+            of(CloseoutActions.updateQuoteTaxFailure({ quoteId, error }))
+          )
+        )
+      )
+    )
+  );
+
   // --- SIGNALR HUB FOR QUOTE COST UPDATES ---
   listenToQuoteUpdates$ = createEffect(() =>
     this.actionsHub$.pipe(
@@ -153,6 +170,19 @@ export class CloseoutQuotesEffects {
             )
           );
 
+          const onQuoteTaxUpdated$ = hub
+          .on<{ quoteId: string; tax: number; netCost: number; quoteTotal: number }>('QuoteTaxUpdated')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.updateQuoteTaxSuccess({
+                quoteId: payload.quoteId,
+                tax: payload.tax,
+                netCost: payload.netCost,
+                quoteTotal: payload.quoteTotal,
+              })
+            )
+          );
+
         // Listen for errors (optional, if server emits a QuoteCostUpdateError event)
         const onQuoteUpdateError$ = hub
           .on<{ quoteId: string; error: any }>('QuoteCostUpdateError')
@@ -164,6 +194,7 @@ export class CloseoutQuotesEffects {
 
         return merge(
           onQuoteCostUpdated$,
+          onQuoteTaxUpdated$,
           onQuoteUpdateError$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
