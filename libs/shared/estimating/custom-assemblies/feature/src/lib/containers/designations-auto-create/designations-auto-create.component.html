@@ -20,7 +20,7 @@
 
         <mep-canvas-lasso-toolbar *ngIf="showPreviewPanel()" id="canvasLassoToolbar" class="preview-panel-open"></mep-canvas-lasso-toolbar>
         <mep-selection-rectangle-buttons
-          (onSubmit)="onSelectionRectangleSubmit()"
+          (onSubmit)="onSelectionRectangleSubmit($event)"
         ></mep-selection-rectangle-buttons>
         <mep-canvas
           *ngIf="selectedDrawing()"
@@ -50,33 +50,24 @@
     <div id="footer">
         <div id="buttonsContainer">
           <button
-            id="importMockDataButton"
-            type="submit"
-            class="theme-button-primary submit-button"
-            (click)="onImportMockDataButtonClicked($event)"        
+              id="cancelButton"
+              type="button"
+              class="theme-button-outline"
+              (click)="onCancelButtonClicked($event)"
           >
-            Import mock data
+              {{ t('cancel') }}
           </button>
-          
-            <button
-                id="cancelButton"
-                type="button"
-                class="theme-button-outline"
-                (click)="onCancelButtonClicked($event)"
-            >
-                {{ t('cancel') }}
-            </button>
-            <button
-                id="createDesignationsButton"
-                data-test-button="commit"
-                type="submit"
-                class="theme-button-primary submit-button"        
-                form="takeoffPanelForm"
-                data-product-id="commitButton"
-                [disabled]="createDesignationsButtonDisabled"
-            >
-                {{ t('createDesignationsButton') }}
-            </button>
+          <button
+              id="createDesignationsButton"
+              data-test-button="commit"
+              type="submit"
+              class="theme-button-primary submit-button"        
+              form="takeoffPanelForm"
+              data-product-id="commitButton"
+              [disabled]="createDesignationsButtonDisabled"
+          >
+              {{ t('createDesignationsButton') }}
+          </button>
         </div>
     </div>
 </div>
