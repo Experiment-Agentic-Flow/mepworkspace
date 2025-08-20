@@ -21,6 +21,7 @@
         <mep-canvas-lasso-toolbar *ngIf="showPreviewPanel()" id="canvasLassoToolbar" class="preview-panel-open"></mep-canvas-lasso-toolbar>
         <mep-selection-rectangle-buttons
           (onSubmit)="onSelectionRectangleSubmit($event)"
+          [drawingPngPath]="selectedDrawing()?.pngPath"
         ></mep-selection-rectangle-buttons>
         <mep-canvas
           *ngIf="selectedDrawing()"
