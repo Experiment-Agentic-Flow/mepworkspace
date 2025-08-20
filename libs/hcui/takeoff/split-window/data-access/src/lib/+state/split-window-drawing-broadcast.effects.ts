@@ -373,7 +373,10 @@ export class SplitWindowDrawingBroadcastEffects {
     () =>
       this.actions$.pipe(
         ofType(SplitWindowDrawingActions.selectDrawing),
-        map((action) => this.broadcastService.publish(DrawingCommands.selectDrawing({ drawingId: action.drawingId })))
+        map((action) => {
+          this.broadcastService.publish(DrawingCommands.selectDrawing({ drawingId: action.drawingId }));
+          this.broadcastService.publish(AnnotationCommands.loadAnnotationGroupsForDrawing(action.drawingId));
+        })
       ),
     { dispatch: false }
   );
