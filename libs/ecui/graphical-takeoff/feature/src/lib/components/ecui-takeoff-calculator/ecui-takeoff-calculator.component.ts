@@ -12,17 +12,18 @@ import {
   TakeoffCalculatorService,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
-import { RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { BsComponentModalComponent, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { FieldPath, RepositoryByKey, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TranslocoService } from '@jsverse/transloco';
 import { Message } from 'ngx-multi-window';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { PassModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { MultiWindowManager } from '@hcworkspace/ecui/utils-common';
+import { UserAppSettingsGraphicalTakeoff, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 //Note: This component used as template child of existing annotation properties
 @Component({
@@ -64,6 +65,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   selectedAnnotationGroup: AnnotationGroup;
   keepAnnotationSelected: boolean;
 
+  public autoLinkEnabled = false;
   public noItemSelectedMessage = "";
   public addItemOrAssemblyButtonLabel = "";
   public itemCalculatorLabel = "";
@@ -88,8 +90,14 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     public stateService: StateService,
     private translocoService: TranslocoService,
     public takeoffCalculatorService: TakeoffCalculatorService,
+    public userAppSettingManager: UserAppSettingManager,
     private graphicalTakeoffApi: SharedGraphicalTakeoffApi
   ) {
+    this.userAppSettingManager.getSettings().pipe(take(1)).subscribe((userDataModelValue: UserDataModelValue) => {
+      const appData = userDataModelValue?.graphicalTakeoff ?? {} as UserAppSettingsGraphicalTakeoff;
+      this.autoLinkEnabled = appData?.autoLinkEnabled ?? false;
+    });
+
     this.translationLanguageChanged = new TranslationLanguageChanged(translocoService, () => this.languageChanged());
     this.languageChanged();    
   }
@@ -100,6 +108,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
+
     this.stateService.selectedAnnotationGroup$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroup) => {
       //selected annotation is cleared(undefined) on updating annotation during linking process. Do not update the undefined annotation details
       if (!this.keepAnnotationSelected) {
@@ -145,6 +154,13 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.translationLanguageChanged.destroy();
     this.unsubscribe$.next();
+  }
+
+  onAutoLinkChanged(newValue: boolean) {
+    if (this.autoLinkEnabled != newValue) {
+      this.autoLinkEnabled = newValue;
+      this.userAppSettingManager.setSettingByKeys(this.autoLinkEnabled, FieldPath.nameof<UserDataModelValue>("graphicalTakeoff"),  FieldPath.nameof<UserAppSettingsGraphicalTakeoff>("autoLinkEnabled"));
+    }
   }
 
   onAddToQuantity(results: TakeoffCalculatorResult) {
