@@ -683,12 +683,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         filter(() => this.isUpdateFaultToleranceEnabled())
       )
       .subscribe(([annotationsGroupIds, auditTrailExpandedRowDetails]) => {
-        this.reloadGrid();
         auditTrailExpandedRowDetails.forEach((item) => {
           if (item.lineItems.some((lineItem) => annotationsGroupIds.includes(lineItem.annotationGroupId))) {
             this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
           }
         });
+        this.reloadGrid();
       });
 
     combineLatest([
@@ -731,13 +731,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$
       .pipe(withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$), takeUntil(this.unsubscribe$))
       .subscribe(([result, auditTrailExpandedRowDetails]) => {
-        this.reloadGrid();
-
         auditTrailExpandedRowDetails.forEach((item) => {
           if (item.lineItems.some((lineItem) => lineItem.drawingId === result.drawingId)) {
             this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
           }
         });
+        this.reloadGrid();
       });
   }
 
