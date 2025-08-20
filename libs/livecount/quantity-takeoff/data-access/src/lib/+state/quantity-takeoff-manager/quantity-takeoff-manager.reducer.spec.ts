@@ -166,7 +166,10 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     it('should reset quantityTakeoffIdsForDeletion and isTakeoffItemDeleted', () => {
       state.quantityTakeoffIdsForDeletion = ['1', '2'];
       state.isTakeoffItemDeleted = true;
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted());
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted()
+      );
       expect(result.quantityTakeoffIdsForDeletion).toBeUndefined();
       expect(result.isTakeoffItemDeleted).toBeUndefined();
     });
@@ -246,5 +249,18 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       );
       expect(result.connectModelsDataProcessed).toBe(false);
     });
-  })
+  });
+
+  describe('setFieldsToProject', () => {
+    it('should set FieldsToProject to value on setFieldsToProject Action', () => {
+      state.fieldsToProject = undefined;
+      const fields = ['count', 'length', 'area'];
+
+      const result = quantityTakeoffManagerReducer(
+        state,
+        quantityTakeoffManagerAction.setFieldsToProject({ value: fields })
+      );
+      expect(result.fieldsToProject).toEqual(fields);
+    });
+  });
 });

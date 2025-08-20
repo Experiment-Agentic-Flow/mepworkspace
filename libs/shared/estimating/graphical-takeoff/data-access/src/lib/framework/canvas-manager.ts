@@ -1,4 +1,5 @@
 import { Injectable, effect } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationGroup,
@@ -79,7 +80,6 @@ import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provide
 import { CanvasToolsHandler } from './tools/tools.handler';
 import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
 @Injectable({
@@ -152,14 +152,12 @@ export class CanvasManager {
       }
     });
 
-    effect(
-      () => {
-        const toolActive = Boolean(sharedGraphicalTakeoffFacade.canvasTool());
-        if (toolActive) {
-          this.clearSelection();
-        }
+    effect(() => {
+      const toolActive = Boolean(sharedGraphicalTakeoffFacade.canvasTool());
+      if (toolActive) {
+        this.clearSelection();
       }
-    );
+    });
 
     effect(() => {
       sharedGraphicalTakeoffFacade.canvasTool(); // value not used; reset selection on any tool change
@@ -1286,7 +1284,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     this.resumeActiveTool();
-  }   
+  }
 
   undoInRun() {
     ActiveCanvas.canvas.fire(Constants.EVENTS.undoInRun);
@@ -1391,6 +1389,10 @@ export class CanvasManager {
         this.utilities.setObjectSpecialStyle(newShape);
 
         ActiveCanvas.canvas.add(newShape);
+
+        const { workspaceId } = this.workspaceUtil.getDetailScale(newShape);
+        newShape.workspaceId = workspaceId;
+
         resultsToSave.push(newShape);
       }
     }
