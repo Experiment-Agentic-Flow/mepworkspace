@@ -17,7 +17,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepCanvas } from 'fabric/fabric-impl';
-import { MockService } from 'ng-mocks';
+import { Mock, MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import AnnotationsHelper from '../../../../test/annotations/annotations-helper';
@@ -36,6 +36,7 @@ import WorkspaceUtil from '../core/utilities.workspace';
 import { LegendProcessor } from '../legend/legend.processor';
 import { FabricAction } from '../models/fabric-action.enum';
 import { ObjectEventsProcessor } from './object-events.processor';
+import { SelectionRectangleService } from '../../services/selection-rectangle.service';
 
 describe('ObjectEventsProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
@@ -50,6 +51,7 @@ describe('ObjectEventsProcessor', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let selectionRectangleService: SelectionRectangleService;
 
   beforeEach(() => {
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
@@ -63,6 +65,9 @@ describe('ObjectEventsProcessor', () => {
         getObjectGroup: [],
       },
     };
+
+    selectionRectangleService = MockService(SelectionRectangleService);
+    spyOnAllFunctions(selectionRectangleService);
 
     annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
     spyOnAllFunctions(annotationDeleteProcessor);
@@ -142,6 +147,7 @@ describe('ObjectEventsProcessor', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: SelectionRectangleService, useValue: selectionRectangleService },
       ],
     }).inject(ObjectEventsProcessor);
   });
@@ -266,14 +272,14 @@ describe('ObjectEventsProcessor', () => {
               groupId: 'test-group-id',
             },
             canvas: {},
-            groupType: 'selectionRectangle',
+            groupType: MiscFabricGroupType.selectionRectangle,
           };
 
           const args = { target: eventTarget, action: FabricAction.drag };
 
           objectEventsProcessor.onObjectsModified(args);
 
-          expect(sharedGraphicalTakeoffFacade.saveSelectionRectangle).toHaveBeenCalledWith(eventTarget);
+          expect(selectionRectangleService.saveSelectionRectangle).toHaveBeenCalledWith(eventTarget);
         });
 
       it('should not save scale calibration circle', () => {

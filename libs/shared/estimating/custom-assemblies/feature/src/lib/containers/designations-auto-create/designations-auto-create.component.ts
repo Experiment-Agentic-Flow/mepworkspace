@@ -8,6 +8,10 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { of } from 'rxjs';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { AiDesignationsPreviewGridComponent } from '../../components/ai-designations-preview-grid/ai-designations-preview-grid.component';
+import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 
 @Component({
@@ -19,20 +23,20 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
        CommonModule,
        DesignationsDrawingThumbnailsListComponent,
        TranslocoDirective,
-       SharedEstimatingGraphicalTakeoffFeatureModule
+       SharedEstimatingGraphicalTakeoffFeatureModule,
+       AiDesignationsPreviewPanelComponent
+
     ],
     providers: [
         
     ]
 })
 export class DesignationsAutoCreateComponent {
-
   @Output() cancelButtonClicked = new EventEmitter<void>();
   
   //this may need to be implemented once the lasso is working.
   //If not can be removed from here and the html
-   readonly activeAnnotations$ = of([]);
-  
+  readonly activeAnnotations$ = of([]);
   readonly showPreviewPanel = this.aiDesignationsFacade.showAISchedulesPreviewPanel;
   readonly selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing;
 
@@ -48,23 +52,32 @@ export class DesignationsAutoCreateComponent {
   constructor(
     private aiDesignationsFacade: AiDesignationsFacade,
     private authenticateApi: AuthenticateApi,
-  ) {
-  }
-  
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private estimatesApi: EstimatesApi,
+  ) { }
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
     this.aiDesignationsFacade.aiDrawingSelected(drawing);
+    this.sharedGraphicalTakeoffApi.cancelSelectionRectangle();
   }
 
   onCancelButtonClicked(e){
     this.cancelButtonClicked.emit();
   }
 
-  onImportMockDataButtonClicked(e: Event) {
-    this.aiDesignationsFacade.onDrawingThumbnailSelected(this.selectedDrawing()?.id);   
-  }
-
   onCloseSchedulesPanel() {    
     this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
+  }
+
+  onSelectionRectangleSubmit() {
+    console.log('Selection rectangle submitted');
+  }
+
+  onImportMockDataButtonClicked(e: Event) {
+    this.aiDesignationsFacade.onScheduleSelected({
+      drawingId: this.aiDesignationsFacade.aiSelectedDrawing()?.id,
+      snapshotImageUrl: 'mock-drawing-snapshot-url',
+      estimateId: this.estimatesApi.selectedEstimateId(),
+    });
   }
 }

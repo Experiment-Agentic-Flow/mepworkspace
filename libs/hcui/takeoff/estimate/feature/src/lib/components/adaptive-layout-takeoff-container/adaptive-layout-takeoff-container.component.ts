@@ -96,15 +96,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
     this.splitConfig.set(splitConfig);
 
     effect(() => {
-      if (
-        this.activeContainer() === TakeoffContainerType.AuditTrail &&
-        this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail
-      ) {
-        queueMicrotask(() => this.refreshAuditTrail());
-      }
-    });
-
-    effect(() => {
       // This will run only when isSplitAuditTrailMode() changes
       this.isSplitAuditTrailMode();
       this.updateTakeoffLayoutMode();
@@ -191,7 +182,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
     }
   }
 
-  refreshAuditTrail(): void {
+  private refreshAuditTrail(): void {
     if (this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail && this.splitViewAuditTrail) {
       this.splitViewAuditTrail.refreshAuditTrail();
     }

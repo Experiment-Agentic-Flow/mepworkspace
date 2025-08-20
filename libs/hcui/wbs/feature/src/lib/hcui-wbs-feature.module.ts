@@ -1,4 +1,4 @@
-import { WbsNodesResolverService } from './../../../../takeoff/estimate/feature/src/lib/services/wbs-nodes-resolver.service';
+import { WbsNodesResolver } from './services/wbs-nodes-resolver.service';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
@@ -125,7 +125,7 @@ export const estimateWbsRoutes: Route[] = [
       },
     },
     resolve: {
-      WbsNodesResolverService,
+      WbsNodesResolver,
       breadcrumbData: EstimateWbsBreadcrumbResolver,
     },
   },

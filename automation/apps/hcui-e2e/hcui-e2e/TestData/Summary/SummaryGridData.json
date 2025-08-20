@@ -133,11 +133,11 @@
     "Price": "998.09",
     "DiscountMultiplier": "1.000",
     "NetPrice": "998.09",
-    "Labor": "6.000",
+    "Labor": "7.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
     "TotalPrice": "99.81",
-    "TotalLabor": "0.600"
+    "TotalLabor": "0.700"
   },
   // 7
   // *********************** Length based Favorites Trade Service Item ***********************
@@ -346,11 +346,11 @@
     "Price": "0.00",
     "DiscountMultiplier": "",
     "NetPrice": "0.00",
-    "Labor": "0.000",
-    "PriceUnit": "1",
-    "LaborUnit": "1",
+    "Labor": "1.600",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
     "TotalPrice": "0.00",
-    "TotalLabor": "0.000"
+    "TotalLabor": "0.640"
   },
   // 18
   {

@@ -1106,6 +1106,25 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('Labor User Defined Cell Icon Notifications', () => {
+    it('should NOT show cell icon notification if row is designation', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      columnDefinition.labor.dataField = 'labor';
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        column: { dataField: columnDefinition.labor.dataField },
+        data: {
+          labor: 1.23,
+          isDesignation: true,
+        },
+      });
+
+      expect(result).toBeUndefined();
+    });
+
     it('should show cell icon notification if labor is user defined', () => {
       const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
       columnDefinition.labor.dataField = 'labor';
@@ -1146,6 +1165,25 @@ describe('SummaryGridComponent', () => {
   });
 
   describe('Net Price Cell Icon Notifications', () => {
+    it('should NOT show when the current row is designation', () => {
+      const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
+      columnDefinition.netPrice.dataField = 'netPrice';
+
+      const fixture = TestBed.createComponent(SummaryGridComponent);
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const result = mepGrid.gridOptions.extensionMethods.showCellNotification({
+        column: { dataField: columnDefinition.netPrice.dataField },
+        data: {
+          netPrice: 1.23,
+          isDesignation: true,
+        },
+      });
+
+      expect(result).toBeUndefined();
+    });
+
     [{ priceOrigin: PriceOrigin.UserDefined }, { priceOrigin: PriceOrigin.UserDiscounted }].forEach((arg) => {
       it('should show when the net price is user-defined', () => {
         const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
