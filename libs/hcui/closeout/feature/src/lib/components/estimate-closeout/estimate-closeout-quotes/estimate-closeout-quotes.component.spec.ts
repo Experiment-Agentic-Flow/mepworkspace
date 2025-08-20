@@ -173,8 +173,8 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
       expect(component.gridOptions.height).toEqual('100%');  
       expect(component.gridOptions.width).toEqual('100%');   
-      expect(component.gridOptions.toolbarOptions.items[0].id).toEqual('deleteQuote');       
-      expect(component.gridOptions.toolbarOptions.items[1].id).toEqual('createQuote');       
+      expect(component.gridOptions.toolbarOptions.items[0].template).toEqual('deleteAction');       
+      expect(component.gridOptions.toolbarOptions.items[1].template).toEqual('createAction');      
     });
 
     it('should call facade to start signalR connection', () => {
@@ -219,7 +219,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
         estimateId: 'estimateId',
         description: null,
         supplier: null,
-        cost: undefined,
+        cost: null,
         costAdjPercent: null,
         costAdjAmount: null,
         netCost: null,
