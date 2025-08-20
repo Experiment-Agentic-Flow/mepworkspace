@@ -37,7 +37,6 @@ import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/mode
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { ChangeSetDetails } from '../models/change-set-details';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/connect-file.constants';
 
 /**
  * Quantity Takeoff OPFS Service
@@ -365,6 +364,16 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     items[index][propertyName] = propertyValue;
     // 3. Save the updated array back to OPFS
     return await firstValueFrom(this.saveEstimateItems(this.estimatesApi.selectedEstimateId(), items));
+  }
+  
+  /**
+   * Replaces an entire item in the items.json file with an updated version
+   * 
+   * @param updatedItem The updated item to replace the existing one
+   * @returns Promise resolving to true if replacement was successful
+   */
+  async replaceEstimateItem(updatedItem: ConnectFileItem): Promise<boolean> {
+    return this.opfsService.replaceEstimateItem(this.estimateId, updatedItem);
   }
   
 

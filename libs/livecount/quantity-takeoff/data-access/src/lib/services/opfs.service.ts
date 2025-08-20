@@ -357,6 +357,39 @@ export class OPFSService {
   }
 
   /**
+   * Replace an item in the estimate's items.json file
+   * @param estimateId The ID of the estimate
+   * @param updatedItem The updated item to replace the existing one with
+   * @returns Promise resolving to true if replacement was successful, false otherwise
+   */
+  async replaceEstimateItem(estimateId: string, updatedItem: ConnectFileItem): Promise<boolean> {
+    const estimatesDirHandle = await this.getEstimatesDirectory();
+    try {
+      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
+      const fileHandle = await estimateSubDirHandle.getFileHandle('items.json');
+
+      // Load the current records
+      const records: ConnectFileItem[] = await this.loadEstimateFile(estimateId, 'items.json');
+
+      // Find the item index
+      const itemIndex = records.findIndex(record => record.id === updatedItem.id);
+      
+      // Replace the item if found, otherwise add it
+      if (itemIndex >= 0) {
+        records[itemIndex] = updatedItem;
+      } else {
+        records.push(updatedItem);
+      }
+
+      // Write the updated records back to the file
+      return await this.writeJsonToFile(fileHandle, records, `updated item for estimate ${estimateId}`);
+    } catch (err) {
+      console.error(`Failed to replace item ${updatedItem.id} for estimate ${estimateId}:`, err);
+      return false;
+    }
+  }
+
+  /**
    * Gets a specific item or element by ID from an estimate file
    * @param estimateId The ID of the estimate
    * @param recordId The ID of the item or element to retrieve
