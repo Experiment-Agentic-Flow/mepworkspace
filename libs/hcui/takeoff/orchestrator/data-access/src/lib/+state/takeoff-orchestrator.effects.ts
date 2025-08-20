@@ -493,8 +493,11 @@ export class TakeoffOrchestratorEffects {
         switch (action.actionType) {
           case ActionType.addToRun:
           case ActionType.addPoint:
-          case ActionType.modifyAnnotations:
             return TakeoffOrchestratorActions.addToRun({
+              updateTakeoffInformation: action.updateTakeoffInformation,
+            });
+          case ActionType.modifyAnnotations:
+            return TakeoffOrchestratorActions.modifyAnnotations({
               updateTakeoffInformation: action.updateTakeoffInformation,
             });
           case ActionType.includeCount:
@@ -737,6 +740,33 @@ export class TakeoffOrchestratorEffects {
       ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed),
       map((action) => {
         return TakeoffOrchestratorEvents.updateTakeoffByScaleChangeFailed({ drawingId: action.drawingId });
+      })
+    )
+  );
+
+  modifyAnnotations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.modifyAnnotations),
+      switchMap((action) =>
+        this.takeoffOrchestratorService
+          .modifyAnnotations(action.updateTakeoffInformation, this.takeoffOrchestratorApi.transactionIdSignal())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(TakeoffOrchestratorActions.modifyAnnotationsFailed({ errorMessage: error }));
+            })
+          )
+      )
+    )
+  );
+
+  modifyAnnotationsFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.modifyAnnotationsFailed),
+      switchMap((action) => {
+        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
       })
     )
   );
