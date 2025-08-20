@@ -1,7 +1,14 @@
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  AnnotationGroupType,
+  ArrowAnnotation,
+  LengthTakeoffAnnotation,
+  PolygonWorkspaceAnnotation,
+  RectangularWorkspaceAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementsEvents } from '@hcworkspace/shared/estimating/measurements/api';
 import { Measurement } from '@hcworkspace/shared/estimating/measurements/model';
@@ -339,6 +346,56 @@ describe('MeasurementsFacade', () => {
         ] as Measurement[]);
       });
 
+      it('should include workspace names', async () => {
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('test-estimate-id'));
+
+        const fetchedMeasurements = [] as Measurement[];
+        jest.spyOn(measurementService, 'getMeasurementsByEstimateId').mockReturnValue(of(fetchedMeasurements));
+
+        const annotationLoadData = signal<ReturnType<AnnotationsApi['annotationLoadData']>>({
+          drawingId: 'did2',
+          loaded: true,
+          annotationGroups: [
+            {
+              workspaceId: 'rectWorkspaceId',
+              annotations: [{ visible: true, groupType: AnnotationGroupType.lengthTakeoff }],
+            } as AnnotationGroup<LengthTakeoffAnnotation>,
+            {
+              annotations: [
+                {
+                  id: 'rectWorkspaceId',
+                  visible: true,
+                  groupType: AnnotationGroupType.rectangularWorkspace,
+                  label: 'Rect Workspace',
+                },
+              ],
+            } as AnnotationGroup<RectangularWorkspaceAnnotation>,
+            {
+              annotations: [{ visible: true, groupType: AnnotationGroupType.arrow }],
+            } as AnnotationGroup<ArrowAnnotation>,
+            {
+              annotations: [
+                {
+                  id: 'polygonWorkspaceId',
+                  visible: true,
+                  groupType: AnnotationGroupType.polygonWorkspace,
+                  label: 'Polygon Workspace',
+                },
+              ],
+            } as AnnotationGroup<PolygonWorkspaceAnnotation>,
+          ],
+        });
+        jest.spyOn(annotationsApi, 'annotationLoadData').mockImplementation(annotationLoadData);
+
+        TestBed.inject(MeasurementsFacade);
+        await TestBed.inject(ApplicationRef).whenStable();
+
+        expect(measurementsMapper.fromAnnotationGroups).toHaveBeenCalledWith(expect.anything(), {
+          rectWorkspaceId: 'Rect Workspace',
+          polygonWorkspaceId: 'Polygon Workspace',
+        });
+      });
+
       it('should update when loaded annotation groups are empty (last measurement on drawing is deleted)', async () => {
         jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('test-estimate-id'));
 
@@ -463,7 +520,7 @@ describe('MeasurementsFacade', () => {
         });
         await TestBed.inject(ApplicationRef).whenStable(); // run effect updateMeasurementsOnAnnotationChanges
 
-        expect(measurementsMapper.fromAnnotationGroups).toHaveBeenCalledWith([]);
+        expect(measurementsMapper.fromAnnotationGroups).toHaveBeenCalledWith([], {});
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([
           // mid11 is deleted
           // mid12 is deleted

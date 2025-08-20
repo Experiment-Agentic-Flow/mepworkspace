@@ -2198,6 +2198,12 @@ describe('GraphicalTakeoffComponent', () => {
       jest.spyOn(router, 'createUrlTree').mockReturnValue(expectedUrlTree);
       jest.spyOn(router, 'serializeUrl').mockReturnValue('mockSerializeUrl');
 
+      const testDrawingId = 'test-drawing-123';
+      drawingsApi.selectedDrawing = signal({ id: testDrawingId } as Drawing);
+      const mockWindow = { stateOptions: {} };
+
+      jest.spyOn(window, 'open').mockReturnValue(mockWindow as unknown as Window);
+
       fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -2210,6 +2216,7 @@ describe('GraphicalTakeoffComponent', () => {
       expect(window.open).toHaveBeenCalledWith('mockSerializeUrl', '_blank');
       expect(spy).toHaveBeenCalledTimes(1);
       expect(spy).toHaveBeenCalledWith(['split-window-takeoff']);
+      expect(mockWindow.stateOptions).toHaveProperty('selectedDrawingId', testDrawingId);
     });
   });
 

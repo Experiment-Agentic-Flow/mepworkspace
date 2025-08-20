@@ -4,11 +4,11 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal, LOCALE_ID, OnDestroy
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { ActivatedRoute, Params, RouterModule } from '@angular/router';
+import { ActivatedRoute, Params, Router, RouterModule } from '@angular/router';
 import { applyCableChanges, getCableOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
-import { languageEnglish } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { languageEnglish, noExternalNavRequired } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { Observable, Subscription } from 'rxjs';
@@ -22,6 +22,7 @@ import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/sr
 import { ElectricalDomainAuthService } from 'libs/electricaldomain/common/data-access/src/lib/auth.services';
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 
 defineCustomElements();
 
@@ -71,9 +72,12 @@ export class CableComponent {
   hasCpcValidationErrorsSignal: Signal<boolean>;
 
   isApplyEnabled$: Observable<boolean>;
+  private noExternalNavRequired: boolean = false;
 
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, route: ActivatedRoute, private translocoService: TranslocoService,
-    private saveService: ProtectivedeviceSaveService, private uiConfigReaderService: UiConfigReaderService, authService: ElectricalDomainAuthService) {
+    private saveService: ProtectivedeviceSaveService, private uiConfigReaderService: UiConfigReaderService,
+    private protectivedDeviceFacade: ProtectivedeviceFacade, private router: Router) {
+    this.noExternalNavRequired = this.router.getCurrentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.cableId = route.snapshot.paramMap.get('cableId') ?? '';
     this.cable = {} as ViewCable;
@@ -113,12 +117,16 @@ export class CableComponent {
   }
 
   initializeCable(prjId: string, cableId: string): void {
+    if(this.uiConfigReaderService.getUiConfig('cable.navigation.protection').visible && !this.noExternalNavRequired){
+      this.protectivedDeviceFacade.getCombinationOptionsForConductor(prjId, cableId);
+    }
     this.store.dispatch(getCableOptions({ projectId: prjId, cableId: cableId }));
     this.cableFacade.fetchedCable$.pipe().subscribe((cable => {
       if (cable !== null && cable !== undefined) {
         this.cable = cable;
       }
     }));
+    
   }
 
   saveCable(projectId: string, cableId: string, cable: ViewCable): void {
