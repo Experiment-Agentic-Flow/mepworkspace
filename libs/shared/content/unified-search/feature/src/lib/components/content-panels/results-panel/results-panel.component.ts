@@ -194,6 +194,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
 
     component.enableColumnFilter = this.options.enableColumnFilter;
     component.enableMultiSelect = this.options.enableMultiSelect;
+    component.enablePaginationMargin = this.options.enablePaginationMargin;
   };
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {

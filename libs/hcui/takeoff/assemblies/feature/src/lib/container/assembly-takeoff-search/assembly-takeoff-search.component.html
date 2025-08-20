@@ -6,6 +6,7 @@
     [providerIdentifier]="providerIdentifier"
     [pageSize]="pageSize"
     (takeoffClicked)="onTakeoffClicked($event)"
+    [enablePaginationMargin]="enablePaginationMargin"
   ></mep-takeoff-search>
   <ng-container *ngIf="isTakeoffPanelVisible">
     <mep-assembly-takeoff-panel [assemblyCategory]="assemblyCategory"></mep-assembly-takeoff-panel>
