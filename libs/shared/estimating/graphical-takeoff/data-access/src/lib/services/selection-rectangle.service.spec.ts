@@ -21,10 +21,7 @@ describe('SelectionRectangleService', () => {
   let imageService: ImageService;
   let calculate = MockService(Calculate);
   let canvas: MepCanvas;
-
-  let customAssembliesApi = MockService(CustomAssembliesApi,{
-    aiDesignationsSelectedDrawing: signal(<any>{pngPath: 'test-drawing.png'})
-  });
+  
 
   beforeEach(() => {
     ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
@@ -46,7 +43,6 @@ describe('SelectionRectangleService', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: mockSharedGraphicalTakeoffFacade },
         { provide: ImageService, useValue: imageService },
         { provide: Calculate, useValue: calculate },
-        { provide: CustomAssembliesApi, useValue: customAssembliesApi }
       ]
     });
 
@@ -179,7 +175,7 @@ describe('SelectionRectangleService', () => {
        service['selectionRectangleAnnotation'] = mockRectangle;
 
       // Act
-      const result = await service.getSelectionAsImageUrl();
+      const result = await service.getSelectionAsImageUrl("pngPath");
       
       // Assert
        expect(imageService.getCroppedImageDataURLs).toHaveBeenCalled();
@@ -212,7 +208,7 @@ describe('SelectionRectangleService', () => {
         service['selectionRectangleAnnotation'] = mockRectangle;
 
         // Act
-        const result = await service.getSelectionAsImageUrl();
+        const result = await service.getSelectionAsImageUrl("pngPath");
         
         // Assert
         expect(imageService.getCroppedImageDataURLs).not.toHaveBeenCalled();
