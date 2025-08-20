@@ -784,7 +784,7 @@ export class TakeoffOrchestratorEffects {
       this.actions$.pipe(
         ofType(TakeoffOrchestratorEvents.updateTakeoffFailed),
         tap(() => {
-          this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.update.failedUpdate'));
+          this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.update.failedUpdate'));
         })
       ),
     { dispatch: false }
