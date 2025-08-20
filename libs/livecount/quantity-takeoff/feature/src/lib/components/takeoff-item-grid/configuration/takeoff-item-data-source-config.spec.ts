@@ -592,20 +592,22 @@ describe('TakeoffItemDataSourceConfig', () => {
         } as ConnectFileItem,
       ];
 
-      // Mock item retrieval and spy on update method
-      config[`getItemFromOPFS`] = async (key: string) => loadedItems.find((item) => item.id === key);
+      jest.spyOn(config as any, 'getItemFromOPFS').mockImplementation(
+        async (key) => loadedItems.find(item => item.id === key)
+      );
+
       const updateSpy = jest.spyOn(config as any, 'updateEstimateItemOrElementOnOPFS');
 
       // Act - Update the itemDescription
-      const result = await (config as any).applyItemUpdate(null, itemId, { itemDescription: 'updated house value' });
+      const result = await (config as any).applyItemUpdate(null, itemId, { itemDescription: 'updated item description' });
 
       // Assert
-      expect(loadedItems[0].itemDescription).toBe('updated house value');
+      expect(loadedItems[0].itemDescription).toBe('updated item description');
       expect(updateSpy).toHaveBeenCalledWith(loadedItems[0], 'itemDescription', false);
       expect(quantityTakeoffOPFSServiceStub.updateEstimateItem).toHaveBeenCalledWith(
         itemId,
         'itemDescription',
-        'updated house value'
+        'updated item description'
       );
       expect(quantityTakeoffOPFSServiceStub.updateEstimateElement).not.toHaveBeenCalled();
       expect(result).toBe(true);
@@ -636,24 +638,29 @@ describe('TakeoffItemDataSourceConfig', () => {
         } as ConnectFileItem,
       ];
 
-      // Mock retrieval and spy on update method
-      config[`getItemFromOPFS`] = async (key) => loadedItems.find((item) => item.id === key);
-      config[`getElementFromOPFS`] = async (key) => loadedElements.find((element) => element.id === key);
+      jest.spyOn(config as any, 'getItemFromOPFS').mockImplementation(
+        async (key) => loadedItems.find(item => item.id === key)
+      );
+
+      jest.spyOn(config as any, 'getElementFromOPFS').mockImplementation(
+        async (key) => loadedElements.find(element => element.id === key)
+      );
+
       const updateSpy = jest.spyOn(config as any, 'updateEstimateItemOrElementOnOPFS');
 
       // Act - Update element description
       const result = await (config as any).applyItemUpdate(parentId, elementId, {
-        itemDescription: 'updated house value(element)',
+        itemDescription: 'updated item description',
       });
 
       // Assert
-      expect(loadedElements[0].itemDescription).toBe('updated house value(element)'); // Element updated
+      expect(loadedElements[0].itemDescription).toBe('updated item description'); // Element updated
       expect(loadedItems[0].itemDescription).toBe('Parent Description'); // Parent unchanged
       expect(updateSpy).toHaveBeenCalledWith(loadedElements[0], 'itemDescription', true);
       expect(quantityTakeoffOPFSServiceStub.updateEstimateElement).toHaveBeenCalledWith(
         elementId,
         'itemDescription',
-        'updated house value(element)'
+        'updated item description'
       );
       expect(quantityTakeoffOPFSServiceStub.updateEstimateItem).not.toHaveBeenCalled();
       expect(result).toBe(true);
