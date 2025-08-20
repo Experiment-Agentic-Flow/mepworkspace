@@ -49,16 +49,13 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   @Output() onSelectedAnnotationGroup = new EventEmitter<AnnotationGroup>();
 
   selectedEstimateItem: EstimateItemModel;
-  
-  // Items currently visible in the spreadsheet
-  spreadsheetVisibleItems: EstimateItemModel[] = [];
 
   private readonly unsubscribe$ = new Subject<void>();
 
   showInputConsoleMessages = true;
 
   disableItemPicker = false;
-  
+
   showLinkedItemsButton = true;
   disableLinkedItemsButton = false;
 
@@ -69,25 +66,24 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   selectedAnnotationGroup: AnnotationGroup;
   keepAnnotationSelected: boolean;
 
-  public noItemSelectedMessage = "";
-  public addItemButtonLabel = "";
-  public linkedItemsButtonLabel = "";
-  public itemCalculatorLabel = "";
-  public itemCalculatorPassPrefix = "";
+  public noItemSelectedMessage = '';
+  public addItemButtonLabel = '';
+  public linkedItemsButtonLabel = '';
+  public itemCalculatorLabel = '';
+  public itemCalculatorPassPrefix = '';
   public showingPassReview = false;
 
   private noAnnotationSelectedLabel: string;
 
-  get itemCalculatorHeader(): string { 
-    if (this.showingPassReview)
-      return this.itemCalculatorPassPrefix + " - " + this.itemCalculatorLabel;
-    
+  get itemCalculatorHeader(): string {
+    if (this.showingPassReview) return this.itemCalculatorPassPrefix + ' - ' + this.itemCalculatorLabel;
+
     return this.itemCalculatorLabel;
   }
 
   public passesByNumber: { [passNumberAsString: string]: PassModel };
   private translationLanguageChanged: TranslationLanguageChanged;
-  
+
   @ViewChild('ecuiAnnotationPropertiesTakeoff') takeoffCalculator: TakeoffCalculatorComponent;
   showAnnotationDetails = false;
 
@@ -101,10 +97,10 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     private snackbarService: SnackbarService
   ) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translocoService, () => this.languageChanged());
-    this.languageChanged();    
+    this.languageChanged();
   }
 
-  setSelectedEstimateItem(estimateItem : EstimateItemModel) {
+  setSelectedEstimateItem(estimateItem: EstimateItemModel) {
     this.selectedEstimateItem = estimateItem;
     this.passesByNumber = estimateItem ? estimateItem.passesByNumber : {};
   }
@@ -136,8 +132,12 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
         }
         this.estimateItemAddInProgress = false;
       } else if (value.event === 'showLinkedItemsMessage') {
-        this.snackbarService.show('ecui-takeoff-calculator', SnackbarEntryMessageType.Warning,
-           this.translocoService.translate("canvasSidePanel." + value.data.messageKey), SnackbarEntryActionType.None);
+        this.snackbarService.show(
+          'ecui-takeoff-calculator',
+          SnackbarEntryMessageType.Warning,
+          this.translocoService.translate('canvasSidePanel.' + value.data.messageKey),
+          SnackbarEntryActionType.None
+        );
       }
     });
 
@@ -149,14 +149,14 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   }
 
   languageChanged() {
-    this.noItemSelectedMessage = this.translocoService.translate("canvasSidePanel.noItemSelectedMessage");
-    this.itemCalculatorLabel = this.translocoService.translate("canvasSidePanel.itemCalculator");
-    this.itemCalculatorPassPrefix = this.translocoService.translate("passes.passReviewPrefix");
-    this.addItemButtonLabel = this.translocoService.translate("canvasSidePanel.addItemButton");
-    this.linkedItemsButtonLabel = this.translocoService.translate("canvasSidePanel.linkedItemsButton");
-    
+    this.noItemSelectedMessage = this.translocoService.translate('canvasSidePanel.noItemSelectedMessage');
+    this.itemCalculatorLabel = this.translocoService.translate('canvasSidePanel.itemCalculator');
+    this.itemCalculatorPassPrefix = this.translocoService.translate('passes.passReviewPrefix');
+    this.addItemButtonLabel = this.translocoService.translate('canvasSidePanel.addItemButton');
+    this.linkedItemsButtonLabel = this.translocoService.translate('canvasSidePanel.linkedItemsButton');
+
     // Set up warning messages for the linked items functionality
-    this.noAnnotationSelectedLabel = this.translocoService.translate("canvasSidePanel.noAnnotationSelected");
+    this.noAnnotationSelectedLabel = this.translocoService.translate('canvasSidePanel.noAnnotationSelected');
   }
 
   ngOnDestroy(): void {
@@ -282,14 +282,20 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     const annotationGroupId = event;
     this.graphicalTakeoffApi.selectAnnotationsByGroupIds([annotationGroupId], true);
   }
- 
+
   showLinkedItems() {
     if (this.selectedAnnotationGroup) {
-      this.multiWindowsManager.sendMessageToParent('showLinkedItems', { annotationId: this.selectedAnnotationGroup.id });
+      this.multiWindowsManager.sendMessageToParent('showLinkedItems', {
+        annotationId: this.selectedAnnotationGroup.id,
+      });
     } else {
       // Show the warning when no annotation is selected
-       this.snackbarService.show('ecui-takeoff-calculator', SnackbarEntryMessageType.Warning,
-           this.noAnnotationSelectedLabel, SnackbarEntryActionType.None);
+      this.snackbarService.show(
+        'ecui-takeoff-calculator',
+        SnackbarEntryMessageType.Warning,
+        this.noAnnotationSelectedLabel,
+        SnackbarEntryActionType.None
+      );
     }
   }
 }
