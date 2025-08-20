@@ -1,4 +1,4 @@
-import { Component, effect, inject, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnDestroy, OnInit } from '@angular/core';
 import { LibraryTakeoffSearchFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { Observable, Subject } from 'rxjs';
@@ -6,7 +6,6 @@ import { takeUntil } from 'rxjs/operators';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 @Component({
   selector: 'mep-library-takeoff',
@@ -21,9 +20,7 @@ export class LibraryTakeoffSearchComponent implements OnInit, OnDestroy {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
   providerIdentifier = 'library';
   isTakeoffPanelVisible = false;
-  enablePaginationMargin = false;
   private coreTakeoffFacade = inject(CoreTakeoffFacade);
-  private graphicalTakeoffApi = inject(SharedGraphicalTakeoffApi);
   constructor(
     private stateService: HcuiTakeoffLibraryFeatureStateService,
     private libraryTakeoffSearchFacade: LibraryTakeoffSearchFacade
@@ -31,11 +28,6 @@ export class LibraryTakeoffSearchComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.takeoffFinished$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.isTakeoffPanelVisible = false;
     });
-
-    effect(() => {
-      this.enablePaginationMargin = !this.graphicalTakeoffApi.isInitializedCanvasManager();
-    });
-
   }
 
   ngOnInit() {

@@ -47,7 +47,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() showSelectedItemHasNoResultsImage = false;
   @Input() enableMultiSelect = false;
   @Input() showDataLoadError = false;
-  @Input() enablePaginationMargin = false;
 
   private _selectedItems: Array<{ id: string }>;
   filterKey: string = '';
@@ -121,6 +120,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
 
   ngOnInit(): void {
+
     this.gridOptions = cloneDeep(this.config.gridOptions);
 
     this.gridDataSource = new DataSource(
@@ -217,27 +217,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
         selectAllMode: 'page',
       });
     }
-  }
-
-  private setDynamicPagerMargin(): void {
-    setTimeout(() => {
-      if (this.resultsGrid && this.resultsGrid.dxGrid?.instance) {
-        const gridElement = this.resultsGrid.dxGrid.instance.element();
-
-        const pagerElement: HTMLElement = gridElement.querySelector('.dx-datagrid-pager.dx-pager');
-
-        if (pagerElement) {
-          const pagerHeight = pagerElement.offsetHeight;
-
-          this.renderer.setStyle(
-            pagerElement,
-            'marginBottom',
-            `${pagerHeight}px`
-          );
-
-        }
-      }
-    }, 0);
   }
 
   onResultFiltersApplied(filterCategories: Array<ResultFilterCategory>) {
@@ -364,9 +343,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   gridContentReady(_) {
     this.contentReadySubject.next(true);
     this.emitComponentBusy(false);
-    if (this.enablePaginationMargin) {
-      this.setDynamicPagerMargin();
-    }
   }
 
   private selectRows() {

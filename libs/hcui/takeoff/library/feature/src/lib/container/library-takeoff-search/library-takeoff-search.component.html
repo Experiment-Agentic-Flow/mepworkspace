@@ -5,7 +5,6 @@
     [providerConfigs]="providerConfigs$ | async"
     [providerIdentifier]="providerIdentifier"
     (takeoffClicked)="onTakeoffClicked($event)"
-    [enablePaginationMargin]="enablePaginationMargin"
   ></mep-takeoff-search>
   <ng-container *ngIf="isTakeoffPanelVisible">
     <mep-library-takeoff-panel [isAutoFittingsEnabled]="isAutoFittingsEnabled"> </mep-library-takeoff-panel>
