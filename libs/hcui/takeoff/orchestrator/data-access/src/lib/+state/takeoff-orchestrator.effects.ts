@@ -150,9 +150,14 @@ export class TakeoffOrchestratorEffects {
           );
 
         const onUpdateTakeoffSuccess$ = hub
-          .on<{ success: boolean; annotationGroups: AnnotationGroup[] }>('UpdateTakeoffCompleted')
+          .on<{
+            success: boolean;
+            annotationGroups: AnnotationGroup[];
+            estimateLineItemIds: string[];
+          }>('UpdateTakeoffCompleted')
           .pipe(
             mergeMap((updateResultInformation) => {
+              this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.update.successUpdate'));
               const annotationGroupSaveObjects = updateResultInformation.annotationGroups.map(
                 (group) =>
                   ({
@@ -162,7 +167,10 @@ export class TakeoffOrchestratorEffects {
               );
 
               return of(
-                TakeoffOrchestratorEvents.updateTakeoffSuccess({ annotationGroupSaveObjects }),
+                TakeoffOrchestratorEvents.updateTakeoffSuccess({
+                  annotationGroupSaveObjects,
+                  estimateLineItemIds: updateResultInformation.estimateLineItemIds,
+                }),
                 AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects)
               );
             })
@@ -769,5 +777,16 @@ export class TakeoffOrchestratorEffects {
         return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
       })
     )
+  );
+
+  updateTakeoffFailed$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(TakeoffOrchestratorEvents.updateTakeoffFailed),
+        tap(() => {
+          this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.update.failedUpdate'));
+        })
+      ),
+    { dispatch: false }
   );
 }

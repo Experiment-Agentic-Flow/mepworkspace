@@ -15,9 +15,18 @@ export abstract class TakeoffOrchestratorApi {
   abstract unlinkErrorInformation$: Observable<{ errorMessage?: string }>;
   abstract updateScaleInformation$: Observable<{ success: boolean }>;
   abstract isChangeScaleInProgress$: Observable<boolean>;
+  abstract updateTakeoffSuccess$: Observable<{ estimateLineItemIds: string[] }>;
 
   abstract createTakeoffHubConnection(estimateId: string, userId: string, transactionId: string);
   abstract disconnectTakeoffHub(estimateId: string, userId: string, transactionId: string);
-  abstract startDeleteTakeoff(deleteItems: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string });
-  abstract unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId: string });
+  abstract startDeleteTakeoff(deleteItems: {
+    estimateLineItemIdList: string[];
+    annotationGroupIdList: string[];
+    estimateId: string;
+  });
+  abstract unlinkLineItemAnnotation(unlinkItem: {
+    estimateLineItemId: string;
+    estimateId: string;
+    annotationGroupId: string;
+  });
 }

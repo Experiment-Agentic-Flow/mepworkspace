@@ -159,30 +159,6 @@ export class GraphicalTakeoffEffects {
     )
   );
 
-  updateTakeoffSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorEvents.updateTakeoffSuccess),
-      map((action) => {
-        this.toastService.success(
-          this.translocoService.translate('graphicalTakeoffFeature.takeoff.updateTakeoffSuccess')
-        );
-        return GraphicalTakeoffActions.updateTakeoffSuccess({
-          annotationGroupSaveObjects: action.annotationGroupSaveObjects,
-        });
-      })
-    )
-  );
-
-  updateTakeoffFailed$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorEvents.updateTakeoffFailed),
-      map(() => {
-        this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
-        return GraphicalTakeoffActions.updateTakeoffFailed();
-      })
-    )
-  );
-
   updateTakeoffByScaleChangeSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess),

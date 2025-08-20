@@ -20,10 +20,6 @@ export class GraphicalTakeoffFacade {
 
   saveAnnotationsSuccess$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsSuccess);
   saveAnnotationsFailure$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsFailure);
-  updateTakeoffSuccess$: Observable<string[]> = this.actions$.pipe(
-    ofType(GraphicalTakeoffActions.updateTakeoffSuccess),
-    map((action) => action.annotationGroupSaveObjects.map((saveObj) => saveObj.annotationGroup.id))
-  );
 
   updateTakeoffByScaleChangeSuccess$: Observable<boolean> = this.actions$.pipe(
     ofType(GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess)
