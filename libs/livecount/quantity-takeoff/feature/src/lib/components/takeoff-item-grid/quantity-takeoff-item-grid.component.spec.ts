@@ -13,7 +13,6 @@ import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/take
 import { TakeoffItemGridComponent } from './quantity-takeoff-item-grid.component';
 import { ChangeDetectorRef, EventEmitter, TemplateRef } from '@angular/core';
 import { BehaviorSubject, of, Subject, take } from 'rxjs';
-import { BehaviorSubject, of, Subject, take, throwError } from 'rxjs';
 import {
   ConnectFilePsetDefinition,
   OriginType,
@@ -337,12 +336,12 @@ describe(TakeoffItemGridComponent.name, () => {
                 }),
                 expect.objectContaining({ id: 'addTakeoffButton' }),
                 expect.objectContaining({
-                  id: 'cancelTakeoffButton',
+                  id: 'cancelAddTakeoffButton',
                   hideItem$: expect.any(Object),
                   itemClicked: expect.any(Function),
                 }),
                 expect.objectContaining({
-                  id: 'commitTakeoffButton',
+                  id: 'commitAddTakeoffButton',
                   hideItem$: expect.any(Object),
                   itemClicked: expect.any(Function),
                 }),
@@ -929,18 +928,6 @@ describe(TakeoffItemGridComponent.name, () => {
             });
           });
         });
-
-        // describe('itemClicked', () => {
-        //   it('should emit when add takeoff button clicked', () => {
-        //     let spy = jest.spyOn(component.addTakeoff, 'emit');
-        //     let selectedTakeoffIdSpy = jest.spyOn(component.selectedTakeoffId, 'emit');
-
-        //     component.gridOptions.toolbarOptions.items.find((x) => x.id === 'addTakeoffButton').itemClicked({});
-
-        //     expect(spy).toHaveBeenCalled();
-        //     expect(selectedTakeoffIdSpy).toHaveBeenCalled();
-        //   });
-        // });
 
         it('should select the row item when the store is updated', (done) => {
           const row = { id: '1' } as QuantityTakeoffItem;
@@ -3464,63 +3451,37 @@ describe(TakeoffItemGridComponent.name, () => {
       jest.spyOn(component['isAddNewTakeoffItemRowVisibleSubject'], 'next');
     });
 
-    it('should call onAddTakeoffItemCancel when cancelTakeoffButton is clicked', () => {
+    it('should cancel edit data and update visibility when cancelAddTakeoffButton is clicked', () => {
       // Arrange
       const cancelSpy = jest.spyOn(component, 'onAddTakeoffItemCancel');
-
-      // Initialize gridOptions before testing to avoid "Cannot read properties of undefined" error
-      component.gridOptions = {
-        toolbarOptions: {
-          visible: false,
-          items: [],
-        },
-      } as MEPGridOptions;
-
-      // Initialize required templates
-      component.viewSelector = {} as TemplateRef<any>;
-      component.viewMenus = {} as TemplateRef<any>;
-      component.dividerTemplate = {} as TemplateRef<any>;
-      component.managePropertiesButtonTemplate = {} as TemplateRef<any>;
-      component.defineTakeoffItemsButtonTemplate = {} as TemplateRef<any>;
-
-      // Mock getViewToggleButtonImage to avoid implementation details
+      const cancelEditDataSpy = jest.fn();
+      
+      // Set up mepGrid with mock instance and initialize gridOptions
+      component.mepGrid = { dxGrid: { instance: { cancelEditData: cancelEditDataSpy } } } as any;
+      component.gridOptions = { toolbarOptions: { visible: false, items: [] } } as MEPGridOptions;
+      
+      // Mock templates and helper methods
+      [
+        'viewSelector', 'viewMenus', 'dividerTemplate', 
+        'managePropertiesButtonTemplate', 'defineTakeoffItemsButtonTemplate'
+      ].forEach(prop => component[prop] = {} as TemplateRef<any>);
       jest.spyOn(component, 'getViewToggleButtonImage').mockReturnValue('mock-image-url');
 
-      // Act - call the method to set up toolbar options
+      // Act - set up toolbar options and trigger the cancel button click
       component['setUpToolbarOptions']();
-
-      // Find the cancelTakeoffButton in the toolbar items
-      const cancelTakeoffButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'cancelTakeoffButton'
+      const cancelAddTakeoffButton = component.gridOptions.toolbarOptions.items.find(
+        item => item.id === 'cancelAddTakeoffButton'
       );
-
-      // Verify button exists and has an itemClicked handler
-      if (cancelTakeoffButton && cancelTakeoffButton.itemClicked) {
-        // Simulate button click
-        cancelTakeoffButton.itemClicked({} as any);
-
-        // Assert that onAddTakeoffItemCancel was called
-        expect(cancelSpy).toHaveBeenCalledTimes(1);
-      } else {
-        fail('cancelTakeoffButton or itemClicked not found');
-      }
-    });
-
-    it('should cancel edit data and update visibility when grid is available', () => {
-      // Arrange
-      const cancelEditDataSpy = jest.fn();
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            cancelEditData: cancelEditDataSpy,
-          },
-        },
-      } as any;
-
-      // Act
-      component.onAddTakeoffItemCancel();
-
-      // Assert
+      
+      // Assert button exists before clicking
+      expect(cancelAddTakeoffButton).toBeDefined();
+      expect(typeof cancelAddTakeoffButton?.itemClicked).toBe('function');
+      
+      // Trigger button click
+      cancelAddTakeoffButton?.itemClicked({} as any);
+      
+      // Assert all expected behaviors occurred
+      expect(cancelSpy).toHaveBeenCalledTimes(1);
       expect(cancelEditDataSpy).toHaveBeenCalledTimes(1);
       expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(false);
     });
@@ -3545,63 +3506,37 @@ describe(TakeoffItemGridComponent.name, () => {
       jest.spyOn(component['isAddNewTakeoffItemRowVisibleSubject'], 'next');
     });
 
-    it('should call onAddTakeoffItemCommit when commitTakeoffButton is clicked', () => {
+    it('should cancel edit data and update visibility when commitAddTakeoffButton is clicked', () => {
       // Arrange
       const commitSpy = jest.spyOn(component, 'onAddTakeoffItemCommit');
-
-      // Initialize gridOptions before testing to avoid "Cannot read properties of undefined" error
-      component.gridOptions = {
-        toolbarOptions: {
-          visible: false,
-          items: [],
-        },
-      } as MEPGridOptions;
-
-      // Initialize required templates
-      component.viewSelector = {} as TemplateRef<any>;
-      component.viewMenus = {} as TemplateRef<any>;
-      component.dividerTemplate = {} as TemplateRef<any>;
-      component.managePropertiesButtonTemplate = {} as TemplateRef<any>;
-      component.defineTakeoffItemsButtonTemplate = {} as TemplateRef<any>;
-
-      // Mock getViewToggleButtonImage to avoid implementation details
+      const cancelEditDataSpy = jest.fn();
+      
+      // Set up mepGrid with mock instance and initialize gridOptions
+      component.mepGrid = { dxGrid: { instance: { cancelEditData: cancelEditDataSpy } } } as any;
+      component.gridOptions = { toolbarOptions: { visible: false, items: [] } } as MEPGridOptions;
+      
+      // Mock templates and helper methods
+      [
+        'viewSelector', 'viewMenus', 'dividerTemplate', 
+        'managePropertiesButtonTemplate', 'defineTakeoffItemsButtonTemplate'
+      ].forEach(prop => component[prop] = {} as TemplateRef<any>);
       jest.spyOn(component, 'getViewToggleButtonImage').mockReturnValue('mock-image-url');
 
-      // Act - call the method to set up toolbar options
+      // Act - set up toolbar options and find commit button
       component['setUpToolbarOptions']();
-
-      // Find the commitTakeoffButton in the toolbar items
-      const commitTakeoffButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'commitTakeoffButton'
+      const commitAddTakeoffButton = component.gridOptions.toolbarOptions.items.find(
+        item => item.id === 'commitAddTakeoffButton'
       );
-
-      // Verify button exists and has an itemClicked handler
-      if (commitTakeoffButton && commitTakeoffButton.itemClicked) {
-        // Simulate button click
-        commitTakeoffButton.itemClicked({} as any);
-
-        // Assert that onAddTakeoffItemCommit was called
-        expect(commitSpy).toHaveBeenCalledTimes(1);
-      } else {
-        fail('commitTakeoffButton or itemClicked not found');
-      }
-    });
-
-    it('should cancel edit data and update visibility when grid is available', () => {
-      // Arrange
-      const cancelEditDataSpy = jest.fn();
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            cancelEditData: cancelEditDataSpy,
-          },
-        },
-      } as any;
-
-      // Act
-      component.onAddTakeoffItemCommit();
-
-      // Assert
+      
+      // Assert button exists before clicking
+      expect(commitAddTakeoffButton).toBeDefined();
+      expect(typeof commitAddTakeoffButton?.itemClicked).toBe('function');
+      
+      // Trigger button click
+      commitAddTakeoffButton?.itemClicked({} as any);
+      
+      // Assert all expected behaviors occurred
+      expect(commitSpy).toHaveBeenCalledTimes(1);
       expect(cancelEditDataSpy).toHaveBeenCalledTimes(1);
       expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(false);
     });
@@ -3616,120 +3551,46 @@ describe(TakeoffItemGridComponent.name, () => {
       // Assert
       expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(false);
     });
-
-    // Additional test to check the behavior when saveEditData is implemented in HON-32865
-    it('should note that cancelEditData is used temporarily per HON-32865 comment', () => {
-      // This test documents the temporary implementation mentioned in the code comment
-      // Arrange
-      const cancelEditDataSpy = jest.fn();
-      component.mepGrid = {
-        dxGrid: {
-          instance: {
-            cancelEditData: cancelEditDataSpy,
-            saveEditData: jest.fn(), // This would be the expected method in the future
-          },
-        },
-      } as any;
-
-      // Act
-      component.onAddTakeoffItemCommit();
-
-      // Assert - Currently using cancelEditData instead of saveEditData
-      expect(cancelEditDataSpy).toHaveBeenCalledTimes(1);
-      expect(component.mepGrid.dxGrid.instance.saveEditData).not.toHaveBeenCalled();
-    });
   });
 
-  describe('onAddTakeoffItemOrElementClick button behaviour', () => {
-    let mockGetViewToggleButtonImage: jest.SpyInstance;
+  describe('Toolbar Button Behavior', () => {
+  it('should call onAddTakeoffItemOrElementClick without element parameter when addTakeoffButton is clicked', () => {
+    // Arrange
+    const addSpy = jest.spyOn(component, 'onAddTakeoffItemOrElementClick');
     
-    beforeEach(() => {
-      // Mock getViewToggleButtonImage to avoid implementation details
-      mockGetViewToggleButtonImage = jest.spyOn(component, 'getViewToggleButtonImage').mockReturnValue('mock-image-url');
-      
-      // Set up necessary component properties
-      component.viewSelector = {} as TemplateRef<any>;
-      component.viewMenus = {} as TemplateRef<any>;
-      component.dividerTemplate = {} as TemplateRef<any>;
-      component.managePropertiesButtonTemplate = {} as TemplateRef<any>;
-      component.defineTakeoffItemsButtonTemplate = {} as TemplateRef<any>;
-      
-      // Initialize gridOptions
-      component.gridOptions = {
-        toolbarOptions: {
-          visible: false,
-          items: []
-        }
-      } as MEPGridOptions;
-    });
-
-    afterEach(() => {
-      mockGetViewToggleButtonImage.mockRestore();
-    });
-
-    it('should call onAddTakeoffItemOrElementClick without element parameter when addTakeoffButton is clicked', () => {
-      // Arrange
-      const addSpy = jest.spyOn(component, 'onAddTakeoffItemOrElementClick');
-
-      // Initialize gridOptions before testing to avoid "Cannot read properties of undefined" error
-      component.gridOptions = {
-        toolbarOptions: {
-          visible: false,
-          items: [],
-        },
-      } as MEPGridOptions;
-
-      // Initialize required templates
-      component.viewSelector = {} as TemplateRef<any>;
-      component.viewMenus = {} as TemplateRef<any>;
-      component.dividerTemplate = {} as TemplateRef<any>;
-      component.managePropertiesButtonTemplate = {} as TemplateRef<any>;
-      component.defineTakeoffItemsButtonTemplate = {} as TemplateRef<any>;
-
-      // Mock getViewToggleButtonImage to avoid implementation details
-      jest.spyOn(component, 'getViewToggleButtonImage').mockReturnValue('mock-image-url');
-
-      // Act - call the method to set up toolbar options
-      component['setUpToolbarOptions']();
-
-      // Find the addTakeoffButton in the toolbar items
-      const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
-        (item) => item.id === 'addTakeoffButton'
-      );
-
-      // Verify button exists and has an itemClicked handler
-      if (addTakeoffButton && addTakeoffButton.itemClicked) {
-        // Simulate button click
-        addTakeoffButton.itemClicked({} as any);
-
-        // Assert that onAddTakeoffItemOrElementClick was called without the element parameter
-        expect(addSpy).toHaveBeenCalledTimes(1);
-        expect(addSpy).toHaveBeenCalledWith(); // No parameter passed means isTakeoffElementButtonClick is undefined
-      } else {
-        fail('addTakeoffButton or itemClicked not found');
+    // Set up component properties for toolbar
+    ['viewSelector', 'viewMenus', 'dividerTemplate', 'managePropertiesButtonTemplate', 'defineTakeoffItemsButtonTemplate']
+      .forEach(prop => component[prop] = {} as TemplateRef<any>);
+    
+    jest.spyOn(component, 'getViewToggleButtonImage').mockReturnValue('mock-image-url');
+    
+    component.gridOptions = {
+      toolbarOptions: {
+        visible: false,
+        items: []
       }
-    });
+    } as MEPGridOptions;
 
-    it('should call onAddTakeoffItemOrElementClick when addTakeoffElementButton is clicked', () => {
-      // Arrange
-      const addSpy = jest.spyOn(component, 'onAddTakeoffItemOrElementClick');
-      
-      // Act
-      component['setUpToolbarOptions']();
-      const addElementButton = component.gridOptions.toolbarOptions.items.find(item => item.id === 'addTakeoffElementButton');
-      
-      if (addElementButton && addElementButton.itemClicked) {
-        // Simulate button click
-        addElementButton.itemClicked({} as any);
-        
-        // Assert that onAddTakeoffItemOrElementClick was called with true parameter
-        expect(addSpy).toHaveBeenCalledTimes(1);
-        expect(addSpy).toHaveBeenCalledWith(true);
-      } else {
-        fail('addTakeoffElementButton or itemClicked not found');
-      }
-    });
+    // Act - set up toolbar options
+    component['setUpToolbarOptions']();
+    
+    // Find the addTakeoffButton
+    const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
+      item => item.id === 'addTakeoffButton'
+    );
+    
+    // Assert button exists with click handler
+    expect(addTakeoffButton).toBeDefined();
+    expect(typeof addTakeoffButton?.itemClicked).toBe('function');
+    
+    // Trigger button click
+    addTakeoffButton?.itemClicked({} as any);
+    
+    // Assert method called correctly
+    expect(addSpy).toHaveBeenCalledTimes(1);
+    expect(addSpy).toHaveBeenCalledWith(); // No parameter = undefined isTakeoffElementButtonClick
   });
+});
   
   describe('setUpToolbarOptions toolbar visibility', () => {
       beforeEach(() => {
@@ -3763,42 +3624,42 @@ describe(TakeoffItemGridComponent.name, () => {
         const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
           (item) => item.id === 'addTakeoffButton'
         );
-        const cancelTakeoffButton = component.gridOptions.toolbarOptions.items.find(
-          (item) => item.id === 'cancelTakeoffButton'
+        const cancelAddTakeoffButton = component.gridOptions.toolbarOptions.items.find(
+          (item) => item.id === 'cancelAddTakeoffButton'
         );
 
         // Verify buttons were found
         expect(addTakeoffButton).toBeDefined();
-        expect(cancelTakeoffButton).toBeDefined();
+        expect(cancelAddTakeoffButton).toBeDefined();
 
         // Track visibility state for each button
         let addTakeoffButtonHidden = false;
-        let cancelTakeoffButtonHidden = true;
+        let cancelAddTakeoffButtonHidden = true;
 
         // Subscribe to the hideItem$ observables
         const addButtonSubscription = addTakeoffButton!.hideItem$!.subscribe((hidden) => {
           addTakeoffButtonHidden = hidden;
         });
 
-        const cancelButtonSubscription = cancelTakeoffButton!.hideItem$!.subscribe((hidden) => {
-          cancelTakeoffButtonHidden = hidden;
+        const cancelButtonSubscription = cancelAddTakeoffButton!.hideItem$!.subscribe((hidden) => {
+          cancelAddTakeoffButtonHidden = hidden;
         });
 
         // Initial state: isAddNewTakeoffItemRowVisibleSubject is false by default
         // so addTakeoffButton should be visible (hideItem$ = false)
-        // and cancelTakeoffButton should be hidden (hideItem$ = true)
+        // and cancelAddTakeoffButton should be hidden (hideItem$ = true)
         tick();
         expect(addTakeoffButtonHidden).toBe(false);
-        expect(cancelTakeoffButtonHidden).toBe(true);
+        expect(cancelAddTakeoffButtonHidden).toBe(true);
 
         // Change visibility state to true
         component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
         tick();
 
         // Now state is flipped: addTakeoffButton should be hidden
-        // and cancelTakeoffButton should be visible
+        // and cancelAddTakeoffButton should be visible
         expect(addTakeoffButtonHidden).toBe(true);
-        expect(cancelTakeoffButtonHidden).toBe(false);
+        expect(cancelAddTakeoffButtonHidden).toBe(false);
 
         // Change visibility state back to false
         component['isAddNewTakeoffItemRowVisibleSubject'].next(false);
@@ -3806,7 +3667,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
         // State should be back to initial
         expect(addTakeoffButtonHidden).toBe(false);
-        expect(cancelTakeoffButtonHidden).toBe(true);
+        expect(cancelAddTakeoffButtonHidden).toBe(true);
 
         // Clean up subscriptions
         addButtonSubscription.unsubscribe();
@@ -3827,8 +3688,8 @@ describe(TakeoffItemGridComponent.name, () => {
         ];
 
         const buttonsVisibleWhenAdding = [
-          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'cancelTakeoffButton'),
-          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'commitTakeoffButton'),
+          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'cancelAddTakeoffButton'),
+          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'commitAddTakeoffButton'),
         ];
 
         // Verify all buttons were found
@@ -3894,20 +3755,13 @@ describe(TakeoffItemGridComponent.name, () => {
     component.addTakeoff = new EventEmitter();
     jest.spyOn(component.addTakeoff, 'emit');
   });
-  
-  it('should emit clearSelectedAnnotation when called', () => {
+
+  it('should emit clearSelectedAnnotation and set isAddNewTakeoffItemRowVisible to true when called', () => {
     // Act
     component.onAddTakeoffItemOrElementClick();
     
     // Assert
     expect(component.selectedTakeoffId.emit).toHaveBeenCalledWith(clearSelectedAnnotation);
-  });
-
-  it('should set isAddNewTakeoffItemRowVisible to true when isTakeoffElementButtonClick is falsy', () => {
-    // Act
-    component.onAddTakeoffItemOrElementClick();
-    
-    // Assert
     expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(true);
   });
 

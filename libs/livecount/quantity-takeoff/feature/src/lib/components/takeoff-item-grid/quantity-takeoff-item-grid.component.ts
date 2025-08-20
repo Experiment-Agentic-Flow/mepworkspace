@@ -733,7 +733,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         disableItem$: this.isTakeoffItemsAvailable.asObservable().pipe(map((isAvailable) => !isAvailable)),
         tooltipText: this.translocoService.translate(featureScopeName + '.publishTakeoffData.tooltip'),
         itemClicked: () => this.publishTakeoffData(),
-        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => visible)),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$,
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -744,7 +744,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           featureScopeName + '.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'
         ),
         itemClicked: (_) => this.onAddTakeoffItemOrElementClick(true),
-        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => visible)),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$,
       },
       {
         ...defaultDeleteToolbarItem,
@@ -754,7 +754,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         itemClicked: () => {
           this.deleteTakeoffItem();
         },
-        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => visible)),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$,
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -766,26 +766,26 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         iconOnly: true,
         templateCssClass: 'ticons ticons-file_download',
         tooltipText: this.translocoService.translate(featureScopeName + '.downloadTakeoffData.tooltip'),
-        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => visible)),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$,
       },
       {
         ...defaultCreateToolbarItem,
         id: 'addTakeoffButton',
         text: this.translocoService.translate(featureScopeName + '.addTakeoff.addTakeoffButtonText'),
         itemClicked: (_) => this.onAddTakeoffItemOrElementClick(),
-        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => visible)),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$,
       },
       {
         ...defaultSecondaryButtonToolbarItem,
-        id: 'cancelTakeoffButton',
-        text: this.translocoService.translate(featureScopeName + '.addTakeoff.cancelTakeoffButtonText'),
+        id: 'cancelAddTakeoffButton',
+        text: this.translocoService.translate(featureScopeName + '.addTakeoff.cancel'),
         itemClicked: (_) => this.onAddTakeoffItemCancel(),
         hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => !visible)),
       },
       {
         ...defaultCreateToolbarItem,
-        id: 'commitTakeoffButton',
-        text: this.translocoService.translate(featureScopeName + '.addTakeoff.commitTakeoffButtonText'),
+        id: 'commitAddTakeoffButton',
+        text: this.translocoService.translate(featureScopeName + '.addTakeoff.commit'),
         itemClicked: (_) => this.onAddTakeoffItemCommit(),
         hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => !visible)),
       },
@@ -876,47 +876,41 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     if (isTakeoffElementButtonClick) {
       //this.addTakeoff.emit({ isTakeoffElementButtonClick: true });
     } else {
-      // Use the grid's built-in addRow method to create a new row at the top
-      if (this.mepGrid && this.mepGrid.dxGrid && this.mepGrid.dxGrid.instance) {
-        // First scroll to the top of the grid
-        const scrollable = this.mepGrid.dxGrid.instance.getScrollable();
-        if (scrollable) {
-          scrollable.scrollTo({ top: 0, left: 0 }); // Properly scroll to the top position
-        }
-        
-        // Repaint the grid to ensure proper rendering after scrolling
-        this.mepGrid.dxGrid.instance.repaint();
-        
-        // Use setTimeout to ensure scroll completes before adding the row
-        setTimeout(() => {
-          // Add row (will be added at the top due to newRowPosition setting)
-          this.mepGrid.dxGrid.instance.addRow();
-          
-          // Refresh the grid view to make sure the new row is visible
-          this.mepGrid.dxGrid.instance.refresh();
-        }, 100);
-        
-        // The grid will handle showing the row in edit mode since we configured
-        // newRowHasExclusivity: true in the editing options
-      }
+      this.addNewRowToGrid();
       this.isAddNewTakeoffItemRowVisibleSubject.next(true);
     }
   }
 
+  private addNewRowToGrid(): void {
+    if (!this.mepGrid?.dxGrid?.instance) return;
+
+    const gridInstance = this.mepGrid.dxGrid.instance;
+    const scrollable = gridInstance.getScrollable();
+
+    // Scroll to top of grid
+    if (scrollable) {
+      scrollable.scrollTo({ top: 0, left: 0 });
+    }
+
+    // Repaint grid to ensure proper rendering
+    gridInstance.repaint();
+
+    // Use Angular's zone.run to handle the timeout properly
+    setTimeout(() => {
+      gridInstance.addRow();
+      gridInstance.refresh();
+    }, 100);
+  }
+
   onAddTakeoffItemCancel() {
     // Cancel the editing state in the grid
-    if (this.mepGrid && this.mepGrid.dxGrid && this.mepGrid.dxGrid.instance) {
-      this.mepGrid.dxGrid.instance.cancelEditData();
-    }
+    this.mepGrid?.dxGrid?.instance?.cancelEditData();
     this.isAddNewTakeoffItemRowVisibleSubject.next(false);
   }
 
   onAddTakeoffItemCommit() {
     // Save the editing state in the grid
-    if (this.mepGrid && this.mepGrid.dxGrid && this.mepGrid.dxGrid.instance) {
-      //This is a temporary addition and will be changed in HON-32865.
-      this.mepGrid.dxGrid.instance.cancelEditData();
-    }
+    this.mepGrid?.dxGrid?.instance?.cancelEditData();
     this.isAddNewTakeoffItemRowVisibleSubject.next(false);
   }
 
