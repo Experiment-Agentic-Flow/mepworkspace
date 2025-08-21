@@ -79,6 +79,12 @@ export class MainComponent {
     });
   }
 
+  clearJob() {
+    this.jobId.set('');
+    localStorage.removeItem('jobId');
+    location.href = '/login';
+  }
+
   setJobActive() {
     const jobId = this.jobId();
     if (!jobId) {
