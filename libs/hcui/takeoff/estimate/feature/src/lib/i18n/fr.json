@@ -117,7 +117,7 @@
     "failedUnlink": "Erreur lors de l'association de l'article à l'annotation"
   },
   "update": {
-    "successUpdate": "Takeoff successfully updated",
+    "successUpdate": "Mise à jour du relevé de quantités réussie",
     "failedUpdate": "Erreur lors de la validation des annotations et de l'offre des articles à saisir"
   },
   "linkAnnotation": {
