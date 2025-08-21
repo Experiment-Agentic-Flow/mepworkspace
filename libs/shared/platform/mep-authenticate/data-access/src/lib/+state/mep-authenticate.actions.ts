@@ -8,6 +8,10 @@ export enum MepAuthenticateActionTypes {
   SetToken = '[MepAuthenticate] SetToken',
   TokenRefreshSuccess = '[MepAuthenticate] Token Refresh Success',
   TokenRefreshFailed = '[MepAuthenticate] Token Refresh Failed',
+  // The token refresh was delegated to another tab
+  TokenRefreshDelegated = '[MepAuthenticate] Token Refresh Delegated',
+  // The token refresh which was delegated to another tab was successful. Used to reschedule the token refresh in the current tab.
+  TokenRefreshDelegatedSuccess = '[MepAuthenticate] Token Refresh Delegated Success',
   CLEAR_TOKEN = '[MepAuthenticate] ClearToken',
   GetSession = '[MepAuthenticate] GetSession',
   DeleteSession = '[MepAuthenticate] DeleteSession',
@@ -31,6 +35,16 @@ export class SetToken implements Action {
 
 export class TokenRefreshSuccess implements Action {
   readonly type = MepAuthenticateActionTypes.TokenRefreshSuccess;
+  constructor(public payload: { refreshedToken: SessionToken; expiredToken: SessionToken }) {}
+}
+
+export class TokenRefreshDelegated implements Action {
+  readonly type = MepAuthenticateActionTypes.TokenRefreshDelegated;
+  constructor(public expiringToken: SessionToken) {}
+}
+
+export class TokenRefreshDelegatedSuccess implements Action {
+  readonly type = MepAuthenticateActionTypes.TokenRefreshDelegatedSuccess;
   constructor(public payload: { refreshedToken: SessionToken; expiredToken: SessionToken }) {}
 }
 
