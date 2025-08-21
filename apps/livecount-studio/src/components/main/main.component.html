@@ -40,7 +40,10 @@
       }
     </select>
   </label>
-  <input type="text" [(ngModel)]="jobId" name="jobId" autocomplete="on" />
+  <div style="display: flex">
+    <input style="flex: 1" type="text" [(ngModel)]="jobId" placeholder="Job ID" name="jobId" autocomplete="on" />
+    <button style="font-size: 12px" (click)="clearJob()">clear</button>
+  </div>
   <button [disabled]="!signalrApi.ready()" (click)="setJobActive()">Set active job</button>
 
   <hr />
