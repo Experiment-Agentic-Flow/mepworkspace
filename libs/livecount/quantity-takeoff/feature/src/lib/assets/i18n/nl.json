@@ -10,14 +10,14 @@
     "importItemTypesHeader": "Itemtypen importeren",
     "selectAllCheckbox": "Alles selecteren",
     "other": "Overig",
-    "beam": "Balk",
+    "beam": "Ligger",
     "column": "Kolom",
     "door": "Deur",
     "objectType": "Object",
     "railing": "Reling",
     "roof": "Dak",
     "room": "Kamer",
-    "slab": "Vloer",
+    "slab": "Plaat",
     "stair": "Trap",
     "surface": "Oppervlak",
     "wall": "Muur",
@@ -35,6 +35,8 @@
     "addTakeoffButtonText": "Hoeveelheid toevoegen",
     "cancel": "Annuleren",
     "commit": "Toepassen",
+    "createTakeoffItemSuccessMessage": "Succesvol aangemaakt",
+    "craeteTakeoffItemErrorMessage": "Kon niet worden aangemaakt",
     "addTakeoffPanel": {
       "panelHeader": "Nieuw item met hoeveelheid",
       "itemDescription": "Itembeschrijving",
@@ -43,7 +45,7 @@
       "itemTypePlaceHolder": "Elementtype selecteren",
       "addTakeoff": "Hoeveelheid toevoegen"
     },
-    "addTakeoffElement":{
+    "addTakeoffElement": {
       "addTakeoffElementToolTipText": "Nieuw element aan geselecteerde item toevoegen",
       "addTakeoffElement": "Element toevoegen"
     }
@@ -60,11 +62,11 @@
     "deleteItem": "Item verwijderen",
     "deleteSuccessful": "Succesvol verwijderd",
     "deleteFailed": "Kon niet worden verwijderd",
-    "deleteTakeoffHeader":"Item permanent verwijderen?",
-    "deleteTakeoffMessage":"Met deze actie wordt het item samen met de bijbehorende element(en) en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?",
-    "delete":"Ja, verwijderen",
-    "deleteTakeoffElementMessage":"Met deze actie wordt het element en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?",
-    "deleteOnlyRemainingElementMessage ":"Als u het enige element binnen een item verwijdert, worden ook het item en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?"
+    "deleteTakeoffHeader": "Item permanent verwijderen?",
+    "deleteTakeoffMessage": "Met deze actie wordt het item samen met de bijbehorende element(en) en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?",
+    "delete": "Ja, verwijderen",
+    "deleteTakeoffElementMessage": "Met deze actie wordt het element en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?",
+    "deleteOnlyRemainingElementMessage ": "Als u het enige element binnen een item verwijdert, worden ook het item en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?"
   },
   "takeoffManager": {
     "noDataClearFiltersText": "Er zijn geen items om weer te geven. Wis de filters."
