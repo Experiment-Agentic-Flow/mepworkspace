@@ -250,9 +250,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
     graphicalTakeoffFacade.updateTakeoffSuccess$ = EMPTY;
     graphicalTakeoffFacade.updateTakeoffByScaleChangeSuccess$ = EMPTY;
 
-    const takeoffAudtiTrailGridToolbarHelperService = MockService(TakeoffAuditTrailGridToolbarHelperService);
+    const takeoffAuditTrailGridToolbarHelperService = MockService(TakeoffAuditTrailGridToolbarHelperService);
     estimateItemUpdateNotificationsService = MockService(EstimateItemUpdateNotificationsService, {
-      getEstimateItemUpdates: () => EMPTY,
+      getEstimateItemUpdates$: () => EMPTY,
     });
 
     TestBed.configureTestingModule({
@@ -294,7 +294,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: HcuiEstimatesApi, useValue: hcuiEstiamtesApiStub },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApiStub },
         { provide: ContentViewTypeService, useValue: contentViewTypeSerivceStub },
-        { provide: TakeoffAuditTrailGridToolbarHelperService, useValue: takeoffAudtiTrailGridToolbarHelperService },
+        { provide: TakeoffAuditTrailGridToolbarHelperService, useValue: takeoffAuditTrailGridToolbarHelperService },
         { provide: EstimateItemUpdateNotificationsService, useValue: estimateItemUpdateNotificationsService },
       ],
     })
@@ -303,7 +303,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
           providers: [
             { provide: TakeoffAuditTrailGridColumnDefinition, useValue: columnDefinitionsStub },
             { provide: TakeoffAuditTrailGridConfigFactory, useValue: gridConfigFactoryStub },
-            { provide: TakeoffAuditTrailGridToolbarHelperService, useValue: takeoffAudtiTrailGridToolbarHelperService },
+            { provide: TakeoffAuditTrailGridToolbarHelperService, useValue: takeoffAuditTrailGridToolbarHelperService },
           ],
         },
       })
@@ -4633,7 +4633,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
     it('should call refreshGrid and clearAuditTrailExpandedRowDetails when emits', () => {
       // Arrange
       const itemUpdates = new Subject<void>();
-      estimateItemUpdateNotificationsService.getEstimateItemUpdates = () => itemUpdates.asObservable();
+      estimateItemUpdateNotificationsService.getEstimateItemUpdates$ = () => itemUpdates.asObservable();
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;

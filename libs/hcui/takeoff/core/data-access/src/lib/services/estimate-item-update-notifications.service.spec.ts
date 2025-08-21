@@ -18,7 +18,7 @@ describe('EstimateItemUpdateNotificationsService', () => {
   it('should notify estimate item update', () => {
     // Arrange
     const notificationSpy = jest.fn();
-    service.getEstimateItemUpdates().subscribe(notificationSpy);
+    service.getEstimateItemUpdates$().subscribe(notificationSpy);
 
     // Act
     service.notifyEstimateItemUpdate();
@@ -32,8 +32,8 @@ describe('EstimateItemUpdateNotificationsService', () => {
     const subscriber1 = jest.fn();
     const subscriber2 = jest.fn();
 
-    service.getEstimateItemUpdates().subscribe(subscriber1);
-    service.getEstimateItemUpdates().subscribe(subscriber2);
+    service.getEstimateItemUpdates$().subscribe(subscriber1);
+    service.getEstimateItemUpdates$().subscribe(subscriber2);
 
     // Act
     service.notifyEstimateItemUpdate();
@@ -46,7 +46,7 @@ describe('EstimateItemUpdateNotificationsService', () => {
   it('should not notify unsubscribed observers', () => {
     // Arrange
     const notificationSpy = jest.fn();
-    const subscription = service.getEstimateItemUpdates().subscribe(notificationSpy);
+    const subscription = service.getEstimateItemUpdates$().subscribe(notificationSpy);
 
     // Act - unsubscribe before notification
     subscription.unsubscribe();
@@ -59,7 +59,7 @@ describe('EstimateItemUpdateNotificationsService', () => {
   it('should allow multiple notifications to be sent', () => {
     // Arrange
     const notificationSpy = jest.fn();
-    service.getEstimateItemUpdates().subscribe(notificationSpy);
+    service.getEstimateItemUpdates$().subscribe(notificationSpy);
 
     // Act
     service.notifyEstimateItemUpdate();

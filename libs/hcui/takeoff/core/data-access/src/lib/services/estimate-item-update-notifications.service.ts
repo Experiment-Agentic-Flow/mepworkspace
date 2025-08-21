@@ -23,7 +23,7 @@ export class EstimateItemUpdateNotificationsService {
    * Get an observable that emits when an estimate item has been updated
    * This can be used by the audit trail component or other components to refresh when needed
    */
-  getEstimateItemUpdates(): Observable<void> {
+  getEstimateItemUpdates$(): Observable<void> {
     return this.estimateItemUpdated.asObservable();
   }
 }
