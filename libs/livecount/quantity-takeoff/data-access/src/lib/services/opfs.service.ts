@@ -218,9 +218,7 @@ export class OPFSService {
 
       // Perform a more efficient deletion
       const initialLength = records.length;
-      const updatedRecords = records.filter((record) =>
-        byParentId ? record.parentId !== id : record.id !== id
-      );
+      const updatedRecords = records.filter((record) => (byParentId ? record.parentId !== id : record.id !== id));
 
       // Only save if we actually removed something
       if (updatedRecords.length !== initialLength) {
@@ -372,8 +370,8 @@ export class OPFSService {
       const records: ConnectFileItem[] = await this.loadEstimateFile(estimateId, 'items.json');
 
       // Find the item index
-      const itemIndex = records.findIndex(record => record.id === updatedItem.id);
-      
+      const itemIndex = records.findIndex((record) => record.id === updatedItem.id);
+
       // Replace the item if found, otherwise add it
       if (itemIndex >= 0) {
         records[itemIndex] = updatedItem;
@@ -382,7 +380,11 @@ export class OPFSService {
       }
 
       // Write the updated records back to the file
-      return await this.writeJsonToFile(fileHandle, records, `updated item for estimate ${estimateId}`);
+      return await this.writeJsonToFile(
+        fileHandle,
+        records,
+        `item ${updatedItem.id} in items.json for estimate ${estimateId}`
+      );
     } catch (err) {
       console.error(`Failed to replace item ${updatedItem.id} for estimate ${estimateId}:`, err);
       return false;

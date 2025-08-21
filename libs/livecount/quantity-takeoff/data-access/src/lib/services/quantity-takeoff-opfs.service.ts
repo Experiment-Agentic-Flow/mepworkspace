@@ -23,7 +23,6 @@ import {
   ProjectFieldsRequest,
   ProjectFieldsResponse,
   InitResponse,
-  AggregatedPropertyDetails,
   RecomputeItemPropertiesRequest,
   RecomputeItemPropertiesResponse,
   RecomputedPropertyValues,
@@ -277,18 +276,18 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
 
   /**
    * Load estimate elements (child items) from OPFS
-   * @param estimateId The ID of the estimate
-   * @param parentId Parent ID to filter child items
+   * @param parentId Optional parent ID to filter child items. If not provided, returns all elements.
    * @param projectFields Optional array of field names to include in the result (projection)
    * @returns Observable of the loaded child items
    */
   loadEstimateElementsByParentId(
-    parentId: string,
+    parentId?: string,
     projectFields?: (keyof ConnectFileItem)[]
   ): Observable<ConnectFileItem[]> {
     return from(this.opfsService.loadEstimateElements(this.estimateId)).pipe(
       map((elements) => {
-        return elements.filter((element) => element.parentId === parentId); // Filter by parentId
+        // If parentId is provided, filter by it; otherwise, return all elements
+        return parentId ? elements.filter((element) => element.parentId === parentId) : elements;
       }),
       switchMap((filteredElements) => {
         // If no projection needed or no elements to process, return as-is
@@ -297,32 +296,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
         }
         // Project fields using the worker
         return this.projectItemFields(filteredElements, projectFields);
-      })
-    );
-  }
-  /**
-   * Project specific fields of connect file items using the data processor worker
-   * @param items The items to project
-   * @param projectFields The fields to include in the result
-   * @returns Observable of projected items
-   */
-  getAllEstimateElements(): Observable<ConnectFileItem[]> {
-    return from(this.opfsService.loadEstimateElements(this.estimateId)).pipe(
-      switchMap((elements) => {
-        return of(elements);
-      })
-    );
-  }
-  /**
-   * Project specific fields of connect file items using the data processor worker
-   * @param items The items to project
-   * @param projectFields The fields to include in the result
-   * @return Observable of projected items
-   */
-  getAllEstimateItems(): Observable<ConnectFileItem[]> {
-    return from(this.opfsService.loadEstimateItems(this.estimateId)).pipe(
-      switchMap((items) => {
-        return of(items);
       })
     );
   }
@@ -355,7 +328,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   async updateEstimateItem(itemId: string, propertyName: string, propertyValue: any): Promise<boolean> {
     // 1. Load all items
-    const items = await firstValueFrom(this.getAllEstimateItems());
+    const items = await firstValueFrom(this.loadEstimateItems());
     // 2. Find and update the item
     const index = items.findIndex((item) => item.id === itemId);
     if (index === -1) {
@@ -372,7 +345,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    * @param updatedItem The updated item to replace the existing one
    * @returns Promise resolving to true if replacement was successful
    */
-  async replaceEstimateItem(updatedItem: ConnectFileItem): Promise<boolean> {
+  replaceEstimateItem(updatedItem: ConnectFileItem): Promise<boolean> {
     return this.opfsService.replaceEstimateItem(this.estimateId, updatedItem);
   }
   
@@ -393,7 +366,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   ): Promise<boolean> {
     try {
       // Get all elements in one call
-      const elements = await firstValueFrom(this.getAllEstimateElements());
+      const elements = await firstValueFrom(this.loadEstimateElementsByParentId());
 
       // Filter for child elements with the specified parentId
       const childElements = elements.filter((element) => element.parentId === parentItemId);
@@ -432,7 +405,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
    */
   async updateEstimateElement(elementId: string, propertyName: string, propertyValue: any): Promise<boolean> {
     // 1. Load all elements
-    const elements = await firstValueFrom(this.getAllEstimateElements());
+    const elements = await firstValueFrom(this.loadEstimateElementsByParentId());
     // 2. Find and update the element
     const index = elements.findIndex((item) => item.id === elementId);
     if (index === -1) {
@@ -738,7 +711,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     return this.sendToDataProcessor<RecomputeItemPropertiesResponse, RecomputeItemPropertiesRequest>(
       DataProcessorMessageType.RecomputeItemProperties,
       {
-        items: elements
+        elements: elements
       }
     ).pipe(
       map((response) => response.recomputedValues),
