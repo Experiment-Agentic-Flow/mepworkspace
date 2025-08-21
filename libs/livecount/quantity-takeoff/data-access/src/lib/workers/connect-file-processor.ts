@@ -412,16 +412,21 @@ export class ConnectFileProcessor {
         const propValue = element[key];
         if (propValue && typeof propValue === 'object' && 'value' in propValue && (key === 'count' || 'propertyType' in propValue)) {
           if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
-          propertyValuesMap[key].push(propValue.value);
+          propertyValuesMap[key].push(propValue);
         } else {
           // Handle non-property detail values (e.g., primitive fields)
           if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
-          propertyValuesMap[key].push(propValue);
+          // Create a simple PropertyDetail-like object for consistency
+          propertyValuesMap[key].push({
+            value: propValue,
+            // For primitive fields that aren't numeric measures, use null propertyType
+            propertyType: null
+          });
         }
       }
     }
 
-    // Compute aggregated values only (not full PropertyDetail objects)
+    // Compute aggregated values only (not full PropertyDetail objects) 
     const propertyValues: { [key: string]: any } = {};
     for (const key in propertyValuesMap) {
       const values = propertyValuesMap[key];
@@ -435,11 +440,11 @@ export class ConnectFileProcessor {
         key === 'count' // Count is always treated as a summable numeric property
       ) {
         // Sum all values for quantitative properties
-        propertyValues[key] = values.reduce((acc, v) => acc + this.parseCountValue(v), 0);
+        propertyValues[key] = values.reduce((acc, v) => acc + this.parseCountValue(v.value), 0);
       } else {
         // For descriptive properties and origin, check if all values are the same
-        const firstVal = values[0];
-        const allSame = !values.some((v) => v !== firstVal);
+        const firstVal = values[0].value;
+        const allSame = !values.some((v) => v.value !== firstVal);
         propertyValues[key] = allSame ? firstVal : 'Varies';
       }
     }
