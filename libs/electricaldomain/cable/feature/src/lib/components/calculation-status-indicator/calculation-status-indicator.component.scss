@@ -1,0 +1,25 @@
+:host {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.modus-icons {
+    width: 16px;
+    height: 16px;
+}
+
+.status-uptodate {
+    color: var(--modus-success-500);
+}
+
+.status-outofdate {
+    color: var(--modus-warning-500);
+}
+
+.status-notcalculated {
+    color: var(--modus-feedback-info-500);
+}

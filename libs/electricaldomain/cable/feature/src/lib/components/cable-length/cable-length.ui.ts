@@ -11,12 +11,13 @@ import { MatChipsModule } from '@angular/material/chips';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
+import { CalculationStatusIndicatorComponent } from '../calculation-status-indicator/calculation-status-indicator.component';
 
 defineCustomElements();
 
 @Component({
     selector: 'mep-cable-length-ui',
-    imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatChipsModule, TranslocoDirective, UiconfigDirective],
+    imports: [CommonModule,  FormsModule, OverrideButtonsComponent, MatChipsModule, TranslocoDirective, UiconfigDirective, CalculationStatusIndicatorComponent],
     templateUrl: './cable-length.ui.html',
     styleUrls: ['./cable-length.ui.scss'],
     schemas: [CUSTOM_ELEMENTS_SCHEMA]

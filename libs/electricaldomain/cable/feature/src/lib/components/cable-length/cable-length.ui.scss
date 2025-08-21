@@ -54,6 +54,12 @@
     flex-direction: column;
 }
 
+.input-and-status-container {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
 .length-inputtext-header {
     display: flex;
     padding: 7px 0px;
