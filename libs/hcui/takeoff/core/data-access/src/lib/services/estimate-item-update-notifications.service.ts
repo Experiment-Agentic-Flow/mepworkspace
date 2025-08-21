@@ -1,4 +1,5 @@
-import { Injectable, Signal, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
+import { Observable, Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -9,20 +10,20 @@ import { Injectable, Signal, signal } from '@angular/core';
  * enabling them to refresh their data accordingly.
  */
 export class EstimateItemUpdateNotificationsService {
-  private estimateItemUpdated = signal<number | null>(null);
+  private estimateItemUpdated = new Subject<void>();
 
   /**
    * Notify when an estimate item has been updated
    */
   notifyEstimateItemUpdate(): void {
-    this.estimateItemUpdated.set(Date.now());
+    this.estimateItemUpdated.next();
   }
 
   /**
-   * Get a signal that represents when an estimate item has been updated
+   * Get an observable that emits when an estimate item has been updated
    * This can be used by the audit trail component or other components to refresh when needed
    */
-  getEstimateItemUpdates(): Signal<number | null> {
-    return this.estimateItemUpdated.asReadonly();
+  getEstimateItemUpdates(): Observable<void> {
+    return this.estimateItemUpdated.asObservable();
   }
 }
