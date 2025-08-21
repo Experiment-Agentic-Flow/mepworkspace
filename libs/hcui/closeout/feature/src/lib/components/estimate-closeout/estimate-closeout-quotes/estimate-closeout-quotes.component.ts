@@ -1,4 +1,4 @@
-import { Component, effect, OnInit, ViewChild } from '@angular/core';
+import { Component, effect, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -19,7 +19,7 @@ import { ContactsPanelComponent } from 'libs/shared/platform/mep-contacts/featur
   providers: [CustomStoreProviderService],
   standalone: false,
 })
-export class EstimateCloseoutQuotesComponent implements OnInit {
+export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('quotesContactsPanel') contactsPanel: ContactsPanelComponent;
   gridOptions: MEPGridOptions;
@@ -164,5 +164,9 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
         country: '',
       };
     }, 100);
+  }
+  
+  ngOnDestroy(): void {
+    this.closeoutQuotesFacade.disconnectQuotesSignalR(this.estimatesApi.selectedEstimateId());    
   }
 }
