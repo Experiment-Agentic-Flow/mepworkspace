@@ -21,7 +21,6 @@ export class SelectionRectangleService {
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade, 
     private calculate: Calculate,
     private imageService: ImageService,
-    private customAssembliesApi: CustomAssembliesApi,
   ){
     ActiveCanvas.position$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.repositionSelectionRectangleButtons();
@@ -54,7 +53,7 @@ export class SelectionRectangleService {
     }
   }
 
-   async getSelectionAsImageUrl() {
+   async getSelectionAsImageUrl(pngPath: string) {
     const { patternHeight, patternWidth, patternX, patternY } = this.calculatePatternArea(this.selectionRectangleAnnotation);
 
     if (
@@ -71,7 +70,7 @@ export class SelectionRectangleService {
         y: patternY,
       }];
 
-      var snapshoturls =  await this.imageService.getCroppedImageDataURLs(area, this.customAssembliesApi.aiDesignationsSelectedDrawing().pngPath, 0);
+      var snapshoturls =  await this.imageService.getCroppedImageDataURLs(area, pngPath, 0);
 
       return snapshoturls[0];
     }

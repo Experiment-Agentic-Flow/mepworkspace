@@ -184,7 +184,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               annotationSourceName: annotationGroups[0].sourceName,
             },
           }),
-          annotationGroup: annotationGroups[0],
+          annotationGroups: annotationGroups,
         })
       );
     });
@@ -226,7 +226,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
             ...mappedLineItem,
             annotationGroupId: annotationGroups[0].id,
           }),
-          annotationGroup: annotationGroups[0],
+          annotationGroups: annotationGroups,
         })
       );
     });
