@@ -1,12 +1,12 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { fakeAsync, flush, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
-import { Observable, of, ReplaySubject, throwError } from 'rxjs';
+import { Observable, of, ReplaySubject, Subscription, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { SessionResponse } from '../models/session-response.model';
 import { SessionToken } from '../models/session-token.model';
@@ -15,6 +15,8 @@ import { TokenParserService } from '../services/token-parser.service';
 import * as MepAuthenticateActionTypes from './mep-authenticate.actions';
 import { MepAuthenticateEffects } from './mep-authenticate.effects';
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
+import { AuthenticatedLogin, TokenRefreshSuccess } from './mep-authenticate.actions';
+import { Action } from '@ngrx/store';
 
 describe('MepAuthenticateEffects', () => {
   let actions$: Observable<any> | ReplaySubject<any>;
@@ -67,11 +69,26 @@ describe('MepAuthenticateEffects', () => {
   };
 
   let tokenParserService: Partial<TokenParserService>;
+  let mockLocksRequest: jest.Mock;
+  let mockLocksRequestReleasedPromise : Promise<any>;
 
   beforeEach(() => {
     tokenParserService = {
       buildSessionToken: jest.fn(),
     };
+
+    mockLocksRequest = jest.fn();
+
+    // Define the navigator object on the global scope if it doesn't exist.
+    // Object.defineProperty is a robust way to do this.
+    Object.defineProperty(window, 'navigator', {
+      value: {
+        locks: {
+          request: mockLocksRequest,
+        },
+      },
+      writable: true, // Allows us to change the mock implementation in different tests
+    });
 
     const mepAuthenticateFacadeStub: MepAuthenticateFacade = {
       validAuthentication$: of(),
@@ -101,11 +118,24 @@ describe('MepAuthenticateEffects', () => {
         provideMockActions(() => actions$),
       ],
     });
+
+    // Mock for a SUCCESSFUL lock acquisition
+    mockLocksRequest.mockImplementation((lockName, options, callback) => {
+      console.log('mockLocksRequest called');
+
+      const mockLock = { name: lockName, mode: 'exclusive' };
+      mockLocksRequestReleasedPromise = callback(mockLock);
+
+      console.log('callbackResult', mockLocksRequestReleasedPromise);
+
+      return mockLocksRequestReleasedPromise;
+    });
   });
 
   afterEach(() => {
     jest.clearAllTimers();
     jest.useRealTimers();
+    jest.clearAllMocks(); // TODOSS
   });
 
   describe('navigateToLogout$', () => {
@@ -509,7 +539,10 @@ describe('MepAuthenticateEffects', () => {
 
       const results = [];
       const subject = TestBed.inject(MepAuthenticateEffects);
-      subject.automaticTokenRefresh$.subscribe((action) => results.push(action));
+      subject.automaticTokenRefresh$.subscribe((action) => {
+        console.log('action received:', action);
+        results.push(action)
+      });
 
       const expiryBelowThreshold = new Date();
       expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4);
@@ -520,6 +553,10 @@ describe('MepAuthenticateEffects', () => {
         } as any)
       );
       tick(6 * 60 * 1000);
+      
+      console.log('results:', results);
+
+      Promise.resolve(); 
 
       expect(results[0]).toEqual(
         new MepAuthenticateActionTypes.TokenRefreshSuccess({
@@ -547,5 +584,117 @@ describe('MepAuthenticateEffects', () => {
 
       expect(credentialsService.refreshToken).not.toHaveBeenCalled();
     }));
+    
+    describe('automaticTokenRefresh$ after refactoring', () => {
+      const mockExpiringToken = {
+        idToken: 'expiring-id-token',
+        accessToken: 'expiring-access-token',
+        expires: new Date(Date.now() + 10 * 60 * 1000).toISOString(), // Expires in 10 mins
+      } as SessionToken;
+
+      const mockRefreshedToken = {
+        idToken: 'new-id-token',
+        accessToken: 'new-access-token',
+        expires: new Date(Date.now() + 60 * 60 * 1000).toISOString(), // Expires in 60 mins
+      } as SessionToken;
+
+      const actionsSubject = new ReplaySubject<any>(1);
+      actions$ = actionsSubject.asObservable();
+
+      const tokenRefreshSuccessAction = new MepAuthenticateActionTypes.TokenRefreshSuccess({
+        refreshedToken: mockRefreshedToken,
+        expiredToken: mockExpiringToken,
+      });
+
+      const tokenRefreshFailedAction = new MepAuthenticateActionTypes.TokenRefreshFailed(mockExpiringToken);
+
+      let credentialsServiceTokenRefreshCallCount = 0;
+
+      let effects : MepAuthenticateEffects;
+      let subscription : Subscription;
+
+      beforeEach(() => {
+        credentialsServiceTokenRefreshCallCount = 0;
+        effects = TestBed.inject(MepAuthenticateEffects);
+      });
+
+      afterEach(() => {
+        subscription.unsubscribe();
+      });
+
+      it('should acquire the lock and dispatch TokenRefreshSuccess on successful refresh', (done) => {
+        jest.useFakeTimers(); // Set up fake timers so the access token expiration time can be controlled
+
+        const credentialsService = TestBed.inject(MepCredentialService);
+        credentialsService.refreshToken = jest.fn().mockReturnValue(of(mockRefreshedToken));       
+        
+        // Create the action that will trigger the effect
+        const action = new AuthenticatedLogin(mockExpiringToken);
+          
+        setupExpectedActionCheck(effects, tokenRefreshSuccessAction, done);
+      
+        // Dispatch the action to trigger the effect
+        actionsSubject.next(action);
+      
+        jest.advanceTimersByTime(6 * 60 * 1000); // Wait for at least 5 minutes until the token refresh is scheduled
+
+        console.log('Timers advanced...');
+
+        if (mockLocksRequestReleasedPromise) {
+          mockLocksRequestReleasedPromise.then((value) => {
+            console.log('Promise executed:', value);
+          });
+        }
+      }, 1000); // Set a lower timeout than the default 5000 since the timers are advanced manually
+
+      it('should acquire the lock and fail on a failed credential check', (done) => {
+        jest.useFakeTimers(); // Set up fake timers so the access token expiration time can be controlled
+
+        const credentialsService = TestBed.inject(MepCredentialService);
+        credentialsService.refreshToken = jest.fn().mockReturnValue(throwError(() => {
+          credentialsServiceTokenRefreshCallCount++;
+          return new Error('Failed to refresh token');
+        }));
+
+        const effects = TestBed.inject(MepAuthenticateEffects);
+      
+        // Create the action that will trigger the effect
+        const action = new AuthenticatedLogin(mockExpiringToken);
+          
+        setupExpectedActionCheck(effects, tokenRefreshFailedAction, done, 5);
+      
+        // Dispatch the action to trigger the effect
+        actionsSubject.next(action);
+      
+        jest.advanceTimersByTime(10 * 60 * 1000); // Wait for the 4 retries as well
+      }, 1000);
+
+      function setupExpectedActionCheck(
+        effects: MepAuthenticateEffects, 
+        expectedAction: Action, 
+        done: jest.DoneCallback,
+        expectedRetryCount?: number) 
+      {
+        subscription = effects.automaticTokenRefresh$.subscribe({
+          next(action) {
+            console.log('Emitted Actions in subscription:', action);
+
+            try {
+              expect(action).toEqual(expectedAction);
+              if (expectedRetryCount) {
+                expect(credentialsServiceTokenRefreshCallCount).toBe(expectedRetryCount);
+              }
+
+              done();
+            } catch (error) {
+              done(error);
+            }
+          },
+          error(error) {
+            done(error);
+          },
+        });
+      }
+    });
   });
 });

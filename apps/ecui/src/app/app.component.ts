@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { Component, HostListener, inject, OnInit, OnDestroy } from '@angular/core';
+import { Component, HostListener, inject, OnInit, OnDestroy, Renderer2 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { EstimatesFacade, MEPEstimateDto, SharedEstimateService } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -27,6 +27,8 @@ import { LabEqRateTable } from '@hcworkspace/ecui/shared/labor-equip-databases/f
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { validateWijmoLicense } from 'wijmo-validator';
 import * as wijmoInput from '@mescius/wijmo.input';
+import { AppState, Storage } from './+state/app.reducer';
+import { Store } from '@ngrx/store';
 
 validateDevExtremeLicense();
 validateWijmoLicense(environment);
@@ -148,6 +150,8 @@ export class AppComponent implements OnInit, OnDestroy {
     private logRocketService: LogRocketService,
     private navigationFacade: NavigationFacade,
     private estimatesFacade: EstimatesFacade,
+    private readonly renderer: Renderer2,
+    private readonly store: Store<AppState>,
   ) {
     this.wijmoSetup();
 
@@ -401,6 +405,16 @@ export class AppComponent implements OnInit, OnDestroy {
         this.estimatesFacade.updateEstimate(estimate);
         this.titleBarItem = { id: estimate.id, name: estimate.name };
       }
+    });
+
+    // sync ngrx store on multiple tabs
+    this.renderer.listen('window', 'storage', (event) => {
+      if (event.key.startsWith('ngxmw_w')) {
+        // Ignore multi-window events to prevent pollution of the redux dev tools action log
+        return;
+      }
+      console.log(`[${new Date().toISOString()}] ECUI Storage event detected:`, event);
+      this.store.dispatch(new Storage(event.key));
     });
 
     this.multiWindowManager.multiWindowRelationStatusChanged$.pipe(takeUntil(this.unsubscribe)).subscribe((status) => {
