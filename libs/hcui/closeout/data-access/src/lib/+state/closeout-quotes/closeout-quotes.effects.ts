@@ -1,6 +1,5 @@
 import { Inject, Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { CloseoutService } from "../../services/closeout.service";
 import { CLOSEOUT_HUB_HOST_URI_BASE } from "@hcworkspace/hcui/closeout/tokens";
 import { merge, of } from "rxjs";
 import { catchError, filter, map, switchMap } from "rxjs/operators";
@@ -18,7 +17,7 @@ import {
   signalrError,
   findHub,
 } from 'ngrx-signalr-core';
-import { on } from "devextreme/events";
+import { CloseoutQuotesService } from "../../services/closeout-quotes.service";
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -37,7 +36,7 @@ export class CloseoutQuotesEffects {
   constructor(
     private actions$: Actions,
     private actionsHub$: Actions<HubAction>,
-    private closeoutService: CloseoutService,
+    private closeoutQuotesService: CloseoutQuotesService,
     @Inject(CLOSEOUT_HUB_HOST_URI_BASE) private closeoutHub
   ) {}
 
@@ -45,7 +44,7 @@ export class CloseoutQuotesEffects {
     this.actions$.pipe(
       ofType(CloseoutActions.loadQuotes),
       switchMap((action) => {
-        return this.closeoutService.getQuotes(action.estimateId).pipe(
+        return this.closeoutQuotesService.getQuotes(action.estimateId).pipe(
           map((quotes) => {
             const quoteData: CloseoutQuote[] = quotes.map(quote => ({
               id: quote.id,
@@ -76,7 +75,7 @@ export class CloseoutQuotesEffects {
     this.actions$.pipe(
       ofType(CloseoutActions.quoteCreated),
       switchMap((action) =>
-        this.closeoutService.createQuote(action.quote).pipe(
+        this.closeoutQuotesService.createQuote(action.quote).pipe(
           map((quote) => {
             const quoteData: CloseoutQuote = {
               id: quote.id,
@@ -122,7 +121,7 @@ export class CloseoutQuotesEffects {
     this.actions$.pipe(
       ofType(CloseoutActions.updateQuoteCost),
       switchMap(({ quoteId, cost }) =>
-        this.closeoutService.updateQuoteCost(quoteId, cost).pipe(
+        this.closeoutQuotesService.updateQuoteCost(quoteId, cost).pipe(
           map(() =>
             CloseoutActions.updateQuoteCostSent({ quoteId, cost })
           ),
@@ -138,7 +137,7 @@ export class CloseoutQuotesEffects {
     this.actions$.pipe(
       ofType(CloseoutActions.updateQuoteTax),
       switchMap(({ quoteId, tax }) =>
-        this.closeoutService.updateQuoteTax(quoteId, tax).pipe(
+        this.closeoutQuotesService.updateQuoteTax(quoteId, tax).pipe(
           map(() =>
             CloseoutActions.updateQuoteTaxSent({ quoteId, tax })
           ),
