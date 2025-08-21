@@ -137,7 +137,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   private readonly isScaleChangeEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
   private readonly isDesignationsEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations);
-  private itemUpdates$: Observable<void> = inject(EstimateItemUpdateNotificationsService).getEstimateItemUpdates();
+  private itemUpdates$: Observable<void> = inject(EstimateItemUpdateNotificationsService).getEstimateItemUpdates$();
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -192,7 +192,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.updateWbsFilterDataSource(node.treeId);
       }
     });
-    
+
     this.itemUpdates$.pipe(takeUntilDestroyed()).subscribe(() => {
       // Refresh the audit trail when an estimate item is updated
       this.refreshGrid();
