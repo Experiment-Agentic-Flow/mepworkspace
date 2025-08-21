@@ -261,7 +261,7 @@ export class ConnectFileProcessor {
     const firstItem = childItems[0];
     const aggregatedResult = this.aggregateItemProperties(childItems);
 
-    // Create the base header record
+    // Create the base header record with aggregated properties
     const headerRecord: ConnectFileItem = {
       id: modelId ? `${modelId}_${groupKey}` : groupKey,
       parentId: null,
@@ -346,17 +346,32 @@ export class ConnectFileProcessor {
    * @remarks This method is primarily intended for initial data processing when creating new parent items
    */
   aggregateItemProperties(items: ConnectFileItem[]): AggregatedPropertyDetails {
+    // Collect property values from all items
+    const propertyValuesMap = this.collectPropertyValues(items);
+
+    // Aggregate the collected values
+    const aggregatedProperties = this.aggregatePropertyValues(propertyValuesMap);
+
+    return { aggregatedProperties };
+  }
+
+  /**
+   * Collects property values from all items into a map for aggregation
+   * @param items Array of ConnectFileItems to collect properties from
+   * @returns Map of property keys to arrays of property values
+   * @private
+   */
+  private collectPropertyValues(items: ConnectFileItem[]): PropertyValuesMap {
     const propertyValuesMap: PropertyValuesMap = {};
 
-    // Single pass: collect all property values
     for (const item of items) {
-      // Process all properties
       for (const key in item) {
         // Skip default fields except count
         if (DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key) && key !== 'count') continue;
 
         const value = item[key];
-        // Update the property check condition to properly handle count property
+
+        // Only process property detail values
         if (value && typeof value === 'object' && 'value' in value && (key === 'count' || 'propertyType' in value)) {
           if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
           const clonedProperty = { ...value };
@@ -366,90 +381,159 @@ export class ConnectFileProcessor {
       }
     }
 
-    // Aggregate all properties
+    return propertyValuesMap;
+  }
+
+  /**
+   * Aggregates collected property values based on their types
+   * @param propertyValuesMap Map of property keys to arrays of property values
+   * @returns Object containing aggregated property values
+   * @private
+   */
+  private aggregatePropertyValues(propertyValuesMap: PropertyValuesMap): { [key: string]: PropertyDetail } {
     const aggregatedProperties: { [key: string]: PropertyDetail } = {};
+
     for (const key in propertyValuesMap) {
       const values = propertyValuesMap[key];
       if (values.length === 0) continue;
 
-      const propertyType = values[0].propertyType;
-      if (
-        propertyType === PropertyType.LengthMeasure ||
-        propertyType === PropertyType.AreaMeasure ||
-        propertyType === PropertyType.VolumeMeasure ||
-        key === 'count' // Count is always treated as a summable numeric property
-      ) {
-        // Sum all values for quantitative properties
-        const sum = values.reduce((acc, v) => acc + this.parseCountValue(v.value), 0);
-        aggregatedProperties[key] = { ...values[0], value: sum };
+      if (this.isQuantitativeProperty(key, values[0].propertyType)) {
+        aggregatedProperties[key] = this.aggregateQuantitativeProperty(values);
       } else {
-        // For other types, check if all values are the same
-        const firstVal = values[0].value;
-        const allSame = !values.some((v) => v.value !== firstVal);
-        aggregatedProperties[key] = { ...values[0], value: allSame ? firstVal : 'Varies' };
+        aggregatedProperties[key] = this.aggregateDescriptiveProperty(values);
       }
     }
 
-    return { aggregatedProperties };
+    return aggregatedProperties;
+  }
+
+  /**
+   * Determines if a property is quantitative (should be summed)
+   * @param key Property key
+   * @param propertyType The property's type
+   * @returns True if the property should be treated as a numeric value to sum
+   * @private
+   */
+  private isQuantitativeProperty(key: string, propertyType: PropertyType | null): boolean {
+    return (
+      propertyType === PropertyType.LengthMeasure ||
+      propertyType === PropertyType.AreaMeasure ||
+      propertyType === PropertyType.VolumeMeasure ||
+      key === 'count' // Count is always treated as a summable numeric property
+    );
+  }
+
+  /**
+   * Aggregates a quantitative property by summing all values
+   * @param values Array of property values to aggregate
+   * @returns Aggregated PropertyDetail with summed value
+   * @private
+   */
+  private aggregateQuantitativeProperty(values: PropertyDetail[]): PropertyDetail {
+    const sum = values.reduce((acc, v) => acc + this.parseCountValue(v.value), 0);
+    return { ...values[0], value: sum };
+  }
+
+  /**
+   * Aggregates a descriptive property by checking for value consistency
+   * @param values Array of property values to aggregate
+   * @returns Aggregated PropertyDetail with consistent value or "Varies"
+   * @private
+   */
+  private aggregateDescriptiveProperty(values: PropertyDetail[]): PropertyDetail {
+    const firstVal = values[0].value;
+    const allSame = !values.some((v) => v.value !== firstVal);
+    return { ...values[0], value: allSame ? firstVal : 'Varies' };
   }
 
   /**
    * Recomputes aggregated property values from a set of elements for updating an existing parent item
    * @param elements Array of child ConnectFileItems to aggregate properties from
    * @returns Object containing computed values that can be applied to parent properties
-   * @description Specialized version for recomputing parent properties after element modifications
    */
   recomputeItemPropertiesFromElements(elements: ConnectFileItem[]): RecomputedPropertyValues {
+    // Early return for empty elements
+    if (!elements?.length) {
+      return { propertyValues: {} };
+    }
+
+    // Collect property values using the existing helper method with modifications
+    const propertyValuesMap = this.collectPropertyValuesForRecomputation(elements);
+
+    // Compute simplified property values for parent update
+    const propertyValues = this.computeSimplifiedPropertyValues(propertyValuesMap);
+
+    return { propertyValues };
+  }
+
+  /**
+   * Collects property values specifically for recomputation
+   * @param elements Array of ConnectFileItems to collect properties from
+   * @returns Map of property keys to arrays of property values
+   * @private
+   */
+  private collectPropertyValuesForRecomputation(elements: ConnectFileItem[]): PropertyValuesMap {
     const propertyValuesMap: PropertyValuesMap = {};
 
-    // Collect values from all elements
     for (const element of elements) {
-      // Process all properties
       for (const key in element) {
-        // Only skip default fields except 'count' and 'origin'
+        // Skip default fields except 'count' and 'origin' which need special handling
         if (DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key) && key !== 'count' && key !== 'origin') continue;
 
         const propValue = element[key];
-        if (propValue && typeof propValue === 'object' && 'value' in propValue && (key === 'count' || 'propertyType' in propValue)) {
+
+        // Handle PropertyDetail objects
+        if (
+          propValue &&
+          typeof propValue === 'object' &&
+          'value' in propValue &&
+          (key === 'count' || 'propertyType' in propValue)
+        ) {
           if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
           propertyValuesMap[key].push(propValue);
-        } else {
-          // Handle non-property detail values (e.g., primitive fields)
+        }
+        // Handle primitive values
+        else {
           if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
-          // Create a simple PropertyDetail-like object for consistency
+          // Create a PropertyDetail-like object for consistency
           propertyValuesMap[key].push({
             value: propValue,
-            // For primitive fields that aren't numeric measures, use null propertyType
-            propertyType: null
+            propertyType: null,
           });
         }
       }
     }
 
-    // Compute aggregated values only (not full PropertyDetail objects) 
+    return propertyValuesMap;
+  }
+
+  /**
+   * Computes simplified property values from the collected property values map
+   * @param propertyValuesMap Map of property keys to arrays of property values
+   * @returns Object containing simplified property values for parent update
+   * @private
+   */
+  private computeSimplifiedPropertyValues(propertyValuesMap: PropertyValuesMap): { [key: string]: any } {
     const propertyValues: { [key: string]: any } = {};
+
     for (const key in propertyValuesMap) {
       const values = propertyValuesMap[key];
       if (values.length === 0) continue;
 
       const propertyType = values[0].propertyType;
-      if (
-        propertyType === PropertyType.LengthMeasure ||
-        propertyType === PropertyType.AreaMeasure ||
-        propertyType === PropertyType.VolumeMeasure ||
-        key === 'count' // Count is always treated as a summable numeric property
-      ) {
-        // Sum all values for quantitative properties
+
+      if (this.isQuantitativeProperty(key, propertyType)) {
+        // For numeric properties, sum the values
         propertyValues[key] = values.reduce((acc, v) => acc + this.parseCountValue(v.value), 0);
       } else {
-        // For descriptive properties and origin, check if all values are the same
+        // For descriptive properties, check consistency
         const firstVal = values[0].value;
         const allSame = !values.some((v) => v.value !== firstVal);
         propertyValues[key] = allSame ? firstVal : 'Varies';
       }
     }
 
-    return { propertyValues };
+    return propertyValues;
   }
 
   /**

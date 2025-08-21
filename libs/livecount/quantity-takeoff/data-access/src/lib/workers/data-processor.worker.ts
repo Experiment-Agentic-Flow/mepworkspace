@@ -113,7 +113,7 @@ self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage
         const request = payload as RecomputeItemPropertiesRequest;
         
         // Use the specialized method to recompute property values from elements
-        const recomputedValues = connectFileProcessor.recomputeItemPropertiesFromElements(request.items);
+        const recomputedValues = connectFileProcessor.recomputeItemPropertiesFromElements(request.elements);
 
         // Send recomputed values back to main thread
         sendResponse<RecomputeItemPropertiesResponse>(

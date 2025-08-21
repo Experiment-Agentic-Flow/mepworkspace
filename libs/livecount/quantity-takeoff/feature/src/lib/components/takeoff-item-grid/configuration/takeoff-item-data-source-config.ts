@@ -208,7 +208,7 @@ export class TakeoffItemDataSourceConfig {
 
       // Always update the parent item after element deletion if a parentId exists
       if (parentId) {
-        await this.updateParentAfterElementDeletion(parentId, element);
+        await this.updateParentAfterElementDeletion(parentId);
       }
 
       return true;
@@ -221,9 +221,8 @@ export class TakeoffItemDataSourceConfig {
   /**
    * Updates a parent item after an element is deleted
    * @param parentId The ID of the parent item
-   * @param deletedElement The element that was deleted
    */
-  private async updateParentAfterElementDeletion(parentId: string, deletedElement: ConnectFileItem): Promise<void> {
+  private async updateParentAfterElementDeletion(parentId: string): Promise<void> {
     try {
       // Get the parent item
       const parentItem = await this.getItemFromOPFS(parentId);
@@ -251,14 +250,11 @@ export class TakeoffItemDataSourceConfig {
       // Apply the recomputed values to the parent
       this.updateParentPropertiesWithRecomputedValues(parentItem, recomputedValues.propertyValues);
 
-      try {
-        const replaceSuccess = await this.quantityTakeoffOPFSService.replaceEstimateItem(parentItem);
-        
-        if (!replaceSuccess) {
-          console.error(`Failed to replace parent item ${parentId} during update after element deletion`);
-        }
-      } catch (error) {
-        console.error(`Error replacing parent item ${parentId}:`, error);
+      // Replace the parent item with updated properties
+      const replaceSuccess = await this.quantityTakeoffOPFSService.replaceEstimateItem(parentItem);
+      
+      if (!replaceSuccess) {
+        console.error(`Failed to replace parent item ${parentId} during update after element deletion`);
       }
     } catch (error) {
       console.error('Error updating parent after element deletion:', error);

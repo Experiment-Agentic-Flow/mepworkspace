@@ -66,7 +66,7 @@ export interface ProjectFieldsResponse {
 
 // Recompute Item Properties Request
 export interface RecomputeItemPropertiesRequest {
-  items: ConnectFileItem[]; // The elements to recompute item properties from
+  elements: ConnectFileItem[]; // The elements to recompute item properties from
 }
 
 // Recompute Item Properties Response
@@ -98,10 +98,6 @@ export interface SegregatedConnectFileItems {
   childItems: ConnectFileItem[];
 }
 
-/**
- * Represents aggregated property details from multiple ConnectFileItems
- * All properties (including count) are handled uniformly in the aggregatedProperties map
- */
 export interface AggregatedPropertyDetails {
   aggregatedProperties: { [key: string]: PropertyDetail };
 }
@@ -109,7 +105,6 @@ export interface AggregatedPropertyDetails {
 /**
  * Represents the result of recomputing item properties from a collection of elements
  * Contains simplified aggregated values without full PropertyDetail objects
- * All properties (including count) are handled uniformly in the propertyValues map
  */
 export interface RecomputedPropertyValues {
   propertyValues: { [key: string]: string | number };
