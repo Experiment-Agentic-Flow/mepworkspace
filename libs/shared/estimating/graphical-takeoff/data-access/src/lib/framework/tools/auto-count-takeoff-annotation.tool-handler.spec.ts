@@ -1,7 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasTool,
+  FabricAutoCountTakeoffAnnotation,
+  MODES,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -17,6 +21,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
+import WorkspaceUtil from '../core/utilities.workspace';
 import { AutoCountTakeoffAnnotationToolHandler } from './auto-count-takeoff-annotation.tool-handler';
 
 describe('AutoCountTakeoffAnnotationToolHandler', () => {
@@ -28,6 +33,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
   let objectFactory: ObjectFactory;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let utilities: Utilities;
+  let workspaceUtil: WorkspaceUtil;
 
   let event: any;
 
@@ -65,6 +71,10 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
+    workspaceUtil = MockService(WorkspaceUtil, {
+      getDetailScale: jest.fn().mockReturnValue({ workspaceId: '' }),
+    });
+
     tool = TestBed.configureTestingModule({
       providers: [
         { provide: DataSerializer, useValue: dataSerializer },
@@ -72,6 +82,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
+        { provide: WorkspaceUtil, useValue: workspaceUtil },
       ],
     }).inject(AutoCountTakeoffAnnotationToolHandler);
 
@@ -296,6 +307,16 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
       const points = (dataSerializer.serializeAllObjects as jest.Mock).mock.lastCall[0];
       expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledExactlyOnceWith(points);
     });
+
+    it('should set workspaceId', () => {
+      jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({ workspaceId: 'workspaceId' });
+
+      tool.onMouseUp({ e: event });
+
+      const addedCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0] as FabricAutoCountTakeoffAnnotation;
+
+      expect(addedCircle.workspaceId).toEqual('workspaceId');
+    });
   });
 
   describe('onKeyDown', () => {
@@ -336,7 +357,7 @@ describe('AutoCountTakeoffAnnotationToolHandler', () => {
           notify: true,
           context: null,
           runEnded: true,
-          actionType: ActionType.addToRun
+          actionType: ActionType.addToRun,
         }
       );
     });

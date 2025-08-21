@@ -63,4 +63,8 @@ export class CloseoutQuotesFacade {
   updateQuoteCost(estimateId: string, quoteId: string, cost: number) {
     this.store.dispatch(CloseoutQuotesActions.updateQuoteCost({ estimateId, quoteId, cost }));
   }
+
+  disconnectQuotesSignalR(estimateId: string) {
+    this.store.dispatch(CloseoutQuotesActions.disconnectQuotesSignalR({ estimateId }));
+  }
 }
