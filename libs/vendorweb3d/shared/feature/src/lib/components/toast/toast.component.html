@@ -8,7 +8,7 @@
   [ngStyle]="{ width: toastConfig.width }"
 >
   <div>
-    <img src="{{ toastConfig.icon }}" alt="success icon" />
+    <img src="{{ toastConfig.icon }}" alt="{{ toastConfig.altText }}" />
     <span>
       <strong *ngIf="toastConfig.filesCount">{{ toastConfig.filesCount }}</strong>
       {{ toastConfig.message }}
