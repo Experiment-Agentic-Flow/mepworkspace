@@ -200,4 +200,18 @@ export class CloseoutQuotesEffects {
       })
     )
   );
+
+  disconnectQuotesSignalR$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.disconnectQuotesSignalR),
+      switchMap((action) => {
+        const hub = {
+          url: `${this.closeoutHub.url}?estimateId=${action.estimateId}`,
+          hubName: this.closeoutHub.hubName,
+        };
+        return of(ngrxSignalr.stopSignalRHub(hub));
+      })
+    )
+  );
+  
 }

@@ -15,7 +15,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   providers: [CustomStoreProviderService],
   standalone: false,
 })
-export class EstimateCloseoutQuotesComponent implements OnInit {
+export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   gridOptions: MEPGridOptions;
 
@@ -110,5 +110,9 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
         } 
       }]);
     });
+  }
+
+  ngOnDestroy(): void {
+    this.closeoutQuotesFacade.disconnectQuotesSignalR(this.estimatesApi.selectedEstimateId());    
   }
 }

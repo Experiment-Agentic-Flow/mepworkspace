@@ -75,3 +75,8 @@ export const updateQuoteTaxFailure = createAction(
   '[Closeout] Update Quote Tax Failure',
   props<{ quoteId: string; error: any }>()
 );
+
+export const disconnectQuotesSignalR = createAction(
+  '[Closeout] Disconnect Quotes Signal R',
+  props<{ estimateId: string }>()
+);

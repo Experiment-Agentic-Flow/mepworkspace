@@ -267,6 +267,26 @@ describe('CloseoutQuotesEffects', () => {
       );
     });
   });
+    
+  describe('disconnectQuotesSignalR$', () => {
+    it('disconnectQuotesSignalR should dispatch a stopSignalRHub action', () => {
+      const subject = TestBed.inject(CloseoutQuotesEffects);
+
+      actions = hot('-a', {
+        a: CloseoutQuotesActions.disconnectQuotesSignalR({ estimateId: 'estId' }),
+      }) as any;
+
+      expect(subject.disconnectQuotesSignalR$).toBeObservable(
+        hot('-a', {
+          a: {            
+            hubName: 'QuotesHub',
+            type: '@ngrx/signalr/stopHub',
+            url: 'http://closeout.service/quotes?estimateId=estId'
+          },
+        })
+      );
+    });
+  });
 
   describe('updateQuoteTax$', () => {
     it('should dispatch an action to updateQuoteTaxSent when updating the quote tax is successful', () => {
