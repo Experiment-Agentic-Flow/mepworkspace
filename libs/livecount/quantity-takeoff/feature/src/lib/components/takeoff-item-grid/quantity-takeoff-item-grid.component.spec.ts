@@ -929,7 +929,7 @@ describe(TakeoffItemGridComponent.name, () => {
           });
         });
 
-        it('should be triggered from toolbar item click cancel button', () => {
+        it('should trigger onAddTakeoffItemCancel When Cancel Button in Toolbar is Clicked', () => {
           component.mepGrid = {
             dxGrid: {
               instance: {
@@ -946,7 +946,7 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(cancelMethodSpy).toHaveBeenCalled();
         });
 
-        it('should be triggered from toolbar item click commit button', () => {
+        it('should trigger onAddTakeoffItemCommit When Commit Button in Toolbar is Clicked', () => {
           component.mepGrid = {
             dxGrid: {
               instance: {
@@ -963,7 +963,7 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(commitMethodSpy).toHaveBeenCalled();
         });
 
-        it('should be triggered from toolbar item click add takeoff button', () => {
+        it('should trigger onAddTakeoffItemOrElementClick When Add Takeoff Button in Toolbar is Clicked', () => {
           component.mepGrid = {
             dxGrid: {
               instance: {
