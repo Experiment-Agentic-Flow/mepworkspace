@@ -350,11 +350,9 @@ export const DefaultRegulation = Regulation.UkAmendment2;
 
 export enum CalculationStatus{
      NotCalculated,
-     UpToDate,
+     UpToDate, 
      OutOfDate
 }
-
-export const DefaultCalculationStatus = CalculationStatus.NotCalculated;
 
 export interface ButtonStatus {
     isApplyEnabled: boolean;
