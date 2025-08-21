@@ -629,15 +629,39 @@ export class FlexGridUpdatableWrapper {
   }
 
   public setSelectionToRowsByIndexes(rowIndexes: number[]): void {
+    if (!this._flexGrid || !rowIndexes || rowIndexes.length === 0) {
+      return;
+    }
+
     const columnCount = this._flexGrid.columns.length;
     const ranges: CellRange[] = [];
-
-    // Create a cell range for each row index
-    rowIndexes.forEach(rowIndex => {
-      const range = new CellRange(rowIndex, 0, rowIndex, columnCount - 1);
-      ranges.push(range);
-      this.selectionChanging(range);
-    });
+    
+    const sortedIndexes = [...rowIndexes].sort((a, b) => a - b);
+  
+    let rangeStart = sortedIndexes[0];
+    let rangeEnd = rangeStart;
+    
+    // Consolidate adjacent indexes into single ranges
+    for (let i = 1; i < sortedIndexes.length; i++) {
+      const currentIndex = sortedIndexes[i];
+      
+      if (currentIndex === rangeEnd + 1) {
+        rangeEnd = currentIndex;
+      } else {
+        // Current index is not adjacent, create range for previous sequence
+        const range = new CellRange(rangeStart, 0, rangeEnd, columnCount - 1);
+        this.selectionChanging(range);
+        ranges.push(range);
+          
+        // Start a new range
+        rangeStart = rangeEnd = currentIndex;
+      }
+    }
+    
+    // Add the final range
+    const range = new CellRange(rangeStart, 0, rangeEnd, columnCount - 1);
+    this.selectionChanging(range);
+    ranges.push(range);
 
     if (ranges.length > 0) {
       this._flexGrid.selectedRanges = ranges;

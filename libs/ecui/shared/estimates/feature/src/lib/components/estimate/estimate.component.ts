@@ -3551,7 +3551,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   private selectLinkedItemsInSpreadsheet(annotationId: string): void {
-    const visibleItems = this.getVisibleItems();
+    const visibleItems = this.getVisibleEstimateItems();
     let linkedItems: EstimateItem[] = [];
     for (const item of visibleItems) {
       if (this.estItemIsLinkedToAnnotationId(item, annotationId)) {
@@ -3560,7 +3560,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
 
     if (linkedItems.length > 0) {
-      const rowIndexes = this.getRowIndicesForItems(linkedItems);
+      const rowIndexes = this.getRowIndixesForItems(linkedItems);
 
       if (rowIndexes.length > 0) {
         this.viewState.setSelectionToRowsByIndexes(rowIndexes);
@@ -3593,7 +3593,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return false;
   }
 
-  private getRowIndicesForItems(items: EstimateItem[]): number[] {
+  private getRowIndixesForItems(items: EstimateItem[]): number[] {
     const rowIndexes: number[] = [];
     const rowCount = this.viewState.getRowCount();
     
@@ -3613,7 +3613,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return rowIndexes;
   }
 
-  private getVisibleItems(): EstimateItem[] {
+  private getVisibleEstimateItems(): EstimateItem[] {
     // Get visible rows from the current view
     const estimateItems = [];
     const rowCount = this.viewState.getRowCount();
