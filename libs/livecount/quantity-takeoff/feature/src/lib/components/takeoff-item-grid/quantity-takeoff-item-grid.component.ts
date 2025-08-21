@@ -62,6 +62,7 @@ import {
 } from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
 import { TakeoffDataPublishRequest } from 'libs/livecount/quantity-takeoff/data-access/src/lib/models/takeoff-publish-data-request';
+import { Guid } from 'guid-typescript';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -399,6 +400,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       )
       .subscribe((response) => {
         if (response.isSuccess) {
+          this.mepGrid.dxGrid.instance.cancelEditData();
           this.isAddNewTakeoffItemRowVisibleSubject.next(false);
           this.takeoffItems.reload().then(() => {
             this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
@@ -411,6 +413,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
             this.translocoService.translate('quantityTakeoffFeature.addTakeoff.craeteTakeoffItemErrorMessage')
           );
         }
+        this.mepGrid.dxGrid.instance.endCustomLoading();
       });
   }
 
@@ -932,14 +935,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   onAddTakeoffItemCommit() {
     // Save the editing state in the grid
     if (this.mepGrid && this.mepGrid.dxGrid && this.mepGrid.dxGrid.instance) {
+      this.mepGrid.dxGrid.instance.beginCustomLoading('');
       // Get the grid instance
       const newRowData = this.getNewTakeoffItemRowData();
-      const takeoffItem = this.getTakeoffItemFromRowData(newRowData);
-      console.log('New Row Data:', newRowData, takeoffItem);
-      this.quantityTakeoffManagerFacade.createTakeoffItem(takeoffItem);
-      this.mepGrid.dxGrid.instance.cancelEditData();
+      const manualTakeoffData = this.getTakeoffItemAndElementFromRowData(newRowData);
+      console.log('New Row Data:', newRowData, manualTakeoffData);
+      this.quantityTakeoffManagerFacade.createTakeoffItem(manualTakeoffData);
     }
-    this.isAddNewTakeoffItemRowVisibleSubject.next(false);
   }
 
   getNewTakeoffItemRowData(): any {
@@ -956,12 +958,27 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     return null;
   }
 
-  getTakeoffItemFromRowData(rowData: any): ConnectFileItem {
+  getTakeoffItemAndElementFromRowData(rowData: any): ConnectFileItem[] {
     if (!rowData) {
       return null;
     }
-    let takeoffItem = rowData as ConnectFileItem;
-    return takeoffItem;
+    const partialTakeoffData = rowData as ConnectFileItem;
+
+    const takeoffItem: ConnectFileItem = {
+      id: Guid.create().toString(),
+      estimateId: this.selectedEstimateId,
+      ...partialTakeoffData,
+    };
+
+    let takeoffElement: ConnectFileItem = {
+      id: Guid.create().toString(), // Generate a new ID for the element
+      parentId: takeoffItem.id, // Set the parent ID to the element
+      estimateId: this.selectedEstimateId,
+      ...partialTakeoffData,
+    };
+    // Ensure element itemDescription is unique from item by appending ' (1)' to the end
+    takeoffElement.itemDescription = partialTakeoffData.itemDescription + ' (1)';
+    return [takeoffItem, takeoffElement];
   }
 
   selectedElementTakeoffId(takeoffId: string) {

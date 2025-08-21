@@ -178,7 +178,7 @@ export const setFieldsToProject = createAction(
 
 export const createTakeoffItem = createAction(
   QuantityTakeoffManagerActionTypes.createTakeoffItem,
-  props<{ takeoffItem: ConnectFileItem }>()
+  props<{ manualTakeoffData: ConnectFileItem[] }>()
 );
 
 export const createTakeoffItemSuccess = createAction(

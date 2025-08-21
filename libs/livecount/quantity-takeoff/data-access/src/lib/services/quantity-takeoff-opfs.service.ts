@@ -467,29 +467,16 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     );
   }
 
-  handleCreateTakeoffItem(partialTakeoffItem: ConnectFileItem): Observable<boolean> {
+  handleCreateTakeoffItem(manualTakeoffData: ConnectFileItem[]): Observable<boolean> {
     const estimateId = this.estimatesApi.selectedEstimateId();
-    let takeoffItem: ConnectFileItem = {
-      id: Guid.create().toString(),
-      estimateId: estimateId,
-      ...partialTakeoffItem,
-    };
     // Create the takeoff item in OPFS
-    return this.createTakeoffItem(estimateId, takeoffItem).pipe(
+    return this.createTakeoffItem(estimateId, manualTakeoffData[0]).pipe(
       switchMap((success) => {
         if (!success) {
           throw new Error('Failed to create takeoff item');
         }
-        let takeoffElement: ConnectFileItem = {
-          id: Guid.create().toString(), // Generate a new ID for the element
-          parentId: takeoffItem.id, // Set the parent ID to the created item
-          estimateId: estimateId,
-          ...partialTakeoffItem,
-        };
-
-        takeoffElement.itemDescription = partialTakeoffItem.itemDescription + ' (1)';
         // If successful, also create the takeoff element
-        return this.createTakeoffElement(estimateId, takeoffElement);
+        return this.createTakeoffElement(estimateId, manualTakeoffData[1]);
       }),
       catchError((error) => {
         console.error('Error creating takeoff item:', error);

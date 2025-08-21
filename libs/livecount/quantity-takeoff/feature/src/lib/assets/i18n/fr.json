@@ -35,6 +35,8 @@
     "addTakeoffButtonText": "Ajouter le décollage",
     "cancel": "Annuler",
     "commit": "Valider",
+    "createTakeoffItemSuccessMessage": "Créé avec succès",
+    "craeteTakeoffItemErrorMessage": "Échec de la création",
     "addTakeoffPanel": {
       "panelHeader": "Nouvel article de décollage",
       "itemDescription": "Description de l'article",

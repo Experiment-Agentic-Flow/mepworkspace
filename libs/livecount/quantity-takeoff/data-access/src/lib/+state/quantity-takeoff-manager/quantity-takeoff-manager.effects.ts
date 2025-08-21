@@ -106,8 +106,8 @@ export class QuantityTakeoffManagerEffects {
         return this.quantityTakeoffOPFSService.processConnectFilesData(action.jobModelsList).pipe(
           map((result) => {
             if (!result) {
-              return QuantityTakeoffManagerAction.processConnectModelsDataFailure({ 
-                error: new Error('Connect files processing failed') 
+              return QuantityTakeoffManagerAction.processConnectModelsDataFailure({
+                error: new Error('Connect files processing failed'),
               });
             }
             return QuantityTakeoffManagerAction.processConnectModelsDataSuccess({ result });
@@ -137,26 +137,38 @@ export class QuantityTakeoffManagerEffects {
           catchError((error) =>
             of(QuantityTakeoffManagerAction.publishTakeoffDataFailure({ error }))
           )
-        )
       )
     )
   );
 
   createTakeoffItem$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.createTakeoffItem),
-      exhaustMap(({ takeoffItem }) =>
-        this.quantityTakeoffOPFSService.handleCreateTakeoffItem(
-         takeoffItem
-        ).pipe(
-          map((createdItem) => 
-            QuantityTakeoffManagerAction.createTakeoffItemSuccess({ result: createdItem })
-          ),
-          catchError((error) => 
-            of(QuantityTakeoffManagerAction.createTakeoffItemFailure({ error }))
-          )
+  this.actions$.pipe(
+    ofType(QuantityTakeoffManagerAction.createTakeoffItem),
+    switchMap(({ manualTakeoffData }) =>
+      this.quantityTakeoffService.addManualTakeoffData(manualTakeoffData).pipe(
+        switchMap((result) => {
+          if (!result) {
+            return of(
+              QuantityTakeoffManagerAction.createTakeoffItemFailure({
+                error: new Error('Failed to create takeoff item'),
+              })
+            );
+          }
+          // Chain the OPFS service call and map to success/failure actions
+          return this.quantityTakeoffOPFSService.handleCreateTakeoffItem(manualTakeoffData).pipe(
+            map((createdItem) =>
+              QuantityTakeoffManagerAction.createTakeoffItemSuccess({ result: createdItem })
+            ),
+            catchError((error) =>
+              of(QuantityTakeoffManagerAction.createTakeoffItemFailure({ error }))
+            )
+          );
+        }),
+        catchError((error) =>
+          of(QuantityTakeoffManagerAction.createTakeoffItemFailure({ error }))
         )
       )
     )
-  );
+  )
+);
 }
