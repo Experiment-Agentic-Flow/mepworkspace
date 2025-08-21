@@ -7,6 +7,7 @@ import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { CustomItemsTakeoffApi } from '@hcworkspace/takeoff/custom-items/api';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { Guid } from 'guid-typescript';
@@ -41,6 +42,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
+  private readonly customItemsTakeoffApi = inject(CustomItemsTakeoffApi);
 
   activeContainer: TakeoffContainerType;
   isPrimaryDrawingLoaded = false;
@@ -156,7 +158,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   }
 
   onReplacementSuccess() {
-    //TODO: loadCustomItems from custom item takeoff
+    this.customItemsTakeoffApi.loadCustomItems();
   }
 
   private updateTakeoffCountOnAnnotationDrawn() {
