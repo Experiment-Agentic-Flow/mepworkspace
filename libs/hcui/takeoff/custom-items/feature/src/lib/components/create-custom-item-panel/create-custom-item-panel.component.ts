@@ -26,8 +26,6 @@ export class CreateCustomItemPanelComponent implements OnInit {
   currency: Signal<string>;
   editAssemblyFF = false;
 
-  constructor() {}
-
   ngOnInit() {
     this.currency = this.estimatesApi.currency;
   }
