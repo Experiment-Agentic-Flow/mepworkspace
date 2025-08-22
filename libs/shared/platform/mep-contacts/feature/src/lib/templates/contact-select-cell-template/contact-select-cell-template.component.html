@@ -21,7 +21,7 @@
       [ngClass]="{'read-only-appearance': !cell.isEditing}"
       [disabled]="!cell.row.isEditing && cell.component.hasEditData()"
       (open)="onOpen(cell)"
-      (close)="onClose()"
+      (close)="onClose(cell)"
       (click)="$event.stopPropagation()"
     >
       
@@ -65,7 +65,7 @@
             [ngModel]="searchTerm"
             (ngModelChange)="updateSearch($event)"
             (click)="$event.stopPropagation()"
-            (keydown)="$event.stopPropagation()"
+            (keydown)="onSearchInputKeyDown($event, cell)"
           />
           <span 
             *ngIf="searchTerm" 
