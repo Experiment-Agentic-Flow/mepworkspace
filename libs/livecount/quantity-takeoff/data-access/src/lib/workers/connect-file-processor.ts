@@ -44,7 +44,12 @@ export class ConnectFileProcessor {
     const groups = this.normalizeUnitsAndGroupItemsByProperties(processingRequest, psetDefMap);
 
     // Create result array with headers and children
-    return this.createHeadersAndChildItems(groups, processingRequest, psetDefMap);
+    return this.createHeadersAndChildItems(
+      groups,
+      processingRequest.modelId,
+      processingRequest.changeSetDetails,
+      psetDefMap
+    );
   }
 
   /**
@@ -149,22 +154,22 @@ export class ConnectFileProcessor {
   /**
    * Creates header records and child items for each group with optimized change set application
    * @param groups Grouped items by composite key
-   * @param processingRequest The request containing fields to process Items such as groupBy fields, model ID, Manual Takeoff Data, etc.
+   * @param modelId Model ID to assign
+   * @param changeSetDetails Change sets to apply
    * @param psetDefMap Map of property definitions
    * @returns Flat array with header and child items
    */
   private createHeadersAndChildItems(
     groups: Map<string, ConnectFileItem[]>,
-    processingRequest: ConnectFileProcessingRequest,
+    modelId: string,
+    changeSetDetails: ChangeSetDetails[],
     psetDefMap: Map<string, PsetDefinition>
   ): ConnectFileItem[] {
     // Early return for empty data
     if (!groups.size) {
       return [];
     }
-    const changeSetDetails = processingRequest.changeSetDetails || [];
-    const manualTakeoffData = processingRequest.manualTakeoffData || [];
-    const modelId = processingRequest.modelId || null;
+
     // Create change set lookup map for O(1) access
     const changeSetMap = this.buildChangeSetMap(changeSetDetails.filter((cs) => !cs?.isDeleted));
     const deletedItemIds = new Set<string>(
@@ -176,11 +181,6 @@ export class ConnectFileProcessor {
     // Create result arrays for headers and children
     const result: ConnectFileItem[] = [];
     const headerRecords: ConnectFileItem[] = [];
-
-    //push manual takeoff elements
-    result.push(...manualTakeoffData.filter((item) => item.parentId));
-    //push manual takeoff Items
-    headerRecords.push(...manualTakeoffData.filter((item) => !item.parentId));
 
     // Process each group once
     groups.forEach((items, groupKey) => {
@@ -240,7 +240,7 @@ export class ConnectFileProcessor {
   ): void {
     // Get parent change set directly using the child's parentId
     const parentId = childItem.parentId;
-
+    
     // Get parent change set using the parentId
     const parentChangeSet = changeSetMap.get(parentId);
 
