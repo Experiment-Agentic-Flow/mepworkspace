@@ -1,9 +1,9 @@
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import {
   ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { createAction, props } from '@ngrx/store';
 
 export const saveAnnotationsFailure = createAction(
