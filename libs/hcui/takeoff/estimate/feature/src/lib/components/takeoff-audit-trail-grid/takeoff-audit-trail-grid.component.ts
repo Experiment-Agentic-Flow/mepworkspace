@@ -71,7 +71,8 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
-import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { CoreTakeoffFacade, EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -137,6 +138,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private readonly isScaleChangeEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
   private readonly isDesignationsEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations);
   private itemUpdates: Signal<number | null> = inject(EstimateItemUpdateNotificationsService).getEstimateItemUpdates();
+  private gridRefreshTrigger: Signal<number | null> = inject(GridRefreshService).getGridRefreshTrigger();
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -199,6 +201,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.refreshGrid();
         // Clear expanded rows to force assemblies and typicals to reload
         this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
+      }
+    });
+
+    // Set up effect for grid refresh without data reload
+    effect(() => {
+      const shouldRefresh = this.gridRefreshTrigger();
+      if (shouldRefresh) {
+        this.refreshGridWithoutDataReload();
       }
     });
   }
@@ -1073,6 +1083,28 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   onGridApiReady(gridApi) {
     this.mepGridApi.set(gridApi);
+  }
+
+  /**
+   * Repaint the grid without reloading data source which makes a request to the server.
+   * This is a workaround for issues with DevExtreme's virtual scrolling.
+   */
+  refreshGridWithoutDataReload() {
+    if (!this.mepGrid?.dxGrid?.instance) return;
+
+    setTimeout(() => {
+      const gridInstance = this.mepGrid.dxGrid.instance;
+
+      // Note: Using updateDimensions() left partially rendered a virtual row at the bottom of the grid
+      // Use scrolling to clear rendering glitches in virtualized components without needing a full refresh
+      const scrollable = gridInstance.getScrollable();
+      if (scrollable) {
+        const currentPosition = scrollable.scrollTop();
+        // Scroll down 1px, then immediately scroll back to the original position
+        scrollable.scrollTo(currentPosition + 1);
+        scrollable.scrollTo(currentPosition);
+      }
+    }, 100);
   }
 
   private duplicateMultipleItems() {

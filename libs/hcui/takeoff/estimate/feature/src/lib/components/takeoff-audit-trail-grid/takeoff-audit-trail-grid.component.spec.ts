@@ -36,6 +36,7 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
@@ -106,6 +107,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let lastCreatedNodeSignal: WritableSignal<WbsNode | null>;
   let estimateItemUpdateNotificationsService: { getEstimateItemUpdates: () => Signal<number | null> };
   let updateSignal: WritableSignal<number | null>;
+  let gridRefreshService: GridRefreshService;
+  let gridRefreshSignal: WritableSignal<number | null>;
 
   beforeEach(() => {
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
@@ -258,6 +261,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getEstimateItemUpdates: () => updateSignal,
     };
 
+    gridRefreshSignal = signal<number | null>(null);
+    gridRefreshService = MockService(GridRefreshService);
+    spyOnAllFunctions(gridRefreshService);
+    jest.spyOn(gridRefreshService, 'getGridRefreshTrigger').mockReturnValue(gridRefreshSignal);
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -299,6 +307,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: ContentViewTypeService, useValue: contentViewTypeSerivceStub },
         { provide: TakeoffAuditTrailGridToolbarHelperService, useValue: takeoffAudtiTrailGridToolbarHelperService },
         { provide: EstimateItemUpdateNotificationsService, useValue: estimateItemUpdateNotificationsService },
+        { provide: GridRefreshService, useValue: gridRefreshService },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -652,6 +661,35 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call refreshGrid when itemUpdates signal emits', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.refreshGrid = jest.fn();
+      fixture.detectChanges();
+      // Act
+      updateSignal.set(1);
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.refreshGrid).toHaveBeenCalled();
+    });
+
+    it('should call refreshGridWithoutDataReload when gridRefreshTrigger signal emits', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.refreshGridWithoutDataReload = jest.fn();
+      fixture.detectChanges();
+
+      // Act
+      gridRefreshSignal.set(1);
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.refreshGridWithoutDataReload).toHaveBeenCalled();
     });
 
     [
@@ -2971,6 +3009,137 @@ describe('TakeoffAuditTrailGridComponent', () => {
       unlinkButton.disableItem$.subscribe((disabled) => (disableUnlinkButton = disabled));
 
       expect(disableUnlinkButton).toEqual(true);
+    });
+  });
+
+  describe('refreshGridWithoutDataReload', () => {
+    it('should not attempt to refresh if mepGrid is not initialized', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getScrollable: jest.fn().mockReturnValue(null),
+          },
+        },
+      } as any;
+
+      // Act
+      component.refreshGridWithoutDataReload();
+
+      // Assert
+      expect(component.mepGrid.dxGrid.instance.getScrollable).not.toHaveBeenCalled();
+    });
+
+    it('should refresh the grid by manipulating the scrollable position', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      // Setup mock grid instance with scrollable
+      const scrollToSpy = jest.fn();
+      const scrollable = {
+        scrollTop: jest.fn().mockReturnValue(100),
+        scrollTo: scrollToSpy,
+      };
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getScrollable: jest.fn().mockReturnValue(scrollable),
+          },
+        },
+      } as any;
+
+      // Use fake timers to test setTimeout
+      jest.useFakeTimers();
+
+      // Execute the method
+      component.refreshGridWithoutDataReload();
+
+      // Fast-forward setTimeout
+      jest.advanceTimersByTime(100);
+
+      // Verify the scrollable was manipulated correctly
+      expect(scrollable.scrollTop).toHaveBeenCalled();
+      expect(scrollToSpy).toHaveBeenCalledTimes(2);
+      expect(scrollToSpy).toHaveBeenNthCalledWith(1, 101); // Current position + 1
+      expect(scrollToSpy).toHaveBeenNthCalledWith(2, 100); // Back to original position
+
+      // Cleanup
+      jest.useRealTimers();
+    });
+
+    it('should do nothing if scrollable is not available', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+
+      // Setup mock grid with no scrollable
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getScrollable: jest.fn().mockReturnValue(null),
+          },
+        },
+      } as any;
+
+      // Use fake timers
+      jest.useFakeTimers();
+
+      // Execute the method
+      component.refreshGridWithoutDataReload();
+
+      // Fast-forward setTimeout
+      jest.advanceTimersByTime(100);
+
+      // Verify that getScrollable was called but no further actions were taken
+      expect(component.mepGrid.dxGrid.instance.getScrollable).toHaveBeenCalled();
+
+      // Cleanup
+      jest.useRealTimers();
+    });
+
+    it('should call refreshGridWithoutDataReload when gridRefreshTrigger signal emits', () => {
+      //Arrange
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const refreshSpy = jest.spyOn(component, 'refreshGridWithoutDataReload').mockImplementation();
+      fixture.detectChanges();
+
+      // Act
+      gridRefreshSignal.set(1);
+      fixture.detectChanges();
+
+      // Assert
+      expect(refreshSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('GridRefreshService integration', () => {
+    it('should subscribe to the GridRefreshService trigger', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      expect(gridRefreshService.getGridRefreshTrigger).toHaveBeenCalled();
+    });
+
+    it('should respond to GridRefreshService signals', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const refreshSpy = jest.spyOn(component, 'refreshGridWithoutDataReload').mockImplementation();
+      fixture.detectChanges();
+
+      // Act
+      gridRefreshSignal.set(1);
+      fixture.detectChanges();
+
+      // Assert
+      expect(refreshSpy).toHaveBeenCalled();
     });
   });
 
