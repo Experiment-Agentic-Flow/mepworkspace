@@ -104,5 +104,4 @@ export interface ConnectFileProcessingRequest {
   isMetricJob: boolean;
   psetDefinitions: PsetDefinition[];
   changeSetDetails: ChangeSetDetails[];
-  manualTakeoffData?: ConnectFileItem[];
 }
