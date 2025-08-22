@@ -42,6 +42,7 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
     return {
       groupId: '',
       groupType: AnnotationGroupType.freehandHighlighter,
+      opacity: StyleConstants.STYLE_OPTIONS.highlighterOpacity,
     };
   }
 
@@ -57,19 +58,11 @@ export class FreehandHighlighterAnnotationToolHandler extends CanvasToolHandler 
 
       const style = this.annotationStylesApi.activeStyle();
 
-      const toolStroke = style.highlighterColor || style.lineColor;
-      const color = this.annotationObjectStyler.convertHexToRGBA(
-        toolStroke,
+      this.canvas.freeDrawingBrush.color = this.annotationObjectStyler.convertHexToRGBA(
+        style.highlighterColor,
         StyleConstants.STYLE_OPTIONS.highlighterOpacity
       );
-
-      this.canvas.freeDrawingBrush.color = color;
-
-      const width = style.strokeWidth < 10 ? 10 : style.strokeWidth;
-      this.canvas.freeDrawingBrush.width = width;
-
-      this.options.stroke = toolStroke;
-      this.options.opacity = StyleConstants.STYLE_OPTIONS.highlighterOpacity;
+      this.canvas.freeDrawingBrush.width = style.highlighterWidth;
     }
   }
 

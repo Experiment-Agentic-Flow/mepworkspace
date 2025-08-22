@@ -1,12 +1,11 @@
-import { Actions, createEffect, ofType } from '@ngrx/effects';
-import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
-import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
-import { filter, map, switchMap, withLatestFrom } from 'rxjs';
 import { Injectable } from '@angular/core';
-import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
+import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { filter, map, withLatestFrom } from 'rxjs';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
-import * as EstimateTakeoffBroadcastActions from '@hcworkspace/takeoff/estimate/data-access';
 
 @Injectable()
 export class SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects {
@@ -32,7 +31,7 @@ export class SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects {
     )
   );
 
- updateTakeoffByScaleChangeSuccess$ = createEffect(
+  updateTakeoffByScaleChangeSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess),
@@ -57,24 +56,10 @@ export class SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects {
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action, _]) => {
-          this.broadcastService.publish(SplitWindowBroadcastActions.broadcastUpdateTakeoffByScaleChangeFailed({ drawingId: action.drawingId }));
-        })
-      ),
-    { dispatch: false }
-  );
-
-  // TO DO:
-  // After TruEst_DEV_ScaleChange is deleted, the broadcastRefreshAuditTrailGrid$ effect needs to be removed.
-  broadcastRefreshAuditTrailGrid$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(TakeoffOrchestratorEvents.updateScaleSuccess),
-        switchMap((action) => [
-          this.broadcastService.publish(EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid()),
           this.broadcastService.publish(
-            EstimateTakeoffBroadcastActions.broadcastRefreshDetailedAuditTrailGrid({ drawingId: action.drawingId })
-          ),
-        ])
+            SplitWindowBroadcastActions.broadcastUpdateTakeoffByScaleChangeFailed({ drawingId: action.drawingId })
+          );
+        })
       ),
     { dispatch: false }
   );
