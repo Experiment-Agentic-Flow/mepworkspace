@@ -37,17 +37,19 @@ import {
   EstimateItemParentHeader,
 } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
-import { Estimate } from '../../../data/Estimate';
+import { Estimate, LabEqRateTable } from '../../../data/Estimate';
 import { EstimateDataSource } from '../../../data/EstimateDataSource';
 import { TranslocoService } from '@jsverse/transloco';
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { LabEqRateTable } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/containers/labeqratetable/labeqratetable-viewrec-manager";
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { ModifyCellsCommand } from './modify-cells-command';
+import { ModalAdapterIds } from '../../estimate/modal-adapter-ids';
 
 export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
   private readonly _modalAdapters: ModalAdapter[];
   parentItemId: string;
+  private modifyCellsCommand: ModifyCellsCommand;
 
   constructor(
     viewState: ViewState,
@@ -1477,6 +1479,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
         if (rows.firstOrDefault(row => row.dataItem.id === estimateItem.id)) {
           viewState.setSelectionByRowIdAndFieldName(estimateItem.id, EstimateItem.nameof("description"));
           viewState.gridSelectedItemChangedHandler();
+          viewState.setFocusOnGrid();
         } else {
           const message = this.translation.translate("estimates.snackbar.noAddedItemIsInView");
           this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Warning, message, SnackbarEntryActionType.None);
@@ -1504,4 +1507,28 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     const estimate = vrm.viewRecParent as Estimate;
     return estimate && estimate.readOnly;
   }
+  
+  //=============================================================================
+  // queryModifyCells: Query handler for ModifyCells
+  //=============================================================================
+  public queryModifyCells(state: CommandState, arg?: any): boolean {
+    if ( ! this.modifyCellsCommand) {
+      const modifyCellsModalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === ModalAdapterIds.ModifyCells);
+      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.snackbarService, this.translation, modifyCellsModalAdapter);
+    }
+    
+    return this.modifyCellsCommand.queryCommand(state, arg);
+  }
+
+  //=============================================================================
+  // executeModifyCells : Execute handler for ModifyCells
+  //=============================================================================
+  public executeModifyCells(arg?: any): boolean {
+    if ( ! this.modifyCellsCommand) {
+      const modifyCellsModalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === ModalAdapterIds.ModifyCells);
+      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.snackbarService, this.translation, modifyCellsModalAdapter);
+    }
+    
+    return this.modifyCellsCommand.executeCommand(arg);
+  }  
 }

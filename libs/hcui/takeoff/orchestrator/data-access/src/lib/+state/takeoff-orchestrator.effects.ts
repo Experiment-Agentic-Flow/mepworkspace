@@ -327,7 +327,7 @@ export class TakeoffOrchestratorEffects {
         this.takeoffOrchestratorService
           .createAssemblyLineItemAnnotation(
             action.lineItem,
-            action.annotationGroup,
+            action.annotationGroups,
             this.takeoffOrchestratorApi.transactionIdSignal()
           )
           .pipe(
@@ -734,11 +734,14 @@ export class TakeoffOrchestratorEffects {
   updateTakeoffByScaleChangeSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess),
-      map((action) => {
-        return TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({
-          drawingId: action.updateInformation.drawingId,
-          newScale: action.updateInformation.newScale,
-        });
+      mergeMap((action) => {
+        return [
+          AnnotationCommands.reloadAnnotationGroups(),
+          TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({
+            drawingId: action.updateInformation.drawingId,
+            newScale: action.updateInformation.newScale,
+          }),
+        ];
       })
     )
   );

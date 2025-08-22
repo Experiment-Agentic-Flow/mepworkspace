@@ -161,24 +161,6 @@ describe('TakeoffOrchestrator Actions', () => {
     });
   });
 
-  it('should return updateScaleSuccess action', () => {
-    expect(TakeoffOrchestratorActions.updateScaleSuccess({ drawingId: '' }).type).toBe(
-      '[TakeoffOrchestrator] Update Estimate Line Items Scale Success'
-    );
-  });
-
-  it('should return updateScaleFailure action', () => {
-    expect(TakeoffOrchestratorActions.updateScaleFailure({ message: '' }).type).toBe(
-      '[TakeoffOrchestrator] Update Estimate Line Items Scale Failure'
-    );
-  });
-
-  it('should return updateScaleCompleted action', () => {
-    expect(TakeoffOrchestratorActions.updateScaleCompleted().type).toBe(
-      '[TakeoffOrchestrator] Update Estimate Line Items Scale Completed'
-    );
-  });
-
   it('should return updateTakeoff action', () => {
     expect(
       TakeoffOrchestratorActions.updateTakeoff({
