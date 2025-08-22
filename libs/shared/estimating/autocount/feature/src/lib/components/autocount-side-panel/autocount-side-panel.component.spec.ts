@@ -294,14 +294,9 @@ describe('AutocountSidePanelComponent', () => {
 
       expect(component.automatedSearchResults()).toEqual([
         {
-          category: AutocountAICategory.SwitchesAndSensors,
-          categoryLabel: `${featureScopeName}.aiSymbolRequest.SwitchesAndSensors`,
-          searches: [automatedSearchResultNoName],
-        },
-        {
-          category: AutocountAICategory.OldAutomatedSearch,
-          categoryLabel: `${featureScopeName}.panel.AISymbolRecognition`,
-          searches: [automatedSearchResultA],
+          category: AutocountAICategory.Undefined,
+          categoryLabel: ``,
+          searches: [automatedSearchResultUndefined],
         },
         {
           category: AutocountAICategory.OutletsAndReceptacles,
@@ -309,14 +304,9 @@ describe('AutocountSidePanelComponent', () => {
           searches: [automatedSearchResultB],
         },
         {
-          category: AutocountAICategory.Communications,
-          categoryLabel: `${featureScopeName}.aiSymbolRequest.Communications`,
-          searches: [automatedSearch_Communications_Category],
-        },
-        {
-          category: AutocountAICategory.FireAlarm,
-          categoryLabel: `${featureScopeName}.aiSymbolRequest.FireAlarm`,
-          searches: [automatedSearch_FireAlarm_Category],
+          category: AutocountAICategory.SwitchesAndSensors,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.SwitchesAndSensors`,
+          searches: [automatedSearchResultNoName],
         },
         {
           category: AutocountAICategory.LightingFixtures,
@@ -324,9 +314,14 @@ describe('AutocountSidePanelComponent', () => {
           searches: [automatedSearch_LightingFixtures_Category],
         },
         {
-          category: AutocountAICategory.MotorizedAndHVACEquipment,
-          categoryLabel: `${featureScopeName}.aiSymbolRequest.MotorizedAndHVACEquipment`,
-          searches: [automatedSearch_MotorizedAndHVACEquipment_Category],
+          category: AutocountAICategory.FireAlarm,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.FireAlarm`,
+          searches: [automatedSearch_FireAlarm_Category],
+        },
+        {
+          category: AutocountAICategory.Communications,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.Communications`,
+          searches: [automatedSearch_Communications_Category],
         },
         {
           category: AutocountAICategory.MotorsAndControls,
@@ -334,14 +329,19 @@ describe('AutocountSidePanelComponent', () => {
           searches: [automatedSearch_MotorsAndControls_Category],
         },
         {
+          category: AutocountAICategory.MotorizedAndHVACEquipment,
+          categoryLabel: `${featureScopeName}.aiSymbolRequest.MotorizedAndHVACEquipment`,
+          searches: [automatedSearch_MotorizedAndHVACEquipment_Category],
+        },
+        {
           category: AutocountAICategory.PowerDistributionEquipment,
           categoryLabel: `${featureScopeName}.aiSymbolRequest.PowerDistributionEquipment`,
           searches: [automatedSearch_PowerDistributionEquipment_Category],
         },
         {
-          category: AutocountAICategory.Undefined,
-          categoryLabel: ``,
-          searches: [automatedSearchResultUndefined],
+          category: AutocountAICategory.OldAutomatedSearch,
+          categoryLabel: `${featureScopeName}.panel.AISymbolRecognition`,
+          searches: [automatedSearchResultA],
         },
       ]); // should be sorted alphabetically per ACs of HON-28064
       expect(component.customSearchResults()).toEqual([
