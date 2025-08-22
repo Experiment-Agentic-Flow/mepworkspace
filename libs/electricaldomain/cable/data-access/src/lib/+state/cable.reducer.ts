@@ -53,7 +53,6 @@ const reducer = createReducer(
       calculatedCi: cable.options?.thermalInsulation?.calculatedCi,
       calculatedCa: cable.options?.cableThermalSettings?.calculatedCa,
     },
-    calculationStatus: cable.options?.calculationStatus,
   })),
   on(CableActions.getCableOptionsFailure, (state, { error }) => ({
     ...state,
