@@ -186,7 +186,7 @@ describe('TakeoffOrchestratorApiService', () => {
   });
 
   describe('updateTakeoffSuccess$', () => {
-    it('should map updateTakeoffSuccess action to drawingId', (done) => {
+    it('should map updateTakeoffSuccess action to updateTakeoffSuccess$ observable', (done) => {
       const api = TestBed.inject(TakeoffOrchestratorApiService);
       const mockEstimateLineItemIds = ['item1', 'item2'];
 
