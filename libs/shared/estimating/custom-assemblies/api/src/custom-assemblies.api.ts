@@ -36,9 +36,8 @@ export abstract class CustomAssembliesApi {
   abstract onShowHideAISChedulesPreviewPanelClicked(): void;
 
   /**
-   * Get the take-off count for a specific estimate and item
-   * @param estimateId - The ID of the estimate
-   * @param itemId - The ID of the item
+   * Get the take-off count for a specific assembly
+   * @param assemblyId - The ID of the assembly
    */
-  abstract getTakeOffCount(estimateId: string, itemId: string): Observable<number>;
+  abstract getTakeOffCount(assemblyId: string): Observable<number>;
 }

@@ -57,19 +57,4 @@ export const AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE = new InjectionToken<{ hubNa
   },
 });
 
-export const ESTIMATE_LINE_ITEM_BASE_URI = new InjectionToken<string>('ESTIMATE_LINE_ITEM_BASE_URI', {
-  providedIn: 'root',
-  factory: () => {
-    const platformServicesURI = inject(PLATFORM_SERVICES_URI);
-    const serviceHostOverrideURI = inject(ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE);
-
-    return `${serviceHostOverrideURI || platformServicesURI}/estimatelineitem`;
-  },
-});
-
-export const ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE = new InjectionToken<string>('ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE', {
-  providedIn: 'root',
-  factory: () => '',
-});
-
 

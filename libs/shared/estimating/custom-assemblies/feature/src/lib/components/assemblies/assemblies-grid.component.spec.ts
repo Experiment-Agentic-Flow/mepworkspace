@@ -21,7 +21,6 @@ import { ContentListManagementApiService } from '@hcworkspace/shared/content/lis
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -40,7 +39,6 @@ describe('AssembliesGridComponent', () => {
   let contentListManagementApiMock: ContentListManagementApi;
   let featureFlagsApi: FeatureFlagsApi;
   let customAssembliesApiMock: CustomAssembliesApi;
-  let estimatesApiMock: EstimatesApi;
 
   beforeEach(async () => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -68,10 +66,6 @@ describe('AssembliesGridComponent', () => {
 
     customAssembliesApiMock = MockService(CustomAssembliesApi, {
       getTakeOffCount: () => of(0),
-    });
-
-    estimatesApiMock = MockService(EstimatesApi, {
-      selectedEstimateId$: of('estimateId'),
     });
 
     const gridConfigStub = MockService(AssembliesGridConfig, {
@@ -131,10 +125,6 @@ describe('AssembliesGridComponent', () => {
         {
           provide: CustomAssembliesApi,
           useValue: customAssembliesApiMock,
-        },
-        {
-          provide: EstimatesApi,
-          useValue: estimatesApiMock,
         },
       ],
     }).compileComponents();
@@ -265,15 +255,6 @@ describe('AssembliesGridComponent', () => {
       expect(component.gridOptions.selectedRowKeys.length).toEqual(0);
 
       expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(null);
-    });
-
-    it('should set selectedEstimateId ', () => {
-      const estimateId = '456';
-      estimatesApiMock.selectedEstimateId$ = of(estimateId);
-
-      initializeComponent();
-
-      expect(component.selectedEstimateId).toEqual(estimateId);
     });
 
     [
