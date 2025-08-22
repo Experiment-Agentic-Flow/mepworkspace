@@ -5,6 +5,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
 import { map } from 'rxjs';
+import * as TakeoffOrchestratorActions from '../+state/takeoff-orchestrator.actions';
 import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
 import { TakeoffOrchestratorPartialState } from '../+state/takeoff-orchestrator.reducer';
 import { takeoffOrchestratorQuery } from '../+state/takeoff-orchestrator.selectors';
@@ -32,8 +33,13 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
   deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
   unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
-  updateScaleInformation$ = this.store.select(takeoffOrchestratorQuery.getUpdateScaleInformation);
   isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
+  updateTakeoffByScaleChangeSuccess$ = this.actions$.pipe(
+    ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess),
+    map((action) => ({
+      drawingId: action.updateInformation.drawingId,
+    }))
+  );
   updateTakeoffSuccess$ = this.actions$.pipe(
     ofType(TakeoffOrchestratorEvents.updateTakeoffSuccess),
     map((action) => ({ estimateLineItemIds: action.estimateLineItemIds }))

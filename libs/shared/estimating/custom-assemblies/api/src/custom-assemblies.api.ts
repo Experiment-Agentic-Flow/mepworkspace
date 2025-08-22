@@ -9,9 +9,14 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 export abstract class CustomAssembliesApi {
 
   /**
-   * Currently selected thumbnail drawing for AI Designations
+   * Currently selected thumbnail drawing for AI Designations as an Observable.
    */
   aiDesignationsSelectedDrawing$:  Observable<Drawing | undefined>;
+
+  /**
+   * Currently selected thumbnail drawing for AI Designations as a signal.
+   */
+  aiDesignationsSelectedDrawing: Signal<Drawing | undefined>;
 
   /**
    * Return the list of DiscoveryItemResponse objects for the given item ids
