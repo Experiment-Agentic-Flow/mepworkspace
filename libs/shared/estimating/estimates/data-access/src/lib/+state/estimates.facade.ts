@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { Estimate, EstimateWithCustomerId, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Estimate, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { select, Store } from '@ngrx/store';
 import * as EstimateActions from './estimates.actions';
 import { EstimatePartialState } from './estimates.reducer';

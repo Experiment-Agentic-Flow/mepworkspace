@@ -25,10 +25,6 @@ export class GraphicalTakeoffFacade {
     map((action) => action.annotationGroupSaveObjects.map((saveObj) => saveObj.annotationGroup.id))
   );
 
-  updateTakeoffByScaleChangeSuccess$: Observable<boolean> = this.actions$.pipe(
-    ofType(GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess)
-  );
-
   updateLineItemsAnnotationGroups(
     updateLineItemsBatch: {
       annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };

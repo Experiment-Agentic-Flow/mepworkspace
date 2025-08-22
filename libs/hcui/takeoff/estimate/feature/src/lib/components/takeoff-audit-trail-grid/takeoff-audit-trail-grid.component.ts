@@ -29,6 +29,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -60,7 +61,7 @@ import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspac
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, Observable, Subject, combineLatest, merge, of } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { ContentViewTypeService } from '../../services/content-view-type.service';
@@ -71,7 +72,6 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
-import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -135,7 +135,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
-  private readonly isScaleChangeEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
   private readonly isDesignationsEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations);
   private itemUpdates$: Observable<void> = inject(EstimateItemUpdateNotificationsService).getEstimateItemUpdates$();
 
@@ -626,21 +625,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         }
       });
 
-    merge(
-      this.takeoffOrchestratorFacade.updateScaleInformation$,
-      this.estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$
-    )
-      .pipe(withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$), takeUntil(this.unsubscribe$))
-      .subscribe(([result, auditTrailExpandedRowDetails]) => {
-        if (result?.success) {
-          auditTrailExpandedRowDetails.forEach((item) => {
-            if (item.lineItems.some((lineItem) => lineItem.drawingId === result.drawingId)) {
-              this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
-            }
-          });
-        }
-      });
-
     this.gridOptions.dataSource = this.dataSource;
     this.gridOptions.sorting.mode = 'single';
 
@@ -697,12 +681,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         filter(() => this.isUpdateFaultToleranceEnabled())
       )
       .subscribe(([annotationsGroupIds, auditTrailExpandedRowDetails]) => {
-        this.reloadGrid();
         auditTrailExpandedRowDetails.forEach((item) => {
           if (item.lineItems.some((lineItem) => annotationsGroupIds.includes(lineItem.annotationGroupId))) {
             this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
           }
         });
+        this.reloadGrid();
       });
 
     combineLatest([
@@ -730,15 +714,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.onToggleSpinner(false);
       });
 
-    combineLatest([
-      this.takeoffOrchestratorApi.updateScaleInformation$,
-      this.annotationsApi.isAnnotationGroupsUpdated$,
-      this.annotationsApi.isAnnotationGroupDeleted$,
-    ])
+    combineLatest([this.annotationsApi.isAnnotationGroupsUpdated$, this.annotationsApi.isAnnotationGroupDeleted$])
       .pipe(
         filter(
-          ([updateScaleInformation, isAnnotationGroupsUpdated, isAnnotationGroupDeleted]) =>
-            updateScaleInformation?.success || isAnnotationGroupsUpdated || isAnnotationGroupDeleted
+          ([isAnnotationGroupsUpdated, isAnnotationGroupDeleted]) =>
+            isAnnotationGroupsUpdated || isAnnotationGroupDeleted
         ),
         takeUntil(this.unsubscribe$)
       )
@@ -746,16 +726,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         this.refreshGrid();
       });
 
-    this.estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.refreshGrid();
-    });
-
-    this.graphicalTakeoffFacade.updateTakeoffByScaleChangeSuccess$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter(() => this.isScaleChangeEnabled())
-      )
-      .subscribe(() => {
+    this.takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$
+      .pipe(withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$), takeUntil(this.unsubscribe$))
+      .subscribe(([result, auditTrailExpandedRowDetails]) => {
+        auditTrailExpandedRowDetails.forEach((item) => {
+          if (item.lineItems.some((lineItem) => lineItem.drawingId === result.drawingId)) {
+            this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
+          }
+        });
         this.reloadGrid();
       });
   }
