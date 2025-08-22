@@ -1,18 +1,18 @@
 import { CommonModule } from '@angular/common';
-import { ModuleWithProviders, NgModule } from '@angular/core';
+import { NgModule } from '@angular/core';
+import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { SignalREffects } from 'ngrx-signalr-core';
 import { EditLineItemOrchestratorEffects } from './+state/edit-lineitem/edit-lineitem-orchestrator.effect';
 import { GenerateLineItemOrchestratorEffects } from './+state/generate-lineitem/generate-lineitem-orchestrator.effect';
-import { ScaleChangeOrchestratorEffects } from './+state/scale-change/scale-change-orchestrator.effects';
 import { TakeoffOrchestratorEffects } from './+state/takeoff-orchestrator.effects';
 import { TAKEOFFORCHESTRATOR_KEY, takeoffOrchestratorReducer } from './+state/takeoff-orchestrator.reducer';
-import { featureScopeFactory } from './transloco.scope';
-import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TakeoffOrchestratorApiService } from './api-service/takeoff-orchestrator-api.service';
 import { ConsumeTakeoffOrchestratorCommandsEffects } from './consumers/consume-takeoff-orchestrator-commands.effects';
+import { featureScopeFactory } from './transloco.scope';
+
 @NgModule({
   imports: [
     CommonModule,
@@ -22,7 +22,6 @@ import { ConsumeTakeoffOrchestratorCommandsEffects } from './consumers/consume-t
       TakeoffOrchestratorEffects,
       GenerateLineItemOrchestratorEffects,
       EditLineItemOrchestratorEffects,
-      ScaleChangeOrchestratorEffects,
       ConsumeTakeoffOrchestratorCommandsEffects,
     ]),
   ],
@@ -32,9 +31,7 @@ import { ConsumeTakeoffOrchestratorCommandsEffects } from './consumers/consume-t
       useFactory: featureScopeFactory,
       multi: true,
     },
-    { provide: TakeoffOrchestratorApi, useExisting: TakeoffOrchestratorApiService }
+    { provide: TakeoffOrchestratorApi, useExisting: TakeoffOrchestratorApiService },
   ],
 })
-export class HcuiTakeoffOrchestratorDataAccessModule {
-
-}
+export class HcuiTakeoffOrchestratorDataAccessModule {}
