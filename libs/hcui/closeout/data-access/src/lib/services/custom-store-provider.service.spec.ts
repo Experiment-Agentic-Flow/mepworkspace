@@ -274,6 +274,26 @@ describe('CustomStoreProviderService', () => {
         expect(closeoutQuotesFacade.updateQuoteCost).toHaveBeenCalledWith('estimateId', 'quoteId', 100);
         expect(result).resolves.toEqual({ id: 'quoteId', cost: 100 }); // Returns id and updated values
       });
+
+      it('should update tax for the given quote if tax is provided and return promise with user updated values', () => {
+        const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+        jest.spyOn(closeoutQuotesFacade, 'updateQuoteTax');
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const customStore = subject.createCustomStore('estimateId');
+        subject.cachedItems = [<any>{
+          id: 'quoteId',
+          estimateId: 'estimateId',
+          tax: 10
+        }];
+
+        // Act
+        const result = customStore.update('quoteId', { tax: 100 });
+
+        // Quotes loaded, promise should resolve
+        expect(closeoutQuotesFacade.updateQuoteTax).toHaveBeenCalledWith('estimateId', 'quoteId', 100);
+        expect(result).resolves.toEqual({ id: 'quoteId', tax: 100 }); // Returns id and updated values
+      });
     });
 
     describe('Remove', () => {

@@ -28,6 +28,10 @@ export class CustomStoreProviderService {
           this.closeoutQuotesFacade.updateQuoteCost(estimateId, key, values.cost);
         }
 
+         if (key && values.tax) {
+          this.closeoutQuotesFacade.updateQuoteTax(estimateId, key, values.tax);
+        }
+
         const success$ = of({ 'id': key, ...values }); // Update immediately new values (without calcs) in UI
         const failure$ = of(false);
         return this.convertToPromise(success$, failure$);
