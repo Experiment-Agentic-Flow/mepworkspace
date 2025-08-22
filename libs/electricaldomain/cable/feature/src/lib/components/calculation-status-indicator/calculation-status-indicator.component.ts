@@ -24,10 +24,10 @@ export class CalculationStatusIndicatorComponent implements OnInit {
   private updateStatus() {
     this.iconName = this.getIconName();
     this.iconClass = this.getIconClass();
-    this.tooltip = this.getTooltip();
+
   }
 
-  private getIconName(): string {
+  private getIconName(): string {   
     switch (this.status) {
       case CalculationStatus.UpToDate:
         return 'check-bold';
@@ -48,18 +48,6 @@ export class CalculationStatusIndicatorComponent implements OnInit {
       case CalculationStatus.NotCalculated:
       default:
         return 'status-notcalculated';
-    }
-  }
-
-  getTooltip(): string {
-    switch (this.status) {
-      case CalculationStatus.UpToDate:
-        return 'Calculation is up to date';
-      case CalculationStatus.OutOfDate:
-        return 'Calculation is out of date';
-      case CalculationStatus.NotCalculated:
-      default:
-        return 'Not calculated';
     }
   }
 }
