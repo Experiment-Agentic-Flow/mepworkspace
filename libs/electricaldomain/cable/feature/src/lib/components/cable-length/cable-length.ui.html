@@ -9,8 +9,12 @@
                     </div>
                         <div class="input-container medium"
                             [ngClass]="{'error' : !checkIfDesignLengthValid(designLengthModel.value, cableLength.opts.length) }">
-                            <input id="designLength" name="{{cableLengthInputName}}" type="number" step="any" maxlength="10"
-                                #designLengthModel="ngModel" [(ngModel)]="cableLength.setting.length"
+                            <input id="designLength" 
+                                name="{{cableLengthInputName}}" 
+                                type="number" step="any"
+                                maxlength="10"
+                                #designLengthModel="ngModel" 
+                                [(ngModel)]="cableLength.setting.length"
                                 (input)="onCableLengthEditing(designLengthModel, cableLength.opts.length)"
                                 (change)="onCableLengthEditComplete(cableLength.setting, cableLength.opts.length)" />
                         </div>
