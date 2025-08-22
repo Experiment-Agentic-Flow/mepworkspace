@@ -17,10 +17,8 @@ import { LiveCountLegacyHttpApi } from '../../utils/livecount-legacy-http.api';
 import { LiveCountSignalrApi } from '../../utils/livecount-signalr.api';
 import { Logger } from '../../utils/logger';
 import {
-  lcInternalJobsV1ApiUrl,
-  lcInternalJobsV1ApiUrls,
-  lcInternalMeasurementsV1ApiUrl,
-  lcInternalMeasurementsV1ApiUrls,
+  lcInternalApiUrl,
+  lcInternalApiUrls,
   lcLegacyApiUrl,
   lcLegacyApiUrls,
   lcSignalrUrl,
@@ -44,11 +42,8 @@ export class MainComponent {
   readonly livecountUrls = livecountUrls;
   readonly livecountUrl = livecountUrl;
 
-  readonly lcInternalJobsApiUrls = lcInternalJobsV1ApiUrls;
-  readonly lcInternalJobsApiUrl = lcInternalJobsV1ApiUrl;
-
-  readonly lcInternalMeasurementsApiUrls = lcInternalMeasurementsV1ApiUrls;
-  readonly lcInternalMeasurementsApiUrl = lcInternalMeasurementsV1ApiUrl;
+  readonly lcInternalApiUrls = lcInternalApiUrls;
+  readonly lcInternalApiUrl = lcInternalApiUrl;
 
   readonly lcLegacyApiUrls = lcLegacyApiUrls;
   readonly lcLegacyApiUrl = lcLegacyApiUrl;
@@ -82,6 +77,12 @@ export class MainComponent {
         untracked(() => this.setJobActive());
       }
     });
+  }
+
+  clearJob() {
+    this.jobId.set('');
+    localStorage.removeItem('jobId');
+    location.href = '/login';
   }
 
   setJobActive() {

@@ -338,7 +338,7 @@ export class TakeoffItemDataSourceConfig {
     // Handle primitive fields directly
     if (PRIMITIVE_FIELDS.includes(propertyUpdated)) {
       item[propertyUpdated] = newValue; // Directly set primitive field
-      return this.updateEstimateItemOrElementOnOPFS(item, propertyUpdated, false); // Update the item on OPFS
+      return this.updateEstimateItemOrElementOnOPFS(item, propertyUpdated, !!parentId); // Update the item or element based on parentId
     }
 
     // If the property is not primitive, we need to handle it as a PropertyDetail

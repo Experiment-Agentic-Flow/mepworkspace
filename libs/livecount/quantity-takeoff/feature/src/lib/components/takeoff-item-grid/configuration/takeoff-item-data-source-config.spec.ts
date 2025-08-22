@@ -537,7 +537,7 @@ describe('TakeoffItemDataSourceConfig', () => {
 
       // Act
       const result = await (config as any).applyItemUpdate(undefined, key, { itemType: 'door' });
-      
+
       // Assert
       expect(loadedItems[0].itemType).toBe('door');
       expect(typeof loadedItems[0].itemType).toBe('string');
@@ -558,14 +558,14 @@ describe('TakeoffItemDataSourceConfig', () => {
     it('should return false if itemType update propagation fails', async () => {
       // Setup
       const values = { itemType: 'door' };
-      
+
       // Mock services - item update succeeds but element propagation fails
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateItem').mockResolvedValue(true);
       jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateElementOnItemTypeChange').mockResolvedValue(false);
-      
+
       // Act
       const result = await (config as any).applyItemUpdate(undefined, key, values);
-      
+
       // Assert
       expect(loadedItems[0].itemType).toBe('door');
       expect(quantityTakeoffOPFSServiceStub.updateEstimateItem).toHaveBeenCalledWith(
@@ -579,6 +579,92 @@ describe('TakeoffItemDataSourceConfig', () => {
         'door'
       );
       expect(result).toBe(false);
+    });
+    it('should update itemDescription at item level', async () => {
+      // Setup - Create item with null parentId (matching actual payload)
+      const itemId = '79207658-60bb-8460-3a13-d028c3ec7a8b_';
+      loadedItems = [
+        {
+          id: itemId,
+          parentId: null,
+          itemDescription: 'Original Item Description',
+          itemType: QuantityTakeoffItemType.objectType,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+      ];
+
+      jest.spyOn(config as any, 'getItemFromOPFS').mockImplementation(
+        async (key) => loadedItems.find(item => item.id === key)
+      );
+
+      const updateSpy = jest.spyOn(config as any, 'updateEstimateItemOrElementOnOPFS');
+
+      // Act - Update the itemDescription
+      const result = await (config as any).applyItemUpdate(null, itemId, { itemDescription: 'updated item description' });
+
+      // Assert
+      expect(loadedItems[0].itemDescription).toBe('updated item description');
+      expect(updateSpy).toHaveBeenCalledWith(loadedItems[0], 'itemDescription', false);
+      expect(quantityTakeoffOPFSServiceStub.updateEstimateItem).toHaveBeenCalledWith(
+        itemId,
+        'itemDescription',
+        'updated item description'
+      );
+      expect(quantityTakeoffOPFSServiceStub.updateEstimateElement).not.toHaveBeenCalled();
+      expect(result).toBe(true);
+    });
+    it('should update itemDescription at element level without affecting parent', async () => {
+      // Setup with real payload structure
+      const parentId = '79207658-60bb-8460-3a13-d028c3ec7a8b_';
+      const elementId = '79207658-60bb-8460-3a13-d028c3ec7a8b_6';
+
+      // Parent and element with their own descriptions
+      loadedItems = [
+        {
+          id: parentId,
+          parentId: null,
+          itemDescription: 'Parent Description',
+          itemType: QuantityTakeoffItemType.objectType,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+      ];
+
+      loadedElements = [
+        {
+          id: elementId,
+          parentId: parentId,
+          itemDescription: 'Original Description',
+          itemType: QuantityTakeoffItemType.objectType,
+          origin: OriginType.model3D,
+        } as ConnectFileItem,
+      ];
+
+      jest.spyOn(config as any, 'getItemFromOPFS').mockImplementation(
+        async (key) => loadedItems.find(item => item.id === key)
+      );
+
+      jest.spyOn(config as any, 'getElementFromOPFS').mockImplementation(
+        async (key) => loadedElements.find(element => element.id === key)
+      );
+
+      const updateSpy = jest.spyOn(config as any, 'updateEstimateItemOrElementOnOPFS');
+
+      // Act - Update element description
+      const result = await (config as any).applyItemUpdate(parentId, elementId, {
+        itemDescription: 'updated item description',
+      });
+
+      // Assert
+      expect(loadedElements[0].itemDescription).toBe('updated item description'); // Element updated
+      expect(loadedItems[0].itemDescription).toBe('Parent Description'); // Parent unchanged
+      expect(updateSpy).toHaveBeenCalledWith(loadedElements[0], 'itemDescription', true);
+      expect(quantityTakeoffOPFSServiceStub.updateEstimateElement).toHaveBeenCalledWith(
+        elementId,
+        'itemDescription',
+        'updated item description'
+      );
+      expect(quantityTakeoffOPFSServiceStub.updateEstimateItem).not.toHaveBeenCalled();
+      expect(result).toBe(true);
     });
   });
 

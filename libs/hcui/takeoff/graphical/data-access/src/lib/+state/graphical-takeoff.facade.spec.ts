@@ -1,6 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { ActionType, Annotation, AnnotationGroup, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import {
+  ActionType,
+  Annotation,
+  AnnotationGroup,
+  CrudOperation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -141,50 +145,34 @@ describe('ItemManagerFacade', () => {
     expect(dispatchSpy).toHaveBeenCalledWith(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   });
 
-  it('should filter and map updateTakeoffByScaleChangeSuccess actions', (done) => {
-    const subject = TestBed.inject(GraphicalTakeoffFacade);
-
-    subject.updateTakeoffByScaleChangeSuccess$.subscribe((result) => {
-      expect(result).toBeDefined();
-      done();
-    });
-
-    actions$.next(
-      GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess({
-        drawingId: 'drawing-123',
-        newScale: <Scale>{ id: 'scale-1', name: 'Test Scale' },
-      })
-    );
-  });
-
   it('should map annotation group ids from updateTakeoffSuccess action payload to updateTakeoffSuccess$ stream', (done) => {
     const subject = TestBed.inject(GraphicalTakeoffFacade);
-    
+
     const mockAnnotationGroups = [
-      { 
-        annotationGroup: { 
+      {
+        annotationGroup: {
           id: 'group-1',
           annotations: [],
           drawingId: 'drawing-1',
           estimateId: 'estimate-1',
           estimateLineItemId: 'line-item-1',
-          order: 1
-        }, 
+          order: 1,
+        },
         crudOperation: CrudOperation.save,
-        actionType: null
+        actionType: null,
       },
-      { 
-        annotationGroup: { 
+      {
+        annotationGroup: {
           id: 'group-2',
           annotations: [],
           drawingId: 'drawing-1',
           estimateId: 'estimate-1',
           estimateLineItemId: 'line-item-2',
-          order: 2
+          order: 2,
         },
         crudOperation: CrudOperation.save,
-        actionType: null
-      }
+        actionType: null,
+      },
     ];
 
     subject.updateTakeoffSuccess$.subscribe((ids) => {
@@ -195,7 +183,7 @@ describe('ItemManagerFacade', () => {
 
     actions$.next(
       GraphicalTakeoffActions.updateTakeoffSuccess({
-        annotationGroupSaveObjects: mockAnnotationGroups
+        annotationGroupSaveObjects: mockAnnotationGroups,
       })
     );
   });

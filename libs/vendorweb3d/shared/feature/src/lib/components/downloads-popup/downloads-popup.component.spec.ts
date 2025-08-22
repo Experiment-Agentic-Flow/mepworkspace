@@ -418,7 +418,7 @@ describe('DownloadsPopupComponent', () => {
     it('should call loadDownloadHistory on downloadFilesFacade', () => {
       component.ngOnInit();
 
-      expect(downloadFilesFacade.loadDownloadHistory).toHaveBeenCalledWith(100, component.currentPage);
+      expect(downloadFilesFacade.loadDownloadHistory).toHaveBeenCalledWith(10000, component.currentPage);
     });
 
     it('should map history items and update history files', () => {
@@ -521,7 +521,7 @@ describe('DownloadsPopupComponent', () => {
 
       expect(component.historyFiles).toEqual([]);
       expect(downloadFilesFacade.clearDownloadsHistory).toHaveBeenCalled();
-      expect(downloadFilesFacade.loadDownloadHistory).toHaveBeenCalledWith(100, component.currentPage);
+      expect(downloadFilesFacade.loadDownloadHistory).toHaveBeenCalledWith(10000, component.currentPage);
     });
   });
 
