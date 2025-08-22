@@ -1,16 +1,15 @@
-import { Actions } from '@ngrx/effects';
-import { SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects } from './split-window-takeoff-update-by-scale-change.orchestrator.effects';
-import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TestBed } from '@angular/core/testing';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
-import { cold, hot } from 'jest-marbles';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
+import * as TakeoffOrchestratorActions from '@hcworkspace/takeoff/orchestrator/data-access';
+import { Actions } from '@ngrx/effects';
+import { provideMockActions } from '@ngrx/effects/testing';
+import { hot } from 'jest-marbles';
+import { of } from 'rxjs';
+import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
-import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
-import { EMPTY, of } from 'rxjs';
-import * as EstimateTakeoffBroadcastActions from '@hcworkspace/takeoff/estimate/data-access';
+import { SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects } from './split-window-takeoff-update-by-scale-change.orchestrator.effects';
 
 describe('SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects', () => {
   let effects: SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects;
@@ -174,36 +173,6 @@ describe('SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects', () => {
 
       hot('-a|', { a: 'flush' }).subscribe(() => {
         expect(broadcastServiceMock.publish).not.toHaveBeenCalled();
-        subscription.unsubscribe();
-      });
-    });
-  });
-
-  describe('broadcastRefreshAuditTrailGrid$', () => {
-    it('should broadcast refreshAuditTrailGrid and refreshDetailedAuditTrailGrid actions', () => {
-      const drawingId = 'drawing-123';
-
-      broadcastServiceMock.publish.mockReset();
-
-      actions$ = hot('-a|', {
-        a: TakeoffOrchestratorEvents.updateScaleSuccess({
-          drawingId,
-        }),
-      });
-
-      const subscription = effects.broadcastRefreshAuditTrailGrid$.subscribe();
-
-      hot('-a|', { a: 'flush' }).subscribe(() => {
-        expect(broadcastServiceMock.publish).toHaveBeenCalledWith(
-          EstimateTakeoffBroadcastActions.broadcastRefreshAuditTrailGrid()
-        );
-
-        expect(broadcastServiceMock.publish).toHaveBeenCalledWith(
-          EstimateTakeoffBroadcastActions.broadcastRefreshDetailedAuditTrailGrid({
-            drawingId,
-          })
-        );
-
         subscription.unsubscribe();
       });
     });

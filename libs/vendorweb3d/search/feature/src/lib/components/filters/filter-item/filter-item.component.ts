@@ -22,10 +22,9 @@ export class FilterItemComponent implements OnInit, OnDestroy {
   activeValue: string;
   previousValue: string;
   width: number | undefined;
-  noDataText = 'No results found for';
+  noDataText: string;
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
   protected readonly DEFAULT_FILTER_VALUE = DEFAULT_FILTER_VALUE;
-  valueChangedWhileOpen = false;
 
   constructor(
     private searchFacade: Vendorweb3dSearchFacade,
@@ -33,9 +32,16 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     private searchControlService: SearchControlService
   ) {}
 
-  getDisplayExpr(item: FilterItem | null): string {
-    return item?.value;
-  }
+  displayExprFn = (item: FilterItem | null) => {
+    if (item) {
+      return item.value;
+    }
+    // Fallback: if the value is not found in the filtered list, try to find it in the full list
+    if (this.previousValue) {
+      const fallbackItem = this.filters.find((f) => f.key === this.previousValue);
+      return fallbackItem ? fallbackItem.value : this.previousValue;
+    }
+  };
 
   ngOnInit() {
     this.subscribeToFilterState();
@@ -63,11 +69,12 @@ export class FilterItemComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.valueChangedWhileOpen = true;
     this.width = undefined;
     this.searchControlService.setIgnoreToggle(false);
-  
+
     if (!this.isManufProductLineActive || selectEvent.event) {
+      this.activeValue = selectEvent.value;
+      this.previousValue = selectEvent.value;
       selectEvent.event?.stopPropagation();
       this.queryParamsService.setFilterQuery(
         this.filterType,
@@ -81,22 +88,22 @@ export class FilterItemComponent implements OnInit, OnDestroy {
     if (element) {
       this.width = element.offsetWidth;
     }
-
     this.isExpanded = true;
-
-    if (this.activeValue !== null) {
-      this.previousValue = this.activeValue;
-    }
-
+    this.previousValue = this.activeValue;
     this.activeValue = null;
-    this.valueChangedWhileOpen = false;
   }
 
   onClosed(): void {
     this.isExpanded = false;
-    if (!this.valueChangedWhileOpen) {
+    if (this.activeValue === null || this.activeValue === undefined) {
       this.activeValue = this.previousValue ?? DEFAULT_FILTER_VALUE;
     }
+
+    setTimeout(() => {
+      this.noDataText = ''; 
+      this.selectBox.instance.option('searchValue', '');
+      this.selectBox.instance.option('dataSource', this.filters);
+    }, 0);
   }
 
   onSearch(e: { event: Event }) {

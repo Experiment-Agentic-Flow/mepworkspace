@@ -3,7 +3,6 @@ import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { createAction, props } from '@ngrx/store';
 
@@ -74,8 +73,3 @@ export const updateTakeoffSuccess = createAction(
 );
 
 export const updateTakeoffFailed = createAction('[GraphicalTakeoff] Update Takeoff Failed');
-
-export const updateTakeoffByScaleChangeSuccess = createAction(
-  '[GraphicalTakeoff] Update Takeoff By Scale Change Success',
-  props<{ drawingId: string; newScale: Scale }>()
-);

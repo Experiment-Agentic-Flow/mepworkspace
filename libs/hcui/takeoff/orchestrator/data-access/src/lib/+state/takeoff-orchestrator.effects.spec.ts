@@ -1961,16 +1961,17 @@ describe('TakeoffOrchestratorEffects', () => {
   });
 
   describe('updateTakeoffByScaleChangeSuccess$', () => {
-    it('should dispatch updateTakeoffByScaleChangeSuccess event when the updateTakeoffByScaleChangeSuccess action is dispatched', () => {
+    it('should dispatch reloadAnnotationGroups and updateTakeoffByScaleChangeSuccess events when the updateTakeoffByScaleChangeSuccess action is dispatched', () => {
       const drawingId = 'drawing-123';
       const newScale = { id: 'scale-id' } as Scale;
       const action = TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
         updateInformation: { drawingId, newScale },
       });
-      const completion = TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId, newScale });
+      const reloadAction = AnnotationCommands.reloadAnnotationGroups();
+      const successAction = TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({ drawingId, newScale });
 
       actions$ = hot('-a', { a: action });
-      const expected = cold('-b', { b: completion });
+      const expected = cold('-(bc)', { b: reloadAction, c: successAction });
 
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
       expect(takeoffOrchestratorEffect.updateTakeoffByScaleChangeSuccess$).toBeObservable(expected);

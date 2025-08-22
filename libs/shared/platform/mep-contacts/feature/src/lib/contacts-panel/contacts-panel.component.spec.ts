@@ -667,4 +667,29 @@ describe('ContactsPanelComponent', () => {
 
     expect(component.selectedCountry).toBeNull();
   });
+
+  describe('focusCompanyInput', () => {
+    it('should focus on the company input field when it exists', () => {
+      const mockElement = {
+        focus: jest.fn()
+      };
+      
+      component.companyInput = { nativeElement: mockElement } as any;
+      
+      (component as any).focusCompanyInput();
+      
+      expect(mockElement.focus).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('onOpenPanel', () => {
+    it('should call focusCompanyInput when executed', () => {
+      const spy = jest.spyOn(component as any, 'focusCompanyInput');
+      component.selectedContact = emptyContact;
+      
+      component.onOpenPanel();
+      
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
 });
