@@ -29,6 +29,7 @@ import {
   defaultSecondaryButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import {
+  ConnectFileItem,
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,

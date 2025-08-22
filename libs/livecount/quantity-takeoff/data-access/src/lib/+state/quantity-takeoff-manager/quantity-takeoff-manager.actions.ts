@@ -38,7 +38,7 @@ export enum QuantityTakeoffManagerActionTypes {
   PublishTakeoffData = '[Quantity Takeoff Manager] Publish Takeoff Data',
   PublishTakeoffDataSuccess = '[Quantity Takeoff Manager] Publish Takeoff Data Success',
   PublishTakeoffDataFailure = '[Quantity Takeoff Manager] Publish Takeoff Data Failure',
-  SetFieldsToProject = '[Quantity Takeoff Manager] Set the Fields To Project on the Grid'
+  SetFieldsToProject = '[Quantity Takeoff Manager] Set the Fields To Project on the Grid',
   createTakeoffItem = '[Quantity Takeoff Manager] Create Takeoff Item',
   createTakeoffItemSuccess = '[Quantity Takeoff Manager] Create Takeoff Item Success',
   createTakeoffItemFailure = '[Quantity Takeoff Manager] Create Takeoff Item Failure'
