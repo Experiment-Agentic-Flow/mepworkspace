@@ -12,6 +12,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { signal } from '@angular/core';
 import CustomStore from 'devextreme/data/custom_store';
 import { of } from 'rxjs';
+import { fi } from 'date-fns/locale';
 
 describe('EstimateCloseoutQuotesComponent', () => {
 
@@ -51,11 +52,17 @@ describe('EstimateCloseoutQuotesComponent', () => {
     const facadeStub = MockService(CloseoutQuotesFacade, {
       quoteCreated: jest.fn(),
       quoteCreatedSuccess$: of(null),
-      quoteUpdatedSuccess$: of({
+      quoteCostUpdatedSuccess$: of({
         quoteId: 'quoteId',
         cost: 100,
         netCost: 100,
         quoteTotal: 100,
+      }),
+      quoteTaxUpdatedSuccess$: of({
+        quoteId: 'quoteId',
+        tax: 10,
+        netCost: 100,
+        quoteTotal: 110,
       })
     });
    
@@ -109,12 +116,36 @@ describe('EstimateCloseoutQuotesComponent', () => {
   });
 
   describe('constructor', () => {
-    it('should subscribe to closeoutQuotesFacade.quoteUpdatedSuccess$ and push updates to the grid', () => {
+    it('should subscribe to closeoutQuotesFacade.quoteCostUpdatedSuccess$ and push updates to the grid', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
       const component = fixture.componentInstance;
-      jest.spyOn(component.gridOptions.dataSource as CustomStore, 'push');
+      const pushSpy = jest.spyOn(component.gridOptions.dataSource as CustomStore, 'push');
 
-      expect((component.gridOptions.dataSource as CustomStore).push).toHaveBeenCalled();
+      expect(pushSpy).toHaveBeenCalledWith(<any>[{
+        type: 'update',
+        key: 'quoteId',
+        data: {
+          cost: 100,
+          netCost: 100,
+          total: 100
+        }
+      }]);
+    });
+
+     it('should subscribe to closeoutQuotesFacade.quoteTaxUpdatedSuccess$ and push updates to the grid', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      const pushSpy = jest.spyOn(component.gridOptions.dataSource as CustomStore, 'push');
+
+      expect(pushSpy).toHaveBeenCalledWith(<any>[{
+        type: 'update',
+        key: 'quoteId',
+        data: {
+          tax: 10,
+          netCost: 100,
+          total: 110
+        }
+      }]);
     });
   });
 
