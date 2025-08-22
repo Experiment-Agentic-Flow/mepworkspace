@@ -74,9 +74,9 @@ describe('TakeoffAuditTrailComponent', () => {
   const featureFlagsApiStub = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
-	coreTakeoffFacade = MockService(CoreTakeoffFacade, {
-      takeoffFinished$: EMPTY
-    });
+  coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+    takeoffFinished$: EMPTY,
+  });
   beforeEach(() => {
     takeoffFacade = MockService(EstimateTakeoffFacade);
     spyOnAllFunctions(takeoffFacade);
@@ -197,6 +197,18 @@ describe('TakeoffAuditTrailComponent', () => {
 
         expect(multipleDuplicateItemsPopUp.visible).toBeFalsy();
       });
+
+      [true, false].forEach((isVisible) => {
+        it(`should set isMultipleDuplicateItemsPopUpVisible to ${isVisible} when onMultipleDuplicateItemsPopUpVisible is called with ${isVisible}`, () => {
+          const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+          const component = fixture.componentInstance;
+          component.isMultipleDuplicateItemsPopUpVisible = !isVisible;
+
+          component.onMultipleDuplicateItemsPopUpVisible(isVisible);
+
+          expect(component.isMultipleDuplicateItemsPopUpVisible).toBe(isVisible);
+        });
+      });
     });
   });
 
@@ -225,6 +237,18 @@ describe('TakeoffAuditTrailComponent', () => {
       const dialogDebugElement = fixture.debugElement.query(By.directive(TakeoffChangeWorkBreakdownsComponent));
       expect(dialogDebugElement).toBeTruthy();
     });
+
+    [true, false].forEach((isVisible) => {
+      it(`should set isChangeWorkBreakdownsPopUpVisible to ${isVisible} when onChangeWorkBreakdownsPopUpVisible is called with ${isVisible}`, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+        const component = fixture.componentInstance;
+        component.isChangeWorkBreakdownsPopUpVisible = !isVisible;
+
+        component.onChangeWorkBreakdownsPopUpVisible(isVisible);
+
+        expect(component.isChangeWorkBreakdownsPopUpVisible).toBe(isVisible);
+      });
+    });
   });
 
   describe('on Duplicate Success', () => {
@@ -246,22 +270,6 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   describe('Replace takeoff', () => {
-    //  it('should refresh audit trail item grid and clear the row selection when onReplacementSuccess() is called', () => {
-    //   const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-    //   const component = fixture.componentInstance;
-    //   const auditTrailGrid = fixture.debugElement
-    //     .query(By.directive(TakeoffAuditTrailGridComponent))
-    //     .injector.get(TakeoffAuditTrailGridComponent);
-    //   auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
-    //   const clearRowSelectionSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
-    //   const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
-
-    //   fixture.detectChanges();
-    //   component.onReplacementSuccess();
-
-    //   expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
-    //   expect(clearRowSelectionSpy).toHaveBeenCalled();
-    // });
     it('should open the replace item panel when there is a selection for replace', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const auditTrailGrid = fixture.debugElement
@@ -295,68 +303,9 @@ describe('TakeoffAuditTrailComponent', () => {
         .injector.get(TakeoffReplaceItemComponent);
 
       expect(replacePanel.itemToReplace).toEqual(<any>{ description: 'item-description' });
-    });    
-
-
-  // it('should clear selection audit trail item grid when replace is success', () => {
-  //     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-  //     const component = fixture.componentInstance;
-  //     const auditTrailGrid = fixture.debugElement
-  //       .query(By.directive(TakeoffAuditTrailGridComponent))
-  //       .injector.get(TakeoffAuditTrailGridComponent);
-  //     auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-
-  //     // Act
-  //     auditTrailGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
-  //     fixture.detectChanges();
-
-  //     const replacePanel = fixture.debugElement
-  //       .query(By.directive(TakeoffReplaceItemComponent))
-  //       .injector.get(TakeoffReplaceItemComponent);
-  //     const deselectSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
-  //     const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
-  //     replacePanel.replacementSuccess.emit();
-
-  //     expect(deselectSpy).toHaveBeenCalled();
-  //     expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
-  //   });
-
-  //   it('should refresh audit trail item grid when replace is success', () => {
-  //     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-  //     const component = fixture.componentInstance;
-  //     const auditTrailGrid = fixture.debugElement
-  //       .query(By.directive(TakeoffAuditTrailGridComponent))
-  //       .injector.get(TakeoffAuditTrailGridComponent);
-  //     auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-
-  //     // Act
-  //     auditTrailGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
-  //     fixture.detectChanges();
-
-  //     const replacePanel = fixture.debugElement
-  //       .query(By.directive(TakeoffReplaceItemComponent))
-  //       .injector.get(TakeoffReplaceItemComponent);
-  //     const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
-  //     replacePanel.replacementSuccess.emit();
-
-  //     expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
-  //   });
+    });
   });
 
-  // it('should refresh audit trail grid and clear the row selection when onReplacementSuccess() is called', () => {
-  //   const auditTrailGrid = fixture.debugElement
-  //     .query(By.directive(TakeoffAuditTrailGridComponent))
-  //     .injector.get(TakeoffAuditTrailGridComponent);
-  //   auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
-  //   const clearRowSelectionSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
-  //   const refreshAuditTrailSpy = jest.spyOn(component, 'refreshAuditTrail');
-
-  //   fixture.detectChanges();
-  //   component.onReplacementSuccess();
-
-  //   expect(refreshAuditTrailSpy).toHaveBeenCalled();
-  //   expect(clearRowSelectionSpy).toHaveBeenCalled();
-  // });
   it('should emit selectedItemId event with the selected line item id on onSelectItemId', () => {
     const eventMock = <any>{
       id: '123456',
@@ -543,15 +492,15 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
-      const takeoffFinishedSubject = new Subject<void>();
-      coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
-      fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      component = fixture.componentInstance;
+    const takeoffFinishedSubject = new Subject<void>();
+    coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+    fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    component = fixture.componentInstance;
 
-      component.isEditTakeoffPanelOpen = true;
+    component.isEditTakeoffPanelOpen = true;
 
-      takeoffFinishedSubject.next();
-      fixture.detectChanges();
-      expect(component.isEditTakeoffPanelOpen).toBeFalsy()
-    });
+    takeoffFinishedSubject.next();
+    fixture.detectChanges();
+    expect(component.isEditTakeoffPanelOpen).toBeFalsy();
+  });
 });

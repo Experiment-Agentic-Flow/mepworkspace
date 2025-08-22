@@ -26,7 +26,7 @@ import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeof
 })
 export class EstimateLineItemService {
   auditTrailDataSource: DataSource;
-  estimateItemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
+  private estimateItemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
 
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
