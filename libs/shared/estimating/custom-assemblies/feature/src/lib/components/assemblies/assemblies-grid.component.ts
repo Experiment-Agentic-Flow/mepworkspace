@@ -31,7 +31,6 @@ import { ContentListManagementApi } from '@hcworkspace/shared/content/list-manag
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-assemblies-grid',
@@ -69,7 +68,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   private mepGridApi: MepGridApi;
   private deleteAssemblyButtonDisabled$ = new BehaviorSubject<boolean>(true);
   private deleteAssemblyButtonTooltip$ = new BehaviorSubject<string>('');
-  selectedEstimateId: string;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
@@ -82,7 +80,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private assembliesFacade: AssembliesFacade,
     private contentListManagementApi: ContentListManagementApi,
     private customAssembliesApi: CustomAssembliesApi,
-    private estimatesApi: EstimatesApi,
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]
   ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
@@ -162,10 +159,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
         this.assembliesFacade.showOrderedContent();
       });
-
-    this.estimatesApi.selectedEstimateId$.pipe(take(1)).subscribe((selectedEstimateId) => {
-      this.selectedEstimateId = selectedEstimateId;
-    });
 
     this.deleteAssemblyButtonTooltip$.next(this.getDeleteAssemblyButtonTooltipText(false));
   }
@@ -317,7 +310,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
       if (this.assemblyCategory == AssemblyCategory.Designation) {
         this.customAssembliesApi
-          .getTakeOffCount(this.selectedEstimateId, e.selectedRowsData[0].id)
+          .getTakeOffCount(e.selectedRowsData[0].id)
           .pipe(take(1))
           .subscribe((count) => {
             this.deleteAssemblyButtonDisabled$.next(count !== 0);

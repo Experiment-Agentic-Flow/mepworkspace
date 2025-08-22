@@ -8,7 +8,7 @@ import {
   ESTIMATE_BOM_TRANSFER_HOST_URI_OVERRIDE,
   PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL,
 } from '@hcworkspace/hcui/takeoff/summary/tokens';
-import { ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/takeoff/tokens';
 import { WBS_REFERENCE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/wbs/tokens';
 import {
   CONTRACTOR_INTEGRATION_BASE_URI,
