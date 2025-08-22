@@ -165,30 +165,4 @@ export class AssembliesService {
 
     return this.httpClient.post<void>(`${this.assemblyBaseURI}/assemblies/${assemblyHeaderId}/move`, body);
   }
-
-  // Temporary method to get AISchedules, this will be replaced with a more specific method later
-   getAISchedules(drawingId: string): Observable<AISchedule[]> {
-    //Mock returned schedules and return designations specific to the drawingId 
-    const mockSchedules: AISchedule[] = [
-      {
-        id: Guid.create().toString(),
-        drawingId: drawingId,
-        scheduleName: 'Schedule 1',
-        designations: [
-          { id: Guid.create().toString(), description: 'Designation 1' },
-          { id: Guid.create().toString(), description: 'Designation 2' }
-        ]
-      },
-      {
-        id: Guid.create().toString(),
-        drawingId: drawingId,
-        scheduleName: 'Schedule 2',
-        designations: [
-          { id: Guid.create().toString(), description: 'Designation 3' }
-        ]
-      }
-    ];
-
-    return of(mockSchedules);
-  }
 }

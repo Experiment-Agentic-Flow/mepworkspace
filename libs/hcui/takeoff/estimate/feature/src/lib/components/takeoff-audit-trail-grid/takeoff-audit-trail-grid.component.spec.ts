@@ -1,4 +1,4 @@
-import { Directive, Input, signal, WritableSignal } from '@angular/core';
+import { Directive, Input, Signal, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -6,6 +6,7 @@ import { AssemblyCategory, AssemblyType, Catalog, ItemMeasureType } from '@hcwor
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffOrchestratorApi } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
@@ -35,7 +36,6 @@ import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-a
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
-import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 
 describe('TakeoffAuditTrailGridComponent', () => {
@@ -113,7 +113,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
   beforeEach(() => {
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
       deleteTakeoffInformation$: EMPTY,
-      updateScaleInformation$: EMPTY,
     });
     spyOnAllFunctions(takeoffOrchestratorFacade);
 
@@ -146,7 +145,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get deleteErrorInformation$() {
         return EMPTY;
       },
-      updateScaleInformation$: of({ success: false }),
+      updateTakeoffByScaleChangeSuccess$: EMPTY,
       startDeleteTakeoff() {},
       unlinkLineItemAnnotation() {},
       get isUnlinkedSuccessfully$() {
@@ -194,8 +193,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     spyOnAllFunctions(estimateTakeoffFacade);
     estimateTakeoffFacade.isAuditTrailLoaded$ = EMPTY;
     estimateTakeoffFacade.editAssemblySuccess$ = EMPTY;
-    estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$ = EMPTY;
-    estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = EMPTY;
 
     const columnDefinitionsStub = {
       laborUnit: {},
@@ -252,7 +249,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
     graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade);
     spyOnAllFunctions(graphicalTakeoffFacade);
     graphicalTakeoffFacade.updateTakeoffSuccess$ = EMPTY;
-    graphicalTakeoffFacade.updateTakeoffByScaleChangeSuccess$ = EMPTY;
 
     const takeoffAudtiTrailGridToolbarHelperService = MockService(TakeoffAuditTrailGridToolbarHelperService);
 
@@ -693,19 +689,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     [
-      { updateScaleSuccess: true, isAnnotationGroupsUpdated: false, isAnnotationGroupDeleted: false },
-      { updateScaleSuccess: false, isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: false },
-      { updateScaleSuccess: false, isAnnotationGroupsUpdated: false, isAnnotationGroupDeleted: true },
-      { updateScaleSuccess: true, isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: false },
-      { updateScaleSuccess: false, isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: true },
-      { updateScaleSuccess: true, isAnnotationGroupsUpdated: false, isAnnotationGroupDeleted: true },
-      { updateScaleSuccess: true, isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: true },
+      { isAnnotationGroupsUpdated: false, isAnnotationGroupDeleted: true },
+      { isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: true },
+      { isAnnotationGroupsUpdated: true, isAnnotationGroupDeleted: false },
     ].forEach((testCase) => {
-      it(`should refresh grid when ${testCase.updateScaleSuccess} or ${testCase.isAnnotationGroupsUpdated} or ${testCase.isAnnotationGroupDeleted}`, () => {
+      it(`should refresh grid when  ${testCase.isAnnotationGroupsUpdated} or ${testCase.isAnnotationGroupDeleted}`, () => {
         const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
         const annotationsApi = TestBed.inject(AnnotationsApi);
-        const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
-        takeoffOrchestratorApi.updateScaleInformation$ = of({ success: testCase.updateScaleSuccess });
         jest
           .spyOn(annotationsApi, 'isAnnotationGroupsUpdated$', 'get')
           .mockReturnValue(of(testCase.isAnnotationGroupsUpdated));
@@ -719,32 +709,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
         expect(component.refreshGrid).toHaveBeenCalledTimes(1);
       });
-    });
-
-    it(`should refresh grid when broadcastRefreshAuditTrailGrid$ is emitted`, () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      estimateTakeoffFacade.broadcastRefreshAuditTrailGrid$ = new BehaviorSubject(undefined);
-
-      const component = fixture.componentInstance;
-      component.refreshGrid = jest.fn();
-
-      fixture.detectChanges();
-
-      expect(component.refreshGrid).toHaveBeenCalledTimes(1);
-    });
-
-    it(`should NOT refresh grid when scale was not updated successfully`, () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
-      takeoffOrchestratorApi.updateScaleInformation$ = of({ success: false });
-
-      const component = fixture.componentInstance;
-      component.refreshGrid = jest.fn();
-
-      fixture.detectChanges();
-
-      expect(component.refreshGrid).not.toHaveBeenCalled();
     });
 
     it(`should NOT refresh grid when annotation group was not updated`, () => {
@@ -4445,147 +4409,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  describe('updateScaleInformation$', () => {
-    it('should call auditTrailRowUpdated when an expanded rows associated drawings scale is updated successfully from takeoffOrchestratorFacade', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-
-      const updateResult = { success: true, drawingId: 'draw-1' };
-      const auditTrailExpandedRowDetails = [
-        {
-          lineItemId: 'typical',
-          lineItems: [{ drawingId: 'draw-1' }],
-        },
-      ];
-
-      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
-      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-
-      takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
-      estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = EMPTY;
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-
-      fixture.detectChanges();
-
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('typical');
-    });
-
-    it('should not call auditTrailRowUpdated when an expanded rows associated drawings scale is not updated successfully', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-
-      const updateResult = { success: false, drawingId: 'draw-1' };
-      const auditTrailExpandedRowDetails = [
-        {
-          lineItemId: 'typical',
-          lineItems: [{ drawingId: 'draw-1' }],
-        },
-      ];
-
-      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
-      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-
-      takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
-      estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = EMPTY;
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-
-      fixture.detectChanges();
-
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
-    });
-
-    it('should not call auditTrailRowUpdated when the result is undefined', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-
-      const updateResult = undefined;
-      const auditTrailExpandedRowDetails = [
-        {
-          lineItemId: 'typical',
-          lineItems: [{ drawingId: 'draw-1' }],
-        },
-      ];
-
-      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
-      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-
-      takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
-      estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = EMPTY;
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-
-      fixture.detectChanges();
-
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
-    });
-
-    it('should not call auditTrailRowUpdated when a drawing scale is update successfully but not in the list of expanded rows', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-
-      const updateResult = { success: true, drawingId: 'draw-2' };
-      const auditTrailExpandedRowDetails = [
-        {
-          lineItemId: 'typical',
-          lineItems: [{ drawingId: 'draw-1' }],
-        },
-      ];
-
-      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
-      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-
-      takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
-      estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = EMPTY;
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-
-      fixture.detectChanges();
-
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('broadcastRefreshDetailedAuditTrailGrid$', () => {
-    it('should call auditTrailRowUpdated when an expanded rows associated drawings scale is updated successfully from broadcastRefreshDetailedAuditTrailGrid$', () => {
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
-
-      const updateResult = { success: true, drawingId: 'draw-2' };
-      const auditTrailExpandedRowDetails = [
-        {
-          lineItemId: 'typical-2',
-          lineItems: [{ drawingId: 'draw-2' }],
-        },
-      ];
-
-      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
-      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
-
-      takeoffOrchestratorFacade.updateScaleInformation$ = EMPTY;
-      estimateTakeoffFacade.broadcastRefreshDetailedAuditTrailGrid$ = of(updateResult);
-
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-
-      fixture.detectChanges();
-
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('typical-2');
-    });
-  });
-
   describe('updateTakeoffByScaleChangeSuccess$', () => {
-    it('should call reloadGrid when updateTakeoffByScaleChangeSuccess$ emits and isScaleChangeEnabled is true', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === FeatureFlags.TruEst_DEV_ScaleChange) {
-          return signal(true);
-        }
-        return signal(false);
-      });
-
-      const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-      graphicalTakeoffFacade.updateTakeoffByScaleChangeSuccess$ = new BehaviorSubject(undefined);
+    it('should call reloadGrid when updateTakeoffByScaleChangeSuccess$ emits', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of([]);
+      takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$ = new BehaviorSubject({ drawingId: 'drawingId1' });
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
@@ -4596,25 +4425,96 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.reloadGrid).toHaveBeenCalled();
     });
 
-    it('should not call reloadGrid when updateTakeoffByScaleChangeSuccess$ emits and isScaleChangeEnabled is false', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        if (flag === FeatureFlags.TruEst_DEV_ScaleChange) {
-          return signal(false);
-        }
-        return signal(true);
-      });
+    it('should call auditTrailRowUpdated when an expanded rows associated drawings scale is updated successfully', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
 
-      const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
-      graphicalTakeoffFacade.updateTakeoffByScaleChangeSuccess$ = new BehaviorSubject(undefined);
+      const updateResult = { drawingId: 'draw-1' };
+      const auditTrailExpandedRowDetails = [
+        {
+          lineItemId: 'typical',
+          lineItems: [{ drawingId: 'draw-1' }],
+        },
+      ];
+
+      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.reloadGrid = jest.fn();
 
+      takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$ = new BehaviorSubject(updateResult);
+
       fixture.detectChanges();
 
-      expect(component.reloadGrid).not.toHaveBeenCalled();
+      expect(component.reloadGrid).toHaveBeenCalled();
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('typical');
+    });
+
+    it('should not call auditTrailRowUpdated when there are no expanded rows with matching drawingId', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+
+      const updateResult = { drawingId: 'draw-2' };
+      const auditTrailExpandedRowDetails = [
+        {
+          lineItemId: 'typical',
+          lineItems: [{ drawingId: 'draw-1' }],
+        },
+      ];
+
+      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.reloadGrid = jest.fn();
+
+      takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$ = new BehaviorSubject(updateResult);
+
+      fixture.detectChanges();
+
+      expect(component.reloadGrid).toHaveBeenCalled();
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
+    });
+
+    it('should call auditTrailRowUpdated for all expanded rows that match the drawingId', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
+
+      const updateResult = { drawingId: 'draw-1' };
+      const auditTrailExpandedRowDetails = [
+        {
+          lineItemId: 'typical1',
+          lineItems: [{ drawingId: 'draw-1' }],
+        },
+        {
+          lineItemId: 'typical2',
+          lineItems: [{ drawingId: 'draw-1' }],
+        },
+        {
+          lineItemId: 'typical3',
+          lineItems: [{ drawingId: 'draw-2' }],
+        },
+      ];
+
+      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.reloadGrid = jest.fn();
+
+      takeoffOrchestratorApi.updateTakeoffByScaleChangeSuccess$ = new BehaviorSubject(updateResult);
+
+      fixture.detectChanges();
+
+      expect(component.reloadGrid).toHaveBeenCalled();
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('typical1');
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('typical2');
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalledWith('typical3');
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledTimes(2);
     });
   });
 
