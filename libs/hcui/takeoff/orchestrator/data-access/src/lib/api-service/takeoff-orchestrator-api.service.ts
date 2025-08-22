@@ -1,10 +1,13 @@
 import { Inject, Injectable, signal, Signal } from '@angular/core';
-import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
-import { Store } from '@ngrx/store';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
-import { TakeoffOrchestratorPartialState } from '../+state/takeoff-orchestrator.reducer';
+import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
+import { Actions, ofType } from '@ngrx/effects';
+import { Store } from '@ngrx/store';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
+import { map } from 'rxjs';
+import * as TakeoffOrchestratorActions from '../+state/takeoff-orchestrator.actions';
 import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
+import { TakeoffOrchestratorPartialState } from '../+state/takeoff-orchestrator.reducer';
 import { takeoffOrchestratorQuery } from '../+state/takeoff-orchestrator.selectors';
 
 /**
@@ -22,15 +25,22 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   constructor(
     @Inject(TAKEOFF_SAGA_HUB_HOST_URI_BASE) private takeoffSagaHub,
     private store: Store<TakeoffOrchestratorPartialState>,
-    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade
+    private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
+    private actions$: Actions
   ) {}
 
   linkSuccessResult$ = this.store.select(takeoffOrchestratorQuery.getLinkSuccessResult);
   isDeleteTakeoffSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getDeleteTakeoffSuccessResult);
   deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
   unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
-  updateScaleInformation$ = this.store.select(takeoffOrchestratorQuery.getUpdateScaleInformation);
-  isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);  
+  isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
+
+  updateTakeoffByScaleChangeSuccess$ = this.actions$.pipe(
+    ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess),
+    map((action) => ({
+      drawingId: action.updateInformation.drawingId,
+    }))
+  );
 
   createTakeoffHubConnection(estimateId: string, userId: string, transactionId: string) {
     const hub = {
@@ -55,7 +65,11 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
     this.store.dispatch(stopSignalRHub(hub));
   }
 
-  startDeleteTakeoff(deleteItems: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string }) {
+  startDeleteTakeoff(deleteItems: {
+    estimateLineItemIdList: string[];
+    annotationGroupIdList: string[];
+    estimateId: string;
+  }) {
     this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItems);
   }
 

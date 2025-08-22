@@ -33,6 +33,8 @@
   },
   "addTakeoff": {
     "addTakeoffButtonText": "Add Takeoff",
+    "cancel": "Cancel",
+    "commit": "Commit",
     "addTakeoffPanel": {
       "panelHeader": "New Takeoff Item",
       "itemDescription": "Item Description",

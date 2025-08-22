@@ -33,6 +33,8 @@
   },
   "addTakeoff": {
     "addTakeoffButtonText": "Ajouter le décollage",
+    "cancel": "Annuler",
+    "commit": "Valider",
     "addTakeoffPanel": {
       "panelHeader": "Nouvel article de décollage",
       "itemDescription": "Description de l'article",

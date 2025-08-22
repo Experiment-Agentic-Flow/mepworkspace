@@ -4,6 +4,7 @@ import {
   AssemblyItemUi,
   AssemblyOrchestrationRequest,
   ContentList,
+  AiDesignationsOrchestrationRequest,
   ListCategories,
   ListStatusMode,
   SplitterConfig,
@@ -34,7 +35,8 @@ export interface AssembliesState {
   assemblyOrchestrationRequest?: AssemblyOrchestrationRequest; 
   aiSchedules: AISchedule[];
   showAISchedulesPreviewPanel: boolean;
-  aiSelectedDrawing: Drawing
+  aiSelectedDrawing: Drawing;
+  aiDesignationsOrchestrationRequest?: AiDesignationsOrchestrationRequest; // Request for AI designations
 }
 
 export interface AssembliesPartialState {
@@ -59,6 +61,7 @@ export const initialState: AssembliesState = {
   aiSchedules: [],
   showAISchedulesPreviewPanel: false,
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
+  aiDesignationsOrchestrationRequest: undefined, // Request for AI designations
   
 };
 
@@ -119,6 +122,14 @@ function removeAssemblyById(assemblies: Assembly[], id: string) {
 
 const assembliesReducer = createReducer(
   initialState,
+  on(AiDesignationsActions.startGetAiDesignations,
+    (state, action) => {
+    return {
+      ...state,
+      aiDesignationsOrchestrationRequest: {...action.aiDesignationsRequest},
+    };
+  }),
+
   on(AssembliesOrchestratorActions.startUpdateAssembly, 
     AssembliesOrchestratorActions.startCreateAssembly,
     (state, action) => {
@@ -157,11 +168,37 @@ const assembliesReducer = createReducer(
       aiSelectedDrawing: action.drawing
     };
   }),
-   on(AiDesignationsActions.getAISchedulesSuccess, (state, action) => {
+   on(AiDesignationsActions.getAiDesignationsSuccess, (state, action) => {
+    const aiSchedulesFiltered = state.aiSchedules.filter(schedule => schedule.drawingId !== action.aiSchedules[0]?.drawingId)
+
     return {
       ...state,
-      aiSchedules: [...state.aiSchedules, ...action.aiSchedules],
+      aiSchedules: [...aiSchedulesFiltered, ...action.aiSchedules],
       showAISchedulesPreviewPanel: true
+    };
+  }),
+  on(AiDesignationsActions.aiDesignationDescriptionChanged, (state, action) => {
+    const updatedSchedules = state.aiSchedules.map(schedule => {
+      if (schedule.id === action.scheduleId) {
+        return {
+          ...schedule,
+          designations: schedule.designations.map(designation => {
+            if (designation.id === action.designationId) {
+              return {
+                ...designation,
+                description: action.newDescription
+              };
+            }
+            return designation;
+          })
+        };
+      }
+      return schedule;
+    });
+
+    return {
+      ...state,
+      aiSchedules: [...updatedSchedules],
     };
   }),
   on(AssembliesActions.resetError, (state) => ({

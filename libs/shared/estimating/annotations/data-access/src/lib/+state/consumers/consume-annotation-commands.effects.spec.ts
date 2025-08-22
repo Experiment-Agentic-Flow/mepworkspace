@@ -194,5 +194,21 @@ describe('ConsumeAnnotationCommandsEffects', () => {
 
       expect(effects.reloadAnnotationGroups$).toBeObservable(expected);
     });
+
+    describe('loadAnnotationGroupsForDrawing$', () => {
+      it('should dispatch loadDrawingAnnotations action with the drawing ID from the action', () => {
+        const drawingId = 'drawing-456';
+        
+        actions$ = hot('a', {
+          a: AnnotationCommands.loadAnnotationGroupsForDrawing(drawingId),
+        });
+        
+        const expected = hot('a', {
+          a: AnnotationActions.loadDrawingAnnotations(drawingId),
+        });
+        
+        expect(effects.loadAnnotationGroupsForDrawing$).toBeObservable(expected);
+      });
+    });
   });
 });
