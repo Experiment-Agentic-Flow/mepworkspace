@@ -1,9 +1,8 @@
-import { EditTypicalRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { EditTypicalRequest, UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
 import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
-import { UpdateTakeoffSagaRequest } from './models/update-takeoff-saga-request.models';
 
 export const generateLineItem = createAction(
   '[TakeoffOrchestrator] Generate Line Item',
