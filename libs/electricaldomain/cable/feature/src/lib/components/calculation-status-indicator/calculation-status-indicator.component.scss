@@ -13,13 +13,13 @@
 }
 
 .status-uptodate {
-    color: var(--modus-success-500);
+    color: var(--modus-success-500, #006638);
 }
 
 .status-outofdate {
-    color: var(--modus-warning-500);
+    color: var(--modus-warning-500, #e49325);
 }
 
 .status-notcalculated {
-    color: var(--modus-feedback-info-500);
+    color: var(--modus-feedback-info-500, #0063a3);
 }
