@@ -1,4 +1,4 @@
-import { Component, Input, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
+import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CalculationStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
@@ -6,48 +6,40 @@ import { CalculationStatus } from 'libs/electricaldomain/common/data-access/src/
   selector: 'mep-calculation-status-indicator',
   standalone: true,
   imports: [CommonModule],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './calculation-status-indicator.component.html',
   styleUrls: ['./calculation-status-indicator.component.scss']
 })
-export class CalculationStatusIndicatorComponent implements OnInit {
+export class CalculationStatusIndicatorComponent implements OnInit, OnChanges {
   @Input() status: CalculationStatus = CalculationStatus.NotCalculated;
 
   iconName: string = 'info';
   iconClass: string = 'status-notcalculated';
-  tooltip: string = 'Not calculated';
 
   ngOnInit() {
     this.updateStatus();
   }
-
-  private updateStatus() {
-    this.iconName = this.getIconName();
-    this.iconClass = this.getIconClass();
-
-  }
-
-  private getIconName(): string {   
-    switch (this.status) {
-      case CalculationStatus.UpToDate:
-        return 'check-bold';
-      case CalculationStatus.OutOfDate:
-        return 'alert';
-      case CalculationStatus.NotCalculated:
-      default:
-        return 'info';
+  
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['status']) {
+      this.updateStatus();
     }
   }
 
-  private getIconClass(): string {
+  private updateStatus() {
     switch (this.status) {
       case CalculationStatus.UpToDate:
-        return 'status-uptodate';
+        this.iconName = 'check';
+        this.iconClass = 'status-uptodate';
+        break;
       case CalculationStatus.OutOfDate:
-        return 'status-outofdate';
+        this.iconName = 'alert';
+        this.iconClass = 'status-outofdate';
+        break;
       case CalculationStatus.NotCalculated:
       default:
-        return 'status-notcalculated';
+        this.iconName = 'info';
+        this.iconClass = 'status-notcalculated';
+        break;
     }
   }
 }

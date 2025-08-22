@@ -307,7 +307,6 @@ export interface CableLengthOptions {
   overrideDesignAllowance: NumberOptions;
   overrideDesignAllowanceType: SelectionOptions<AllowanceType>;
   shouldOverrideDesignAllowance: BooleanOptions;
-  calculationStatus: CalculationStatus;
 }
 
 export interface InGroundPropertiesOptions {
