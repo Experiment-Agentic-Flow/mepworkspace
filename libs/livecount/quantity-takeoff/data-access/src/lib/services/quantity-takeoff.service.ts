@@ -41,6 +41,12 @@ export class QuantityTakeoffService {
     });
   }
 
+  getManualTakeoffData(estimateId: string): Observable<ConnectFileItem[]> {
+    return this.httpClient.get<ConnectFileItem[]>(`${this.quantityTakeoffBaseURI}/ManualTakeoffRecord/${estimateId}`, {
+      headers: this.getHeaders(),
+    });
+  }
+  
   publishTakeoffData(connectFileItems: ConnectFileItem[]): Observable<boolean> {
     const jobId = this.estimatesApi.selectedEstimateId();
     const params = new HttpParams().set('jobId', jobId);

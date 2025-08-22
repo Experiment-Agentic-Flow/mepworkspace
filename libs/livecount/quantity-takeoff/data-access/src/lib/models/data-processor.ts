@@ -50,6 +50,7 @@ export interface ProcessConnectFileDataRequest {
   isMetricJob: boolean;
   psetDefinitionsForConnectFileIds: ConnectFilePsetDefinition[];
   changeSetDetails: ChangeSetDetails[]; // Array of change set details to process
+  manualTakeoffData?: ConnectFileItem[]; // Optional manual takeoff data
 }
 
 // Project Fields Request
@@ -103,4 +104,5 @@ export interface ConnectFileProcessingRequest {
   isMetricJob: boolean;
   psetDefinitions: PsetDefinition[];
   changeSetDetails: ChangeSetDetails[];
+  manualTakeoffData?: ConnectFileItem[];
 }

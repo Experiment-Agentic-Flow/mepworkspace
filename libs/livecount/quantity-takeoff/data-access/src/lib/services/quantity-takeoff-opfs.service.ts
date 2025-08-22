@@ -625,8 +625,14 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
           return of([] as ChangeSetDetails[]); // Return empty array on error
         })
       ),
+      manualTakeoffData: this.quantityTakeoffService.getManualTakeoffData(this.estimateId).pipe(
+        catchError((error) => {
+          console.error('Error loading manual takeoff data:', error);
+          return of([] as ConnectFileItem[]); // Return empty array on error
+        })
+      ),
     }).pipe(
-      switchMap(({ psetDefinitionsForConnectFileIds, ChangeSetDetails }) =>
+      switchMap(({ psetDefinitionsForConnectFileIds, ChangeSetDetails, manualTakeoffData }) =>
         this.loadConnectFilesForProcessing(connectFileIds).pipe(
           switchMap((connectFilesData) =>
             this.processDataInWorker({
@@ -635,6 +641,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
               isMetricJob,
               psetDefinitionsForConnectFileIds,
               changeSetDetails: ChangeSetDetails, // pass change set details for processing
+              manualTakeoffData, // pass manual takeoff data for processing
             })
           ),
           switchMap((processedData) => this.saveProcessedData(processedData))
