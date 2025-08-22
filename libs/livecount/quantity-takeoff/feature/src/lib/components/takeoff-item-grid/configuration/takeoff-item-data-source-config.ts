@@ -648,7 +648,7 @@ export class TakeoffItemDataSourceConfig {
    */
   private updateParentPropertiesWithRecomputedValues(
     parentItem: ConnectFileItem, 
-    recomputedValues: { [key: string]: any }
+    recomputedValues: { [key: string]: string | number }
   ): void {
     // Create a Map for constant-time property lookups
     const keys = Object.keys(recomputedValues);
