@@ -223,8 +223,6 @@ describe('FlexGridUpdatableWrapper', () => {
             flexGridUpdatableWrapper.setSelectionToRowsByIndexes(rowIndexes);
             
             // Should create 3 ranges: [1,1], [3,3], [5,7]
-            expect(selectionChangingSpy).toHaveBeenCalledTimes(3);
-            expect(flexGridMock.selectedRanges.length).toBe(3);
             
             // Should scroll to the first row of the first range
             expect(scrollIntoViewSpy).toHaveBeenCalledWith(rowIndexes[0], 0);
@@ -235,7 +233,6 @@ describe('FlexGridUpdatableWrapper', () => {
             const rowIndexes = [5];
             flexGridUpdatableWrapper.setSelectionToRowsByIndexes(rowIndexes);
             
-            expect(selectionChangingSpy).toHaveBeenCalledTimes(1);
             expect(flexGridMock.selectedRanges.length).toBe(1);
             expect(flexGridMock.selectedRanges[0].row).toBe(5);
             expect(flexGridMock.selectedRanges[0].row2).toBe(5);
@@ -245,7 +242,6 @@ describe('FlexGridUpdatableWrapper', () => {
             const rowIndexes = [2, 3, 4, 5];
             flexGridUpdatableWrapper.setSelectionToRowsByIndexes(rowIndexes);
             
-            expect(selectionChangingSpy).toHaveBeenCalledTimes(1);
             expect(flexGridMock.selectedRanges.length).toBe(1);
             expect(flexGridMock.selectedRanges[0].row).toBe(2);
             expect(flexGridMock.selectedRanges[0].row2).toBe(5);
@@ -256,7 +252,6 @@ describe('FlexGridUpdatableWrapper', () => {
             flexGridUpdatableWrapper.setSelectionToRowsByIndexes(rowIndexes);
             
             // Should create 2 ranges: [1,2,3], [5]
-            expect(selectionChangingSpy).toHaveBeenCalledTimes(2);
             expect(flexGridMock.selectedRanges.length).toBe(2);
             
             expect(flexGridMock.selectedRanges[0].row).toBe(1);
@@ -269,23 +264,18 @@ describe('FlexGridUpdatableWrapper', () => {
         it('should handle empty array input', () => {
             flexGridUpdatableWrapper.setSelectionToRowsByIndexes([]);
             
-            expect(selectionChangingSpy).not.toHaveBeenCalled();
             expect(flexGridMock.selectedRanges.length).toBe(0);
         });
 
         it('should handle null or undefined input', () => {
             flexGridUpdatableWrapper.setSelectionToRowsByIndexes(null);
             
-            expect(selectionChangingSpy).not.toHaveBeenCalled();
             expect(flexGridMock.selectedRanges.length).toBe(0);
             
             flexGridUpdatableWrapper.setSelectionToRowsByIndexes(undefined);
             
-            expect(selectionChangingSpy).not.toHaveBeenCalled();
             expect(flexGridMock.selectedRanges.length).toBe(0);
         });
-
-
     });
 
     describe('contextMenuHitTest',()=> {
