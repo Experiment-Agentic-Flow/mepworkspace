@@ -650,7 +650,6 @@ export class FlexGridUpdatableWrapper {
       } else {
         // Current index is not adjacent, create range for previous sequence
         const range = new CellRange(rangeStart, 0, rangeEnd, columnCount - 1);
-        this.selectionChanging(range);
         ranges.push(range);
           
         // Start a new range
@@ -660,7 +659,6 @@ export class FlexGridUpdatableWrapper {
     
     // Add the final range
     const range = new CellRange(rangeStart, 0, rangeEnd, columnCount - 1);
-    this.selectionChanging(range);
     ranges.push(range);
 
     if (ranges.length > 0) {

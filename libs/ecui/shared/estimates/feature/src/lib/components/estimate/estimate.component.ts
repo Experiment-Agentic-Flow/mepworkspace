@@ -3563,8 +3563,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       const rowIndexes = this.getRowIndixesForItems(linkedItems);
 
       if (rowIndexes.length > 0) {
+        //Set the selection twice in order to ensure proper spreadsheet rendering
         this.viewState.setSelectionToRowsByIndexes(rowIndexes);
-        // Trigger selection changed to update UI
+        this.viewState.setSelectionToRowsByIndexes(rowIndexes);
         this.spreadSheetSelectionChanged();
       }
     } else {
