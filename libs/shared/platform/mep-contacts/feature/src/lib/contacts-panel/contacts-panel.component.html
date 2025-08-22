@@ -30,6 +30,7 @@
       <div class="form-group">
         <label class="theme-input-label theme-input-required-asterisk">{{ t('company') }}</label>
         <input
+          #companyInput
           class="theme-input input-with-clear"
           [class.invalid]="showWarningForInvalidCompany"
           name="company"

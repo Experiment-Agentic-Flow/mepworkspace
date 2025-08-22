@@ -30,6 +30,7 @@ describe('ToastControlService', () => {
         filesCount: downloadedFilesCount,
         message: 'items have been downloaded',
         icon: '/assets/images/icons/icon-check.svg',
+        altText: 'success icon',
       };
 
       const result = service.getSuccessToastConfig(actionType, downloadedFilesCount, width, isUserAuthenticated);
@@ -49,6 +50,7 @@ describe('ToastControlService', () => {
         filesCount: downloadedFilesCount,
         message: 'item has been downloaded',
         icon: '/assets/images/icons/icon-check.svg',
+        altText: 'success icon',
       };
 
       const result = service.getSuccessToastConfig(actionType, downloadedFilesCount, width, isUserAuthenticated);
@@ -68,6 +70,7 @@ describe('ToastControlService', () => {
         filesCount: downloadedFilesCount,
         message: 'items have been added to the Download List',
         icon: '/assets/images/icons/icon-check.svg',
+        altText: 'success icon',
       };
 
       const result = service.getSuccessToastConfig(actionType, downloadedFilesCount, width, isUserAuthenticated);
@@ -87,6 +90,7 @@ describe('ToastControlService', () => {
         filesCount: downloadedFilesCount,
         message: 'item has been added to the Download List',
         icon: '/assets/images/icons/icon-check.svg',
+        altText: 'success icon',
       };
 
       const result = service.getSuccessToastConfig(actionType, downloadedFilesCount, width, isUserAuthenticated);
@@ -106,6 +110,7 @@ describe('ToastControlService', () => {
         filesCount: downloadedFilesCount,
         message: 'Issue report submitted successfully',
         icon: '/assets/images/icons/icon-check.svg',
+        altText: 'success icon',
       };
 
       const result = service.getSuccessToastConfig(actionType, downloadedFilesCount, width, isUserAuthenticated);
@@ -121,6 +126,7 @@ describe('ToastControlService', () => {
         mode: ToastMode.Error,
         message: ToastMessage.BrowserNotSupport,
         icon: '/assets/images/icons/error-icon.svg',
+        altText: 'error icon',
       };
 
       const result = service.getBrowserNotSupportToastConfig(width);
@@ -140,6 +146,7 @@ describe('ToastControlService', () => {
         filesCount: failedFilesCount,
         message: 'items have ' + ToastMessage.DownloadFailed,
         icon: '/assets/images/icons/error-icon.svg',
+        altText: 'error icon',
       };
 
       const result = service.getFailedToastConfig(failedFilesCount, message, width);
@@ -157,6 +164,7 @@ describe('ToastControlService', () => {
         filesCount: failedFilesCount,
         message: 'item has ' + ToastMessage.DownloadFailed,
         icon: '/assets/images/icons/error-icon.svg',
+        altText: 'error icon',
       };
 
       const result = service.getFailedToastConfig(failedFilesCount, message, width);
@@ -174,6 +182,7 @@ describe('ToastControlService', () => {
         filesCount: failedFilesCount,
         message: 'Items have ' + ToastMessage.DownloadFailed,
         icon: '/assets/images/icons/error-icon.svg',
+        altText: 'error icon',
       };
 
       const result = service.getFailedToastConfig(failedFilesCount, message, width);
@@ -191,6 +200,7 @@ describe('ToastControlService', () => {
         filesCount: failedFilesCount,
         message: 'items have ' + ToastMessage.DownloadFailed,
         icon: '/assets/images/icons/error-icon.svg',
+        altText: 'error icon',
       };
 
       const result = service.getFailedToastConfig(failedFilesCount, message, width);
@@ -208,6 +218,7 @@ describe('ToastControlService', () => {
         filesCount: failedFilesCount,
         message: 'Items have ' + ToastMessage.DownloadFailed,
         icon: '/assets/images/icons/error-icon.svg',
+        altText: 'error icon',
       };
 
       const result = service.getFailedToastConfig(failedFilesCount, message, width);
@@ -225,6 +236,7 @@ describe('ToastControlService', () => {
         filesCount: failedFilesCount,
         message,
         icon: '/assets/images/icons/error-icon.svg',
+        altText: 'error icon',
       };
 
       const result = service.getFailedToastConfig(failedFilesCount, message, width);
