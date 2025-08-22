@@ -209,6 +209,7 @@ function processAllModels(
       isMetricJob: request.isMetricJob,
       changeSetDetails: request.changeSetDetails,
       psetDefinitions,
+      manualTakeoffData: request.manualTakeoffData,
     };
     // Converts item propert values based on the unit of measurement
     // and aggregates items based on the grouping definition
