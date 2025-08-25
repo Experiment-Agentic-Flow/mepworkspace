@@ -992,18 +992,6 @@ describe('OPFSService', () => {
       expect(writableStream.close).toHaveBeenCalled();
     });
 
-    it('should add a new item if it does not exist', async () => {
-      // Setup current items in the file
-      file.text.mockResolvedValueOnce(JSON.stringify([existingItem]));
-      
-      const result = await service.replaceEstimateItem(estimateId, newItem);
-
-      expect(result).toBe(true);
-      expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('items.json');
-      expect(writableStream.write).toHaveBeenCalledWith(JSON.stringify([existingItem, newItem]));
-      expect(writableStream.close).toHaveBeenCalled();
-    });
-
     it('should return false when an error occurs', async () => {
       // Setup to simulate an error
       estimatesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Directory error'));

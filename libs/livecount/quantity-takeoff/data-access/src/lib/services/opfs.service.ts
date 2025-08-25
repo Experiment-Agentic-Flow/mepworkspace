@@ -375,8 +375,6 @@ export class OPFSService {
       // Replace the item if found, otherwise add it
       if (itemIndex >= 0) {
         records[itemIndex] = updatedItem;
-      } else {
-        records.push(updatedItem);
       }
 
       // Write the updated records back to the file
