@@ -292,4 +292,19 @@ describe('AssembliesService', () => {
     expect(testRequest.request.method).toEqual('POST');
     expect(emits[0]).toBeTruthy();
   });
+
+   describe('getTakeOffCount', () => {
+    it('should call getTakeOffCount', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result = [];
+      assembliesService.getTakeOffCount('assemblyId').subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://assemblies.service/assemblies/takeoff-count/assemblyId');
+      request.flush('');
+      expect(request.request.method).toEqual('GET');
+      expect(result.length).toEqual(1);
+    });
+  });
 });
