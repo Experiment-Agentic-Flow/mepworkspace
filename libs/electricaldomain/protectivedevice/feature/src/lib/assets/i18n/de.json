@@ -21,5 +21,9 @@
     },
     "combination":{
         "title": "Schutzgerätekombination"
+    },
+    "window" :{
+        "applyBtn": "Anwenden",
+        "applyingState": "Anwenden..."
     }
 }
