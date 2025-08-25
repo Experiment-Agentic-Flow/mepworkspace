@@ -1,9 +1,5 @@
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
-import {
-  ActionType,
-  AnnotationGroup,
-  AnnotationGroupSaveObject,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, props } from '@ngrx/store';
 
 export const saveAnnotationsFailure = createAction(
@@ -66,10 +62,3 @@ export const updateTakeoff = createAction(
     actionType: ActionType;
   }>()
 );
-
-export const updateTakeoffSuccess = createAction(
-  '[GraphicalTakeoff] Update Takeoff Success',
-  props<{ annotationGroupSaveObjects: AnnotationGroupSaveObject[] }>()
-);
-
-export const updateTakeoffFailed = createAction('[GraphicalTakeoff] Update Takeoff Failed');

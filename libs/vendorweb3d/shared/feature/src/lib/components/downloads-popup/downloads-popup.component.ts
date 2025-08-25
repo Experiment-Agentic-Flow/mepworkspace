@@ -31,6 +31,7 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
   standalone: false,
 })
 export class DownloadsPopupComponent implements OnInit, OnDestroy {
+  private readonly downloadHistoryPageSize = 10000;
   private readonly unsubscribe$ = new Subject<void>();
   showPopup$: Observable<boolean>;
   selectedFiles: ProductDetailsFile[] = [];
@@ -205,7 +206,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   updateDownloadHistory(): void {
     this.historyFiles = [];
     this.downloadFilesFacade.clearDownloadsHistory();
-    this.downloadFilesFacade.loadDownloadHistory(100, this.currentPage);
+    this.downloadFilesFacade.loadDownloadHistory(this.downloadHistoryPageSize, this.currentPage);
   }
 
   openDownloadList(): void {
@@ -365,7 +366,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   private loadDownloadHistory(): void {
-    this.downloadFilesFacade.loadDownloadHistory(100, this.currentPage);
+    this.downloadFilesFacade.loadDownloadHistory(this.downloadHistoryPageSize, this.currentPage);
     this.downloadFilesFacade.downloadHistoryList$
       .pipe(
         takeUntil(this.unsubscribe$),
