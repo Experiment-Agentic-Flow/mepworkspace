@@ -204,7 +204,7 @@ describe('FlexGridUpdatableWrapper', () => {
         let flexGridMock: FlexGridMock;
         let flexGridUpdatableWrapper: FlexGridUpdatableWrapper;
         let scrollIntoViewSpy: jest.SpyInstance;
-        let selectionChangingSpy: jest.SpyInstance;
+        let viewStateGridSelectionChangedHandlerSpy: jest.SpyInstance;
 
         beforeEach(() => {
             viewState = new ViewState();
@@ -212,10 +212,11 @@ describe('FlexGridUpdatableWrapper', () => {
             flexGridMock.columns.length = 3;
             flexGridMock.rows.length = 10;
             
+            viewStateGridSelectionChangedHandlerSpy = jest.spyOn(viewState, 'gridSelectionChangedHandler');
+            
             flexGridUpdatableWrapper = new FlexGridUpdatableWrapper(flexGridMock as unknown as FlexGrid, viewState);
             
             scrollIntoViewSpy = jest.spyOn(flexGridMock, 'scrollIntoView');
-            selectionChangingSpy = jest.spyOn(flexGridUpdatableWrapper, 'selectionChanging');
         });
 
         it('should select multiple non-consecutive rows by indexes', () => {
@@ -245,6 +246,9 @@ describe('FlexGridUpdatableWrapper', () => {
             expect(flexGridMock.selectedRanges.length).toBe(1);
             expect(flexGridMock.selectedRanges[0].row).toBe(2);
             expect(flexGridMock.selectedRanges[0].row2).toBe(5);
+
+            expect(flexGridUpdatableWrapper.currentSelection).not.toBeNull();
+            expect(viewStateGridSelectionChangedHandlerSpy).toHaveBeenCalledWith(flexGridUpdatableWrapper.currentSelection);
         });
 
         it('should handle duplicate row indexes', () => {
