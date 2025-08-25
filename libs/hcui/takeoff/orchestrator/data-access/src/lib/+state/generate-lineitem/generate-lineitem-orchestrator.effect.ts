@@ -80,6 +80,10 @@ export class GenerateLineItemOrchestratorEffects {
                 return copy;
               });
 
+              lineItemsFittings.forEach((fitting) => {
+                fitting.annotationGroupId = estimateLineItem.annotationGroupId;
+              });
+
               this.linkAnnotationsWithLineItemFittingSolutions(annotationGroupsCopy, lineItemsFittings);
 
               if (estimateLineItem.isAssembly) {
