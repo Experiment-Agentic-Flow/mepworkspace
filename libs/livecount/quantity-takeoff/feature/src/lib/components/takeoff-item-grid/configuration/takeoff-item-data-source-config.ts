@@ -50,13 +50,15 @@ export class TakeoffItemDataSourceConfig {
     this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       this.modelsList = models || [];
     });
-    this.getSelectedEstimateData();
-  }
-
-  private async getSelectedEstimateData() {
-    const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
-    this.selectedEstimateId = selectedEstimate?.id;
-    this.selectedEstimateMeasurementSystem = selectedEstimate?.measurementSystem;
+    
+    this.estimatesApi.selectedEstimate$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(selectedEstimate => {
+        if (selectedEstimate) {
+          this.selectedEstimateId = selectedEstimate.id;
+          this.selectedEstimateMeasurementSystem = selectedEstimate.measurementSystem;
+        }
+      });
   }
 
   getDataSourceConfiguration(parentId?: string): DataSource {
@@ -639,6 +641,7 @@ export class TakeoffItemDataSourceConfig {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+    this.unsubscribe$.complete();
   }
 
   /**
