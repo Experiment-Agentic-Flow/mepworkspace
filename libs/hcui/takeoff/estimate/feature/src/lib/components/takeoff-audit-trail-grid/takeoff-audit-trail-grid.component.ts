@@ -60,7 +60,7 @@ import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspac
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, Subject, combineLatest, of } from 'rxjs';
+import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { catchError, filter, map, take, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { ContentViewTypeService } from '../../services/content-view-type.service';
@@ -71,6 +71,7 @@ import { TakeoffAuditTrailGridNaElectricalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -134,7 +135,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   );
 
   private readonly isDesignationsEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations);
-  private itemUpdates: Signal<number | null> = inject(EstimateItemUpdateNotificationsService).getEstimateItemUpdates();
+  private itemUpdates$: Observable<void> = inject(EstimateItemUpdateNotificationsService).getEstimateItemUpdates$();
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -189,14 +190,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       }
     });
 
-    effect(() => {
-      const update = this.itemUpdates();
-      if (update) {
-        // Refresh the audit trail when an estimate item is updated
-        this.refreshGrid();
-        // Clear expanded rows to force assemblies and typicals to reload
-        this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
-      }
+    this.itemUpdates$.pipe(takeUntilDestroyed()).subscribe(() => {
+      // Refresh the audit trail when an estimate item is updated
+      this.refreshGrid();
+      // Clear expanded rows to force assemblies and typicals to reload
+      this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
     });
   }
 
