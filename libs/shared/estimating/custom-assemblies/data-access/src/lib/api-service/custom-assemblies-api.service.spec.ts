@@ -2,23 +2,21 @@ import { TestBed } from '@angular/core/testing';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { ContentListManagerService } from '../services/content-list-manager.service';
-import { EstimateLineItemService } from '../services/estimate-line-item.service';
 import { CustomAssembliesApiService } from './custom-assemblies-api.service';
 import { AssembliesFacade } from '../+state/assemblies.facade';
-import { AiDesignationsFacade } from '../+state/ai-designations/ai-designations.facade';
+import { AiDesignationsFacade, AssembliesService, ContentListManagerService } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 describe('CustomAssembliesApiService', () => {
   let discoverySearchService: DiscoverySearchService;
   let contentListManagerService: ContentListManagerService;
-  let estimateLineItemService: EstimateLineItemService;
+  let assembliesService: AssembliesService;
   let assembliesFacade: AssembliesFacade;
   let aiDesignationsFacade: AiDesignationsFacade;
 
   beforeEach(() => {
     discoverySearchService = MockService(DiscoverySearchService);
     contentListManagerService = MockService(ContentListManagerService);
-    estimateLineItemService = MockService(EstimateLineItemService);
+    assembliesService = MockService(AssembliesService);
     assembliesFacade = MockService(AssembliesFacade);
 
     aiDesignationsFacade = MockService(AiDesignationsFacade, {
@@ -30,7 +28,7 @@ describe('CustomAssembliesApiService', () => {
         CustomAssembliesApiService,
         { provide: DiscoverySearchService, useValue: discoverySearchService },
         { provide: ContentListManagerService, useValue: contentListManagerService },
-        { provide: EstimateLineItemService, useValue: estimateLineItemService },
+        { provide: AssembliesService, useValue: assembliesService },
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
       ],
@@ -119,12 +117,12 @@ describe('CustomAssembliesApiService', () => {
   });
 
   describe('getTakeOffCount', () => {
-    it('should call getTakeOffCount from EstimateLineItemService', () => {
-      jest.spyOn(estimateLineItemService, 'getTakeOffCount');
+    it('should call getTakeOffCount from AssembliesService', () => {
+      jest.spyOn(assembliesService, 'getTakeOffCount');
 
       const subject = TestBed.inject(CustomAssembliesApiService);
-      subject.getTakeOffCount('estimateId', 'itemId');
-      expect(estimateLineItemService.getTakeOffCount).toHaveBeenCalledWith('estimateId', 'itemId');
+      subject.getTakeOffCount('assemblyId');
+      expect(assembliesService.getTakeOffCount).toHaveBeenCalledWith('assemblyId');
     });
   });
 });
