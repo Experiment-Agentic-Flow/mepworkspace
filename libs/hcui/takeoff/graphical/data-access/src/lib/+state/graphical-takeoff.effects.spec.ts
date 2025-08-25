@@ -5,13 +5,12 @@ import {
   ActionType,
   Annotation,
   AnnotationGroup,
-  AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
+import { TakeoffOrchestratorCommands } from '@hcworkspace/takeoff/orchestrator/api';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -636,60 +635,6 @@ describe('GraphicalTakeoffEffects', () => {
           }),
         })
       );
-    });
-
-    it('should dispatch GraphicalTakeoffActions.updateTakeoffSuccess when TakeoffOrchestratorEvents.updateTakeoffSuccess is catch in the effect', () => {
-      const toastService = TestBed.inject(MepToastService);
-      toastService.success = jest.fn(() => 'success');
-
-      const annotationGroup = {
-        id: 'test-group-id',
-        annotations: [],
-        drawingId: 'test-drawing-id',
-        estimateId: 'test-estimate-id',
-        estimateLineItemId: 'test-line-item-id',
-        order: 1,
-      } as AnnotationGroup;
-      const annotationGroups = [annotationGroup];
-
-      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [];
-      annotationGroups.forEach((annotationGroup) => {
-        annotationGroupSaveObjects.push({
-          annotationGroup: annotationGroup,
-          crudOperation: CrudOperation.save,
-        } as AnnotationGroupSaveObject);
-      });
-
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorEvents.updateTakeoffSuccess({ annotationGroupSaveObjects }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-      expect(effects.updateTakeoffSuccess$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.updateTakeoffSuccess({ annotationGroupSaveObjects }),
-        })
-      );
-      expect(toastService.success).toHaveBeenCalledTimes(1);
-    });
-
-    it('should dispatch GraphicalTakeoffActions.updateTakeoffFailed when TakeoffOrchestratorEvents.updateTakeoffFailed is catch in the effect', () => {
-      const toastService = TestBed.inject(MepToastService);
-      toastService.error = jest.fn(() => 'error');
-
-      const error = { errorMessage: 'test-error-message' };
-
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-      expect(effects.updateTakeoffFailed$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.updateTakeoffFailed(),
-        })
-      );
-      expect(toastService.error).toHaveBeenCalledTimes(1);
     });
   });
 });
