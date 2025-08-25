@@ -2997,16 +2997,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
 
     it('should refresh the grid by manipulating the scrollable position', () => {
+      // Arrange
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
-
-      // Setup mock grid instance with scrollable
       const scrollToSpy = jest.fn();
       const scrollable = {
         scrollTop: jest.fn().mockReturnValue(100),
         scrollTo: scrollToSpy,
       };
-
       component.mepGrid = {
         dxGrid: {
           instance: {
@@ -3014,31 +3012,24 @@ describe('TakeoffAuditTrailGridComponent', () => {
           },
         },
       } as any;
-
-      // Use fake timers to test setTimeout
       jest.useFakeTimers();
 
-      // Execute the method
+      // Act
       component.refreshGridWithoutDataReload();
-
-      // Fast-forward setTimeout
       jest.advanceTimersByTime(100);
 
-      // Verify the scrollable was manipulated correctly
+      // Assert
       expect(scrollable.scrollTop).toHaveBeenCalled();
       expect(scrollToSpy).toHaveBeenCalledTimes(2);
       expect(scrollToSpy).toHaveBeenNthCalledWith(1, 101); // Current position + 1
       expect(scrollToSpy).toHaveBeenNthCalledWith(2, 100); // Back to original position
-
-      // Cleanup
       jest.useRealTimers();
     });
 
     it('should do nothing if scrollable is not available', () => {
+      // Arrange
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
-
-      // Setup mock grid with no scrollable
       component.mepGrid = {
         dxGrid: {
           instance: {
@@ -3046,20 +3037,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
           },
         },
       } as any;
-
-      // Use fake timers
       jest.useFakeTimers();
 
-      // Execute the method
+      // Act
       component.refreshGridWithoutDataReload();
-
-      // Fast-forward setTimeout
       jest.advanceTimersByTime(100);
 
-      // Verify that getScrollable was called but no further actions were taken
+      // Assert
       expect(component.mepGrid.dxGrid.instance.getScrollable).toHaveBeenCalled();
-
-      // Cleanup
       jest.useRealTimers();
     });
 
