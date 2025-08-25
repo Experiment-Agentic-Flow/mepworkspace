@@ -47,6 +47,7 @@ describe('DownloadsPopupComponent', () => {
   let downloadsListSubject: BehaviorSubject<ProductDetailsFile[]>;
   let showPopupSubject: BehaviorSubject<boolean>;
   let downloadCSVSubject: BehaviorSubject<string>;
+  let downloadCSVFailureSubject = new Subject<void>();
   let downloadHistoryListSubject: BehaviorSubject<Paginated<DownloadHistory>>;
   let downloadFilesService: DownloadFilesService;
   let toastControlService: ToastControlService;
@@ -95,6 +96,7 @@ describe('DownloadsPopupComponent', () => {
     const downloadFilesFacadeStub = {
       downloadsList$: downloadsListSubject.asObservable(),
       downloadCSV$: downloadCSVSubject.asObservable(),
+      downloadCSVFailure$: downloadCSVFailureSubject.asObservable(),
       downloadHistoryList$: downloadHistoryListSubject.asObservable(),
       removeDownload: jest.fn(),
       clearDownloadsList: jest.fn(),
@@ -484,10 +486,22 @@ describe('DownloadsPopupComponent', () => {
       component.isDownloadingCsv = false;
     });
 
+    it('should set isDownloadingCsv to false and call clearDownloadCSV on failure', () => {
+      component.isDownloadingCsv = true;
+      component.initializeDownloadCSV();
+
+      downloadCSVFailureSubject.next();
+
+      expect(component.isDownloadingCsv).toBe(false);
+      expect(clearDownloadCSVSpy).toHaveBeenCalled();
+    });
+
     it('should not call saveCSV or clearDownloadCSV if no content', () => {
       component.isDownloadingCsv = true;
       component.initializeDownloadCSV();
+
       downloadCSVSubject.next('');
+
       expect(saveCSVSpy).not.toHaveBeenCalled();
       expect(clearDownloadCSVSpy).not.toHaveBeenCalled();
     });
@@ -495,7 +509,9 @@ describe('DownloadsPopupComponent', () => {
     it('should call saveCSV and clearDownloadCSV if isDownloadingCsv is true and there is content', () => {
       component.isDownloadingCsv = true;
       component.initializeDownloadCSV();
+
       downloadCSVSubject.next('csv-content');
+
       expect(saveCSVSpy).toHaveBeenCalledWith('csv-content');
       expect(component.isDownloadingCsv).toBe(false);
       expect(clearDownloadCSVSpy).toHaveBeenCalled();
