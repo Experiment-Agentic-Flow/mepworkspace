@@ -23,13 +23,22 @@ export class CustomStoreProviderService {
 
         return this.convertToPromise(success$, failure$);
       },
-      update: (key, values: Partial<CloseoutQuote>) => {
+      update: (key: string, values: Partial<CloseoutQuote>) => {
         if (key && values.cost) {
           this.closeoutQuotesFacade.updateQuoteCost(estimateId, key, values.cost);
         }
 
          if (key && values.tax) {
           this.closeoutQuotesFacade.updateQuoteTax(estimateId, key, values.tax);
+        }
+
+        if (key && (values.costAdjPercent !== undefined || values.costAdjAmount !== undefined)) {
+          this.closeoutQuotesFacade.updateQuoteCostAdjustment(
+            estimateId,
+            key,
+            values.costAdjPercent,
+            values.costAdjAmount
+          );
         }
 
         const success$ = of({ 'id': key, ...values }); // Update immediately new values (without calcs) in UI
