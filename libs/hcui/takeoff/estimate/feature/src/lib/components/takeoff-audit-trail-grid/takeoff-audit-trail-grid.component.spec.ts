@@ -1207,8 +1207,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('onEditingStart', () => {
-    describe('TruEst_DEV_ImproveWBS_TakeoffPanel', () => {
-      it('should set treeId and treeName in selected tags state when editing starts for wbs column and FF is true', () => {
+    describe('WBS column editing', () => {
+      it('should set treeId and treeName in selected tags state when editing starts for wbs column', () => {
         const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
         jest.spyOn(hcuiEstimatesApi, 'estimateWbsTreeList$', 'get').mockReturnValue(
           of([
@@ -1219,12 +1219,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
             } as WorkBreakdownTree,
           ])
         );
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-          if (arg === FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel) {
-            return signal(true);
-          }
-          return signal(false);
-        });
         const hcuiWbsApiSpy = jest.spyOn(hcuiWbsApi, 'setSelectedTags');
         const takeoffWbsBuilderServiceSpy = jest
           .spyOn(takeoffWbsBuilderService, 'getWbsTagsForLineItems')
@@ -1256,33 +1250,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         expect(hcuiWbsApiSpy).toHaveBeenCalledWith([{ treeId: 'testTreeId2', treeName: 'workBreakdown2' }]);
       });
 
-      it('should not set treeId and treeName in selected tags state when editing starts for wbs column and FF is false', () => {
-        const hcuiWbsApiSpy = jest.spyOn(hcuiWbsApi, 'setSelectedTags');
-        const takeoffWbsBuilderServiceSpy = jest.spyOn(takeoffWbsBuilderService, 'getWbsTagsForLineItems');
-
-        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        fixture.detectChanges();
-
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-          .componentInstance as MEPGridComponent;
-        const editingEvent = {
-          column: { dataField: 'workBreakdown2' },
-          data: { wbsMetadata: { workBreakdown2: { treeId: 'testTreeId2', forestId: '456' } }, workBreakdown2: '1234' },
-        } as any;
-
-        mepGrid.gridOptions.onEditingStart(editingEvent);
-
-        expect(takeoffWbsBuilderServiceSpy).not.toHaveBeenCalled();
-        expect(hcuiWbsApiSpy).not.toHaveBeenCalled();
-      });
-
       it('should not set treeId and treeName in selected tags state when editing starts for non wbs column', () => {
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-          if (arg === FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel) {
-            return signal(true);
-          }
-          return signal(false);
-        });
         const hcuiWbsApiSpy = jest.spyOn(hcuiWbsApi, 'setSelectedTags');
         const takeoffWbsBuilderServiceSpy = jest.spyOn(takeoffWbsBuilderService, 'getWbsTagsForLineItems');
 
