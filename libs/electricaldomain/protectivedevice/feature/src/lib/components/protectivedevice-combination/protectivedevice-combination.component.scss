@@ -1,25 +1,5 @@
 @use '../../../../../../common/styles/common.styles.scss' as *;
 
-:host ::ng-deep .common-nav-content-area {
-  position: static !important;
-  top: auto !important;
-  bottom: auto !important;
-  height: auto !important;
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  overflow-x: auto;
-  overflow-y: auto;
-}
-
-// Remove fixed positioning from the common.framework.window.scss's footer
-:host ::ng-deep .common-footer {
-  position: static !important;
-  bottom: auto !important;
-  width: 100% !important;
-  flex-shrink: 0 !important;
-  z-index: auto !important;
-}
-
 .pd-combination-nav-content-area {
     // Allows a horizontal scrollbar to appear when its content overflows.
     overflow-x: auto;
