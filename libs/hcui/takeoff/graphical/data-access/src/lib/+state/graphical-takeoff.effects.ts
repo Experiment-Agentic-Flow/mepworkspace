@@ -1,5 +1,5 @@
 import { Injectable, Signal } from '@angular/core';
-import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
+import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { ActionType, AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -154,30 +154,6 @@ export class GraphicalTakeoffEffects {
           updateTakeoffInformation: action.updateTakeoffInformation,
           actionType: action.actionType,
         });
-      })
-    )
-  );
-
-  updateTakeoffSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorEvents.updateTakeoffSuccess),
-      map((action) => {
-        this.toastService.success(
-          this.translocoService.translate('graphicalTakeoffFeature.takeoff.updateTakeoffSuccess')
-        );
-        return GraphicalTakeoffActions.updateTakeoffSuccess({
-          annotationGroupSaveObjects: action.annotationGroupSaveObjects,
-        });
-      })
-    )
-  );
-
-  updateTakeoffFailed$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorEvents.updateTakeoffFailed),
-      map(() => {
-        this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
-        return GraphicalTakeoffActions.updateTakeoffFailed();
       })
     )
   );
