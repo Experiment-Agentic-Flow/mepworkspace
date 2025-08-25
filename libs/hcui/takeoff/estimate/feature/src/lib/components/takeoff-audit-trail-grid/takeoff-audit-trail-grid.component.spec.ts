@@ -26,7 +26,7 @@ import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspac
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-flags';
 import { ContentViewTypeService } from '../../services/content-view-type.service';
 import { featureScopeName } from '../../transloco.scope';
@@ -102,8 +102,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
   let createNodeSuccessSignal: WritableSignal<boolean>;
   let lastCreatedNodeSignal: WritableSignal<WbsNode | null>;
-  let estimateItemUpdateNotificationsService: { getEstimateItemUpdates: () => Signal<number | null> };
-  let updateSignal: WritableSignal<number | null>;
+  let estimateItemUpdateNotificationsService: EstimateItemUpdateNotificationsService;
 
   beforeEach(() => {
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
@@ -244,10 +243,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     const takeoffAuditTrailGridToolbarHelperService = MockService(TakeoffAuditTrailGridToolbarHelperService);
 
-    updateSignal = signal<number | null>(null);
-    estimateItemUpdateNotificationsService = {
-      getEstimateItemUpdates: () => updateSignal,
-    };
+    estimateItemUpdateNotificationsService = MockService(EstimateItemUpdateNotificationsService, {
+      getEstimateItemUpdates$: () => EMPTY,
+    });
 
     TestBed.configureTestingModule({
       imports: [
@@ -4538,9 +4536,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
-  describe('EstimateItemUpdateNotificationsService getEstimateItemUpdates() effect', () => {
-    it('should call refreshGrid and clearAuditTrailExpandedRowDetails when itemUpdates signal changes', () => {
+  describe('EstimateItemUpdateNotificationsService getEstimateItemUpdates', () => {
+    it('should call refreshGrid and clearAuditTrailExpandedRowDetails when emits', () => {
       // Arrange
+      const itemUpdates = new Subject<void>();
+      estimateItemUpdateNotificationsService.getEstimateItemUpdates$ = () => itemUpdates.asObservable();
+
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       jest.spyOn(component, 'refreshGrid');
@@ -4549,10 +4550,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       // this is already called once in the constructor
       expect(estimateTakeoffFacade.clearAuditTrailExpandedRowDetails).toHaveBeenCalledTimes(1);
 
-      // Act
-      updateSignal.set(1);
-      fixture.detectChanges();
-
+      // Act     
+      itemUpdates.next();
+     
       // Assert
       expect(component.refreshGrid).toHaveBeenCalled();
       expect(estimateTakeoffFacade.clearAuditTrailExpandedRowDetails).toHaveBeenCalledTimes(2);
