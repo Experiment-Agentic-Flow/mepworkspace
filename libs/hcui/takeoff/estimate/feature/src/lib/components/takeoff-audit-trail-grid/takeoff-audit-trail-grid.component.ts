@@ -126,10 +126,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
 
-  private readonly isTruEst_DEV_ImproveWBS_TakeoffPanel = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
-  );
-
   private readonly isUpdateFaultToleranceEnabled = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
@@ -859,7 +855,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       return;
     }
 
-    if (this.isTruEst_DEV_ImproveWBS_TakeoffPanel() && this.checkEditColumnDataFieldForWbs(event.column.dataField)) {
+    if (this.checkEditColumnDataFieldForWbs(event.column.dataField)) {
       const treeName = this.getWbsTreeNameFromDatafield(event.column.dataField);
 
       const tree = this.estimateWbsTrees.find((tree) => tree.name === treeName);
