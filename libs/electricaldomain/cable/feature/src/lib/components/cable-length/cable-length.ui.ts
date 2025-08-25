@@ -16,7 +16,7 @@ defineCustomElements();
 
 @Component({
     selector: 'mep-cable-length-ui',
-    imports: [CommonModule,  FormsModule, OverrideButtonsComponent, MatChipsModule, TranslocoDirective, UiconfigDirective],
+    imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatChipsModule, TranslocoDirective, UiconfigDirective],
     templateUrl: './cable-length.ui.html',
     styleUrls: ['./cable-length.ui.scss'],
     schemas: [CUSTOM_ELEMENTS_SCHEMA]

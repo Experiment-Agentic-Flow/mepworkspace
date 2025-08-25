@@ -25,7 +25,7 @@ export class CalculationStatusIndicatorComponent implements OnInit, OnChanges {
     }
   }
 
-  private updateStatus() {
+  private updateStatus(): void {
     switch (this.status) {
       case CalculationStatus.UpToDate:
         this.iconName = 'check';

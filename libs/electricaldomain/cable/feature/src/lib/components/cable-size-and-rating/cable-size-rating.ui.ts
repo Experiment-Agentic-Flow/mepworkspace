@@ -26,7 +26,7 @@ export class CableSizeRatingUi {
     this.size$ = cableFacade.size$;
     this.sizeOptions$ = cableFacade.fetchedSizeOptions$;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
-    this.calculationStatus$ = cableFacade.calculationStatus;
+    this.calculationStatus$ = cableFacade.calculationStatus$;
   }
 
   onUpdateAuto(isAuto: boolean): void {

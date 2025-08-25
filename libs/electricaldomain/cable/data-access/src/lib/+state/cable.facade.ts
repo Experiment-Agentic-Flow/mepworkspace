@@ -49,7 +49,7 @@ export class CableFacade {
   hasGroupingValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasGroupingValidationErrors);
   hasCpcValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasCpcValidationErrors);
   
-calculationStatus = this.store.pipe(
+calculationStatus$ = this.store.pipe(
   select(CableSelectors.calculationStatus),
   map(status => {
     if (typeof status === 'string') {
