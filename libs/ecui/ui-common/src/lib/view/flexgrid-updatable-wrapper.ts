@@ -663,6 +663,13 @@ export class FlexGridUpdatableWrapper {
 
     if (ranges.length > 0) {
       this._flexGrid.selectedRanges = ranges;
+
+      //Manually set the new selection to the view state
+      const newSelection = new ViewSelection();
+      newSelection.fromWijmoCellRanges(this._flexGrid, ranges);
+      this.currentSelection = newSelection;
+      this._viewState.gridSelectionChangedHandler(this.currentSelection);
+      
       this._flexGrid.scrollIntoView(ranges[0].row, 0);
       this._flexGrid.scrollIntoView(-1, 0);
     }
