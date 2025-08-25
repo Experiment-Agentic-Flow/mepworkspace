@@ -1,6 +1,6 @@
 import { Inject, Injectable, signal, Signal } from '@angular/core';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
-import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
+import { TakeoffOrchestratorApi, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
 import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { createSignalRHub, stopSignalRHub } from 'ngrx-signalr-core';
@@ -34,12 +34,15 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
   deleteErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getDeleteErrorInformation);
   unlinkErrorInformation$ = this.store.select(takeoffOrchestratorQuery.getUnlinkErrorInformation);
   isUnlinkedSuccessfully$ = this.store.select(takeoffOrchestratorQuery.getUnlinkSuccessResult);
-
   updateTakeoffByScaleChangeSuccess$ = this.actions$.pipe(
     ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess),
     map((action) => ({
       drawingId: action.updateInformation.drawingId,
     }))
+  );
+  updateTakeoffSuccess$ = this.actions$.pipe(
+    ofType(TakeoffOrchestratorEvents.updateTakeoffSuccess),
+    map((action) => ({ estimateLineItemIds: action.estimateLineItemIds }))
   );
 
   createTakeoffHubConnection(estimateId: string, userId: string, transactionId: string) {
