@@ -419,7 +419,7 @@ describe('CloseoutQuotesEffects', () => {
     });
 
     it('should start hub and handle "QuoteCostUpdated" event', () => {
-      const updateResult:{ quoteId: string; cost: number; costAdjPercent: number; costAdjAmount: number;netCost: number; quoteTotal: number } = {
+      const updateResult:{ quoteId: string; cost: number; costAdjPercent: number; costAdjAmount: number; netCost: number; quoteTotal: number } = {
         quoteId: 'quoteId',
         cost: 100,
         costAdjPercent: 10,

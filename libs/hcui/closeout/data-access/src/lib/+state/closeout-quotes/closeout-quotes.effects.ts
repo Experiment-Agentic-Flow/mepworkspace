@@ -195,7 +195,13 @@ export class CloseoutQuotesEffects {
           );
 
           const onQuoteCostAdjustmentUpdated$ = hub
-          .on<{ quoteId: string; costAdjPercent?: number; costAdjAmount?: number; netCost: number; quoteTotal: number }>('QuoteCostAdjustmentUpdated')
+          .on<{ 
+            quoteId: string;
+            costAdjPercent?: number;
+            costAdjAmount?: number;
+            netCost: number;
+            quoteTotal: number;
+          }>('QuoteCostAdjustmentUpdated')
           .pipe(
             map((payload) =>
               CloseoutActions.updateQuoteCostAdjustmentSuccess({
