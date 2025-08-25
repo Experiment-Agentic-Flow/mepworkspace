@@ -2,7 +2,7 @@ import { createReducer, on, Action } from '@ngrx/store';
 
 import * as CableActions from './cable.actions';
 import { CableEntity, CalculatedValues } from './cable.models';
-import { Dictionary, CalculationStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Dictionary } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 export const CABLE_FEATURE_KEY = 'cable';
 
 export interface CableState extends CableEntity { //, ButtonStatus {
