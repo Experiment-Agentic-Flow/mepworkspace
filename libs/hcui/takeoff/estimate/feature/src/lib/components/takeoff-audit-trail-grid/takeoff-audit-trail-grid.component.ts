@@ -56,7 +56,6 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
-import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoService } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
@@ -157,7 +156,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private translocoService: TranslocoService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
-    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private typicalsApi: TypicalsApi,
     private selectedItemsSignalService: SelectedItemsSignalService,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
@@ -674,15 +672,20 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.refreshGrid();
     });
 
-    this.graphicalTakeoffFacade.updateTakeoffSuccess$
+    this.takeoffOrchestratorApi.updateTakeoffSuccess$
       .pipe(
         withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$),
         takeUntil(this.unsubscribe$),
         filter(() => this.isUpdateFaultToleranceEnabled())
       )
-      .subscribe(([annotationsGroupIds, auditTrailExpandedRowDetails]) => {
+      .subscribe(([result, auditTrailExpandedRowDetails]) => {
         auditTrailExpandedRowDetails.forEach((item) => {
-          if (item.lineItems.some((lineItem) => annotationsGroupIds.includes(lineItem.annotationGroupId))) {
+          if (
+            //the ids contained in result.estimateLineItemIds are the ids of the
+            //parent line item of the auditTrailExpandedRowDetails or his children (lineItem property)
+            item.lineItems.some((lineItem) => result.estimateLineItemIds.includes(lineItem.id)) ||
+            result.estimateLineItemIds.includes(item.lineItemId)
+          ) {
             this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
           }
         });
