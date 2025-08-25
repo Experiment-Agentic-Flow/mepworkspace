@@ -63,6 +63,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   downloadProgressPercent: number;
   isDownloadingSingleFile: boolean;
   isCancelingDownload: boolean;
+  isDownloadingCsv: boolean;
   toastConfig: ToastConfig;
   showToastNotification: boolean = false;
   historyLoading$: Observable<boolean>;
@@ -155,6 +156,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   downloadCSV(): void {
     this.downloadFilesFacade.clearDownloadCSV();
     this.downloadFilesFacade.downloadCSV();
+    this.isDownloadingCsv = true;
   }
 
   addSelectedFilesToDownloadList(): void {
@@ -237,9 +239,13 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   initializeDownloadCSV(): void {
-    this.downloadFilesFacade.downloadCSV$.pipe(takeUntil(this.unsubscribe$)).subscribe((link) => {
-      if (link) {
-        this.fileDownloadService.saveCSV(link);
+    this.downloadFilesFacade.downloadCSV$.pipe(takeUntil(this.unsubscribe$)).subscribe((content) => {
+      if (content) {
+        if (this.isDownloadingCsv){
+          this.isDownloadingCsv = false;
+          this.fileDownloadService.saveCSV(content);
+        }
+        this.downloadFilesFacade.clearDownloadCSV();
       }
     });
   }

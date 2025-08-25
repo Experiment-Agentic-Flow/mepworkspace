@@ -474,15 +474,31 @@ describe('DownloadsPopupComponent', () => {
     });
   });
 
-  describe('saveCSV', () => {
-    it('should call saveCSV when link is emitted', () => {
-      const mockLink = 'mockLink.csv';
-      component.downloadCSV();
+  describe('initializeDownloadCSV', () => {
+    let saveCSVSpy: jest.SpyInstance;
+    let clearDownloadCSVSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      saveCSVSpy = jest.spyOn(downloadFilesService, 'saveCSV');
+      clearDownloadCSVSpy = jest.spyOn(downloadFilesFacade, 'clearDownloadCSV');
+      component.isDownloadingCsv = false;
+    });
+
+    it('should not call saveCSV or clearDownloadCSV if no content', () => {
+      component.isDownloadingCsv = true;
       component.initializeDownloadCSV();
+      downloadCSVSubject.next('');
+      expect(saveCSVSpy).not.toHaveBeenCalled();
+      expect(clearDownloadCSVSpy).not.toHaveBeenCalled();
+    });
 
-      downloadCSVSubject.next(mockLink);
-
-      expect(downloadFilesService.saveCSV).toBeDefined();
+    it('should call saveCSV and clearDownloadCSV if isDownloadingCsv is true and there is content', () => {
+      component.isDownloadingCsv = true;
+      component.initializeDownloadCSV();
+      downloadCSVSubject.next('csv-content');
+      expect(saveCSVSpy).toHaveBeenCalledWith('csv-content');
+      expect(component.isDownloadingCsv).toBe(false);
+      expect(clearDownloadCSVSpy).toHaveBeenCalled();
     });
   });
 
