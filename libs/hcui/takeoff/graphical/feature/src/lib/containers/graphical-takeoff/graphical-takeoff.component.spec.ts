@@ -1200,39 +1200,38 @@ describe('GraphicalTakeoffComponent', () => {
 
   describe('refreshGridWithoutDataReload', () => {
     it('should call gridRefreshService.triggerGridRefreshWithoutDataReload when activeContainer is AuditTrail', () => {
+      // Arrange
       createComponent();
       component.activeContainer = TakeoffContainerType.AuditTrail;
       fixture.detectChanges();
-
-      // Reset all mocks before calling onDragEnd to clear any previous calls
       jest.clearAllMocks();
 
-      // Call the method through onDragEnd
+      // Act
       component.onDragEnd({ sizes: [60, 40] });
 
+      // Assert
       expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalled();
     });
 
     it('should not call gridRefreshService.triggerGridRefreshWithoutDataReload when activeContainer is not AuditTrail', () => {
+      // Arrange
       createComponent();
       component.activeContainer = TakeoffContainerType.Library;
       fixture.detectChanges();
-
-      // Reset all mocks before calling onDragEnd to clear any previous calls
       jest.clearAllMocks();
 
-      // Call the method through onDragEnd
+      // Act
       component.onDragEnd({ sizes: [60, 40] });
 
+      // Assert
       expect(gridRefreshService.triggerGridRefreshWithoutDataReload).not.toHaveBeenCalled();
     });
 
     it('should call gridRefreshService.triggerGridRefreshWithoutDataReload when expanding the bottom panel with AuditTrail active', () => {
+      // Arrange
       createComponent();
       component.activeContainer = TakeoffContainerType.AuditTrail;
       fixture.detectChanges();
-
-      // Set up the split areas
       const mockSplitComponent = { unit: undefined };
       component.splitComponent = mockSplitComponent as SplitComponent;
 
@@ -1241,37 +1240,34 @@ describe('GraphicalTakeoffComponent', () => {
       const lastArea = { size: 0 } as SplitAreaDirective;
       mockSplitAreas.reset([firstArea, lastArea]);
       component.splitArea = mockSplitAreas;
-
-      // Reset all mocks before calling expandBottomPanel to clear any previous calls
       jest.clearAllMocks();
 
-      // Call expandBottomPanel through private method
+      // Act
       component['expandBottomPanel']();
 
+      // Asssert
       expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalledTimes(1);
     });
 
     it('should not call gridRefreshService.triggerGridRefreshWithoutDataReload when expanding the bottom panel with Library active', () => {
+      // Arrange
       createComponent();
       component.activeContainer = TakeoffContainerType.Library;
       fixture.detectChanges();
 
-      // Set up the split areas
       const mockSplitComponent = { unit: undefined };
       component.splitComponent = mockSplitComponent as SplitComponent;
-
       const mockSplitAreas = new QueryList<SplitAreaDirective>();
       const firstArea = { size: 0 } as SplitAreaDirective;
       const lastArea = { size: 0 } as SplitAreaDirective;
       mockSplitAreas.reset([firstArea, lastArea]);
       component.splitArea = mockSplitAreas;
-
-      // Reset all mocks before calling expandBottomPanel to clear any previous calls
       jest.clearAllMocks();
 
-      // Call expandBottomPanel through private method
+      // Act
       component['expandBottomPanel']();
 
+      // Assert
       expect(gridRefreshService.triggerGridRefreshWithoutDataReload).not.toHaveBeenCalled();
     });
   });
