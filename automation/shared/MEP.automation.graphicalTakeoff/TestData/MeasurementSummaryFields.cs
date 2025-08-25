@@ -13,5 +13,6 @@ namespace MEP.automation.graphicalTakeoff.TestData
     public string Length { get; set; }
     public string UOM { get; set; }
     public string UserName { get; set; }
+    public string Workspace { get; set; }
   }
 }
