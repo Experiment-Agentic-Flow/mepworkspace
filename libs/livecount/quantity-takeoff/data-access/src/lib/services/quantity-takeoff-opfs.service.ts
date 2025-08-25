@@ -47,7 +47,15 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
   private dataProcessorWorker: Worker | null = null;
   private pendingRequests = new Map<string, Subject<unknown>>();
   private destroy$ = new Subject<void>();
-  private estimateId: string;
+  
+  /**
+   * Getter to always retrieve the current selected estimate ID
+   * This ensures we always work with the most up-to-date estimate
+   */
+  private get estimateId(): string {
+    return this.estimatesApi.selectedEstimateId();
+  }
+  
   constructor(
     private estimatesApi: EstimatesApi,
     private opfsService: OPFSService,
@@ -55,7 +63,6 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     private featureFlagsApi: FeatureFlagsApi
   ) {
     const isFeatureEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff');
-    this.estimateId = this.estimatesApi.selectedEstimateId();
     if (isFeatureEnabled()) {
       this.initializeOPFS();
       this.initializeWorker();
@@ -336,7 +343,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     }
     items[index][propertyName] = propertyValue;
     // 3. Save the updated array back to OPFS
-    return await firstValueFrom(this.saveEstimateItems(this.estimatesApi.selectedEstimateId(), items));
+    return await firstValueFrom(this.saveEstimateItems(this.estimateId, items));
   }
   
   /**
@@ -413,7 +420,7 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     }
     elements[index][propertyName] = propertyValue;
     // 3. Save the updated array back to OPFS
-    return await firstValueFrom(this.saveEstimateElements(this.estimatesApi.selectedEstimateId(), elements));
+    return await firstValueFrom(this.saveEstimateElements(this.estimateId, elements));
   }
 
   /**
