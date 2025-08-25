@@ -347,27 +347,29 @@ export class ConnectFileProcessor {
    */
   aggregateItemProperties(items: ConnectFileItem[]): AggregatedPropertyDetails {
     // Collect property values from all items
-    const propertyValuesMap = this.collectPropertyValues(items);
+    const defaultFieldsToInclude = ['count'];
+    const propertyValuesMap = this.collectPropertyValues(items, defaultFieldsToInclude);
 
     // Aggregate the collected values
-    const aggregatedProperties = this.aggregatePropertyValues(propertyValuesMap);
+    const aggregatedProperties = this.aggregatePropertyValues(propertyValuesMap, true);
 
     return { aggregatedProperties };
   }
 
   /**
-   * Collects property values from all items into a map for aggregation
-   * @param items Array of ConnectFileItems to collect properties from
-   * @returns Map of property keys to arrays of property values
-   * @private
+   * Collects property values from an array of `ConnectFileItem` objects, organizing them into a map keyed by property name.
+   *
+   * @param items - The array of `ConnectFileItem` objects to process.
+   * @param defaultFieldsToInclude - The list of default field names to include even if they are in the default fields list.
+   * @returns A `PropertyValuesMap` where each key is a property name and the value is an array of property detail objects.
    */
-  private collectPropertyValues(items: ConnectFileItem[]): PropertyValuesMap {
+  private collectPropertyValues(items: ConnectFileItem[], defaultFieldsToInclude: string[]): PropertyValuesMap {
     const propertyValuesMap: PropertyValuesMap = {};
 
     for (const item of items) {
       for (const key in item) {
-        // Skip default fields except count
-        if (DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key) && key !== 'count') continue;
+        // Skip default fields unless explicitly included
+        if (DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key) && !defaultFieldsToInclude.includes(key)) continue;
 
         const value = item[key];
 
@@ -378,6 +380,14 @@ export class ConnectFileProcessor {
           clonedProperty.isManuallyEdited = false; // Reset manual edit flag from child items
           propertyValuesMap[key].push(clonedProperty);
         }
+         else {
+          if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
+          // Create a PropertyDetail-like object for consistency
+          propertyValuesMap[key].push({
+            value: value,
+            propertyType: null,
+          });
+        }
       }
     }
 
@@ -385,22 +395,30 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Aggregates collected property values based on their types
-   * @param propertyValuesMap Map of property keys to arrays of property values
-   * @returns Object containing aggregated property values
-   * @private
+   * Aggregates property values from a map of property keys to arrays of property details.
+   *
+   * @param propertyValuesMap - A map where each key corresponds to a property and its value is an array of property details.
+   * @param returnEntirePropertyDetail - If `true`, returns the entire aggregated property detail object; otherwise, returns only the aggregated value.
+   * @returns An object mapping property keys to either the aggregated property detail or the aggregated value.
    */
-  private aggregatePropertyValues(propertyValuesMap: PropertyValuesMap): { [key: string]: PropertyDetail } {
-    const aggregatedProperties: { [key: string]: PropertyDetail } = {};
+  private aggregatePropertyValues(
+    propertyValuesMap: PropertyValuesMap,
+    returnEntirePropertyDetail: boolean
+  ): { [key: string]: any } {
+    const aggregatedProperties: { [key: string]: any } = {};
 
     for (const key in propertyValuesMap) {
       const values = propertyValuesMap[key];
       if (values.length === 0) continue;
 
       if (this.isQuantitativeProperty(key, values[0].propertyType)) {
-        aggregatedProperties[key] = this.aggregateQuantitativeProperty(values);
+        aggregatedProperties[key] = returnEntirePropertyDetail
+          ? this.aggregateQuantitativeProperty(values)
+          : this.aggregateQuantitativeProperty(values).value;
       } else {
-        aggregatedProperties[key] = this.aggregateDescriptiveProperty(values);
+        aggregatedProperties[key] = returnEntirePropertyDetail
+          ? this.aggregateDescriptiveProperty(values)
+          : this.aggregateDescriptiveProperty(values).value;
       }
     }
 
@@ -457,83 +475,15 @@ export class ConnectFileProcessor {
       return { propertyValues: {} };
     }
 
+    const defaultFieldsToInclude = ['count', 'origin'];
+
     // Collect property values using the existing helper method with modifications
-    const propertyValuesMap = this.collectPropertyValuesForRecomputation(elements);
+    const propertyValuesMap = this.collectPropertyValues(elements, defaultFieldsToInclude);
 
     // Compute simplified property values for parent update
-    const propertyValues = this.computeSimplifiedPropertyValues(propertyValuesMap);
+    const propertyValues = this.aggregatePropertyValues(propertyValuesMap, false);
 
     return { propertyValues };
-  }
-
-  /**
-   * Collects property values specifically for recomputation
-   * @param elements Array of ConnectFileItems to collect properties from
-   * @returns Map of property keys to arrays of property values
-   * @private
-   */
-  private collectPropertyValuesForRecomputation(elements: ConnectFileItem[]): PropertyValuesMap {
-    const propertyValuesMap: PropertyValuesMap = {};
-
-    for (const element of elements) {
-      for (const key in element) {
-        // Skip default fields except 'count' and 'origin' which need special handling
-        if (DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key) && key !== 'count' && key !== 'origin') continue;
-
-        const propValue = element[key];
-
-        // Handle PropertyDetail objects
-        if (
-          propValue &&
-          typeof propValue === 'object' &&
-          'value' in propValue &&
-          (key === 'count' || 'propertyType' in propValue)
-        ) {
-          if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
-          propertyValuesMap[key].push(propValue);
-        }
-        // Handle primitive values
-        else {
-          if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
-          // Create a PropertyDetail-like object for consistency
-          propertyValuesMap[key].push({
-            value: propValue,
-            propertyType: null,
-          });
-        }
-      }
-    }
-
-    return propertyValuesMap;
-  }
-
-  /**
-   * Computes simplified property values from the collected property values map
-   * @param propertyValuesMap Map of property keys to arrays of property values
-   * @returns Object containing simplified property values for parent update
-   * @private
-   */
-  private computeSimplifiedPropertyValues(propertyValuesMap: PropertyValuesMap): { [key: string]: any } {
-    const propertyValues: { [key: string]: any } = {};
-
-    for (const key in propertyValuesMap) {
-      const values = propertyValuesMap[key];
-      if (values.length === 0) continue;
-
-      const propertyType = values[0].propertyType;
-
-      if (this.isQuantitativeProperty(key, propertyType)) {
-        // For numeric properties, sum the values
-        propertyValues[key] = values.reduce((acc, v) => acc + this.parseCountValue(v.value), 0);
-      } else {
-        // For descriptive properties, check consistency
-        const firstVal = values[0].value;
-        const allSame = !values.some((v) => v.value !== firstVal);
-        propertyValues[key] = allSame ? firstVal : 'Varies';
-      }
-    }
-
-    return propertyValues;
   }
 
   /**
