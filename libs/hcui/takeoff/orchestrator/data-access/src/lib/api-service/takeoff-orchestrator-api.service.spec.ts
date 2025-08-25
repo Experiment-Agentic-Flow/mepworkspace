@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
@@ -179,6 +180,25 @@ describe('TakeoffOrchestratorApiService', () => {
             drawingId: mockDrawingId,
             newScale: null,
           },
+        })
+      );
+    });
+  });
+
+  describe('updateTakeoffSuccess$', () => {
+    it('should map updateTakeoffSuccess action to updateTakeoffSuccess$ observable', (done) => {
+      const api = TestBed.inject(TakeoffOrchestratorApiService);
+      const mockEstimateLineItemIds = ['item1', 'item2'];
+
+      api.updateTakeoffSuccess$.subscribe((result) => {
+        expect(result).toEqual({ estimateLineItemIds: mockEstimateLineItemIds });
+        done();
+      });
+
+      actions$.next(
+        TakeoffOrchestratorEvents.updateTakeoffSuccess({
+          annotationGroupSaveObjects: null,
+          estimateLineItemIds: mockEstimateLineItemIds,
         })
       );
     });
