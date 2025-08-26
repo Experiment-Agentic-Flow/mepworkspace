@@ -133,6 +133,13 @@ export class EstimateLineItemService {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {
         options.cache = true;
+
+        if (method === 'update') {
+          if (options.data) {
+            options.data.estimateId = requestOptions.filterOptions.estimateId;
+          }
+        }
+
         errorHandler = (error) => this.onErrorHandler(method, error);
         return this.authenticateApi.accessToken$
           .pipe(

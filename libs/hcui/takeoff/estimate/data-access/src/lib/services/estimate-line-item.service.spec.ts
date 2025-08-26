@@ -66,6 +66,8 @@ describe('EstimateLineItemService', () => {
         },
       ],
     });
+
+    jest.clearAllMocks();
   });
 
   it('should be created', () => {
@@ -150,6 +152,102 @@ describe('EstimateLineItemService', () => {
     createStoreSpy.mock.calls[0][0].onBeforeSend(undefined, beforeSendOptions);
 
     expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
+  });
+
+  it('should append estimateId on options data before making update request', () => {
+    const getStore = (options: any) => {
+      const store = new CustomStore(options);
+      store.load = (): any => {
+        return Promise.resolve([{ id: 123, itemName: 'widget' }]);
+      };
+      return store;
+    };
+
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => {},
+      loadUrl: `estimateLineItemUri`,
+      errorHandler: (error) => {},
+    };
+
+    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: 'Custom',
+        estimateId: '123',
+      },
+    };
+    estimateLineItemService.getDataSourceConfiguration(null, requestOptions);
+    const beforeSendOptions = { headers: <any>{}, data: {} as any };
+    createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+    expect(beforeSendOptions.data.estimateId).toEqual('123');
+  });
+
+  it('should not append estimateId on options data when options data is null before making update request', () => {
+    const getStore = (options: any) => {
+      const store = new CustomStore(options);
+      store.load = (): any => {
+        return Promise.resolve([{ id: 123, itemName: 'widget' }]);
+      };
+      return store;
+    };
+
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => {},
+      loadUrl: `estimateLineItemUri`,
+      errorHandler: (error) => {},
+    };
+
+    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: 'Custom',
+        estimateId: '123',
+      },
+    };
+    estimateLineItemService.getDataSourceConfiguration(null, requestOptions);
+    const beforeSendOptions = { headers: <any>{}, data: null } as any;
+    createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
+
+    expect(beforeSendOptions.data).toBeNull();
+  });
+
+  it('should not append estimateId on options data when method is not update before making update request', () => {
+    const getStore = (options: any) => {
+      const store = new CustomStore(options);
+      store.load = (): any => {
+        return Promise.resolve([{ id: 123, itemName: 'widget' }]);
+      };
+      return store;
+    };
+
+    const options: AspNetData.Options = {
+      key: 'id',
+      onBeforeSend: (method: any, options: any) => {},
+      loadUrl: `estimateLineItemUri`,
+      errorHandler: (error) => {},
+    };
+
+    const estimateLineItemService = TestBed.inject(EstimateLineItemService);
+
+    const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+    const requestOptions: RequestOptions = {
+      filterOptions: <FilterOptions>{
+        catalog: 'Custom',
+        estimateId: '123',
+      },
+    };
+    estimateLineItemService.getDataSourceConfiguration(null, requestOptions);
+    const beforeSendOptions = { headers: {}, data: {} } as any;
+    createStoreSpy.mock.calls[0][0].onBeforeSend('load', beforeSendOptions);
+
+    expect(beforeSendOptions.data).toEqual({});
   });
 
   it('createAssembly() should post the AssemblyLineItem', () => {
