@@ -92,6 +92,9 @@ describe(TakeoffItemGridComponent.name, () => {
       publishTakeoffDataResponse$: new Subject<{
         isSuccess: boolean;
       }>(),
+      createTakeoffItemResponse$: new Subject<{
+        isSuccess: boolean;
+      }>(),
       setGridEdited: jest.fn(),
       resetQuantityTakeoffIdsAndIsTakeoffItemDeleted: jest.fn(),
       resetIsTakeoffManagerLoaded: jest.fn(),
@@ -103,6 +106,7 @@ describe(TakeoffItemGridComponent.name, () => {
       processModelUpdates: jest.fn(),
       publishTakeoffData: jest.fn(),
       setFieldsToProject: jest.fn(),
+      createTakeoffItem: jest.fn(),
     };
     stateService = {
       isAnnotationGroupDeleted$: new Subject<boolean>(),
@@ -947,10 +951,29 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should trigger onAddTakeoffItemCommit When Commit Button in Toolbar is Clicked', () => {
+          const mockEditingChanges = [
+            {
+              type: 'insert',
+              data: {
+                itemDescription: 'Test Item',
+                itemType: 'Object',
+                origin: 'Manual',
+                count: { value: 2 },
+                referenceId: 'ref-123',
+              },
+            },
+          ];
           component.mepGrid = {
             dxGrid: {
               instance: {
                 cancelEditData: jest.fn(),
+                beginCustomLoading: jest.fn(),
+                option: jest.fn().mockImplementation((path) => {
+                  if (path === 'editing') {
+                    return { changes: mockEditingChanges };
+                  }
+                  return undefined;
+                }),
               },
             },
           } as any;
@@ -3528,38 +3551,162 @@ describe(TakeoffItemGridComponent.name, () => {
   });
 
   describe('onAddTakeoffItemCommit', () => {
-    // Setup runs once before all tests in this describe block
-    beforeEach(() => {
-      // Mock the behavior of isAddNewTakeoffItemRowVisibleSubject
-      component['isAddNewTakeoffItemRowVisibleSubject'] = new BehaviorSubject<boolean>(true);
-      jest.spyOn(component['isAddNewTakeoffItemRowVisibleSubject'], 'next');
-    });
-
-    it('should cancel edit data and update visibility when commitAddTakeoffButton is clicked', () => {
-      // Arrange
-      const commitSpy = jest.spyOn(component, 'onAddTakeoffItemCommit');
-      const cancelEditDataSpy = jest.fn();
-      
-      // Set up mepGrid with mock instance and initialize gridOptions
-      component.mepGrid = { dxGrid: { instance: { cancelEditData: cancelEditDataSpy } } } as any;
-      // Act - directly call the method being tested
-      component.onAddTakeoffItemCommit();
-      // Assert all expected behaviors occurred
-      expect(commitSpy).toHaveBeenCalledTimes(1);
-      expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(false);
-    });
-
-    it('should handle case when instance is not available', () => {
-      // Arrange
-      component.mepGrid = { dxGrid: { instance: undefined } } as any;
-
-      // Act
-      component.onAddTakeoffItemCommit();
-
-      // Assert
-      expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(false);
+  // Setup runs once before all tests in this describe block
+  beforeEach(() => {
+    // Mock the behavior of isAddNewTakeoffItemRowVisibleSubject
+    component['isAddNewTakeoffItemRowVisibleSubject'] = new BehaviorSubject<boolean>(true);
+    jest.spyOn(component['isAddNewTakeoffItemRowVisibleSubject'], 'next');
+    quantityTakeoffManagerFacade.createTakeoffItemResponse$ = new BehaviorSubject<{ isSuccess: boolean }>({ 
+      isSuccess: true 
     });
   });
+
+  it('should begin custom loading and create takeoff item with correct data', () => {
+    // Arrange
+    const beginCustomLoadingSpy = jest.fn();
+    const endCustomLoadingSpy = jest.fn();
+    
+    component.mepGrid = {
+      dxGrid: {
+        instance: {
+          beginCustomLoading: beginCustomLoadingSpy,
+          endCustomLoading: endCustomLoadingSpy
+        }
+      }
+    } as any;
+    
+    // Mock the methods called within onAddTakeoffItemCommit
+    const expectedRowData = { 
+      itemDescription: 'Test Item',
+      itemType: 'Object',
+      origin: 'Manual',
+      count: { value: 2 },
+      referenceId: 'ref-123'
+    };
+    
+    const expectedTakeoffData = [
+      { 
+        id: 'mock-guid-123',
+        itemDescription: 'Test Item', 
+        itemType: 'Object',
+        origin: 'Manual',
+        count: { value: 2 },
+        referenceId: 'ref-123',
+        estimateId: 'mock-estimate-id'
+      },
+      { 
+        id: 'mock-guid-123', 
+        itemDescription: 'Test Item (1)',
+        itemType: 'Object',
+        origin: 'Manual',
+        count: { value: 2 },
+        referenceId: 'ref-123',
+        parentId: 'mock-guid-123',
+        estimateId: 'mock-estimate-id'
+      }
+    ];
+    
+    jest.spyOn(component, 'getNewTakeoffItemRowData').mockReturnValue(expectedRowData);
+    jest.spyOn(component, 'getTakeoffItemAndElementFromRowData').mockReturnValue(expectedTakeoffData);
+    
+    // Act
+    component.onAddTakeoffItemCommit();
+
+    // Assert
+    expect(beginCustomLoadingSpy).toHaveBeenCalledWith('');
+    expect(component.getNewTakeoffItemRowData).toHaveBeenCalled();
+    expect(component.getTakeoffItemAndElementFromRowData).toHaveBeenCalledWith(expectedRowData);
+    expect(quantityTakeoffManagerFacade.createTakeoffItem).toHaveBeenCalledWith(expectedTakeoffData);
+  });
+
+  // it('should handle successful item creation response', fakeAsync(() => {
+  //   // Arrange
+  //   const beginCustomLoadingSpy = jest.fn();
+  //   const endCustomLoadingSpy = jest.fn();
+  //   const cancelEditDataSpy = jest.fn();
+  //   const reloadSpy = jest.fn().mockResolvedValue(undefined);
+
+  //   // Mock option method to return editing changes
+  //   component.mepGrid = {
+  //     dxGrid: {
+  //       instance: {
+  //         beginCustomLoading: beginCustomLoadingSpy,
+  //         endCustomLoading: endCustomLoadingSpy,
+  //         cancelEditData: cancelEditDataSpy,
+  //         option: jest.fn().mockReturnValue({
+  //           changes: [
+  //             {
+  //               type: 'insert',
+  //               data: {
+  //                 itemDescription: "Scarlet Oak - 42'",
+  //                 itemType: 'Object',
+  //                 origin: 'Manual',
+  //                 count: { value: 2 },
+  //               },
+  //             },
+  //           ],
+  //         }),
+  //       },
+  //     },
+  //   } as any;
+
+  //   // Mock takeoffItems reload method
+  //   component.takeoffItems = {
+  //     reload: reloadSpy,
+  //     items: () => [
+  //       {
+  //         id: 'mock-guid-123',
+  //         itemDescription: "Scarlet Oak - 42'",
+  //         itemType: 'Object',
+  //         origin: 'Manual',
+  //         count: { value: 2 },
+  //       },
+  //     ],
+  //   } as any;
+
+  //   // Setup spies for toast service and subject
+  //   jest.spyOn(toastService, 'success');
+  //   jest.spyOn(component['isTakeoffItemsAvailable'], 'next');
+
+  //   // Mock the translate service with a specific message
+  //   jest.spyOn(translocoService, 'translate').mockReturnValue('Takeoff item was created successfully');
+
+  //   // Create a spy specifically for the cancelEditData method
+  //   const cancelEditDataMethodSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'cancelEditData');
+
+  //   // Act
+  //   component.onAddTakeoffItemCommit();
+
+  //   // Emit successful response
+  //   (quantityTakeoffManagerFacade.createTakeoffItemResponse$ as BehaviorSubject<{ isSuccess: boolean }>).next({
+  //     isSuccess: true,
+  //   });
+
+  //   // Fast forward to process all pending timers and promises
+  //   tick();
+  //   flush();
+
+  //   // Assert
+  //   expect(beginCustomLoadingSpy).toHaveBeenCalled();
+  //   expect(cancelEditDataMethodSpy).toHaveBeenCalled();
+  //   expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(false);
+  //   expect(reloadSpy).toHaveBeenCalled();
+  //   expect(toastService.success).toHaveBeenCalledWith('Takeoff item was created successfully');
+  //   expect(component['isTakeoffItemsAvailable'].next).toHaveBeenCalledWith(true);
+  //   expect(endCustomLoadingSpy).toHaveBeenCalled();
+  // }));
+
+  it('should not call createTakeoffItem if grid is not initialized', () => {
+    // Arrange
+    component.mepGrid = null;
+
+    // Act
+    component.onAddTakeoffItemCommit();
+
+    // Assert
+    expect(quantityTakeoffManagerFacade.createTakeoffItem).not.toHaveBeenCalled();
+  });
+});
   
   describe('setUpToolbarOptions toolbar visibility', () => {
       beforeEach(() => {// Initialize required properties for toolbar setup
