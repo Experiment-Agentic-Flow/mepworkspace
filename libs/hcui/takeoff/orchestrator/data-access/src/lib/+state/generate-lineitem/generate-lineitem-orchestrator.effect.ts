@@ -79,11 +79,6 @@ export class GenerateLineItemOrchestratorEffects {
                 copy.description = estimateLineItem.itemDescription;
                 return copy;
               });
-
-              lineItemsFittings.forEach((fitting) => {
-                fitting.annotationGroupId = estimateLineItem.annotationGroupId;
-              });
-
               this.linkAnnotationsWithLineItemFittingSolutions(annotationGroupsCopy, lineItemsFittings);
 
               if (estimateLineItem.isAssembly) {
@@ -192,6 +187,7 @@ export class GenerateLineItemOrchestratorEffects {
       lineFitting.workBreakdown2 = estimateLineItem.workBreakdown2;
       lineFitting.workBreakdown3 = estimateLineItem.workBreakdown3;
       lineFitting.workBreakdown4 = estimateLineItem.workBreakdown4;
+      lineFitting.annotationGroupId = estimateLineItem.annotationGroupId;
     });
   }
 
