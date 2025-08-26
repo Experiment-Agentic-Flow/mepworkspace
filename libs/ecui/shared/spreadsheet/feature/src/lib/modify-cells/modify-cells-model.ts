@@ -12,15 +12,57 @@ export enum ModifyCellsOperation {
 
 export enum ModifyCellsNotAllowedError {
   None = "none",
-  MixedDataTypes = "mixedDataTypes",
+  MixedDataTypes1 = "mixedDataTypes1",
+  MixedDataTypes2 = "mixedDataTypes2",
   DisallowedCells = "disallowedCells",
   ReadonlyCells = "readonlyCells",
   LockedColumn = "lockedColumn"
 }
 
-export enum ModifyCellsWarning {
-  None = "none",
-  TextTooLong = "textTooLong",
+export class ModifyCellsUtils {
+  static getModifiedNumberValue(operation: ModifyCellsOperation, operationValue: number, oldValue: number): number | undefined {
+    let newValue: number;
+
+    switch (operation) {
+      case ModifyCellsOperation.Replace:
+        newValue = operationValue;
+        break;
+
+        case ModifyCellsOperation.AddValue:
+        newValue = oldValue + operationValue;
+        break;
+
+      case ModifyCellsOperation.MultiplyBy:
+        newValue = oldValue * operationValue;
+        break;
+
+      case ModifyCellsOperation.AddPercentage:
+        newValue = oldValue + oldValue * operationValue / 100;
+        break;
+    }
+
+    return newValue;
+  }
+
+  static getModifiedStringValue(operation: ModifyCellsOperation, operationValue: string, oldValue: string): string | undefined {
+    let newValue: string;
+
+    switch (operation) {
+      case ModifyCellsOperation.Replace:
+        newValue = operationValue;
+        break;
+
+        case ModifyCellsOperation.PrefixText:
+        newValue = operationValue + oldValue;
+        break;
+
+      case ModifyCellsOperation.PostfixText:
+        newValue = oldValue + operationValue;
+        break;
+    }
+
+    return newValue;
+  }
 }
 
 export class ModifyCellsCellData {
@@ -28,8 +70,10 @@ export class ModifyCellsCellData {
   columnIndex: number;
 
   fieldName: string;
+  fieldDisplayName: string;
   dataType: DataType;
   value: string | number;
+  maxLength: number;
 
   constructor(rowIndex : number, columnIndex : number) {
     this.rowIndex = rowIndex;
@@ -37,20 +81,19 @@ export class ModifyCellsCellData {
   }  
 }
 
+export class ModifyCellsConfirmResult {
+  operation: ModifyCellsOperation; 
+  operationValue: number | string;
+  skipEmptyCells: boolean  
+}
+
 export class ModifyCellsState {
   modalAdapter: ModalAdapter;
   selectedCells: ModifyCellsCellData[] = []
   operation = ModifyCellsOperation.Replace;
   operations: ModifyCellsOperation[] = [];
-  value: string | number | boolean;
+  value: string | number;
   skipEmptyCells = false;  
   dataType: DataType;
-  maxTextValueLength: number;
-  notAllowed: boolean;
-  notAllowedRowNumber: number;
-  notAllowedFieldName: string;
-  notAllowedRowNumber2: number;
-  notAllowedFieldName2: string;
-  modifyCellsNotAllowedError: ModifyCellsNotAllowedError;
-  modifyCellsWarning: ModifyCellsWarning;
+  maxLengthInputText = 0;
 }

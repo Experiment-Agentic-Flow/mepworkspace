@@ -256,6 +256,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   wbsCreateCaller: string;
 
   modalAdapters: ModalAdapter[] = [];
+  modifyCellsModalAdapter: ModalAdapter;
   costLibraries: CostLibraryDto[] = [];
   userAppData: UserAppDataViewModel = new UserAppDataViewModel();
   selectedFields: string[];
@@ -1002,14 +1003,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   get modifyCellsModalStyle(): { [key: string]: string } {
-    let width = 350;
-    let height = 372;
-    return {
-      width: width + "px",
-      left: "calc(50% - " + width / 2 + "px)",
-      height: height + "px",
-      top: "calc(50% - " + height / 2 + "px)",
-    };
+    return this.modifyCellsModalAdapter?.cssStyle ?? {};
   }
 
   get gridOptionsModalStyle(): { [key: string]: string } {
@@ -1876,12 +1870,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngAfterViewInit(): void {
+    this.modifyCellsModalAdapter = new ModalAdapter(ModalAdapterIds.ModifyCells, this.modifyCellsModal, this.modifyCellsComponent);
+
     this.modalAdapters.push(new ModalAdapter("totalsPage", this.totalsPageConfirmModal));
     this.modalAdapters.push(new ModalAdapter("repriceModal", this.repriceDialog, this.repriceComponent));
     this.modalAdapters.push(
       new ModalAdapter("estimateItemExplorer", this.itemExplorerDialog, this.itemExplorerComponent)
     );
-    this.modalAdapters.push(new ModalAdapter(ModalAdapterIds.ModifyCells, this.modifyCellsModal, this.modifyCellsComponent)); 
+    this.modalAdapters.push(this.modifyCellsModalAdapter); 
     this.modalAdapters.push(new ModalAdapter("chooseWbsItem", this.chooseWbsItemDialog, this.chooseWbsItemComponent));    
     this.modalAdapters.push(new ModalAdapter("chooseBox", this.chooseBoxDialog, this.chooseBoxComponent));    
     this.modalAdapters.push(new ModalAdapter("chooseCrew", this.chooseCrewDialog, this.chooseCrewComponent)
@@ -1889,14 +1885,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogComponent));
     this.modalAdapters.push(new ModalAdapter("tableModal", this.tableModal, this.tablePopup));
-    this.modalAdapters.push(new ModalAdapter("simpleModal", this.simpleModal));
+    this.modalAdapters.push(new ModalAdapter(ModalAdapterIds.SimpleModal, this.simpleModal));
 
     if (this.spreadsheet)
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
   }
 
   simplePopupOk() {
-    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "simpleModal");
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == ModalAdapterIds.SimpleModal);
     if (modalAdapter) {
       modalAdapter.confirmClicked();
     }

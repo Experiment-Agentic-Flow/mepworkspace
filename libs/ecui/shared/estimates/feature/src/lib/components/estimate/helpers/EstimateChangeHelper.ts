@@ -1164,11 +1164,16 @@ export class EstimateChangeHelper extends ChangeHelper {
         text = ((value.code || '') + ' ' + (value.name || '')).trim();
       }
 
-      if (!text.trim()) text = this.unassignedWbsText;
+      if (!text.trim()) { 
+        text = this.unassignedWbsText;
+      }
 
       text = '"' + text + '"';
     } else if (value instanceof PassValue) {
-      text = FormatParse.getFormattedNumberText(value.value, 'V4:S+:Z+') + ' ' + value.unit;
+      text = FormatParse.getFormattedNumberText(value.value, 'V4:S+:Z+');
+      if (value.unit)
+        text += ' ' + value.unit;
+
       if (value.annotationId) {
         text += ' ' + this.linkedToCanvas;
       }
@@ -1334,7 +1339,7 @@ export class EstimateChangeHelper extends ChangeHelper {
           (entry) => this.isPassFieldName(entry.fieldName) && entry.fieldName.endsWith('.' + resultKey)
         );
 
-        if (passResult) {
+        if (passResult && cm.changeType == ChangeType.Update && (cm.changeMethod === ChangeMethod.AddQuantity || cm.changeMethod === ChangeMethod.SubtractQuantity)) {
           changeHistoryRow.changeMethodText += ' ' + passResult.formatFromValue();
         }
 

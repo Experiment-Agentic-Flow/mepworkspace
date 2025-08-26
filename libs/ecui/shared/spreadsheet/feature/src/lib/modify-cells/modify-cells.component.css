@@ -1,4 +1,9 @@
-.modify-cells-row {
-  height: 30px;
-  width: 200px;
+.modify-cells-content {
+  height: 180px;
+}
+
+.modify-cells-content-error {
+  height: 90px;
+  color: red;
+  font-size: 14px;
 }
