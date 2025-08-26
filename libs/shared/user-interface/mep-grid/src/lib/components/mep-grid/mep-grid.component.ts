@@ -87,7 +87,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isRowSelected = false;
   isRowOrderingDisabled: Signal<boolean>;
   showRowDragAndDropIcons: Signal<boolean>;
-  showSummary: boolean = false;
 
   totalItemsCount = signal(0);
   selectedItemsCount = signal(0);

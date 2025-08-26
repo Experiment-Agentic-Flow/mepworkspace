@@ -57,17 +57,6 @@
     (toolbarItemClicked)="onToolbarItemClicked($event)"
     [itemSelected]="!isRowSelected"
   ></mep-toolbar-templates>
-
-  @if (showSummary) {
-    <dxo-summary>
-      <dxi-total-item
-        [column]="gridOptions?.summaryColumn"
-        [summaryType]="gridOptions?.summaryType"
-        [displayFormat]="gridOptions?.summaryDisplayFormat"
-      ></dxi-total-item>
-    </dxo-summary>
-
-  }
 </dx-data-grid>
 
 <mep-infographic

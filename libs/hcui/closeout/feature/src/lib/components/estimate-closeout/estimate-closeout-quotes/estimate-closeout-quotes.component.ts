@@ -25,7 +25,6 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('quotesContactsPanel') contactsPanel: ContactsPanelComponent;
   gridOptions: MEPGridOptions;
-  estimateTotal: number;
   
   isContactsPanelVisible$: Observable<boolean>;
   isContactsSpinnerVisible$: Observable<boolean>;
