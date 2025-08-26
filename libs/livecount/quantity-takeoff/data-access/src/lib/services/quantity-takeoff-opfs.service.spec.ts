@@ -60,6 +60,7 @@ describe('QuantityTakeoffOPFSService', () => {
     getPsetDefinitions: jest.fn().mockReturnValue(of([])),
     getActiveProperties: jest.fn().mockReturnValue(of([])),
     getChangeSetsForEstimate: jest.fn().mockReturnValue(of([])),
+    getManualTakeoffData: jest.fn().mockReturnValue(of([])),
   } as unknown as jest.Mocked<QuantityTakeoffService>;
   // Mock console methods globally before all tests
   beforeAll(() => {
@@ -97,6 +98,8 @@ describe('QuantityTakeoffOPFSService', () => {
       listEstimates: jest.fn().mockResolvedValue([mockEstimateId]),
       deleteEstimateItem: jest.fn().mockResolvedValue(true),
       deleteEstimateElement: jest.fn().mockResolvedValue(true),
+      createTakeoffItem: jest.fn().mockReturnValue(true),
+      createTakeoffElement: jest.fn().mockReturnValue(true),
       getEstimateElementById: jest.fn(),
       getEstimateItemById: jest.fn(),
     } as unknown as jest.Mocked<OPFSService>;
@@ -887,6 +890,60 @@ describe('QuantityTakeoffOPFSService', () => {
         done();
       });
     });
+
+    it('should process connect files data successfully even when there is an error loading manual takeoff data', (done) => {
+  // Arrange
+  const mockModels: Model3D[] = [
+    {
+      id: '1',
+      connectFileId: mockConnectFileId,
+      groupingDefinition: ['Product Name,Product'],
+    } as Model3D,
+  ];
+  
+  // Setup mocks for loadConnectFiles
+  // @ts-ignore - Mock loadConnectFiles
+  quantityTakeoffOPFSService.loadConnectFiles = jest
+    .fn()
+    .mockReturnValue(of({ [mockConnectFileId]: mockConnectFileItems }));
+
+  // Mock getPsetDefinitions
+  quantityTakeoffService.getPsetDefinitions.mockReturnValue(of([]));
+
+  // Mock getChangeSetsForEstimate 
+  quantityTakeoffService.getChangeSetsForEstimate.mockReturnValue(of([]));
+
+  // Mock getManualTakeoffData to throw an error - this is what we're specifically testing
+  quantityTakeoffService.getManualTakeoffData.mockReturnValue(throwError(() => new Error('Failed to load manual takeoff data')));
+
+  // Mock worker to return processed data
+  // @ts-ignore - Mock sendToDataProcessor
+  quantityTakeoffOPFSService['sendToDataProcessor'] = jest
+    .fn()
+    .mockReturnValue(of({ parentItems: mockConnectFileItems, childItems: mockConnectFileItems }));
+
+  // Act
+  quantityTakeoffOPFSService.processConnectFilesData(mockModels).subscribe((result) => {
+    // Assert
+    expect(result).toBe(true);
+    expect(quantityTakeoffService.getManualTakeoffData).toHaveBeenCalledWith(mockEstimateId);
+    expect(console.error).toHaveBeenCalledWith('Error loading manual takeoff data:', expect.any(Error));
+    
+    // Verify the process continued despite the error
+    // @ts-ignore - Verify loadConnectFiles was called
+    expect(quantityTakeoffOPFSService.loadConnectFiles).toHaveBeenCalledWith([mockConnectFileId]);
+    // @ts-ignore - Verify sendToDataProcessor was called
+    expect(quantityTakeoffOPFSService['sendToDataProcessor']).toHaveBeenCalledWith(
+      DataProcessorMessageType.ProcessConnectFileData,
+      expect.objectContaining({
+        manualTakeoffData: [] // Should pass empty array when error occurs
+      })
+    );
+    expect(opfsServiceMock.saveEstimateItems).toHaveBeenCalledWith(mockEstimateId, mockConnectFileItems);
+    expect(opfsServiceMock.saveEstimateElements).toHaveBeenCalledWith(mockEstimateId, mockConnectFileItems);
+    done();
+  });
+});
   });
 
   describe('projectItemFields', () => {
@@ -1897,6 +1954,194 @@ describe('QuantityTakeoffOPFSService', () => {
 
       return quantityTakeoffOPFSService.getEstimateItemById('non-existent').then((result) => {
         expect(result).toBeNull();
+      });
+    });
+  });
+
+    describe('handleCreateTakeoffItem', () => {
+    it('should successfully create takeoff item and element when both operations succeed', (done) => {
+      // Arrange
+      const manualTakeoffData: ConnectFileItem[] = [
+        {
+          id: 'item-123',
+          itemDescription: 'Test Takeoff Item',
+          itemType: 'Object',
+          origin: 'Manual',
+          estimateId: 'mock-estimate-id'
+        },
+        {
+          id: 'element-456',
+          parentId: 'item-123',
+          itemDescription: 'Test Takeoff Element',
+          itemType: 'Object',
+          origin: 'Manual',
+          estimateId: 'mock-estimate-id'
+        }
+      ];
+
+      jest.spyOn(opfsServiceMock as any, 'createTakeoffItem')
+        .mockReturnValue(of(true));
+      
+      jest.spyOn(opfsServiceMock as any, 'createTakeoffElement')
+        .mockReturnValue(of(true));
+
+      // Act & Assert
+      quantityTakeoffOPFSService.handleCreateTakeoffItem(manualTakeoffData).subscribe(result => {
+        expect(result).toBe(true);
+        expect(opfsServiceMock['createTakeoffItem']).toHaveBeenCalledWith(
+          'mock-estimate-id', 
+          manualTakeoffData[0]
+        );
+        expect(opfsServiceMock['createTakeoffElement']).toHaveBeenCalledWith(
+          'mock-estimate-id', 
+          manualTakeoffData[1]
+        );
+        done();
+      });
+    });
+
+    it('should return false when takeoff item creation fails', (done) => {
+      // Arrange
+      const manualTakeoffData: ConnectFileItem[] = [
+        {
+          id: 'item-123',
+          itemDescription: 'Test Takeoff Item',
+          itemType: 'Object',
+          origin: 'Manual',
+          estimateId: 'mock-estimate-id'
+        },
+        {
+          id: 'element-456',
+          parentId: 'item-123',
+          itemDescription: 'Test Takeoff Element',
+          itemType: 'Object',
+          origin: 'Manual',
+          estimateId: 'mock-estimate-id'
+        }
+      ];
+      
+      jest.spyOn(opfsServiceMock as any, 'createTakeoffItem')
+        .mockReturnValue(of(false));
+      
+      jest.spyOn(opfsServiceMock as any, 'createTakeoffElement');
+
+      // Act & Assert
+      quantityTakeoffOPFSService.handleCreateTakeoffItem(manualTakeoffData).subscribe(result => {
+        expect(result).toBe(false);
+        expect(opfsServiceMock['createTakeoffItem']).toHaveBeenCalledWith(
+          'mock-estimate-id', 
+          manualTakeoffData[0]
+        );
+        expect(opfsServiceMock['createTakeoffElement']).not.toHaveBeenCalled();
+        done();
+      });
+    });
+
+    it('should return false when takeoff element creation fails', (done) => {
+      // Arrange
+      const manualTakeoffData: ConnectFileItem[] = [
+        {
+          id: 'item-123',
+          itemDescription: 'Test Takeoff Item',
+          itemType: 'Object',
+          origin: 'Manual',
+          estimateId: 'mock-estimate-id'
+        },
+        {
+          id: 'element-456',
+          parentId: 'item-123',
+          itemDescription: 'Test Takeoff Element',
+          itemType: 'Object',
+          origin: 'Manual',
+          estimateId: 'mock-estimate-id'
+        }
+      ];
+      
+      jest.spyOn(opfsServiceMock as any, 'createTakeoffItem')
+        .mockReturnValue(of(true));
+      
+      jest.spyOn(opfsServiceMock as any, 'createTakeoffElement')
+        .mockReturnValue(of(false));
+
+      // Act & Assert
+      quantityTakeoffOPFSService.handleCreateTakeoffItem(manualTakeoffData).subscribe(result => {
+        expect(result).toBe(false);
+        expect(opfsServiceMock['createTakeoffItem']).toHaveBeenCalledWith(
+          'mock-estimate-id', 
+          manualTakeoffData[0]
+        );
+        expect(opfsServiceMock['createTakeoffElement']).toHaveBeenCalledWith(
+          'mock-estimate-id',
+          manualTakeoffData[1]
+        );
+        done();
+      });
+    });
+
+    it('should handle errors and return false when an exception occurs', (done) => {
+      // Arrange
+      const manualTakeoffData: ConnectFileItem[] = [
+        {
+          id: 'item-123',
+          itemDescription: 'Test Takeoff Item',
+          itemType: 'Object',
+          origin: 'Manual',
+          estimateId: 'mock-estimate-id'
+        },
+        {
+          id: 'element-456',
+          parentId: 'item-123',
+          itemDescription: 'Test Takeoff Element',
+          itemType: 'Object',
+          origin: 'Manual',
+          estimateId: 'mock-estimate-id'
+        }
+      ];
+      
+      const testError = new Error('Test error');
+      jest.spyOn(opfsServiceMock as any, 'createTakeoffItem')
+        .mockReturnValue(throwError(() => testError));
+      
+      jest.spyOn(opfsServiceMock as any, 'createTakeoffElement');
+      
+      jest.spyOn(console, 'error').mockImplementation();
+
+      // Act & Assert
+      quantityTakeoffOPFSService.handleCreateTakeoffItem(manualTakeoffData).subscribe(result => {
+        expect(result).toBe(false);
+        expect(opfsServiceMock['createTakeoffItem']).toHaveBeenCalledWith(
+          'mock-estimate-id', 
+          manualTakeoffData[0]
+        );
+        expect(opfsServiceMock['createTakeoffElement']).not.toHaveBeenCalled();
+        expect(console.error).toHaveBeenCalledWith('Error creating takeoff item:', testError);
+        done();
+      });
+    });
+    
+    it('should get estimateId from estimatesApi.selectedEstimateId()', (done) => {
+      // Arrange
+      const manualTakeoffData: ConnectFileItem[] = [
+        { id: 'item-123', itemDescription: 'Test Item', itemType: 'Object', origin: 'Manual' },
+        { id: 'element-456', parentId: 'item-123', itemDescription: 'Test Element', itemType: 'Object', origin: 'Manual' }
+      ];
+      
+      const estimateIdSpy = jest.spyOn(estimatesApiMock, 'selectedEstimateId');
+      
+      jest.spyOn(opfsServiceMock as any, 'createTakeoffItem')
+        .mockReturnValue(of(true));
+      
+      jest.spyOn(opfsServiceMock as any, 'createTakeoffElement')
+        .mockReturnValue(of(true));
+
+      // Act & Assert
+      quantityTakeoffOPFSService.handleCreateTakeoffItem(manualTakeoffData).subscribe(() => {
+        expect(estimateIdSpy).toHaveBeenCalled();
+        expect(opfsServiceMock['createTakeoffItem']).toHaveBeenCalledWith(
+          'mock-estimate-id', 
+          manualTakeoffData[0]
+        );
+        done();
       });
     });
   });

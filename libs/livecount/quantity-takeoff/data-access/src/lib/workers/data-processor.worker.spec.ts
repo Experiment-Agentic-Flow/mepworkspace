@@ -342,6 +342,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         psetDefinitionsForConnectFileIds: mockPsetDefinitionsForConnectFileIds,
         changeSetDetails: [],
+        manualTakeoffData: [],
       };
 
       await simulateWorkerMessage({
@@ -497,6 +498,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         psetDefinitionsForConnectFileIds: [],
         changeSetDetails: [],
+        
       };
 
       await simulateWorkerMessage({
