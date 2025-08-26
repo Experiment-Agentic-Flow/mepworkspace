@@ -17,6 +17,8 @@ import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -45,14 +47,12 @@ import { EstimateLineItem, TakeoffContainerType } from '@hcworkspace/takeoff/est
 import { TakeoffContainersStorage, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 export const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-containers-user-state';
 

@@ -63,6 +63,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   downloadProgressPercent: number;
   isDownloadingSingleFile: boolean;
   isCancelingDownload: boolean;
+  isDownloadingCsv: boolean;
   toastConfig: ToastConfig;
   showToastNotification: boolean = false;
   historyLoading$: Observable<boolean>;
@@ -155,6 +156,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   downloadCSV(): void {
     this.downloadFilesFacade.clearDownloadCSV();
     this.downloadFilesFacade.downloadCSV();
+    this.isDownloadingCsv = true;
   }
 
   addSelectedFilesToDownloadList(): void {
@@ -237,9 +239,18 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   initializeDownloadCSV(): void {
-    this.downloadFilesFacade.downloadCSV$.pipe(takeUntil(this.unsubscribe$)).subscribe((link) => {
-      if (link) {
-        this.fileDownloadService.saveCSV(link);
+    this.downloadFilesFacade.downloadCSVFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+      this.isDownloadingCsv = false;
+      this.downloadFilesFacade.clearDownloadCSV();
+    });
+
+    this.downloadFilesFacade.downloadCSV$.pipe(takeUntil(this.unsubscribe$)).subscribe((content) => {
+      if (content) {
+        if (this.isDownloadingCsv) {
+          this.isDownloadingCsv = false;
+          this.fileDownloadService.saveCSV(content);
+        }
+        this.downloadFilesFacade.clearDownloadCSV();
       }
     });
   }
@@ -247,8 +258,12 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   openReportFittingIssuesPopup(selectedFileId: string | undefined): void {
     this.popupControlService.switchPopup(true, PopupType.ReportFittingIssues);
     const selectedFile = this.historyFiles.find((file) => file.id === selectedFileId);
-    this.fittingIssuesFacade.reportFittingIssueProductInfo(selectedFile.productId, selectedFile.fileType,
-      selectedFile.fileName, selectedFile.applicationVersion);
+    this.fittingIssuesFacade.reportFittingIssueProductInfo(
+      selectedFile.productId,
+      selectedFile.fileType,
+      selectedFile.fileName,
+      selectedFile.applicationVersion
+    );
   }
 
   private subscribeToToggleTreeViewBasicStructure(): void {
@@ -299,9 +314,11 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   private subscribeToRoutePopupDoNotShow(): void {
-    this.downloadFilesFacade.routePopupDoNotShow$.pipe(takeUntil(this.unsubscribe$)).subscribe((routePopupDoNotShow) => {
-      this.hideRoutePopup = routePopupDoNotShow;
-    });
+    this.downloadFilesFacade.routePopupDoNotShow$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((routePopupDoNotShow) => {
+        this.hideRoutePopup = routePopupDoNotShow;
+      });
   }
 
   private handleDownloadSuccess(): void {
@@ -338,7 +355,10 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       )
       .subscribe((downloadFilesData: DownloadFilesData) => {
         this.toastConfig = this.toastControlService.getFailedToastConfig(
-          downloadFilesData.filesIds.length, downloadFilesData.message, '720px');
+          downloadFilesData.filesIds.length,
+          downloadFilesData.message,
+          '720px'
+        );
         this.displayToastNotification();
       });
   }
