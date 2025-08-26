@@ -146,6 +146,18 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
         } 
       }]);
     });
+    
+    this.closeoutQuotesFacade.quoteMarkupUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
+      (this.gridOptions.dataSource as CustomStore).push([{ 
+        type: 'update', 
+        key: updatedQuoteValues.quoteId, 
+        data: {
+          markup: updatedQuoteValues.markup,
+          netCost: updatedQuoteValues.netCost,
+          total: updatedQuoteValues.quoteTotal
+        } 
+      }]);
+    });
   }
 
   onCloseContactsPanel(): void {

@@ -149,6 +149,22 @@ export class CloseoutQuotesEffects {
     )
   );
 
+  updateQuoteMarkup$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateQuoteMarkup),
+      switchMap(({ quoteId, markup }) =>
+        this.closeoutQuotesService.updateQuoteMarkup(quoteId, markup).pipe(
+          map(() =>
+            CloseoutActions.updateQuoteMarkupSent({ quoteId, markup })
+          ),
+          catchError((error) =>
+            of(CloseoutActions.updateQuoteMarkupFailure({ quoteId, error }))
+          )
+        )
+      )
+    )
+  );
+
   // --- SIGNALR HUB FOR QUOTE COST UPDATES ---
   listenToQuoteUpdates$ = createEffect(() =>
     this.actionsHub$.pipe(
@@ -181,6 +197,19 @@ export class CloseoutQuotesEffects {
               })
             )
           );
+          
+          const onQuoteMarkupUpdated$ = hub
+          .on<{ quoteId: string; markup: number; netCost: number; quoteTotal: number }>('QuoteMarkupUpdated')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.updateQuoteMarkupSuccess({
+                quoteId: payload.quoteId,
+                markup: payload.markup,
+                netCost: payload.netCost,
+                quoteTotal: payload.quoteTotal,
+              })
+            )
+          );
 
         // Listen for errors (optional, if server emits a QuoteCostUpdateError event)
         const onQuoteUpdateError$ = hub
@@ -194,6 +223,7 @@ export class CloseoutQuotesEffects {
         return merge(
           onQuoteCostUpdated$,
           onQuoteTaxUpdated$,
+          onQuoteMarkupUpdated$,
           onQuoteUpdateError$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
