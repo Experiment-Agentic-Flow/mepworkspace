@@ -218,9 +218,7 @@ export class OPFSService {
 
       // Perform a more efficient deletion
       const initialLength = records.length;
-      const updatedRecords = records.filter((record) =>
-        byParentId ? record.parentId !== id : record.id !== id
-      );
+      const updatedRecords = records.filter((record) => (byParentId ? record.parentId !== id : record.id !== id));
 
       // Only save if we actually removed something
       if (updatedRecords.length !== initialLength) {
@@ -354,6 +352,41 @@ export class OPFSService {
    */
   async getEstimateItemById(estimateId: string, itemId: string): Promise<ConnectFileItem | null> {
     return this.getEstimateRecordById(estimateId, itemId, 'items.json');
+  }
+
+  /**
+   * Replace an item in the estimate's items.json file
+   * @param estimateId The ID of the estimate
+   * @param updatedItem The updated item to replace the existing one with
+   * @returns Promise resolving to true if replacement was successful, false otherwise
+   */
+  async replaceEstimateItem(estimateId: string, updatedItem: ConnectFileItem): Promise<boolean> {
+    const estimatesDirHandle = await this.getEstimatesDirectory();
+    try {
+      const estimateSubDirHandle = await estimatesDirHandle.getDirectoryHandle(estimateId);
+      const fileHandle = await estimateSubDirHandle.getFileHandle('items.json');
+
+      // Load the current records
+      const records: ConnectFileItem[] = await this.loadEstimateFile(estimateId, 'items.json');
+
+      // Find the item index
+      const itemIndex = records.findIndex((record) => record.id === updatedItem.id);
+
+      // Replace the item if found, otherwise add it
+      if (itemIndex >= 0) {
+        records[itemIndex] = updatedItem;
+      }
+
+      // Write the updated records back to the file
+      return await this.writeJsonToFile(
+        fileHandle,
+        records,
+        `item ${updatedItem.id} in items.json for estimate ${estimateId}`
+      );
+    } catch (err) {
+      console.error(`Failed to replace item ${updatedItem.id} for estimate ${estimateId}:`, err);
+      return false;
+    }
   }
 
   /**
