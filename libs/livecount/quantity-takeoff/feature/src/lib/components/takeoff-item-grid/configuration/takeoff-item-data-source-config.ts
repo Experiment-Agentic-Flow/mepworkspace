@@ -9,6 +9,7 @@ import {
   getUnitForPropertyType,
   QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
+  DEFAULT_CONNECT_FILE_ITEM_FIELDS,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Store } from '@ngrx/store';
 import DataSource from 'devextreme/data/data_source';
@@ -49,13 +50,15 @@ export class TakeoffItemDataSourceConfig {
     this.modelsApi.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       this.modelsList = models || [];
     });
-    this.getSelectedEstimateData();
-  }
-
-  private async getSelectedEstimateData() {
-    const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
-    this.selectedEstimateId = selectedEstimate?.id;
-    this.selectedEstimateMeasurementSystem = selectedEstimate?.measurementSystem;
+    
+    this.estimatesApi.selectedEstimate$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe(selectedEstimate => {
+        if (selectedEstimate) {
+          this.selectedEstimateId = selectedEstimate.id;
+          this.selectedEstimateMeasurementSystem = selectedEstimate.measurementSystem;
+        }
+      });
   }
 
   getDataSourceConfiguration(parentId?: string): DataSource {
@@ -80,10 +83,10 @@ export class TakeoffItemDataSourceConfig {
   }
 
   /**
-   * Creates a fully configured DataSource with load and update handlers
-   * @param selectedEstimateId The ID of the currently selected estimate
-   * @param parentId Optional ID to load child elements instead of parent items
-   * @returns Configured DataSource
+   * Creates a fully configured DataSource for takeoff items or elements.
+   * @param parentId Optional parent ID to load child elements instead of parent items.
+   * If provided, the DataSource will load elements associated with the specified parent ID.
+   * @returns Configured DataSource instance.
    */
   private createDataSourceConfiguration(parentId?: string): DataSource {
     return new DataSource({
@@ -99,15 +102,14 @@ export class TakeoffItemDataSourceConfig {
 
   /**
    * Loads takeoff data (items or elements) from OPFS
-   * @param selectedEstimateId The ID of the currently selected estimate
-   * @param parentId Optional ID to load child elements instead of parent items
+   * @param parentId Optional parent ID to load child elements instead of parent items.
+   * If provided, the DataSource will load elements associated with the specified parent ID.
    * @returns Promise with loaded data
    */
   private loadTakeoffData(parentId?: string): Promise<{ data: ConnectFileItem[]; totalCount: number }> {
-    const fieldsToLoad = this.fieldsToProject;
+    const fieldsToLoad = this.fieldsToProject ?? DEFAULT_CONNECT_FILE_ITEM_FIELDS;
 
-    // Select the appropriate data source based on whether we're loading
-    // parent items or child elements
+    // If parentId is provided, load elements; otherwise, load items
     const dataObservable = parentId
       ? this.quantityTakeoffOPFSService.loadEstimateElementsByParentId(parentId, fieldsToLoad)
       : this.quantityTakeoffOPFSService.loadEstimateItems(fieldsToLoad);
@@ -115,7 +117,6 @@ export class TakeoffItemDataSourceConfig {
     // Convert observable to promise and handle results
     return firstValueFrom(dataObservable)
       .then((items) => {
-        // Apply filtering if requested
         return {
           data: items,
           totalCount: items.length,
@@ -128,12 +129,13 @@ export class TakeoffItemDataSourceConfig {
   }
 
   /**
-   * Handles grid updates by creating and processing a change set request
-   * @param selectedEstimateId The ID of the currently selected estimate
-   * @param parentId Optional ID of parent item if updating an element
-   * @param key The ID of the item being updated
-   * @param values The values to update
-   * @returns Promise resolving to operation success
+   * Handles grid updates by creating a ChangeSetUpdateRequest and applying the update.
+   * Dispatches the update to the QuantityTakeoffService, then updates the item or element in OPFS.
+   * If updating an element, also updates the parent item as needed.
+   * @param parentId Parent ID if updating an element
+   * @param key The ID of the item or element being updated
+   * @param values The property values to update
+   * @returns Promise resolving to true if update was successful, false otherwise
    */
   private async handleGridUpdate(parentId: string, key: string, values: any): Promise<boolean> {
     const updatedProperty = Object.keys(values)[0];
@@ -154,14 +156,13 @@ export class TakeoffItemDataSourceConfig {
   }
 
   /**
-   * Handles grid item deletion by removing from OPFS and updating local state
-   * @param key The ID of the item to delete
-   * @param selectedEstimateId The ID of the currently selected estimate
-   * @returns Promise that resolves when deletion is complete
+   * Handles deletion of a grid item by removing it from OPFS storage and updating the local state.
+   * @param key The unique identifier of the item or element to delete
+   * @returns Promise that resolves when the deletion process is complete
    */
   private async handleGridDelete(key: string): Promise<void> {
     try {
-      // Try to find the item in items.json or elements.json
+      // Fetch the item or element to delete from OPFS
       const item = (await this.getItemFromOPFS(key)) || (await this.getElementFromOPFS(key));
 
       if (!item) {
@@ -169,9 +170,9 @@ export class TakeoffItemDataSourceConfig {
         return;
       }
 
-      //Delete the item or element based on its parentId
+      // If the item has a parentId, deletes the element; otherwise, deletes the item
       const deleteSuccessful = item.parentId
-        ? await this.deleteTakeoffElement(item.id)
+        ? await this.deleteTakeoffElement(item)
         : await this.deleteTakeoffItem(item.id);
 
       if (deleteSuccessful) {
@@ -192,11 +193,74 @@ export class TakeoffItemDataSourceConfig {
 
   /**
    * Deletes a takeoff element by its ID
-   * @param elementId The ID of the element to delete
+   * @param element The element to delete
    * @returns Promise resolving to deletion success
    */
-  private async deleteTakeoffElement(id: string): Promise<boolean> {
-    return await this.quantityTakeoffOPFSService.deleteEstimateElement(id);
+  private async deleteTakeoffElement(element: ConnectFileItem): Promise<boolean> {
+    try {
+      // Get the parent ID for potential parent updates
+      const parentId = element.parentId;
+
+      // Delete the element first
+      const success = await this.quantityTakeoffOPFSService.deleteEstimateElement(element.id);
+      if (!success) {
+        console.error(`Failed to delete element with ID: ${element.id}`);
+        return false;
+      }
+
+      // Always update the parent item after element deletion if a parentId exists
+      if (parentId) {
+        await this.updateParentAfterElementDeletion(parentId);
+      }
+
+      return true;
+    } catch (error) {
+      console.error('Error deleting takeoff element:', error);
+      return false;
+    }
+  }
+
+  /**
+   * Updates a parent item after an element is deleted
+   * @param parentId The ID of the parent item
+   */
+  private async updateParentAfterElementDeletion(parentId: string): Promise<void> {
+    try {
+      // Get the parent item
+      const parentItem = await this.getItemFromOPFS(parentId);
+      if (!parentItem) {
+        console.warn(`Parent item ${parentId} not found for updating after element deletion`);
+        return;
+      }
+
+      // Get all remaining child elements
+      const childElements = await firstValueFrom(
+        this.quantityTakeoffOPFSService.loadEstimateElementsByParentId(parentId)
+      );
+
+      // Use the data processor worker to recompute item properties from remaining elements
+      const recomputedValues = await firstValueFrom(
+        this.quantityTakeoffOPFSService.recomputeItemProperties(childElements)
+      );
+
+      // Skip update if no recomputed values are available
+      if (!recomputedValues?.propertyValues) {
+        console.warn('No recomputed values available for updating parent item');
+        return;
+      }
+      
+      // Apply the recomputed values to the parent
+      this.updateParentPropertiesWithRecomputedValues(parentItem, recomputedValues.propertyValues);
+
+      // Replace the parent item with updated properties
+      const replaceSuccess = await this.quantityTakeoffOPFSService.replaceEstimateItem(parentItem);
+      
+      if (!replaceSuccess) {
+        console.error(`Failed to replace parent item ${parentId} during update after element deletion`);
+      }
+    } catch (error) {
+      console.error('Error updating parent after element deletion:', error);
+    }
   }
 
   /**
@@ -204,15 +268,15 @@ export class TakeoffItemDataSourceConfig {
    * @param itemId The ID of the item to delete
    * @returns Promise resolving to deletion success
    */
-  private async deleteTakeoffItem(id: string): Promise<boolean> {
+  private async deleteTakeoffItem(itemId: string): Promise<boolean> {
     // Delete the parent item first
-    const itemDeleted = await this.quantityTakeoffOPFSService.deleteEstimateItem(id);
+    const itemDeleted = await this.quantityTakeoffOPFSService.deleteEstimateItem(itemId);
     if (!itemDeleted) {
       return false;
     }
 
     // Delete all child elements associated with this item
-    const elementsDeleted = await this.quantityTakeoffOPFSService.deleteEstimateElement(id, true);
+    const elementsDeleted = await this.quantityTakeoffOPFSService.deleteEstimateElement(itemId, true);
     if (!elementsDeleted) {
       return false;
     }
@@ -222,8 +286,7 @@ export class TakeoffItemDataSourceConfig {
   /**
    * Creates a ChangeSetUpdateRequest from grid update parameters
    * @param itemId The ID of the item being updated
-   * @param estimateId The ID of the estimate
-   * @param parentId Optional ID of parent item
+   * @param parentId Parent ID of the item if updating an element
    * @param propertyName The name of the property being updated
    * @param values The values containing the update
    * @returns ChangeSetUpdateRequest for the update operation
@@ -251,7 +314,7 @@ export class TakeoffItemDataSourceConfig {
 
   /**
    * Handles the update of a takeoff item or element
-   * @param parentId Optional ID of the parent item if updating an element
+   * @param parentId Parent ID of the item if updating an element
    * @param key The unique identifier of the item to update
    * @param values The new values to apply to the item
    * @returns Promise resolving to true if update was successful, false otherwise
@@ -284,7 +347,12 @@ export class TakeoffItemDataSourceConfig {
     return this.handleNonPrimitiveUpdate(item, propertyUpdated, newValue, parentId);
   }
 
-  private async handleNonPrimitiveUpdate(item: ConnectFileItem, propertyUpdated: string, newValue: any, parentId?: string): Promise<boolean> {
+  private async handleNonPrimitiveUpdate(
+    item: ConnectFileItem,
+    propertyUpdated: string,
+    newValue: any,
+    parentId?: string
+  ): Promise<boolean> {
     // Apply the update to the item
     const prevValue = this.updateItemProperty(item, propertyUpdated, item[propertyUpdated], newValue);
     const updateSuccess = await this.updateEstimateItemOrElementOnOPFS(item, propertyUpdated, !!parentId);
@@ -332,7 +400,6 @@ export class TakeoffItemDataSourceConfig {
    * @param propertyName The name of the property to update
    * @param existingProperty The existing property value
    * @param newValue The new value for the property
-   * @param parentId Optional parent ID for determining update behavior
    * @returns The previous value (for parent aggregation calculations)
    */
   private updateItemProperty(
@@ -386,6 +453,8 @@ export class TakeoffItemDataSourceConfig {
   /**
    * Creates a new PropertyDetail object
    * @param value The value for the new PropertyDetail
+   * @param isManuallyEdited Whether the property is manually edited
+   * @param propertyType The type of the property (e.g., LengthMeasure, AreaMeasure, etc.)
    * @returns A new PropertyDetail object
    */
   private createNewPropertyDetail(value: any, isManuallyEdited: boolean, propertyType: PropertyType): PropertyDetail {
@@ -411,7 +480,7 @@ export class TakeoffItemDataSourceConfig {
    * @param propertyName The name of the property being updated
    * @param newValue The new value for the property
    * @param prevValue The previous value of the property
-   * @returns The updated parent item or undefined if not applicable
+   * @returns Promise resolving to true if the parent item was updated successfully, false otherwise
    */
   private async handleParentItemUpdate(
     parentId: string | undefined,
@@ -475,7 +544,7 @@ export class TakeoffItemDataSourceConfig {
       return;
     }
 
-    // Branch 2: Property exists and is NOT manually edited
+    // Branch 2: Property exists and is not manually edited
     else if (!parentItem[prop].isManuallyEdited) {
       if (isQuantitative) {
         parentItem[prop].originalValue = parentItem[prop].value;
@@ -487,7 +556,7 @@ export class TakeoffItemDataSourceConfig {
       return;
     }
 
-    // Branch 3: Property exists and IS manually edited
+    // Branch 3: Property exists and is manually edited
     else {
       if (isQuantitative) {
         // For quantitative, update originalValue for revert logic
@@ -528,10 +597,11 @@ export class TakeoffItemDataSourceConfig {
   }
 
   /**
-   * Updates the estimate item or element on OPFS
+   * Updates an estimate item or element on OPFS
    * @param item The item to update
-   * @param parentId Optional ID of the parent item if updating an element
-   * @param parentItem Optional parent item if updating an element
+   * @param propertyUpdated The property being updated
+   * @param isElementUpdate Whether the update is for an element (true) or an item (false)
+   * @remarks This method persists the update to OPFS and handles itemType changes if applicable
    * @returns Promise resolving to true if update was successful, false otherwise
    */
   private async updateEstimateItemOrElementOnOPFS(
@@ -571,5 +641,41 @@ export class TakeoffItemDataSourceConfig {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+    this.unsubscribe$.complete();
+  }
+
+  /**
+   * Updates parent item properties with recomputed values from child elements
+   * @param parentItem The parent item to update
+   * @param recomputedValues The recomputed property values from child elements
+   */
+  private updateParentPropertiesWithRecomputedValues(
+    parentItem: ConnectFileItem, 
+    recomputedValues: { [key: string]: string | number }
+  ): void {
+    // Create a Map for constant-time property lookups
+    const keys = Object.keys(recomputedValues);
+    
+    // Process only keys that exist in the parent item
+    for (const key of keys) {
+      if (!(key in parentItem)) continue;
+      
+      const parentProp = parentItem[key];
+      const recomputedValue = recomputedValues[key];
+      
+      // Handle PropertyDetail objects
+      if (this.isPropertyDetail(parentProp)) {
+        if (parentProp.isManuallyEdited) {
+          // For manually edited properties, only update originalValue
+          parentProp.originalValue = recomputedValue;
+        } else {
+          // For auto-calculated properties, update the value directly
+          parentProp.value = recomputedValue;
+        }
+      } else {
+        // For primitive fields, set the value directly
+        parentItem[key] = recomputedValue;
+      }
+    }
   }
 }

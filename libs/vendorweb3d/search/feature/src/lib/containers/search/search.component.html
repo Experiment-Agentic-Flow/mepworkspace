@@ -47,7 +47,7 @@
             <ng-container *ngIf="hasExtendedAccess">
               <mep-multi-select-checkbox
                 class="check-box-container"
-                [selectionState]="productsPageSelectionState"
+                [selectionState]="productsGlobalSelectionState"
                 [isMaxSelectionReached]="isMaxSelectionReached"
                 (checkboxChanged)="selectAllItems($event)"
               ></mep-multi-select-checkbox>
