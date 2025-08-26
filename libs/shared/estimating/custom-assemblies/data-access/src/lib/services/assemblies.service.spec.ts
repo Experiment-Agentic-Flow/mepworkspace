@@ -293,15 +293,15 @@ describe('AssembliesService', () => {
     expect(emits[0]).toBeTruthy();
   });
 
-   describe('getTakeOffCount', () => {
-    it('should call getTakeOffCount', () => {
+   describe('getUsageCount', () => {
+    it('should call getUsageCount', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
       const result = [];
-      assembliesService.getTakeOffCount('assemblyId').subscribe((res) => result.push(res));
+      assembliesService.getUsageCount('assemblyId').subscribe((res) => result.push(res));
 
-      const request = httpTestingController.expectOne('http://assemblies.service/assemblies/takeoff-count/assemblyId');
+      const request = httpTestingController.expectOne('http://assemblies.service/assemblies/usage-count/assemblyId');
       request.flush('');
       expect(request.request.method).toEqual('GET');
       expect(result.length).toEqual(1);
