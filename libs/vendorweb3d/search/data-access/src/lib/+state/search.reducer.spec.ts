@@ -21,12 +21,13 @@ describe('Search Reducer', () => {
       {
         treeData: [],
         isBasicTreeStructure: false,
-        selectedSchedule: { path: '', schedulePath: '' },
+        selectedSchedule: { path: '', schedulePath: '', manufProductLine: null },
         toggleTreeView: false,
         products: PRODUCTS_EMPTY_STATE,
         filtersState: FILTER_INITIAL_STATE,
         filtersData: null,
         selectedProductsWithFiles: [],
+        productsViewType: null,
       },
       action
     );
@@ -81,7 +82,7 @@ describe('Search Reducer', () => {
 
   describe('Select Schedule', () => {
     it('should update the selected schedule in the state', () => {
-      const mockSelectedSchedule = { path: 'testPath', schedulePath: 'abb\\pressure' };
+      const mockSelectedSchedule = { path: 'testPath', schedulePath: 'abb\\pressure', manufProductLine: 1 };
       const action = SearchActions.selectSchedule({ selectedSchedule: mockSelectedSchedule });
 
       const result = searchReducer(initialState, action);
@@ -94,7 +95,7 @@ describe('Search Reducer', () => {
 
       const result = searchReducer(initialState, action);
 
-      expect(result.selectedSchedule).toEqual({ path: '', schedulePath: '' });
+      expect(result.selectedSchedule).toEqual({ path: '', schedulePath: '', manufProductLine: null });
     });
   });
 
@@ -298,6 +299,16 @@ describe('Search Reducer', () => {
     });
   });
 
+  describe('Should set ProductsViewType', () => {
+    it('should set product view type', () => {
+      const viewType = 'Grid View';
+      const action = SearchActions.setProductViewType({ viewType });
+      const result = searchReducer(initialState, action);
+      
+      expect(result.productsViewType).toBe(viewType);
+    });
+  });
+
   describe('Clear Search Results', () => {
     it('should clear search results when clearSearchResults action was called', () => {
       const action = SearchActions.clearSearchResults();
@@ -356,7 +367,7 @@ describe('Search Reducer', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-             {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
@@ -378,12 +389,12 @@ describe('Search Reducer', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-             {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
       ];
@@ -412,12 +423,12 @@ describe('Search Reducer', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-             {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
       ]);

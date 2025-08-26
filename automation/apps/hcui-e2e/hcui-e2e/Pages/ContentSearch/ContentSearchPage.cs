@@ -47,7 +47,7 @@ namespace hcui_e2e.Pages.ContentSearch
     private By _bylaborUnit = By.CssSelector("div[data-test-field='laborQuantity']");
     private By _byLabour = By.CssSelector("div[data-test-field='labor']");
     private By _byLengthTxtBox = By.CssSelector("#lengthInput > div > div.dx-texteditor-input-container > input");
-    private By _byLibraryLink = By.Id("estimateTakeoffSearch");
+    private By _byItemsTab = By.Id("estimateTakeoffSearch");
     private By _byNotUniqueDescription = By.ClassName("theme-input-error-message");
     private By _byPlusSign = By.Id("addContainer");
     private By _byPrice = By.CssSelector("div[data-test-field='price']");
@@ -122,7 +122,7 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void ClickLevel3Row5Drilldown() => ActionsHelper.Click(_bySelectLevel3Row5Drilldown);
 
-    public void ClickLibraryLink() => ActionsHelper.Click(_byLibraryLink);
+    public void ClickItemsTab() => ActionsHelper.Click(_byItemsTab);
 
     public void ClickPlusSign() => ActionsHelper.Click(_byPlusSign);
 
@@ -149,7 +149,11 @@ namespace hcui_e2e.Pages.ContentSearch
       WaitHelper.WaitUntilElementIsVisible(_bySubmitButton);
     }
 
-    public void EnterDataInAssemblySourceSearchTextbox(string searchText) => ActionsHelper.SendKeys(_byAssemblySearchInput, searchText);
+    public void EnterDataInAssemblySourceSearchTextbox(string searchText)
+    {
+      ActionsHelper.Clear(_byAssemblySearchInput);
+      ActionsHelper.SendKeys(_byAssemblySearchInput, searchText);
+    }
 
     public void EnterDataInContentSourceSearchTextbox(string data)
     {
@@ -238,6 +242,8 @@ namespace hcui_e2e.Pages.ContentSearch
     public void WaitForNotUniqueDescriptionToBeDisplayed() => WaitHelper.WaitUntilElementIsVisible(_byNotUniqueDescription);
 
     public void WaitForPriceFieldToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byPriceField);
+
+    public bool IsItemsTabDisplayed() => ActionsHelper.IsElementDisplayed(_byItemsTab);
 
     #endregion methods
   }

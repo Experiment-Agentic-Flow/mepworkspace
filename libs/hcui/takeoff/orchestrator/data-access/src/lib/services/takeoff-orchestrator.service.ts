@@ -19,13 +19,13 @@ export class TakeoffOrchestratorService {
 
   createAssemblyLineItemAnnotation(
     lineItem: EstimateLineItem,
-    annotationGroup: AnnotationGroup,
+    annotationGroups: AnnotationGroup[],
     transactionId: string
   ) {
     const request = {
       correlationId: Guid.create().toString(),
       assemblyLineItemView: lineItem,
-      annotationDomain: annotationGroup,
+      annotationGroups: annotationGroups,
       transactionId: transactionId,
     };
 
@@ -143,5 +143,23 @@ export class TakeoffOrchestratorService {
       transactionId: transactionId,
     };
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/edit-typical`, request);
+  }
+
+  includeAnnotation(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
+    const request = {
+      ...updateTakeoffInformation,
+      correlationId: Guid.create().toString(),
+      transactionId: transactionId,
+    };
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/include-annotation`, request);
+  }
+
+  modifyAnnotations(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
+    const request = {
+      ...updateTakeoffInformation,
+      correlationId: Guid.create().toString(),
+      transactionId: transactionId,
+    };
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/modify-annotations`, request);
   }
 }

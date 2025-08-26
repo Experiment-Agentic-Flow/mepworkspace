@@ -24,7 +24,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator link the annotation")]
     public void WhenTheEstimatorLinkTheAnnotationToTheCountOnlyAssembly()
     {
-      _linkUnlinkHelper.CommonStepsToLinkAnnotation();
+      _linkUnlinkHelper.CommonStepsToLinkAnnotation(necessaryOnlyGraphical: true);
     }
 
     [Then(@"the count based item is linked to the annotation")]
@@ -45,10 +45,10 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
       _linkUnlinkHelper.CommonStepsToVerifyALinkedItem(_lengthAndCountBasedAssembly.MeasureType);
     }
 
-    [When(@"the estimator unlink the annotation")]
-    public void WhenTheEstimatorUnlinkTheAnnotation()
+    [When(@"the estimator unlink the annotation in the (.*) window")]
+    public void WhenTheEstimatorUnlinkTheAnnotationInTheSplit_Window_Takeoff(string WindowName)
     {
-      _linkUnlinkHelper.CommonStepsToUnlinkAnnotation();
+      _linkUnlinkHelper.CommonStepsToUnlinkAnnotation(WindowName);
     }
 
     [Then(@"the count based item is unlinked from the annotation")]

@@ -72,7 +72,11 @@ export abstract class DrawingsApi {
   /**
    * Checks if a drawing with the specified name already exists for the currently selected estimate
    */
-  abstract checkDrawingNameExists(drawingName: string): Observable<boolean>;
+  abstract checkDrawingNameAndNumberExists(
+    excludeId: string,
+    drawingName: string,
+    numberText: string
+  ): Observable<boolean>;
 
   /**
    * Get all the drawing overlays for the specified estimate

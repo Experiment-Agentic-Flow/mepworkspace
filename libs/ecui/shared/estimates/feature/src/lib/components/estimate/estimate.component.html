@@ -89,12 +89,12 @@
           </bs-combo-box>
         </div>
         <icon-button *ngFor="let item of toolbarHelper.items" 
-            [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
+            [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled"
             (onButton)="onToolbarButton(item.id)">
         </icon-button>
         <icon-button 
             [icon]="findState.toggleToolbarItem.icon" [id]="findState.toggleToolbarItem.id" [title]="findState.toggleToolbarItem.toolTip" 
-            [disabled]="findState.toggleToolbarItem.isDisabled"
+            [disabled]="findState.toggleToolbarItem.disabled"
             (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
         </icon-button>
         <ng-container *ngIf="findState.findIsExpanded">

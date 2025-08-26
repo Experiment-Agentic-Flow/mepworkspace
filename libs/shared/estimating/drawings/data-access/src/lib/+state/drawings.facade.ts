@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
@@ -32,8 +32,7 @@ import {
   deleteDrawings,
   dismissFailedConversionSummary,
   editDrawingMatrix,
-  editDrawingName,
-  editDrawingNumberText,
+  editDrawingNameAndNumber,
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
@@ -281,12 +280,14 @@ export class DrawingsFacade {
     this.store.dispatch(editDrawingMatrix({ drawingId, matrix }));
   }
 
-  editDrawingName(drawingId: string, newName: string, oldName: string) {
-    this.store.dispatch(editDrawingName({ drawingId, newName, oldName }));
-  }
-
-  editDrawingNumberText(drawingId: string, newNumberText: string, oldNumberText: string) {
-    this.store.dispatch(editDrawingNumberText({ drawingId, newNumberText, oldNumberText }));
+  editDrawingNameAndNumber(
+    drawingId: string,
+    newName: string,
+    oldName: string,
+    newNumberText: string,
+    oldNumberText: string
+  ) {
+    this.store.dispatch(editDrawingNameAndNumber({ drawingId, newName, oldName, newNumberText, oldNumberText }));
   }
 
   editDrawingVersionText(drawingId: string, newVersionText: string, oldVersionText: string) {
@@ -341,8 +342,8 @@ export class DrawingsFacade {
     this.store.dispatch(restoreDrawing({ drawingId }));
   }
 
-  sortDrawings(sortName: keyof Drawing, sortOrder: 'asc' | 'desc') {
-    this.store.dispatch(sortDrawings({ sortName, sortOrder }));
+  sortDrawings(sortOptions: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' }[]) {
+    this.store.dispatch(sortDrawings({ sortOptions }));
   }
 
   setDrawingsListFilterText(text: string) {

@@ -81,7 +81,7 @@ type excelExporterType = { exportDataGrid };
     SummaryGridUkConfig,
     SummaryGridColumnDefinition,
   ],
-  standalone: false
+  standalone: false,
 })
 export class SummaryGridComponent implements OnDestroy, OnInit {
   @Output() emptyValueChanged = new EventEmitter<keyof EstimateLineItem>();
@@ -364,7 +364,31 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
     this.emptyGridStatus.emit(dataSources?.items().length === 0);
   };
 
+  private onCellPrepared = (event) => {
+    if (
+      event.rowType === 'data' &&
+      event.column.allowEditing &&
+      event.data.isDesignation &&
+      event.column.dataField !== 'supplier'
+    ) {
+      event.cellElement.classList.add('read-only-cell');
+    }
+  };
+
   private onEditorPreparing = (event) => {
+    if (event.dataField === 'discountMultiplier' && event.row?.data?.isDesignation) {
+      event.component.cancelEditData();
+    }
+
+    if (event.dataField === 'netPrice' && event.row?.data?.isDesignation) {
+      event.component.cancelEditData();
+    }
+
+    if (event.dataField === 'labor' && event.row?.data?.isDesignation) {
+      event.component.cancelEditData();
+    }
+
+    // Existing logic for discount multiplier
     if (event.dataField === 'discountMultiplier' && event.row?.data.unitPrice === 0) {
       event.component.cancelEditData();
     }
@@ -372,6 +396,10 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
   private onOptionChanged = (event) => {
     if (event.fullName.match(/columns\[\d+].sortOrder/)) {
+      event.component.instance().columnOption(this.summaryGridColumnDefinition.isDesignation.dataField, {
+        sortOrder: 'desc',
+        sortIndex: this.summaryGridColumnDefinition.isDesignation.sortIndex,
+      });
       event.component.instance().columnOption(this.summaryGridColumnDefinition.itemId.dataField, {
         sortOrder: 'asc',
         sortIndex: this.summaryGridColumnDefinition.itemId.sortIndex,
@@ -413,6 +441,13 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
   }
 
   private showCellNotification = (cell: { data?: any; column?: Column }) => {
+    // Skip notifications for designation items in specific fields
+    if (cell.data?.isDesignation &&
+        (cell.column.dataField === this.summaryGridColumnDefinition.labor.dataField ||
+         cell.column.dataField === this.summaryGridColumnDefinition.netPrice.dataField)) {
+      return;
+    }
+
     switch (cell.column.dataField) {
       case this.summaryGridColumnDefinition.unitPrice.dataField:
         return this.showPricingUpdateCellNotification(cell);
@@ -424,10 +459,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
         return this.showMissingValueCellNotification(cell);
 
       case this.summaryGridColumnDefinition.netPrice.dataField: {
-        if (
-          cell.data.priceOrigin === PriceOrigin.UserDefined ||
-          cell.data.priceOrigin === PriceOrigin.UserDiscounted
-        ) {
+        if (cell.data.priceOrigin === PriceOrigin.UserDefined || cell.data.priceOrigin === PriceOrigin.UserDiscounted) {
           return this.showNetPriceCellNotification();
         }
         if (cell.data.priceOrigin === PriceOrigin.SupplierPriced) {
@@ -556,6 +588,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
 
     // event handlers
     this.gridOptions.onContentReady = this.onContentReady;
+    this.gridOptions.onCellPrepared = this.onCellPrepared;
     this.gridOptions.onEditorPreparing = this.onEditorPreparing;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.onRowUpdating = this.onRowUpdating;

@@ -57,16 +57,40 @@ describe('CloseoutQuotesFacade', () => {
       expect(spy).toHaveBeenCalledWith(CloseoutQuotesActions.updateQuoteCost({ estimateId: 'estId', quoteId: 'quoteId', cost: 100 }));
     });
 
+    it('updateQuoteTax() should dispatch updateQuoteTax', () => {
+      const spy = jest.spyOn(store, 'dispatch');
+      facade.updateQuoteTax('estId', 'quoteId', 100);
+      expect(spy).toHaveBeenCalledWith(CloseoutQuotesActions.updateQuoteTax({ estimateId: 'estId', quoteId: 'quoteId', tax: 100 }));
+    });
+
     it('should expose a success stream that emits when a quote cost has been updated', () => {
       const emits = [];
-      const updatedQuote = { quoteId: 'quoteId', cost: 100 , netCost: 90, quoteTotal: 110, type: '[Closeout] Update Quote Cost Success' };
-      facade.quoteUpdatedSuccess$.subscribe((action) => emits.push(action));
+      const updatedQuote = { quoteId: 'quoteId', cost: 100 , netCost: 90, quoteTotal: 110 };
+      facade.quoteCostUpdatedSuccess$.subscribe((action) => emits.push(action));
 
       // Act
       actions$.next(CloseoutQuotesActions.updateQuoteCostSuccess({ quoteId: 'quoteId', cost: 100 , netCost: 90, quoteTotal: 110 }));
 
       // Assert
       expect(emits[0]).toEqual(updatedQuote);
+    });
+
+     it('should expose a success stream that emits when a quote tax has been updated', () => {
+      const emits = [];
+      const updatedQuote = { quoteId: 'quoteId', tax: 100 , netCost: 90, quoteTotal: 110 };
+      facade.quoteTaxUpdatedSuccess$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(CloseoutQuotesActions.updateQuoteTaxSuccess({ quoteId: 'quoteId', tax: 100 , netCost: 90, quoteTotal: 110 }));
+
+      // Assert
+      expect(emits[0]).toEqual(updatedQuote);
+     });
+     
+     it('disconnectQuotesSignalR() should dispatch disconnectQuotesSignalR', () => {
+      const spy = jest.spyOn(store, 'dispatch');
+      facade.disconnectQuotesSignalR('estId');
+      expect(spy).toHaveBeenCalledWith(CloseoutQuotesActions.disconnectQuotesSignalR({ estimateId: 'estId' }));
     });
   });
 

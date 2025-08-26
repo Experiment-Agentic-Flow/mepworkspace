@@ -26,7 +26,8 @@
         "cancel": "Cancel"
       }
     },
-    "installationType": "Installation Type"
+    "installationType": "Installation Type",
+    "designation": "Designation"
   },
   "CheckingPrices": "Checking for updated prices",
   "ApplyingPrices": "Applying updated prices",

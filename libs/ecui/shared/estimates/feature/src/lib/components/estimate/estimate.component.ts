@@ -386,9 +386,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     new ToolbarItem('cut', 'content_cut', SpreadsheetRowCellCommandNames.ClipboardCut),
     new ToolbarItem('copy', 'content_copy', SpreadsheetRowCellCommandNames.ClipboardCopy),
     new ToolbarItem('paste', 'content_paste', SpreadsheetRowCellCommandNames.ClipboardPaste),
+    new ToolbarItem('modifyCells', 'modify_cells.svg', SpreadsheetRowCellCommandNames.ModifyCells, true),
     new ToolbarItem('reprice', 'reprice.svg', EstimateItemCommandNames.RepriceEstimateItem, true),
     new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
     new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
+    
   ];
 
   // Helpers

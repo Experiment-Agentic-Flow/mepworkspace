@@ -9,9 +9,9 @@ export abstract class HcuiCloseoutApi {
   abstract loadedEquipment$: Observable<boolean>;
   abstract loadedGeneralExpense$: Observable<boolean>;
 
-  abstract loadSubcontractors(): void;
+  abstract loadSubcontractors(estimateId: string): void;
 
-  abstract loadEquipment(): void;
+  abstract loadEquipment(estimateId: string): void;
   
-  abstract loadGeneralExpense(): void;
+  abstract loadGeneralExpense(estimateId: string): void;
 }

@@ -86,6 +86,7 @@ export class ObjectFactory {
       baseStrokeDashArray: linePattern.strokeDashArray,
       hidden: false,
       description: this.sharedGraphicalTakeoffFacade.takeoffInProgress()?.itemDescription,
+      customDescription: style.annotationDescription,
       industry: ActiveCanvas.industry,
       layerId: this.annotationLayersApi.activeLayerId(),
       styleId: style.id,
@@ -296,10 +297,9 @@ export class ObjectFactory {
     bundleOptions.left = pathObj.left;
     bundleOptions.top = pathObj.top;
     bundleOptions.fill = null;
-    bundleOptions.strokeWidth = bundleOptions.strokeWidth < 10 ? 10 : bundleOptions.strokeWidth;
-    bundleOptions.baseStroke = bundleOptions.highlighterStroke
-      ? bundleOptions.highlighterStroke
-      : bundleOptions.baseStroke;
+    bundleOptions.strokeWidth = bundleOptions.highlighterWidth;
+    bundleOptions.baseStroke = bundleOptions.highlighterStroke;
+    bundleOptions.stroke = bundleOptions.highlighterStroke;
 
     Object.assign(pathObj, bundleOptions);
 

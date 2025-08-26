@@ -11,6 +11,8 @@ import { SummaryDrawingGroupingTemplateComponent } from '../templates/summary-dr
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { SummarySupplierGroupingTemplateComponent } from '../templates/summary-supplier-grouping-template.component';
 import { SummaryDescriptionCellTemplateComponent } from '../templates/summary-description-template/summary-description-template.component';
+import { SummaryItemTypeGroupingTemplateComponent } from '../templates/summary-item-type-grouping-template.component';
+import { featureScopeName } from '../../../transloco.scope';
 
 describe('SummaryGridColumnDefinition', () => {
   beforeEach(() => {
@@ -42,10 +44,20 @@ describe('SummaryGridColumnDefinition', () => {
   describe('configure summary columns', () => {
     const cases = [
       {
+        propertyName: 'isDesignation',
+        expected: {
+          dataField: 'isDesignation',
+          allowSorting: false,
+          sortIndex: 0,
+          sortOrder: 'desc',
+          visible: false,
+        },
+      },
+      {
         propertyName: 'itemId',
         expected: {
           dataField: 'itemId',
-          allowSorting: true,
+          allowSorting: false,
           sortIndex: 99,
           sortOrder: 'asc',
           visible: false,
@@ -59,10 +71,14 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
-          sortIndex: 0,
+          sortIndex: 1,
           sortOrder: 'asc',
           allowFiltering: true,
           allowGrouping: true,
+          customGroupCellTemplate: {
+            templateName: 'summaryItemTypeGroupingTemplate',
+            component: SummaryItemTypeGroupingTemplateComponent,
+          },
         },
       },
       {
@@ -84,7 +100,7 @@ describe('SummaryGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           allowSorting: true,
-          sortIndex: 1,
+          sortIndex: 2,
           sortOrder: 'asc',
           allowFiltering: true,
           customCellTemplate: {
@@ -467,6 +483,155 @@ describe('SummaryGridColumnDefinition', () => {
 
       expect(definitions.priceUnit.visible).toBeTruthy();
       expect(definitions.laborUnit.visible).toBeTruthy();
+    });
+  });
+
+  describe('Calculate cell value', () => {
+    describe('unitPrice column', () => {
+      it('should return null when isDesignation is true', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { unitPrice: 10.99, isDesignation: true };
+
+        const result = definitions.unitPrice.calculateCellValue(data);
+
+        expect(result).toBeNull();
+      });
+
+      it('should return the value when isDesignation is false', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { unitPrice: 10.99, isDesignation: false };
+
+        const result = definitions.unitPrice.calculateCellValue(data);
+
+        expect(result).toEqual(10.99);
+      });
+    });
+
+    describe('discountMultiplier column', () => {
+      it('should return 1 when isDesignation is true', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { discountMultiplier: 0.85, isDesignation: true };
+
+        const result = definitions.discountMultiplier.calculateCellValue(data);
+
+        expect(result).toBe(1);
+      });
+
+      it('should return the value when isDesignation is false', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { discountMultiplier: 0.85, isDesignation: false };
+
+        const result = definitions.discountMultiplier.calculateCellValue(data);
+
+        expect(result).toEqual(0.85);
+      });
+    });
+
+    describe('netPrice column', () => {
+      it('should return null when isDesignation is true', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { netPrice: 25.75, isDesignation: true };
+
+        const result = definitions.netPrice.calculateCellValue(data);
+
+        expect(result).toBeNull();
+      });
+
+      it('should return the value when isDesignation is false', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { netPrice: 25.75, isDesignation: false };
+
+        const result = definitions.netPrice.calculateCellValue(data);
+
+        expect(result).toEqual(25.75);
+      });
+    });
+
+    describe('priceUnit column', () => {
+      it('should return 1 when isDesignation is true', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { priceQuantity: 200, isDesignation: true };
+
+        const result = definitions.priceUnit.calculateCellValue(data);
+
+        expect(result).toBe(1);
+      });
+
+      it('should return the value when isDesignation is false', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { priceQuantity: 200, isDesignation: false };
+
+        const result = definitions.priceUnit.calculateCellValue(data);
+
+        expect(result).toEqual(200);
+      });
+    });
+
+    describe('priceTotal column', () => {
+      it('should return null when isDesignation is true', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { priceTotal: 150.5, isDesignation: true };
+
+        const result = definitions.priceTotal.calculateCellValue(data);
+
+        expect(result).toBeNull();
+      });
+
+      it('should return the value when isDesignation is false', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { priceTotal: 150.5, isDesignation: false };
+
+        const result = definitions.priceTotal.calculateCellValue(data);
+
+        expect(result).toEqual(150.5);
+      });
+    });
+
+    describe('laborQuantity column', () => {
+      it('should return 1 when isDesignation is true', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { laborQuantity: 200, isDesignation: true };
+
+        const result = definitions.laborUnit.calculateCellValue(data);
+
+        expect(result).toBe(1);
+      });
+
+      it('should return the value when isDesignation is false', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { laborQuantity: 200, isDesignation: false };
+
+        const result = definitions.laborUnit.calculateCellValue(data);
+
+        expect(result).toEqual(200);
+      });
+    });
+
+    describe('itemType column', () => {
+      it('should return designation translation when itemType is designation', () => {
+        const translocoService = TestBed.inject(TranslocoService);
+        jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
+          if (key === `${featureScopeName}.grid.designation`) {
+            return 'designation';
+          }
+          return key;
+        });
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { itemType: 'designation', isDesignation: true };
+
+        const result = definitions.itemType.calculateCellValue(data);
+
+        expect(result).toBe('designation');
+      });
+
+      it('should return the value when itemType is not designation', () => {
+        const definitions = TestBed.inject(SummaryGridColumnDefinition);
+        const data = { itemType: 'someItemType', isDesignation: false };
+
+        const result = definitions.itemType.calculateCellValue(data);
+
+        expect(result).toBe('someItemType');
+      });
     });
   });
 

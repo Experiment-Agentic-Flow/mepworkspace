@@ -49,7 +49,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byDrawingScale = By.CssSelector(".scale-label");
     private By _byDrawingScaleForPreviousVersion = By.CssSelector("[data-test-field='scaleId']");
     private By _byDrawingsName = By.CssSelector("[data-test-field=\"name\"]");
-    private By _byDrawingStatus = By.CssSelector("[title=\"New Version\"]");
+    private By _byDrawingStatus = By.CssSelector("td:nth-child(9) .dx-selectbox-container .dx-texteditor-input");
     private By _byDrawingThumbnail = By.CssSelector("#newDrawingsListGrid .thumbnail-body");
     private By _byDrawingUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
     private By _byHidePreviousVersions = By.Id("hidePreviousVersions");
@@ -196,7 +196,7 @@ namespace MEP.automation.drawingUpload.Pages
 
     public string ReturnDrawingsName(int index) => ActionsHelper.ReturnText(_byDrawingsName, index);
 
-    public string ReturnDrawingStatus(int index) => ActionsHelper.ReturnText(_byDrawingStatus, index);
+    public string ReturnDrawingStatus(int index) => ActionsHelper.ReturnAttributeValue(_byDrawingStatus, "value", index);
 
     public string ReturnDrawingsVersion(int index) => ActionsHelper.ReturnText(_bySelectDrawingVersion, index);
 

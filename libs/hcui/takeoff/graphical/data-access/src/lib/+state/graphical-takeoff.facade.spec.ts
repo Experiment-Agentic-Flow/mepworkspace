@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { ActionType, Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -139,21 +138,5 @@ describe('ItemManagerFacade', () => {
     subject.initializeStateForCreateLineItemsAnnotation();
 
     expect(dispatchSpy).toHaveBeenCalledWith(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
-  });
-
-  it('should filter and map updateTakeoffByScaleChangeSuccess actions', (done) => {
-    const subject = TestBed.inject(GraphicalTakeoffFacade);
-
-    subject.updateTakeoffByScaleChangeSuccess$.subscribe((result) => {
-      expect(result).toBeDefined();
-      done();
-    });
-
-    actions$.next(
-      GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess({
-        drawingId: 'drawing-123',
-        newScale: <Scale>{ id: 'scale-1', name: 'Test Scale' },
-      })
-    );
   });
 });

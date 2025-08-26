@@ -36,9 +36,28 @@ export class CloseoutQuotesFacade {
     map((action) => action.error)
   );
 
-  quoteUpdatedSuccess$ = this.actions$.pipe(
+  quoteCostUpdatedSuccess$ = this.actions$.pipe(
     ofType(CloseoutQuotesActions.updateQuoteCostSuccess), // Add other update successes here once added to trigger update on the UI
-    map((action) => action)
+    map((action) => {
+      return {
+        quoteId: action.quoteId,
+        cost: action.cost,
+        netCost: action.netCost,
+        quoteTotal: action.quoteTotal
+      };
+    })
+  );
+
+  quoteTaxUpdatedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.updateQuoteTaxSuccess), // Add other update successes here once added to trigger update on the UI
+    map((action) => {
+      return {
+        quoteId: action.quoteId,
+        tax: action.tax,
+        netCost: action.netCost,
+        quoteTotal: action.quoteTotal
+      };
+    })
   );
 
   estimateQuoteTotalUpdated$ = this.actions$.pipe(
@@ -60,5 +79,13 @@ export class CloseoutQuotesFacade {
 
   updateQuoteCost(estimateId: string, quoteId: string, cost: number) {
     this.store.dispatch(CloseoutQuotesActions.updateQuoteCost({ estimateId, quoteId, cost }));
+  }
+
+  updateQuoteTax(estimateId: string, quoteId: string, tax: number) {
+    this.store.dispatch(CloseoutQuotesActions.updateQuoteTax({ estimateId, quoteId, tax }));
+  }
+  
+  disconnectQuotesSignalR(estimateId: string) {
+    this.store.dispatch(CloseoutQuotesActions.disconnectQuotesSignalR({ estimateId }));
   }
 }

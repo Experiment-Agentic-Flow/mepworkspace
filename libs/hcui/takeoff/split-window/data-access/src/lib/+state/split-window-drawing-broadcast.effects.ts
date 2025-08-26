@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { TranslocoService } from '@jsverse/transloco';
@@ -7,6 +7,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 import * as SplitWindowDrawingBroadcastActions from './split-window-drawing-broadcast.actions';
 import * as SplitWindowDrawingActions from './split-window-drawing.actions';
+import { DrawingCommands } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable()
 export class SplitWindowDrawingBroadcastEffects {
@@ -88,8 +89,10 @@ export class SplitWindowDrawingBroadcastEffects {
     () =>
       this.actions$.pipe(
         ofType(SplitWindowDrawingActions.commitTakeoff),
-        map(() =>
-          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing())
+        map((action) =>
+          this.broadcastService.publish(
+            SplitWindowDrawingBroadcastActions.broadcastCommitTakeoffFromSplitDrawing(action.payload.annotationGroups)
+          )
         )
       ),
     { dispatch: false }
@@ -281,14 +284,12 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  broadcastSaveAnnotationGroups$ = createEffect(
+  broadcastSaveAnnotationGroupsSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitWindowDrawingActions.saveAnnotationGroups),
+        ofType(AnnotationEvents.saveAnnotationGroupsSuccess),
         map((action) =>
-          this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastSaveAnnotationGroups(action.payload)
-          )
+          this.broadcastService.publish(AnnotationCommands.syncSaveAnnotationGroupsSuccess(action.payload))
         )
       ),
     { dispatch: false }
@@ -353,6 +354,29 @@ export class SplitWindowDrawingBroadcastEffects {
             })
           )
         )
+      ),
+    { dispatch: false }
+  );
+
+  endRunThroughCanvasManager$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitWindowDrawingActions.endRunThroughCanvasManager),
+        map(() =>
+          this.broadcastService.publish(SplitWindowDrawingBroadcastActions.broadcastEndRunThroughCanvasManager())
+        )
+      ),
+    { dispatch: false }
+  );
+
+  selectDrawing$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitWindowDrawingActions.selectDrawing),
+        map((action) => {
+          this.broadcastService.publish(DrawingCommands.selectDrawing({ drawingId: action.drawingId }));
+          this.broadcastService.publish(AnnotationCommands.loadAnnotationGroupsForDrawing(action.drawingId));
+        })
       ),
     { dispatch: false }
   );

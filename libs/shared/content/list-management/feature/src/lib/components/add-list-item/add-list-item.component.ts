@@ -34,6 +34,7 @@ export class AddListItemComponent implements OnChanges {
 
     this.contentSearchOptions.search.rememberLastUsedProvider = true;
     this.contentSearchOptions.search.lastUsedProviderLocalStorageKey = `last-used-provider-add-list-item-${this.authenticateApi.userId()}`;
+    this.contentSearchOptions.searchResults.pageSize = 50;
   }
 
   ngOnChanges() {
