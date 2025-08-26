@@ -269,13 +269,13 @@ export class ModifyCellsCommand  {
           operationValue = "";
         }
     
-        operationValue = this.applyModifyStringOperation(selectedCells, operation, operationValue, skipEmptyCells);
+        this.applyModifyStringOperation(selectedCells, operation, operationValue, skipEmptyCells);
       } else if (dataType === DataType.Number) {
         if (typeof operationValue !== "number") {
           operationValue = 0;
         }
     
-        operationValue = this.applyModifyNumberOperation(selectedCells, operation, operationValue, skipEmptyCells);
+        this.applyModifyNumberOperation(selectedCells, operation, operationValue, skipEmptyCells);
       }
     } finally {
       vrm.batchChangeEnd(ChangeType.Update, ChangeMethod.CellModify);
@@ -298,7 +298,6 @@ export class ModifyCellsCommand  {
         }
       }
     }
-    return operationValue;
   }
 
   applyModifyStringOperation(selectedCells: ModifyCellsCellData[], operation: ModifyCellsOperation, operationValue: string, skipEmptyCells: boolean) {
@@ -317,7 +316,6 @@ export class ModifyCellsCommand  {
         }
       }
     }
-    return operationValue;
   }
 
   showSnackbar(
