@@ -48,7 +48,7 @@
     </div>
     <div class="common-footer">
         <div class="common-footer-button-container">
-            <button class="common-footer-button" style="width: 100%;" (click)="saveDb()" [disabled]="!isApplyEnabledSignal()">
+            <button id="applyDistributionBoardChanges" class="common-footer-button" style="width: 100%;" (click)="saveDb()" [disabled]="!isApplyEnabledSignal()">
 
                 @if (isApplying$ | async) {
                     <span>

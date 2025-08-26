@@ -19,6 +19,7 @@ import { Observable, map, of } from 'rxjs';
 export class CustomAssembliesApiService implements CustomAssembliesApi {
 
   readonly aiDesignationsSelectedDrawing$ =  this.aiDesignationsFacade.aiSelectedDrawing$;
+  readonly aiDesignationsSelectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing;
 
   constructor(private discoverySearchService: DiscoverySearchService,
     private contentListManagerService: ContentListManagerService,

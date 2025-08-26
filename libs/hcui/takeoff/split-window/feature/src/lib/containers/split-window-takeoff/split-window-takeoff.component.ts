@@ -7,6 +7,7 @@ import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { CustomItemsTakeoffApi } from '@hcworkspace/takeoff/custom-items/api';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { Guid } from 'guid-typescript';
@@ -41,6 +42,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly featureFlagsApi = inject(FeatureFlagsApi);
   private readonly authenticateApi = inject(AuthenticateApi);
   private readonly takeoffOrchestratorApi = inject(TakeoffOrchestratorApi);
+  private readonly customItemsTakeoffApi = inject(CustomItemsTakeoffApi);
 
   activeContainer: TakeoffContainerType;
   isPrimaryDrawingLoaded = false;
@@ -128,14 +130,11 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
     this.coreTakeoffFacade.panelCommitted$
       .pipe(takeUntilDestroyed(this.destroy), withLatestFrom(this.coreTakeoffFacade.activeTakeoff$))
       .subscribe(([_, activeTakeoff]) => {
-        if (activeTakeoff.isLinked && activeTakeoff.mode === TakeoffMode.Add)
-        {
+        if (activeTakeoff.isLinked && activeTakeoff.mode === TakeoffMode.Add) {
           this.splitWindowDrawingFacade.endRunThroughCanvasManager();
+        } else {
+          this.coreTakeoffFacade.commitTakeoff();
         }
-        else
-          {
-            this.coreTakeoffFacade.commitTakeoff();
-          } 
       });
   }
 
@@ -156,6 +155,10 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
 
   onSelectItemIdFromAuditTrail(selectedLineItemId: string) {
     this.splitWindowDrawingFacade.selectAnnotationByEstimateLineItemId(selectedLineItemId);
+  }
+
+  onReplacementSuccess() {
+    this.customItemsTakeoffApi.loadCustomItems();
   }
 
   private updateTakeoffCountOnAnnotationDrawn() {

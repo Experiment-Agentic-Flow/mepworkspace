@@ -46,6 +46,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _byUserName(int rowIndex) => By.CssSelector($"div[data-test-row='{rowIndex}'][data-test-field='userName']");
 
+    private By _byWorkspace(int rowIndex) => By.CssSelector($"div[data-test-row='{rowIndex}'][data-test-field='workspaceName']");
+
     #endregion By Locators
 
     #region Methods
@@ -84,6 +86,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public string ReturnUomValue(int rowIndex) => ActionsHelper.ReturnText(_byUom(rowIndex));
 
     public string ReturnUserNameValue(int rowIndex) => ActionsHelper.ReturnText(_byUserName(rowIndex));
+
+    public string ReturnWorkspaceValue(int rowIndex) => ActionsHelper.ReturnText(_byWorkspace(rowIndex));
 
     #endregion Methods
   }

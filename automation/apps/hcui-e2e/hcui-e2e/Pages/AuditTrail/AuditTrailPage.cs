@@ -202,6 +202,8 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public bool IsAuditTrailLinkDisplayed() => ActionsHelper.IsElementVisible(_byAuditTrailLink);
 
+    public bool IsFavoritesLinkDisplayed() => ActionsHelper.IsElementVisible(_byFavoritesLink);
+
     public void IsCountFieldEnabled() => ActionsHelper.IsElementEnabled(_byCount, Times.FIVE_SECONDS);
 
     public bool IsDuplicateItemPanelDisplayed() => ActionsHelper.IsElementVisible(_byDuplicateAuditTrailForm, Times.THREE_SECONDS);

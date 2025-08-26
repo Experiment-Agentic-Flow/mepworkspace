@@ -823,11 +823,17 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
           tooltip: "",//this.translation.translate('commands.labels.clipboardPasteInsert')
         },
         {
-            commandName: SpreadsheetRowCellCommandNames.Filldown,
-            menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.Filldown),
-            buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
-            tooltip: "",//this.translation.translate('commands.labels.fillDown')
+          commandName: SpreadsheetRowCellCommandNames.Filldown,
+          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.Filldown),
+          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
+          tooltip: "",//this.translation.translate('commands.labels.fillDown')
         },
+        {
+          commandName: SpreadsheetRowCellCommandNames.ModifyCells,
+          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ModifyCells),
+          buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
+          tooltip: "",//this.translation.translate('commands.labels.fillDown')
+        },        
         {
           commandName: EstimateItemCommandNames.EstimateItemExplorer,
           menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.EstimateItemExplorer),

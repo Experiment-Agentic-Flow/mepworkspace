@@ -31,23 +31,31 @@ export class AutoCountSidePanelComponent {
       this.searches()
         ?.filter((search) => Boolean(search.isAutomated))
         .sort((a, b) => (a.name || '').localeCompare(b.name || '')) || []
-    ).reduce((groups, search) => {
-      const category = search.autoDetectionCategory || AutocountAICategory.OldAutomatedSearch;
+    )
+      .reduce((groups, search) => {
+        const category = search.autoDetectionCategory || AutocountAICategory.OldAutomatedSearch;
 
-      let existingGroup = groups.find((group) => group.category === category);
-      if (!existingGroup) {
-        existingGroup = {
-          category: category,
-          categoryLabel: this.translateAutoDetectionCategory(category),
-          searches: [],
-        };
-        groups.push(existingGroup);
-      }
+        let existingGroup = groups.find((group) => group.category === category);
+        if (!existingGroup) {
+          existingGroup = {
+            category: category,
+            categoryLabel: this.translateAutoDetectionCategory(category),
+            searches: [],
+          };
+          groups.push(existingGroup);
+        }
 
-      existingGroup.searches.push(search);
+        existingGroup.searches.push(search);
 
-      return groups;
-    }, [] as SearchGroup[]);
+        return groups;
+      }, [] as SearchGroup[])
+      .sort((a, b) => {
+        const categoryOrder = Object.values(AutocountAICategory);
+
+        const indexA = categoryOrder.indexOf(a.category);
+        const indexB = categoryOrder.indexOf(b.category);
+        return indexA - indexB;
+      });
   });
 
   readonly customSearchResults = computed(() => {

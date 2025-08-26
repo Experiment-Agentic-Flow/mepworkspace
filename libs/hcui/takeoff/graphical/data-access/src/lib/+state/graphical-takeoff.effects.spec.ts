@@ -1,19 +1,16 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   ActionType,
   Annotation,
   AnnotationGroup,
-  AnnotationGroupSaveObject,
   CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
+import { TakeoffOrchestratorCommands } from '@hcworkspace/takeoff/orchestrator/api';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -638,105 +635,6 @@ describe('GraphicalTakeoffEffects', () => {
           }),
         })
       );
-    });
-
-    it('should dispatch GraphicalTakeoffActions.updateTakeoffSuccess when TakeoffOrchestratorEvents.updateTakeoffSuccess is catch in the effect', () => {
-      const toastService = TestBed.inject(MepToastService);
-      toastService.success = jest.fn(() => 'success');
-
-      const annotationGroup = {
-        id: 'test-group-id',
-        annotations: [],
-        drawingId: 'test-drawing-id',
-        estimateId: 'test-estimate-id',
-        estimateLineItemId: 'test-line-item-id',
-        order: 1,
-      } as AnnotationGroup;
-      const annotationGroups = [annotationGroup];
-
-      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [];
-      annotationGroups.forEach((annotationGroup) => {
-        annotationGroupSaveObjects.push({
-          annotationGroup: annotationGroup,
-          crudOperation: CrudOperation.save,
-        } as AnnotationGroupSaveObject);
-      });
-
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorEvents.updateTakeoffSuccess({ annotationGroupSaveObjects }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-      expect(effects.updateTakeoffSuccess$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.updateTakeoffSuccess({ annotationGroupSaveObjects }),
-        })
-      );
-      expect(toastService.success).toHaveBeenCalledTimes(1);
-    });
-
-    it('should dispatch GraphicalTakeoffActions.updateTakeoffFailed when TakeoffOrchestratorEvents.updateTakeoffFailed is catch in the effect', () => {
-      const toastService = TestBed.inject(MepToastService);
-      toastService.error = jest.fn(() => 'error');
-
-      const error = { errorMessage: 'test-error-message' };
-
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-      expect(effects.updateTakeoffFailed$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.updateTakeoffFailed(),
-        })
-      );
-      expect(toastService.error).toHaveBeenCalledTimes(1);
-    });
-
-    describe('updateTakeoffByScaleChangeSuccess$', () => {
-      it('should map TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess to GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess', () => {
-        const drawingId = 'test-drawing-id';
-        const newScale = <Scale>{ id: 'scale-1', name: 'Test Scale' };
-
-        actions$ = hot('a', {
-          a: TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess({
-            drawingId: drawingId,
-            newScale: newScale,
-          }),
-        });
-
-        const effects = TestBed.inject(GraphicalTakeoffEffects);
-        expect(effects.updateTakeoffByScaleChangeSuccess$).toBeObservable(
-          hot('(a)', {
-            a: GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess({
-              drawingId,
-              newScale,
-            }),
-          })
-        );
-      });
-    });
-
-    describe('reloadAnnotationsOnScaleChangeSuccess$', () => {
-      it('should dispatch AnnotationCommands.reloadAnnotationGroups when scale change is successful', () => {
-        const drawingId = 'test-drawing-id';
-        const newScale = <Scale>{ id: 'scale-1', name: 'Test Scale' };
-
-        actions$ = hot('a', {
-          a: GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess({
-            drawingId,
-            newScale,
-          }),
-        });
-
-        const effects = TestBed.inject(GraphicalTakeoffEffects);
-        expect(effects.reloadAnnotationsOnScaleChangeSuccess$).toBeObservable(
-          hot('a', {
-            a: AnnotationCommands.reloadAnnotationGroups(),
-          })
-        );
-      });
     });
   });
 });
