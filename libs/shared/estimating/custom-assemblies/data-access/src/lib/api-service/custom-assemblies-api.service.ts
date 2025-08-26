@@ -47,7 +47,7 @@ export class CustomAssembliesApiService implements CustomAssembliesApi {
     this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
 
-  getTakeOffCount(assemblyId: string): Observable<number> {
-    return this.assembliesService.getTakeOffCount(assemblyId);
+  getUsageCount(assemblyId: string): Observable<number> {
+    return this.assembliesService.getUsageCount(assemblyId);
   }
 }

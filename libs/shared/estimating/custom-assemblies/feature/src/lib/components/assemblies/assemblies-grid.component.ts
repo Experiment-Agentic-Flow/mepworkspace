@@ -310,7 +310,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
       if (this.assemblyCategory == AssemblyCategory.Designation) {
         this.customAssembliesApi
-          .getTakeOffCount(e.selectedRowsData[0].id)
+          .getUsageCount(e.selectedRowsData[0].id)
           .pipe(take(1))
           .subscribe((count) => {
             this.deleteAssemblyButtonDisabled$.next(count !== 0);

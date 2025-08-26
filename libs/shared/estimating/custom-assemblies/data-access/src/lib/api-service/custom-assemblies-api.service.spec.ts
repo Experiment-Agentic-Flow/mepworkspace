@@ -116,13 +116,13 @@ describe('CustomAssembliesApiService', () => {
     });
   });
 
-  describe('getTakeOffCount', () => {
-    it('should call getTakeOffCount from AssembliesService', () => {
-      jest.spyOn(assembliesService, 'getTakeOffCount');
+  describe('getUsageCount', () => {
+    it('should call getUsageCount from AssembliesService', () => {
+      jest.spyOn(assembliesService, 'getUsageCount');
 
       const subject = TestBed.inject(CustomAssembliesApiService);
-      subject.getTakeOffCount('assemblyId');
-      expect(assembliesService.getTakeOffCount).toHaveBeenCalledWith('assemblyId');
+      subject.getUsageCount('assemblyId');
+      expect(assembliesService.getUsageCount).toHaveBeenCalledWith('assemblyId');
     });
   });
 });

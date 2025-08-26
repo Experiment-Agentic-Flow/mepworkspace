@@ -65,7 +65,7 @@ describe('AssembliesGridComponent', () => {
     });
 
     customAssembliesApiMock = MockService(CustomAssembliesApi, {
-      getTakeOffCount: () => of(0),
+      getUsageCount: () => of(0),
     });
 
     const gridConfigStub = MockService(AssembliesGridConfig, {
@@ -877,24 +877,24 @@ describe('AssembliesGridComponent', () => {
       {
         tooltip: 'assemblies.assembliesGrid.deleteButtonTooltip',
         assemblyCategory: AssemblyCategory.Assembly,
-        takeOffCount: 0,
+        usageCount: 0,
       },
       {
         tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonTooltip',
         assemblyCategory: AssemblyCategory.Designation,
-        takeOffCount: 0,
+        usageCount: 0,
       },
       {
         tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonDisabledDetailedTooltip',
         assemblyCategory: AssemblyCategory.Designation,
-        takeOffCount: 1,
+        usageCount: 1,
       },
     ].forEach((testCase) => {
-      it(`should provide translated tooltip(${testCase.tooltip}) for deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and takeOffCount is ${testCase.takeOffCount}`, () => {
+      it(`should provide translated tooltip(${testCase.tooltip}) for deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and usageCount is ${testCase.usageCount}`, () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translateService, 'translate');
 
-        customAssembliesApiMock.getTakeOffCount = jest.fn(() => of(testCase.takeOffCount));
+        customAssembliesApiMock.getUsageCount = jest.fn(() => of(testCase.usageCount));
 
         initializeComponent();
         component.assemblyCategory = testCase.assemblyCategory;
@@ -917,22 +917,22 @@ describe('AssembliesGridComponent', () => {
     [
       {
         assemblyCategory: AssemblyCategory.Assembly,
-        takeOffCount: 0,
+        usageCount: 0,
         disabled: false,
       },
       {
         assemblyCategory: AssemblyCategory.Designation,
-        takeOffCount: 0,
+        usageCount: 0,
         disabled: false,
       },
       {
         assemblyCategory: AssemblyCategory.Designation,
-        takeOffCount: 1,
+        usageCount: 1,
         disabled: true,
       },
     ].forEach((testCase) => {
-      it(`should ${testCase.disabled ? 'disable' : 'enable'} deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and takeOffCount is ${testCase.takeOffCount}`, (done) => {
-        customAssembliesApiMock.getTakeOffCount = jest.fn(() => of(testCase.takeOffCount));
+      it(`should ${testCase.disabled ? 'disable' : 'enable'} deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and usageCount is ${testCase.usageCount}`, (done) => {
+        customAssembliesApiMock.getUsageCount = jest.fn(() => of(testCase.usageCount));
 
         initializeComponent();
         component.assemblyCategory = testCase.assemblyCategory;
