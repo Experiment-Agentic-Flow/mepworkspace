@@ -64,7 +64,7 @@
     "deleteTakeoffMessage":"Met deze actie wordt het item samen met de bijbehorende element(en) en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?",
     "delete":"Ja, verwijderen",
     "deleteTakeoffElementMessage":"Met deze actie wordt het element en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?",
-    "deleteOnlyRemainingElementMessage ":"Als u het enige element binnen een item verwijdert, worden ook het item en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?"
+    "deleteOnlyRemainingElementMessage":"Als u het enige element binnen een item verwijdert, worden ook het item en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?"
   },
   "takeoffManager": {
     "noDataClearFiltersText": "Er zijn geen items om weer te geven. Wis de filters."
