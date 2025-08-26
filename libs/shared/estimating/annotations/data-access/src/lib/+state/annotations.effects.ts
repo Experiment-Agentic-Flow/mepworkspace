@@ -337,9 +337,12 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       concatMap((action) => {
         return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
           retryRequestWithIncrementalDelay(5, 500),
-          map((_) => {
+          mergeMap((_) => {
             this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
+            return [
+              AnnotationActions.saveAnnotationGroupsSuccess(action.payload),
+              AnnotationEvents.saveAnnotationGroupsSuccess(action.payload)
+            ];
           }),
           catchError((_) => {
             return of(AnnotationActions.saveAnnotationGroupsError());
@@ -467,6 +470,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           pointColor: baseVertexStroke,
           pointSize: radius,
           pointText,
+          annotationDescription,
           opacity,
         } = selectedStyle;
 
@@ -483,6 +487,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           styleId: action.selectedStyleId,
           circleStyle,
           radius,
+          customDescription: annotationDescription,
           opacity,
           pointText,
           symbolPointId: selectedStyle.symbolPointId,

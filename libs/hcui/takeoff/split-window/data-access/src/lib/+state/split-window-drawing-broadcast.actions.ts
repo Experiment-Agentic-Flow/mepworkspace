@@ -70,7 +70,8 @@ export const broadcastFinishTakeoffFromSplitTakeoff = createAction(
 );
 
 export const broadcastCommitTakeoffFromSplitDrawing = createAction(
-  '[Split Window Drawing Broadcast] Commit Takeoff From Split Drawing'
+  '[Split Window Drawing Broadcast] Commit Takeoff From Split Drawing',
+  (payload: AnnotationGroup[]) => ({ payload })
 );
 
 export const broadcastCancelTakeoffFromSplitDrawing = createAction(
@@ -144,9 +145,9 @@ export const broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess = createAct
 
 export const broadcastTakeoffFailure = createAction('[Split Window Drawing Broadcast] Takeoff Commit Failure');
 
-export const broadcastSaveAnnotationGroups = createAction(
-  '[Split Window Drawing Broadcast] Save Annotation Groups',
-  (payload: AnnotationGroupSaveObject[]) => ({ payload })
+export const broadcastSaveAnnotationGroupsSuccess = createAction(
+  '[Split Window Drawing Broadcast] Save Annotation Groups Success',
+  props<{ annotationGroups: AnnotationGroupSaveObject[] }>()
 );
 
 export const broadcastSetIsWindowDrawingDisabled = createAction(
@@ -199,6 +200,15 @@ export const broadcastUpdateTakeoffByScaleChangeFailed = createAction(
   props<{ drawingId: string }>()
 );
 
+export const broadcastEndRunThroughCanvasManager = createAction(
+  '[Split Window Drawing Broadcast] End Run Through Canvas Manager'
+);
+
+export const broadcastEditTypicalSuccess = createAction(
+  '[Split Window Drawing Broadcast] Edit Typical Success',
+  props<{ annotationGroupIdList: string[] }>()
+);
+
 export const SplitWindowBroadcastActions = {
   broadcastCombineWindowDrawing,
   broadcastLinkAnnotation,
@@ -225,7 +235,7 @@ export const SplitWindowBroadcastActions = {
   broadcastTakeoffThroughSagaSuccess,
   broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess,
   broadcastTakeoffFailure,
-  broadcastSaveAnnotationGroups,
+  broadcastSaveAnnotationGroupsSuccess,
   broadcastSetIsWindowDrawingDisabled,
   broadcastSetIsWindowDrawingLoaded,
   broadcastTakeoffCreated,
@@ -237,5 +247,7 @@ export const SplitWindowBroadcastActions = {
   broadcastUpdateAnnotationGroupsSuccess,
   broadcastUpdateTakeoffSuccess,
   broadcastUpdateTakeoffByScaleChangeSuccess,
-  broadcastUpdateTakeoffByScaleChangeFailed
+  broadcastUpdateTakeoffByScaleChangeFailed,
+  broadcastEndRunThroughCanvasManager,
+  broadcastEditTypicalSuccess
 };

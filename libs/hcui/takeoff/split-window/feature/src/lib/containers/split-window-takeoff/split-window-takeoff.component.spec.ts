@@ -25,6 +25,7 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { EMPTY, Subject, of } from 'rxjs';
 import { PrimaryDrawingStateService } from '../../application-services/primary-drawing-state.service';
 import { SplitWindowTakeoffComponent } from './split-window-takeoff.component';
+import { CustomItemsTakeoffApi } from '@hcworkspace/takeoff/custom-items/api';
 
 describe('SplitWindowTakeoffComponent', () => {
   let component: SplitWindowTakeoffComponent;
@@ -37,6 +38,7 @@ describe('SplitWindowTakeoffComponent', () => {
   let splitWindowDrawingFacade: SplitWindowDrawingFacade;
   let stateService: PrimaryDrawingStateService;
   let authenticateApi: AuthenticateApi;
+  let customItemsTakeoffApi: CustomItemsTakeoffApi;
   const takeoffFinishedSubject = new Subject<void>();
   const takeoffErrorSubject = new Subject<void>();
 
@@ -76,8 +78,13 @@ describe('SplitWindowTakeoffComponent', () => {
       takeoffStarted$: EMPTY,
       takeoffFinished$: takeoffFinishedSubject.asObservable(),
       takeoffError$: takeoffErrorSubject.asObservable(),
+      panelCommitted$: EMPTY,
     });
     spyOnAllFunctions(coreTakeoffFacade);
+
+    customItemsTakeoffApi = MockService(CustomItemsTakeoffApi, {
+      loadCustomItems: jest.fn(),
+    });
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -96,6 +103,7 @@ describe('SplitWindowTakeoffComponent', () => {
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: CustomItemsTakeoffApi, useValue: customItemsTakeoffApi },
       ],
     }).compileComponents();
     fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
@@ -300,6 +308,7 @@ describe('SplitWindowTakeoffComponent', () => {
         expect(splitWindowDrawingFacade.setIsWindowDrawingDisabled).toHaveBeenCalledWith(
           testCase.expectedWindowDrawingStatus
         );
+        expect(coreTakeoffFacade.setGraphicalTakeoff).toHaveBeenCalledWith(true);
       });
     });
 
@@ -408,6 +417,62 @@ describe('SplitWindowTakeoffComponent', () => {
 
         expect(component.activeContainer).toBe(testCase);
       });
+    });
+  });
+
+  describe('panelCommitted$', () => {
+    const panelCommittedSubject = new Subject<void>();
+    const activeTakeoffSubject = new Subject<ActiveTakeoff>();
+
+    beforeEach(() => {
+      coreTakeoffFacade.panelCommitted$ = panelCommittedSubject.asObservable();
+      coreTakeoffFacade.activeTakeoff$ = activeTakeoffSubject.asObservable();
+    });
+
+    it('should call endRunThroughCanvasManager when takeoff is linked and in Add mode', () => {
+      component.ngOnInit();
+      activeTakeoffSubject.next({ isLinked: true, mode: TakeoffMode.Add } as ActiveTakeoff);
+      panelCommittedSubject.next();
+
+      expect(splitWindowDrawingFacade.endRunThroughCanvasManager).toHaveBeenCalled();
+      expect(coreTakeoffFacade.commitTakeoff).not.toHaveBeenCalled();
+    });
+
+    it('should call commitTakeoff when takeoff is not linked and in Add mode', () => {
+      component.ngOnInit();
+      activeTakeoffSubject.next({ isLinked: false, mode: TakeoffMode.Add } as ActiveTakeoff);
+      panelCommittedSubject.next();
+
+      expect(splitWindowDrawingFacade.endRunThroughCanvasManager).not.toHaveBeenCalled();
+      expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
+    });
+
+    it('should call commitTakeoff when takeoff is linked but in Edit mode', () => {
+      component.ngOnInit();
+      activeTakeoffSubject.next({ isLinked: true, mode: TakeoffMode.Edit } as ActiveTakeoff);
+      panelCommittedSubject.next();
+
+      expect(splitWindowDrawingFacade.endRunThroughCanvasManager).not.toHaveBeenCalled();
+      expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
+    });
+
+    it('should call commitTakeoff when takeoff is not linked and in Edit mode', () => {
+      component.ngOnInit();
+      activeTakeoffSubject.next({ isLinked: false, mode: TakeoffMode.Edit } as ActiveTakeoff);
+      panelCommittedSubject.next();
+
+      expect(splitWindowDrawingFacade.endRunThroughCanvasManager).not.toHaveBeenCalled();
+      expect(coreTakeoffFacade.commitTakeoff).toHaveBeenCalled();
+    });
+  });
+
+  describe('onReplacementSuccess', () => {
+    it('should call loadCustomItems on CustomItemsTakeoffApi when onReplacementSuccess is called', () => {
+      // Act
+      component.onReplacementSuccess();
+
+      // Assert
+      expect(customItemsTakeoffApi.loadCustomItems).toHaveBeenCalledTimes(1);
     });
   });
 });

@@ -13,6 +13,9 @@ export interface UploadsState {
   uploads: PaginatedUploads;
   failedToLoadUploads: boolean;
   failedToUploadCSVFile: boolean;
+  isResumed: boolean;
+  isPaused: boolean;
+  isCancelled: boolean;
 }
 
 export interface UploadsPartialState {
@@ -35,7 +38,10 @@ export const initialState: UploadsState = {
     loading: false,
   },
   failedToLoadUploads: false,
-  failedToUploadCSVFile: false
+  failedToUploadCSVFile: false,
+  isResumed: false,
+  isPaused: false,
+  isCancelled: false,
 };
 
 const emptyStateCopy: UploadsState = {
@@ -54,7 +60,10 @@ const emptyStateCopy: UploadsState = {
     loading: false,
   },
   failedToLoadUploads: false,
-  failedToUploadCSVFile: false
+  failedToUploadCSVFile: false,
+  isResumed: false,
+  isPaused: false,
+  isCancelled: false,
 };
 
 const emptyPaginatedState = {
@@ -78,7 +87,7 @@ export const uploadsReducer = createReducer(
     isCsvUploading: true,
     uploadingFileName: action.file.name,
     isCsvUploaded: false,
-    failedToUploadCSVFile: false
+    failedToUploadCSVFile: false,
   })),
   on(UploadsActions.uploadCSVFileSuccess, (state) => ({
     ...state,
@@ -90,7 +99,7 @@ export const uploadsReducer = createReducer(
       ...state,
       isCsvUploading: false,
       isCsvUploaded: false,
-      failedToUploadCSVFile: true
+      failedToUploadCSVFile: true,
     };
   }),
   on(UploadsActions.clearCSVUploaded, (state) => {
@@ -107,7 +116,10 @@ export const uploadsReducer = createReducer(
         loading: true,
       },
       failedToLoadUploads: false,
-      failedToUploadCSVFile: false
+      failedToUploadCSVFile: false,
+      isResumed: false,
+      isPaused: false,
+      isCancelled: false,
     };
   }),
   on(UploadsActions.loadUploadsSuccess, (state, action) => ({
@@ -122,7 +134,7 @@ export const uploadsReducer = createReducer(
     return {
       ...state,
       uploads: emptyPaginatedState,
-      failedToLoadUploads: true
+      failedToLoadUploads: true,
     };
   }),
   on(UploadsActions.clearUploads, (state) => {
@@ -145,5 +157,49 @@ export const uploadsReducer = createReducer(
   }),
   on(UploadsActions.resetState, () => {
     return emptyStateCopy;
+  }),
+  on(UploadsActions.pause, (state, action) => ({
+    ...state,
+    uploadingFileName: action.fileName,
+    isPaused: false,
+  })),
+  on(UploadsActions.pauseSuccess, (state) => ({
+    ...state,
+    isPaused: true,
+  })),
+  on(UploadsActions.pauseFailure, (state) => {
+    return {
+      ...state,
+      isPaused: false,
+    };
+  }),
+  on(UploadsActions.resume, (state) => ({
+    ...state,
+    isResumed: false,
+  })),
+  on(UploadsActions.resumeSuccess, (state) => ({
+    ...state,
+    isResumed: true,
+  })),
+  on(UploadsActions.resumeFailure, (state) => {
+    return {
+      ...state,
+      isResumed: false,
+    };
+  }),
+  on(UploadsActions.cancel, (state, action) => ({
+    ...state,
+    isCancelled: false,
+    uploadingFileName: action.fileName,
+  })),
+  on(UploadsActions.cancelSuccess, (state) => ({
+    ...state,
+    isCancelled: true,
+  })),
+  on(UploadsActions.cancelFailure, (state) => {
+    return {
+      ...state,
+      isCancelled: false,
+    };
   })
 );

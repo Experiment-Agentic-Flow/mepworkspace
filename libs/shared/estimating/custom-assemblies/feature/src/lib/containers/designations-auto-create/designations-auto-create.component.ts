@@ -3,9 +3,16 @@ import { DxListModule } from 'devextreme-angular';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CommonModule } from '@angular/common';
 import { DesignationsDrawingThumbnailsListComponent } from '../../components/designations-drawing-thumbnails-list/designations-drawing-thumbnails-list.component';
+import { AiDesignationsFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { of } from 'rxjs';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { AiDesignationsPreviewGridComponent } from '../../components/ai-designations-preview-grid/ai-designations-preview-grid.component';
+import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+
 
 @Component({
     selector: 'mep-designations-auto-create',
@@ -16,37 +23,59 @@ import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shar
        CommonModule,
        DesignationsDrawingThumbnailsListComponent,
        TranslocoDirective,
-       SharedEstimatingGraphicalTakeoffFeatureModule
+       SharedEstimatingGraphicalTakeoffFeatureModule,
+       AiDesignationsPreviewPanelComponent
+
     ],
     providers: [
         
     ]
 })
 export class DesignationsAutoCreateComponent {
-
   @Output() cancelButtonClicked = new EventEmitter<void>();
   
-  readonly showPreviewPanel = this.assembliesFacade.showAISchedulesPreviewPanel;
+  //this may need to be implemented once the lasso is working.
+  //If not can be removed from here and the html
+  readonly activeAnnotations$ = of([]);
+  readonly showPreviewPanel = this.aiDesignationsFacade.showAISchedulesPreviewPanel;
+  readonly selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing;
 
-  constructor(private assembliesFacade: AssembliesFacade) {
+  userId: string = null;
+  userName: string = null;
+  defaultUserSettings = {
+    userId: this.authenticateApi.userId(),
+    userName: this.authenticateApi.userName(),
   }
-  
-  selectedDrawing: Drawing | null = null;
+
   createDesignationsButtonDisabled = true;
 
+  constructor(
+    private aiDesignationsFacade: AiDesignationsFacade,
+    private authenticateApi: AuthenticateApi,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private estimatesApi: EstimatesApi,
+  ) { }
+
   onSelectedDrawingChanged(drawing: Drawing | null) {
-    this.selectedDrawing = drawing;
+    this.aiDesignationsFacade.aiDrawingSelected(drawing);
+    this.sharedGraphicalTakeoffApi.cancelSelectionRectangle();
   }
 
   onCancelButtonClicked(e){
     this.cancelButtonClicked.emit();
   }
 
-  onImportMockDataButtonClicked(e: Event) {
-    this.assembliesFacade.onDrawingThumbnailSelected(this.selectedDrawing?.id);   
+  onCloseSchedulesPanel() {    
+    this.aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked();
   }
 
-  onCloseSchedulesPanel() {    
-    this.assembliesFacade.onShowHideAISChedulesPreviewPanelClicked();
-  }
+  onSelectionRectangleSubmit(e) {
+    console.log('snapshotUrl', e.drawingSnapshotUrl);
+
+    this.aiDesignationsFacade.onScheduleSelected({
+      drawingId: this.aiDesignationsFacade.aiSelectedDrawing()?.id,
+      snapshotImageUrl: e.drawingSnapshotUrl,
+      estimateId: this.estimatesApi.selectedEstimateId(),
+    });
+  } 
 }

@@ -9,6 +9,7 @@ describe('Contacts Reducer', () => {
   beforeEach(() => {
     initialState = {
       contacts: [],
+      contactSaved: null,
       loadedContactsStatus: false,
       isBusy: false,
       isPanelOpen: false,
@@ -16,7 +17,7 @@ describe('Contacts Reducer', () => {
     };
   });
 
-  it('LoadContactsSuccess - should load successfully the contacts', () => {
+  it('LoadContactsSuccess - should load successfully the contacts and set contactSaved to null', () => {
     const dummyContacts: Contact[] = [
       {
         id: '2000',
@@ -52,9 +53,11 @@ describe('Contacts Reducer', () => {
       props<{ payload: Contact[] }>()
     );
 
+    initialState.contactSaved = dummyContacts[0];
+
     const newState = contactsReducer(initialState, loadContactsSuccessAction({ payload: dummyContacts }));
 
-    expect(newState).toEqual({ ...initialState, contacts: dummyContacts, loadedContactsStatus: true });
+    expect(newState).toEqual({ ...initialState, contacts: dummyContacts, contactSaved: null, loadedContactsStatus: true });
   });
 
   it('LoadContactsFailure - should fail the load of contacts', () => {
@@ -91,6 +94,7 @@ describe('Contacts Reducer', () => {
     expect(newState).toEqual({
       ...initialState,
       contacts: updatedContactsList,
+      contactSaved: contact,
       isBusy: false,
       isPanelOpen: false,
       alterActionContactStatus: true,
@@ -143,6 +147,7 @@ describe('Contacts Reducer', () => {
     expect(newState).toEqual({
       ...initialState,
       contacts: updatedContactsList,
+      contactSaved: contact,
       isBusy: false,
       alterActionContactStatus: true,
     });
@@ -281,5 +286,29 @@ describe('Contacts Reducer', () => {
     const newState = contactsReducer(initialState, closePanelAction);
 
     expect(newState).toEqual({ ...initialState, isPanelOpen: false });
+  });
+
+  it('ClosePanel - should set contactSaved to null', () => {
+    const contact: Contact = {
+      id: '2000',
+      firstName: 'Errata',
+      lastName: 'Impex',
+      email: 'errataImpex@ei.ro',
+      phoneNumber: '',
+      company: null,
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+    initialState.isPanelOpen = true;
+    initialState.contactSaved = contact;
+    const closePanelAction = createAction(ContactsActionTypes.ClosePanel);
+
+    const newState = contactsReducer(initialState, closePanelAction);
+
+    expect(newState).toEqual({ ...initialState, isPanelOpen: false, contactSaved: null });
   });
 });

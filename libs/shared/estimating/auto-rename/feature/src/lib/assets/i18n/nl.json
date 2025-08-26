@@ -32,7 +32,7 @@
       "saveEditTooltip": "Wijziging opslaan",
       "cancelEditTooltip": "Wijziging annuleren",
       "noValueValidationMessage": "Een naam moet worden ingevoerd",
-      "duplicateValueValidationMessage": "Dubbele naam. Wijzig a.u.b.",
+      "duplicateValueValidationMessage": "De combinatie van tekeningnummer en naam moet uniek zijn",
       "originalName": "Originele naam",
       "nameBasedOnSearch": "Op basis van naam zoeken",
       "nameNotDetected": "Naam niet gedetecteerd"

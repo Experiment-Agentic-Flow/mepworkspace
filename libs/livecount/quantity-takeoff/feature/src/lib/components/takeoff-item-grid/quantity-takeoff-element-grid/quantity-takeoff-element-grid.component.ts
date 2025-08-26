@@ -126,13 +126,15 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       enabled: false,
     };
     this.gridOptions.paging = {
-      pageSize: 50,
       enabled: true,
+      pageSize: 50,
     };
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.disabled = false;
     this.gridOptions.sorting.mode = 'multiple';
-    this.gridOptions.remoteOperations = true;
+    this.gridOptions.remoteOperations = {
+      filtering: true,
+    };
     this.gridOptions.dataSource = this.buildStore();
     this.gridOptions.editing.trimValues = true;
     this.gridOptions.selection.showRowSelector = true;
@@ -156,7 +158,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private buildStore() {
-    let dataSource = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId, this.id);
+    let dataSource = this.gridConfig.getDataSourceConfiguration(this.id);
     return dataSource;
   }
 
@@ -164,7 +166,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     if (this.doNotTriggerOnSelectionChanged) {
       return;
     }
-    if (this.isRowSelected || this.rowDeselected(e)) {
+    if (this.isRowSelected || this.isValidSelectionChangeEvent(e)) {
       const selectedData = e.selectedRowsData[0];
       this.quantityTakeoffManagerFacade.rowSelected(selectedData);
       this.selectedRows.next(e.selectedRowsData || []);
@@ -174,8 +176,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     }
   }
 
-  private rowDeselected(e): boolean {
-    return !this.isItemRowSelected && e.currentDeselectedRowKeys.length > 0;
+  private isValidSelectionChangeEvent(e): boolean {
+    return (!this.isItemRowSelected && e.currentDeselectedRowKeys.length > 0) || e.selectedRowsData.length > 0;
   }
 
   private onContentReady(e) {

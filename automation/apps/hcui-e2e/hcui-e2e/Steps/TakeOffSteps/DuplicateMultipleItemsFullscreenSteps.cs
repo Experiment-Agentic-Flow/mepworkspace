@@ -81,15 +81,15 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [Then(@"the selected items are duplicated in audit trail with the new WBS")]
     public void ThenTheSelectedItemsAreDuplicatedInAuditTrailWithTheNewWBS()
     {
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssembly_updatedWBS, 0, necessaryToMultiDuplicate: true);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naElecItem_lengthBased_updatedWBS, 1, necessaryToMultiDuplicate: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssembly_updatedWBS, 0, scrollRequired: false, necessaryToScrollRight: true, scrollFullscreenAndSplitWindows: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naElecItem_lengthBased_updatedWBS, 1, scrollRequired: false, necessaryToScrollRight: true, scrollFullscreenAndSplitWindows: true);
       _projectHelper.DeleteAllProjects();
     }
 
     [Then(@"the selected items are duplicated in audit trail with the new WBS filtered")]
     public void ThenTheSelectedItemsAreDuplicatedInAuditTrailWithTheNewWBSFiltered()
     {
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssembly_updatedWBSfiltered, 0, necessaryToMultiDuplicate: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssembly_updatedWBSfiltered, 0, scrollRequired: false, necessaryToScrollRight: true, scrollFullscreenAndSplitWindows: true);
       _projectHelper.DeleteAllProjects();
     }
   }

@@ -166,41 +166,4 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
       );
     });
   });
-
-  describe('broadcastSaveAnnotationGroups$', () => {
-    it('should call AnnotationCommands.saveAnnotationGroups on SplitPrimaryDrawingBroadcastActions.broadcastSaveAnnotationGroups action ', () => {
-      const unlinkedGroupToDelete = {
-        id: 'unlinked-group-to-delete-id-1',
-        estimateLineItemId: undefined,
-      } as AnnotationGroup;
-
-      const unlinkedGroupToSave = {
-        id: 'unlinked-group-to-save-id-1',
-        estimateLineItemId: undefined,
-      } as AnnotationGroup;
-
-      const payload = [
-        {
-          annotationGroup: unlinkedGroupToSave,
-          crudOperation: CrudOperation.save,
-        },
-        {
-          annotationGroup: unlinkedGroupToDelete,
-          crudOperation: CrudOperation.delete,
-        },
-      ] as AnnotationGroupSaveObject[];
-
-      actions$ = hot('a', {
-        a: SplitWindowBroadcastActions.broadcastSaveAnnotationGroups(payload),
-      });
-
-      const expected = hot('a', {
-        a: AnnotationCommands.saveAnnotationGroups(payload),
-      });
-
-      expect(effects.broadcastSaveAnnotationGroups$).toSatisfyOnFlush(() => {
-        expect(effects.broadcastSaveAnnotationGroups$).toBeObservable(expected);
-      });
-    });
-  });
 });

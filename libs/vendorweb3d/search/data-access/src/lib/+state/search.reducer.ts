@@ -17,6 +17,7 @@ export interface Vendorweb3dSearchState {
   filtersState: FiltersState;
   filtersData: Filters;
   selectedProductsWithFiles: ProductDetails[];
+  productsViewType: string;
 }
 
 export interface SearchPartialState {
@@ -25,7 +26,7 @@ export interface SearchPartialState {
 
 export const initialState: Vendorweb3dSearchState = {
   treeData: [],
-  selectedSchedule: { path: '', schedulePath: '' },
+  selectedSchedule: { path: '', schedulePath: '', manufProductLine: null },
   toggleTreeView: false,
   isBasicTreeStructure: false,
   products: {
@@ -49,11 +50,12 @@ export const initialState: Vendorweb3dSearchState = {
   filtersState: FILTER_INITIAL_STATE,
   filtersData: null,
   selectedProductsWithFiles: [],
+  productsViewType: null
 };
 
 const emptyStateCopy: Vendorweb3dSearchState = {
   treeData: [],
-  selectedSchedule: { path: '', schedulePath: '' },
+  selectedSchedule: { path: '', schedulePath: '', manufProductLine: null },
   toggleTreeView: false,
   isBasicTreeStructure: false,
   products: {
@@ -82,11 +84,13 @@ const emptyStateCopy: Vendorweb3dSearchState = {
     productTypes: 'all',
     materialSchedule: 'all',
     pressureClass: 'all',
+    manufProductLine: null,
     path: '',
     touched: false,
   },
   filtersData: null,
   selectedProductsWithFiles: [],
+  productsViewType: null
 };
 
 export const searchReducer = createReducer(
@@ -112,7 +116,8 @@ export const searchReducer = createReducer(
     toggleTreeView: emptyStateCopy.toggleTreeView,
   })),
   on(searchActions.selectSchedule, (state, { selectedSchedule }) => ({ ...state, selectedSchedule })),
-  on(searchActions.clearSelectedSchedule, (state) => ({ ...state, selectedSchedule: { path: '', schedulePath: '' } })),
+  // eslint-disable-next-line max-len
+  on(searchActions.clearSelectedSchedule, (state) => ({ ...state, selectedSchedule: { path: '', schedulePath: '', manufProductLine: null } })),
   on(searchActions.loadProducts, (state) => {
     return {
       ...state,
@@ -146,6 +151,10 @@ export const searchReducer = createReducer(
   on(searchActions.clearSearchResults, (state) => ({
     ...state,
     products: emptyStateCopy.products,
+  })),
+  on(searchActions.setProductViewType, (state, { viewType }) => ({
+    ...state,
+    productsViewType: viewType,
   })),
   on(searchActions.setFiltersState, (state, { filtersState }) => ({
     ...state,

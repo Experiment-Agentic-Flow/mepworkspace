@@ -6,36 +6,49 @@
 >
   <div class="auto-rename-wrapper" *transloco="let t; read: 'sharedAutoRenameFeature.drawingsRenameReview'">
     <form [formGroup]="renameDrawingForm" class="rename-drawing-form">
-      <div>
+      <div class="form-container">
         <div class="input-fields-container">
           <input
             #numberText
             id="numberText"
             type="text"
-            class="theme-input input-with-clear"
+            class="theme-input"
             [ngModel]="
               cell.data.extractedNumberText === '' ? cell.data.originalNumberText : cell.data.extractedNumberText
             "
-            [class.invalid]="renameDrawingForm.get('numberText').errors"
+            [class.invalid]="
+              renameDrawingForm.controls.numberText.errors || renameDrawingForm.controls.drawingName.errors
+            "
             formControlName="numberText"
           />
           <input
             #drawingName
             id="drawingName"
             type="text"
-            class="theme-input input-with-clear"
+            class="theme-input"
             [ngModel]="
               cell.data.extractedDrawingName === '' ? cell.data.originalDrawingName : cell.data.extractedDrawingName
             "
-            [class.invalid]="renameDrawingForm.get('drawingName').errors"
+            [class.invalid]="renameDrawingForm.controls.drawingName.errors"
             formControlName="drawingName"
           />
-          <label class="theme-input-error-message" *ngIf="renameDrawingForm.get('drawingName').errors?.isEmpty">
-            {{ t('grid.noValueValidationMessage') }}
-          </label>
-          <label class="theme-input-error-message" *ngIf="renameDrawingForm.get('drawingName').errors?.nameExists">
-            {{ t('grid.duplicateValueValidationMessage') }}
-          </label>
+        </div>
+
+        <div
+          class="theme-input-error-message"
+          *ngIf="
+            renameDrawingForm.controls.drawingName.errors?.required ||
+            renameDrawingForm.controls.drawingName.errors?.isEmpty
+          "
+        >
+          {{ t('grid.noValueValidationMessage') }}
+        </div>
+        <div
+          class="error-message-container theme-input-error-message"
+          *ngIf="renameDrawingForm.controls.drawingName.errors?.duplicateNameAndNumber"
+        >
+          <i class="modus-icons" aria-hidden="true">warning_outlined</i>
+          <span> {{ t('grid.duplicateValueValidationMessage') }} </span>
         </div>
       </div>
     </form>

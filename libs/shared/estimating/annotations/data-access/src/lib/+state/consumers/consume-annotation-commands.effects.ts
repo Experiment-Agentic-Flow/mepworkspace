@@ -16,19 +16,6 @@ export class ConsumeAnnotationCommandsEffects {
     private annotationsFacade: AnnotationsFacade
   ) {}
 
-  syncDeletedAnnotationGroups$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(AnnotationCommands.syncDeletedAnnotationGroups),
-        map(() => {
-          this.toastService.success(
-            this.translocoService.translate('sharedAnnotationsDataAccess.deleteTakeoff.successDelete')
-          );
-        })
-      ),
-    { dispatch: false }
-  );
-
   syncLinkedAnnotationGroup$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -55,11 +42,11 @@ export class ConsumeAnnotationCommandsEffects {
     { dispatch: false }
   );
 
-  saveAnnotationGroups$ = createEffect(() => {
+  syncSaveAnnotationGroupsSuccess$ = createEffect(() => {
     return this.actions$.pipe(
-      ofType(AnnotationCommands.saveAnnotationGroups),
+      ofType(AnnotationCommands.syncSaveAnnotationGroupsSuccess),
       map((action) => {
-        return AnnotationActions.saveAnnotationGroups(action.payload);
+        return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
       })
     );
   });
@@ -89,6 +76,13 @@ export class ConsumeAnnotationCommandsEffects {
       ofType(AnnotationCommands.reloadAnnotationGroups),
       withLatestFrom(this.annotationsFacade.drawingId$),
       map(([_, drawingId]) => AnnotationActions.loadDrawingAnnotations(drawingId))
+    )
+  );
+  
+  loadAnnotationGroupsForDrawing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationCommands.loadAnnotationGroupsForDrawing),
+      map((action) => AnnotationActions.loadDrawingAnnotations(action.drawingId))
     )
   );
 }

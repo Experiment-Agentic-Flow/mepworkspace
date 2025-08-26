@@ -21,7 +21,6 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import {
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
-  defaultLabelToolbarItem,
   getDefaultCustomButtonToolbarItem,
   MEPToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
@@ -34,6 +33,7 @@ import dxDataGrid, {
   Column,
   ContextMenuPreparingEvent,
   EditorPreparingEvent,
+  InitializedEvent,
 } from 'devextreme/ui/data_grid';
 import $ from 'jquery';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
@@ -74,6 +74,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @Output() gridApiReady = new EventEmitter<MepGridApi>();
   @Output() onContextMenuPreparing = new EventEmitter<ContextMenuPreparingEvent>();
   onRowMoved = output<RowMove>();
+  readonly onDxGridInitialized = output<InitializedEvent>();
 
   isGroupingApplied = false;
   isInfoGraphicVisible$: Observable<boolean>;
@@ -137,7 +138,11 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onDragEnd(e: DxDataGridTypes.RowDraggingEndEvent) {
-    if(!this.isRowOrderingActive() || !(e.fromComponent instanceof dxDataGrid) || !(e.toComponent instanceof dxDataGrid)) {
+    if (
+      !this.isRowOrderingActive() ||
+      !(e.fromComponent instanceof dxDataGrid) ||
+      !(e.toComponent instanceof dxDataGrid)
+    ) {
       // row was moved to another component(folder tree for example) not inside the grid
       return;
     }
@@ -167,7 +172,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       focusLastEditedCell: this.focusLastEditedCell.bind(this),
       deactivateReordering: () => {
         this.isRowOrderingActive.set(false);
-      }
+      },
     });
 
     if (!this.gridOptions?.columns) throw new Error('invalid grid configuration. columns options missing');
@@ -286,8 +291,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
-
-    this.selectedItemsCount.set(event?.selectedRowKeys?.length)
+    this.selectedItemsCount.set(event?.selectedRowKeys?.length);
 
     if (event?.selectedRowKeys?.length) {
       this.isRowSelected = true;
@@ -321,7 +325,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   onGridContentReady = (event: any) => {
     this.renderedGridHeight = event.element?.offsetHeight;
     if (this.gridOptions.showSelectedItemsCount && this.gridOptions.summary?.totalItems) {
-      this.totalItemsCount.set(event.component.getTotalSummaryValue('count'))
+      this.totalItemsCount.set(event.component.getTotalSummaryValue('count'));
     }
     if (this.gridOptions.summary?.totalsLabelText) {
       this.addSummaryTotalsLabel(event, this.gridOptions.summary.totalsLabelText);
@@ -687,7 +691,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     if (gridToolbarItems.some((item) => item.id === this.SELECTED_ITEMS_COUNT_ID)) {
       return;
     }
-
 
     gridToolbarItems.unshift({
       ...defaultCustomHtmlToolbarItem,

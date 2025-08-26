@@ -21,5 +21,9 @@
     },
     "combination":{
         "title": "Beveiliging toestellen"
+    },
+    "window" :{
+        "applyBtn": "Toepassen",
+        "applyingState": "Aan het toepassen"
     }
 }
