@@ -33,6 +33,9 @@ export class CustomStoreProviderService {
         }
 
         if (key && (values.costAdjPercent !== undefined || values.costAdjAmount !== undefined)) {
+          if (values.costAdjPercent === null) values.costAdjPercent = 0;
+          if (values.costAdjAmount === null) values.costAdjAmount = 0;
+
           this.closeoutQuotesFacade.updateQuoteCostAdjustment(
             estimateId,
             key,
