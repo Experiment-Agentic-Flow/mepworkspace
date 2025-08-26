@@ -2974,13 +2974,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(component.mepGrid.dxGrid.instance.getScrollable).not.toHaveBeenCalled();
     });
 
-    it('should refresh the grid by manipulating the scrollable position', () => {
+    it('should refresh the grid by manipulating the scrollable position while preserving horizontal position', () => {
       // Arrange
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const scrollToSpy = jest.fn();
       const scrollable = {
         scrollTop: jest.fn().mockReturnValue(100),
+        scrollLeft: jest.fn().mockReturnValue(50),
         scrollTo: scrollToSpy,
       };
       component.mepGrid = {
@@ -2998,9 +2999,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       // Assert
       expect(scrollable.scrollTop).toHaveBeenCalled();
+      expect(scrollable.scrollLeft).toHaveBeenCalled();
       expect(scrollToSpy).toHaveBeenCalledTimes(2);
-      expect(scrollToSpy).toHaveBeenNthCalledWith(1, 101); // Current position + 1
-      expect(scrollToSpy).toHaveBeenNthCalledWith(2, 100); // Back to original position
+      expect(scrollToSpy).toHaveBeenNthCalledWith(1, { left: 50, top: 101 });
+      expect(scrollToSpy).toHaveBeenNthCalledWith(2, { left: 50, top: 100 });
       jest.useRealTimers();
     });
 
@@ -4690,9 +4692,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       // this is already called once in the constructor
       expect(estimateTakeoffFacade.clearAuditTrailExpandedRowDetails).toHaveBeenCalledTimes(1);
 
-      // Act     
+      // Act
       itemUpdates.next();
-     
+
       // Assert
       expect(component.refreshGrid).toHaveBeenCalled();
       expect(estimateTakeoffFacade.clearAuditTrailExpandedRowDetails).toHaveBeenCalledTimes(2);
