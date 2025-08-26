@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
