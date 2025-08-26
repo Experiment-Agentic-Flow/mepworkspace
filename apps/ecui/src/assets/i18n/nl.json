@@ -894,6 +894,7 @@
     "cellFillUp": "nl - by filling up",
     "cellDelete": "nl - by deleting",
     "cellCut": "nl - by cutting",
+    "cellModify": "nl - by modifying",
     "rowPaste": "nl - by pasting",
     "rowPasteInsert": "nl - by paste inserting",
     "rowAdd": "nl - by adding",
@@ -1921,11 +1922,16 @@
         "postfixText": "nl - Append text at end"
       },
       "messages": {
-        "notAllowed": "nl - Modify cells is not allowed.",
-        "disallowedCells": "nl - One or more selected cells is not directly editable.",
-        "mixedDataTypes": "nl - On row {{rowNumber}}, the {{fieldName}} cell is not of the same data type (text or number) as on row {{rowNumber2}}, {{fieldName2}}.",
-        "readonlyCells": "nl - One or more selected cells is read-only.",
-        "lockedColumn": "nl - One or more selected cells is in a locked column."
+        "notAllowedTitle": "nl - Modify cells is not allowed",
+        "notAllowedForSelectedCells": "nl - Modify cells is not allowed for the currently selected cells.",
+        "disallowedCells": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is not directly editable.",
+        "mixedDataTypes1": "nl - All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is text and the '{{fieldName2}}' cell on row {{rowNumber2}} is a number",
+        "mixedDataTypes2": "nl - All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is a number and the '{{fieldName2}}' cell on row {{rowNumber2}} is text",        "readonlyCells": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is read-only.",
+        "lockedColumn": "nl - The '{{fieldName}}' cell on row {{rowNumber}} is in a locked column.",
+        "textIsTooLong": "The '{{fieldName}}' cell on row {{rowNumber}} will become longer than is allowed if this modification is applied.",        
+        "isNanResult": "nl - The '{{fieldName}}' cell on row {{rowNumber}} would become an invalid number if the specified change were applied.  Enter a new Value.",
+        "greaterThanMaxResult": "nl - The '{{fieldName}}' cell on row {{rowNumber}} would become too large (greater than {{limitValue}}) if the specified change were applied.  Enter a new Value.",
+        "lessThanMinResult": "nl - The '{{fieldName}}' cell on row {{rowNumber}} would become too small (less than {{limitValue}}) if the specified change were applied.  Enter a new Value."
       }
     },    
     "columnPopup": {

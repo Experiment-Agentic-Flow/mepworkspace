@@ -1,11 +1,11 @@
-import { Component, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { TranslocoService } from '@jsverse/transloco';
+import { Component, Input, AfterViewChecked, OnDestroy } from '@angular/core';
+import { HashMap, TranslocoService } from '@jsverse/transloco';
 import { TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
-import { ModifyCellsOperation, ModifyCellsState } from './modify-cells-model';
+import { ModifyCellsCellData, ModifyCellsConfirmResult, ModifyCellsOperation, ModifyCellsState, ModifyCellsUtils } from './modify-cells-model';
 
 @Component({
   selector: 'modify-cells',
@@ -16,7 +16,10 @@ import { ModifyCellsOperation, ModifyCellsState } from './modify-cells-model';
   ],
   standalone: false
 })
-export class ModifyCellsComponent implements OnDestroy {
+export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
+  readonly dialogWidth = 350;
+  readonly dialogHeight = 310;
+  readonly dialogHeight2 = 410;
 
   @Input() id: string;
 
@@ -24,88 +27,78 @@ export class ModifyCellsComponent implements OnDestroy {
   public operationSource: { id: string, name: string}[];
   
   modifyCellsState = new ModifyCellsState();
-  textInputLogic: TextInputLogic;
+  textInputLogic = new TextInputLogic();
 
-  modifyIsNotAllowed = false;
-  showOperationDropList = false;
-  showTextInput = false;
-  showSkipEmptyCellsCheckbox = false;
-  messageNotAllowed: string;
-  messageReason: string;
   skipEmptyCells: boolean;
   isStringData = false;
-  maxLengthInputText: number = ViewColumnInfo.constraints.label.maxLength;
+  showContentErrorMessage = false;
+  contentErrorMessage: string;
+
+  maxLengthInputText: number = 0;
+  focusHelper = new FocusHelper();
 
   constructor(public translation: TranslocoService) {
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
   }
 
+  ngAfterViewChecked() {
+    this.focusHelper.setFocus();
+  }  
+
   ngOnDestroy() {
     this.translationLanguageChanged.destroy();
   }
 
-  translate(key: string): string {
-    return this.translation.translate("spreadsheet.modifyCells." + key);
+  translate(key: string, params?: HashMap<any>): string {
+    return this.translation.translate("spreadsheet.modifyCells." + key, params);
   }
 
   languageChanged() {
     this.loadOperationSource(this.modifyCellsState.operations);
-    this.loadMessages();
   }
 
-  loadMessages() {
-    const keyPath = "spreadsheet.modifyCells.messages.";
-    if (this.modifyIsNotAllowed) {
-      const messageArgs = { 
-        rowNumber: this.modifyCellsState.notAllowedRowNumber, 
-        fieldName: this.modifyCellsState.notAllowedFieldName, 
-        rowNumber2: this.modifyCellsState.notAllowedRowNumber2, 
-        fieldName2: this.modifyCellsState.notAllowedFieldName2
+  createModalStyle(width: number, height: number) {
+    const style = {
+      width: width + "px",
+      left: "calc(50% - " + width / 2 + "px)",
+      height: height + "px",
+      top: "calc(50% - " + height / 2 + "px)"
       };
-      this.messageNotAllowed = this.translation.translate(keyPath + "notAllowed");
 
-      this.messageReason = this.translation.translate(keyPath + this.modifyCellsState.modifyCellsNotAllowedError, messageArgs);
-    }
+    return style;
+  }    
+
+  setModalStyle() {
+    this.modifyCellsState.modalAdapter.cssStyle = this.createModalStyle(this.dialogWidth, this.showContentErrorMessage ?  this.dialogHeight2 : this.dialogHeight);
   }
 
   loadOperationSource(operations: string[]) {
-    const labelKeyPath = "spreadsheet.modifyCells.operations.";
     this.operationSource = [];
     operations.forEach((operation) => {
-      this.operationSource.push({id: operation, name: this.translation.translate(labelKeyPath + operation)});
+      this.operationSource.push({id: operation, name: this.translate("operations." + operation)});
     });
   }
 
   init(modifyCellsState: ModifyCellsState) {
     this.modifyCellsState = modifyCellsState;
+    this.setModalStyle();
+    
     this.isStringData = this.modifyCellsState.dataType === DataType.String;
+    this.maxLengthInputText = this.isStringData ? this.modifyCellsState.maxLengthInputText : FormatParse.maxLengthNumberText;
     this.skipEmptyCells = modifyCellsState.skipEmptyCells;
-    this.showOperationDropList = false;
-    this.showTextInput = false;
-    this.showSkipEmptyCellsCheckbox = false;
 
-    this.modifyIsNotAllowed = this.modifyCellsState.notAllowed;
-    this.loadMessages();
-
-    if ( ! this.modifyIsNotAllowed) {
-      this.showOperationDropList = true;
-      this.showTextInput = true;
-      this.showSkipEmptyCellsCheckbox = true;
-      if (this.isStringData) {
-        this.textInputLogic = new TextInputLogic(TextInputLogicMode.Text);
-        this.textInputLogic.setInitialValue("");
-      } else {
-        this.textInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPoint);
-        this.textInputLogic.setInitialValue(0);
-      }
-
-      this.loadOperationSource(this.modifyCellsState.operations);    
+    if (this.isStringData) {
+      this.textInputLogic = new TextInputLogic(TextInputLogicMode.Text);
+      this.textInputLogic.setInitialValue("");
+    } else {
+      this.textInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPointOrUndefined);
     }
-  }
 
-  get maxTextValueLength(): number {
-    return this.modifyCellsState.maxTextValueLength ? this.modifyCellsState.maxTextValueLength : 300;
-  }  
+    this.loadOperationSource(this.modifyCellsState.operations);
+
+    const elementId = this.id + "-input";
+    this.focusHelper.requestFocusAndSelectOnId(elementId);
+  }
 
   get selectedOperationId(): string {
     return this.modifyCellsState.operation;
@@ -115,53 +108,98 @@ export class ModifyCellsComponent implements OnDestroy {
     return this.modifyCellsState.operation === ModifyCellsOperation.AddPercentage;
   }
 
-  get showMessage1(): boolean {
-    return this.modifyIsNotAllowed;
-  }
-
-  get showMessage2(): boolean {
-    return this.modifyIsNotAllowed;
-  }
-
-  get message1(): string {
-    return this.messageNotAllowed;
-  }
-
-  get message2(): string {
-    return this.messageReason;
-  }
-
   get okDisabled(): boolean {
-    if ( ! this.showOkButton)
+    if (this.showContentErrorMessage)
       return true;
 
     if (this.textInputLogic?.hasError)
       return true;
 
-    if (this.modifyCellsState.dataType === DataType.Number && !this.textInputLogic.hasValue)
+    if (this.modifyCellsState.dataType === DataType.Number && !this.textInputLogic.value)
       return true;
 
-    if (this.modifyCellsState.dataType === DataType.String && this.modifyCellsState.operation !== ModifyCellsOperation.Replace && !this.textInputLogic.hasValue)
+    if (this.modifyCellsState.dataType === DataType.String && this.modifyCellsState.operation !== ModifyCellsOperation.Replace && !this.textInputLogic.value)
       return true;
 
     return false;
   }
 
-  get showOkButton(): boolean {
-    return !this.modifyIsNotAllowed;
+  validateModifiedResults() {
+    let results = { errorKey: "", errorArgs: {}};
+    if (this.isStringData) {
+      let operationValue = typeof this.modifyCellsState.value === "string" ? this.modifyCellsState.value : "";
+      results = this.validateModifyStringResults(this.modifyCellsState.selectedCells, this.modifyCellsState.operation, operationValue);
+    } else {
+      const operationValue = typeof this.modifyCellsState.value === "number" ? this.modifyCellsState.value : 0;
+      results = this.validateModifyNumberResults(this.modifyCellsState.selectedCells, this.modifyCellsState.operation, operationValue);
+    }
+
+    if (results.errorKey) {
+      this.contentErrorMessage = this.translate(results.errorKey, results.errorArgs);
+      this.showContentErrorMessage = true;
+      this.setModalStyle();
+    }
+  }
+
+  validateModifyNumberResults(selectedCells: ModifyCellsCellData[], operation: ModifyCellsOperation, operationValue: number): {errorKey: string, errorArgs: object } {
+    const results = { errorKey: "", errorArgs: {} };
+
+    for (const cell of selectedCells) {
+      const oldValue = typeof cell.value === "number" ? cell.value : 0; 
+      const newValue = ModifyCellsUtils.getModifiedNumberValue(operation, operationValue, oldValue);
+
+      let limitValueAsText = "";
+      if (isNaN(newValue)) {
+        results.errorKey = "messages.isNanResult";
+      } else if (newValue > FormatParse.maxNumber) {
+        results.errorKey = "messages.greaterThanMaxResult";
+        limitValueAsText = FormatParse.getFormattedNumberText(FormatParse.maxNumber, "V20:S+");
+      } else if (newValue < FormatParse.minNumber) {
+        results.errorKey = "messages.lessThanMinResult";
+        limitValueAsText = FormatParse.getFormattedNumberText(FormatParse.minNumber, "V20:S+");
+      }
+    
+      if (results.errorKey) {
+        results.errorArgs = { fieldName: cell.fieldDisplayName, rowNumber: cell.rowIndex+1, limitValue: limitValueAsText };
+        break;
+      }
+    }
+
+    return results;
+  }
+
+  validateModifyStringResults(selectedCells: ModifyCellsCellData[], operation: ModifyCellsOperation, operationValue: string): {errorKey: string, errorArgs: object } {
+    const results = { errorKey: "", errorArgs: {} };
+
+    for (const cell of selectedCells) {
+      const oldValue = typeof cell.value === "string" ? cell.value : "";
+      const newValue = ModifyCellsUtils.getModifiedStringValue(operation, operationValue, oldValue);      
+
+      if (cell.maxLength && newValue.length > cell.maxLength) {
+        results.errorKey = "spreadsheet.modifyCells.messages.textIsTooLong";
+        results.errorArgs = { fieldName: cell.fieldDisplayName, rowNumber: cell.rowIndex + 1 };
+        break;
+      }
+    }
+
+    return results;
   }
 
   onOkClicked() {
-    let value: string | number;
-    
-    value = this.isStringData ? this.textInputLogic.value : this.textInputLogic.floatingPointValue;
+    this.modifyCellsState.value = this.isStringData ? this.textInputLogic.value : this.textInputLogic.floatingPointValue;
 
-    // run pre-flight check on the data
+    this.validateModifiedResults();
 
-    this.modifyCellsState.modalAdapter.confirmClicked({ operation: this.modifyCellsState.operation, skipEmptyCells: this.skipEmptyCells, value: value });
+    if ( ! this.okDisabled) {
+      const result: ModifyCellsConfirmResult = { operation: this.modifyCellsState.operation, operationValue: this.modifyCellsState.value, skipEmptyCells: this.skipEmptyCells};
+      this.modifyCellsState.modalAdapter.confirmClicked(result);
+    }
+
   }
 
   onCancelClicked() {
+    this.showContentErrorMessage = false;
+    this.setModalStyle();
     this.modifyCellsState.modalAdapter.cancelClicked();
   }
 
@@ -170,14 +208,27 @@ export class ModifyCellsComponent implements OnDestroy {
   }
 
 
-  operationChanged(key: string) {
+  onOperationChanged(key: string) {
+    const elementId = this.id + "-input";
     this.modifyCellsState.operation = key as ModifyCellsOperation;
+    this.focusHelper.requestFocusAndSelectOnId(elementId);
+    if (this.showContentErrorMessage) {
+      this.showContentErrorMessage = false;
+      this.setModalStyle();
+    }
   }
 
   // Don't handle editingComplete in template since it may be fired up during focusout
   onKeyUpInput(event: KeyboardEvent) {
     if (event.key === KeyboardEventKey.Enter && !this.okDisabled) {
       this.onOkClicked();
+    } 
+  }
+
+  onInputTextChanged() {
+    if (this.showContentErrorMessage) {
+      this.showContentErrorMessage = false;
+      this.setModalStyle();
     }
   }
 
