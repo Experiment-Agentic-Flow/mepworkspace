@@ -1255,16 +1255,14 @@ describe('TakeoffCalculatorComponent', () => {
   it('should manage changes to variable state when onFocusVariable when autoLinkEnabled is true', () => {
     const tvArea2 = new TakeoffVariable(new Variable("idarea2", "Wall Area", "sqft"));
     component.variablesList = [takeoffVariableTime, takeoffVariableArea, tvArea2];
-
     component.autoLinkEnabled = true;
-
     component.selectedAnnotationGroup = undefined;
+
     takeoffVariableArea.isCurrentAutoLink = true;
     component.onFocusVariable(tvArea2);
     expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
     expect(tvArea2.isCurrentAutoLink).toBeTrue();
 
-    component.selectedAnnotationGroup = undefined;
     takeoffVariableArea.isCurrentAutoLink = true;
     component.currentCanvasTool = { name: AnnotationGroupType.lengthTakeoff };
     component.onFocusVariable(takeoffVariableTime);
@@ -1273,7 +1271,6 @@ describe('TakeoffCalculatorComponent', () => {
     expect(tvArea2.isCurrentAutoLink).toBeFalse();
 
     // check the case where the user switches variables in middle of creating an annotation 
-    component.selectedAnnotationGroup = undefined;
     component.currentAnnotationGroupInProgress = { id: 'group-id-123' } as AnnotationGroup;
     takeoffVariableArea.isCurrentAutoLink = true;
     takeoffVariableArea.autoLinkInProgressAnnotationId = 'group-id-123';
