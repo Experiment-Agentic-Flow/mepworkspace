@@ -62,6 +62,12 @@ describe('CloseoutQuotesFacade', () => {
       facade.updateQuoteTax('estId', 'quoteId', 100);
       expect(spy).toHaveBeenCalledWith(CloseoutQuotesActions.updateQuoteTax({ estimateId: 'estId', quoteId: 'quoteId', tax: 100 }));
     });
+    
+    it('updateQuoteMarkup() should dispatch updateQuoteMarkup', () => {
+      const spy = jest.spyOn(store, 'dispatch');
+      facade.updateQuoteMarkup('estId', 'quoteId', 100);
+      expect(spy).toHaveBeenCalledWith(CloseoutQuotesActions.updateQuoteMarkup({ estimateId: 'estId', quoteId: 'quoteId', markup: 100 }));
+    });
 
     it('should expose a success stream that emits when a quote cost has been updated', () => {
       const emits = [];
@@ -82,6 +88,18 @@ describe('CloseoutQuotesFacade', () => {
 
       // Act
       actions$.next(CloseoutQuotesActions.updateQuoteTaxSuccess({ quoteId: 'quoteId', tax: 100 , netCost: 90, quoteTotal: 110 }));
+
+      // Assert
+      expect(emits[0]).toEqual(updatedQuote);
+     });
+     
+     it('should expose a success stream that emits when a quote markup has been updated', () => {
+      const emits = [];
+      const updatedQuote = { quoteId: 'quoteId', markup: 100 , netCost: 90, quoteTotal: 110 };
+      facade.quoteMarkupUpdatedSuccess$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(CloseoutQuotesActions.updateQuoteMarkupSuccess({ quoteId: 'quoteId', markup: 100 , netCost: 90, quoteTotal: 110 }));
 
       // Assert
       expect(emits[0]).toEqual(updatedQuote);

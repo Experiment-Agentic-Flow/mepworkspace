@@ -80,6 +80,12 @@ describe('EstimateCloseoutQuotesComponent', () => {
         tax: 10,
         netCost: 100,
         quoteTotal: 110,
+      }),
+      quoteMarkupUpdatedSuccess$: of({
+        quoteId: 'quoteId',
+        markup: 20,
+        netCost: 100,
+        quoteTotal: 120,
       })
     });
 
@@ -171,6 +177,22 @@ describe('EstimateCloseoutQuotesComponent', () => {
           tax: 10,
           netCost: 100,
           total: 110
+        }
+      }]);
+    });
+    
+    it('should subscribe to closeoutQuotesFacade.quoteMarkupUpdatedSuccess$ and push updates to the grid', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      const pushSpy = jest.spyOn(component.gridOptions.dataSource as CustomStore, 'push');
+
+      expect(pushSpy).toHaveBeenCalledWith(<any>[{
+        type: 'update',
+        key: 'quoteId',
+        data: {
+          markup: 20,
+          netCost: 100,
+          total: 120
         }
       }]);
     });
