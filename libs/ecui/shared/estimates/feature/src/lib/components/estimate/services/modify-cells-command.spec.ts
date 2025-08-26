@@ -4,6 +4,9 @@ import { CommandState, ModalAdapter, SelectionCellRange, SnackbarService, ViewIn
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { Estimate } from '../../../data/Estimate';
+import { EstimateItem } from '../../../data/EstimateItem';
+import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 
 describe('ModifyCellsCommand', () => {
     let subject: ModifyCellsCommand;
@@ -13,6 +16,16 @@ describe('ModifyCellsCommand', () => {
     let snackbarService: SnackbarService;
     let translation: TranslocoService;
     let modalAdapter = new ModalAdapter("1", modal);
+    let estimate = new Estimate("1", "1");
+    const ei = new EstimateItem('eid', '1');
+    ei.code = 'code';
+    ei.takeoffUnit = 'sqft';
+    estimate.estimateItems.add(ei);
+
+    let estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
+    estimateViewRecManager.viewRecParent = estimate;
+    estimateViewRecManager.estimate = estimate;
+    subject.viewState.viewRecManager = estimateViewRecManager;
 
     beforeEach(() => {
         TestBed.configureTestingModule({
