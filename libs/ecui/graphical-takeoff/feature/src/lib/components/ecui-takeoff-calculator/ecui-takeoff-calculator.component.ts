@@ -156,7 +156,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next();
   }
 
-  onAutoLinkChanged(newValue: boolean) {
+  onAutoLinkEnabledChanged(newValue: boolean) {
     if (this.autoLinkEnabled != newValue) {
       this.autoLinkEnabled = newValue;
       this.userAppSettingManager.setSettingByKeys(this.autoLinkEnabled, FieldPath.nameof<UserDataModelValue>("graphicalTakeoff"),  FieldPath.nameof<UserAppSettingsGraphicalTakeoff>("autoLinkEnabled"));

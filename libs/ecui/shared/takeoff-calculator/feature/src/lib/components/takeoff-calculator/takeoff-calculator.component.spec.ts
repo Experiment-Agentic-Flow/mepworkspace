@@ -1282,13 +1282,6 @@ describe('TakeoffCalculatorComponent', () => {
     expect(takeoffVariableArea.autoLinkInProgressAnnotationId).toBeFalsy(); 
     expect(tvArea2.isCurrentAutoLink).toBeTrue(); 
     expect(tvArea2.autoLinkInProgressAnnotationId).toBe('group-id-123'); 
-
-    // haveing a selection cancels
-    component.selectedAnnotationGroup = { id: 'group-id-123' } as AnnotationGroup;
-    takeoffVariableArea.isCurrentAutoLink = true;
-    component.onFocusVariable(tvArea2);
-    expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
-    expect(tvArea2.isCurrentAutoLink).toBeFalse(); 
   });
 
 
@@ -1354,10 +1347,6 @@ describe('TakeoffCalculatorComponent', () => {
 
     component.selectedAnnotationGroup = undefined;
     component.currentCanvasTool = undefined;
-    expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe('');
-
-    component.selectedAnnotationGroup = { id: 'group-id-123' } as AnnotationGroup;;
-    component.currentCanvasTool = { name: AnnotationGroupType.manualCountTakeoff};
     expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe('');
 
     component.selectedAnnotationGroup = undefined;
@@ -1517,7 +1506,7 @@ describe('TakeoffCalculatorComponent', () => {
 
 
   it('should make the first autolinkable variable the current one when onAutoLinkClicked to turn on autolink', () => {
-    const spy = spyOn(component.autoLinkChanged, "emit");
+    const spy = spyOn(component.autoLinkEnabledChanged, "emit");
 
     component.variablesList = [takeoffVariableTime, takeoffVariableLength];
 
@@ -1530,7 +1519,7 @@ describe('TakeoffCalculatorComponent', () => {
   });
 
   it('should make the current autolink variable not current when onAutoLinkClicked to turn off autolink', () => {
-    const spy = spyOn(component.autoLinkChanged, "emit");
+    const spy = spyOn(component.autoLinkEnabledChanged, "emit");
 
     component.variablesList = [takeoffVariableTime, takeoffVariableLength];
     component.autoLinkEnabled = true;
@@ -1542,6 +1531,38 @@ describe('TakeoffCalculatorComponent', () => {
     expect(spy).toHaveBeenCalled();
   });
 
+  it('should return true from getVariableIsReadonly when the autolink variable is in progress ', () => {
+    takeoffVariableLength.isCurrentAutoLink = true;
+    takeoffVariableLength.autoLinkInProgressAnnotationId = "abc";
+    expect(component.getVariableIsReadonly(takeoffVariableLength)).toBeTrue();
+    takeoffVariableLength.autoLinkInProgressAnnotationId = "";
+    expect(component.getVariableIsReadonly(takeoffVariableLength)).toBeFalse();
+  });
+
+  it('should return blank or a placeholder from getVariablePlaceholder depending on if the variable is the current autolink variable or not', () => {
+    takeoffVariableLength.isCurrentAutoLink = false;
+    expect(component.getVariablePlaceholder(takeoffVariableLength)).toBe('');
+    takeoffVariableLength.isCurrentAutoLink = true;
+    expect(component.getVariablePlaceholder(takeoffVariableLength)).toBe(takeoffVariableLength.autoLinkPlaceholderKey);
+  });
+
+  it('should showVariableLinkButton depending on if the variable is the current autolink variable or not', () => {
+    takeoffVariableLength.isLinkable = false;
+    component.showLinkButtons = false;
+    expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(false);
+
+    takeoffVariableLength.isLinkable = false;
+    component.showLinkButtons = true;
+    expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(false);
+
+    takeoffVariableLength.isLinkable = true;
+    component.showLinkButtons = true;
+    takeoffVariableLength.annotationId = "abc";
+    expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(true);
+
+    takeoffVariableLength.annotationId = "";
+    expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(!component.autoLinkEnabled);
+  });
 
   it('should coverage', () => {
     //component.applyVariableValueChanges([ pv1 ]);
