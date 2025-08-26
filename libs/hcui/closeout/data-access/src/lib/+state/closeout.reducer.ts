@@ -140,8 +140,8 @@ const reducer = createReducer(
   })),
 
   on(CloseoutActions.loadFinalPricingUsingLineItem, (state) => ({
-    ...state, 
-    finalPricingLoaded: false
+    ...state,
+    finalPricingLoaded: false,
   })),
 
   on(CloseoutActions.loadFinalPricingUsingLineItemFailure, (state) => ({
@@ -489,7 +489,8 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
       };
       break;
     }
-      case CloseoutActions.LoadEquipment: {
+    case CloseoutActions.LoadEquipment:
+    case CloseoutActions.CloseoutActionTypes.CreateEquipmentPayloadModel: {
       return {
         ...state,
         equipment: null,
@@ -498,10 +499,10 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
     }
     case CloseoutActions.CloseoutActionTypes.EquipmentLoaded: {
       return {
-    ...state,
-    equipment: action.payload,
-    equipmentLoaded: true,
-  };
+        ...state,
+        equipment: action.payload,
+        equipmentLoaded: true,
+      };
     }
     case CloseoutActions.CloseoutActionTypes.EquipmentLoadError: {
       state = {
@@ -509,13 +510,6 @@ export function closeoutReducer(state: CloseoutState = initialCloseoutState, act
         equipmentLoaded: false,
       };
       break;
-    }
-      case CloseoutActions.CloseoutActionTypes.CreateEquipmentPayloadModel: {
-      return {
-        ...state,
-        equipment: null,
-        equipmentLoaded: false,
-      };
     }
     case CloseoutActions.CloseoutActionTypes.CreateEquipmentPayloadModelSaved: {
       return {

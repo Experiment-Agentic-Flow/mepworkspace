@@ -1,6 +1,5 @@
 import { Inject, Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
-import { CloseoutService } from "../../services/closeout.service";
 import { CLOSEOUT_HUB_HOST_URI_BASE } from "@hcworkspace/hcui/closeout/tokens";
 import { merge, of } from "rxjs";
 import { catchError, filter, map, switchMap } from "rxjs/operators";
@@ -18,6 +17,7 @@ import {
   signalrError,
   findHub,
 } from 'ngrx-signalr-core';
+import { CloseoutQuotesService } from "../../services/closeout-quotes.service";
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -36,7 +36,7 @@ export class CloseoutQuotesEffects {
   constructor(
     private actions$: Actions,
     private actionsHub$: Actions<HubAction>,
-    private closeoutService: CloseoutService,
+    private closeoutQuotesService: CloseoutQuotesService,
     @Inject(CLOSEOUT_HUB_HOST_URI_BASE) private closeoutHub
   ) {}
 
@@ -44,7 +44,7 @@ export class CloseoutQuotesEffects {
     this.actions$.pipe(
       ofType(CloseoutActions.loadQuotes),
       switchMap((action) => {
-        return this.closeoutService.getQuotes(action.estimateId).pipe(
+        return this.closeoutQuotesService.getQuotes(action.estimateId).pipe(
           map((quotes) => {
             const quoteData: CloseoutQuote[] = quotes.map(quote => ({
               id: quote.id,
@@ -75,7 +75,7 @@ export class CloseoutQuotesEffects {
     this.actions$.pipe(
       ofType(CloseoutActions.quoteCreated),
       switchMap((action) =>
-        this.closeoutService.createQuote(action.quote).pipe(
+        this.closeoutQuotesService.createQuote(action.quote).pipe(
           map((quote) => {
             const quoteData: CloseoutQuote = {
               id: quote.id,
@@ -121,12 +121,28 @@ export class CloseoutQuotesEffects {
     this.actions$.pipe(
       ofType(CloseoutActions.updateQuoteCost),
       switchMap(({ quoteId, cost }) =>
-        this.closeoutService.updateQuoteCost(quoteId, cost).pipe(
+        this.closeoutQuotesService.updateQuoteCost(quoteId, cost).pipe(
           map(() =>
             CloseoutActions.updateQuoteCostSent({ quoteId, cost })
           ),
           catchError((error) =>
             of(CloseoutActions.updateQuoteCostFailure({ quoteId, error }))
+          )
+        )
+      )
+    )
+  );
+
+  updateQuoteTax$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateQuoteTax),
+      switchMap(({ quoteId, tax }) =>
+        this.closeoutQuotesService.updateQuoteTax(quoteId, tax).pipe(
+          map(() =>
+            CloseoutActions.updateQuoteTaxSent({ quoteId, tax })
+          ),
+          catchError((error) =>
+            of(CloseoutActions.updateQuoteTaxFailure({ quoteId, error }))
           )
         )
       )
@@ -153,6 +169,19 @@ export class CloseoutQuotesEffects {
             )
           );
 
+          const onQuoteTaxUpdated$ = hub
+          .on<{ quoteId: string; tax: number; netCost: number; quoteTotal: number }>('QuoteTaxUpdated')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.updateQuoteTaxSuccess({
+                quoteId: payload.quoteId,
+                tax: payload.tax,
+                netCost: payload.netCost,
+                quoteTotal: payload.quoteTotal,
+              })
+            )
+          );
+
         // Listen for errors (optional, if server emits a QuoteCostUpdateError event)
         const onQuoteUpdateError$ = hub
           .on<{ quoteId: string; error: any }>('QuoteCostUpdateError')
@@ -164,10 +193,25 @@ export class CloseoutQuotesEffects {
 
         return merge(
           onQuoteCostUpdated$,
+          onQuoteTaxUpdated$,
           onQuoteUpdateError$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
       })
     )
   );
+
+  disconnectQuotesSignalR$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.disconnectQuotesSignalR),
+      switchMap((action) => {
+        const hub = {
+          url: `${this.closeoutHub.url}?estimateId=${action.estimateId}`,
+          hubName: this.closeoutHub.hubName,
+        };
+        return of(ngrxSignalr.stopSignalRHub(hub));
+      })
+    )
+  );
+  
 }

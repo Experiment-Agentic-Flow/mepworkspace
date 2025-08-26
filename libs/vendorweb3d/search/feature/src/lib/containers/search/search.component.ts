@@ -74,6 +74,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   filtersData: Filters;
   selectedProducts: ProductDetails[] = [];
   productsPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
+  productsGlobalSelectionState: boolean | null; 
   hasExtendedAccess: boolean;
   productDetails$: Observable<ProductDetails>;
   areProductDetailsLoading$: Observable<boolean>;
@@ -254,6 +255,20 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
         this.items,
         this.pageNumber
       );
+
+      // This detemines the checkbox state of the mep-multi-select-checkbox
+      if (this.productsPageSelectionState) {
+        // checked (when all items on the page are selected)
+        this.productsGlobalSelectionState = this.productsPageSelectionState
+      }
+      else if (this.areTherePagesWithItems()) {
+        // indeterminate/null (there are items still selected on other pages)
+        this.productsGlobalSelectionState = null;
+      }
+      else {
+        // unchecked (no items selected on page) 
+        this.productsGlobalSelectionState = false;
+      }
     });
   }
 
@@ -277,8 +292,22 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       this.deselectAll();
       setTimeout(() => {
         this.areProductsLoading = false;
-      });
+      }, 500);
     }
+  }
+
+  areTherePagesWithItems() {
+    const selectedItemsStateOnAllPages = [];
+    Object.keys(this.previousSelectedIndex).forEach((page) => {
+      selectedItemsStateOnAllPages.push(this.selectionService.getProductsPageSelectionState(this.items, +page)); 
+    })
+
+    for(let pageState = 0; pageState < selectedItemsStateOnAllPages.length; pageState++) {
+      if (selectedItemsStateOnAllPages[pageState] === null || selectedItemsStateOnAllPages[pageState] === true) {
+        return true; // there are still items selected on pages
+      }
+    } 
+    return false;
   }
 
   deselectAll(): void {
@@ -481,11 +510,10 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
         }, 0);
       });
     } else {
+      this.previousSelectedIndex[this.pageNumber] = index;
       this.selectionService.addToSelectedProductsPerPage(event.product.id, this.pageNumber);
       this.searchFacade.selectProductsWithFiles([event.product]);
     }
-
-    this.previousSelectedIndex[this.pageNumber] = index;
   }
 
   productSelectRemoved(event: { product: ProductDetails; isShiftPressed: boolean }, index: number): void {
