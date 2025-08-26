@@ -1078,10 +1078,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       // Use scrolling to clear rendering glitches in virtualized components without needing a full refresh
       const scrollable = gridInstance.getScrollable();
       if (scrollable) {
-        const currentPosition = scrollable.scrollTop();
-        // Scroll down 1px, then immediately scroll back to the original position
-        scrollable.scrollTo(currentPosition + 1);
-        scrollable.scrollTo(currentPosition);
+        // Get current positions
+        const currentVerticalPosition = scrollable.scrollTop();
+        const currentHorizontalPosition = scrollable.scrollLeft();
+
+        // Only modify vertical scroll position while preserving horizontal position
+        // First set vertical + 1px to trigger a refresh
+        scrollable.scrollTo({ left: currentHorizontalPosition, top: currentVerticalPosition + 1 });
+        // Then restore original vertical position
+        scrollable.scrollTo({ left: currentHorizontalPosition, top: currentVerticalPosition });
       }
     }, 100);
   }
