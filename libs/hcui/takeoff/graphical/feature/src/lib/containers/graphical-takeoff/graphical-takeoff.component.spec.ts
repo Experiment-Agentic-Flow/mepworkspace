@@ -6,6 +6,7 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -80,6 +81,7 @@ describe('GraphicalTakeoffComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let drawingsApi: DrawingsApi;
   let mepAuthenticationApi: AuthenticateApi;
+  let gridRefreshService: GridRefreshService;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -236,6 +238,9 @@ describe('GraphicalTakeoffComponent', () => {
     });
     spyOnAllFunctions(drawingsApi);
 
+    gridRefreshService = MockService(GridRefreshService);
+    spyOnAllFunctions(gridRefreshService);
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -282,6 +287,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AuthenticateApi, useValue: mepAuthenticationApi },
+        { provide: GridRefreshService, useValue: gridRefreshService },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -1189,6 +1195,80 @@ describe('GraphicalTakeoffComponent', () => {
         isContainerVisible: true,
         size: 65,
       });
+    });
+  });
+
+  describe('refreshGridWithoutDataReload', () => {
+    it('should call gridRefreshService.triggerGridRefreshWithoutDataReload when activeContainer is AuditTrail', () => {
+      // Arrange
+      createComponent();
+      component.activeContainer = TakeoffContainerType.AuditTrail;
+      fixture.detectChanges();
+      jest.clearAllMocks();
+
+      // Act
+      component.onDragEnd({ sizes: [60, 40] });
+
+      // Assert
+      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalled();
+    });
+
+    it('should not call gridRefreshService.triggerGridRefreshWithoutDataReload when activeContainer is not AuditTrail', () => {
+      // Arrange
+      createComponent();
+      component.activeContainer = TakeoffContainerType.Library;
+      fixture.detectChanges();
+      jest.clearAllMocks();
+
+      // Act
+      component.onDragEnd({ sizes: [60, 40] });
+
+      // Assert
+      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).not.toHaveBeenCalled();
+    });
+
+    it('should call gridRefreshService.triggerGridRefreshWithoutDataReload when expanding the bottom panel with AuditTrail active', () => {
+      // Arrange
+      createComponent();
+      component.activeContainer = TakeoffContainerType.AuditTrail;
+      fixture.detectChanges();
+      const mockSplitComponent = { unit: undefined };
+      component.splitComponent = mockSplitComponent as SplitComponent;
+
+      const mockSplitAreas = new QueryList<SplitAreaDirective>();
+      const firstArea = { size: 0 } as SplitAreaDirective;
+      const lastArea = { size: 0 } as SplitAreaDirective;
+      mockSplitAreas.reset([firstArea, lastArea]);
+      component.splitArea = mockSplitAreas;
+      jest.clearAllMocks();
+
+      // Act
+      component['expandBottomPanel']();
+
+      // Asssert
+      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call gridRefreshService.triggerGridRefreshWithoutDataReload when expanding the bottom panel with Library active', () => {
+      // Arrange
+      createComponent();
+      component.activeContainer = TakeoffContainerType.Library;
+      fixture.detectChanges();
+
+      const mockSplitComponent = { unit: undefined };
+      component.splitComponent = mockSplitComponent as SplitComponent;
+      const mockSplitAreas = new QueryList<SplitAreaDirective>();
+      const firstArea = { size: 0 } as SplitAreaDirective;
+      const lastArea = { size: 0 } as SplitAreaDirective;
+      mockSplitAreas.reset([firstArea, lastArea]);
+      component.splitArea = mockSplitAreas;
+      jest.clearAllMocks();
+
+      // Act
+      component['expandBottomPanel']();
+
+      // Assert
+      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).not.toHaveBeenCalled();
     });
   });
 

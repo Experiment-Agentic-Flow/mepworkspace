@@ -15,6 +15,7 @@ import { NavigationStart, Router } from '@angular/router';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -92,6 +93,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   public drawingSnackbarService = inject(DrawingCanvasSnackbarService);
   public stateService = inject(StateService);
   private mepAuthenticationApi = inject(AuthenticateApi);
+  private gridRefreshService = inject(GridRefreshService);
 
   readonly DEFAULT_CANVAS_SIZE = 60;
   readonly DEFAULT_BOTTOM_PANEL_SIZE = 40;
@@ -732,6 +734,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       this.isSplitDisabled = false;
       this.bottomContainerConfig.isContainerVisible = true;
       this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
+      this.refreshGridWithoutDataReload();
     }
   }
 
@@ -747,6 +750,13 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   onDragEnd(e: { sizes: number[] }) {
     this.bottomContainerConfig.size = e.sizes[1];
     this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
+    this.refreshGridWithoutDataReload();
+  }
+
+  private refreshGridWithoutDataReload(): void {
+    if (this.activeContainer === TakeoffContainerType.AuditTrail) {
+      this.gridRefreshService.triggerGridRefreshWithoutDataReload();
+    }
   }
 
   private setTakeoffTool(estimateLineItemId: string, measureType: ItemMeasureType, itemDescription: string) {

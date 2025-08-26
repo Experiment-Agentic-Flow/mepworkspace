@@ -1,6 +1,7 @@
 import { Component, ElementRef, NO_ERRORS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flushMicrotasks, tick } from '@angular/core/testing';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { MockService } from 'ng-mocks';
@@ -10,6 +11,7 @@ import { AdaptiveLayoutTakeoffContainerComponent } from './adaptive-layout-takeo
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { IOutputData } from 'angular-split';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
@@ -28,6 +30,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
   let takeoffToolbarItemsServiceMock: Partial<TakeoffToolbarItemsService>;
   let localStorageService = MockService(LocalStorageService);
   let authenticateApi: AuthenticateApi;
+  let gridRefreshService = MockService(GridRefreshService);
 
   afterEach(() => {
     jest.clearAllMocks();
@@ -46,6 +49,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       showRecommendedTakeoff: signal(false),
       designationsEnabled: signal(true),
     };
+    spyOnAllFunctions(gridRefreshService);
 
     authenticateApi = MockService(AuthenticateApi, {
       get userId() {
@@ -61,6 +65,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
         { provide: TakeoffToolbarItemsService, useValue: takeoffToolbarItemsServiceMock },
         { provide: LocalStorageService, useValue: localStorageService },
         { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: GridRefreshService, useValue: gridRefreshService },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -269,7 +274,7 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       expect(component['splitConfig']().isContainerVisible).toBe(false);
     });
 
-    it('should call refreshAuditTrail when collapseTakeoffArea is called', () => {
+    it('should call refreshGridWithoutDataReload when collapseTakeoffArea is called in split audit trail mode', () => {
       // Arrange
       component.activeTakeoffLayoutMode = TakeoffLayoutMode.SplitAuditTrail;
       component.splitViewAuditTrail = new MockTakeoffAuditTrailComponent() as any;
@@ -287,7 +292,28 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
       component.collapseTakeoffArea();
 
       // Assert
-      expect(component.splitViewAuditTrail.refreshAuditTrail).toHaveBeenCalled();
+      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalled();
+    });
+
+    it('should not call refreshGridWithoutDataReload when collapseTakeoffArea is called in standard mode', () => {
+      // Arrange
+      component.activeTakeoffLayoutMode = TakeoffLayoutMode.Standard;
+      component.splitViewAuditTrail = new MockTakeoffAuditTrailComponent() as any;
+
+      const mockToolbarElement = {
+        offsetHeight: 50,
+        closest: () => ({
+          offsetHeight: 500,
+        }),
+      } as unknown as HTMLElement;
+
+      component.takeoffToolbarRef = { nativeElement: mockToolbarElement } as ElementRef;
+
+      // Act
+      component.collapseTakeoffArea();
+
+      // Assert
+      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).not.toHaveBeenCalled();
     });
 
     it('should set isContainerVisible to true when expandTakeoffArea is called', () => {
@@ -315,6 +341,30 @@ describe('AdaptiveLayoutTakeoffContainerComponent', () => {
         component['splitConfig']()
       );
       expect(component['splitConfig']().isContainerVisible).toBe(true);
+    });
+
+    it('should trigger grid refresh when drag ends in split audit trail mode', () => {
+      // Arrange
+      component.activeTakeoffLayoutMode = TakeoffLayoutMode.SplitAuditTrail;
+      const mockSizes = { sizes: [25, 75] } as IOutputData;
+
+      // Act
+      component.onDragEnd(mockSizes);
+
+      // Assert
+      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalled();
+    });
+
+    it('should not trigger grid refresh when drag ends in standard mode', () => {
+      // Arrange
+      component.activeTakeoffLayoutMode = TakeoffLayoutMode.Standard;
+      const mockSizes = { sizes: [25, 75] } as IOutputData;
+
+      // Act
+      component.onDragEnd(mockSizes);
+
+      // Assert
+      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).not.toHaveBeenCalled();
     });
   });
 
