@@ -65,6 +65,7 @@ namespace liveCount_e2e.Helper
     {
       _settingsScalesPage.ClickCreateNewScaleButton();
       _settingsScalesPage.IsCreateScaleDialogVsible();
+      _settingsScalesPage.IsScaleNameFieldEnabled();
       _settingsScalesPage.SendKeysScaleNameField(scaleName);
       _settingsScalesPage.SendKeysScreenLengthField(screenLength);
       _settingsScalesPage.ClickScreenLengthUnitsDropdownArrow();
