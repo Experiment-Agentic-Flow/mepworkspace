@@ -710,7 +710,7 @@
     },
     "assembliesContainer": {
       "emptyStateNoRowsTitle": "No Assemblies to display",
-      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+ Create&nbsp;&nbsp;</span> to create a new Assembly.",
+      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;Create&nbsp;&nbsp;</span> to create a new Assembly.",
       "deleteSuccess": "Assembly successfully deleted",
       "duplicateSuccess": "Assembly successfully duplicated",
       "duplicateFailure": "Assembly duplication Failed"
@@ -787,7 +787,7 @@
       "imageUpoaded": "Image successfully added"
     },
     "noItemsTitle": "No Items to display",
-    "noItemsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+ Create&nbsp;&nbsp;</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
+    "noItemsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;Create&nbsp;&nbsp;</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Costs",
@@ -1296,7 +1296,7 @@
       }
     },
     "title": "Estimates",
-    "createButton": "+ Create Estimate",
+    "createButton": "Create Estimate",
     "addEstimate": {
       "text": "Add Estimate",
       "menuItemCreateNew": "Create New",
@@ -1694,7 +1694,7 @@
   },
   "projects": {
     "title": "Projects",
-    "createButton": "+ Create Project",
+    "createButton": "Create Project",
     "projectDate": "Project Date",
     "location": "Location",
     "locationPlaceholder": "Optional",
@@ -2298,7 +2298,7 @@
     "noAddedItemIsInViewTitle": "Cannot show any of the Estimate Items just added",
     "noAddedItemIsInViewDescription": "None of the Estimate Items just added are included in the current Estimate Item View.  You might want to switch to a Takeoff View to be sure all items are visible.",
     "noItemSelectedMessage": "No Estimate Item is selected in the Estimate spreadsheet",
-    "addItemOrAssemblyButton": "+ Add an Item or Assembly",
+    "addItemOrAssemblyButton": "Add an Item or Assembly",
     "cantLinkAnnotationTitle": "Cannot link an annotation",
     "cantLinkAnnotationDescription": "The selected annotation cannot be linked to the selected variable.",
     "cantLinkAnnotationDescriptionUnitMismatch": "The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\"."
