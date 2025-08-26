@@ -26,6 +26,7 @@ import {
   defaultCustomButtonToolbarItem,
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
+  defaultSecondaryButtonToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import {
   QuantityTakeoffFacade,
@@ -33,7 +34,7 @@ import {
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, map, switchMap, take, takeUntil, tap } from 'rxjs/operators';
-import { BehaviorSubject, combineLatest, firstValueFrom, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, firstValueFrom, of, Subject } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from './configuration/quantity-takeoff-grid-extension-methods';
 import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
@@ -113,6 +114,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   areColumnOptionsLoaded: boolean = false;
   fileSaver: fileSaverType = { saveAs };
   excelExporter: excelExporterType = { exportDataGrid };
+  private isAddNewTakeoffItemRowVisibleSubject = new BehaviorSubject<boolean>(false);
+  isAddNewTakeoffItemRowVisible$ = this.isAddNewTakeoffItemRowVisibleSubject.asObservable();
 
   @Output() addTakeoff: EventEmitter<{ isTakeoffElementButtonClick?: boolean }> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
@@ -730,6 +733,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         disableItem$: this.isTakeoffItemsAvailable.asObservable().pipe(map((isAvailable) => !isAvailable)),
         tooltipText: this.translocoService.translate(featureScopeName + '.publishTakeoffData.tooltip'),
         itemClicked: () => this.publishTakeoffData(),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$,
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -740,6 +744,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           featureScopeName + '.addTakeoff.addTakeoffElement.addTakeoffElementToolTipText'
         ),
         itemClicked: (_) => this.onAddTakeoffItemOrElementClick(true),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$,
       },
       {
         ...defaultDeleteToolbarItem,
@@ -749,6 +754,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         itemClicked: () => {
           this.deleteTakeoffItem();
         },
+        hideItem$: this.isAddNewTakeoffItemRowVisible$,
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -760,12 +766,28 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         iconOnly: true,
         templateCssClass: 'ticons ticons-file_download',
         tooltipText: this.translocoService.translate(featureScopeName + '.downloadTakeoffData.tooltip'),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$,
       },
       {
         ...defaultCreateToolbarItem,
         id: 'addTakeoffButton',
         text: this.translocoService.translate(featureScopeName + '.addTakeoff.addTakeoffButtonText'),
         itemClicked: (_) => this.onAddTakeoffItemOrElementClick(),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$,
+      },
+      {
+        ...defaultSecondaryButtonToolbarItem,
+        id: 'cancelAddTakeoffButton',
+        text: this.translocoService.translate(featureScopeName + '.addTakeoff.cancel'),
+        itemClicked: (_) => this.onAddTakeoffItemCancel(),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => !visible)),
+      },
+      {
+        ...defaultCreateToolbarItem,
+        id: 'commitAddTakeoffButton',
+        text: this.translocoService.translate(featureScopeName + '.addTakeoff.commit'),
+        itemClicked: (_) => this.onAddTakeoffItemCommit(),
+        hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => !visible)),
       },
     ];
   }
@@ -852,10 +874,44 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     //on Add Item Click, deselect the annotation selected
     this.selectedTakeoffId.emit(clearSelectedAnnotation);
     if (isTakeoffElementButtonClick) {
-      this.addTakeoff.emit({ isTakeoffElementButtonClick: true });
+      //this.addTakeoff.emit({ isTakeoffElementButtonClick: true });
     } else {
-      this.addTakeoff.emit();
+      this.addNewRowToGrid();
+      this.isAddNewTakeoffItemRowVisibleSubject.next(true);
     }
+  }
+
+  private addNewRowToGrid(): void {
+    if (!this.mepGrid?.dxGrid?.instance) return;
+
+    const gridInstance = this.mepGrid.dxGrid.instance;
+    const scrollable = gridInstance.getScrollable();
+
+    // Scroll to top of grid
+    if (scrollable) {
+      scrollable.scrollTo({ top: 0, left: 0 });
+    }
+
+    // Repaint grid to ensure proper rendering
+    gridInstance.repaint();
+
+    // Use Angular's zone.run to handle the timeout properly
+    setTimeout(() => {
+      gridInstance.addRow();
+      gridInstance.refresh();
+    }, 100);
+  }
+
+  onAddTakeoffItemCancel() {
+    // Cancel the editing state in the grid
+    this.mepGrid?.dxGrid?.instance?.cancelEditData();
+    this.isAddNewTakeoffItemRowVisibleSubject.next(false);
+  }
+
+  onAddTakeoffItemCommit() {
+    // Save the editing state in the grid
+    this.mepGrid?.dxGrid?.instance?.cancelEditData();
+    this.isAddNewTakeoffItemRowVisibleSubject.next(false);
   }
 
   selectedElementTakeoffId(takeoffId: string) {
@@ -1147,30 +1203,37 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   deleteTakeoffItem() {
-    if (this.selectedRow) {
-      let deleteItemId = this.selectedRow.id;
+    if (!this.selectedRow) return;
 
-      const dialogOptions = createDialogOptions({
-        title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
-        primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
-        secondaryButtonText: this.translocoService.translate(featureScopeName + '.cancel'),
-        dialogWidth: '316px',
-        useInnerHTML: true,
-      });
-      dialogOptions.message = !Boolean(this.selectedRow.parentId)
-        ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage')
-        : this.isOnlyRemainingElement
-          ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteOnlyRemainingElementMessage ')
-          : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage');
+    const selectedItemIdToDelete =
+      this.isOnlyRemainingElement && this.selectedRow.parentId ? this.selectedRow.parentId : this.selectedRow.id;
 
-      const deleteDialog = this.dialogService.customDialog(dialogOptions);
+    const dialogOptions = this.createDeleteDialogOptions();
+    const deleteDialog = this.dialogService.customDialog(dialogOptions);
 
-      deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
-        if (deleteConfirmed) {
-          this.deleteRowFromGrid(deleteItemId);
-        }
-      });
-    }
+    deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        this.deleteRowFromGrid(selectedItemIdToDelete);
+      }
+    });
+  }
+
+  private createDeleteDialogOptions() {
+    const hasParent = Boolean(this.selectedRow?.parentId);
+    const messageKey = !hasParent
+      ? '.deleteTakeoff.deleteTakeoffMessage'
+      : this.isOnlyRemainingElement
+        ? '.deleteTakeoff.deleteOnlyRemainingElementMessage'
+        : '.deleteTakeoff.deleteTakeoffElementMessage';
+
+    return createDialogOptions({
+      title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
+      primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
+      secondaryButtonText: this.translocoService.translate(featureScopeName + '.cancel'),
+      dialogWidth: '316px',
+      useInnerHTML: true,
+      message: this.translocoService.translate(featureScopeName + messageKey),
+    });
   }
 
   /**
