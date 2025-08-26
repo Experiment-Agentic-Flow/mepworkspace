@@ -282,21 +282,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
   
   setSelectedAnnotationGroup(selectedAnnotationGroup: AnnotationGroup) {
-    if (!this.selectedAnnotationGroup && selectedAnnotationGroup) {
-      // no annotation was selected but now something is
-      if (this.autoLinkEnabled) {
-        this.setAutoLinkEnabled(false);
-        this.showSnackBar("takeoffCalculator.selectedAnnotationTurnsOffAutoLink", {}, SnackbarEntryMessageType.Warning);
-        // we don't want to do any autolink if something is selected (the user could instead manually link)
-        this.clearAutoLinkFromAllVariables();
-      }
-    } else if (this.selectedAnnotationGroup && !selectedAnnotationGroup) {
-      // an annotation was previously selected but now no annotation is
-      if (this.autoLinkEnabled) {
-        this.setAutoLinkToNextVariable(-1);
-      }    
-    }
-
     this.selectedAnnotationGroup = selectedAnnotationGroup;
 
     if ( ! this.selectedAnnotationGroup) {
@@ -344,7 +329,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Output() takeoff2DButtonClicked = new EventEmitter();
   @Output() isInvalidLink = new EventEmitter<{value: number, unit: string, annotationUnitTypeName: string}>();
   @Output() annotationGroupSelected = new EventEmitter<string>();
-  @Output() autoLinkChanged = new EventEmitter<boolean>();
+  @Output() autoLinkEnabledChanged = new EventEmitter<boolean>();
   
   @ViewChild("variableField") variableField: ElementRef;
   @ViewChild("addSubtract") addSubtract: ElementRef;
@@ -611,14 +596,14 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   updateLinkButtons() {
     this.showLinkButtons = this.canLinkVariables;
-    if ( ! this.showLinkButtons && this.variablesList) {
+    if (!this.showLinkButtons && this.variablesList) {
       this.showLinkButtons = this.variablesList.any(takeoffVariable =>  { return !!takeoffVariable.annotationId; });
     }
   }
 
   updateShowLinkedButtons() {
     this.showShowLinkedButtons = this.canLinkVariables;
-    if ( ! this.showShowLinkedButtons && this.variablesList) {
+    if (!this.showShowLinkedButtons && this.variablesList) {
       this.showShowLinkedButtons = this.variablesList.any(takeoffVariable =>  { return !!takeoffVariable.annotationId; });
     }
   }
@@ -922,15 +907,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
       this.clearAutoLinkFromAllVariables();
       
-      if (!this.selectedAnnotationGroup) {
-        if (this.takeoffVariableIsAutoLinkable(variable)) { 
-          this.setVariableIsAutoLink(variable);
-          if (transferAnnotationToNewVariable) {
-            this.applyAnnotationGroupToTakeoffVariable(variable, this.currentAnnotationGroupInProgress);
-          }
-        } else if (this.currentCanvasTool) {
-          this.clearCanvasTool();
+      if (this.takeoffVariableIsAutoLinkable(variable)) { 
+        this.setVariableIsAutoLink(variable);
+        if (transferAnnotationToNewVariable) {
+          this.applyAnnotationGroupToTakeoffVariable(variable, this.currentAnnotationGroupInProgress);
         }
+      } else if (this.currentCanvasTool) {
+        this.clearCanvasTool();
       }
     }
 
@@ -1674,7 +1657,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       }
 
       this.updateLinkButtons();
-      this.autoLinkChanged.emit(this.autoLinkEnabled);
+      this.autoLinkEnabledChanged.emit(this.autoLinkEnabled);
     }
   }
 
@@ -1743,7 +1726,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       takeoffVariable.textInputLogic.isPendingNumber = false;
     } else { 
       // Special case: the annotation facade does not report incremental area, we will only get the area when the commit happens.
-      // This is inconsistent with Counts and Lengths and hopefully we can get that changed someday
+      // This is inconsistent with Counts and Lengths.  This will be fixed by https://jira.trimble.tools/browse/MEPTW-5791 and
+      // getAnnotationValueByUnit will return an area number for result.value instead of undefined
       if (result.annotationUnitTypeName === UnitTypeTypeName.Area && this.currentCanvasTool?.name === AnnotationGroupType.areaTakeoff) {
         takeoffVariable.autoLinkInProgressAnnotationId = currentAnnotationGroup.id;
         takeoffVariable.textInputLogic.setValueDirect(0);
@@ -1828,7 +1812,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       return takeoffVariable.linkedIcon;
     
     if (takeoffVariable.isCurrentAutoLink) {
-      if ( ! this.currentCanvasTool || this.selectedAnnotationGroup)
+      if (!this.currentCanvasTool)
         return '';
       
       return takeoffVariable.autoLinkCanvasToolMismatch ? TakeoffVariable.linkBrokenIcon : TakeoffVariable.autoLinkIcon
@@ -1838,11 +1822,23 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   getVariablePlaceholder(takeoffVariable: TakeoffVariable) {
-    return !takeoffVariable.isCurrentAutoLink || !!this.selectedAnnotationGroup ? '' : this.translation.translate(takeoffVariable.autoLinkPlaceholderKey);
+    return !takeoffVariable.isCurrentAutoLink ? '' : this.translation.translate(takeoffVariable.autoLinkPlaceholderKey);
   }
 
   getVariableIsReadonly(takeoffVariable: TakeoffVariable) {
     return takeoffVariable.isCurrentAutoLink && !!takeoffVariable.autoLinkInProgressAnnotationId;
+  }
+
+  showVariableLinkButton(variable: TakeoffVariable): boolean {
+    if (!(this.showLinkButtons && variable.isLinkable))
+      return false;
+    
+    // can always unlink even in autolink mode
+    if (variable.linked)
+      return true;
+
+    //cannot manually link to a selection during autolink 
+    return !this.autoLinkEnabled;
   }
 }
 
@@ -1913,14 +1909,14 @@ export class GraphicalTakeoffUtils {
       if (change.annotationsBefore.length !== 0 || change.annotationsAfter.length !== 0) {
         // find annotations that are in the before list but not in the after list
         change.annotationsBefore.forEach(before => {
-          if ( ! change.annotationsAfter.includes(before)) {
+          if (!change.annotationsAfter.includes(before)) {
             unlinkTakeoffIds.push({ takeoffId: change.takeoffId, groupId: before});
           }
         });
   
         // find annotations that are in the after list but not in the before list
         change.annotationsAfter.forEach(after => {
-          if ( ! change.annotationsBefore.includes(after)) {
+          if (!change.annotationsBefore.includes(after)) {
             linkTakeoffIds.push({annotation: after, takeoffId: change.takeoffId})
           }
         });

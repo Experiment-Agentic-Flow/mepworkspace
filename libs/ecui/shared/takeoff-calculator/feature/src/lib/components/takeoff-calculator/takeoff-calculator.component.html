@@ -128,9 +128,9 @@
                 >
                 </text-input>
               </div>
-              @if (item.isLinkable && showLinkButtons && !(autoLinkEnabled && !item.linked && !selectedAnnotationGroup))
+              @if (showVariableLinkButton(item))
               {
-                <div class="col">
+                <div class="col ml-1">
                   <icon-button [id]="item.id + 'link-button'"
                     [icon]="item.linked ? 'link_remove' : 'link_add'" 
                     title="{{tl(item.linked ? 'takeoffCalculator.clickToUnlink' : 'takeoffCalculator.clickToLink')}}" 
