@@ -28,6 +28,7 @@ import { TranslocoService } from '@jsverse/transloco';
 import { ModifyCellsState, ModifyCellsOperation, ModifyCellsNotAllowedError, ModifyCellsCellData, ModifyCellsUtils, ModifyCellsConfirmResult } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { Estimate } from '../../../data/Estimate';
 import { CostItem } from '../../../data/CostItem';
+import { ModalAdapterIds } from '../modal-adapter-ids';
 
 export class ModifyCellsCommand  {
   // remember the settings during the session
@@ -43,14 +44,17 @@ export class ModifyCellsCommand  {
   notAllowedError: ModifyCellsNotAllowedError;
 
   modifyCellsState: ModifyCellsState;
+  modifyCellsModalAdapter: ModalAdapter;
+  errorMessageModalAdapter: ModalAdapter;
 
   constructor (
     public viewState: ViewState,
     public undoRedoStack: UndoRedoStack,
     public snackbarService: SnackbarService,
     public translation: TranslocoService,
-    private modifyCellsModalAdapter: ModalAdapter,
-    private errorMessageModalAdapter: ModalAdapter) {
+    modalAdapters: ModalAdapter[]) {
+      this.modifyCellsModalAdapter = modalAdapters.firstOrDefault((ma) => ma.id === ModalAdapterIds.ModifyCells);
+      this.errorMessageModalAdapter = modalAdapters.firstOrDefault((ma) => ma.id === ModalAdapterIds.SimpleModal);      
   }
 
   public queryCommand(state: CommandState, arg?: any): boolean {

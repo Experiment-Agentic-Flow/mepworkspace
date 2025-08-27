@@ -754,9 +754,25 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         });  
     }); 
     
-    it("should query and execute the minimal ModifyCells", () => {
+    it("should query ModifyCells", () => {
         let state = new CommandState(true);
         expect(subject.queryModifyCells(state)).toBe(true);
+    });
+
+    it("should execute  ModifyCells", () => {
+        let estimate = new Estimate("1", "1");
+        const ei = new EstimateItem('eid', '1');
+
+        subject.undoRedoStack = new UndoRedoStack();
+        ei.code = 'code';
+        ei.takeoffUnit = 'sqft';
+        estimate.estimateItems.add(ei);
+
+        let estimateViewRecManager = new EstimateViewRecManager(subject.viewState, EstimateItem.typeId, translation, undefined, subject.undoRedoStack);
+        estimateViewRecManager.viewRecParent = estimate;
+        estimateViewRecManager.estimate = estimate;
+        subject.viewState.viewRecManager = estimateViewRecManager;
+
         expect(subject.executeModifyCells()).toBe(true);
-      });
+    });
 });
