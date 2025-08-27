@@ -879,11 +879,13 @@ describe('TakeoffOrchestratorEffects', () => {
   describe('createAssemblyLineItemAnnotations$', () => {
     it('should trigger the saga orchestration workflow by performing a request using createAssemblyLineItemAnnotations() method', () => {
       const lineItem = { id: '1' } as EstimateLineItem;
-      const annotations: AnnotationGroup[] = [{
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        annotations: [],
-      } as AnnotationGroup];
+      const annotations: AnnotationGroup[] = [
+        {
+          drawingId: 'drawingId',
+          estimateId: 'estimateId',
+          annotations: [],
+        } as AnnotationGroup,
+      ];
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.createAssemblyLineItemAnnotations({
@@ -905,11 +907,13 @@ describe('TakeoffOrchestratorEffects', () => {
 
     it('should dispatch takeoffError when there is an error thrown by takeoffOrchestratorService.createAssemblyLineItemAnnotations()', () => {
       const lineItem = { id: '1' } as EstimateLineItem;
-      const annotations: AnnotationGroup[] = [{
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        annotations: [],
-      } as AnnotationGroup];
+      const annotations: AnnotationGroup[] = [
+        {
+          drawingId: 'drawingId',
+          estimateId: 'estimateId',
+          annotations: [],
+        } as AnnotationGroup,
+      ];
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.createAssemblyLineItemAnnotations({
@@ -1062,71 +1066,27 @@ describe('TakeoffOrchestratorEffects', () => {
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
+  });
 
-    [
-      {
-        expectedLineItemIds: ['lineItem_id1', 'fitting_id1', 'fitting_id2'],
-        expectedAnnotationGroupId: 'annotationGroup_id1',
-        expectedEstimateId: 'est_id1',
-        annotationGroups: [
-          {
-            id: 'annotationGroup_id1',
-            annotations: [
-              {
-                takeoffId: 'lineItem_id1',
-              },
-              {
-                takeoffId: 'fitting_id1',
-              },
-              {
-                takeoffId: 'fitting_id2',
-              },
-              {
-                takeoffId: 'lineItem_id1',
-              },
-            ],
-          },
-          {
-            id: 'annotationGroup_id2',
-          },
-        ],
-      },
-      {
-        expectedLineItemIds: ['lineItem_id1'],
-        expectedAnnotationGroupId: null,
-        expectedEstimateId: 'est_id1',
-        annotationGroups: [],
-      },
-    ].forEach((item) => {
-      it('should dispatch deleteTakeoff action after the estimatelineItemIdList is set on startDeleteTakeoff action', () => {
-        const itemToDelete = {
-          estimateLineItemIdList: [item.expectedLineItemIds[0]],
-          annotationGroupIdList: [item.expectedAnnotationGroupId],
-          estimateId: item.expectedEstimateId,
-        };
+  describe('startDeleteTakeoff$', () => {
+    it('should forward deleteItems from startDeleteTakeoff to deleteTakeoff ', () => {
+      const itemToDelete = {
+        estimateLineItemIdList: ['lineItem_id1'],
+        annotationGroupIdList: ['annotationGroup_id1'],
+        estimateId: 'est_id1',
+      };
 
-        actions$ = hot('a', {
-          a: TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItems: itemToDelete }),
-        });
-
-        const annotationsFacade = TestBed.inject(AnnotationsFacade);
-        jest
-          .spyOn(annotationsFacade, 'annotationGroups$', 'get')
-          .mockReturnValue(of(item.annotationGroups as AnnotationGroup[]));
-
-        const effect = TestBed.inject(TakeoffOrchestratorEffects);
-        const expectedItemToDelete = {
-          estimateLineItemIdList: item.expectedLineItemIds,
-          annotationGroupIdList: [item.expectedAnnotationGroupId],
-          estimateId: item.expectedEstimateId,
-        };
-
-        expect(effect.startDeleteTakeoff$).toBeObservable(
-          hot('a', {
-            a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItems: expectedItemToDelete }),
-          })
-        );
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItems: itemToDelete }),
       });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.startDeleteTakeoff$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItems: itemToDelete }),
+        })
+      );
     });
   });
 
