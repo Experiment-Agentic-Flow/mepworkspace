@@ -136,8 +136,6 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
         key: updatedQuoteValues.quoteId, 
         data: {
           cost: updatedQuoteValues.cost,
-          costAdjPercent: updatedQuoteValues.costAdjPercent,
-          costAdjAmount: updatedQuoteValues.costAdjAmount,
           netCost: updatedQuoteValues.netCost,
           total: updatedQuoteValues.quoteTotal
         } 
@@ -145,7 +143,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
     });
 
     this.closeoutQuotesFacade.quoteCostAdjustmentUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
-      (this.gridOptions.dataSource as CustomStore).push([{ 
+      (this.gridOptions.dataSource as DataSource).store().push([{ 
         type: 'update', 
         key: updatedQuoteValues.quoteId, 
         data: {

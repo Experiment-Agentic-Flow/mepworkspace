@@ -11,7 +11,7 @@ import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from 
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { signal } from '@angular/core';
 import CustomStore from 'devextreme/data/custom_store';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
@@ -74,27 +74,9 @@ describe('EstimateCloseoutQuotesComponent', () => {
     const facadeStub = MockService(CloseoutQuotesFacade, {
       quoteCreated: jest.fn(),
       quoteCreatedSuccess$: of(null),
-      quoteCostUpdatedSuccess$: of({
-        quoteId: 'quoteId',
-        cost: 100,
-        costAdjPercent: 10,
-        costAdjAmount: 10,
-        netCost: 110,
-        quoteTotal: 110,
-      }),
-      quoteCostAdjustmentUpdatedSuccess$: of({
-        quoteId: 'quoteId',
-        costAdjPercent: 7,
-        costAdjAmount: 15,
-        netCost: 115,
-        quoteTotal: 130
-      }),
-      quoteTaxUpdatedSuccess$: of({
-        quoteId: 'quoteId',
-        tax: 10,
-        netCost: 100,
-        quoteTotal: 110,
-      })
+      quoteCostUpdatedSuccess$: new Subject<{quoteId: string; cost: number; netCost: number; quoteTotal: number; }>(),
+      quoteCostAdjustmentUpdatedSuccess$: new Subject<{quoteId: string; costAdjPercent:number; costAdjAmount:number; netCost: number; quoteTotal: number; }>(),
+      quoteTaxUpdatedSuccess$: new Subject<{quoteId: string; tax:number; netCost: number; quoteTotal: number; }>(),
     });
 
     const contactsApi = MockService(ContactsApi, {
@@ -165,15 +147,20 @@ describe('EstimateCloseoutQuotesComponent', () => {
   describe('constructor', () => {
     it('should subscribe to closeoutQuotesFacade.quoteCostUpdatedSuccess$ and push updates to the grid', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
-      const component = fixture.componentInstance;
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+
+      (facade.quoteCostUpdatedSuccess$ as Subject<{quoteId: string; cost: number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        cost: 100,
+        netCost: 110,
+        quoteTotal: 110,
+      });
 
       expect(pushMock).toHaveBeenCalledWith(<any>[{
         type: 'update',
         key: 'quoteId',
         data: {
           cost: 100,
-          costAdjPercent: 10,
-          costAdjAmount: 10,
           netCost: 110,
           total: 110
         }
@@ -182,24 +169,38 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
     it('should subscribe to closeoutQuotesFacade.quoteCostAdjustmentUpdatedSuccess$ and push updates to the grid', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
-      const component = fixture.componentInstance;
-      const pushSpy = jest.spyOn(component.gridOptions.dataSource as CustomStore, 'push');
+      const facade = TestBed.inject(CloseoutQuotesFacade);
 
-      expect(pushSpy).toHaveBeenCalledWith(<any>[{
+      (facade.quoteCostAdjustmentUpdatedSuccess$ as Subject<{quoteId: string; costAdjPercent:number; costAdjAmount:number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        costAdjPercent: 10,
+        costAdjAmount: 20,
+        netCost: 120,
+        quoteTotal: 120
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
         type: 'update',
         key: 'quoteId',
         data: {
-          costAdjPercent: 7,
-          costAdjAmount: 15,
-          netCost: 115,
-          total: 130
+          costAdjPercent: 10,
+          costAdjAmount: 20,
+          netCost: 120,
+          total: 120
         }
       }]);
     });
 
      it('should subscribe to closeoutQuotesFacade.quoteTaxUpdatedSuccess$ and push updates to the grid', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
-      const component = fixture.componentInstance;
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+
+      (facade.quoteTaxUpdatedSuccess$ as Subject<{quoteId: string; tax:number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        tax: 10,
+        netCost: 100,
+        quoteTotal: 110
+      });
 
       expect(pushMock).toHaveBeenCalledWith(<any>[{
         type: 'update',
