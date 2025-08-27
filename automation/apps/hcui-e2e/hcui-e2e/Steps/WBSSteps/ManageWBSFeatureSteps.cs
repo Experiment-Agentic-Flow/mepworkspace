@@ -45,7 +45,6 @@ namespace hcui_e2e.Steps.WBSSteps
     [Given(@"the estimator choose to create a Custom Item")]
     public void GivenTheEstimatorNavigatesToCustomItemsAndOpensCreateItemSlider()
     {
-      _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff");
       _auditTrailPage.ClickCustomItemsLink();
       _customItemPage.ClickCreateButton();
     }

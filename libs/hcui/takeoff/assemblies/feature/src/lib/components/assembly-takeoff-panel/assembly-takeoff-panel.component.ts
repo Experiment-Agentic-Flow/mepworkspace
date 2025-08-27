@@ -2,8 +2,6 @@ import { Component, Input, OnDestroy, OnInit, Signal } from '@angular/core';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { Subject } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../assemblies-flags';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
@@ -22,14 +20,9 @@ export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
   isAssemblyItemSearchVisible = false;
   assemblyTakeoffPanelStorageKey = 'assembly-takeoff-panel';
 
-  readonly isTruEst_DEV_ImproveWBS_TakeoffPanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
-  );
-
   constructor(
     private estimatesApi: EstimatesApi,
-    private assemblyFacade: AssemblyFacade,
-    private featureFlagsApi: FeatureFlagsApi
+    private assemblyFacade: AssemblyFacade
   ) {}
 
   ngOnInit() {

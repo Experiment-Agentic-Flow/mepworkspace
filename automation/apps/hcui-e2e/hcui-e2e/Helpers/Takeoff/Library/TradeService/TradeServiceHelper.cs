@@ -34,7 +34,6 @@ namespace hcui_e2e.Helpers.Takeoff.Library.TradeService
       }
       else
       {
-        _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff");
         _contentSearchPage.ClickItemsTab();
         _waitHelper.WaitUntilUrlContains("estimate-takeoff");
       }
