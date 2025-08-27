@@ -16,7 +16,7 @@ export class TakeoffOrchestratorService {
     private httpClient: HttpClient
   ) {}
 
-  createAssemblyLineItemAnnotation(
+  createAssemblyLineItemAnnotations(
     lineItem: EstimateLineItem,
     annotationGroups: AnnotationGroup[],
     transactionId: string

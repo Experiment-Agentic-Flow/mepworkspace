@@ -69,6 +69,18 @@ describe('CloseoutQuotesFacade', () => {
       expect(spy).toHaveBeenCalledWith(CloseoutQuotesActions.updateQuoteMarkup({ estimateId: 'estId', quoteId: 'quoteId', markup: 100 }));
     });
 
+    it('updateQuoteCostAdjustment() should dispatch updateQuoteCostAdjustment with percent', () => {
+      const spy = jest.spyOn(store, 'dispatch');
+      facade.updateQuoteCostAdjustment('estId', 'quoteId', 10);
+      expect(spy).toHaveBeenCalledWith(CloseoutQuotesActions.updateQuoteCostAdjustment({ estimateId: 'estId', quoteId: 'quoteId', costAdjPercent: 10, costAdjAmount: undefined }));
+    });
+
+    it('updateQuoteCostAdjustment() should dispatch updateQuoteCostAdjustment with amount', () => {
+      const spy = jest.spyOn(store, 'dispatch');
+      facade.updateQuoteCostAdjustment('estId', 'quoteId', undefined, 100);
+      expect(spy).toHaveBeenCalledWith(CloseoutQuotesActions.updateQuoteCostAdjustment({ estimateId: 'estId', quoteId: 'quoteId', costAdjPercent: undefined, costAdjAmount: 100 }));
+    });
+
     it('should expose a success stream that emits when a quote cost has been updated', () => {
       const emits = [];
       const updatedQuote = { quoteId: 'quoteId', cost: 100 , netCost: 90, quoteTotal: 110 };
@@ -93,13 +105,19 @@ describe('CloseoutQuotesFacade', () => {
       expect(emits[0]).toEqual(updatedQuote);
      });
      
-     it('should expose a success stream that emits when a quote markup has been updated', () => {
+     it('should expose a success stream that emits when a quote cost adjustment has been updated', () => {
       const emits = [];
-      const updatedQuote = { quoteId: 'quoteId', markup: 100 , netCost: 90, quoteTotal: 110 };
-      facade.quoteMarkupUpdatedSuccess$.subscribe((action) => emits.push(action));
+      const updatedQuote = { quoteId: 'quoteId', costAdjPercent: 10, costAdjAmount: 100, netCost: 90, quoteTotal: 110 };
+      facade.quoteCostAdjustmentUpdatedSuccess$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(CloseoutQuotesActions.updateQuoteMarkupSuccess({ quoteId: 'quoteId', markup: 100 , netCost: 90, quoteTotal: 110 }));
+      actions$.next(CloseoutQuotesActions.updateQuoteCostAdjustmentSuccess({ 
+        quoteId: 'quoteId', 
+        costAdjPercent: 10, 
+        costAdjAmount: 100, 
+        netCost: 90, 
+        quoteTotal: 110 
+      }));
 
       // Assert
       expect(emits[0]).toEqual(updatedQuote);

@@ -41,6 +41,11 @@ export const updateQuoteCost = createAction(
   props<{ estimateId: string; quoteId: string; cost: number }>()
 );
 
+export const updateQuoteCostAdjustment = createAction(
+  '[Closeout] Update Quote Cost Adjustment',
+  props<{ estimateId: string; quoteId: string; costAdjPercent?: number; costAdjAmount?: number }>()
+);
+
 export const updateQuoteTax = createAction(
   '[Closeout] Update Quote Tax',
   props<{ estimateId: string; quoteId: string; tax: number }>()
@@ -56,6 +61,11 @@ export const updateQuoteCostSent = createAction(
   props<{ quoteId: string; cost: number }>()
 );
 
+export const updateQuoteCostAdjustmentSent = createAction(
+  '[Closeout] Update Quote Cost Adjustment Sent',
+  props<{ quoteId: string; costAdjPercent?: number; costAdjAmount?: number }>()
+);
+
 export const updateQuoteTaxSent = createAction(
   '[Closeout] Update Quote Tax Sent',
   props<{ quoteId: string; tax: number }>()
@@ -68,7 +78,12 @@ export const updateQuoteMarkupSent = createAction(
 
 export const updateQuoteCostSuccess = createAction(
   '[Closeout] Update Quote Cost Success',
-  props<{ quoteId: string; cost: number; netCost: number; quoteTotal: number }>()
+  props<{ quoteId: string; cost: number; costAdjPercent?: number; costAdjAmount?: number; netCost: number; quoteTotal: number }>()
+);
+
+export const updateQuoteCostAdjustmentSuccess = createAction(
+  '[Closeout] Update Quote Cost Adjustment Success',
+  props<{ quoteId: string; costAdjPercent?: number; costAdjAmount?: number; netCost: number; quoteTotal: number }>()
 );
 
 export const updateQuoteTaxSuccess = createAction(
@@ -83,6 +98,11 @@ export const updateQuoteMarkupSuccess = createAction(
 
 export const updateQuoteCostFailure = createAction(
   '[Closeout] Update Quote Cost Failure',
+  props<{ quoteId: string; error: any }>()
+);
+
+export const updateQuoteCostAdjustmentFailure = createAction(
+  '[Closeout] Update Quote Cost Adjustment Failure',
   props<{ quoteId: string; error: any }>()
 );
 

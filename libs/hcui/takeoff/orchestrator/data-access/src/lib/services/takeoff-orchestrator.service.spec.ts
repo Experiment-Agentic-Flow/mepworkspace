@@ -77,7 +77,7 @@ describe('TakeoffOrchestratorService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
 
-      subject.createAssemblyLineItemAnnotation(lineItem, annotations, 'transactionId').subscribe();
+      subject.createAssemblyLineItemAnnotations(lineItem, annotations, 'transactionId').subscribe();
 
       const requestResult = httpTestingController.expectOne(config + '/assembly-line-item');
       expect(requestResult.request.method).toEqual('POST');

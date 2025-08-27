@@ -32,10 +32,7 @@ export class HangersStatusEffects {
                 this.store$.dispatch(statusActions.PollDistributionSuccess());
                 break;
               }
-              case 'InProgress':{
-                setTimeout(() => this.store$.dispatch(statusActions.PollDistributionStatus()), 500);
-                break;
-              }
+              case 'InProgress':
               case 'Created':{
                 setTimeout(() => this.store$.dispatch(statusActions.PollDistributionStatus()), 500);
                 break;

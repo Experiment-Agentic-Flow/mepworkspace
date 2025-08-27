@@ -23,9 +23,9 @@ export class CustomStoreProviderService {
 
         return this.convertToPromise(success$, failure$);
       },
-      update: (key, values: Partial<CloseoutQuote>) => {
-        if (key && values.cost != undefined) {
-          this.closeoutQuotesFacade.updateQuoteCost(estimateId, key, values.cost || 0);
+      update: (key: string, values: Partial<CloseoutQuote>) => {
+        if (key && values.cost) {
+          this.closeoutQuotesFacade.updateQuoteCost(estimateId, key, values.cost);
         }
 
         if (key && values.tax !== undefined) {
@@ -34,6 +34,18 @@ export class CustomStoreProviderService {
         
         if (key && values.markup !== undefined) {
           this.closeoutQuotesFacade.updateQuoteMarkup(estimateId, key, values.markup || 0);
+        }
+
+        if (key && (values.costAdjPercent !== undefined || values.costAdjAmount !== undefined)) {
+          if (values.costAdjPercent === null) values.costAdjPercent = 0;
+          if (values.costAdjAmount === null) values.costAdjAmount = 0;
+
+          this.closeoutQuotesFacade.updateQuoteCostAdjustment(
+            estimateId,
+            key,
+            values.costAdjPercent,
+            values.costAdjAmount
+          );
         }
 
         const success$ = of({ 'id': key, ...values }); // Update immediately new values (without calcs) in UI
