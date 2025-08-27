@@ -103,8 +103,6 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
       var drilldownText = _contentSearchPage.ReturnTextFrom5Drilldown();
       WaitForSpinnersToBeInvisible();
-      _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimate-takeoff");
-
       int dataIndex = drilldownText == "Pipe" ? 12 : drilldownText == "Valves" ? 13 : -1;
 
       if (dataIndex != -1)

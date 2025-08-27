@@ -117,6 +117,10 @@
     "successUnlink": "Successfully unlinked item from annotation",
     "failedUnlink": "Failed to unlink item from annotation"
   },
+  "update": {
+    "successUpdate": "Takeoff successfully updated",
+    "failedUpdate": "Failed to commit annotations and estimate item to takeoff"
+  },
   "linkAnnotation": {
     "successLink": "Successfully linked item to annotation",
     "failedLink": "Failed to link item to annotation"
