@@ -15,7 +15,6 @@ import * as AssembliesOrchestratorActions from './assemblies-orchestrator.action
 import { AssembliesState, initialState as defaultInitialState, reducer } from './assemblies.reducer';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import * as AiDesignationsActions from './ai-designations/ai-designations.actions';
-import { aiDesignationsQuery } from './ai-designations/ai-designations.selectors';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
@@ -38,6 +37,7 @@ describe('Assemblies Reducer', () => {
       showAISchedulesPreviewPanel: false,
       aiSchedules: [],
       aiSelectedDrawing: null,
+      selectedDesignationUsageCount: 0
     };
   });
 
@@ -608,7 +608,7 @@ describe('Assemblies Reducer', () => {
       initialState.selectedAssembly = {} as Assembly;
       const state = Object.freeze({ ...initialState });
       const selectAssemblyAction = AssembliesActions.selectAssembly({
-        assembly: selectedAssembly,
+        assembly: selectedAssembly, assemblyCategory: AssemblyCategory.Assembly
       });
 
       const newState = reducer(state, selectAssemblyAction);
@@ -1342,6 +1342,18 @@ describe('Assemblies Reducer', () => {
         expect(newState).toEqual({
           ...state,
           showOrderedContent: true,
+        });
+      });
+    });
+
+    describe('getDesignationUsageCountSuccess', () => {
+      it('should set selected designation usage count', () => {
+        const state = Object.freeze({ ...initialState, selectedDesignationUsageCount: 0 });
+
+        const newState = reducer(state, AssembliesActions.getDesignationUsageCountSuccess({ usageCount: 5 }));
+        expect(newState).toEqual({
+          ...state,
+          selectedDesignationUsageCount: 5,
         });
       });
     });

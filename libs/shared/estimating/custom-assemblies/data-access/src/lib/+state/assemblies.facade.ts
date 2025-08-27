@@ -35,6 +35,7 @@ export class AssembliesFacade {
   assemblies$ = this.store.select(assembliesQuery.getAllAssemblies);
   assembliesLoaded$ = this.store.select(assembliesQuery.getAssembliesLoadedStatus);
   assemblyOrchestrationRequest$ = this.store.select(assembliesQuery.getAssemblyOrchestrationRequest);
+  selectedDesignationUsageCount$ = this.store.select(assembliesQuery.getDesignationUsageCount);
 
   splitterConfigurationForAssemblies$ = this.store.select(assembliesQuery.getSplitterConfigurationForAssemblies);
   splitterConfigurationForAssemblyBuilder$ = this.store.select(
@@ -84,8 +85,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.saveNewAssembly({ name, assemblyCategory, assemblyItems, assemblyType }));
   }
 
-  selectAssembly(selectedAssembly: Assembly) {
-    this.store.dispatch(AssembliesActions.selectAssembly({ assembly: selectedAssembly }));
+  selectAssembly(selectedAssembly: Assembly, assemblyCategory: string) {
+    this.store.dispatch(AssembliesActions.selectAssembly({ assembly: selectedAssembly, assemblyCategory }));
   }
 
   searchForItems(assemblyItems: AssemblyItemUi[]) {

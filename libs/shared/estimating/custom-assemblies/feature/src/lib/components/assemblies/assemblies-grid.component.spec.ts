@@ -20,7 +20,6 @@ import { ContentListManagementApi } from '@hcworkspace/shared/content/list-manag
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -38,7 +37,6 @@ describe('AssembliesGridComponent', () => {
   let mepDialogService: MepDialogService;
   let contentListManagementApiMock: ContentListManagementApi;
   let featureFlagsApi: FeatureFlagsApi;
-  let customAssembliesApiMock: CustomAssembliesApi;
 
   beforeEach(async () => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -64,10 +62,6 @@ describe('AssembliesGridComponent', () => {
       lists$: of([]),
     });
 
-    customAssembliesApiMock = MockService(CustomAssembliesApi, {
-      getUsageCount: () => of(0),
-    });
-
     const gridConfigStub = MockService(AssembliesGridConfig, {
       getGridOptions: () => mockGridOptions,
     });
@@ -78,6 +72,7 @@ describe('AssembliesGridComponent', () => {
     assembliesFacade.assembliesLoaded$ = of(false);
     assembliesFacade.isSpinnerVisible$ = of(false);
     assembliesFacade.assemblyMovedSuccess$ = EMPTY;
+    assembliesFacade.selectedDesignationUsageCount$ = of(0);
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
@@ -121,10 +116,6 @@ describe('AssembliesGridComponent', () => {
         {
           provide: FeatureFlagsApi,
           useValue: featureFlagsApi,
-        },
-        {
-          provide: CustomAssembliesApi,
-          useValue: customAssembliesApiMock,
         },
       ],
     }).compileComponents();
@@ -254,7 +245,7 @@ describe('AssembliesGridComponent', () => {
 
       expect(component.gridOptions.selectedRowKeys.length).toEqual(0);
 
-      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(null);
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(null, undefined);
     });
 
     [
@@ -850,6 +841,17 @@ describe('AssembliesGridComponent', () => {
   });
 
   describe('onSelectionChanged', () => {
+    it('should do nothing when no rows are selected', () => {
+      jest.spyOn(assembliesFacade, 'selectAssembly');
+
+      initializeComponent();
+      component.gridOptions.dataSource = [{}, {}] as any;
+
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [] } as any);
+
+      expect(assembliesFacade.selectAssembly).not.toHaveBeenCalled();
+    });
+
     it('should set selectedAssemblyId to provided value from event', () => {
       jest.spyOn(assembliesFacade, 'selectAssembly');
 
@@ -858,7 +860,7 @@ describe('AssembliesGridComponent', () => {
 
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
 
-      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith({ id: '1' } as Assembly);
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith({ id: '1' } as Assembly, undefined);
     });
 
     it('should set the selectedAssembly in the state with the provided value from event', () => {
@@ -870,7 +872,7 @@ describe('AssembliesGridComponent', () => {
       const assembly = { id: '1' } as Assembly;
       component.gridOptions.onSelectionChanged({ selectedRowsData: [assembly] } as any);
 
-      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly);
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly, undefined);
     });
 
     [
@@ -894,7 +896,7 @@ describe('AssembliesGridComponent', () => {
         const translateService = TestBed.inject(TranslocoService);
         const translateSpy = jest.spyOn(translateService, 'translate');
 
-        customAssembliesApiMock.getUsageCount = jest.fn(() => of(testCase.usageCount));
+        assembliesFacade.selectedDesignationUsageCount$ = of(testCase.usageCount);
 
         initializeComponent();
         component.assemblyCategory = testCase.assemblyCategory;
@@ -932,7 +934,7 @@ describe('AssembliesGridComponent', () => {
       },
     ].forEach((testCase) => {
       it(`should ${testCase.disabled ? 'disable' : 'enable'} deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and usageCount is ${testCase.usageCount}`, (done) => {
-        customAssembliesApiMock.getUsageCount = jest.fn(() => of(testCase.usageCount));
+        assembliesFacade.selectedDesignationUsageCount$ = of(testCase.usageCount);
 
         initializeComponent();
         component.assemblyCategory = testCase.assemblyCategory;
@@ -1053,7 +1055,7 @@ describe('AssembliesGridComponent', () => {
 
       component.onDragStart({ fromIndex: 1 });
 
-      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly2);
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly2, undefined);
     });
   });
 
