@@ -37,6 +37,19 @@ export class CloseoutQuotesService {
   }
 
   /**
+   * Updates the cost adjustment for a quote.
+   * @param quoteId The id of the quote to update
+   * @param costAdjPercent The new cost adjustment percentage
+   * @param costAdjAmount The new cost adjustment amount
+   */
+  updateQuoteCostAdjustment(quoteId: string, costAdjPercent?: number, costAdjAmount?: number): Observable<CloseoutQuote> {
+    return this.httpClient.patch<CloseoutQuote>(
+      `${this.closeoutBaseUri}/quotes/quote`,
+      { Id: quoteId, CostAdjPercent: costAdjPercent, CostAdjAmount: costAdjAmount }
+    );
+  }
+
+  /**
    * Updates the tax for a quote.
    * @param quoteId The id of the quote to update
    * @param cost The new cost value
