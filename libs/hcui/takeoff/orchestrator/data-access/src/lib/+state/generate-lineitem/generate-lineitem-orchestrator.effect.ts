@@ -83,7 +83,7 @@ export class GenerateLineItemOrchestratorEffects {
               this.linkAnnotationsWithLineItemFittingSolutions(annotationGroupsCopy, lineItemsFittings);
 
               if (estimateLineItem.isAssembly) {
-                return TakeoffOrchestratorAction.createAssemblyLineItemAnnotation({
+                return TakeoffOrchestratorAction.createAssemblyLineItemAnnotations({
                   lineItem: estimateLineItem,
                   annotationGroups: annotationGroupsCopy,
                 });
@@ -115,7 +115,7 @@ export class GenerateLineItemOrchestratorEffects {
               });
 
               if (estimateLineItem.isAssembly) {
-                return TakeoffOrchestratorAction.createAssemblyLineItemAnnotation({
+                return TakeoffOrchestratorAction.createAssemblyLineItemAnnotations({
                   lineItem: estimateLineItem,
                   annotationGroups: annotationGroupsCopy,
                 });
