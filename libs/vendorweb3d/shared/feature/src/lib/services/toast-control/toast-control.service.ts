@@ -14,17 +14,60 @@ import {
 export class ToastControlService {
   constructor() {}
 
-  private getToastMessage(actionType: ActionType, downloadedFilesCount: number): string {
-    const itemWord = downloadedFilesCount === 1 ? 'item' : 'items';
-    const verb = downloadedFilesCount === 1 ? 'has' : 'have';
+  private getToastMessage(
+    actionType: ActionType,
+    downloadedFilesCount: number,
+    previousDownloadsListLength?: number,
+    currentDownloadsListLength?: number
+  ): { message: string; itemLengthDiff: number; leftOverItems?: number } {
+    let itemLengthDiff: number;
+    let itemWord, itemWord2: string;
+    let verb, verb2: string;
+    let message: string;
+
+    if (currentDownloadsListLength) {
+      const curr = currentDownloadsListLength;
+      const prev = previousDownloadsListLength;
+
+      if (curr > prev) {
+        itemLengthDiff = curr - prev;
+        itemWord = itemLengthDiff === 1 ? 'item' : 'items';
+        verb = itemLengthDiff === 1 ? 'has' : 'have';
+
+        if (itemLengthDiff === downloadedFilesCount) {
+          // Case 1: New item(s) added to the Download List.
+          itemLengthDiff = null;
+          actionType = ActionType.AddToDownload;
+        } else {
+          // CASE 2: Some items were added and some were already in the Download List.
+          itemWord2 = downloadedFilesCount - itemLengthDiff === 1 ? 'item' : 'items';
+          verb2 = downloadedFilesCount - itemLengthDiff === 1 ? 'was' : 'were';
+          actionType = ActionType.AddToDownload2;
+        }
+      } else {
+        // CASE 3: All selected item(s) are already in Download List
+        itemWord = downloadedFilesCount === 1 ? 'item' : 'items';
+        verb = downloadedFilesCount === 1 ? 'was' : 'were';
+        actionType = ActionType.AddToDownload3;
+      }
+    }
 
     switch (actionType) {
       case ActionType.Download:
-        return `${itemWord} ${verb} ${ToastMessage.DownloadHistory}`;
+        message = `${itemWord} ${verb} ${ToastMessage.DownloadHistory}`;
+        return { message, itemLengthDiff };
       case ActionType.AddToDownload:
-        return `${itemWord} ${verb} ${ToastMessage.DownloadList}`;
+        message = `${itemWord} ${verb} ${ToastMessage.DownloadList}`;
+        return { message, itemLengthDiff };
+      case ActionType.AddToDownload2:
+        message = `${itemWord} ${verb} ${ToastMessage.DownloadList2_p1} ${itemWord2} ${verb2} ${ToastMessage.DownloadList2_p2}`;
+        return { message, itemLengthDiff };
+      case ActionType.AddToDownload3:
+        message = `${itemWord} ${verb} ${ToastMessage.DownloadList3}`;
+        return { message, itemLengthDiff };
       case ActionType.ReportFittingIssue:
-        return ToastMessage.ReportIssue;
+        message = ToastMessage.ReportIssue;
+        return { message, itemLengthDiff };
     }
   }
 
@@ -32,14 +75,23 @@ export class ToastControlService {
     actionType: ActionType,
     downloadedFilesCount: number,
     width: string,
-    isUserAuthenticated: boolean
+    isUserAuthenticated: boolean,
+    previousDownloadsListLength?: number,
+    currentDownloadsListLength?: number
   ): ToastConfig {
+    const { message, itemLengthDiff } = this.getToastMessage(
+      actionType,
+      downloadedFilesCount,
+      previousDownloadsListLength,
+      currentDownloadsListLength
+    );
     return {
       width: width,
       mode: ToastMode.Success,
       linkMessage: this.getLinkMessage(actionType, isUserAuthenticated),
       filesCount: downloadedFilesCount,
-      message: this.getToastMessage(actionType, downloadedFilesCount),
+      itemLengthDiff: itemLengthDiff,
+      message: message,
       icon: '/assets/images/icons/icon-check.svg',
       altText: 'success icon',
     };
@@ -61,10 +113,11 @@ export class ToastControlService {
       mode: ToastMode.Error,
       linkMessage: null,
       filesCount: failedFilesCount,
-      message: message ||
-      (!failedFilesCount || failedFilesCount === 0
-        ? 'Items have ' + ToastMessage.DownloadFailed
-        : (failedFilesCount === 1 ? 'item has' : 'items have') + ' ' + ToastMessage.DownloadFailed),
+      message:
+        message ||
+        (!failedFilesCount || failedFilesCount === 0
+          ? 'Items have ' + ToastMessage.DownloadFailed
+          : (failedFilesCount === 1 ? 'item has' : 'items have') + ' ' + ToastMessage.DownloadFailed),
       icon: '/assets/images/icons/error-icon.svg',
       altText: 'error icon',
     };
