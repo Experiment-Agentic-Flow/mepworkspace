@@ -157,7 +157,7 @@ export class CloseoutQuotesEffects {
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         // Listen for the QuoteCostUpdated event from the server
         const onQuoteCostUpdated$ = hub
-          .on<{ quoteId: string; cost: number; netCost: number; quoteTotal: number; estimateTotal: number; }>('QuoteCostUpdated')
+          .on<{ quoteId: string; cost: number; netCost: number; quoteTotal: number; }>('QuoteCostUpdated')
           .pipe(
             map((payload) => 
               CloseoutActions.updateQuoteCostSuccess({
@@ -166,7 +166,8 @@ export class CloseoutQuotesEffects {
                 netCost: payload.netCost,
                 quoteTotal: payload.quoteTotal,
               }),
-            ));
+            )
+          );
 
           const onQuoteTaxUpdated$ = hub
           .on<{ quoteId: string; tax: number; netCost: number; quoteTotal: number }>('QuoteTaxUpdated')
