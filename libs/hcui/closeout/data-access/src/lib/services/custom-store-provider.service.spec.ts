@@ -275,7 +275,7 @@ describe('CustomStoreProviderService', () => {
         expect(result).resolves.toEqual({ id: 'quoteId', cost: 100 }); // Returns id and updated values
       });
 
-      it('should update tax for the given quote if tax is provided and return promise with user updated values', () => {
+      it('should update tax for the given quote if tax is not undefined and return promise with user updated values', () => {
         const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
         jest.spyOn(closeoutQuotesFacade, 'updateQuoteTax');
 

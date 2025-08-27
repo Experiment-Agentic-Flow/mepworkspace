@@ -24,16 +24,16 @@ export class CustomStoreProviderService {
         return this.convertToPromise(success$, failure$);
       },
       update: (key, values: Partial<CloseoutQuote>) => {
-        if (key && values.cost) {
-          this.closeoutQuotesFacade.updateQuoteCost(estimateId, key, values.cost);
+        if (key && values.cost != undefined) {
+          this.closeoutQuotesFacade.updateQuoteCost(estimateId, key, values.cost || 0);
         }
 
-        if (key && values.tax) {
-          this.closeoutQuotesFacade.updateQuoteTax(estimateId, key, values.tax);
+        if (key && values.tax !== undefined) {
+          this.closeoutQuotesFacade.updateQuoteTax(estimateId, key, values.tax || 0);
         }
         
-        if (key && values.markup) {
-          this.closeoutQuotesFacade.updateQuoteMarkup(estimateId, key, values.markup);
+        if (key && values.markup !== undefined) {
+          this.closeoutQuotesFacade.updateQuoteMarkup(estimateId, key, values.markup || 0);
         }
 
         const success$ = of({ 'id': key, ...values }); // Update immediately new values (without calcs) in UI
