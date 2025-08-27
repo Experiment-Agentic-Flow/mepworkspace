@@ -597,6 +597,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         psetDefinitionsForConnectFileIds: [],
         changeSetDetails: [],
+        manualTakeoffData: [],
       };
 
       await simulateWorkerMessage({
