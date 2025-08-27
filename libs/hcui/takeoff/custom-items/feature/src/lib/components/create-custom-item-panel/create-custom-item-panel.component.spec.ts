@@ -10,7 +10,7 @@ import {
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { WbsExtendedSelectionComponent, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { CreateCustomItemDetailComponent } from '../create-custom-item-detail/create-custom-item-detail.component';
@@ -51,7 +51,6 @@ describe('CreateCustomItemPanelComponent', () => {
         MockComponent(TakeoffLaborComponent),
         MockComponent(CreateCustomItemDetailComponent),
         MockComponent(AutoFittingsComponent),
-        MockComponent(WbsExtendedSelectionComponent),
         MockComponent(TakeoffPricingAndLaborComponent),
         MockComponent(WbsSelectComponent),
       ],
@@ -142,34 +141,18 @@ describe('CreateCustomItemPanelComponent', () => {
   });
 
   describe('WbsComponent', () => {
-    describe('TruEst_DEV_ImproveWBS_TakeoffPanel disabled', () => {
-      it('should use WbsExtendedSelectionComponent and have the takeoffForm set ', () => {
-        initComponent();
-        const expectedForm = new FormGroup({});
-        const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
-        ngMocks.render(mockDirective, mockDirective, expectedForm);
+    it('should use WbsSelectComponent and have title and suggested tags', () => {
+      featureFlagsApi.getFlagStatus = () => signal(true);
+      initComponent();
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
+      ngMocks.render(mockDirective, mockDirective, new FormGroup({}));
 
-        let wbsComponent = fixture.debugElement
-          .query(By.directive(WbsExtendedSelectionComponent))
-          .injector.get(WbsExtendedSelectionComponent);
+      let wbsComponent = fixture.debugElement
+        .query(By.directive(WbsSelectComponent))
+        .injector.get(WbsSelectComponent);
 
-        expect(wbsComponent.form).toBe(expectedForm);
-      });
-    });
-    describe('TruEst_DEV_ImproveWBS_TakeoffPanel enabled', () => {
-      it('should use WbsSelectComponent and have title and suggested tags', () => {
-        featureFlagsApi.getFlagStatus = () => signal(true);
-        initComponent();
-        const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
-        ngMocks.render(mockDirective, mockDirective, new FormGroup({}));
-
-        let wbsComponent = fixture.debugElement
-          .query(By.directive(WbsSelectComponent))
-          .injector.get(WbsSelectComponent);
-
-        expect(wbsComponent.isTitleVisible).toBe(true);
-        expect(wbsComponent.useSuggestedTags).toBe(true);
-      });
+      expect(wbsComponent.isTitleVisible).toBe(true);
+      expect(wbsComponent.useSuggestedTags).toBe(true);
     });
   });
 

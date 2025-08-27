@@ -9,7 +9,7 @@ import {
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CustomItemsTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -47,7 +47,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
         MockComponent(CustomItemsTakeoffDetailComponent),
         MockDirective(MEPFormTemplateDirective),
         MockComponent(AutoFittingsComponent),
-        MockComponent(WbsExtendedSelectionComponent),
+        MockComponent(WbsSelectComponent),
         MockComponent(TakeoffPricingAndLaborComponent),
       ],
       providers: [
@@ -161,17 +161,17 @@ describe('CustomItemsTakeoffPanelComponent', () => {
   });
 
   describe('WbsComponent', () => {
-    it('should have the takeoffForm set', () => {
+    it('should use WbsSelectComponent and have title and suggested tags', () => {
       initComponent();
-      const expectedForm = new FormGroup({});
       const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
-      ngMocks.render(mockDirective, mockDirective, expectedForm);
+      ngMocks.render(mockDirective, mockDirective, {});
 
-      const wbsComponent = fixture.debugElement
-        .query(By.directive(WbsExtendedSelectionComponent))
-        .injector.get(WbsExtendedSelectionComponent);
+      const wbsSelectComponent = fixture.debugElement
+        .query(By.directive(WbsSelectComponent))
+        .injector.get(WbsSelectComponent);
 
-      expect(wbsComponent.form).toBe(expectedForm);
+      expect(wbsSelectComponent.isTitleVisible).toBe(true);
+      expect(wbsSelectComponent.useSuggestedTags).toBe(true);
     });
   });
 });

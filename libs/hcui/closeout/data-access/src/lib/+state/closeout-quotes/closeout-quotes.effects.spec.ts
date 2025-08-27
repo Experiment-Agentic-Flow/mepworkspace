@@ -337,29 +337,48 @@ describe('CloseoutQuotesEffects', () => {
     });
   });
 
-  describe('updateQuoteMarkup$', () => {
-    it('should dispatch an action to updateQuoteMarkupSent when updating the quote markup is successful', () => {
+  describe('updateQuoteCostAdjustment$', () => {
+    it('should dispatch an action to updateQuoteCostAdjustmentSent when updating the quote cost adjustment percent is successful', () => {
       const serviceStub = TestBed.inject(CloseoutQuotesService);
       const subject = TestBed.inject(CloseoutQuotesEffects);
 
       const quoteId = 'quoteId';
-      const estimateId = 'estimateId';
-      const markup = 100;
+      const costAdjPercent = 10;
 
-      jest.spyOn(serviceStub, 'updateQuoteMarkup').mockReturnValue(of(<any>{}));
+      jest.spyOn(serviceStub, 'updateQuoteCostAdjustment').mockReturnValue(of(<any>{}));
 
       actions = hot('-a', {
-        a: CloseoutQuotesActions.updateQuoteMarkup({estimateId, quoteId, markup }),
+        a: CloseoutQuotesActions.updateQuoteCostAdjustment({ estimateId: 'estimateId', quoteId: quoteId, costAdjPercent: costAdjPercent }),
       }) as any;
 
-      expect(subject.updateQuoteMarkup$).toBeObservable(
+      expect(subject.updateQuoteCostAdjustment$).toBeObservable(
         hot('-a', {
-          a: CloseoutQuotesActions.updateQuoteMarkupSent({ quoteId, markup }),
+          a: CloseoutQuotesActions.updateQuoteCostAdjustmentSent({ quoteId: quoteId, costAdjPercent: costAdjPercent }),
         })
       );
     });
 
-    it('should dispatch an action to updateQuoteMarkupFailure when there has been error updating the quote markup', () => {
+    it('should dispatch an action to updateQuoteCostAdjustmentSent when updating the quote cost adjustment amount is successful', () => {
+      const serviceStub = TestBed.inject(CloseoutQuotesService);
+      const subject = TestBed.inject(CloseoutQuotesEffects);
+
+      const quoteId = 'quoteId';
+      const costAdjAmount = 100;
+
+      jest.spyOn(serviceStub, 'updateQuoteCostAdjustment').mockReturnValue(of(<any>{}));
+
+      actions = hot('-a', {
+        a: CloseoutQuotesActions.updateQuoteCostAdjustment({ estimateId: 'estimateId', quoteId: quoteId, costAdjAmount: costAdjAmount }),
+      }) as any;
+
+      expect(subject.updateQuoteCostAdjustment$).toBeObservable(
+        hot('-a', {
+          a: CloseoutQuotesActions.updateQuoteCostAdjustmentSent({ quoteId: quoteId, costAdjAmount: costAdjAmount }),
+        })
+      );
+    });
+
+    it('should dispatch an action to updateQuoteCostAdjustmentFailure when there has been error updating the quote cost adjustment', () => {
       const serviceStub = TestBed.inject(CloseoutQuotesService);
       const subject = TestBed.inject(CloseoutQuotesEffects);
       const errorResponse = new HttpErrorResponse({
@@ -369,18 +388,16 @@ describe('CloseoutQuotesEffects', () => {
       });
 
       const quoteId = 'quoteId';
-      const estimateId = 'estimateId';
-      const markup = 100;
+      const costAdjPercent = 10;
 
-      const quoteResponse = cold('#', {}, errorResponse);
-      jest.spyOn(serviceStub, 'updateQuoteMarkup').mockReturnValue(throwError(() => errorResponse));
+      jest.spyOn(serviceStub, 'updateQuoteCostAdjustment').mockReturnValue(throwError(() => errorResponse));
       actions = hot('-a', {
-        a: CloseoutQuotesActions.updateQuoteMarkup({ quoteId, estimateId, markup }),
+        a: CloseoutQuotesActions.updateQuoteCostAdjustment({ estimateId: 'estimateId', quoteId: quoteId, costAdjPercent: costAdjPercent }),
       }) as any;
 
-      expect(subject.updateQuoteMarkup$).toBeObservable(
+      expect(subject.updateQuoteCostAdjustment$).toBeObservable(
         hot('-a', {
-          a: CloseoutQuotesActions.updateQuoteMarkupFailure({ quoteId, error: errorResponse }),
+          a: CloseoutQuotesActions.updateQuoteCostAdjustmentFailure({ quoteId, error: errorResponse }),
         })
       );
     });
@@ -402,11 +419,13 @@ describe('CloseoutQuotesEffects', () => {
     });
 
     it('should start hub and handle "QuoteCostUpdated" event', () => {
-      const updateResult:{ quoteId: string; cost: number; netCost: number; quoteTotal: number } = {
+      const updateResult:{ quoteId: string; cost: number; costAdjPercent: number; costAdjAmount: number; netCost: number; quoteTotal: number } = {
         quoteId: 'quoteId',
         cost: 100,
-        netCost: 100,
-        quoteTotal: 100,
+        costAdjPercent: 10,
+        costAdjAmount: 10,
+        netCost: 110,
+        quoteTotal: 110,
       };
 
       const hub: any = {
@@ -445,6 +464,8 @@ describe('CloseoutQuotesEffects', () => {
         CloseoutQuotesActions.updateQuoteCostSuccess({
           quoteId: updateResult.quoteId,
           cost: updateResult.cost,
+          costAdjPercent: updateResult.costAdjPercent,
+          costAdjAmount: updateResult.costAdjAmount,
           netCost: updateResult.netCost,
           quoteTotal: updateResult.quoteTotal,
         })
@@ -507,10 +528,11 @@ describe('CloseoutQuotesEffects', () => {
       );
     });
     
-    it('should start hub and handle "QuoteMarkupUpdated" event', () => {
-      const updateResult:{ quoteId: string; markup: number; netCost: number; quoteTotal: number } = {
+    it('should start hub and handle "QuoteCostAdjustmentUpdated" event', () => {
+      const updateResult: { quoteId: string; costAdjPercent: number; costAdjAmount: number; netCost: number; quoteTotal: number } = {
         quoteId: 'quoteId',
-        markup: 100,
+        costAdjPercent: 10,
+        costAdjAmount: 50,
         netCost: 100,
         quoteTotal: 100,
       };
@@ -519,7 +541,7 @@ describe('CloseoutQuotesEffects', () => {
         on: jest.fn(),
       };
       hub.on.mockImplementation((eventName) => {
-        if (eventName === 'QuoteMarkupUpdated') {
+        if (eventName === 'QuoteCostAdjustmentUpdated') {
           return of(updateResult);
         } else {
           return EMPTY;
@@ -548,9 +570,10 @@ describe('CloseoutQuotesEffects', () => {
       
       subject.listenToQuoteUpdates$.subscribe((e) => emits.push(e));
       expect(emits[0]).toEqual(
-        CloseoutQuotesActions.updateQuoteMarkupSuccess({
+        CloseoutQuotesActions.updateQuoteCostAdjustmentSuccess({
           quoteId: updateResult.quoteId,
-          markup: updateResult.markup,
+          costAdjPercent: updateResult.costAdjPercent,
+          costAdjAmount: updateResult.costAdjAmount,
           netCost: updateResult.netCost,
           quoteTotal: updateResult.quoteTotal,
         })
