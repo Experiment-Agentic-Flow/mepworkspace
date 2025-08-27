@@ -337,6 +337,55 @@ describe('CloseoutQuotesEffects', () => {
     });
   });
 
+   describe('updateQuoteMarkup$', () => {
+    it('should dispatch an action to updateQuoteMarkupSent when updating the quote markup is successful', () => {
+      const serviceStub = TestBed.inject(CloseoutQuotesService);
+      const subject = TestBed.inject(CloseoutQuotesEffects);
+
+      const quoteId = 'quoteId';
+      const estimateId = 'estimateId';
+      const markup = 100;
+
+      jest.spyOn(serviceStub, 'updateQuoteMarkup').mockReturnValue(of(<any>{}));
+
+      actions = hot('-a', {
+        a: CloseoutQuotesActions.updateQuoteMarkup({estimateId, quoteId, markup }),
+      }) as any;
+
+      expect(subject.updateQuoteMarkup$).toBeObservable(
+        hot('-a', {
+          a: CloseoutQuotesActions.updateQuoteMarkupSent({ quoteId, markup }),
+        })
+      );
+    });
+
+    it('should dispatch an action to updateQuoteMarkupFailure when there has been error updating the quote markup', () => {
+      const serviceStub = TestBed.inject(CloseoutQuotesService);
+      const subject = TestBed.inject(CloseoutQuotesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const quoteId = 'quoteId';
+      const estimateId = 'estimateId';
+      const markup = 100;
+
+      const quoteResponse = cold('#', {}, errorResponse);
+      jest.spyOn(serviceStub, 'updateQuoteMarkup').mockReturnValue(throwError(() => errorResponse));
+      actions = hot('-a', {
+        a: CloseoutQuotesActions.updateQuoteMarkup({ quoteId, estimateId, markup }),
+      }) as any;
+
+      expect(subject.updateQuoteMarkup$).toBeObservable(
+        hot('-a', {
+          a: CloseoutQuotesActions.updateQuoteMarkupFailure({ quoteId, error: errorResponse }),
+        })
+      );
+    });
+  });
+
   describe('updateQuoteCostAdjustment$', () => {
     it('should dispatch an action to updateQuoteCostAdjustmentSent when updating the quote cost adjustment percent is successful', () => {
       const serviceStub = TestBed.inject(CloseoutQuotesService);
