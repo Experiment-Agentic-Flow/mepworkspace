@@ -42,11 +42,13 @@ import {
   WbsHierarchy, 
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { of, throwError } from 'rxjs';
-import { FieldPath, FieldUtils, JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, FieldUtils, JsonPatch, DisplayCategory } from '@hcworkspace/ecui/utils-common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ItemRow, ItemsOrAssembliesRadio } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { EditAssembliesContainerComponent } from '../../components/assemblies/edit-assemblies-container/edit-assemblies-container.component';
+import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter as CostCenterVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
@@ -1183,7 +1185,7 @@ describe(CostLibraryComponent.name, () => {
     component.validateCostCenterInputBlur();
   });
 
-  it('Should toggle Filter', () => {
+    it('Should toggle Filter', () => {
     const showFilter = component.showFilter;
     component.toggleFilter();
     expect(showFilter === component.showFilter).toBeFalsy();
@@ -1649,5 +1651,82 @@ describe(CostLibraryComponent.name, () => {
     expect(spy).toHaveBeenCalled();
     expect(loadImportFieldsSpy).toHaveBeenCalled();
     expect(component.costLibraryItemsImportOptions.mappedItems.length).toBe(0);
+  });
+
+  fit('should categorize estimate item fields for cost library import', () => {
+    const costTypeLabor = new CostTypeVM();
+    costTypeLabor.id = '1';
+    costTypeLabor.code = '01:001';
+    costTypeLabor.name = 'Labor';
+    costTypeLabor.iconName = 'labor';
+    costTypeLabor.costCategory = CostCategory.Labor;
+
+    const costTypeMaterial = new CostTypeVM();
+    costTypeMaterial.id = '2';
+    costTypeMaterial.code = '01:002';
+    costTypeMaterial.name = 'Material';
+    costTypeMaterial.iconName = 'material';
+    costTypeMaterial.costCategory = CostCategory.Material;
+    
+    const costTypeEquipment = new CostTypeVM();
+    costTypeEquipment.id = '3';
+    costTypeEquipment.code = '01:003';
+    costTypeEquipment.name = 'Equipment';
+    costTypeEquipment.iconName = 'equipment';
+    costTypeEquipment.costCategory = CostCategory.Equipment;
+    
+    const costTypeOther = new CostTypeVM();
+    costTypeOther.id = '4';
+    costTypeOther.code = '01:004';
+    costTypeOther.name = 'Other';
+    costTypeOther.iconName = 'other';
+
+    const costTypes = [costTypeLabor, costTypeMaterial, costTypeEquipment, costTypeOther];
+
+    const wbsType = new WbsType();
+    wbsType.id = '1';
+    wbsType.code = 'code1';
+    wbsType.name = 'WBS Type 1';
+
+    const wbsTypes = [wbsType];
+    
+    const wbsHierarchy = new WbsHierarchy();
+    wbsHierarchy.id = '1';
+    wbsHierarchy.name = 'WBS Hierarchy 1';
+    wbsHierarchy.wbsTypes = wbsTypes;
+    wbsType.wbsHierarchy = wbsHierarchy;
+
+    const wbsCategoryLabel = 'WBS Categories';
+
+    const fields = [
+      { fieldName: 'code', fieldDisplayName: 'Code' },
+      { fieldName: 'description', fieldDisplayName: 'Description' },
+      { fieldName: 'costItemsByCode.01:001.unitCost', fieldDisplayName: 'Unit Cost Labor' },
+      { fieldName: 'costItemsByCode.01:002.unitCost', fieldDisplayName: 'Unit Cost Material' },
+      { fieldName: 'costItemsByCode.01:003.unitCost', fieldDisplayName: 'Unit Cost Equipment' },
+      { fieldName: 'costItemsByCode.01:004.unitCost', fieldDisplayName: 'Unit Cost Other' },
+      { fieldName: 'wbsItemsByCode.code1.code', fieldDisplayName: 'Code' },
+      { fieldName: 'wbsItemsByCode.code1.name', fieldDisplayName: 'Name' },
+      { fieldName: 'id', fieldDisplayName: 'ID' },
+    ] as FieldInfo[];
+
+    const result = component.categorizeEstimateItemFieldsForCostLibraryImport(
+      fields, costTypes, wbsTypes, wbsCategoryLabel
+    );
+
+    expect(result.length).toBe(6);
+    expect(result[0].categoryName).toBe('');
+    expect(result[0].members.length).toBe(2);
+    expect(result[1].categoryName).toBe('Labor');
+    expect(result[1].iconName).toBe('ticons ticons-labor');
+    expect(result[2].categoryName).toBe('Material');
+    expect(result[2].iconName).toBe('ticons ticons-material');
+    expect(result[3].categoryName).toBe('Equipment');
+    expect(result[3].iconName).toBe('ticons ticons-equipment');
+    expect(result[4].categoryName).toBe('Other');
+    expect(result[4].iconName).toBe('ticons ticons-other');
+    expect(result[5].categoryName).toBe(wbsCategoryLabel);
+    expect(result[5].iconName).toBe('ticons ticons-wbs_type');
+    expect(result[5].members.length).toBe(2);
   });
 });
