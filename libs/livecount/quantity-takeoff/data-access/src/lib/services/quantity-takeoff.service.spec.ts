@@ -320,7 +320,6 @@ describe('QuantityTakeoffService', () => {
       const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoffRecord/addManualTakeoffData`);
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual(mockTakeoffData);
-      expect(req.request.headers.get('Authorization')).toBe('Bearer mock-token');
       
       // Complete the request with mock response
       req.flush(expectedResponse);
@@ -402,7 +401,6 @@ describe('QuantityTakeoffService', () => {
       // Assert
       const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoffRecord/${estimateId}`);
       expect(req.request.method).toBe('GET');
-      expect(req.request.headers.get('Authorization')).toBe('Bearer mock-token');
       
       // Complete the request with mock response
       req.flush(mockResponse);

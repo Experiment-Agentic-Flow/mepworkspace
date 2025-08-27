@@ -3619,82 +3619,6 @@ describe(TakeoffItemGridComponent.name, () => {
     expect(quantityTakeoffManagerFacade.createTakeoffItem).toHaveBeenCalledWith(expectedTakeoffData);
   });
 
-  // it('should handle successful item creation response', fakeAsync(() => {
-  //   // Arrange
-  //   const beginCustomLoadingSpy = jest.fn();
-  //   const endCustomLoadingSpy = jest.fn();
-  //   const cancelEditDataSpy = jest.fn();
-  //   const reloadSpy = jest.fn().mockResolvedValue(undefined);
-
-  //   // Mock option method to return editing changes
-  //   component.mepGrid = {
-  //     dxGrid: {
-  //       instance: {
-  //         beginCustomLoading: beginCustomLoadingSpy,
-  //         endCustomLoading: endCustomLoadingSpy,
-  //         cancelEditData: cancelEditDataSpy,
-  //         option: jest.fn().mockReturnValue({
-  //           changes: [
-  //             {
-  //               type: 'insert',
-  //               data: {
-  //                 itemDescription: "Scarlet Oak - 42'",
-  //                 itemType: 'Object',
-  //                 origin: 'Manual',
-  //                 count: { value: 2 },
-  //               },
-  //             },
-  //           ],
-  //         }),
-  //       },
-  //     },
-  //   } as any;
-
-  //   // Mock takeoffItems reload method
-  //   component.takeoffItems = {
-  //     reload: reloadSpy,
-  //     items: () => [
-  //       {
-  //         id: 'mock-guid-123',
-  //         itemDescription: "Scarlet Oak - 42'",
-  //         itemType: 'Object',
-  //         origin: 'Manual',
-  //         count: { value: 2 },
-  //       },
-  //     ],
-  //   } as any;
-
-  //   // Setup spies for toast service and subject
-  //   jest.spyOn(toastService, 'success');
-  //   jest.spyOn(component['isTakeoffItemsAvailable'], 'next');
-
-  //   // Mock the translate service with a specific message
-  //   jest.spyOn(translocoService, 'translate').mockReturnValue('Takeoff item was created successfully');
-
-  //   // Create a spy specifically for the cancelEditData method
-  //   const cancelEditDataMethodSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'cancelEditData');
-
-  //   // Act
-  //   component.onAddTakeoffItemCommit();
-
-  //   // Emit successful response
-  //   (quantityTakeoffManagerFacade.createTakeoffItemResponse$ as BehaviorSubject<{ isSuccess: boolean }>).next({
-  //     isSuccess: true,
-  //   });
-
-  //   // Fast forward to process all pending timers and promises
-  //   tick();
-  //   flush();
-
-  //   // Assert
-  //   expect(beginCustomLoadingSpy).toHaveBeenCalled();
-  //   expect(cancelEditDataMethodSpy).toHaveBeenCalled();
-  //   expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(false);
-  //   expect(reloadSpy).toHaveBeenCalled();
-  //   expect(toastService.success).toHaveBeenCalledWith('Takeoff item was created successfully');
-  //   expect(component['isTakeoffItemsAvailable'].next).toHaveBeenCalledWith(true);
-  //   expect(endCustomLoadingSpy).toHaveBeenCalled();
-  // }));
 
   it('should not call createTakeoffItem if grid is not initialized', () => {
     // Arrange
@@ -3706,6 +3630,90 @@ describe(TakeoffItemGridComponent.name, () => {
     // Assert
     expect(quantityTakeoffManagerFacade.createTakeoffItem).not.toHaveBeenCalled();
   });
+
+    it('should return null when rowData is null', () => {
+    // Arrange
+    const nullRowData = null;
+    
+    // Act
+    const result = component.getTakeoffItemAndElementFromRowData(nullRowData);
+    
+    // Assert
+    expect(result).toBeNull();
+  });
+});
+
+  describe('createTakeoffItemResponse$ subscription', () => {
+  let createTakeoffItemResponseSubject: BehaviorSubject<{ isSuccess: boolean }>;
+  
+  beforeEach(() => {
+    createTakeoffItemResponseSubject = new BehaviorSubject<{ isSuccess: boolean }>(null);
+    quantityTakeoffManagerFacade.createTakeoffItemResponse$ = createTakeoffItemResponseSubject.asObservable();
+    
+    component.mepGrid = {
+      dxGrid: {
+        instance: {
+          cancelEditData: jest.fn(),
+          endCustomLoading: jest.fn()
+        }
+      }
+    } as any;
+    
+    component.takeoffItems = {
+      reload: jest.fn().mockReturnValue(Promise.resolve()),
+      items: jest.fn().mockReturnValue([])
+    } as any;
+    
+    component[`isTakeoffItemsAvailable`].next(false);
+    component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
+    
+    // Initialize subscriptions to test the createTakeoffItemResponse$ behavior
+    component['initializeSubscriptions']();
+  });
+
+  it('should handle successful takeoff item creation', fakeAsync(() => {
+    // Arrange
+    const successResponse = { isSuccess: true };
+    const reloadSpy = jest.spyOn(component.takeoffItems, 'reload');
+    translocoService.translate.mockReturnValue('Success Message');
+    
+    // Act
+    createTakeoffItemResponseSubject.next(successResponse);
+    tick(); // Process all pending asynchronous activities
+    
+    // Assert
+    expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+    expect(component['isAddNewTakeoffItemRowVisibleSubject'].getValue()).toBe(false);
+    expect(reloadSpy).toHaveBeenCalled();
+    expect(toastService.success).toHaveBeenCalledWith('Success Message');
+    expect(component.mepGrid.dxGrid.instance.endCustomLoading).toHaveBeenCalled();
+  }));
+  
+  it('should handle failed takeoff item creation', fakeAsync(() => {
+    // Arrange
+    const failureResponse = { isSuccess: false };
+    translocoService.translate.mockReturnValue('Error Message');
+    
+    // Act
+    createTakeoffItemResponseSubject.next(failureResponse);
+    tick(); // Process all pending asynchronous activities
+    
+    // Assert
+    expect(toastService.error).toHaveBeenCalledWith('Error Message');
+    expect(component.mepGrid.dxGrid.instance.endCustomLoading).toHaveBeenCalled();
+  }));
+  
+  it('should not call reload if response is undefined', fakeAsync(() => {
+    // Arrange
+    const reloadSpy = jest.spyOn(component.takeoffItems, 'reload');
+    
+    // Act
+    createTakeoffItemResponseSubject.next(undefined);
+    tick();
+    
+    // Assert
+    expect(reloadSpy).not.toHaveBeenCalled();
+  }));
 });
   
   describe('setUpToolbarOptions toolbar visibility', () => {

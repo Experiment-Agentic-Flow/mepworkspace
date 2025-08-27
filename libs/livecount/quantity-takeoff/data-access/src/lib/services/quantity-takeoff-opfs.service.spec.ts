@@ -1967,7 +1967,7 @@ describe('QuantityTakeoffOPFSService', () => {
           itemDescription: 'Test Takeoff Item',
           itemType: 'Object',
           origin: 'Manual',
-          estimateId: 'mock-estimate-id'
+          estimateId: mockEstimateId
         },
         {
           id: 'element-456',
@@ -1975,7 +1975,7 @@ describe('QuantityTakeoffOPFSService', () => {
           itemDescription: 'Test Takeoff Element',
           itemType: 'Object',
           origin: 'Manual',
-          estimateId: 'mock-estimate-id'
+          estimateId: mockEstimateId
         }
       ];
 
@@ -1989,11 +1989,11 @@ describe('QuantityTakeoffOPFSService', () => {
       quantityTakeoffOPFSService.handleCreateTakeoffItem(manualTakeoffData).subscribe(result => {
         expect(result).toBe(true);
         expect(opfsServiceMock['createTakeoffItem']).toHaveBeenCalledWith(
-          'mock-estimate-id', 
+          mockEstimateId, 
           manualTakeoffData[0]
         );
         expect(opfsServiceMock['createTakeoffElement']).toHaveBeenCalledWith(
-          'mock-estimate-id', 
+          mockEstimateId, 
           manualTakeoffData[1]
         );
         done();
@@ -2008,7 +2008,7 @@ describe('QuantityTakeoffOPFSService', () => {
           itemDescription: 'Test Takeoff Item',
           itemType: 'Object',
           origin: 'Manual',
-          estimateId: 'mock-estimate-id'
+          estimateId: mockEstimateId
         },
         {
           id: 'element-456',
@@ -2016,7 +2016,7 @@ describe('QuantityTakeoffOPFSService', () => {
           itemDescription: 'Test Takeoff Element',
           itemType: 'Object',
           origin: 'Manual',
-          estimateId: 'mock-estimate-id'
+          estimateId: mockEstimateId
         }
       ];
       
@@ -2029,7 +2029,7 @@ describe('QuantityTakeoffOPFSService', () => {
       quantityTakeoffOPFSService.handleCreateTakeoffItem(manualTakeoffData).subscribe(result => {
         expect(result).toBe(false);
         expect(opfsServiceMock['createTakeoffItem']).toHaveBeenCalledWith(
-          'mock-estimate-id', 
+          mockEstimateId, 
           manualTakeoffData[0]
         );
         expect(opfsServiceMock['createTakeoffElement']).not.toHaveBeenCalled();
@@ -2045,7 +2045,7 @@ describe('QuantityTakeoffOPFSService', () => {
           itemDescription: 'Test Takeoff Item',
           itemType: 'Object',
           origin: 'Manual',
-          estimateId: 'mock-estimate-id'
+          estimateId: mockEstimateId
         },
         {
           id: 'element-456',
@@ -2053,7 +2053,7 @@ describe('QuantityTakeoffOPFSService', () => {
           itemDescription: 'Test Takeoff Element',
           itemType: 'Object',
           origin: 'Manual',
-          estimateId: 'mock-estimate-id'
+          estimateId: mockEstimateId
         }
       ];
       
@@ -2067,11 +2067,11 @@ describe('QuantityTakeoffOPFSService', () => {
       quantityTakeoffOPFSService.handleCreateTakeoffItem(manualTakeoffData).subscribe(result => {
         expect(result).toBe(false);
         expect(opfsServiceMock['createTakeoffItem']).toHaveBeenCalledWith(
-          'mock-estimate-id', 
+          mockEstimateId, 
           manualTakeoffData[0]
         );
         expect(opfsServiceMock['createTakeoffElement']).toHaveBeenCalledWith(
-          'mock-estimate-id',
+          mockEstimateId,
           manualTakeoffData[1]
         );
         done();
@@ -2086,7 +2086,7 @@ describe('QuantityTakeoffOPFSService', () => {
           itemDescription: 'Test Takeoff Item',
           itemType: 'Object',
           origin: 'Manual',
-          estimateId: 'mock-estimate-id'
+          estimateId: mockEstimateId
         },
         {
           id: 'element-456',
@@ -2094,7 +2094,7 @@ describe('QuantityTakeoffOPFSService', () => {
           itemDescription: 'Test Takeoff Element',
           itemType: 'Object',
           origin: 'Manual',
-          estimateId: 'mock-estimate-id'
+          estimateId: mockEstimateId
         }
       ];
       
@@ -2110,7 +2110,7 @@ describe('QuantityTakeoffOPFSService', () => {
       quantityTakeoffOPFSService.handleCreateTakeoffItem(manualTakeoffData).subscribe(result => {
         expect(result).toBe(false);
         expect(opfsServiceMock['createTakeoffItem']).toHaveBeenCalledWith(
-          'mock-estimate-id', 
+          mockEstimateId, 
           manualTakeoffData[0]
         );
         expect(opfsServiceMock['createTakeoffElement']).not.toHaveBeenCalled();
@@ -2138,7 +2138,7 @@ describe('QuantityTakeoffOPFSService', () => {
       quantityTakeoffOPFSService.handleCreateTakeoffItem(manualTakeoffData).subscribe(() => {
         expect(estimateIdSpy).toHaveBeenCalled();
         expect(opfsServiceMock['createTakeoffItem']).toHaveBeenCalledWith(
-          'mock-estimate-id', 
+          mockEstimateId, 
           manualTakeoffData[0]
         );
         done();
