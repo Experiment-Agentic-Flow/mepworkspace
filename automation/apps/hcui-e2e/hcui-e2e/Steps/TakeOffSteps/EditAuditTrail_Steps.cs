@@ -167,7 +167,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _contentSearchPage.ClickColumnPicker();
       _contentSearchPage.ClickColumnPicker();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _auditTrailHelper.DeleteItemsFromAuditTrail(2);
+      _auditTrailHelper.DeleteItemsFromAuditTrail(1);
     }
 
     [When(@"the estimator selects scale as OneSixteenthToOne")]
