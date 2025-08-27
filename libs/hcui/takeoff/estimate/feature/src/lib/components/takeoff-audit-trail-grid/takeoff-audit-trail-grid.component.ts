@@ -72,6 +72,7 @@ import { TakeoffAuditTrailGridNaMechanicalConfig } from './configuration/takeoff
 import { TakeoffAuditTrailGridUkConfig } from './configuration/takeoff-audit-trail-grid-uk.config';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -126,16 +127,13 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     .asObservable()
     .pipe(map((rows) => rows?.length <= 0 || rows?.some((row) => row.catalog === Catalog.Typical)));
 
-  private readonly isTruEst_DEV_ImproveWBS_TakeoffPanel = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
-  );
-
   private readonly isUpdateFaultToleranceEnabled = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
   private readonly isDesignationsEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations);
   private itemUpdates$: Observable<void> = inject(EstimateItemUpdateNotificationsService).getEstimateItemUpdates$();
+  private gridRefreshTrigger: Signal<number | null> = inject(GridRefreshService).getGridRefreshTrigger();
 
   selectedItemIds: string[] = [];
   injector = inject(Injector);
@@ -195,6 +193,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.refreshGrid();
       // Clear expanded rows to force assemblies and typicals to reload
       this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
+    });
+
+    // Set up effect for grid refresh without data reload
+    effect(() => {
+      const shouldRefresh = this.gridRefreshTrigger();
+      if (shouldRefresh) {
+        this.refreshGridWithoutDataReload();
+      }
     });
   }
 
@@ -860,7 +866,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       return;
     }
 
-    if (this.isTruEst_DEV_ImproveWBS_TakeoffPanel() && this.checkEditColumnDataFieldForWbs(event.column.dataField)) {
+    if (this.checkEditColumnDataFieldForWbs(event.column.dataField)) {
       const treeName = this.getWbsTreeNameFromDatafield(event.column.dataField);
 
       const tree = this.estimateWbsTrees.find((tree) => tree.name === treeName);
@@ -1052,6 +1058,33 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   onGridApiReady(gridApi) {
     this.mepGridApi.set(gridApi);
+  }
+
+  /**
+   * Repaint the grid without reloading data source which makes a request to the server.
+   * This is a workaround for issues with DevExtreme's virtual scrolling.
+   */
+  refreshGridWithoutDataReload() {
+    if (!this.mepGrid?.dxGrid?.instance) return;
+
+    setTimeout(() => {
+      const gridInstance = this.mepGrid.dxGrid.instance;
+
+      // Note: Using updateDimensions() left partially rendered a virtual row at the bottom of the grid
+      // Use scrolling to clear rendering glitches in virtualized components without needing a full refresh
+      const scrollable = gridInstance.getScrollable();
+      if (scrollable) {
+        // Get current positions
+        const currentVerticalPosition = scrollable.scrollTop();
+        const currentHorizontalPosition = scrollable.scrollLeft();
+
+        // Only modify vertical scroll position while preserving horizontal position
+        // First set vertical + 1px to trigger a refresh
+        scrollable.scrollTo({ left: currentHorizontalPosition, top: currentVerticalPosition + 1 });
+        // Then restore original vertical position
+        scrollable.scrollTo({ left: currentHorizontalPosition, top: currentVerticalPosition });
+      }
+    }, 100);
   }
 
   private duplicateMultipleItems() {

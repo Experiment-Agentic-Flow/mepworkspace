@@ -17,15 +17,7 @@
     ></mep-assembly-takeoff-detail>
 
     <div class="panel-bottom-spacing"></div>
-    @if (isTruEst_DEV_ImproveWBS_TakeoffPanel()) {
-      <mep-wbs-select [form]="form" [isTitleVisible]="true" [useSuggestedTags]="false"></mep-wbs-select>
-    } @else {
-      <mep-wbs-extended-selection
-        [form]="form"
-        #wbsSelectionPro
-        [selectedKeys]="selectedWbsKeys"
-      ></mep-wbs-extended-selection>
-    }
+    <mep-wbs-select [form]="form" [isTitleVisible]="true" [useSuggestedTags]="false"></mep-wbs-select>
     <div id="assemblyItemsSection">
       <mep-accordion
         id="assemblyItemsAccordion"

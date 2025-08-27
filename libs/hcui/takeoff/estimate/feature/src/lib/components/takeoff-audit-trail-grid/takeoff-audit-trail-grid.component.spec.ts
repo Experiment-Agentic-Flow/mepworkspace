@@ -35,6 +35,7 @@ import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-a
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridToolbarHelperService } from './helpers/takeoff-audit-trail-grid-toolbar-helper.service';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
+import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
@@ -103,6 +104,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let createNodeSuccessSignal: WritableSignal<boolean>;
   let lastCreatedNodeSignal: WritableSignal<WbsNode | null>;
   let estimateItemUpdateNotificationsService: EstimateItemUpdateNotificationsService;
+  let gridRefreshService: GridRefreshService;
+  let gridRefreshSignal: WritableSignal<number | null>;
 
   beforeEach(() => {
     takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
@@ -247,6 +250,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getEstimateItemUpdates$: () => EMPTY,
     });
 
+    gridRefreshSignal = signal<number | null>(null);
+    gridRefreshService = MockService(GridRefreshService);
+    spyOnAllFunctions(gridRefreshService);
+    jest.spyOn(gridRefreshService, 'getGridRefreshTrigger').mockReturnValue(gridRefreshSignal);
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -287,6 +295,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: ContentViewTypeService, useValue: contentViewTypeSerivceStub },
         { provide: TakeoffAuditTrailGridToolbarHelperService, useValue: takeoffAuditTrailGridToolbarHelperService },
         { provide: EstimateItemUpdateNotificationsService, useValue: estimateItemUpdateNotificationsService },
+        { provide: GridRefreshService, useValue: gridRefreshService },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -640,6 +649,21 @@ describe('TakeoffAuditTrailGridComponent', () => {
       fixture.detectChanges();
 
       expect(component.refreshGrid).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call refreshGridWithoutDataReload when gridRefreshTrigger signal emits', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.refreshGridWithoutDataReload = jest.fn();
+      fixture.detectChanges();
+
+      // Act
+      gridRefreshSignal.set(1);
+      fixture.detectChanges();
+
+      // Assert
+      expect(component.refreshGridWithoutDataReload).toHaveBeenCalled();
     });
 
     [
@@ -1199,8 +1223,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('onEditingStart', () => {
-    describe('TruEst_DEV_ImproveWBS_TakeoffPanel', () => {
-      it('should set treeId and treeName in selected tags state when editing starts for wbs column and FF is true', () => {
+    describe('WBS column editing', () => {
+      it('should set treeId and treeName in selected tags state when editing starts for wbs column', () => {
         const hcuiEstimatesApi = TestBed.inject(HcuiEstimatesApi);
         jest.spyOn(hcuiEstimatesApi, 'estimateWbsTreeList$', 'get').mockReturnValue(
           of([
@@ -1211,12 +1235,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
             } as WorkBreakdownTree,
           ])
         );
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-          if (arg === FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel) {
-            return signal(true);
-          }
-          return signal(false);
-        });
         const hcuiWbsApiSpy = jest.spyOn(hcuiWbsApi, 'setSelectedTags');
         const takeoffWbsBuilderServiceSpy = jest
           .spyOn(takeoffWbsBuilderService, 'getWbsTagsForLineItems')
@@ -1248,33 +1266,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         expect(hcuiWbsApiSpy).toHaveBeenCalledWith([{ treeId: 'testTreeId2', treeName: 'workBreakdown2' }]);
       });
 
-      it('should not set treeId and treeName in selected tags state when editing starts for wbs column and FF is false', () => {
-        const hcuiWbsApiSpy = jest.spyOn(hcuiWbsApi, 'setSelectedTags');
-        const takeoffWbsBuilderServiceSpy = jest.spyOn(takeoffWbsBuilderService, 'getWbsTagsForLineItems');
-
-        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-        fixture.detectChanges();
-
-        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
-          .componentInstance as MEPGridComponent;
-        const editingEvent = {
-          column: { dataField: 'workBreakdown2' },
-          data: { wbsMetadata: { workBreakdown2: { treeId: 'testTreeId2', forestId: '456' } }, workBreakdown2: '1234' },
-        } as any;
-
-        mepGrid.gridOptions.onEditingStart(editingEvent);
-
-        expect(takeoffWbsBuilderServiceSpy).not.toHaveBeenCalled();
-        expect(hcuiWbsApiSpy).not.toHaveBeenCalled();
-      });
-
       it('should not set treeId and treeName in selected tags state when editing starts for non wbs column', () => {
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-          if (arg === FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel) {
-            return signal(true);
-          }
-          return signal(false);
-        });
         const hcuiWbsApiSpy = jest.spyOn(hcuiWbsApi, 'setSelectedTags');
         const takeoffWbsBuilderServiceSpy = jest.spyOn(takeoffWbsBuilderService, 'getWbsTagsForLineItems');
 
@@ -2930,6 +2922,124 @@ describe('TakeoffAuditTrailGridComponent', () => {
     });
   });
 
+  describe('refreshGridWithoutDataReload', () => {
+    it('should not attempt to refresh if mepGrid is not initialized', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getScrollable: jest.fn().mockReturnValue(null),
+          },
+        },
+      } as any;
+
+      // Act
+      component.refreshGridWithoutDataReload();
+
+      // Assert
+      expect(component.mepGrid.dxGrid.instance.getScrollable).not.toHaveBeenCalled();
+    });
+
+    it('should refresh the grid by manipulating the scrollable position while preserving horizontal position', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const scrollToSpy = jest.fn();
+      const scrollable = {
+        scrollTop: jest.fn().mockReturnValue(100),
+        scrollLeft: jest.fn().mockReturnValue(50),
+        scrollTo: scrollToSpy,
+      };
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getScrollable: jest.fn().mockReturnValue(scrollable),
+          },
+        },
+      } as any;
+      jest.useFakeTimers();
+
+      // Act
+      component.refreshGridWithoutDataReload();
+      jest.advanceTimersByTime(100);
+
+      // Assert
+      expect(scrollable.scrollTop).toHaveBeenCalled();
+      expect(scrollable.scrollLeft).toHaveBeenCalled();
+      expect(scrollToSpy).toHaveBeenCalledTimes(2);
+      expect(scrollToSpy).toHaveBeenNthCalledWith(1, { left: 50, top: 101 });
+      expect(scrollToSpy).toHaveBeenNthCalledWith(2, { left: 50, top: 100 });
+      jest.useRealTimers();
+    });
+
+    it('should do nothing if scrollable is not available', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getScrollable: jest.fn().mockReturnValue(null),
+          },
+        },
+      } as any;
+      jest.useFakeTimers();
+
+      // Act
+      component.refreshGridWithoutDataReload();
+      jest.advanceTimersByTime(100);
+
+      // Assert
+      expect(component.mepGrid.dxGrid.instance.getScrollable).toHaveBeenCalled();
+      jest.useRealTimers();
+    });
+
+    it('should call refreshGridWithoutDataReload when gridRefreshTrigger signal emits', () => {
+      //Arrange
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const refreshSpy = jest.spyOn(component, 'refreshGridWithoutDataReload').mockImplementation();
+      fixture.detectChanges();
+
+      // Act
+      gridRefreshSignal.set(1);
+      fixture.detectChanges();
+
+      // Assert
+      expect(refreshSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('GridRefreshService integration', () => {
+    it('should subscribe to the GridRefreshService trigger', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+
+      // Act
+      fixture.detectChanges();
+
+      // Assert
+      expect(gridRefreshService.getGridRefreshTrigger).toHaveBeenCalled();
+    });
+
+    it('should respond to GridRefreshService signals', () => {
+      // Arrange
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+      const component = fixture.componentInstance;
+      const refreshSpy = jest.spyOn(component, 'refreshGridWithoutDataReload').mockImplementation();
+      fixture.detectChanges();
+
+      // Act
+      gridRefreshSignal.set(1);
+      fixture.detectChanges();
+
+      // Assert
+      expect(refreshSpy).toHaveBeenCalled();
+    });
+  });
+
   describe('Link audit trail item button', () => {
     [
       {
@@ -4550,9 +4660,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       // this is already called once in the constructor
       expect(estimateTakeoffFacade.clearAuditTrailExpandedRowDetails).toHaveBeenCalledTimes(1);
 
-      // Act     
+      // Act
       itemUpdates.next();
-     
+
       // Assert
       expect(component.refreshGrid).toHaveBeenCalled();
       expect(estimateTakeoffFacade.clearAuditTrailExpandedRowDetails).toHaveBeenCalledTimes(2);

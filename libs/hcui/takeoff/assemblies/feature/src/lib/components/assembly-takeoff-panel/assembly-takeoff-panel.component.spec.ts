@@ -9,7 +9,7 @@ import {
   TakeoffPanelComponent,
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
-import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
+import { WbsSelectComponent  } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
@@ -46,7 +46,7 @@ describe('AssemblyTakeoffPanelComponent', () => {
         MockComponent(TakeoffPanelComponent),
         MockComponent(TakeoffAutoFittingsToggleComponent),
         MockDirective(MEPFormTemplateDirective),
-        MockComponent(WbsExtendedSelectionComponent),
+        MockComponent(WbsSelectComponent),
         MockComponent(TakeoffPricingAndLaborComponent),
         MockComponent(AssemblyTakeoffDetailComponent),
         MockComponent(AccordionComponent),
@@ -139,19 +139,22 @@ describe('AssemblyTakeoffPanelComponent', () => {
   });
 
   describe('WbsComponent', () => {
-    it('should have the takeoffForm set', () => {
+    it('should use WbsSelectComponent and have title and useSuggestedTags', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
       fixture.detectChanges();
+
       const expectedForm = new FormGroup({});
-
-      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, expectedForm);
+      fixture.detectChanges();
 
-      const wbsComponent = fixture.debugElement
-        .query(By.directive(WbsExtendedSelectionComponent))
-        .injector.get(WbsExtendedSelectionComponent);
+      const wbsSelectComponent = ngMocks.find(fixture, WbsSelectComponent).componentInstance;
 
-      expect(wbsComponent.form).toBe(expectedForm);
+      expect(wbsSelectComponent).toBeTruthy();
+      expect(wbsSelectComponent.isTitleVisible).toBe(true);
+      expect(wbsSelectComponent.useSuggestedTags).toBe(true);
     });
   });
 

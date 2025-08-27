@@ -320,12 +320,12 @@ export class TakeoffOrchestratorEffects {
     )
   );
 
-  createAssemblyLineItemAnnotation$ = createEffect(() =>
+  createAssemblyLineItemAnnotations$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.createAssemblyLineItemAnnotation),
+      ofType(TakeoffOrchestratorActions.createAssemblyLineItemAnnotations),
       switchMap((action) =>
         this.takeoffOrchestratorService
-          .createAssemblyLineItemAnnotation(
+          .createAssemblyLineItemAnnotations(
             action.lineItem,
             action.annotationGroups,
             this.takeoffOrchestratorApi.transactionIdSignal()

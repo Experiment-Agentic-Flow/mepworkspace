@@ -14,12 +14,10 @@ import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Subject } from 'rxjs';
-import { FeatureFlags } from '../../../../../assemblies-flags';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 
 @Component({
@@ -46,11 +44,6 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
   private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
   private readonly takeoffWbsService = inject(TakeoffWbsBuilderService);
   private readonly hcuiWbsApi = inject(HcuiWbsApi);
-  private readonly featureFlagsApi = inject(FeatureFlagsApi);
-
-  readonly isTruEst_DEV_ImproveWBS_TakeoffPanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
-  );
 
   constructor(
     private estimatesApi: EstimatesApi,

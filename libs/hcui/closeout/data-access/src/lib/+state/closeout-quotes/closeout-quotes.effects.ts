@@ -133,6 +133,22 @@ export class CloseoutQuotesEffects {
     )
   );
 
+  updateQuoteCostAdjustment$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(CloseoutActions.updateQuoteCostAdjustment),
+      switchMap(({ quoteId, costAdjPercent, costAdjAmount }) =>
+        this.closeoutQuotesService.updateQuoteCostAdjustment(quoteId, costAdjPercent, costAdjAmount).pipe(
+          map(() =>
+            CloseoutActions.updateQuoteCostAdjustmentSent({ quoteId, costAdjPercent, costAdjAmount })
+          ),
+          catchError((error) =>
+            of(CloseoutActions.updateQuoteCostAdjustmentFailure({ quoteId, error }))
+          )
+        )
+      )
+    )
+  );
+
   updateQuoteTax$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CloseoutActions.updateQuoteTax),
@@ -157,12 +173,41 @@ export class CloseoutQuotesEffects {
       ngrxSignalr.switchMapHubToAction(({ hub }) => {
         // Listen for the QuoteCostUpdated event from the server
         const onQuoteCostUpdated$ = hub
-          .on<{ quoteId: string; cost: number; netCost: number; quoteTotal: number; }>('QuoteCostUpdated')
+          .on<{ 
+            quoteId: string; 
+            cost: number; 
+            costAdjPercent?: number; 
+            costAdjAmount?: number; 
+            netCost: number; 
+            quoteTotal: number;
+          }>('QuoteCostUpdated')
           .pipe(
             map((payload) => 
               CloseoutActions.updateQuoteCostSuccess({
                 quoteId: payload.quoteId,
                 cost: payload.cost,
+                costAdjPercent: payload.costAdjPercent,
+                costAdjAmount: payload.costAdjAmount,
+                netCost: payload.netCost,
+                quoteTotal: payload.quoteTotal,
+              })
+            )
+          );
+
+          const onQuoteCostAdjustmentUpdated$ = hub
+          .on<{ 
+            quoteId: string;
+            costAdjPercent?: number;
+            costAdjAmount?: number;
+            netCost: number;
+            quoteTotal: number;
+          }>('QuoteCostAdjustmentUpdated')
+          .pipe(
+            map((payload) =>
+              CloseoutActions.updateQuoteCostAdjustmentSuccess({
+                quoteId: payload.quoteId,
+                costAdjPercent: payload.costAdjPercent,
+                costAdjAmount: payload.costAdjAmount,
                 netCost: payload.netCost,
                 quoteTotal: payload.quoteTotal,
               }),
@@ -193,6 +238,7 @@ export class CloseoutQuotesEffects {
 
         return merge(
           onQuoteCostUpdated$,
+          onQuoteCostAdjustmentUpdated$,
           onQuoteTaxUpdated$,
           onQuoteUpdateError$,
           of(ngrxSignalr.startSignalRHub(hub))
