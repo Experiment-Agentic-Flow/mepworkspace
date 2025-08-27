@@ -7,15 +7,18 @@ import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateItem } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
+import { ModalAdapterIds } from '../modal-adapter-ids';
 
 describe('ModifyCellsCommand', () => {
     let subject: ModifyCellsCommand;
     let viewState = new ViewState();
     let modal = { show: () => {}, hide: () => {}, init: (data: any) => {} };
+    let modal2 = { show: () => {}, hide: () => {}, init: (data: any) => {} };
     let undoRedoStack = new UndoRedoStack();
     let snackbarService: SnackbarService;
     let translation: TranslocoService;
-    let modalAdapter = new ModalAdapter("1", modal);
+    let modifyCellsModalAdapter = new ModalAdapter(ModalAdapterIds.ModifyCells, modal);
+    let errorMessageModalAdapter = new ModalAdapter(ModalAdapterIds.SimpleModal, modal2);
     let estimate = new Estimate("1", "1");
     const ei = new EstimateItem('eid', '1');
     ei.code = 'code';
@@ -45,7 +48,7 @@ describe('ModifyCellsCommand', () => {
     beforeEach(() => {
       snackbarService = TestBed.inject(SnackbarService);
       translation = TestBed.inject(TranslocoService);
-      subject = new ModifyCellsCommand(viewState, undoRedoStack, snackbarService, translation, modalAdapter);
+      subject = new ModifyCellsCommand(viewState, undoRedoStack, snackbarService, translation, [modifyCellsModalAdapter, errorMessageModalAdapter]);
     });    
 
     it ("should query and execute", () => {
