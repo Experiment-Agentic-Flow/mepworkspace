@@ -99,7 +99,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.downloadFilesFacade.addDownloads(
       this.getFilesToDownload(),
       DownloadScreenType.ProductPopup,
-      this.previousDownloadsListLength
     );
     this.downloadFilesFacade.downloadsList$.pipe(first()).subscribe((downloadsList) => {
       this.currentDownloadListLength = downloadsList.items.length;

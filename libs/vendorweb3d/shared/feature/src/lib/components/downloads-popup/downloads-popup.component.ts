@@ -165,19 +165,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     if (this.selectedFiles.length) {
       this.addedFiles = this.selectedFiles;
       this.toastFilesCount = this.addedFiles.length;
-
-
-      this.downloadFilesFacade.downloadsList$.pipe(first()).subscribe((downloadsList) => {
-        this.previousDownloadsListLength = downloadsList.items.length;
-      });
-      this.downloadFilesFacade.addDownloads(
-        this.selectedFiles,
-        DownloadScreenType.DownloadPopup,
-        this.previousDownloadsListLength
-      );
-      this.downloadFilesFacade.downloadsList$.pipe(first()).subscribe((downloadsList) => {
-        this.currentDownloadsListLength = downloadsList.items.length;
-      });
+      this.sendToDownloadList(this.selectedFiles);
       this.setupToastConfig(ActionType.AddToDownload);
       this.displayToastNotification();
       this.selectedFiles = [];
@@ -188,20 +176,22 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   addFilesToDownloadList(selectedFileId: string | undefined): void {
     this.selectedFileId = selectedFileId;
     const filesToDownload = this.historyFiles.filter((file) => file.id === selectedFileId);
-    this.downloadFilesFacade.downloadsList$.pipe(first()).subscribe((downloadsList) => {
-      this.previousDownloadsListLength = downloadsList.items.length;
-    });
-    this.downloadFilesFacade.addDownloads(
-      filesToDownload,
-      DownloadScreenType.DownloadPopup,
-      this.previousDownloadsListLength
-    );
-    this.downloadFilesFacade.downloadsList$.pipe(first()).subscribe((downloadsList) => {
-      this.currentDownloadsListLength = downloadsList.items.length;
-    });
+    this.sendToDownloadList(filesToDownload);
     this.setupToastConfig(ActionType.AddToDownload);
     this.displayToastNotification();
     this.selectedFileId = null;
+  }
+
+  sendToDownloadList(files): void {
+    this.downloadFilesFacade.downloadsList$.pipe(first()).subscribe((downloadsList) => {
+      this.previousDownloadsListLength = downloadsList.items.length;
+    });
+
+    this.downloadFilesFacade.addDownloads(files, DownloadScreenType.DownloadPopup);
+
+    this.downloadFilesFacade.downloadsList$.pipe(first()).subscribe((downloadsList) => {
+      this.currentDownloadsListLength = downloadsList.items.length;
+    });
   }
 
   cancelDownload(): void {
@@ -323,9 +313,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.handleBrowserNotSupportedError();
   }
 
-  private setupToastConfig(
-    actionType: ActionType,
-  ): void {
+  private setupToastConfig(actionType: ActionType): void {
     const downloadCount = this.calculateDownloadFileCount();
     console.log(this.toastFilesCount, 'toastFilesCount');
     this.toastConfig = this.toastControlService.getSuccessToastConfig(
