@@ -502,8 +502,6 @@ export class CostLibraryComponent implements OnInit, OnDestroy, AfterViewChecked
         importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibLabor.map(costItem => costItem.fieldName);
       } else if (ct.costCategory === CostCategory.Equipment) {
         importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibLabor.map(costItem => costItem.fieldName);
-        // TODO: remove when we add Equipment Rate Tables
-        importableFieldNames.remove(FieldPath.nameof<Cost>("code"));
       } else {
         importableFieldNames = ItemFormCostRowColumns.genericColInfosCostLib.map(costItem => costItem.fieldName);
       }
