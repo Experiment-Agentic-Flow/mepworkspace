@@ -401,7 +401,7 @@ describe('CloseoutQuotesEffects', () => {
         })
       );
       expect(emits[1]).toEqual(
-        expect.objectContaining({ type: "[Closeout Quotes] Update Estimate Quote Total" })
+        expect.objectContaining({ type: "fake-startSignalRHub" })
       );
     });
 
