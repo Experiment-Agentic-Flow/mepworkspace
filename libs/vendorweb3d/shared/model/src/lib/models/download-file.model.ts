@@ -61,6 +61,7 @@ export interface ScreenDownloads {
   screenType: string;
   addedItemsCount: number;
   testField?: string;
+  previousDownloadsListLength?: number;
 }
 
 export interface DownloadPath {

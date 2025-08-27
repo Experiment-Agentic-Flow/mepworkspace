@@ -18,6 +18,27 @@
   }
 }
 
+.icon-and-message-container {
+  display: flex;
+}
+.icon-container{
+  flex-direction: column;
+  display: flex;
+  justify-content: center;
+}
+.message-container{
+  line-height: 20px;
+}
+
+// .message-container {
+//   display: flex;
+//   align-items: center;
+// }
+
+.link-container {
+  text-align: center;
+}
+
 .error-toast {
   background-color: $red-prog-pale;
 }
