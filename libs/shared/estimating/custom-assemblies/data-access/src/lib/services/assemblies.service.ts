@@ -166,9 +166,9 @@ export class AssembliesService {
     return this.httpClient.post<void>(`${this.assemblyBaseURI}/assemblies/${assemblyHeaderId}/move`, body);
   }
 
-  getUsageCount(assemblyId: string): Observable<number> {
+  getDesignationUsageCount(designationId: string): Observable<number> {
     return this.httpClient.get<number>(
-      `${this.assemblyBaseURI}/assemblies/usage-count/${assemblyId}`
+      `${this.assemblyBaseURI}/assemblies/usage-count/${designationId}`
     );
   }
 }

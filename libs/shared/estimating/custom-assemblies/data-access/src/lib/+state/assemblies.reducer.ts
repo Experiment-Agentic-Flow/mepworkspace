@@ -32,11 +32,12 @@ export interface AssembliesState {
   splitterConfigurations: SplitterConfig[];
   selectedList: ContentList;
   showOrderedContent: boolean;
-  assemblyOrchestrationRequest?: AssemblyOrchestrationRequest; 
+  assemblyOrchestrationRequest?: AssemblyOrchestrationRequest;
   aiSchedules: AISchedule[];
   showAISchedulesPreviewPanel: boolean;
   aiSelectedDrawing: Drawing;
   aiDesignationsOrchestrationRequest?: AiDesignationsOrchestrationRequest; // Request for AI designations
+  selectedDesignationUsageCount: number;
 }
 
 export interface AssembliesPartialState {
@@ -62,7 +63,7 @@ export const initialState: AssembliesState = {
   showAISchedulesPreviewPanel: false,
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
   aiDesignationsOrchestrationRequest: undefined, // Request for AI designations
-  
+  selectedDesignationUsageCount: 0,
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -130,7 +131,7 @@ const assembliesReducer = createReducer(
     };
   }),
 
-  on(AssembliesOrchestratorActions.startUpdateAssembly, 
+  on(AssembliesOrchestratorActions.startUpdateAssembly,
     AssembliesOrchestratorActions.startCreateAssembly,
     (state, action) => {
     return {
@@ -340,7 +341,7 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: false,
   })),
-  on(AssembliesActions.saveAssemblySuccess, 
+  on(AssembliesActions.saveAssemblySuccess,
     AssembliesOrchestratorActions.updateAssemblySuccess,
     AssembliesOrchestratorActions.createAssemblySuccess,
     (state, action) => {
@@ -460,6 +461,10 @@ const assembliesReducer = createReducer(
     ...state,
     showOrderedContent: true,
   })),
+  on(AssembliesActions.getDesignationUsageCountSuccess, (state, action) => ({
+    ...state,
+    selectedDesignationUsageCount: action.usageCount,
+  }))
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

@@ -293,13 +293,13 @@ describe('AssembliesService', () => {
     expect(emits[0]).toBeTruthy();
   });
 
-   describe('getUsageCount', () => {
-    it('should call getUsageCount', () => {
+   describe('getDesignationUsageCount', () => {
+    it('should get designation usage count', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
       const result = [];
-      assembliesService.getUsageCount('assemblyId').subscribe((res) => result.push(res));
+      assembliesService.getDesignationUsageCount('assemblyId').subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne('http://assemblies.service/assemblies/usage-count/assemblyId');
       request.flush('');

@@ -115,14 +115,4 @@ describe('CustomAssembliesApiService', () => {
       expect(aiDesignationsFacade.onShowHideAISChedulesPreviewPanelClicked).toHaveBeenCalled();
     });
   });
-
-  describe('getUsageCount', () => {
-    it('should call getUsageCount from AssembliesService', () => {
-      jest.spyOn(assembliesService, 'getUsageCount');
-
-      const subject = TestBed.inject(CustomAssembliesApiService);
-      subject.getUsageCount('assemblyId');
-      expect(assembliesService.getUsageCount).toHaveBeenCalledWith('assemblyId');
-    });
-  });
 });

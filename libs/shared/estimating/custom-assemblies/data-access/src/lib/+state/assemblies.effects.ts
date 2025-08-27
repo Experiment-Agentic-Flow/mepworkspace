@@ -13,7 +13,7 @@ import {
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { Observable, forkJoin, of } from 'rxjs';
+import { EMPTY, Observable, forkJoin, of } from 'rxjs';
 import { catchError, concatMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 
 import { HttpErrorResponse } from '@angular/common/http';
@@ -252,12 +252,16 @@ export class AssembliesEffects {
       ),
       switchMap(([action, selectedList, selectedAssembly, trackingAssemblyItems]) => {
         let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);
-        let itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: itemRequests, assemblyCategory: action.assemblyCategory };
+        let itemsRequest: ItemsRequest = {
+          assemblyId: selectedAssembly.id,
+          items: itemRequests,
+          assemblyCategory: action.assemblyCategory,
+        };
 
         const replaceAssemblyRequest: ReplaceAssemblyRequest = {
           description: action.name,
           listId: selectedList.id,
-          assemblyType: action.assemblyType
+          assemblyType: action.assemblyType,
         };
 
         //No item changes -> edit only assembly
@@ -362,7 +366,11 @@ export class AssembliesEffects {
             };
 
             let itemRequests = AssembliesHelper.computeItemRequests(action.assemblyItems, trackingAssemblyItems);
-            let itemsRequest: ItemsRequest = { assemblyId: assembly.id, items: itemRequests, assemblyCategory: action.assemblyCategory };
+            let itemsRequest: ItemsRequest = {
+              assemblyId: assembly.id,
+              items: itemRequests,
+              assemblyCategory: action.assemblyCategory,
+            };
 
             return this.assembliesService.saveAssemblyItems(itemsRequest).pipe(
               switchMap((saveItemsResponse) => {
@@ -538,6 +546,22 @@ export class AssembliesEffects {
             return of(AssembliesActions.duplicateAssemblyFailure());
           })
         );
+      })
+    )
+  );
+
+  selectedAssembly$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.selectAssembly),
+      switchMap((action) => {
+        if (action.assemblyCategory === AssemblyCategory.Designation && action.assembly) {
+          return this.assembliesService.getDesignationUsageCount(action.assembly.id).pipe(
+            map((usageCount: number) => {
+              return AssembliesActions.getDesignationUsageCountSuccess({ usageCount });
+            })
+          );
+        }
+        return EMPTY;
       })
     )
   );

@@ -34,10 +34,4 @@ export abstract class CustomAssembliesApi {
    * @param show - Show or hide the AI Schedules preview panel
    */
   abstract onShowHideAISChedulesPreviewPanelClicked(): void;
-
-  /**
-   * Get the usage count for a specific assembly
-   * @param assemblyId - The ID of the assembly
-   */
-  abstract getUsageCount(assemblyId: string): Observable<number>;
 }

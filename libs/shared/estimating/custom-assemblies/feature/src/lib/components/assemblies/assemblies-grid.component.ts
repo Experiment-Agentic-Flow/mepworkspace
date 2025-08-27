@@ -30,7 +30,6 @@ import { Assembly, ContentList, CreateAssemblyRequest } from '@hcworkspace/share
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
-import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assemblies/api';
 
 @Component({
   selector: 'mep-assemblies-grid',
@@ -79,7 +78,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     private mepDialog: MepDialogService,
     private assembliesFacade: AssembliesFacade,
     private contentListManagementApi: ContentListManagementApi,
-    private customAssembliesApi: CustomAssembliesApi,
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]
   ) {
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
@@ -143,7 +141,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
             }, 500);
           } else {
             this.gridOptions.selectedRowKeys = [];
-            this.assembliesFacade.selectAssembly(null);
+            this.assembliesFacade.selectAssembly(null, this.assemblyCategory);
           }
         });
 
@@ -302,21 +300,19 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   };
 
   onSelectionChanged(e) {
-    if (e.selectedRowsData && e.selectedRowsData[0]) {
-      this.assembliesFacade.selectAssembly(e.selectedRowsData[0]);
+    if (!e.selectedRowsData || !e.selectedRowsData[0]) {
+      return;
+    }
+    this.assembliesFacade.selectAssembly(e.selectedRowsData[0], this.assemblyCategory);
 
-      this.deleteAssemblyButtonDisabled$.next(false);
-      this.deleteAssemblyButtonTooltip$.next(this.getDeleteAssemblyButtonTooltipText(true));
+    this.deleteAssemblyButtonDisabled$.next(false);
+    this.deleteAssemblyButtonTooltip$.next(this.getDeleteAssemblyButtonTooltipText(true));
 
-      if (this.assemblyCategory == AssemblyCategory.Designation) {
-        this.customAssembliesApi
-          .getUsageCount(e.selectedRowsData[0].id)
-          .pipe(take(1))
-          .subscribe((count) => {
-            this.deleteAssemblyButtonDisabled$.next(count !== 0);
-            this.deleteAssemblyButtonTooltip$.next(this.getDeleteAssemblyButtonTooltipText(true, count));
-          });
-      }
+    if (this.assemblyCategory == AssemblyCategory.Designation) {
+      this.assembliesFacade.selectedDesignationUsageCount$.pipe(take(1)).subscribe((count) => {
+        this.deleteAssemblyButtonDisabled$.next(count !== 0);
+        this.deleteAssemblyButtonTooltip$.next(this.getDeleteAssemblyButtonTooltipText(true, count));
+      });
     }
   }
 
@@ -338,7 +334,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   onDragStart = (e) => {
     this.draggedRowIndex = e.fromIndex;
     const assembly = this.mepGrid.dxGrid.instance.getDataSource().items()[e.fromIndex];
-    this.assembliesFacade.selectAssembly(assembly);
+    this.assembliesFacade.selectAssembly(assembly, this.assemblyCategory);
   };
 
   ngOnDestroy(): void {
