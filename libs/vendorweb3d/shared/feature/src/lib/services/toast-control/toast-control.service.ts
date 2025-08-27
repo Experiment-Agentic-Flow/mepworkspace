@@ -19,18 +19,15 @@ export class ToastControlService {
     downloadedFilesCount: number,
     previousDownloadsListLength?: number,
     currentDownloadsListLength?: number
-  ): { message: string; itemLengthDiff: number; leftOverItems?: number } {
+  ): { message: string; itemLengthDiff: number } {
     let itemLengthDiff: number;
     let itemWord, itemWord2: string;
     let verb, verb2: string;
     let message: string;
 
     if (currentDownloadsListLength) {
-      const curr = currentDownloadsListLength;
-      const prev = previousDownloadsListLength;
-
-      if (curr > prev) {
-        itemLengthDiff = curr - prev;
+      if (currentDownloadsListLength > previousDownloadsListLength) {
+        itemLengthDiff = currentDownloadsListLength - previousDownloadsListLength;
         itemWord = itemLengthDiff === 1 ? 'item' : 'items';
         verb = itemLengthDiff === 1 ? 'has' : 'have';
 
