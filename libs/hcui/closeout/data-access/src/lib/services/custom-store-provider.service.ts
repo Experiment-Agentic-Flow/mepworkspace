@@ -29,11 +29,13 @@ export class CustomStoreProviderService {
         }
 
         if (key && values.tax !== undefined) {
-          this.closeoutQuotesFacade.updateQuoteTax(estimateId, key, values.tax || 0);
+          if (values.tax === null) values.tax = 0;
+          this.closeoutQuotesFacade.updateQuoteTax(estimateId, key, values.tax);
         }
         
         if (key && values.markup !== undefined) {
-          this.closeoutQuotesFacade.updateQuoteMarkup(estimateId, key, values.markup || 0);
+          if (values.markup === null) values.markup = 0;
+          this.closeoutQuotesFacade.updateQuoteMarkup(estimateId, key, values.markup);
         }
 
         if (key && (values.costAdjPercent !== undefined || values.costAdjAmount !== undefined)) {
