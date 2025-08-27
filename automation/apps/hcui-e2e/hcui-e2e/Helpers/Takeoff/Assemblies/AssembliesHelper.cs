@@ -141,6 +141,8 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
 
     public void OpenAssemblyInSlider(int index)
     {
+      _contentSearchPage.ClickAuditTrailLink();
+
       _auditTrailHelper.SelectAnAssemblyToEdit(index);
 
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();

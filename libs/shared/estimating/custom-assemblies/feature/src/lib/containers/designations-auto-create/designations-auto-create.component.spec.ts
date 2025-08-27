@@ -71,7 +71,7 @@ describe('DesignationsAutoCreateComponent ', () => {
       ],
       providers: [
         { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
-        { provide: AuthenticateApi, useValue: authenticateApi }
+        { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
       ],
@@ -148,28 +148,6 @@ describe('DesignationsAutoCreateComponent ', () => {
     });
   });
 
-  describe('onImportMockDataButtonClicked', () => {
-    it('should call AiDesignationsFacade.onScheduleSelected with a the drawing id, estimateId and snapshot url', () => {
-      aiDesignationsFacade.aiSelectedDrawing = signal({ id: '123', name: 'Test Drawing', isDigitalDrawing: true } as Drawing);
-      estimatesApi.selectedEstimateId = signal('456');
-
-      initComponent();
-      
-      // Spy on the facade method
-      jest.spyOn(aiDesignationsFacade, 'onScheduleSelected');
-      
-      // Call the method with a mock event
-      component.onImportMockDataButtonClicked(new Event('click'));
-      
-      // Verify the facade method was called with the correct ID
-      expect(aiDesignationsFacade .onScheduleSelected).toHaveBeenCalledWith({
-        drawingId: '123',
-        snapshotImageUrl: 'mock-drawing-snapshot-url',
-        estimateId: '456'
-      });
-    });
-  });
-
   describe('onCancelButtonClicked', () => {
     it('should emit cancelButtonClicked event when called', () => {
       initComponent();
@@ -242,23 +220,33 @@ describe('DesignationsAutoCreateComponent ', () => {
       
       expect(cancelSpy).toHaveBeenCalled();
     });
+  });
 
-    describe('onSelectionRectangleSubmit', () => {
-      it('should log message to console when selection rectangle is submitted', () => {
+  describe('onSelectionRectangleSubmit', () => {
+      it('should call AiDesignationsFacade.onScheduleSelected with a the drawing id, estimateId and snapshot url', () => {
+        aiDesignationsFacade.aiSelectedDrawing = signal({ id: '123', name: 'Test Drawing', isDigitalDrawing: true } as Drawing);
+        estimatesApi.selectedEstimateId = signal('456');
+
         initComponent();
         
+        // Spy on the facade method
+        jest.spyOn(aiDesignationsFacade, 'onScheduleSelected');
         // Spy on console.log
         const consoleSpy = jest.spyOn(console, 'log');
         
-        // Call the method
-        component.onSelectionRectangleSubmit();
+        // Call the method with a mock event
+        component.onSelectionRectangleSubmit({ drawingSnapshotUrl: 'mock-drawing-snapshot-url' });
         
-        // Verify console.log was called with the expected message
-        expect(consoleSpy).toHaveBeenCalledWith('Selection rectangle submitted');
-        
-        // Clean up
+        // Verify the facade method was called with the correct ID
+        expect(aiDesignationsFacade .onScheduleSelected).toHaveBeenCalledWith({
+          drawingId: '123',
+          snapshotImageUrl: 'mock-drawing-snapshot-url',
+          estimateId: '456'
+        });
+        expect(consoleSpy).toHaveBeenCalledWith('snapshotUrl', 'mock-drawing-snapshot-url');
+
+         // Clean up
         consoleSpy.mockRestore();
       });
     });
-  });
 });

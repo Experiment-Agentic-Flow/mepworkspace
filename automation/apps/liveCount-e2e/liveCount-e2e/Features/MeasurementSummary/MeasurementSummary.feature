@@ -60,6 +60,9 @@ Scenario: Download Measurement Summary
     When the estimator updates the scale on canvas
     Then the estimator validates the updated quantities in the measurement summary
 
+    When the estimator draws an unlinked length annotation in a rectangular workspace
+    Then the estimator validates the workspace name in the mesaurement summary for the unlinked length
+
     Examples: 
     | unitOfMeasure                | 
     | Imperial (feet, inches)      |
@@ -93,6 +96,9 @@ Scenario: Download Measurement Summary
 
     When the estimator updates the scale on canvas
     Then the estimator validates the updated area quantities in the measurement summary
+
+    When the estimator draws an unlinked area annotation in a polygon workspace
+    Then the estimator validates the workspace name in the mesaurement summary for the unlinked area
 
         Examples: 
     | unitOfMeasure                | 
@@ -132,6 +138,9 @@ Scenario: Download Measurement Summary
 
     When the estimator links an unlinked point group
     Then the estimator validates the link status of the point group
+
+    When the estimator draws an unlinked count annotation in a rectangular workspace
+    Then the estimator validates the workspace name in the mesaurement summary for the unlinked count
 
             Examples: 
     | unitOfMeasure                | 

@@ -13,16 +13,16 @@ import {
   CloseoutQuoteResponse,
   QuoteType,
 } from '../../models';
-import { CloseoutService } from '../../services/closeout.service';
 import * as CloseoutQuotesActions from '../closeout-quotes/closeout-quotes.actions';
 import { CLOSEOUT_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/closeout/tokens';
 import { ISignalRHub, signalrHubUnstarted } from 'ngrx-signalr-core';
 import { ngrxSignalr } from './closeout-quotes.effects';
 import { CloseoutQuotesEffects } from './closeout-quotes.effects';
+import { CloseoutQuotesService } from '../../services/closeout-quotes.service';
 
 describe('CloseoutQuotesEffects', () => {
   let actions: Observable<any>;
-  let closeoutService: CloseoutService;
+  let closeoutQuotesService: CloseoutQuotesService;
 
   const closeoutHubStub = {
     hubName: 'QuotesHub',
@@ -30,8 +30,8 @@ describe('CloseoutQuotesEffects', () => {
   };
 
   beforeEach(() => {
-    closeoutService = MockService(CloseoutService);
-    spyOnAllFunctions(closeoutService);
+    closeoutQuotesService = MockService(CloseoutQuotesService);
+    spyOnAllFunctions(closeoutQuotesService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -40,7 +40,7 @@ describe('CloseoutQuotesEffects', () => {
       ],
       providers: [
         CloseoutQuotesEffects,
-        { provide: CloseoutService, useValue: closeoutService },
+        { provide: CloseoutQuotesService, useValue: closeoutQuotesService },
         provideMockActions(() => actions),
         provideMockStore({ }),
         { provide: CLOSEOUT_HUB_HOST_URI_BASE, useFactory: () => closeoutHubStub },
@@ -54,7 +54,7 @@ describe('CloseoutQuotesEffects', () => {
   
   describe('loadQuotes$', () => {
     it('should dispatch an action to loadQuotesSuccess when loading quotes is successful', () => {
-      const serviceStub = TestBed.inject(CloseoutService);
+      const serviceStub = TestBed.inject(CloseoutQuotesService);
       const subject = TestBed.inject(CloseoutQuotesEffects);
       const responseStub = cold('a', { a: [{ id: 'quoteId', description: 'quote', estimateId: 'estimateId' }] });
       jest.spyOn(serviceStub, 'getQuotes').mockReturnValue(responseStub);
@@ -89,7 +89,7 @@ describe('CloseoutQuotesEffects', () => {
     });
 
     it('should dispatch an action to loadQuotesFailure when there has been error loading quotes', () => {
-      const serviceStub = TestBed.inject(CloseoutService);
+      const serviceStub = TestBed.inject(CloseoutQuotesService);
       const subject = TestBed.inject(CloseoutQuotesEffects);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
@@ -111,7 +111,7 @@ describe('CloseoutQuotesEffects', () => {
 
    describe('quoteCreated$', () => {
     it('should dispatch an action to quoteCreatedSuccess when creating the quote is successful', () => {
-      const serviceStub = TestBed.inject(CloseoutService);
+      const serviceStub = TestBed.inject(CloseoutQuotesService);
       const subject = TestBed.inject(CloseoutQuotesEffects);
 
       const quote: CloseoutQuote = {
@@ -161,7 +161,7 @@ describe('CloseoutQuotesEffects', () => {
     });
 
     it('should dispatch an action to quoteCreatedFailure when there has been error creating the quote', () => {
-      const serviceStub = TestBed.inject(CloseoutService);
+      const serviceStub = TestBed.inject(CloseoutQuotesService);
       const subject = TestBed.inject(CloseoutQuotesEffects);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
@@ -221,7 +221,7 @@ describe('CloseoutQuotesEffects', () => {
 
   describe('updateQuoteCost$', () => {
     it('should dispatch an action to updateQuoteCostSuccess when updating the quote cost is successful', () => {
-      const serviceStub = TestBed.inject(CloseoutService);
+      const serviceStub = TestBed.inject(CloseoutQuotesService);
       const subject = TestBed.inject(CloseoutQuotesEffects);
 
       const quoteId = 'quoteId';
@@ -242,7 +242,7 @@ describe('CloseoutQuotesEffects', () => {
     });
 
     it('should dispatch an action to updateQuoteCostFailure when there has been error updating the quote cost', () => {
-      const serviceStub = TestBed.inject(CloseoutService);
+      const serviceStub = TestBed.inject(CloseoutQuotesService);
       const subject = TestBed.inject(CloseoutQuotesEffects);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
@@ -267,6 +267,141 @@ describe('CloseoutQuotesEffects', () => {
       );
     });
   });
+    
+  describe('disconnectQuotesSignalR$', () => {
+    it('disconnectQuotesSignalR should dispatch a stopSignalRHub action', () => {
+      const subject = TestBed.inject(CloseoutQuotesEffects);
+
+      actions = hot('-a', {
+        a: CloseoutQuotesActions.disconnectQuotesSignalR({ estimateId: 'estId' }),
+      }) as any;
+
+      expect(subject.disconnectQuotesSignalR$).toBeObservable(
+        hot('-a', {
+          a: {            
+            hubName: 'QuotesHub',
+            type: '@ngrx/signalr/stopHub',
+            url: 'http://closeout.service/quotes?estimateId=estId'
+          },
+        })
+      );
+    });
+  });
+
+  describe('updateQuoteTax$', () => {
+    it('should dispatch an action to updateQuoteTaxSent when updating the quote tax is successful', () => {
+      const serviceStub = TestBed.inject(CloseoutQuotesService);
+      const subject = TestBed.inject(CloseoutQuotesEffects);
+
+      const quoteId = 'quoteId';
+      const estimateId = 'estimateId';
+      const tax = 100;
+
+      jest.spyOn(serviceStub, 'updateQuoteTax').mockReturnValue(of(<any>{}));
+
+      actions = hot('-a', {
+        a: CloseoutQuotesActions.updateQuoteTax({estimateId, quoteId, tax }),
+      }) as any;
+
+      expect(subject.updateQuoteTax$).toBeObservable(
+        hot('-a', {
+          a: CloseoutQuotesActions.updateQuoteTaxSent({ quoteId, tax }),
+        })
+      );
+    });
+
+    it('should dispatch an action to updateQuoteTaxFailure when there has been error updating the quote tax', () => {
+      const serviceStub = TestBed.inject(CloseoutQuotesService);
+      const subject = TestBed.inject(CloseoutQuotesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const quoteId = 'quoteId';
+      const estimateId = 'estimateId';
+      const tax = 100;
+
+      const quoteResponse = cold('#', {}, errorResponse);
+      jest.spyOn(serviceStub, 'updateQuoteTax').mockReturnValue(throwError(() => errorResponse));
+      actions = hot('-a', {
+        a: CloseoutQuotesActions.updateQuoteTax({ quoteId, estimateId, tax }),
+      }) as any;
+
+      expect(subject.updateQuoteTax$).toBeObservable(
+        hot('-a', {
+          a: CloseoutQuotesActions.updateQuoteTaxFailure({ quoteId, error: errorResponse }),
+        })
+      );
+    });
+  });
+
+  describe('updateQuoteCostAdjustment$', () => {
+    it('should dispatch an action to updateQuoteCostAdjustmentSent when updating the quote cost adjustment percent is successful', () => {
+      const serviceStub = TestBed.inject(CloseoutQuotesService);
+      const subject = TestBed.inject(CloseoutQuotesEffects);
+
+      const quoteId = 'quoteId';
+      const costAdjPercent = 10;
+
+      jest.spyOn(serviceStub, 'updateQuoteCostAdjustment').mockReturnValue(of(<any>{}));
+
+      actions = hot('-a', {
+        a: CloseoutQuotesActions.updateQuoteCostAdjustment({ estimateId: 'estimateId', quoteId: quoteId, costAdjPercent: costAdjPercent }),
+      }) as any;
+
+      expect(subject.updateQuoteCostAdjustment$).toBeObservable(
+        hot('-a', {
+          a: CloseoutQuotesActions.updateQuoteCostAdjustmentSent({ quoteId: quoteId, costAdjPercent: costAdjPercent }),
+        })
+      );
+    });
+
+    it('should dispatch an action to updateQuoteCostAdjustmentSent when updating the quote cost adjustment amount is successful', () => {
+      const serviceStub = TestBed.inject(CloseoutQuotesService);
+      const subject = TestBed.inject(CloseoutQuotesEffects);
+
+      const quoteId = 'quoteId';
+      const costAdjAmount = 100;
+
+      jest.spyOn(serviceStub, 'updateQuoteCostAdjustment').mockReturnValue(of(<any>{}));
+
+      actions = hot('-a', {
+        a: CloseoutQuotesActions.updateQuoteCostAdjustment({ estimateId: 'estimateId', quoteId: quoteId, costAdjAmount: costAdjAmount }),
+      }) as any;
+
+      expect(subject.updateQuoteCostAdjustment$).toBeObservable(
+        hot('-a', {
+          a: CloseoutQuotesActions.updateQuoteCostAdjustmentSent({ quoteId: quoteId, costAdjAmount: costAdjAmount }),
+        })
+      );
+    });
+
+    it('should dispatch an action to updateQuoteCostAdjustmentFailure when there has been error updating the quote cost adjustment', () => {
+      const serviceStub = TestBed.inject(CloseoutQuotesService);
+      const subject = TestBed.inject(CloseoutQuotesEffects);
+      const errorResponse = new HttpErrorResponse({
+        error: '404 error',
+        status: 404,
+        statusText: 'Not Found',
+      });
+
+      const quoteId = 'quoteId';
+      const costAdjPercent = 10;
+
+      jest.spyOn(serviceStub, 'updateQuoteCostAdjustment').mockReturnValue(throwError(() => errorResponse));
+      actions = hot('-a', {
+        a: CloseoutQuotesActions.updateQuoteCostAdjustment({ estimateId: 'estimateId', quoteId: quoteId, costAdjPercent: costAdjPercent }),
+      }) as any;
+
+      expect(subject.updateQuoteCostAdjustment$).toBeObservable(
+        hot('-a', {
+          a: CloseoutQuotesActions.updateQuoteCostAdjustmentFailure({ quoteId, error: errorResponse }),
+        })
+      );
+    });
+  });
 
   describe('listenToQuoteUpdates$', () => {
     it('should filter the hub', () => {
@@ -284,11 +419,13 @@ describe('CloseoutQuotesEffects', () => {
     });
 
     it('should start hub and handle "QuoteCostUpdated" event', () => {
-      const updateResult:{ quoteId: string; cost: number; netCost: number; quoteTotal: number } = {
+      const updateResult:{ quoteId: string; cost: number; costAdjPercent: number; costAdjAmount: number; netCost: number; quoteTotal: number } = {
         quoteId: 'quoteId',
         cost: 100,
-        netCost: 100,
-        quoteTotal: 100,
+        costAdjPercent: 10,
+        costAdjAmount: 10,
+        netCost: 110,
+        quoteTotal: 110,
       };
 
       const hub: any = {
@@ -327,6 +464,116 @@ describe('CloseoutQuotesEffects', () => {
         CloseoutQuotesActions.updateQuoteCostSuccess({
           quoteId: updateResult.quoteId,
           cost: updateResult.cost,
+          costAdjPercent: updateResult.costAdjPercent,
+          costAdjAmount: updateResult.costAdjAmount,
+          netCost: updateResult.netCost,
+          quoteTotal: updateResult.quoteTotal,
+        })
+      );
+      expect(emits[1]).toEqual(
+        expect.objectContaining({ type: "fake-startSignalRHub" })
+      );
+    });
+
+    it('should start hub and handle "QuoteTaxUpdated" event', () => {
+      const updateResult:{ quoteId: string; tax: number; netCost: number; quoteTotal: number } = {
+        quoteId: 'quoteId',
+        tax: 100,
+        netCost: 100,
+        quoteTotal: 100,
+      };
+
+      const hub: any = {
+        on: jest.fn(),
+      };
+      hub.on.mockImplementation((eventName) => {
+        if (eventName === 'QuoteTaxUpdated') {
+          return of(updateResult);
+        } else {
+          return EMPTY;
+        }
+      });
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+        type: 'fake-startSignalRHub',
+        hub: _hub,
+      }; 
+      }) as any);
+      
+      const emits = []; 
+
+      actions = of(
+        signalrHubUnstarted
+      );
+
+      const subject = TestBed.inject(CloseoutQuotesEffects);
+      
+      subject.listenToQuoteUpdates$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toEqual(
+        CloseoutQuotesActions.updateQuoteTaxSuccess({
+          quoteId: updateResult.quoteId,
+          tax: updateResult.tax,
+          netCost: updateResult.netCost,
+          quoteTotal: updateResult.quoteTotal,
+        })
+      );
+      expect(emits[1]).toEqual(
+        expect.objectContaining({ type: "fake-startSignalRHub" })
+      );
+    });
+    
+    it('should start hub and handle "QuoteCostAdjustmentUpdated" event', () => {
+      const updateResult: { quoteId: string; costAdjPercent: number; costAdjAmount: number; netCost: number; quoteTotal: number } = {
+        quoteId: 'quoteId',
+        costAdjPercent: 10,
+        costAdjAmount: 50,
+        netCost: 100,
+        quoteTotal: 100,
+      };
+
+      const hub: any = {
+        on: jest.fn(),
+      };
+      hub.on.mockImplementation((eventName) => {
+        if (eventName === 'QuoteCostAdjustmentUpdated') {
+          return of(updateResult);
+        } else {
+          return EMPTY;
+        }
+      });
+
+      jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+        const result = callback({ hub });
+        return () => result;
+      }) as any);
+
+      jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+        type: 'fake-startSignalRHub',
+        hub: _hub,
+      }; 
+      }) as any);
+      
+      const emits = []; 
+
+      actions = of(
+        signalrHubUnstarted
+      );
+
+      const subject = TestBed.inject(CloseoutQuotesEffects);
+      
+      subject.listenToQuoteUpdates$.subscribe((e) => emits.push(e));
+      expect(emits[0]).toEqual(
+        CloseoutQuotesActions.updateQuoteCostAdjustmentSuccess({
+          quoteId: updateResult.quoteId,
+          costAdjPercent: updateResult.costAdjPercent,
+          costAdjAmount: updateResult.costAdjAmount,
           netCost: updateResult.netCost,
           quoteTotal: updateResult.quoteTotal,
         })

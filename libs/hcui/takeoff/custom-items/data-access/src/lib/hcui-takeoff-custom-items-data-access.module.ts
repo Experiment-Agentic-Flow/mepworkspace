@@ -9,6 +9,8 @@ import { CustomItemsTakeoffEffects } from './+state/custom-items-takeoff.effects
 import { CUSTOM_ITEMS_TAKEOFF_FEATURE_KEY, customItemsTakeoffReducer } from './+state/custom-items-takeoff.reducer';
 import { CustomItemDataSourceBuilderService } from './services/custom-item-datasource-builder.service';
 import { featureScopeFactory } from './transloco.scope';
+import { CustomItemsTakeoffApi } from '@hcworkspace/takeoff/custom-items/api';
+import { CustomItemsTakeoffApiService } from './api-service/custom-items-takeoff-api.service';
 
 @NgModule({
   imports: [
@@ -25,6 +27,7 @@ import { featureScopeFactory } from './transloco.scope';
       useFactory: featureScopeFactory,
       multi: true,
     },
+    { provide: CustomItemsTakeoffApi, useExisting: CustomItemsTakeoffApiService }
   ],
 })
 export class HcuiTakeoffCustomItemsDataAccessModule {
