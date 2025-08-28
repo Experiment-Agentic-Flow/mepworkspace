@@ -1,11 +1,10 @@
 import { Injectable, inject } from '@angular/core';
 import { select, Store } from '@ngrx/store';
-import { map } from 'rxjs/operators';
 
 import * as CableActions from './cable.actions';
 import * as CableSelectors from './cable.selectors';
 import { CableConfig, CableEuroClassification, CableLength, ConduitTrunkingMaterial, Cpc, CpcOptions, GenericCpcConductor, GroupingArrangement, InstallationMethod, ReducedNeutral, SeparateCpcConductor } from './cable.models';
-import { CalculationStatus, ElectricalConnectionType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ElectricalConnectionType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
 export class CableFacade {
@@ -48,17 +47,6 @@ export class CableFacade {
   hasConnectionValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasConnectionValidationErrors);
   hasGroupingValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasGroupingValidationErrors);
   hasCpcValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasCpcValidationErrors);
-  
-calculationStatus$ = this.store.pipe(
-  select(CableSelectors.calculationStatus),
-  map(status => {
-    if (typeof status === 'string') {
-      // Use the enum indexing syntax to convert string to enum
-      return CalculationStatus[status as keyof typeof CalculationStatus] || CalculationStatus.NotCalculated;
-    }
-    return status;
-  })
-);
 
   inputEnabledSignal = this.store.selectSignal(CableSelectors.isInputEnabled);
   applyEnabled$ = this.store.pipe(select(CableSelectors.isApplyEnabled));

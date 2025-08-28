@@ -49,11 +49,6 @@ export const selectError = createSelector(
     (state: CableState) => state.error ?? null
 );
 
-export const calculationStatus = createSelector(
-    getCableState,
-    (state: CableState) => state.cableEntity?.options?.calculationStatus
-);
-
 export const selectValidationErrors = createSelector(
     getCableState,
     (state: CableState) => state.validationErrors
