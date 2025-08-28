@@ -380,30 +380,11 @@ export class TakeoffOrchestratorEffects {
   startDeleteTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.startDeleteTakeoff),
-      withLatestFrom(this.annotationsFacade.annotationGroups$),
-      map(([action, annotationGroups]) => {
-        let estimateLineItemIdsToDelete = action.deleteItems.estimateLineItemIdList;
-        const annotationGroupIdList = action.deleteItems.annotationGroupIdList;
-        if (annotationGroupIdList != null) {
-          const takeoffIds = new Set<string>();
-          annotationGroupIdList.forEach((groupId) => {
-            const annotationGroup = annotationGroups?.find(
-              (annotationGroup) => annotationGroup.id === groupId
-            ) as AnnotationGroup<TakeoffAnnotation>;
-            if (annotationGroup) {
-              annotationGroup.annotations.forEach((annotation) => {
-                //get all the takeoff ids from an annotation (that represents the fittings or the line item id)
-                takeoffIds.add(annotation.takeoffId);
-              });
-            }
-          });
-          //get the line item id from the action and the fittings ids from the annotation group
-          estimateLineItemIdsToDelete = [...new Set([...action.deleteItems.estimateLineItemIdList, ...takeoffIds])];
-        }
+      map((action) => {
         return TakeoffOrchestratorActions.deleteTakeoff({
           deleteItems: {
-            estimateLineItemIdList: estimateLineItemIdsToDelete,
-            annotationGroupIdList: annotationGroupIdList,
+            estimateLineItemIdList: action.deleteItems.estimateLineItemIdList,
+            annotationGroupIdList: action.deleteItems.annotationGroupIdList,
             estimateId: action.deleteItems.estimateId,
           },
         });

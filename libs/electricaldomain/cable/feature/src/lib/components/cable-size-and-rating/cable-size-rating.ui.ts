@@ -6,12 +6,10 @@ import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/c
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { FormsModule } from '@angular/forms';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { CalculationStatusIndicatorComponent } from "../calculation-status-indicator/calculation-status-indicator.component";
-import { CalculationStatus } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
     selector: 'mep-cable-size-rating-ui',
-    imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatSelectModule, TranslocoDirective, CalculationStatusIndicatorComponent],
+    imports: [CommonModule, FormsModule, OverrideButtonsComponent, MatSelectModule, TranslocoDirective],
     templateUrl: './cable-size-rating.ui.html',
     styleUrls: ['./cable-size-rating.ui.scss']
 })
@@ -20,13 +18,11 @@ export class CableSizeRatingUi {
   size$: Observable<CableSize | undefined>;
   sizeOptions$: Observable<CableSizeOptions | undefined>;
   isInputEnabledSignal: Signal<boolean>;
-  calculationStatus$: Observable<CalculationStatus>;
 
   constructor(private cableFacade: CableFacade) {
     this.size$ = cableFacade.size$;
     this.sizeOptions$ = cableFacade.fetchedSizeOptions$;
     this.isInputEnabledSignal = cableFacade.inputEnabledSignal;
-    this.calculationStatus$ = cableFacade.calculationStatus$;
   }
 
   onUpdateAuto(isAuto: boolean): void {
