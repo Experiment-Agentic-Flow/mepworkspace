@@ -19,8 +19,7 @@
           ></input-label>
 
           <bs-combo-box
-            #calcType
-            [id]="'type'"
+            [id]="id + '-operation-id'"
             [itemsSource]="operationSource"
             height="37px"
             width="100%"
@@ -60,7 +59,7 @@
         <div class="col-auto">
           <custom-checkbox
             id="checkbox-skip"
-            [value]="'skipEmptyCells'"
+            [value]="id + '-skipEmptyCells'"
             [checked]="skipEmptyCells"
             (onCheckbox)="onSkipCheckboxClicked()"
             [disabled]= "false">

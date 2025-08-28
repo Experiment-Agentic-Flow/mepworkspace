@@ -28,7 +28,6 @@ describe('ModifyCellsCommand', () => {
     let estimateViewRecManager = new EstimateViewRecManager(undefined, EstimateItem.typeId, undefined, undefined, new UndoRedoStack());
     estimateViewRecManager.viewRecParent = estimate;
     estimateViewRecManager.estimate = estimate;
-    subject.viewState.viewRecManager = estimateViewRecManager;
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -49,6 +48,7 @@ describe('ModifyCellsCommand', () => {
       snackbarService = TestBed.inject(SnackbarService);
       translation = TestBed.inject(TranslocoService);
       subject = new ModifyCellsCommand(viewState, undoRedoStack, snackbarService, translation, [modifyCellsModalAdapter, errorMessageModalAdapter]);
+      subject.viewState.viewRecManager = estimateViewRecManager;
     });    
 
     it ("should query and execute", () => {
