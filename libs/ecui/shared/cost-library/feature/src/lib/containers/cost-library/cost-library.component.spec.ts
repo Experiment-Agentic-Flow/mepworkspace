@@ -1653,7 +1653,7 @@ describe(CostLibraryComponent.name, () => {
     expect(component.costLibraryItemsImportOptions.mappedItems.length).toBe(0);
   });
 
-  fit('should categorize estimate item fields for cost library import', () => {
+  it('should categorize estimate item fields for cost library import', () => {
     const costTypeLabor = new CostTypeVM();
     costTypeLabor.id = '1';
     costTypeLabor.code = '01:001';
