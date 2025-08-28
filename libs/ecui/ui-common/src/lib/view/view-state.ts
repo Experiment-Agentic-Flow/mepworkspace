@@ -104,8 +104,6 @@ export class ViewState {
 
     initialize(grid: FlexGridUpdatableWrapper) {
         this._grid = grid;
-
-  
     }
 
     get grid(): FlexGridUpdatableWrapper {
