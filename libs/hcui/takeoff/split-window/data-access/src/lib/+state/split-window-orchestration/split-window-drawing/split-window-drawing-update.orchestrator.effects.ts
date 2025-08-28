@@ -1,8 +1,7 @@
 import { Injectable, Signal } from '@angular/core';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import * as GraphicalTakeoffActions from '@hcworkspace/takeoff/graphical/data-access';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../../split-window-flags';
@@ -54,15 +53,6 @@ export class SplitWindowDrawingUpdateOrchestratorEffects {
             updateLineItemsBatch: action.payload.batchToSend,
           });
         }
-      })
-    )
-  );
-
-  broadcastSaveAnnotationGroups$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(SplitWindowBroadcastActions.broadcastSaveAnnotationGroups),
-      map((action) => {
-        return AnnotationCommands.saveAnnotationGroups(action.payload);
       })
     )
   );

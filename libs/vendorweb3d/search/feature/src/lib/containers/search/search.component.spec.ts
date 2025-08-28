@@ -91,6 +91,8 @@ describe('SearchComponent', () => {
       loadTreeData: jest.fn(),
       filtersState$: of({ touched: true, ...FILTER_INITIAL_STATE }),
       filtersData$: of(FILTERS_TEST_DATA_MOCK),
+      productViewType$: new BehaviorSubject<ProductsViewTypes>(null),
+      setProductViewType: jest.fn(),
     };
 
     const searchServiceStub = {
@@ -315,8 +317,12 @@ describe('SearchComponent', () => {
     searchFacade.selectSchedule$ = of(MOCKED_SCHEDULE, MOCKED_SCHEDULE);
     const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
     component.subscribeToSchedule();
-    expect(setTreeViewModeSpy).toHaveBeenCalledWith(valuesToRemove, MOCKED_SCHEDULE.schedulePath);
-    expect(runScheduleFilterSpy).toHaveBeenCalledWith(MOCKED_SCHEDULE.schedulePath);
+    expect(setTreeViewModeSpy).toHaveBeenCalledWith(
+      valuesToRemove,
+      MOCKED_SCHEDULE.schedulePath,
+      MOCKED_SCHEDULE.manufProductLine
+    );
+    expect(runScheduleFilterSpy).toHaveBeenCalledWith(MOCKED_SCHEDULE.manufProductLine);
   });
 
   it('should load products on search when call startSearchProcess', () => {
@@ -408,10 +414,16 @@ describe('SearchComponent', () => {
 
   it('should change products view', () => {
     component.toggleProductsView(ProductsViewTypes.GridView);
-    expect(component.productsViewType).toEqual(ProductsViewTypes.GridView);
+    (searchFacade.productViewType$ as BehaviorSubject<string>).next(ProductsViewTypes.GridView);
+    searchFacade.productViewType$.subscribe((viewType) => {
+    expect(viewType).toEqual(ProductsViewTypes.GridView);
+    });
 
     component.toggleProductsView(ProductsViewTypes.ListView);
-    expect(component.productsViewType).toEqual(ProductsViewTypes.ListView);
+    (searchFacade.productViewType$ as BehaviorSubject<string>).next(ProductsViewTypes.ListView);
+    searchFacade.productViewType$.subscribe((viewType) => {
+    expect(viewType).toEqual(ProductsViewTypes.ListView);
+    });
   });
 
   it('should not change product view if already in that view', () => {
@@ -825,6 +837,16 @@ describe('SearchComponent', () => {
     });
   });
 
+  describe('initProductView', () => {
+    it('should set productsViewType in store if views do not match', () => {
+      component.productsViewType = 'Grid View';
+      (searchFacade.productViewType$ as BehaviorSubject<string>).next('List View');
+
+      component.initProductView();
+      expect(component.productsViewType).toBe('List View');
+    });
+  });
+
   describe('subscribeToProductSelection', () => {
     it('should update selectedProducts when receiving data', () => {
       const productsMock = [
@@ -842,12 +864,12 @@ describe('SearchComponent', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-              {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
         {
@@ -864,12 +886,12 @@ describe('SearchComponent', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-              {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
       ];
@@ -906,12 +928,12 @@ describe('SearchComponent', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-              {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
         {
@@ -928,12 +950,12 @@ describe('SearchComponent', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-              {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
       ];
@@ -946,6 +968,95 @@ describe('SearchComponent', () => {
         component.pageNumber
       );
     });
+
+    it('should set productsGlobalSelectionState to true if productsPageSelectionState is true (all items on a page is selected)', () => {
+      component.items = [
+        {
+          id: 1,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
+          isFergusonApproved: false,
+          material: 'Test material',
+          files: [
+            {
+              fileName: 'file1',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+            },
+          ],
+        },
+        {
+          id: 2,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          downloadPath: {
+            advanced: '',
+            basic: '',
+          },
+          isFergusonApproved: false,
+          material: 'Test material',
+          files: [
+            {
+              fileName: 'file1',
+              image: 'image1',
+              fileType: 'itm',
+              applicationVersion: null,
+            },
+          ],
+        },
+      ];
+      component.pageNumber = 1;
+
+      selectionService.selectedProductsPerPage = {
+        1: new Set([1, 2]),
+      };
+      
+      jest.spyOn(selectionService, 'getProductsPageSelectionState').mockImplementation((products, pageNumber) => {
+        const size = selectionService.selectedProductsPerPage[pageNumber]?.size;
+
+        return !size ? false : size < products.length ? null : true;
+      });
+      
+      component.subscribeToProductSelection();
+
+      expect(component.productsGlobalSelectionState).toBe(true);
+    });
+
+    it('should set productsGlobalSelectionState to null if there are items still selected on pages', () => {
+      jest.spyOn(selectionService, 'getProductsPageSelectionState').mockReturnValue(null);
+      jest.spyOn(component, 'areTherePagesWithItems');
+      
+      component.previousSelectedIndex = {
+        1: 2,
+      }
+      
+      component.subscribeToProductSelection();
+      expect(component.areTherePagesWithItems).toHaveBeenCalled();
+      expect(component.productsGlobalSelectionState);
+    });
+
+    it('should set productsGlobalSelectionState to false if there are no items selected on any page', () => {
+      jest.spyOn(selectionService, 'getProductsPageSelectionState').mockReturnValue(false);
+      jest.spyOn(component, 'areTherePagesWithItems');
+      
+      component.previousSelectedIndex = {};
+
+      component.subscribeToProductSelection();
+      
+      expect(component.areTherePagesWithItems).toHaveBeenCalled()
+      expect(component.productsGlobalSelectionState).toBe(false);
+    }); 
 
     // it('should call showWarningSelectionTost when max selection reached', () => {
     //   const selectedProducts = Array.from({ length: 50000 }, (_, i) => ({

@@ -17,7 +17,7 @@
           [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing()"
           [showExpandCollapseButton]="showExpandCollapseButton()"
           (activeToolbarItemChange)="onStandardToolbarItemChange($event)"
-          (toggleCollapseButton)="onToggleCollapseButton($event)"
+          [(isChevronDown)]="isTakeoffContainerCollapsed"
         ></mep-takeoff-toolbar>
       </div>
 
@@ -35,11 +35,8 @@
   @if (activeTakeoffLayoutMode === takeoffLayoutModes.SplitAuditTrail) {
     <div class="view-container">
       <div class="split-container h-100">
-        <as-split direction="vertical" [useTransition]="true">
-          <as-split-area
-            id="takeoffCanvasSplitArea"
-            [size]="splitConfig.isContainerVisible ? splitConfig.size : splitConfig.collapsedSize"
-          >
+        <as-split direction="vertical" [useTransition]="true" (dragEnd)="onDragEnd($event)">
+          <as-split-area id="takeoffCanvasSplitArea" [size]="canvasSize()">
             <div class="search-panel h-100">
               <div class="search-toolbar">
                 <mep-takeoff-toolbar
@@ -55,11 +52,11 @@
                   [allowCombinePrimaryDrawing]="allowCombinePrimaryDrawing()"
                   [showExpandCollapseButton]="showExpandCollapseButton()"
                   (activeToolbarItemChange)="onSplitViewSearchItemChange($event)"
-                  (toggleCollapseButton)="onToggleCollapseButton($event)"
+                  [(isChevronDown)]="isTakeoffContainerCollapsed"
                 >
                 </mep-takeoff-toolbar>
               </div>
-              <div class="search-content h-100">
+              <div class="search-content">
                 <mep-takeoff-container-switcher
                   [containerType]="activeSearchContainer"
                   [hasGraphicalTakeoff]="hasGraphicalTakeoff()"
@@ -67,10 +64,7 @@
               </div>
             </div>
           </as-split-area>
-          <as-split-area
-            id="takeoffBottomPanelSplit"
-            [size]="splitConfig.isContainerVisible ? 100 - splitConfig.size : 100 - splitConfig.collapsedSize"
-          >
+          <as-split-area id="takeoffBottomPanelSplit" [size]="bottomPanelSize()">
             <div class="audit-trail-panel h-100">
               <div class="audit-trail-content h-100">
                 <mep-takeoff-audit-trail

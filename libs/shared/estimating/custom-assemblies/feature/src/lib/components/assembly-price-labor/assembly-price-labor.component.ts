@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 
 import { AssemblyPriceLaborGridComponent } from '../assembly-price-labor-grid/assembly-price-labor-grid.component';
 import { featureScopeFactory } from '../../transloco.scope';

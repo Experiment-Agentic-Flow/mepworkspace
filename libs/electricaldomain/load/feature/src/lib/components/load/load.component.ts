@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit, Signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit, Signal, LOCALE_ID } from '@angular/core';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -12,12 +12,14 @@ import {
   applyLoadChanges,
   getLoadOptions,
 } from '@hcworkspace/electricaldomain/load/data-access';
-import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { Observable, of, Subscription } from 'rxjs';
 import { loader } from '../../transloco.scope';
 import { setupTransloco } from 'libs/electricaldomain/common/data-access/src/lib/transloco.helper';
+import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 defineCustomElements();
 @Component({
@@ -44,9 +46,15 @@ defineCustomElements();
             loader: loader,
         }),
         { provide: LoadFacade },
+        LocaleService,
+        {
+            provide: LOCALE_ID,
+            useFactory: (localeService: LocaleService) => localeService.getLocale(),
+            deps: [LocaleService]
+        }
     ]
 })
-export class LoadComponent implements OnDestroy {
+export class LoadComponent {
   public loadId: string;
   public projectId: string;
   isLoaded$: Observable<boolean>;
@@ -85,12 +93,8 @@ export class LoadComponent implements OnDestroy {
     setupTransloco(translocoService, lang);
     console.log('Load Language set to: ', translocoService.getActiveLang());
 
-    this.subscriptions.push(this.loadFacade.isLoaded$.subscribe((isloaded) => (this.loaded = isloaded)));
-    this.subscriptions.push(route.params.subscribe((routeParams) => this.routeChangesHandler(routeParams)));
-  }
-
-  ngOnDestroy(): void {
-    this.subscriptions.forEach((subscription) => subscription.unsubscribe());
+    this.loadFacade.isLoaded$.pipe(takeUntilDestroyed()).subscribe((isloaded) => (this.loaded = isloaded));
+    route.params.pipe(takeUntilDestroyed()).subscribe((routeParams) => this.routeChangesHandler(routeParams));
   }
 
   private routeChangesHandler(routeParams: Params): void {

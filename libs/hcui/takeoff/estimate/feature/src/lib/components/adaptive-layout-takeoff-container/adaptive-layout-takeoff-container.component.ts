@@ -1,6 +1,8 @@
 import {
+  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   effect,
   ElementRef,
@@ -9,20 +11,22 @@ import {
   input,
   OnInit,
   Output,
+  signal,
   ViewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
-import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { TakeoffContainersStorage, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
+import { IOutputData } from 'angular-split';
 import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 import { TakeoffAuditTrailComponent } from '../takeoff-audit-trail/takeoff-audit-trail.component';
 
-export type TakeoffContainersStorage = {
-  isContainerVisible: boolean;
-  size: number;
-  collapsedSize?: number;
-};
+const DEFAULT_AREA_SIZE = 50;
+const DEFAULT_COLLAPSE_SIZE_PERCENT = 4.58; // 4.58% of the total height
 
 @Component({
   selector: 'mep-adaptive-layout-takeoff-container',
@@ -31,7 +35,11 @@ export type TakeoffContainersStorage = {
   standalone: false,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
+export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterViewInit {
+  private readonly localStorageService = inject(LocalStorageService);
+
+  // Note: The type mismatch warning in HTML between TakeoffContainerType and ToolbarOptions
+  // is intentionally not addressed as this relates to legacy layout mode scheduled for removal.
   activeContainer = input<TakeoffContainerType>();
   isPanelOpen = input<boolean>(true);
   isQuantityReadOnly = input<boolean>(false);
@@ -41,7 +49,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   isTakeoffBottomPanelDisabled = input<boolean>(false);
   hasGraphicalTakeoff = input<boolean>(false);
   showExpandCollapseButton = input<boolean>(true);
-
   isSplitAuditTrailMode = input<boolean>(false);
 
   @Output() takeoffToolbarMenuClicked = new EventEmitter<TakeoffContainerType>();
@@ -49,14 +56,12 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
 
   @ViewChild('splitViewAuditTrail') splitViewAuditTrail: TakeoffAuditTrailComponent;
   @ViewChild('takeoffToolbar', { read: ElementRef }) takeoffToolbarRef: ElementRef;
-
+  takeoffContainersStorageKey = '';
   takeoffLayoutModes = TakeoffLayoutMode;
   ToolbarOptions = ToolbarOptions;
-  private readonly DEFAULT_AREA_SIZE = 50;
-  splitConfig: TakeoffContainersStorage = {
-    isContainerVisible: true,
-    size: this.DEFAULT_AREA_SIZE
-  };
+  private splitConfig = signal<TakeoffContainersStorage>(null);
+  collapsedSize = DEFAULT_COLLAPSE_SIZE_PERCENT;
+  isTakeoffContainerCollapsed = signal<boolean | undefined>(undefined);
 
   get activeSearchContainer(): TakeoffContainerType {
     return this.mapToolbarOptionToContainerType(this.activeSearchToolbarItem);
@@ -64,7 +69,9 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
 
   private coreTakeoffFacade: CoreTakeoffFacade = inject(CoreTakeoffFacade);
   private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
+  private mepAuthenticationApi = inject(AuthenticateApi);
   private destroyRef = inject(DestroyRef);
+  private gridRefreshService = inject(GridRefreshService);
 
   activeTakeoffLayoutMode: TakeoffLayoutMode = TakeoffLayoutMode.Standard;
   activeSearchToolbarItem: ToolbarOptions = ToolbarOptions.Favorites;
@@ -75,21 +82,43 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
   readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
 
+  canvasSize = computed(() => {
+    return this.splitConfig().isContainerVisible && this.splitConfig().size !== undefined
+      ? this.splitConfig().size
+      : this.collapsedSize;
+  });
+  bottomPanelSize = computed(() => 100 - this.canvasSize());
+
   constructor() {
-    effect(() => {
-      if (
-        this.activeContainer() === TakeoffContainerType.AuditTrail &&
-        this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail
-      ) {
-        queueMicrotask(() => this.refreshAuditTrail());
-      }
-    });
+    this.takeoffContainersStorageKey = `takeoff-containers-user-state-${this.mepAuthenticationApi.userId()}`;
+    const splitConfig: TakeoffContainersStorage = this.localStorageService.get(this.takeoffContainersStorageKey) || {
+      isContainerVisible: true,
+      size: DEFAULT_AREA_SIZE,
+    };
+    this.splitConfig.set(splitConfig);
 
     effect(() => {
       // This will run only when isSplitAuditTrailMode() changes
       this.isSplitAuditTrailMode();
       this.updateTakeoffLayoutMode();
     });
+
+    effect(() => {
+      if (this.isTakeoffContainerCollapsed() === undefined) {
+        return;
+      }
+
+      if (this.isTakeoffContainerCollapsed()) {
+        this.collapseTakeoffArea();
+      } else {
+        this.expandTakeoffArea();
+      }
+      this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig());
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.isTakeoffContainerCollapsed.set(!this.splitConfig().isContainerVisible);
   }
 
   ngOnInit(): void {
@@ -124,6 +153,9 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
 
   onSplitViewSearchItemChange(toolbarItem: ToolbarOptions): void {
     this.activeSearchToolbarItem = toolbarItem;
+    if (this.isTakeoffContainerCollapsed()) {
+      this.isTakeoffContainerCollapsed.set(false);
+    }
     this.takeoffToolbarMenuClicked.emit(this.activeSearchContainer);
   }
 
@@ -152,7 +184,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
     }
   }
 
-  refreshAuditTrail(): void {
+  private refreshAuditTrail(): void {
     if (this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail && this.splitViewAuditTrail) {
       this.splitViewAuditTrail.refreshAuditTrail();
     }
@@ -161,25 +193,38 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit {
   collapseTakeoffArea(): void {
     const toolbarElement = this.takeoffToolbarRef?.nativeElement as HTMLElement | undefined;
     const splitContainerElement = toolbarElement?.closest('.split-container') as HTMLElement | undefined;
-
-    this.splitConfig.isContainerVisible = false;
     const percent = Math.min(
       100,
       Math.max(0, (toolbarElement.offsetHeight / splitContainerElement.offsetHeight) * 100)
     );
-    this.splitConfig.collapsedSize = percent;
-    this.refreshAuditTrail();
+    this.collapsedSize = percent;
+
+    this.splitConfig.update((current) => ({
+      ...current,
+      isContainerVisible: false,
+    }));
+    this.refreshGridWithoutDataReload();
   }
 
   expandTakeoffArea(): void {
-    this.splitConfig.isContainerVisible = true;
+    this.splitConfig.update((current) => ({
+      ...current,
+      isContainerVisible: true,
+    }));
   }
 
-  onToggleCollapseButton(isCollapsed: boolean): void {
-    if (isCollapsed) {
-      this.collapseTakeoffArea();
-    } else {
-      this.expandTakeoffArea();
+  onDragEnd(e: IOutputData) {
+    this.splitConfig.update((current) => ({
+      ...current,
+      size: (e.sizes[0] as number) || DEFAULT_AREA_SIZE,
+    }));
+    this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig());
+    this.refreshGridWithoutDataReload();
+  }
+
+  private refreshGridWithoutDataReload(): void {
+    if (this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail) {
+      this.gridRefreshService.triggerGridRefreshWithoutDataReload();
     }
   }
 }

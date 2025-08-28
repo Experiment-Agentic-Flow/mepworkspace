@@ -5,7 +5,7 @@ import { Subject } from 'rxjs';
 import { finalize } from 'rxjs/operators';
 
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { SharedMepEmailService } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { MepEmailModel } from '@hcworkspace/shared-platform-mep-email-model';
 import { StateService } from '../../application-services/state.service';

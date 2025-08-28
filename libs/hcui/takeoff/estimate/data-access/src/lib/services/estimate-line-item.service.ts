@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Inject, Injectable } from '@angular/core';
+import { inject, Inject, Injectable } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyPriceLabor, CalculateAssemblyPriceLaborRequest } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
@@ -7,7 +7,7 @@ import { WbsUpdate } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api'; //accessToken?
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import DataSource from 'devextreme/data/data_source';
@@ -19,11 +19,14 @@ import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { AuditTrailLoadService } from './audit-trail-load.service';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
+
 @Injectable({
   providedIn: 'root',
 })
 export class EstimateLineItemService {
   auditTrailDataSource: DataSource;
+  private estimateItemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
 
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
@@ -91,7 +94,14 @@ export class EstimateLineItemService {
   }
 
   replaceEstimateLineItem(request) {
-    return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/replace`, request);
+    return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/replace`, request).pipe(
+      tap(() => {
+        // Notify when an item was replaced
+        if (request && request.itemId) {
+          this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
+        }
+      })
+    );
   }
 
   getItemsCount(estimateId: string, lineItemId: string, sizeString: string) {

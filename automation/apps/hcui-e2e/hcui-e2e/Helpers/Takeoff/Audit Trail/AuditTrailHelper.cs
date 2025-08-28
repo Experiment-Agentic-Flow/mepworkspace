@@ -1,5 +1,6 @@
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
+using hcui_e2e.Pages.WBS;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -21,8 +22,11 @@ namespace hcui_e2e.Helpers.AuditTrail
     private string _scenarioRegionIndustry;
     private Spinners _spinner;
     private WaitHelper _waitHelper;
+    private WBSComboAndSliderPage _wbsComboAndSliderPage;
 
-    public AuditTrailHelper(AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage, Spinners spinner, WaitHelper waitHelper, AssertHelper.AssertHelper assertHelper, ScenarioContext scenarioContext, ProjectHelper projectHelper)
+    public AuditTrailHelper(AuditTrailPage auditTrailPage, ContentSearchPage contentSearchPage,
+      Spinners spinner, WaitHelper waitHelper, AssertHelper.AssertHelper assertHelper,
+      ScenarioContext scenarioContext, ProjectHelper projectHelper, WBSComboAndSliderPage wbsComboAndSliderPage)
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
@@ -32,6 +36,7 @@ namespace hcui_e2e.Helpers.AuditTrail
       _scenarioContext = scenarioContext;
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       _projectHelper = projectHelper;
+      _wbsComboAndSliderPage = wbsComboAndSliderPage;
     }
 
     public void ClickAuditTrailAndWait()
@@ -54,7 +59,6 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void ClickOnDuplicateIconForSelectingMultipleItems()
     {
-      _auditTrailPage.ClickAuditTrailLink();
       _auditTrailPage.ClickOnMultiDuplicateAllItems();
       _auditTrailPage.ClickDuplicateButton();
     }
@@ -71,8 +75,6 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void MultiDuplicateSelectedItemsInAuditTrail(int noofLineItems)
     {
-      _waitHelper.PowerNap("large");
-      _auditTrailPage.ClickAuditTrailLink();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
       _auditTrailPage.ClickDuplicateButton();
@@ -184,7 +186,7 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void EditCountAndLengthQuantityFromAuditTrail(string countQuantity, string lengthQuantity, int index)
     {
-      _contentSearchPage.ClickAuditTrailLink();
+      _wbsComboAndSliderPage.CloseManageWbsPanel();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailPage.ClickOnCountQuantity(index);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -198,7 +200,7 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void EditCountQuantityFromAuditTrail(string quantity, int index)
     {
-      _contentSearchPage.ClickAuditTrailLink();
+      _wbsComboAndSliderPage.CloseManageWbsPanel();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailPage.ClickOnCountQuantity(index);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -208,7 +210,7 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void EditLengthQuantityFromAuditTrail(string quantity, int index)
     {
-      _contentSearchPage.ClickAuditTrailLink();
+      _wbsComboAndSliderPage.CloseManageWbsPanel();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailPage.ClickOnLengthQuantity(index);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -218,7 +220,6 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void EditWbsFromAuditTrail(string newWbs)
     {
-      _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailPage.SelectWbs(newWbs);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -233,7 +234,6 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void SelectAnAssemblyToEdit(int index)
     {
-      _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailPage.ClickOnLineItem(index);
       _auditTrailPage.WaitForEditAssemblyIconToBeClickableAndVisible();

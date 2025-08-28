@@ -1,50 +1,50 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
-import { featureScopeFactory } from '../transloco.scope';
-import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
-import { Observable, Subject, combineLatest, filter, of, take, takeUntil } from 'rxjs';
-import { ActivatedRoute, Router } from '@angular/router';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { TypicalsFacade, HcuiTypicalsDataAccessModule } from '@hcworkspace/hcui/typicals/data-access';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TypicalItemsGridComponent } from '../typical-items-grid/typical-items-grid.component';
-import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
+import { ActivatedRoute, Router } from '@angular/router';
+import { HcuiTypicalsDataAccessModule, TypicalsFacade } from '@hcworkspace/hcui/typicals/data-access';
 import { CreateTypicalRequest, TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { cloneDeep, isEqual } from 'lodash';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
+import { DxPopupModule, DxTooltipModule } from 'devextreme-angular';
+import { cloneDeep, isEqual } from 'lodash';
+import { NgxTrimDirectiveModule } from 'ngx-trim-directive';
+import { Observable, Subject, combineLatest, filter, of, take, takeUntil } from 'rxjs';
+import { featureScopeFactory } from '../transloco.scope';
+import { TypicalItemsGridComponent } from '../typical-items-grid/typical-items-grid.component';
+import { WorkBreakdownQuantityGridComponent } from '../work-breakdown-quantity-grid/work-breakdown-quantity-grid.component';
 
 @Component({
-    selector: 'manage-typicals',
-    templateUrl: './manage-typicals.component.html',
-    styleUrl: './manage-typicals.component.scss',
-    imports: [
-        CommonModule,
-        DxPopupModule,
-        TranslocoDirective,
-        DxTooltipModule,
-        FormsModule,
-        ReactiveFormsModule,
-        SharedUserInterfaceMepDialogModule,
-        SharedUserInterfaceMepSpinnerModule,
-        NgxTrimDirectiveModule,
-        TypicalItemsGridComponent,
-        WorkBreakdownQuantityGridComponent,
-        HcuiTypicalsDataAccessModule,
-    ],
-    providers: [
-        {
-            provide: TRANSLOCO_SCOPE,
-            useFactory: featureScopeFactory,
-            multi: true,
-        },
-    ],
-    schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  selector: 'manage-typicals',
+  templateUrl: './manage-typicals.component.html',
+  styleUrl: './manage-typicals.component.scss',
+  imports: [
+    CommonModule,
+    DxPopupModule,
+    TranslocoDirective,
+    DxTooltipModule,
+    FormsModule,
+    ReactiveFormsModule,
+    SharedUserInterfaceMepDialogModule,
+    SharedUserInterfaceMepSpinnerModule,
+    NgxTrimDirectiveModule,
+    TypicalItemsGridComponent,
+    WorkBreakdownQuantityGridComponent,
+    HcuiTypicalsDataAccessModule,
+  ],
+  providers: [
+    {
+      provide: TRANSLOCO_SCOPE,
+      useFactory: featureScopeFactory,
+      multi: true,
+    },
+  ],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ManageTypicalsComponent implements OnInit, OnDestroy {
   TYPICALS_OUTLET_NAME = 'aux';
@@ -241,6 +241,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   submitEditTypical() {
     this.isSpinnerVisible$ = of(true);
     let deletedLineItemIdsWithLinkedAnnotations: string[] = [];
+    let annotationGroupIdsToDelete: string[] = [];
 
     if (!isEqual(this.wbsTags, this.typicalDefinition.tags)) {
       this.editTypicalRequest.tags = this.wbsTags;
@@ -251,14 +252,22 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
         this.estimateLineItemIds.includes(item.id)
       );
 
-      deletedLineItemIdsWithLinkedAnnotations = this.typicalDefinition.items
+      this.typicalDefinition.items
         .filter(
           (item) =>
             item.isAutomaticFitting === null && !this.estimateLineItemIds.includes(item.id) && item.annotationGroupId
         )
-        .map((item) => item.id);
+        .forEach((item) => {
+          deletedLineItemIdsWithLinkedAnnotations.push(item.id);
+          annotationGroupIdsToDelete.push(item.annotationGroupId);
+        });
     }
-    this.typicalsFacade.editTypical(this.editTypicalRequest, deletedLineItemIdsWithLinkedAnnotations, this.estimateId);
+    this.typicalsFacade.editTypical(
+      this.editTypicalRequest,
+      deletedLineItemIdsWithLinkedAnnotations,
+      annotationGroupIdsToDelete,
+      this.estimateId
+    );
   }
 
   onCategoryChanged(category: { id: string; name: string }) {

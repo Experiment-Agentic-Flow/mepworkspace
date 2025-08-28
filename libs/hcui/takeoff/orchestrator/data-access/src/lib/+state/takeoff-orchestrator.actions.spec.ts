@@ -30,13 +30,13 @@ describe('TakeoffOrchestrator Actions', () => {
     ).toBe('[TakeoffOrchestrator] Create Component Line Items Annotations');
   });
 
-  it('should return createAssemblyLineItemAnnotation action', () => {
+  it('should return createAssemblyLineItemAnnotations action', () => {
     expect(
-      TakeoffOrchestratorActions.createAssemblyLineItemAnnotation({
-        annotationGroup: {} as any,
+      TakeoffOrchestratorActions.createAssemblyLineItemAnnotations({
+        annotationGroups: [{} as any],
         lineItem: {} as any,
       }).type
-    ).toBe('[TakeoffOrchestrator] Create Assembly Line Item Annotation');
+    ).toBe('[TakeoffOrchestrator] Create Assembly Line Item Annotations');
   });
 
   it('should return unlinkLineItemAnnotation action', () => {
@@ -161,24 +161,6 @@ describe('TakeoffOrchestrator Actions', () => {
     });
   });
 
-  it('should return updateScaleSuccess action', () => {
-    expect(TakeoffOrchestratorActions.updateScaleSuccess({ drawingId: '' }).type).toBe(
-      '[TakeoffOrchestrator] Update Estimate Line Items Scale Success'
-    );
-  });
-
-  it('should return updateScaleFailure action', () => {
-    expect(TakeoffOrchestratorActions.updateScaleFailure({ message: '' }).type).toBe(
-      '[TakeoffOrchestrator] Update Estimate Line Items Scale Failure'
-    );
-  });
-
-  it('should return updateScaleCompleted action', () => {
-    expect(TakeoffOrchestratorActions.updateScaleCompleted().type).toBe(
-      '[TakeoffOrchestrator] Update Estimate Line Items Scale Completed'
-    );
-  });
-
   it('should return updateTakeoff action', () => {
     expect(
       TakeoffOrchestratorActions.updateTakeoff({
@@ -283,6 +265,30 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
+  it('should return includeAnnotation action', () => {
+    expect(
+      TakeoffOrchestratorActions.includeAnnotation({
+        updateTakeoffInformation: {
+          estimateId: 'estimateId',
+          estimateLineItemQuantityUpdates: [
+            {
+              estimateLineItemId: 'lineItemId',
+              length: 10,
+              count: 2,
+            },
+          ],
+          annotationGroups: [],
+        },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Include Annotation');
+  });
+
+  it('should return includeAnnotationFailed action', () => {
+    expect(TakeoffOrchestratorActions.includeAnnotationFailed({ errorMessage: 'error' }).type).toBe(
+      '[TakeoffOrchestrator] Include Annotation Failed'
+    );
+  });
+
   it('should return updateTakeoffByScaleChangeSuccess action', () => {
     expect(
       TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
@@ -296,7 +302,7 @@ describe('TakeoffOrchestrator Actions', () => {
     const drawingId = 'drawing-123';
     const action = TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
       errorMessage: errorMessage,
-      drawingId: drawingId
+      drawingId: drawingId,
     });
 
     expect(action.type).toBe('[TakeoffOrchestrator] Update Takeoff By Scale Change Failed');
@@ -305,32 +311,37 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   describe('Edit Typical actions', () => {
-    it('should return editTypical action', () => {
-      expect(
-        TakeoffOrchestratorActions.editTypical({
-          editTypicalRequest: {
-            estimateId: 'estimateId',
-            editTypicalData: {
-              typicalHeaderId: 'typicalHeaderId',
-              typicalHeaderName: 'Test Typical',
-              categoryId: 'categoryId',
-              categoryName: 'categoryName',
-              items: [],
-              tags: []
-            },
-            deletedLineItemIdsWithLinkedAnnotations: ['item1', 'item2']
+    it('should create editTypical action with correct payload and type', () => {
+      const payload = {
+        editTypicalRequest: {
+          estimateId: 'estimateId',
+          editTypicalData: {
+            typicalHeaderId: 'typicalHeaderId',
+            typicalHeaderName: 'Test Typical',
+            categoryId: 'categoryId',
+            categoryName: 'categoryName',
+            items: [],
+            tags: [],
           },
-        }).type
-      ).toBe('[TakeoffOrchestrator] Edit Typical');
+          annotationGroupIdsToDelete: ['annotation1', 'annotation2'],
+        },
+      };
+      const action = TakeoffOrchestratorActions.editTypical(payload);
+      expect(action.type).toBe('[TakeoffOrchestrator] Edit Typical');
+      expect(action.editTypicalRequest).toEqual(payload.editTypicalRequest);
     });
 
-    it('should return editTypicalSuccess action', () => {
-      expect(
-        TakeoffOrchestratorActions.editTypicalSuccess({
-          success: true,
-          typicalHeaderId: 'typicalHeaderId',
-        }).type
-      ).toBe('[TakeoffOrchestrator] Edit Typical Success');
+    it('should create editTypicalSuccess action with all properties', () => {
+      const payload = {
+        success: true,
+        typicalHeaderId: 'typicalHeaderId',
+        deletedAnnotationGroupIds: ['a1', 'a2'],
+      };
+      const action = TakeoffOrchestratorActions.editTypicalSuccess(payload);
+      expect(action.type).toBe('[TakeoffOrchestrator] Edit Typical Success');
+      expect(action.success).toBe(true);
+      expect(action.typicalHeaderId).toBe('typicalHeaderId');
+      expect(action.deletedAnnotationGroupIds).toEqual(['a1', 'a2']);
     });
 
     it('should return editTypicalFailed action', () => {
@@ -340,5 +351,29 @@ describe('TakeoffOrchestrator Actions', () => {
         }).type
       ).toBe('[TakeoffOrchestrator] Edit Typical Failed');
     });
+  });
+
+  it('should return modifyAnnotations action', () => {
+    expect(
+      TakeoffOrchestratorActions.modifyAnnotations({
+        updateTakeoffInformation: {
+          estimateId: 'estimateId',
+          estimateLineItemQuantityUpdates: [
+            {
+              estimateLineItemId: 'lineItemId',
+              length: 10,
+              count: 2,
+            },
+          ],
+          annotationGroups: [],
+        },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Modify Annotations');
+  });
+
+  it('should return modifyAnnotationsFailed action', () => {
+    expect(TakeoffOrchestratorActions.modifyAnnotationsFailed({ errorMessage: 'error' }).type).toBe(
+      '[TakeoffOrchestrator] Modify Annotations Failed'
+    );
   });
 });

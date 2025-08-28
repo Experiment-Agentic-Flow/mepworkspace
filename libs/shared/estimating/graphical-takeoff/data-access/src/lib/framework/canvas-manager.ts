@@ -1,4 +1,5 @@
 import { Injectable, effect } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationGroup,
@@ -46,7 +47,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
@@ -135,7 +136,8 @@ export class CanvasManager {
     private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private annotationsApi: AnnotationsApi
   ) {
     fabricExtensionsService.initialize();
 
@@ -150,14 +152,12 @@ export class CanvasManager {
       }
     });
 
-    effect(
-      () => {
-        const toolActive = Boolean(sharedGraphicalTakeoffFacade.canvasTool());
-        if (toolActive) {
-          this.clearSelection();
-        }
+    effect(() => {
+      const toolActive = Boolean(sharedGraphicalTakeoffFacade.canvasTool());
+      if (toolActive) {
+        this.clearSelection();
       }
-    );
+    });
 
     effect(() => {
       sharedGraphicalTakeoffFacade.canvasTool(); // value not used; reset selection on any tool change
@@ -453,6 +453,7 @@ export class CanvasManager {
   private tryContinueMultiPageRun(selectedDrawing: Drawing) {
     const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
     if (multiPageRunInfo && selectedDrawing.id !== multiPageRunInfo.revisionId) {
+      this.annotationsApi.resetCurrentAnnotationGroup();
       switch (multiPageRunInfo.groupType) {
         case AnnotationGroupType.manualCountTakeoff: {
           this.sharedGraphicalTakeoffFacade.setCanvasTool({ name: AnnotationGroupType.manualCountTakeoff }, false);
@@ -1283,7 +1284,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     ActiveCanvas.foregroundCanvas.fire(Constants.EVENTS.endRun, { continueRun: continueRun });
     this.resumeActiveTool();
-  }   
+  }
 
   undoInRun() {
     ActiveCanvas.canvas.fire(Constants.EVENTS.undoInRun);
@@ -1388,6 +1389,10 @@ export class CanvasManager {
         this.utilities.setObjectSpecialStyle(newShape);
 
         ActiveCanvas.canvas.add(newShape);
+
+        const { workspaceId } = this.workspaceUtil.getDetailScale(newShape);
+        newShape.workspaceId = workspaceId;
+
         resultsToSave.push(newShape);
       }
     }

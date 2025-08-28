@@ -107,7 +107,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.Merge
       PointCoords[] xyPointCoordsDeselect = { new(500, 500) };
 
       _waitHelper.PowerNap("large");
-      MergeLinkedManualCountAnnotation(85, 85, xyPointCoordsMerge);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsMerge);
       _assertHelper.CanvasToasterAssertHelper(_expectedToasterMessage);
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsDeselect);

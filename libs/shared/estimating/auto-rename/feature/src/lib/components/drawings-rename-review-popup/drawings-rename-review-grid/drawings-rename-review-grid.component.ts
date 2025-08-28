@@ -1,26 +1,26 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { catchError, map, switchMap, takeUntil } from 'rxjs/operators';
-import { Observable, Subject, combineLatest, of } from 'rxjs';
-import dxDataGrid, { EditorPreparingEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
-import dxCheckBox, { InitializedEvent, ValueChangedEvent } from 'devextreme/ui/check_box';
 import { AbstractControl, ValidationErrors } from '@angular/forms';
+import dxCheckBox, { InitializedEvent, ValueChangedEvent } from 'devextreme/ui/check_box';
+import dxDataGrid, { EditorPreparingEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
+import { Observable, Subject, combineLatest, of } from 'rxjs';
+import { catchError, map, switchMap, takeUntil } from 'rxjs/operators';
 
-import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { DrawingRename } from '@hcworkspace/shared/estimating/auto-rename/model';
+import { MEPGridComponent, MEPGridOptions, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { cloneDeep } from 'lodash';
+import { DrawingsRenameReviewGridExtensionMethods } from './configuration/drawing-rename-review-grid-extension-methods';
 import { DrawingsRenameReviewGridColumnDefinition } from './configuration/drawings-rename-review-grid-column-definition';
 import { DrawingsRenameReviewGridConfig } from './configuration/drawings-rename-review-grid.config';
-import { DrawingsRenameReviewGridExtensionMethods } from './configuration/drawing-rename-review-grid-extension-methods';
-import { cloneDeep } from 'lodash';
-import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Component({
   selector: 'mep-drawings-rename-review-grid',
   templateUrl: './drawings-rename-review-grid.component.html',
   styleUrls: ['./drawings-rename-review-grid.component.scss'],
   providers: [DrawingsRenameReviewGridConfig, DrawingsRenameReviewGridColumnDefinition],
-  standalone: false
+  standalone: false,
 })
 export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;
@@ -57,7 +57,7 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
       });
   }
 
-  private onEditorStart(e: { data: DrawingRename }) {
+  private onEditingStart(e: { data: DrawingRename }) {
     this.currentEditedCell = e.data;
   }
 
@@ -137,7 +137,7 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
   private configureGridOptions() {
     this.gridOptions = this.gridConfig.getGridOptions();
     this.gridOptions.extensionMethods = createExtensionMethods(<DrawingsRenameReviewGridExtensionMethods>{
-      checkIfNameIsUnique: this.uniqueNameValidator.bind(this),
+      checkIfNameAndNumberIsUnique: this.uniqueDrawingNameAndNumberValidator.bind(this),
       saveNewDrawingNameAndNumber: this.saveNewDrawingNameAndNumber.bind(this),
     });
     this.gridOptions.editing.allowUpdating = false;
@@ -145,7 +145,7 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
     this.gridOptions.height = '100%';
     this.gridOptions.keyExpr = 'id';
     this.gridOptions.onEditorPreparing = this.onEditorPreparing.bind(this);
-    this.gridOptions.onEditingStart = this.onEditorStart.bind(this);
+    this.gridOptions.onEditingStart = this.onEditingStart.bind(this);
     this.gridOptions.onSelectionChanged = this.onSelectionChanged.bind(this);
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.selection.mode = 'multiple';
@@ -161,34 +161,46 @@ export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
     this.drawingsRenameReviewPopupFacade.drawingNameAndNumberOverwritten(cell.data, newDrawingName, newNumberText);
   }
 
-  uniqueNameValidator = (control: AbstractControl): Observable<ValidationErrors | null> => {
+  uniqueDrawingNameAndNumberValidator = (
+    drawingNameControl: AbstractControl,
+    drawingNumberControl: AbstractControl
+  ): Observable<ValidationErrors | null> => {
+    const drawingName = drawingNameControl.value?.trim();
+    const drawingNumber = drawingNumberControl.value?.trim();
+
     return combineLatest([
-      this.checkIfNameExistsInAutoRenameResult(control.value),
-      this.checkIfNameExistsInEstimate(control.value),
+      this.checkIfNameAndNumberExistsInAutoRenameResult(drawingName, drawingNumber),
+      this.checkIfNameAndNumberExistsInEstimate(drawingName, drawingNumber),
     ]).pipe(
       map(([nameExistsInAutoRenameResult, nameExistsInEstimate]) => {
-        return nameExistsInAutoRenameResult || nameExistsInEstimate ? { nameExists: true } : null;
+        return nameExistsInAutoRenameResult || nameExistsInEstimate ? { duplicateNameAndNumber: true } : null;
       }),
       catchError(() => of(null))
     );
   };
 
-  private checkIfNameExistsInAutoRenameResult(name: string): Observable<boolean> {
+  private checkIfNameAndNumberExistsInAutoRenameResult(name: string, number: string): Observable<boolean> {
+    const drawingNameAndNumberToCheck = number ? `${number} - ${name}` : name;
+
     return this.drawingsRenameReviewPopupFacade.renameDrawings$.pipe(
       switchMap((renameDrawings: DrawingRename[]) => {
         const renameDrawingsWithoutCurrentEditedCell = renameDrawings.filter(
           (renameDrawing) => renameDrawing.id !== this.currentEditedCell.id
         );
-        const found = renameDrawingsWithoutCurrentEditedCell.find(
-          (renameDrawing) => renameDrawing.extractedDrawingName === name
-        );
+        const found = renameDrawingsWithoutCurrentEditedCell.find((rd) => {
+          const renamedDrawingNameAndNumber = rd.extractedNumberText
+            ? `${rd.extractedNumberText} - ${rd.extractedDrawingName}`
+            : rd.extractedDrawingName;
+
+          return renamedDrawingNameAndNumber === drawingNameAndNumberToCheck;
+        });
         return found ? of(true) : of(false);
       })
     );
   }
 
-  private checkIfNameExistsInEstimate(name: string): Observable<boolean> {
-    return this.drawingsApi.checkDrawingNameExists(name);
+  private checkIfNameAndNumberExistsInEstimate(name: string, numberText: string): Observable<boolean> {
+    return this.drawingsApi.checkDrawingNameAndNumberExists(this.currentEditedCell.id, name, numberText);
   }
 
   ngOnDestroy(): void {

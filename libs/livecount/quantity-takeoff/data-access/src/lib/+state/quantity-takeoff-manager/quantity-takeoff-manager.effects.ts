@@ -4,8 +4,6 @@ import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.action
 import { catchError, concatMap, exhaustMap, filter, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
-import { TranslocoService } from '@ngneat/transloco';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
@@ -17,8 +15,6 @@ export class QuantityTakeoffManagerEffects {
     private actions$: Actions,
     private quantityTakeoffService: QuantityTakeoffService,
     private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
-    private toastService: MepToastService,
-    private translocoService: TranslocoService,
     private featureFlagsApi: FeatureFlagsApi
   ) {}
 
@@ -26,14 +22,11 @@ export class QuantityTakeoffManagerEffects {
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.itemDelete),
       concatMap((action) =>
-        this.quantityTakeoffService.deleteTakeoffItem(action.id).pipe(
-          map((quantityTakeoffIds) => {
-            return QuantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds: quantityTakeoffIds });
+        this.quantityTakeoffService.updateTakeoffItem(action.deleteRequest).pipe(
+          map(() => {
+            return QuantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds : [action.deleteRequest.id] });
           }),
           catchError(() => {
-            this.toastService.error(
-              this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed')
-            );
             return of(QuantityTakeoffManagerAction.itemDeleteFailed());
           })
         )
@@ -58,7 +51,7 @@ export class QuantityTakeoffManagerEffects {
           );
         }
 
-        return of(QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value: [row.model3DItemIdIndex.idx] }));
+        return of(QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value: [row.model3DItemIdIndex?.idx] }));
       })
     )
   );
@@ -83,18 +76,6 @@ export class QuantityTakeoffManagerEffects {
       map(() => {
         return QuantityTakeoffManagerAction.setDrawingSelected({ drawingSelected: true });
       })
-    )
-  );
-
-  loadActiveProperties$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.loadActiveProperties),
-      switchMap(({ estimateId }) =>
-        this.quantityTakeoffService.getActiveProperties(estimateId).pipe(
-          map((activeProperties) => QuantityTakeoffManagerAction.loadActivePropertiesSuccess({ activeProperties })),
-          catchError((error) => of(QuantityTakeoffManagerAction.loadActivePropertiesFailure({ error })))
-        )
-      )
     )
   );
 
@@ -142,7 +123,6 @@ export class QuantityTakeoffManagerEffects {
       ofType(QuantityTakeoffManagerAction.publishTakeoffData),
       exhaustMap(({ takeoffDataPublishRequest }) =>
         this.quantityTakeoffOPFSService.loadEstimateItems(
-          takeoffDataPublishRequest.estimateId,
           takeoffDataPublishRequest.activeColumns
         ).pipe(
           switchMap((connectFileItems) =>

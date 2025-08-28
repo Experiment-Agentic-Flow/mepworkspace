@@ -74,10 +74,11 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
     }
 
-    public void CommonStepsToLinkAnnotation(bool navigateToPrimaryDrawingWindow = false)
+    public void CommonStepsToLinkAnnotation(bool navigateToPrimaryDrawingWindow = false, bool necessaryOnlyGraphical = false)
     {
+      if (necessaryOnlyGraphical)
+        _auditTrailPage.ClickAuditTrailLink();
       _auditTrailPage.ClickOnLineItem(0);
-
       _linkAndUnlinkAnnotationPage.IsUnlinkAnnotationEnabled();
       _linkAndUnlinkAnnotationPage.IsLinkItemFromAnnotationIconEnabled();
       _linkAndUnlinkAnnotationPage.ClickLinkAnnotation();
@@ -96,13 +97,19 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
     }
 
-    public void CommonStepsToUnlinkAnnotation()
+    public void CommonStepsToUnlinkAnnotation(string windowName)
     {
-      _spinner.WaitForBigBlueSpinnerToBeVisible();
+      // Determine if we're in split window mode based on the window name parameter
+      bool inSplitWindow = !string.IsNullOrEmpty(windowName) && windowName.ToLower() == "split-window-takeoff";
 
+      _spinner.WaitForBigBlueSpinnerToBeVisible();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
 
-      _contentSearchPage.ClickAuditTrailLink();
+      // Only navigate to audit trail if not in split window mode
+      if (!inSplitWindow)
+      {
+        _auditTrailPage.ClickAuditTrailLink();
+      }
 
       _auditTrailPage.WaitForItemDescriptionToBeVisible();
 

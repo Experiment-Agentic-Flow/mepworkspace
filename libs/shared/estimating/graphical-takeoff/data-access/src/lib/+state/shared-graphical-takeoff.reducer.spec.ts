@@ -4,6 +4,7 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
+  MiscFabricGroupType,
   MODES,
   MultiPageRunInfo,
   PendingCalibration,
@@ -14,6 +15,7 @@ import {
 import { Action } from '@ngrx/store';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 import { initialSharedGraphicalTakeoffState, sharedGraphicalTakeoffReducer } from './shared-graphical-takeoff.reducer';
+import { takeLast } from 'rxjs';
 
 describe('SharedGraphicalTakeoff Reducer', () => {
   describe('setCanvasTool', () => {
@@ -86,6 +88,42 @@ describe('SharedGraphicalTakeoff Reducer', () => {
       );
 
       expect(result.canvasTool).toBe(undefined);
+    });
+  });
+
+  describe('saveSelectionRectangle', () => {
+    it('should save the selection rectangles coords', () => {   
+      const rectCoords = {
+        tl: { x: 50, y: 50 },
+        tr: { x: 100, y: 20 },
+      };
+      
+      const patternCoords = {
+        tl: { x: 70, y: 90 },
+        tr: { x: 200, y: 30 },
+      };
+
+      const action =  SharedGraphicalTakeoffActions.saveSelectionRectangle({rectangleToSave: {rectCoords, patternCoords}});
+      const result = sharedGraphicalTakeoffReducer(initialSharedGraphicalTakeoffState, action);
+
+      expect(result.selectionRectangle).toEqual({
+        rectCoords: rectCoords,
+        patternCoords: patternCoords,
+      });
+    });
+  });
+
+   describe('cancelSelectionRectangle', () => {
+    it('should set the selection rectangle to null', () => {
+      const action = SharedGraphicalTakeoffActions.cancelSelectionRectangle();
+      const state  = {
+        ...initialSharedGraphicalTakeoffState,
+        selectionRectangle: { rectCoords: { tl: { x: 50, y: 50 }}, patternCoords: { tl: { x: 70, y: 90 }} },
+      };
+
+      const result = sharedGraphicalTakeoffReducer(state, action);
+
+      expect(result.selectionRectangle).toEqual(null);
     });
   });
 

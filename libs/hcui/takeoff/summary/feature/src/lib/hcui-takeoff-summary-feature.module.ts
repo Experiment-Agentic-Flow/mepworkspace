@@ -20,8 +20,8 @@ import {
 } from 'devextreme-angular';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SendQuoteComponent } from './components/send-quote/send-quote.component';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { SharedContactsUiModule } from '@hcworkspace/shared-platform-mep-contacts-ui';
@@ -54,6 +54,7 @@ import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-in
 import { HcuiTakeoffSummaryDataAccessModule } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { SharedUserInterfaceMepProgressDialogModule } from '@hcworkspace/shared/user-interface/mep-progress-dialog';
 import { SharedUserInterfaceMepNotificationCardModule } from '@hcworkspace/shared/user-interface/mep-notification-card';
+import { SummaryItemTypeGroupingTemplateComponent } from './components/summary-grid/templates/summary-item-type-grouping-template.component';
 
 export const summaryRoutes: Route[] = [
   {
@@ -154,6 +155,7 @@ export const summaryRoutes: Route[] = [
     SummaryWbsGroupingTemplateComponent,
     SummarySupplierGroupingTemplateComponent,
     SummaryDescriptionCellTemplateComponent,
+    SummaryItemTypeGroupingTemplateComponent,
   ],
   exports: [
     SummaryComponent,

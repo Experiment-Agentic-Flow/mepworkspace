@@ -1,7 +1,7 @@
 import { Component, Input, EventEmitter, Output, input, computed, inject, WritableSignal, signal, ViewChild, ElementRef } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-drawing-selection',

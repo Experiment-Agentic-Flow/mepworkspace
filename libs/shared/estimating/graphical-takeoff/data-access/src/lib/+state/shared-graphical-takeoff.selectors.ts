@@ -35,6 +35,7 @@ export const getPendingCalibration = createSelector(getCanvasTool, (canvasTool) 
 );
 
 export const getLoadedDrawing = createSelector(getSharedGraphicalTakeoffState, (state) => state.loadedDrawing);
+export const getSelectionRectangle = createSelector(getSharedGraphicalTakeoffState, (state) => state.selectionRectangle);
 
 export const getLoadedDrawingName = createSelector(
   getSharedGraphicalTakeoffState,

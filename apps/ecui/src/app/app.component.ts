@@ -16,7 +16,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { CompanySetupFacade } from './+state/company-setup/company-setup.facade';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
+import { TranslocoEvents, TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { filter, takeUntil, takeWhile, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from './app.constants';
@@ -396,7 +396,6 @@ export class AppComponent implements OnInit, OnDestroy {
 
     // Listen estimate grid info name changes and update 2d takeoff page state and title bar
     this.multiWindowManager.multiWindowMessage$.pipe(takeUntil(this.unsubscribe)).subscribe((value: Message) => {
-      console.log("App component received message:", value);
       if (value.event === 'renameEstimate') {
         let estimate: MEPEstimateDto = value.data.estimate;
         this.estimatesFacade.updateEstimate(estimate);

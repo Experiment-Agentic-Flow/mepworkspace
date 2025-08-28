@@ -1,6 +1,6 @@
 <div *ngIf="(areManufacturersLoading$ | async) || (areCategoriesLoading$ | async)" class="loading-spinner-container">
-  <div [mepSpinner]="true" mepSpinnerSize="large"></div>
-  <div class="loading-spinner-text">Loading...</div>
+    <div [mepSpinner]="true" mepSpinnerSize="large"></div>
+    <div class="loading-spinner-text">Loading...</div>
 </div>
 
 <div class="header-wrapper">
@@ -37,3 +37,4 @@
 <mep-file-replacement-popup *ngIf="isFileReplacePopupVisible$ | async"></mep-file-replacement-popup>
 <mep-report-fitting-issues-popup *ngIf="isReportFittingIssuesPopupVisible$ | async"></mep-report-fitting-issues-popup>
 <mep-request-status-popup *ngIf="isRequestStatusPopupVisible$ | async"></mep-request-status-popup>
+<mep-download-inprogress-popup *ngIf="isDownloadInProgressPopupVisible$ | async"></mep-download-inprogress-popup>

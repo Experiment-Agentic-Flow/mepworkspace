@@ -12,8 +12,8 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsItemRowComponent } from '../wbs-item-row/wbs-item-row.component';
 import { WbsItemsContainerComponent } from '../wbs-items-container/wbs-items-container.component';
-import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { WbsComponent } from '../../containers/wbs/wbs.component';
 import {
   WbsHierarchy, 

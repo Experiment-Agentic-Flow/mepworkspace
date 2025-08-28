@@ -10,7 +10,7 @@ import { OrdersComponent } from './containers/orders/orders.component';
 import { OrderDetailsComponent } from './components/order-details/order-details.component';
 import { OrderItemsComponent } from './components/order-items/order-items.component';
 import { OrderItemsCellTemplateComponent } from './components/order-items/templates/order-items-cell-template.component';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { OrderSelectionComponent } from './components/order-selection/order-selection.component';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -30,7 +30,7 @@ import {
 } from 'devextreme-angular';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { QuoteAndOrderListComponent } from './containers/quote-and-order-list/quote-and-order-list.component';
 import { MyQuotesAndOrdersComponent } from './containers/my-orders/my-quotes-and-orders.component';
 import { OrderListGridComponent } from './components/order-list-grid/order-list-grid.component';

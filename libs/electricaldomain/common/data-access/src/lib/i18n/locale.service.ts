@@ -1,11 +1,17 @@
 import { Injectable } from '@angular/core';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserLang } from '@jsverse/transloco';
 import { registerLocaleData } from '@angular/common';
 
 // Import locale data
 import localeEn from '@angular/common/locales/en';
 import localeDe from '@angular/common/locales/de';
 import localeNl from '@angular/common/locales/nl';
+
+// Import locale constants
+import { languageDutch, languageGerman, languageEnglishGB } from '../common.constants';
+
+// Array of supported languages
+const SUPPORTED_LANGUAGES = [languageDutch, languageGerman, languageEnglishGB] as const;
 
 /**
  * Service responsible for handling locale settings across ElectricalDomain components
@@ -26,27 +32,19 @@ export class LocaleService {
    */
   private registerAllLocales(): void {
     // Register locale data for different languages
-    registerLocaleData(localeEn, 'en-GB');
-    registerLocaleData(localeDe, 'de');
-    registerLocaleData(localeNl, 'nl');
+    registerLocaleData(localeEn, languageEnglishGB);
+    registerLocaleData(localeDe, languageGerman);
+    registerLocaleData(localeNl, languageDutch);
     
     console.log('LocaleService: All locales registered successfully');
   }
   /**
    * Gets the appropriate locale string based on the browser language
-   * Maps browser language codes to their corresponding locales
+   * Returns the browser language or defaults to English
    */
   getLocale(): string {
-    // Map language codes to their corresponding locale
-    const localeMap: Record<string, string> = {
-      'nl': 'nl',
-      'nl-NL': 'nl',
-      'de': 'de',
-      'de-DE': 'de'
-    };
-    
-    const lang = getBrowserCultureLang();
-    // Return the mapped locale or default to en-GB
-    return localeMap[lang] || 'en-GB';
+    const lang = getBrowserLang() || languageEnglishGB;
+
+    return SUPPORTED_LANGUAGES.includes(lang as any) ? lang : languageEnglishGB;
   }
 }

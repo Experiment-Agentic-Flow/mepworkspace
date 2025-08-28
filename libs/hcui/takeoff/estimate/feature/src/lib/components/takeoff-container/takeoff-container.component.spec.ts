@@ -18,7 +18,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TakeoffAuditTrailComponent, TakeoffToolbarItemsService } from '@hcworkspace/takeoff/estimate/feature';
 import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffToolbarComponent, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TakeoffContainerSwitcherComponent } from '../takeoff-container-switcher/takeoff-container-switcher.component';
@@ -37,7 +37,7 @@ describe('TakeoffContainerComponent', () => {
       showAssembliesTakeoff: signal(false),
       showEstimateAssembliesTakeoff: signal(true),
       showRecommendedTakeoff: signal(false),
-      designationsEnabled: signal(true),
+            designationsEnabled: signal(true),
     };
 
     TestBed.configureTestingModule({
@@ -77,6 +77,7 @@ describe('TakeoffContainerComponent', () => {
   function createComponent() {
     fixture = TestBed.createComponent(TakeoffContainerComponent);
     component = fixture.componentInstance;
+    component.isChevronDownButton.set(true);
     fixture.detectChanges();
   }
 
@@ -130,7 +131,9 @@ describe('TakeoffContainerComponent', () => {
     const expectedId = '123456';
     fixture = TestBed.createComponent(TakeoffContainerComponent);
     component = fixture.componentInstance;
+    component.isChevronDownButton.set(true);
     fixture.detectChanges();
+
 
     const selectedItemIdSpy = jest.spyOn(component.selectItemIdFromAuditTrail, 'emit');
     component.onSelectItemId(expectedId);
@@ -163,20 +166,4 @@ describe('TakeoffContainerComponent', () => {
     });
   });
 
-  describe('onToggleCollapseButton', () => {
-    [true, false].forEach((isCollapsed) => {
-      it(`should emit toggleCollapseButton with ${isCollapsed} when called with ${isCollapsed}`, () => {
-        // Arrange
-        createComponent();
-        const toggleCollapseButtonSpy = jest.spyOn(component.toggleCollapseButton, 'emit');
-
-        // Act
-        component.onToggleCollapseButton(isCollapsed);
-
-        // Assert
-        expect(toggleCollapseButtonSpy).toHaveBeenCalledWith(isCollapsed);
-        expect(toggleCollapseButtonSpy).toHaveBeenCalledTimes(1);
-      });
-    });
-  });
 });

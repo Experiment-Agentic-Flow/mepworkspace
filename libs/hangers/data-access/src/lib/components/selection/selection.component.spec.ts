@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelectionComponent } from './selection.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DistributionRouter } from '../../distribution-router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { SelectionService } from './selection.service';
@@ -132,7 +132,7 @@ describe('SelectionComponent', () => {
     };
 
     const requestHandler = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-    const expectedResult = new Promise<any>(() => null);
+    const expectedResult = Promise.resolve(null);
     const expectedNumberOfSelectedElement = 0;
     const expectedNumberOfSelectedSystems = 0;
     const requestHandlerSpy = jest.spyOn(requestHandler, 'sendRequestAsync').mockReturnValue(expectedResult);

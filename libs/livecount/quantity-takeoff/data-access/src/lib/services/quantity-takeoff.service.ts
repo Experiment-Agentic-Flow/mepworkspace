@@ -6,7 +6,7 @@ import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Observable, of } from 'rxjs';
 import { ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ChangeSetDetails, ChangeSetUpdateRequest } from '../models/change-set-details';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
@@ -39,7 +39,7 @@ export class QuantityTakeoffService {
     const jobId = this.estimatesApi.selectedEstimateId();
     const params = new HttpParams().set('jobId', jobId);
     return this.httpClient.post<boolean>(
-      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/publishTakeoffData`,
+      `${this.quantityTakeoffBaseURI}/takeoffItems/publishTakeoffData`,
       connectFileItems,
       { headers: this.getHeaders(), params }
     );

@@ -17,10 +17,8 @@ import { LiveCountLegacyHttpApi } from '../../utils/livecount-legacy-http.api';
 import { LiveCountSignalrApi } from '../../utils/livecount-signalr.api';
 import { Logger } from '../../utils/logger';
 import {
-  lcInternalJobsV1ApiUrl,
-  lcInternalJobsV1ApiUrls,
-  lcInternalMeasurementsV1ApiUrl,
-  lcInternalMeasurementsV1ApiUrls,
+  lcInternalApiUrl,
+  lcInternalApiUrls,
   lcLegacyApiUrl,
   lcLegacyApiUrls,
   lcSignalrUrl,
@@ -44,11 +42,8 @@ export class MainComponent {
   readonly livecountUrls = livecountUrls;
   readonly livecountUrl = livecountUrl;
 
-  readonly lcInternalJobsApiUrls = lcInternalJobsV1ApiUrls;
-  readonly lcInternalJobsApiUrl = lcInternalJobsV1ApiUrl;
-
-  readonly lcInternalMeasurementsApiUrls = lcInternalMeasurementsV1ApiUrls;
-  readonly lcInternalMeasurementsApiUrl = lcInternalMeasurementsV1ApiUrl;
+  readonly lcInternalApiUrls = lcInternalApiUrls;
+  readonly lcInternalApiUrl = lcInternalApiUrl;
 
   readonly lcLegacyApiUrls = lcLegacyApiUrls;
   readonly lcLegacyApiUrl = lcLegacyApiUrl;
@@ -66,10 +61,11 @@ export class MainComponent {
   readonly logger = new Logger();
 
   readonly signalrApi = new LiveCountSignalrApi(this.logger);
-  readonly httpApi = new LiveCountLegacyHttpApi();
+  readonly legacyHttpApi = new LiveCountLegacyHttpApi();
 
   readonly internalApi = new LiveCountInternalApi();
 
+  readonly jsonLegacyDrawingsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonLegacyDrawingsDialog');
   readonly jsonJobsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonJobsDialog');
   readonly jsonMeasurementsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonMeasurementsDialog');
 
@@ -81,6 +77,12 @@ export class MainComponent {
         untracked(() => this.setJobActive());
       }
     });
+  }
+
+  clearJob() {
+    this.jobId.set('');
+    localStorage.removeItem('jobId');
+    location.href = '/login';
   }
 
   setJobActive() {
@@ -103,7 +105,7 @@ export class MainComponent {
       return;
     }
 
-    this.httpApi
+    this.legacyHttpApi
       .createJob(jobId, jobName)
       .then(async (response) => {
         if (!response.ok) {
@@ -117,6 +119,26 @@ export class MainComponent {
         console.error('Failed to create job', error);
         alert(`Failed to create job\n${error?.message || error}`);
       });
+  }
+
+  readonly getLegacyDrawingsRequest = signal<RequestResult<any[]>>({ status: 'none' });
+
+  getLegacyDrawings() {
+    this.legacyHttpApi
+      .getDrawingsByJobId(this.jobId())
+      .then(async (response) => {
+        if (!response.ok) {
+          throw new Error(await response.text());
+        }
+        const data = (await response.json()).data;
+        this.getLegacyDrawingsRequest.set({ status: 'success', data });
+      })
+      .catch((error) => {
+        this.getLegacyDrawingsRequest.set({ status: 'error', message: error?.message || String(error) });
+      });
+
+    this.getLegacyDrawingsRequest.set({ status: 'pending' });
+    this.jsonLegacyDrawingsDialog()?.nativeElement.showModal();
   }
 
   readonly jobsInitialRequest = (page: { index: number; size: number }) => {

@@ -1,8 +1,8 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -12,6 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class ContactsPanelComponent{
   private currentSelectedContact: Contact;
+  @ViewChild('companyInput') companyInput: ElementRef<HTMLInputElement>;
 
   @Input() isSpinnerVisible: boolean;
   @Input() isPanelOpen: boolean;
@@ -120,6 +121,7 @@ export class ContactsPanelComponent{
     } else {
       this.dialogResult(this.reset.bind(this), false);
     }
+    this.focusCompanyInput();
   }
 
   private resetAndPatch() {
@@ -149,6 +151,12 @@ export class ContactsPanelComponent{
     }
     const contact: Contact = this.getContactFromForm();
     this.saveContact.emit(contact);
+  }
+
+  private focusCompanyInput(): void {
+    if (this.companyInput?.nativeElement) {
+      this.companyInput.nativeElement.focus();
+    }
   }
 
   private getContactFromForm(): Contact {

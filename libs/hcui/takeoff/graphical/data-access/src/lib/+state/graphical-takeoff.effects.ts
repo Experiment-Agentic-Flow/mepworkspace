@@ -1,12 +1,11 @@
 import { Injectable, Signal } from '@angular/core';
-import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
-import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
+import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { ActionType, AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { combineLatest, concat, forkJoin, of } from 'rxjs';
 import { catchError, filter, map, switchMap, take, tap } from 'rxjs/operators';
@@ -156,49 +155,6 @@ export class GraphicalTakeoffEffects {
           actionType: action.actionType,
         });
       })
-    )
-  );
-
-  updateTakeoffSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorEvents.updateTakeoffSuccess),
-      map((action) => {
-        this.toastService.success(
-          this.translocoService.translate('graphicalTakeoffFeature.takeoff.updateTakeoffSuccess')
-        );
-        return GraphicalTakeoffActions.updateTakeoffSuccess({
-          annotationGroupSaveObjects: action.annotationGroupSaveObjects,
-        });
-      })
-    )
-  );
-
-  updateTakeoffFailed$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorEvents.updateTakeoffFailed),
-      map(() => {
-        this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
-        return GraphicalTakeoffActions.updateTakeoffFailed();
-      })
-    )
-  );
-
-  updateTakeoffByScaleChangeSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorEvents.updateTakeoffByScaleChangeSuccess),
-      map((action) => {
-        return GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess({
-          drawingId: action.drawingId,
-          newScale: action.newScale,
-        });
-      })
-    )
-  );
-
-  reloadAnnotationsOnScaleChangeSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(GraphicalTakeoffActions.updateTakeoffByScaleChangeSuccess),
-      map(() => AnnotationCommands.reloadAnnotationGroups())
     )
   );
 }

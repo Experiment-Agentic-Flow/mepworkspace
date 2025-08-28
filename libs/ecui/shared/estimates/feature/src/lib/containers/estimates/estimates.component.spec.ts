@@ -2,10 +2,10 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of, throwError } from 'rxjs';
 
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import {
   EstimateError,
   EstimateItemService,
@@ -377,8 +377,8 @@ describe('EstimatesComponent', () => {
     dto.id = '1';
     dto.name = 'Test Estimate';
     const payload = new MEPEstimateCustomPayload();    
-    payload.estimate.projectSize = 3000;
-    payload.estimate.projectUnit = 'm2';
+    payload.jobEstimate.jobSize = 3000;
+    payload.jobEstimate.jobUnit = 'm2';
     dto.customPayload = payload.toString();
     component.estimates = [dto];
   }
@@ -586,8 +586,8 @@ describe('EstimatesComponent', () => {
 
     const payload = new MEPEstimateCustomPayload();
 
-    payload.estimate.projectSize = 10000;
-    payload.estimate.projectUnit = 'sqft';
+    payload.jobEstimate.jobSize = 10000;
+    payload.jobEstimate.jobUnit = 'sqft';
     payload.wbs.attributeWbsTypeIds = [estWt.id];
     payload.wbs.alternateWbsTypeIds = [estWt.id];
 

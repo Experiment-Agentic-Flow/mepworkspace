@@ -18,7 +18,7 @@ import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { lastValueFrom, map, take } from 'rxjs';

@@ -14,5 +14,6 @@ namespace MEP.automation.graphicalTakeoff.TestData
     public bool IncludeLength { get; set; } = false;
     public bool IncludeUOM { get; set; } = false;
     public bool IncludeUserName { get; set; } = false;
+    public bool IncludeWorkspace { get; set; } = false;
   }
 }

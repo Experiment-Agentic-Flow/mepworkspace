@@ -17,11 +17,14 @@
     "yes": "Oui",
     "no": "Non",
     "drawing": "Dessin",
+    "workspace": "Espace de travail",
     "user": "Utilisateur",
     "downloadMeasurementSummary": "Télécharger aperçu des mesures",
     "noDataWithFilters": "Aucun élément à afficher. Supprimez les filtres.",
     "currentDrawing": "Dessin actuel",
-    "allDrawings": "Tous les dessins"
+    "allDrawings": "Tous les dessins",
+    "columnPicker": "Options de colonne",
+    "showHideColumns": "Afficher ou masquer les colonnes"
   },
   "contextMenu": {
     "findOnDrawing": "Trouver sur dessin"

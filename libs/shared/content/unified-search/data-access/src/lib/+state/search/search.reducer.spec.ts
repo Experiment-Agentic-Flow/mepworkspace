@@ -102,11 +102,19 @@ describe('Content Search Reducer', () => {
 
       expect(newState.searchResultsCleared).toBeFalse();
     });
+
+    it('should keep the existing page size when search term is updated', () => {
+      const initialState = <SearchState>{ pageSize: 20 };
+      const action = SearchActions.searchTermUpdated({ searchTerm: 'search-term' });
+      const newState: SearchState = searchReducer(initialState, action);
+
+      expect(newState.pageSize).toEqual(20);
+    });
   });
 
   describe('pageSizeUpdated', () => {
     it('should update the existing page size in the state', () => {
-      const initialState: SearchState = <any>{ pageSize: 100 };
+      const initialState: SearchState = <any>{ pageSize: 50 };
       const action = SearchActions.pageSizeUpdated({ pageSize: 10 });
       const newState: SearchState = searchReducer(initialState, action);
 
@@ -231,7 +239,7 @@ describe('Content Search Reducer', () => {
 
         const newState: SearchState = searchReducer(initialState, action);
 
-        expect(newState).toEqual({ ...initialSearchState, searchResultsCleared: true });
+        expect(newState).toEqual({ ...initialSearchState, searchResultsCleared: true, pageSize: 12 });
       });
     });
   });

@@ -9,8 +9,8 @@ import {
   TakeoffPanelComponent,
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
-import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { WbsSelectComponent  } from '@hcworkspace/hcui/wbs/feature';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';
@@ -18,6 +18,7 @@ import { signal } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('AssemblyTakeoffPanelComponent', () => {
   const assemblyFacade = MockService(AssemblyFacade, { takeoffCommitted: () => {} });
@@ -41,20 +42,18 @@ describe('AssemblyTakeoffPanelComponent', () => {
             defaultLang: 'en',
           },
         }),
-      ],
-      declarations: [
         AssemblyTakeoffPanelComponent,
         MockComponent(TakeoffPanelComponent),
         MockComponent(TakeoffAutoFittingsToggleComponent),
         MockDirective(MEPFormTemplateDirective),
-        MockComponent(WbsExtendedSelectionComponent),
+        MockComponent(WbsSelectComponent),
         MockComponent(TakeoffPricingAndLaborComponent),
         MockComponent(AssemblyTakeoffDetailComponent),
         MockComponent(AccordionComponent),
       ],
       providers: [
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
-        { provide: EstimatesApi, useFactory: () => estimatesApi},
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
       ],
     })
@@ -95,6 +94,26 @@ describe('AssemblyTakeoffPanelComponent', () => {
     expect(assemblyFacade.takeoffCommitted).toHaveBeenCalled();
   });
 
+  it('onTakeoffCommitted should call the facade takeoffCommitted with annotationGroups', () => {
+    const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+    const component = fixture.componentInstance;
+    const assemblyFacade = TestBed.inject(AssemblyFacade);
+    jest.spyOn(assemblyFacade, 'takeoffCommitted').mockImplementation();
+
+    const mockAnnotationGroups = [
+      {
+        id: '1',
+        annotations: [],
+        drawingId: 'drawing1',
+        estimateId: 'estimate1',
+        estimateLineItemId: 'lineItem1',
+      },
+    ] as AnnotationGroup[];
+
+    component.onTakeoffCommitted(mockAnnotationGroups);
+    expect(assemblyFacade.takeoffCommitted).toHaveBeenCalledWith(mockAnnotationGroups);
+  });
+
   describe('onAddAssemblyItemClicked', () => {
     it('should set isAssemblyItemSearchVisible to true', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
@@ -120,19 +139,22 @@ describe('AssemblyTakeoffPanelComponent', () => {
   });
 
   describe('WbsComponent', () => {
-    it('should have the takeoffForm set', () => {
+    it('should use WbsSelectComponent and have title and useSuggestedTags', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
       fixture.detectChanges();
+
       const expectedForm = new FormGroup({});
-
-      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
+      const mockDirective = ngMocks
+        .findInstances(MEPFormTemplateDirective)
+        .find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, expectedForm);
+      fixture.detectChanges();
 
-      const wbsComponent = fixture.debugElement
-        .query(By.directive(WbsExtendedSelectionComponent))
-        .injector.get(WbsExtendedSelectionComponent);
+      const wbsSelectComponent = ngMocks.find(fixture, WbsSelectComponent).componentInstance;
 
-      expect(wbsComponent.form).toBe(expectedForm);
+      expect(wbsSelectComponent).toBeTruthy();
+      expect(wbsSelectComponent.isTitleVisible).toBe(true);
+      expect(wbsSelectComponent.useSuggestedTags).toBe(true);
     });
   });
 
@@ -175,8 +197,7 @@ describe('AssemblyTakeoffPanelComponent', () => {
       const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, expectedForm);
 
-      let pricingAndLaborComponent = fixture.debugElement
-        .query(By.directive(TakeoffPricingAndLaborComponent))
+      let pricingAndLaborComponent = fixture.debugElement.query(By.directive(TakeoffPricingAndLaborComponent));
 
       expect(pricingAndLaborComponent).toBeFalsy();
     });

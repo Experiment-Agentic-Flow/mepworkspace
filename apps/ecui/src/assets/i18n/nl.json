@@ -1011,7 +1011,7 @@
   },
   "passes": {
     "nothingtoAdd": "nl - There is nothing to Add.  Try entering one or more Variable Values.",
-    "nothingtoSubtract": "nl - There is nothing to Subtract.  Try entering one or more Variable Values.",    
+    "nothingtoSubtract": "nl - There is nothing to Subtract.  Try entering one or more Variable Values.",
     "conversionErrorSnackbar": "nl - Could not apply the change to the Takeoff Quantity because of a unit conversion error.",
     "linkedToCanvas": "nl - (2D Link)",
     "passPreviousButton": "nl - Previous Pass",
@@ -1289,7 +1289,7 @@
       }
     },
     "title": "nl - Estimates",
-    "createButton": "nl - + Create Estimate",
+    "createButton": "nl - Create Estimate",
     "addEstimate": {
       "text": "nl - Add Estimate",
       "menuItemCreateNew": "nl - Create New",
@@ -1337,14 +1337,14 @@
     "createEstimate": {
       "title": "nl - Create New Estimate",
       "estimateName": "nl - Estimate name",
-      "projectSize": "nl - Project Size",
-      "projectSizePlaceholder": "nl - Optional",
+      "jobSize": "nl - Job Size",
+      "jobSizePlaceholder": "nl - Optional",
       "untitled": "nl - Estimate"
     },
     "cannotMoveEstimate": {
       "title": "nl - Cannot move this Estimate",
       "noProjects": "nl - There are no Projects available to move into."
-    },        
+    },
     "takeoffItem": {
       "enterItemDescriptionPlaceholder": "nl - Enter a description for Item",
       "enterAssemblyNamePlaceholder": "nl - Enter a description for Assembly Header",
@@ -1385,11 +1385,12 @@
       "estimateItemAddedSuccess": "nl - {{value}} Estimate Item(s) successfully added",
       "estimateItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} items have been updated",
       "totalsPageItemDeletedSuccess": "nl - {{value}} Totals Page Item(s) successfully deleted",
-      "totalsPageItemAddedSuccess": "nl - {{value}} Totals Page Item(s) successfully added",      
+      "totalsPageItemAddedSuccess": "nl - {{value}} Totals Page Item(s) successfully added",
       "costLibraryItemsUpdated": "nl - {{changedCount}} of {{selectedCount}} costlibrary items have been updated",
       "costLibraryItemsBatchUpdateFirstRequestPartialFailure": "nl - Failed to update {{failedCount}} cost library items out of {{totalCount}}",
       "costLibraryItemsBatchUpdateSecondRequestFailure": "nl - Failed to completely update {{failedCount}} cost library items out of {{totalCount}}",
-      "costLibraryItemsBatchUpdateCompleteFailure": "nl - Failed to update any cost library items. Error message {{errorMessage}}"    }
+      "costLibraryItemsBatchUpdateCompleteFailure": "nl - Failed to update any cost library items. Error message {{errorMessage}}"
+    }
   },
 
   "estimateInfo": {
@@ -1417,7 +1418,7 @@
       }        
     },
     "tabName": {
-      "estimate": "nl - Estimate",  
+      "jobEstimate": "nl - Job/Estimate",  
       "client": "nl - Client",  
       "custom": "nl - Custom"  
     },
@@ -1482,16 +1483,22 @@
       "name": "nl - Name"
     },
     "estimateInfo": {
-      "estimate": {
+      "section": {
+        "jobEstimate": "nl - Job/Estimate",
+        "client": "nl - Client",
+        "wbs": "nl - WBS",
+        "misc": "nl - Miscellaneous"
+      },            
+      "jobEstimate": {
         "name": "nl - Name",
-        "projectSize": "nl - Project Size",
-        "projectUnit": "nl - Project Unit",
-        "projectCode": "nl - Project Code",
-        "projectDuration": "nl - Project Duration",
+        "jobSize": "nl - Job Size",
+        "jobUnit": "nl - Job Unit",
+        "jobCode": "nl - Job Code",
+        "jobDuration": "nl - Job Duration",
         "estimateType": "nl - Estimate Type",
         "estimateStatus": "nl - Estimate Status",
         "estimatorName": "nl - Estimator",
-        "startDate": "nl - Start Date",
+        "startDate": "nl - Job Start Date",
         "bidDueDate": "nl - Bid Due Date and Time",
         "bidStatus": "nl - Bid Status"
       },
@@ -1677,7 +1684,7 @@
   },
   "projects": {
     "title": "nl - Projects",
-    "createButton": "nl - + Create Project",
+    "createButton": "nl - Create Project",
     "projectDate": "nl - Project Date",
     "location": "nl - Location",
     "locationPlaceholder": "nl - Optional",
@@ -1724,8 +1731,8 @@
       "modifiedDate": "nl - Modified Date",
       "breadcrumbTitle": "nl - Projects",
       "breadcrumbTableName": "nl - Project Inventory",
-      "loadingProjectName": "nl - Loading Project Name...", 
-      "notInvitedToProject": "nl - Not invited to Project",           
+      "loadingProjectName": "nl - Loading Project Name...",
+      "notInvitedToProject": "nl - Not invited to Project",
       "unableToGetProject": "nl - Unable to get project"
     },
     "searchPerson": {
@@ -1774,7 +1781,6 @@
   "drawings": {
     "title": "nl - Drawings",
     "convertDrawing": "nl - Failed to process drawing",
-    "editDrawingName": "nl - Failed to update the drawing name to ",
     "physicalDrawing": "nl - Physical Drawing",
     "physicalDrawingPlaceholder": "nl- You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
     "drawingExportError": "nl - The drawing could not be downloaded. Please try again.",
@@ -1838,10 +1844,10 @@
   },
   "commands": {
     "labels": {
-      "spreadsheetColumn.EditColumnLabel": "nl - Edit Column Label",
-      "spreadsheetColumn.EditColumnFormat": "nl - Edit Column Format",
-      "spreadsheetColumn.InsertColumnLeft": "nl - Insert Column Left",
-      "spreadsheetColumn.InsertColumnRight": "nl - Insert Column Right",
+      "spreadsheetColumn.EditColumnLabel": "nl - Edit Column Label...",
+      "spreadsheetColumn.EditColumnFormat": "nl - Edit Column Format...",
+      "spreadsheetColumn.InsertColumnLeft": "nl - Insert Column Left...",
+      "spreadsheetColumn.InsertColumnRight": "nl - Insert Column Right...",
       "spreadsheetColumn.HideColumn": "nl - Hide Column",
       "spreadsheetColumn.RemoveColumn": "nl - Remove Column",
       "spreadsheetColumn.UnhideColumnRight": "nl - Unhide Column Right",
@@ -1867,19 +1873,20 @@
       "spreadsheetRowCell.AddNew": "nl - Add New Item",
       "spreadsheetRowCell.Delete": "nl - Delete",
       "spreadsheetRowCell.Filldown": "nl - Fill Down",
+      "spreadsheetRowCell.ModifyCells": "Modify Cells...",
       "spreadsheetRowCell.Refresh": "nl - Refresh",
       "spreadsheetRowCell.ExportView": "nl - Export View",
-      "spreadsheetRowCell.PrintView": "nl - Print View",
+      "spreadsheetRowCell.PrintView": "nl - Print View...",
       "spreadsheetRowCell.Undo": "nl - Undo",
       "spreadsheetRowCell.Redo": "nl - Redo",
-      "estimateItem.EstimateItemExplorer": "nl - Estimate Item Explorer",
-      "estimateItem.RepriceEstimateItem": "nl - Reprice Estimate Items from Cost Library",
-      "estimateItem.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate",
+      "estimateItem.EstimateItemExplorer": "nl - Estimate Item Explorer...",
+      "estimateItem.RepriceEstimateItem": "nl - Reprice Estimate Items from Cost Library...",
+      "estimateItem.RepriceCostLibraryItem": "nl - Update Cost Library Items from Estimate...",
       "spreadsheetRowCell.ExpandAllRows": "nl - Expand All Rows",
       "spreadsheetRowCell.CollapseAllRows": "nl - Collapse All Rows",
       "spreadsheetRowCell.CollapseRow": "nl - Collapse Row",
       "spreadsheetRowCell.ExpandRow": "nl - Expand Row",
-      "estimate.AddEstimateItems": "nl - Add Items from Cost Library",
+      "estimate.AddEstimateItems": "nl - Add Items from Cost Library...",
       "estimate.ManageTotalsPageItems": "nl - Manage",
       "find.ToggleFind": "nl - Find",
       "find.FindPrevious": "nl - Find Previous",
@@ -2265,7 +2272,7 @@
     "noItemSelectedMessage": "nl - No Estimate Item is selected in the Estimate spreadsheet",
     "noAddedItemIsInViewTitle": "nl - Cannot show any of the Estimate Items just added",
     "noAddedItemIsInViewDescription": "nl - None of the Estimate Items just added are included in the current Estimate Item View.  You might want to switch to a Takeoff View to be sure all items are visible.",
-    "addItemOrAssemblyButton": "nl - + Add an Item or Assembly",
+    "addItemOrAssemblyButton": "nl - Add an Item or Assembly",
     "cantLinkAnnotationTitle": "nl - Cannot link an annotation",
     "cantLinkAnnotationDescription": "nl - The selected annotation cannot be linked to the selected variable.",
     "cantLinkAnnotationDescriptionUnitMismatch": "nl - The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\"."

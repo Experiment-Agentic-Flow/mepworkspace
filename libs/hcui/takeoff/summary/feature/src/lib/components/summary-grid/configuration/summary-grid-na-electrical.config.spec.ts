@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of, ReplaySubject } from 'rxjs';
 import { StateService } from '@hcworkspace/hcui/takeoff/summary/data-access';
 import { SummaryGridColumnDefinition } from './summary-grid-column-definition';
@@ -57,6 +57,7 @@ describe('SummaryGridNaElectricalConfig', () => {
 
   it('should provide the right columns with workBreakdownExtendedColumns to summary grid for NA Electrical', () => {
     const dataFields = [
+      'isDesignation',
       'itemId',
       'itemType',
       'catalogNumber',

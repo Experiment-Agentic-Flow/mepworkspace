@@ -66,14 +66,14 @@
     "noData": "No data",
     "noDataText": "There are no items to display.",
     "auditTrailEmpty": "Your Audit Trail is Currently Empty",
-    "noItemsDescription": "Go to <b>Favorites</b>, <b>Library</b>, <b>Assemblies</b> or <b>Estimate Items</b> tab to add items.",
+    "noItemsDescription": "Go to <b>Favorites</b>, <b>Assemblies</b>, <b>Items</b> or <b>Estimate Items</b> tab to add items.",
     "count": "Count",
     "length": "Length",
     "workBreakdown": "Work Breakdown",
     "drawing": "Drawing",
     "noDrawing": "No drawing",
     "origin": "Origin",
-    "blank" : "(Blank)",
+    "blank": "(Blank)",
     "quotedItem": "Quoted?"
   },
   "deleteItem": {
@@ -116,6 +116,10 @@
     "successUnlink": "Successfully unlinked item from annotation",
     "failedUnlink": "Failed to unlink item from annotation"
   },
+  "update": {
+    "successUpdate": "Takeoff successfully updated",
+    "failedUpdate": "Failed to commit annotations and estimate item to takeoff"
+  },
   "linkAnnotation": {
     "successLink": "Successfully linked item to annotation",
     "failedLink": "Failed to link item to annotation"
@@ -135,9 +139,9 @@
     "title": "Duplicate",
     "duplicateItems": "Duplicate",
     "cancel": "Cancel",
-    "successDuplicate":"Successfully duplicated items",
+    "successDuplicate": "Successfully duplicated items",
     "drawing": "Drawing",
-    "explanationText" : "Specify the new values or make no changes to retain the original values.",
+    "explanationText": "Specify the new values or make no changes to retain the original values.",
     "duplicationFailure": "Failed to duplicate items"
   },
   "changeWorkBreakdowns": {

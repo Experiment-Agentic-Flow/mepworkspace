@@ -1,5 +1,5 @@
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Workbook } from 'exceljs';
@@ -77,9 +77,9 @@ describe('EstimateExportService', () => {
         expect(FinalPricingWorksheet.prototype.export).toHaveBeenCalled();
         expect(DrawingsWorksheet.prototype.export).toHaveBeenCalled();
         expect(BomWorksheet.prototype.export).toHaveBeenCalled();
-        expect(closeoutApi.loadSubcontractors).toHaveBeenCalled();
-        expect(closeoutApi.loadEquipment).toHaveBeenCalled();
-        expect(closeoutApi.loadGeneralExpense).toHaveBeenCalled();
+        expect(closeoutApi.loadSubcontractors).toHaveBeenCalledWith(estimate.id);
+        expect(closeoutApi.loadEquipment).toHaveBeenCalledWith(estimate.id);
+        expect(closeoutApi.loadGeneralExpense).toHaveBeenCalledWith(estimate.id);
       });
     });
   });

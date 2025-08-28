@@ -267,12 +267,50 @@ describe('DownloadFilesService', () => {
     });
   });
 
+  describe('isDownloadInProgress', () => {
+    it('should return true if any screen state isDownloading is true', () => {
+      service.downloadScreenState = {
+        [DownloadScreenType.ProductView]: { isDownloading: false } as any,
+        [DownloadScreenType.ProductPopup]: { isDownloading: true } as any,
+        [DownloadScreenType.DownloadPopup]: { isDownloading: false } as any,
+      };
+      expect(service.isDownloadInProgress()).toBe(true);
+    });
+
+    it('should return false if all screen states isDownloading is false', () => {
+      service.downloadScreenState = {
+        [DownloadScreenType.ProductView]: { isDownloading: false } as any,
+        [DownloadScreenType.ProductPopup]: { isDownloading: false } as any,
+        [DownloadScreenType.DownloadPopup]: { isDownloading: false } as any,
+      };
+      expect(service.isDownloadInProgress()).toBe(false);
+    });
+
+    it('should handle null or undefined states gracefully', () => {
+      service.downloadScreenState = {
+        [DownloadScreenType.ProductView]: null,
+        [DownloadScreenType.ProductPopup]: undefined,
+        [DownloadScreenType.DownloadPopup]: { isDownloading: false } as any,
+      };
+      expect(service.isDownloadInProgress()).toBe(false);
+    });
+
+    it('should return true if at least one state isDownloading is true and others are null/undefined', () => {
+      service.downloadScreenState = {
+        [DownloadScreenType.ProductView]: null,
+        [DownloadScreenType.ProductPopup]: { isDownloading: true } as any,
+        [DownloadScreenType.DownloadPopup]: undefined,
+      };
+      expect(service.isDownloadInProgress()).toBe(true);
+    });
+  });
+
   describe('checkDownloadingProgress', () => {
     it('should emit downloading state when isDownloading is true', () => {
       const spy = jest.spyOn(service.downloading, 'next');
       service.downloadScreenState[DownloadScreenType.DownloadPopup] = {
         isDownloading: true,
-        files: [{} as any, {} as any,{} as any,{} as any,{} as any,],
+        files: [{} as any, {} as any, {} as any, {} as any, {} as any,],
         processedFilesCount: 2,
         skipExistingFiles: false,
         replaceExistingFiles: false,

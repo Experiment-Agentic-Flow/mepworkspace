@@ -49,7 +49,7 @@
         </div>
         <div *ngIf="viewTypeIsEstimateItem" id="add-item-button" class="col-auto pl-3 pr-4">
             <primary-button
-            text="+ {{ tl('commands.labels.estimate.AddEstimateItems') }}"
+            text="{{ tl('commands.labels.estimate.AddEstimateItems') }}"
             title="{{ tl('commands.tooltips.estimate.AddEstimateItems') }}"
             [rightIcon]="false"
             [isButtonMedium]="true"
@@ -89,12 +89,12 @@
           </bs-combo-box>
         </div>
         <icon-button *ngFor="let item of toolbarHelper.items" 
-            [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [disabled]="item.disabled"
+            [icon]="item.icon" [id]="item.id" [title]="item.toolTip" [isSvgIcon]="item.isSvgIcon" [disabled]="item.disabled"
             (onButton)="onToolbarButton(item.id)">
         </icon-button>
         <icon-button 
             [icon]="findState.toggleToolbarItem.icon" [id]="findState.toggleToolbarItem.id" [title]="findState.toggleToolbarItem.toolTip" 
-            [disabled]="findState.toggleToolbarItem.isDisabled"
+            [disabled]="findState.toggleToolbarItem.disabled"
             (onButton)="executeCommand(findState.toggleToolbarItem.cmdName)" [pressed]="findState.isPressed(findState.toggleToolbarItem.cmdName)">
         </icon-button>
         <ng-container *ngIf="findState.findIsExpanded">
@@ -374,8 +374,8 @@
           *ngIf="showAddItemScreen"
           [id]="'add-item-estimate'"
           [attributeWbsTypeIds]="attributeWbsTypeIds"
-          [estimateId]="mepEst?.id"
-          [projectId]="mepEst?.projectId"
+          [estimateId]="estimate?.id"
+          [projectId]="estimate?.projectId"
           (okClicked)="closeEstimateAddItemPopup($event, true)"
           (cancelClicked)="closeEstimateAddItemPopup($event, false)"
           #estimateAddItem
@@ -481,7 +481,7 @@
   <view-popup
     #viewPopup
     [id]="'view-popup'"
-    [projectId]="mepEst?.projectId"
+    [projectId]="estimate?.projectId"
     [getCopyOfName]="getCopyOfViewName"
     (close)="closeViewModal($event)"
   ></view-popup>

@@ -47,6 +47,7 @@ describe('DownloadsPopupComponent', () => {
   let downloadsListSubject: BehaviorSubject<ProductDetailsFile[]>;
   let showPopupSubject: BehaviorSubject<boolean>;
   let downloadCSVSubject: BehaviorSubject<string>;
+  let downloadCSVFailureSubject = new Subject<void>();
   let downloadHistoryListSubject: BehaviorSubject<Paginated<DownloadHistory>>;
   let downloadFilesService: DownloadFilesService;
   let toastControlService: ToastControlService;
@@ -70,6 +71,7 @@ describe('DownloadsPopupComponent', () => {
       downloading: of({ screen: '', isDownloading: false }),
       downloadFilesInit: new Subject<{ initDownload: boolean; screenType: DownloadScreenType }>(),
       initDownloadFiles: jest.fn(),
+      isDownloadInProgress: jest.fn(),
       checkDownloadingProgress: jest.fn(),
       resetObservables: jest.fn(),
       downloadFilesSuccess: new Subject<DownloadFilesData>(),
@@ -94,6 +96,7 @@ describe('DownloadsPopupComponent', () => {
     const downloadFilesFacadeStub = {
       downloadsList$: downloadsListSubject.asObservable(),
       downloadCSV$: downloadCSVSubject.asObservable(),
+      downloadCSVFailure$: downloadCSVFailureSubject.asObservable(),
       downloadHistoryList$: downloadHistoryListSubject.asObservable(),
       removeDownload: jest.fn(),
       clearDownloadsList: jest.fn(),
@@ -315,6 +318,16 @@ describe('DownloadsPopupComponent', () => {
   });
 
   describe('initiate download', () => {
+    it('should open DownloadInProgress popup if a download is already in progress', () => {
+      (downloadFilesService.isDownloadInProgress as jest.Mock).mockReturnValue(true);
+      const switchPopupSpy = jest.spyOn(popupControlService, 'switchPopup');
+
+      component.initiateFileDownload('some-file-id');
+
+      expect(downloadFilesService.isDownloadInProgress).toHaveBeenCalled();
+      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.DownloadInProgress);
+    });
+
     it('should initiate file download and trigger downloadFilesInit when hideRoutePopup is true', () => {
       const downloadFilesInitSpy = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
 
@@ -364,7 +377,7 @@ describe('DownloadsPopupComponent', () => {
         screenType: DownloadScreenType.DownloadPopup,
         filesIds: failedProductIds,
       });
-      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(failedProductIds.length, '720px');
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(failedProductIds.length, undefined, '720px');
       expect(component.toastConfig).toEqual({});
       expect(component.showToastNotification).toBe(true);
     });
@@ -372,7 +385,16 @@ describe('DownloadsPopupComponent', () => {
     it('should display toast notification if downloadFilesFailed but no failed product IDs', () => {
       component.ngOnInit();
       downloadFilesService.downloadFilesFailed.next({ screenType: DownloadScreenType.DownloadPopup, filesIds: [] });
-      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(0, '720px');
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(0, undefined, '720px');
+      expect(component.toastConfig).toEqual({});
+      expect(component.showToastNotification).toBe(true);
+    });
+
+    it('should display toast notification if downloadFilesFailed with message', () => {
+      component.ngOnInit();
+      downloadFilesService.downloadFilesFailed.next(
+        { screenType: DownloadScreenType.DownloadPopup, message: 'Test message', filesIds: [] });
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(0, 'Test message', '720px');
       expect(component.toastConfig).toEqual({});
       expect(component.showToastNotification).toBe(true);
     });
@@ -388,9 +410,9 @@ describe('DownloadsPopupComponent', () => {
 
   describe('cancelDownload', () => {
     it('should call cancelDownload on fileDownloadService', () => {
-    component.cancelDownload();
+      component.cancelDownload();
 
-    expect(downloadFilesService.cancelDownload).toHaveBeenCalledWith(DownloadScreenType.DownloadPopup);
+      expect(downloadFilesService.cancelDownload).toHaveBeenCalledWith(DownloadScreenType.DownloadPopup);
     });
   });
 
@@ -398,7 +420,7 @@ describe('DownloadsPopupComponent', () => {
     it('should call loadDownloadHistory on downloadFilesFacade', () => {
       component.ngOnInit();
 
-      expect(downloadFilesFacade.loadDownloadHistory).toHaveBeenCalledWith(100, component.currentPage);
+      expect(downloadFilesFacade.loadDownloadHistory).toHaveBeenCalledWith(10000, component.currentPage);
     });
 
     it('should map history items and update history files', () => {
@@ -454,15 +476,45 @@ describe('DownloadsPopupComponent', () => {
     });
   });
 
-  describe('saveCSV', () => {
-    it('should call saveCSV when link is emitted', () => {
-      const mockLink = 'mockLink.csv';
-      component.downloadCSV();
+  describe('initializeDownloadCSV', () => {
+    let saveCSVSpy: jest.SpyInstance;
+    let clearDownloadCSVSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      saveCSVSpy = jest.spyOn(downloadFilesService, 'saveCSV');
+      clearDownloadCSVSpy = jest.spyOn(downloadFilesFacade, 'clearDownloadCSV');
+      component.isDownloadingCsv = false;
+    });
+
+    it('should set isDownloadingCsv to false and call clearDownloadCSV on failure', () => {
+      component.isDownloadingCsv = true;
       component.initializeDownloadCSV();
 
-      downloadCSVSubject.next(mockLink);
+      downloadCSVFailureSubject.next();
 
-      expect(downloadFilesService.saveCSV).toBeDefined();
+      expect(component.isDownloadingCsv).toBe(false);
+      expect(clearDownloadCSVSpy).toHaveBeenCalled();
+    });
+
+    it('should not call saveCSV or clearDownloadCSV if no content', () => {
+      component.isDownloadingCsv = true;
+      component.initializeDownloadCSV();
+
+      downloadCSVSubject.next('');
+
+      expect(saveCSVSpy).not.toHaveBeenCalled();
+      expect(clearDownloadCSVSpy).not.toHaveBeenCalled();
+    });
+
+    it('should call saveCSV and clearDownloadCSV if isDownloadingCsv is true and there is content', () => {
+      component.isDownloadingCsv = true;
+      component.initializeDownloadCSV();
+
+      downloadCSVSubject.next('csv-content');
+
+      expect(saveCSVSpy).toHaveBeenCalledWith('csv-content');
+      expect(component.isDownloadingCsv).toBe(false);
+      expect(clearDownloadCSVSpy).toHaveBeenCalled();
     });
   });
 
@@ -501,7 +553,7 @@ describe('DownloadsPopupComponent', () => {
 
       expect(component.historyFiles).toEqual([]);
       expect(downloadFilesFacade.clearDownloadsHistory).toHaveBeenCalled();
-      expect(downloadFilesFacade.loadDownloadHistory).toHaveBeenCalledWith(100, component.currentPage);
+      expect(downloadFilesFacade.loadDownloadHistory).toHaveBeenCalledWith(10000, component.currentPage);
     });
   });
 
@@ -541,7 +593,7 @@ describe('DownloadsPopupComponent', () => {
       component.openReportFittingIssuesPopup('2itm');
 
       expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.ReportFittingIssues);
-      expect(fittingIssuesFacade.reportFittingIssueProductInfo).toHaveBeenCalledWith(2, 'itm',  'file2', null);
+      expect(fittingIssuesFacade.reportFittingIssueProductInfo).toHaveBeenCalledWith(2, 'itm', 'file2', null);
     });
 
     it('should display toast when report fitting issue success', () => {
