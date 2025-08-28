@@ -1,6 +1,7 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, ActivatedRouteSnapshot, ParamMap, Router } from '@angular/router';
-import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
@@ -11,8 +12,6 @@ import { MockDirective, MockService } from 'ng-mocks';
 import { NEVER, of, ReplaySubject, throwError } from 'rxjs';
 import { ROUTE_PATHS } from '../app.constants';
 import { SetJobComponent } from './set-job.component';
-import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
-import { ApplicationRef } from '@angular/core';
 
 describe('SetJobComponent', () => {
   let component: SetJobComponent;
@@ -93,7 +92,7 @@ describe('SetJobComponent', () => {
     await new Promise<void>((resolve) => {
       setTimeout(() => {
         resolve();
-      });
+      }, 100);
     });
   }
 
