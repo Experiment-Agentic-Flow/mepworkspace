@@ -6,7 +6,7 @@ import { HttpClientModule, HttpErrorResponse } from '@angular/common/http';
 import { StoreModule, Store } from '@ngrx/store';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { EMPTY, of, Subject, throwError } from 'rxjs';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EstimateComponent, PtbItemNames } from './estimate.component';
@@ -519,8 +519,8 @@ describe('EstimateComponent', () => {
     mepEstimateDto.modifiedDate = null;
 
     const payload = new MEPEstimateCustomPayload();
-    payload.estimate.projectSize = 3000;
-    payload.estimate.projectUnit = 'm2';
+    payload.jobEstimate.jobSize = 3000;
+    payload.jobEstimate.jobUnit = 'm2';
     mepEstimateDto.customPayload = payload.toString();
 
     const esSvc = TestBed.inject(EstimateService);
@@ -555,7 +555,7 @@ describe('EstimateComponent', () => {
     expect(component.estimate.name).toBe('test');
 
     expect(component.estimate.estimateInfo).toBeDefined();
-    expect(component.estimate.estimateInfo.sections.estimate.projectUnit).toBe('m2');
+    expect(component.estimate.estimateInfo.sections.jobEstimate.jobUnit).toBe('m2');
   }));
 
   it('doProcessAddedEstimateItems', () => {
@@ -1707,10 +1707,10 @@ describe('EstimateComponent', () => {
 
 
   describe('updateEstimateInfo', () => {
-    it('should update the item when updateEstimateInfo called, and also refresh the grid if field is projectSize or projectUnit', () => {
-      const mockDataCode = { fieldName: 'sections.estimate.projectCode', oldValue: 'myCode1' };
-      const mockDataProjUnit = { fieldName: component.fieldNameForProjectUnit, oldValue: 'sqyd' };
-      const mockDataProjSize = { fieldName: component.fieldNameForProjectSize, oldValue: 10 };
+    it('should update the item when updateEstimateInfo called, and also refresh the grid if field is jobSize or jobUnit', () => {
+      const mockDataCode = { fieldName: 'sections.jobEstimate.jobCode', oldValue: 'myCode1' };
+      const mockDataProjUnit = { fieldName: component.fieldNameForJobUnit, oldValue: 'sqyd' };
+      const mockDataProjSize = { fieldName: component.fieldNameForJobSize, oldValue: 10 };
       const updateSpy = spyOn(component.estimateDataAccess, 'updateItem');
       const refreshSpy = spyOn(component.viewState, 'invalidateGrid');
 

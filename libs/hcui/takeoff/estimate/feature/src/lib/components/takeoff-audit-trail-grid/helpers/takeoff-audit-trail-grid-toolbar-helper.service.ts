@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { AssemblyCategory, Catalog } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { featureScopeName } from '../../../transloco.scope';

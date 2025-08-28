@@ -11,7 +11,7 @@ import {
   ReplaceAssemblyRequest,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, concatMap, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
@@ -537,21 +537,6 @@ export class AssembliesEffects {
             this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDuplicate'));
             return of(AssembliesActions.duplicateAssemblyFailure());
           })
-        );
-      })
-    )
-  );
-
-  //Temporary effect to mock getting AI schedules
-  //This will use Signal R in the proper implementation
-  getAISchedules$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AssembliesActions.getAISchedules),
-      switchMap((action) => {
-        return this.assembliesService.getAISchedules(action.drawingId).pipe(
-          map((aiSchedules) => {
-            return AssembliesActions.getAISchedulesSuccess({ aiSchedules });
-          }),
         );
       })
     )

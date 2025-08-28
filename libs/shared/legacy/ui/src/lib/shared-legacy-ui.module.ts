@@ -5,7 +5,7 @@ import { DxListModule, DxSelectBoxModule, DxPopupModule, DxSwitchModule } from '
 import { NgSelectModule } from '@ng-select/ng-select';
 import { CountrySelectComponent } from './components/country-select/country-select.component';
 import { AddressComponent } from './components/inputs/address/address.component';
-import { TranslocoModule } from '@ngneat/transloco';
+import { TranslocoModule } from '@jsverse/transloco';
 import { ClearButtonDirective } from './components/directives/clear-button.directive';
 import { UniqueItemNameDirective } from './components/directives/unique-item-name.directive';
 import { EmailInputComponent } from './components/email-input/email-input.component';

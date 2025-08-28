@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { SvgIconComponent } from 'angular-svg-icon';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
@@ -11,6 +12,7 @@ describe('ToolbarButtonsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      imports: [DevextremeTestDoublesModule],
       declarations: [
         ToolbarButtonsComponent,
         MockComponent(SvgIconComponent),

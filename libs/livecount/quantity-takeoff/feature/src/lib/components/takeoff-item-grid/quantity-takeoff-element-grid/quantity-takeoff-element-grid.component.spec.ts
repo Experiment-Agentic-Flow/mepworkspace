@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MEPGridComponent, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import ArrayStore from 'devextreme/data/array_store';
@@ -68,7 +68,7 @@ describe('TakeoffElementGridComponent', () => {
     initializeOPFS: jest.fn().mockResolvedValue(true),
     initializeWorker: jest.fn().mockResolvedValue(true),
     loadEstimateItems: jest.fn().mockResolvedValue([]),
-    loadEstimateElements: jest.fn().mockResolvedValue([]),
+    loadEstimateElementsByParentId: jest.fn().mockResolvedValue([]),
   } as Partial<QuantityTakeoffOPFSService>);
 
   const takeoffItemGridConfigMock = MockService(TakeoffItemGridConfig, {
@@ -266,6 +266,13 @@ describe('TakeoffElementGridComponent', () => {
           stateStoring: expect.objectContaining({
             type: 'custom',
             enabled: true,
+          }),
+          remoteOperations: expect.objectContaining({
+            filtering: true,
+          }),
+          paging: expect.objectContaining({
+            enabled: true,
+            pageSize: 50,
           }),
         })
       );
@@ -468,6 +475,30 @@ describe('TakeoffElementGridComponent', () => {
       component.gridOptions.onSelectionChanged(event);
 
       expect(childDeletionStatusSpy).toHaveBeenCalledWith(true);
+    });
+
+    it('should select the row and update the selected row data on clicking non-editable cells', () => {
+      createComponent();
+      fixture.detectChanges();
+
+      const spy = jest.spyOn(component as any, `onSelectionChanged`);
+      component.isRowSelected = false;
+      component.isItemRowSelected = true;
+      let row = {
+        id: '1',
+        itemDescription: 'item',
+        itemType: QuantityTakeoffItemType.other,
+        origin: OriginType.manual,
+        estimateId: '1',
+      };
+      var event = { currentDeselectedRowKeys: [], selectedRowsData: [row], component: selectionEventComponentMock };
+      component.gridOptions.onSelectionChanged(event as any);
+
+      expect(spy).toHaveBeenCalled();
+      expect(quantityTakeoffManagerFacade.rowSelected).toHaveBeenCalledWith(row);
+      expect(rowSelectedSpy).toHaveBeenCalledWith(row);
+      expect(component.selectedRow).toEqual(row);
+      expect(component.isRowSelected).toBeFalsy();
     });
   });
 

@@ -28,7 +28,7 @@ namespace MEP.automation.drawingUpload.Pages
     #region By Locators
 
     public By _byScaleOptions = By.CssSelector("[class=\"ng-option-label\"]");
-    private By _byActivatedStatusCombobox = By.CssSelector(".dx-selectbox-container");
+    private By _byActivatedStatusCombobox = By.CssSelector("[class=\"dx-dropdowneditor-input-wrapper dx-selectbox-container\"]");
     private By _byAddDrawingsButton = By.Id("add-drawings-button");
     private By _byAddDrawingsConfirmButton = By.Id("add-drawings-confirm");
     private By _byAiScaleDetectionSpinner = By.CssSelector("[class=\"ai-detection-cell-spinner\"]");
@@ -49,14 +49,14 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byDrawingScale = By.CssSelector(".scale-label");
     private By _byDrawingScaleForPreviousVersion = By.CssSelector("[data-test-field='scaleId']");
     private By _byDrawingsName = By.CssSelector("[data-test-field=\"name\"]");
-    private By _byDrawingStatus = By.CssSelector("[title=\"New Version\"]");
+    private By _byDrawingStatus = By.CssSelector("td:nth-child(9) .dx-selectbox-container .dx-texteditor-input");
     private By _byDrawingThumbnail = By.CssSelector("#newDrawingsListGrid .thumbnail-body");
     private By _byDrawingUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
     private By _byHidePreviousVersions = By.Id("hidePreviousVersions");
     private By _byJobNameTextHeader = By.ClassName("center-side-navigation");
     private By _byNoDrawingsMessage = By.CssSelector("[class=\"infographic-title\"]");
     private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
-    private By _byNonActivatedStatusComboBox = By.CssSelector("[data-test-field=\"status\"]");
+    private By _byNonActivatedStatusComboBox = By.CssSelector("td:nth-child(9) .dx-selectbox-container .dx-texteditor-input");
     private By _byPreviousDrawingVersion = By.CssSelector("[aria-colindex=\"5\"] .dx-texteditor-input");
     private By _byPreviousVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"4\"] .dx-texteditor-input");
     private By _byRunAutomatedTakeoffButton = By.CssSelector("[class=\"theme-button-primary btn-primary\"]");
@@ -144,7 +144,7 @@ namespace MEP.automation.drawingUpload.Pages
       }
     }
 
-    public void ClickNonActivatedStatusComboBox() => ActionsHelper.Click(_byNonActivatedStatusComboBox);
+    public void ClickNonActivatedStatusComboBox(int index) => ActionsHelper.Click(_byNonActivatedStatusComboBox, index: index);
 
     public void ClickPreviousVersionedDrawingName() => ActionsHelper.Click(_bySelectPreviousVersionedDrawingName, 1);
 
@@ -196,7 +196,7 @@ namespace MEP.automation.drawingUpload.Pages
 
     public string ReturnDrawingsName(int index) => ActionsHelper.ReturnText(_byDrawingsName, index);
 
-    public string ReturnDrawingStatus(int index) => ActionsHelper.ReturnText(_byDrawingStatus, index);
+    public string ReturnDrawingStatus(int index) => ActionsHelper.ReturnAttributeValue(_byDrawingStatus, "value", index);
 
     public string ReturnDrawingsVersion(int index) => ActionsHelper.ReturnText(_bySelectDrawingVersion, index);
 

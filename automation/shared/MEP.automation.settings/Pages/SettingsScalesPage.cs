@@ -60,6 +60,8 @@ namespace MEP.automation.settings.Pages
 
     public bool IsCustomScaleVisible() => ActionsHelper.IsElementVisible(_byCustomScaleName, 2000);
 
+    public void IsScaleNameFieldEnabled() => ActionsHelper.IsElementEnabled(_byScaleNameTextField);
+
     public string ReturnDuplicateScaleError() => ActionsHelper.ReturnText(_byDuplicateScaleError);
 
     public string ReturnScaleDrawingLengthFirstRowList() => ActionsHelper.ReturnText(_byScalesListDrawingLength);

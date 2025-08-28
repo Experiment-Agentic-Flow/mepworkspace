@@ -7,7 +7,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';

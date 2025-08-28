@@ -1,0 +1,4 @@
+  <div class="button-container" [ngStyle]="buttonPanelPosition" *ngIf="displayButtonPanel">
+   <i class="ticons ticons-trash_outline delete-icon" (click)="onCancelButtonClicked($event)" id="delete-check-box"></i>
+   <i class="ticons ticons-check_circle check-icon" (click)="onOkButtonClicked($event)" id="success-check-box"></i>
+  </div>

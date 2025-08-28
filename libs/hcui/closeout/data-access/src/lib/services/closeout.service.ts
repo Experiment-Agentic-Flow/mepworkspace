@@ -74,16 +74,6 @@ export class CloseoutService {
   }
   //END SUBCONTRACTORS
 
-  //BEGIN QUOTES
-  getQuotes(estimateId): Observable<CloseoutQuoteResponse[]> {
-    return this.httpClient.get<CloseoutQuoteResponse[]>(this.closeoutBaseUri + '/quotes/' + estimateId);
-  }
-  
-  createQuote(quote: CloseoutQuote): Observable<CloseoutQuoteResponse> {
-    return this.httpClient.post<CloseoutQuoteResponse>(this.closeoutBaseUri + '/quotes', quote);
-  }
-  //END QUOTES
-
   //BEGIN FINAL PRICING
   getFinalPricing(estimateId): Observable<FinalPricingPayloadModel> {
     return this.httpClient.get<FinalPricingPayloadModel>(this.closeoutBaseUri + '/finalpricing/' + estimateId);

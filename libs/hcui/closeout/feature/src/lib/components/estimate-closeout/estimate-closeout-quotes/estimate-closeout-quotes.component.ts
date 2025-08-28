@@ -1,10 +1,16 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, effect, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
 import { defaultCreateToolbarItem, defaultDeleteToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService } from '@ngneat/transloco';
-import { CloseoutQuote, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
+import { TranslocoService } from '@jsverse/transloco';
+import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import CustomStore from 'devextreme/data/custom_store';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
+import { Observable } from 'rxjs';
+import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
+import { ContactsPanelComponent } from 'libs/shared/platform/mep-contacts/feature/src/lib/contacts-panel/contacts-panel.component';
 
 @Component({
   selector: 'mep-estimate-closeout-quotes',
@@ -13,28 +19,45 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   providers: [CustomStoreProviderService],
   standalone: false,
 })
-export class EstimateCloseoutQuotesComponent implements OnInit {
+export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+  @ViewChild('quotesContactsPanel') contactsPanel: ContactsPanelComponent;
   gridOptions: MEPGridOptions;
+  
+  isContactsPanelVisible$: Observable<boolean>;
+  isContactsSpinnerVisible$: Observable<boolean>;
+  selectedContactForPanel: Contact;
+  gridDisabled: boolean = false;
 
   constructor(
     private customStoreProviderService: CustomStoreProviderService,
     private estimatesApi: EstimatesApi,
     private gridConfig: EstimateCloseoutQuotesGridConfig,
     private translocoService: TranslocoService,
+    private closeoutQuotesFacade: CloseoutQuotesFacade,
+    private contactsApi: ContactsApi
   ) {
     this.gridOptions = this.gridConfig.options;
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(this.estimatesApi.selectedEstimateId());
+    this.subscribeToQuoteUpdates();
+
+    effect(() => {
+      this.gridDisabled = this.contactsApi.isPanelOpen();
+    });
   }
 
   ngOnInit() {
     this.configureGridOptions();
+    this.closeoutQuotesFacade.startQuotesSignalR(this.estimatesApi.selectedEstimateId());
+    this.initContactsPanel();
   }
-
+  
   private configureGridOptions() {
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = false;
     this.gridOptions.editing.mode = 'cell';
+    this.gridOptions.editing.refreshMode = 'repaint';
+    this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.height = '100%';
     this.gridOptions.width = '100%';
@@ -65,9 +88,9 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
       e.data = {
         id: null,
         estimateId: this.estimatesApi.selectedEstimateId(),
-        description: undefined,
+        description: null,
         supplier: null,
-        cost: undefined,
+        cost: null,
         costAdjPercent: null,
         costAdjAmount: null,
         netCost: null,
@@ -77,5 +100,100 @@ export class EstimateCloseoutQuotesComponent implements OnInit {
         total: null
       } as CloseoutQuote;
     };
+  }
+
+  private initContactsPanel(): void {
+    this.isContactsPanelVisible$ = this.contactsApi.isPanelOpen$;
+    this.isContactsSpinnerVisible$ = this.contactsApi.isBusy$;
+
+    this.selectedContactForPanel = {
+      id: '',
+      firstName: '',
+      lastName: '',
+      email: '',
+      phoneNumber: '',
+      company: '',
+      addressLine1: '',
+      addressLine2: '',
+      city: '',
+      stateProvince: '',
+      postalCode: '',
+      country: '',
+    };
+  }
+
+  private subscribeToQuoteUpdates() {
+    this.closeoutQuotesFacade.quoteCostUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
+      (this.gridOptions.dataSource as CustomStore).push([{ 
+        type: 'update', 
+        key: updatedQuoteValues.quoteId, 
+        data: {
+          cost: updatedQuoteValues.cost,
+          costAdjPercent: updatedQuoteValues.costAdjPercent,
+          costAdjAmount: updatedQuoteValues.costAdjAmount,
+          netCost: updatedQuoteValues.netCost,
+          total: updatedQuoteValues.quoteTotal
+        } 
+      }]);
+    });
+
+    this.closeoutQuotesFacade.quoteCostAdjustmentUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
+      (this.gridOptions.dataSource as CustomStore).push([{ 
+        type: 'update', 
+        key: updatedQuoteValues.quoteId, 
+        data: {
+          costAdjPercent: updatedQuoteValues.costAdjPercent,
+          costAdjAmount: updatedQuoteValues.costAdjAmount,
+          netCost: updatedQuoteValues.netCost,
+          total: updatedQuoteValues.quoteTotal
+        } 
+      }]);
+    });
+
+    this.closeoutQuotesFacade.quoteTaxUpdatedSuccess$.pipe(takeUntilDestroyed()).subscribe((updatedQuoteValues) => {
+      (this.gridOptions.dataSource as CustomStore).push([{ 
+        type: 'update', 
+        key: updatedQuoteValues.quoteId, 
+        data: {
+          tax: updatedQuoteValues.tax,
+          netCost: updatedQuoteValues.netCost,
+          total: updatedQuoteValues.quoteTotal
+        } 
+      }]);
+    });
+  }
+
+  onCloseContactsPanel(): void {
+    this.contactsApi.closePanel();
+  }
+  
+  onSaveContact(contact: Contact): void {
+    this.contactsApi.saveContact(contact);
+    
+    // Reset the contacts panel
+    setTimeout(() => {
+      if (this.contactsPanel) {
+        this.contactsPanel.reset();
+      }
+      
+      this.selectedContactForPanel = {
+        id: '',
+        firstName: '',
+        lastName: '',
+        email: '',
+        phoneNumber: '',
+        company: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
+    }, 100);
+  }
+  
+  ngOnDestroy(): void {
+    this.closeoutQuotesFacade.disconnectQuotesSignalR(this.estimatesApi.selectedEstimateId());    
   }
 }

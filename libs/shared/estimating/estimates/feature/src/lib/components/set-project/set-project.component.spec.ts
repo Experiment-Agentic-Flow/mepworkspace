@@ -10,7 +10,7 @@ import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-acces
 import { ManageProjectComponent } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';

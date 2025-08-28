@@ -130,9 +130,19 @@ export class DownloadFilesService {
         }
       }
     } catch (error) {
-      console.error(error);
+      let message: string;
+
+      if (error instanceof DOMException) {
+        if (error.name === 'NotFoundError') {
+            message = 'The selected directory is not accessible or no longer exists';
+        } else if (error.name === 'AbortError') {
+            message = 'Directory selection has been canceled';
+        }
+      }
+
       this.downloadFilesFailed.next({
         screenType,
+        message,
         filesIds: downloadScreenState.failedDownloadedFilesIds,
         productsIds: downloadScreenState.failedDownloadedProductsIds,
       });
@@ -148,6 +158,10 @@ export class DownloadFilesService {
       this.resetObservables();
       this.resetValues(screenType);
     }
+  }
+
+  isDownloadInProgress(): boolean {
+    return Object.values(this.downloadScreenState).some(state => state?.isDownloading);
   }
 
   checkDownloadingProgress(screenType: DownloadScreenType): void {

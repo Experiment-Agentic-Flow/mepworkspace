@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ContactsPanelComponent } from './contacts-panel.component';
@@ -666,5 +666,30 @@ describe('ContactsPanelComponent', () => {
     fixture.detectChanges();
 
     expect(component.selectedCountry).toBeNull();
+  });
+
+  describe('focusCompanyInput', () => {
+    it('should focus on the company input field when it exists', () => {
+      const mockElement = {
+        focus: jest.fn()
+      };
+      
+      component.companyInput = { nativeElement: mockElement } as any;
+      
+      (component as any).focusCompanyInput();
+      
+      expect(mockElement.focus).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('onOpenPanel', () => {
+    it('should call focusCompanyInput when executed', () => {
+      const spy = jest.spyOn(component as any, 'focusCompanyInput');
+      component.selectedContact = emptyContact;
+      
+      component.onOpenPanel();
+      
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
   });
 });

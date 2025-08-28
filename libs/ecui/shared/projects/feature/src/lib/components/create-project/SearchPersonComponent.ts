@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { HashMap } from '@ngneat/transloco';
+import { HashMap } from '@jsverse/transloco';
 import { SearchPersonLogic, EmailInputState } from './SearchPersonLogic';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 
 // Clicking input may result in: zone.js:192 Uncaught TypeError: Cannot read property 'setAttribute' of null

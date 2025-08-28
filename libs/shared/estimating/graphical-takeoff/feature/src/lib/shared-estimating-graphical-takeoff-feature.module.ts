@@ -31,8 +31,8 @@ import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-in
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { AngularSplitModule } from 'angular-split';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { DxContextMenuModule, DxListModule, DxPopupModule, DxTooltipModule } from 'devextreme-angular';
@@ -58,6 +58,7 @@ import { ToolbarButtonsComponent } from './components/toolbar-buttons/toolbar-bu
 import { DetachedGraphicalTakeoffComponent } from './containers/detached-graphical-takeoff/detached-graphical-takeoff.component';
 import { UpperCaseKeyboardShortcutPipe } from './pipes/upperCaseKeyboardShortcutPipe';
 import { featureScopeFactory } from './transloco.scope';
+import { SelectionRectangleButtonsComponent } from './components/selection-rectangle-buttons/selection-rectangle-buttons.component';
 import { CanvasLassoToolbarComponent } from './components/canvas-lasso-toolbar/canvas-lasso-toolbar.component';
 
 @NgModule({
@@ -120,6 +121,7 @@ import { CanvasLassoToolbarComponent } from './components/canvas-lasso-toolbar/c
     DetachedGraphicalTakeoffToolbarComponent,
     DrawingsListPanelComponent,
     HoverPanelComponent,
+    SelectionRectangleButtonsComponent,
     MainGraphicalTakeoffToolbarComponent,
     DrawingsListPanelItemComponent,
     KeyboardShortcutsComponent,
@@ -137,6 +139,7 @@ import { CanvasLassoToolbarComponent } from './components/canvas-lasso-toolbar/c
     CanvasNavigationToolbarComponent,
     CanvasWorkflowToolbarComponent,
     HoverPanelComponent,
+    SelectionRectangleButtonsComponent,
     AddImageComponent,
     MainGraphicalTakeoffToolbarComponent,
     KeyboardShortcutsComponent,

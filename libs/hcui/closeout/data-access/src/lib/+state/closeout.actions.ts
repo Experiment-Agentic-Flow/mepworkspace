@@ -6,7 +6,6 @@ import {
   Breakdown,
   BreakdownPayloadModel,
   BreakdownsPayload,
-  CloseoutQuote,
   ContractPayloadModel,
   EquipmentPayloadModel,
   FinalPricingAdjustmentResponse,
@@ -126,7 +125,7 @@ export class LoadTotalLabor implements Action {
 
 export class LoadTotalLaborUsingLineItemData implements Action {
   readonly type = CloseoutActionTypes.LoadTotalLaborUsingLineItemData;
-  constructor(public payload: BreakdownsPayload) {}
+  constructor(public estimateId: string, public payload: BreakdownsPayload) {}  
 }
 
 export class LaborLoaded implements Action {
@@ -163,6 +162,7 @@ export class CreateLaborPayloadModelSaved implements Action {
 //BEGIN EQUIPMENT
 export class LoadEquipment implements Action {
   readonly type = CloseoutActionTypes.LoadEquipment;
+  constructor(public estimateId: string) {}
 }
 
 export class UnloadEquipment implements Action {
@@ -198,6 +198,7 @@ export class CreateEquipmentPayloadModelSaved implements Action {
 //BEGIN GENERAL EXPENSE
 export class LoadGeneralExpense implements Action {
   readonly type = CloseoutActionTypes.LoadGeneralExpense;
+  constructor(public estimateId: string) {}
 }
 
 export class UnloadGeneralExpense implements Action {
@@ -233,6 +234,7 @@ export class CreateGeneralExpensePayloadModelSaved implements Action {
 //BEGIN SUBCONTRACTORS
 export class LoadSub implements Action {
   readonly type = CloseoutActionTypes.LoadSub;
+  constructor(public estimateId: string) {}
 }
 
 export class UnloadSubcontractors implements Action {
@@ -422,38 +424,6 @@ export class UpdateDrawingsBreakdownsModel implements Action {
 
 //END BREAKDOWN
 
-//BEGIN QUOTES
-export const quoteCreated = createAction(
-  '[Closeout] Quote Created',
-  props<{ quote: CloseoutQuote }>()
-);
-
-export const quoteCreatedSuccess = createAction(
-  '[Closeout] Quote Created Success',
-  props<{ quote: CloseoutQuote }>()
-);
-
-export const quoteCreatedFailure = createAction(
-  '[Closeout] Quote Created Failure',
-  props<{ quote: CloseoutQuote }>()
-);
-
-export const loadQuotes = createAction(
-  '[Closeout] Load Quotes',
-  props<{ estimateId: string }>()
-);
-
-export const loadQuotesSuccess = createAction(
-  '[Closeout] Load Quotes Success',
-  props<{ quotes: CloseoutQuote[] }>()
-);
-
-export const loadQuotesFailure = createAction(
-  '[Closeout] Load Quotes Failure',
-  props<{ error: any }>()
-);
-//END QUOTES
-
 //BEGIN CLOSEOUT USING LINE ITEM DATA
 export class LoadLaborDetailFromLineItem implements Action {
   readonly type = CloseoutActionTypes.LoadLaborDetailFromLineItem;
@@ -592,7 +562,7 @@ export const updateMaterialPricingModelUsingLineItem = createAction(
 );
 
 export const updateMaterialPricingModelUsingLineItemSuccess = createAction(
-  '[Closeout] Update Final Pricing Material Using Line Item Success',
+  '[Closeout] Update Final Pricing Material Using LineItem Success',
   props<{ data: FinalPricingTOMmodel }>()
 );
 
@@ -760,7 +730,8 @@ export type CloseoutAction =
   | UpdateTotals
   | LoadLaborDetailFromLineItem
   | LoadLaborDetailFromLineItemSuccess
-  | LoadLineItemError;
+  | LoadLineItemError
+;
 
 export const fromCloseoutActions = {
   ApiErrorCloseout,

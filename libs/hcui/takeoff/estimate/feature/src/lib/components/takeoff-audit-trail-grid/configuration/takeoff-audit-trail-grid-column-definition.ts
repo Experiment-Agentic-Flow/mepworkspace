@@ -4,12 +4,10 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import {
   WbsAuditTrailExtendedCellTemplateComponent,
-  WbsExtendedEditCellTemplateComponent,
   WbsTagSelectCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
   createColumnOptions,
   createCustomRule,
@@ -18,8 +16,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
-import { TranslocoService } from '@ngneat/transloco';
-import { FeatureFlags } from '../../../../../../takeoff-flags';
+import { TranslocoService } from '@jsverse/transloco';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
@@ -35,16 +32,11 @@ export class TakeoffAuditTrailGridColumnDefinition {
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly drawingsApi = inject(DrawingsApi);
 
-  readonly isTruEst_DEV_ImproveWBS_TakeoffPanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
-  );
-
   drawings: Drawing[];
   selectedEstimatePhysicalDrawings: PhysicalDrawing[] = this.hcuiEstimatesApi.selectedEstimatePhysicalDrawings();
 
   constructor(
-    private translocoService: TranslocoService,
-    private featureFlagsApi: FeatureFlagsApi
+    private translocoService: TranslocoService
   ) {
     this.workBreakdownExtendedColumns = computed(() => {
       const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
@@ -58,18 +50,14 @@ export class TakeoffAuditTrailGridColumnDefinition {
               templateName: 'wbsAuditTrailExtendedCellTemplate',
               component: WbsAuditTrailExtendedCellTemplateComponent,
             },
-            customEditCellTemplate: this.isTruEst_DEV_ImproveWBS_TakeoffPanel()
-              ? {
-                  templateName: 'wbsTagSelectCellTemplate',
-                  component: WbsTagSelectCellTemplateComponent,
-                }
-              : {
-                  templateName: 'wbsExtendedEditCellTemplate',
-                  component: WbsExtendedEditCellTemplateComponent,
-                },
+            customEditCellTemplate: {
+              templateName: 'wbsTagSelectCellTemplate',
+              component: WbsTagSelectCellTemplateComponent,
+            },
             allowEditing: true,
             minWidth: 100,
             allowFiltering: true,
+            allowSorting: false,
             lookup: {
               dataSource: this.getFilterTagsForTree(tree),
               valueExpr: 'nodeKey',
@@ -91,7 +79,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
         dataField: 'drawingId',
         calculateDisplayValue: this.drawingCalculateDisplayValue.bind(this),
         caption: this.translocoService.translate('estimateTakeoffFeature.grid.drawing'),
-        allowSorting: true,
+        allowSorting: false,
         allowFiltering: true,
         lookup: {
           dataSource: this.drawings,
@@ -304,6 +292,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     dataField: 'priceQuantity',
     alignment: 'right',
     allowEditing: false,
+    allowSorting: false,
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.priceQuantity'),
   });
 
@@ -311,6 +300,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     dataField: 'laborQuantity',
     alignment: 'right',
     allowEditing: false,
+    allowSorting: false,
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.laborQuantity'),
   });
 
@@ -334,11 +324,19 @@ export class TakeoffAuditTrailGridColumnDefinition {
     allowSorting: false,
     allowFiltering: true,
   });
+  createdDate = createColumnOptions({
+    caption: 'Created Date',
+    dataField: 'metadata.createdDate',
+    allowSorting: true,
+    visible: false,
+    sortOrder: 'desc',
+    sortIndex: 0,
+  });
 
   origin = createColumnOptions({
     dataField: 'origin',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.origin'),
-    allowSorting: true,
+    allowSorting: false,
     allowFiltering: true,
     calculateFilterExpression: this.originFilterExpression,
   });

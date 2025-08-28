@@ -7,9 +7,7 @@ export const FeatureFlags = {
   TruEst_DEV_Typicals: 'TruEst_DEV_Typicals',
   TruEst_DEV_FaultToleranceUpdate: 'TruEst_DEV_FaultToleranceUpdate',
   TruEst_Designations: 'TruEst_Designations',
-  TruEst_DEV_ImproveWBS_TakeoffPanel: 'TruEst_DEV_ImproveWBS_TakeoffPanel',
   TruEst_DEV_ChangeWorkBreakdowns: 'TruEst_DEV_ChangeWorkBreakdowns',
-  TruEst_DEV_ScaleChange: 'TruEst_DEV_ScaleChange',
   TruEst_DEV_ImproveAuditTrailVisibility: 'TruEst_DEV_ImproveAuditTrailVisibility',
   DEV_TruEst_Quotes: 'DEV_TruEst_Quotes',
 };

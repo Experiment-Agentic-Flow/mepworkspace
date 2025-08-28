@@ -3,17 +3,13 @@
   data-test="createCustomItemPanel"
   data-product-id="createCustomItemPanel"
   [title]="'takeoffCustomItemsFeature.customItem.createAndTakeoffTitle' | transloco"
-  (committed)="onTakeoffCommitted()"
+  (committed)="onTakeoffCommitted($event)"
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-create-custom-item-detail [takeoffForm]="form"></mep-create-custom-item-detail>
     <mep-auto-fittings *ngIf="isAutoFittingsEnabled"></mep-auto-fittings>
 
-    @if (hasTruEst_DEV_ImproveWBS_TakeoffPanel()) {
-      <mep-wbs-select [isTitleVisible]="true" [useSuggestedTags]="true"></mep-wbs-select>
-    } @else {
-      <mep-wbs-extended-selection [form]="form"></mep-wbs-extended-selection>
-    }
+    <mep-wbs-select [isTitleVisible]="true" [useSuggestedTags]="true"></mep-wbs-select>
 
     <div class="panel-bottom-spacing"></div>
     <mep-takeoff-pricing-and-labor

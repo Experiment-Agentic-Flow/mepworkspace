@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ContentSearchComponent } from '@hcworkspace/shared/content/unified-search/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TakeoffSearchComponent } from './takeoff-search.component';
@@ -49,6 +49,21 @@ describe('TakeoffSearchComponent', () => {
     fixture.detectChanges();
 
     expect(component.contentSearchOptions.providers[0].providerKey).toEqual('provider1');
+    expect(component.contentSearchOptions.searchResults.pageSize).toEqual(100);
+    expect(component.contentSearchOptions.search.rememberLastUsedProvider).toBeTruthy();
+    expect(component.contentSearchOptions.search.lastUsedProviderLocalStorageKey).toEqual('last-used-provider-takeoff-provider1-test-user-id');
+  });
+
+  it('should reset page size of search results options', () => {
+    const fixture = TestBed.createComponent(TakeoffSearchComponent);
+    const component = fixture.componentInstance;
+    component.providerConfigs = [{ providerKey: 'provider1' }] as any[];
+    component.providerIdentifier = 'provider1';
+    component.pageSize = 50;
+    fixture.detectChanges();
+
+    expect(component.contentSearchOptions.providers[0].providerKey).toEqual('provider1');
+    expect(component.contentSearchOptions.searchResults.pageSize).toEqual(50);
     expect(component.contentSearchOptions.search.rememberLastUsedProvider).toBeTruthy();
     expect(component.contentSearchOptions.search.lastUsedProviderLocalStorageKey).toEqual('last-used-provider-takeoff-provider1-test-user-id');
   });

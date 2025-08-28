@@ -1,21 +1,16 @@
 import { Inject, Injectable } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsConfigService } from '@hcworkspace/shared/estimating/drawings/api';
 import { DocumentToConvert, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { EMPTY, NEVER, of } from 'rxjs';
-import {
-  catchError,
-  concatMap,
-  filter,
-  map,
-  mergeMap,
-  sampleTime,
-  switchMap,
-  tap,
-  withLatestFrom,
-} from 'rxjs/operators';
+import { catchError, concatMap, filter, map, mergeMap, sampleTime, switchMap, withLatestFrom } from 'rxjs/operators';
 import { DrawingsService } from '../services/drawings.service';
 import { NotificationsDotnetCoreService } from '../services/notifications-dotnet-core.service';
 import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
@@ -42,12 +37,9 @@ import {
   editDrawingMatrix,
   editDrawingMatrixError,
   editDrawingMatrixSuccess,
-  editDrawingName,
-  editDrawingNameError,
-  editDrawingNameSuccess,
-  editDrawingNumberText,
-  editDrawingNumberTextError,
-  editDrawingNumberTextSuccess,
+  editDrawingNameAndNumber,
+  editDrawingNameAndNumberError,
+  editDrawingNameAndNumberSuccess,
   editDrawingOrder,
   editDrawingOrderError,
   editDrawingOrderSuccess,
@@ -116,11 +108,6 @@ import {
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
-import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 @Injectable({
   providedIn: 'root',
@@ -312,34 +299,17 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
-  editDrawingName$ = createEffect(() =>
+  editDrawingNameAndNumber$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(editDrawingName),
-      concatMap(({ drawingId, newName, oldName }) => {
-        return this.drawingService.updateDrawingName(drawingId, newName).pipe(
-          map(() => editDrawingNameSuccess()),
+      ofType(editDrawingNameAndNumber),
+      concatMap(({ drawingId, newName, oldName, newNumberText, oldNumberText }) => {
+        return this.drawingService.updateDrawingNameAndNumber(drawingId, newName, newNumberText).pipe(
+          map(() => editDrawingNameAndNumberSuccess({ drawingId, newName, newNumberText })),
           catchError((err) => {
-            this.toastService.error(this.translocoService.translate('drawings.editDrawingName') + newName);
-            return of(editDrawingNameError({ drawingId, oldName }));
-          })
-        );
-      })
-    )
-  );
-
-  editDrawingNumberText$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(editDrawingNumberText),
-      concatMap(({ drawingId, newNumberText, oldNumberText }) => {
-        return this.drawingService.updateDrawingNumberText(drawingId, newNumberText).pipe(
-          map(() => editDrawingNumberTextSuccess()),
-          catchError(() => {
             this.toastService.error(
-              this.translocoService.translate('drawingsFeature.drawings.editDrawingNumberTextUpdateError', {
-                numberText: newNumberText,
-              })
+              this.translocoService.translate('drawingsFeature.drawings.editDrawingNameAndNumberFailed')
             );
-            return of(editDrawingNumberTextError({ drawingId, oldNumberText }));
+            return of(editDrawingNameAndNumberError({ drawingId, oldName, oldNumberText }));
           })
         );
       })
@@ -767,35 +737,32 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
-  scaleChange$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(scaleChange),
-      mergeMap((action) => {
-        const { newScale, drawing, scaleMultiplier } = action;
-        if (!newScale || !drawing) {
+  scaleChange$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(scaleChange),
+        mergeMap((action) => {
+          const { newScale, drawing, scaleMultiplier } = action;
+          if (!newScale || !drawing) {
+            return EMPTY;
+          }
+          if (this.drawingsConfigService.handleScaleChange) {
+            this.drawingsConfigService.handleScaleChange(newScale, drawing.id, drawing.estimateId, scaleMultiplier);
+            return EMPTY;
+          }
+          this.drawingsFacade.editDrawingScale(drawing.id, newScale, drawing.scaleId);
+          const isUpdateAnnotationValid =
+            newScale?.scaleType !== ScaleType.NoScale &&
+            drawing?.scale?.scaleType !== ScaleType.NoScale &&
+            scaleMultiplier !== 1 &&
+            scaleMultiplier !== Infinity;
+          if (isUpdateAnnotationValid) {
+            this.annotationsApi.updateAnnotationsScale(drawing.id, scaleMultiplier);
+          }
           return EMPTY;
-        }
-        if (this.drawingsConfigService.handleScaleChange) {
-          this.drawingsConfigService.handleScaleChange(newScale, drawing.id, drawing.estimateId, scaleMultiplier);
-          return EMPTY;
-        }
-        this.drawingsFacade.editDrawingScale(drawing.id, newScale, drawing.scaleId);
-        const isUpdateAnnotationValid =
-          newScale?.scaleType !== ScaleType.NoScale &&
-          drawing?.scale?.scaleType !== ScaleType.NoScale &&
-          scaleMultiplier !== 1 &&
-          scaleMultiplier !== Infinity;
-        if (isUpdateAnnotationValid) {
-          this.annotationsApi.updateAnnotationsScale(drawing.id, scaleMultiplier);
-
-          // TO DO:
-          // After TruEst_DEV_ScaleChange is deleted, the DrawingsEvents.scaleChanged action need to be removed.
-          return of(DrawingsEvents.scaleChanged({ drawingId: drawing.id, scaleMultiplierRatio: scaleMultiplier }));
-        } else {
-          return EMPTY;
-        }
-      })
-    )
+        })
+      ),
+    { dispatch: false }
   );
 
   ngrxOnInitEffects() {

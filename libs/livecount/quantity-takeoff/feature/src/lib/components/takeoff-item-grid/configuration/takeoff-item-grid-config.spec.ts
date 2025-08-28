@@ -1,14 +1,15 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig, ValidEditOperations } from './takeoff-item-grid-config';
 import {
   OriginType,
   OriginTypeTranslated,
+  PsetDefinition,
   QuantityTakeoffItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
-import { EMPTY, of, Subject, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import {
@@ -17,13 +18,20 @@ import {
   ConnectFileItem,
   loadTakeoffManager,
   takeoffManagerLoadedSuccess,
+  QuantityTakeoffManagerFacade,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { invisibleUnicodeText } from '../../../constants/constants';
-import { ActivePropertiesInfo, PropertyType } from '@hcworkspace/livecount/models/model';
+import { AdditionalPsets, Model3D, ProductPsetProperties, PropertyType } from '@hcworkspace/livecount/models/model';
 import { Store } from '@ngrx/store';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { TakeoffItemDataSourceConfig } from './takeoff-item-data-source-config';
+import { ModelsApi } from '@hcworkspace/livecount/models/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('TakeoffItemGridConfig', () => {
+  let mockModelsApi: Partial<jest.Mocked<ModelsApi>>;
+  let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;
+
   let stateServiceStub = MockService(StateService, {
     userId$: of('1'),
   });
@@ -35,9 +43,14 @@ describe('TakeoffItemGridConfig', () => {
 
   const quantityTakeoffOPFSServiceStub = MockService(QuantityTakeoffOPFSService, {
     loadEstimateItems: jest.fn(),
-    loadEstimateElements: jest.fn(),
+    loadEstimateElementsByParentId: jest.fn(),
     updateEstimateItem: jest.fn(),
     updateEstimateElement: jest.fn(),
+  });
+
+  const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
+    deleteQuantityTakeoffItem: jest.fn(),
+    getFieldsToProject$: of([]),
   });
 
   const storeMock = {
@@ -55,6 +68,43 @@ describe('TakeoffItemGridConfig', () => {
     },
   ];
 
+  // Mock active properties for testing
+  const mockActiveProperties = [
+    {
+      id: 'Product Name,Product',
+      propertyName: ProductPsetProperties.ProductName,
+      pSetName: AdditionalPsets.Product,
+      propertyType: PropertyType.MassMeasure,
+    },
+    {
+      id: 'Product Description,Product',
+      propertyName: ProductPsetProperties.ProductDescription,
+      pSetName: AdditionalPsets.Product,
+      propertyType: PropertyType.VolumeMeasure,
+    },
+  ];
+  estimatesApi = {
+    selectedEstimateMeasurementSystem$: new Subject<MeasurementSystem>(),
+    selectedEstimate$: new Subject<Estimate>(),
+  };
+
+  mockModelsApi = {
+    models$: of([
+      {
+        name: 'Model1',
+        id: '12345',
+        groupingDefinition: ['A', 'B'],
+        activeProperties: [...mockActiveProperties],
+      } as Model3D,
+      {
+        name: 'Model2',
+        id: '67890',
+        groupingDefinition: ['A'],
+        activeProperties: [...mockActiveProperties],
+      } as Model3D,
+    ]),
+  } as Partial<jest.Mocked<ModelsApi>>;
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -69,91 +119,25 @@ describe('TakeoffItemGridConfig', () => {
       providers: [
         TakeoffItemGridConfig,
         TakeoffItemGridColumnDefinition,
+        TakeoffItemDataSourceConfig,
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'http://quantityTakeoff.service' },
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: QuantityTakeoffOPFSService, useFactory: () => quantityTakeoffOPFSServiceStub },
+        { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
         { provide: Store, useValue: storeMock },
+        { provide: ModelsApi, useValue: mockModelsApi },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
       ],
     });
   });
 
   beforeEach(() => {
+    estimatesApi.selectedEstimateMeasurementSystem$ = of(MeasurementSystem.MetricScale);
+    const estimate = { id: 'estimate-123', measurementSystem: MeasurementSystem.MetricScale } as Estimate;
     const config = TestBed.inject(TakeoffItemGridConfig);
-    config.initializeConfigurations({} as Estimate);
+    config.initializeConfigurations();
     jest.clearAllMocks();
-  });
-
-  describe('setActiveProperties', () => {
-    it('should set active3DPropertiesList to the provided value', () => {
-      // Arrange
-      const service = TestBed.inject(TakeoffItemGridConfig);
-      const mockPropertyInfos = {
-        activeProperties: [
-          {
-            propertyName: 'Width',
-            pSetName: 'Dimensions',
-            propertyType: PropertyType.Number,
-          },
-        ],
-      };
-
-      service.setActiveProperties(mockPropertyInfos as any);
-
-      expect((service as any).active3DPropertiesList).toEqual(mockPropertyInfos);
-    });
-
-    it('should pass empty array if no activeProperties are provided', () => {
-      // Arrange
-      const service = TestBed.inject(TakeoffItemGridConfig);
-      service.setActiveProperties(undefined);
-
-      expect((service as any).active3DPropertiesList).toEqual([]);
-    });
-
-    it('should not call getPropertiesColumnConfigurations when activeProperties is undefined or empty', () => {
-      const service = TestBed.inject(TakeoffItemGridConfig);
-      service['active3DPropertiesList'] = [
-        {
-          jobModelId: '1',
-          activeProperties: undefined,
-        },
-        {
-          jobModelId: '1',
-          activeProperties: [],
-        },
-      ];
-      const getPropertiesColumnConfigurationsSpy = jest.spyOn(
-        service['takeoffItemGridColumnDefinition'],
-        'getPropertiesColumnConfigurations'
-      );
-
-      service.getAllApplicableColumns();
-
-      expect(getPropertiesColumnConfigurationsSpy).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('getActive3DPropertiesList', () => {
-    it('should return the active3DPropertiesList if set', () => {
-      const config = TestBed.inject(TakeoffItemGridConfig);
-      const mockList: ActivePropertiesInfo[] = [
-        {
-          jobModelId: '1',
-          activeProperties: [{ id: 'a', propertyName: 'p', pSetName: 's', propertyType: PropertyType.Number }],
-        },
-      ];
-      config.setActiveProperties(mockList);
-      expect(config.getActive3DPropertiesList()).toBe(mockList);
-    });
-
-    it('should return an empty array if active3DPropertiesList is not set', () => {
-      const config = TestBed.inject(TakeoffItemGridConfig);
-
-      config.setActiveProperties(undefined);
-
-      expect(config.getActive3DPropertiesList()).toEqual([]);
-    });
   });
 
   it('should provide the columns to the grid', () => {
@@ -545,11 +529,16 @@ describe('TakeoffItemGridConfig', () => {
 
   describe('getAllApplicableColumns', () => {
     it('should return all applicable columns including 3D properties', () => {
-      const service = TestBed.inject(TakeoffItemGridConfig);
+      const config = TestBed.inject(TakeoffItemGridConfig);
 
       // Set up 3D properties
-      const mockPropertyInfos = [
+      const mockModelsInfos = [
         {
+          id: 'model1',
+          name: 'Model 1',
+          connectFileId: 'file1',
+          estimateId: 'estimate-123',
+
           activeProperties: [
             {
               propertyName: 'Width',
@@ -557,35 +546,53 @@ describe('TakeoffItemGridConfig', () => {
               propertyType: PropertyType.Number,
             },
           ],
-        },
+        } as Model3D,
       ];
-      service.setActiveProperties(mockPropertyInfos as any);
+      config[`modelsList`] = mockModelsInfos;
 
       // Mock the grid column definition methods
       const columnSpy = jest
-        .spyOn(service as any, 'getPropertiesColumnConfiguration')
+        .spyOn(config as any, 'getPropertiesColumnConfiguration')
         .mockReturnValue({ name: 'Width,Dimensions' });
 
-      const result = service.getAllApplicableColumns();
+      const result = config.getAllApplicableColumns();
 
       // Should include the 5 default columns plus the 3D property column
       expect(result.length).toBe(6);
       expect(columnSpy).toHaveBeenCalledWith('Width,Dimensions');
       expect(result).toContainEqual({ name: 'Width,Dimensions' });
     });
+
+     it('should return only the default columns if 3D properties are not available', () => {
+      const config = TestBed.inject(TakeoffItemGridConfig);
+
+      // Set up 3D properties
+      const mockModelsInfos = [
+        {
+          id: 'model1',
+          name: 'Model 1',
+          connectFileId: 'file1',
+          estimateId: 'estimate-123'
+        } as Model3D,
+      ];
+      config[`modelsList`] = mockModelsInfos;
+
+      const result = config.getAllApplicableColumns();
+
+      // Should include the 5 default columns plus the 3D property column
+      expect(result.length).toBe(5);
+      expect(result).not.toContainEqual({ name: 'Width,Dimensions' });
+    });
   });
 
   describe('getDataSourceConfiguration', () => {
     let config: TakeoffItemGridConfig;
     let store: Store;
-    let opfsService: QuantityTakeoffOPFSService;
 
     beforeEach(() => {
       config = TestBed.inject(TakeoffItemGridConfig);
       store = TestBed.inject(Store);
-      opfsService = TestBed.inject(QuantityTakeoffOPFSService);
       jest.spyOn(console, 'warn').mockImplementation(() => {});
-      jest.spyOn(console, 'error').mockImplementation(() => {});
     });
 
     afterEach(() => {
@@ -593,131 +600,11 @@ describe('TakeoffItemGridConfig', () => {
     });
 
     it('should dispatch loadTakeoffManager action when called', () => {
-      config.getDataSourceConfiguration('estimate-123');
+      const spy = jest.spyOn(TakeoffItemDataSourceConfig.prototype, 'getDataSourceConfiguration');
+      config.getDataSourceConfiguration();
       expect(store.dispatch).toHaveBeenCalledWith(loadTakeoffManager());
-    });
-
-    it('should return an empty DataSource with a warning if estimateId is not provided', () => {
-      const result = config.getDataSourceConfiguration(undefined);
+      expect(spy).toHaveBeenCalled();
       expect(console.warn).toHaveBeenCalledWith('getDataSourceConfiguration called without a valid estimate ID');
-      expect(result).toBeDefined();
-      expect(result.key()).toBe('id');
-    });
-
-    it('should use loadEstimateItems when parentId is not provided', async () => {
-      const mockItems = [
-        {
-          id: '1',
-          itemDescription: 'Item 1',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref1',
-          origin: OriginType.model3D,
-          count: { value: 1 },
-          'Product Name,Product': 'YinYin',
-        } as ConnectFileItem,
-        {
-          id: '2',
-          itemDescription: 'Item 2',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref2',
-          origin: OriginType.model3D,
-          count: { value: 2 },
-          'Product Name,Product': 'M_RPC Beetle',
-        } as ConnectFileItem,
-      ];
-      (opfsService.loadEstimateItems as jest.Mock).mockReturnValue(of(mockItems));
-      const dataSource = config.getDataSourceConfiguration('estimate-123');
-      const result = await dataSource.load();
-      expect(opfsService.loadEstimateItems).toHaveBeenCalledWith('estimate-123', undefined);
-      expect(opfsService.loadEstimateElements).not.toHaveBeenCalled();
-      expect(result).toEqual(mockItems);
-    });
-
-    it('should use loadEstimateElements when parentId is provided', async () => {
-      const mockElements = [
-        {
-          id: '1',
-          itemDescription: 'Item 1',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref1',
-          origin: OriginType.model3D,
-          count: { value: 1 },
-          'Product Name,Product': 'YinYin',
-        } as ConnectFileItem,
-        {
-          id: '2',
-          itemDescription: 'Item 2',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref2',
-          origin: OriginType.model3D,
-          count: { value: 2 },
-          'Product Name,Product': 'M_RPC Beetle',
-        } as ConnectFileItem,
-      ];
-      (opfsService.loadEstimateElements as jest.Mock).mockReturnValue(of(mockElements));
-      const dataSource = config.getDataSourceConfiguration('estimate-123', 'parent-456');
-      const result = await dataSource.load();
-      expect(opfsService.loadEstimateElements).toHaveBeenCalledWith('estimate-123', 'parent-456', undefined);
-      expect(opfsService.loadEstimateItems).not.toHaveBeenCalled();
-      expect(result).toEqual(mockElements);
-    });
-
-    it('should handle errors and return empty data', async () => {
-      const error = new Error('API error');
-      (opfsService.loadEstimateItems as jest.Mock).mockReturnValue(throwError(() => error));
-      const dataSource = config.getDataSourceConfiguration('estimate-123');
-      const result = await dataSource.load();
-      expect(console.error).toHaveBeenCalledWith(
-        'Failed to load takeoff items for estimate estimate-123:',
-        expect.any(Error)
-      );
-      expect(result).toEqual([]);
-    });
-
-    it('should configure onChanged event handler to dispatch takeoffManagerLoadedSuccess', () => {
-      const dataSource = config.getDataSourceConfiguration('estimate-123');
-      if ((dataSource as any)._options?.onChanged) {
-        (dataSource as any)._options.onChanged();
-        expect(store.dispatch).toHaveBeenCalledWith(takeoffManagerLoadedSuccess());
-      }
-    });
-
-    // Field projection tests integrated into the getDataSourceConfiguration describe block
-    it('should update and retrieve fieldsToProject', () => {
-      const fields: (keyof ConnectFileItem)[] = ['id', 'itemType', 'origin'];
-
-      // Initially should return undefined if no fields set
-      expect(config.getFieldsToProject()).toBeUndefined();
-
-      // After updating, should return the fields
-      config.updateFieldsToProject(fields);
-      expect(config.getFieldsToProject()).toEqual(fields);
-
-      // Empty array should be converted to undefined
-      config.updateFieldsToProject([]);
-      expect(config.getFieldsToProject()).toBeUndefined();
-    });
-
-    it('should pass fieldsToProject to loadEstimateItems when available', async () => {
-      const fields: (keyof ConnectFileItem)[] = ['id', 'itemType', 'origin'];
-      config.updateFieldsToProject(fields);
-
-      (opfsService.loadEstimateItems as jest.Mock).mockReturnValue(of([]));
-      const dataSource = config.getDataSourceConfiguration('estimate-123');
-      await dataSource.load();
-
-      expect(opfsService.loadEstimateItems).toHaveBeenCalledWith('estimate-123', fields);
-    });
-
-    it('should pass fieldsToProject to loadEstimateElements when available', async () => {
-      const fields: (keyof ConnectFileItem)[] = ['id', 'itemType', 'parentId'];
-      config.updateFieldsToProject(fields);
-
-      (opfsService.loadEstimateElements as jest.Mock).mockReturnValue(of([]));
-      const dataSource = config.getDataSourceConfiguration('estimate-123', 'parent-456');
-      await dataSource.load();
-
-      expect(opfsService.loadEstimateElements).toHaveBeenCalledWith('estimate-123', 'parent-456', fields);
     });
   });
 
@@ -726,16 +613,18 @@ describe('TakeoffItemGridConfig', () => {
     beforeEach(() => {
       config = TestBed.inject(TakeoffItemGridConfig);
       config.selectedEstimateMeasurementSystem = MeasurementSystem.UsScale;
-      (config as any).active3DPropertiesList = [
+      const mockModelsInfos = [
         {
+          id: 'model1',
           activeProperties: [
             { propertyName: 'Length', pSetName: 'Dims', propertyType: PropertyType.LengthMeasure },
             { propertyName: 'Area', pSetName: 'Dims', propertyType: PropertyType.AreaMeasure },
             { propertyName: 'Volume', pSetName: 'Dims', propertyType: PropertyType.VolumeMeasure },
             { propertyName: 'Unknown', pSetName: 'Dims', propertyType: 9999 },
           ],
-        },
+        } as Model3D,
       ];
+      config[`modelsList`] = mockModelsInfos;
     });
 
     it('should return correct unit for Length (Imperial)', () => {
@@ -767,754 +656,134 @@ describe('TakeoffItemGridConfig', () => {
     });
   });
 
-  describe('getDataSourceConfiguration update', () => {
-    const selectedEstimateId = 'est-1';
-    const parentId = 'parent-1';
-    const key = 'item-1';
-    const values = { count: { value: 10 } };
+  describe('updateActivePropertiesInModelsList', () => {
     let config: TakeoffItemGridConfig;
 
     beforeEach(() => {
       config = TestBed.inject(TakeoffItemGridConfig);
-      jest.spyOn(console, 'error').mockImplementation(() => {});
-    });
-
-    it('should call applyItemUpdate and return true for successful update', async () => {
-      jest.spyOn(config as any, 'applyItemUpdate').mockReturnValue(Promise.resolve(true));
-      const ds = config.getDataSourceConfiguration(selectedEstimateId, parentId) as any;
-      const result = await ds.store().update(key, values);
-      expect((config as any).applyItemUpdate).toHaveBeenCalledWith(selectedEstimateId, parentId, key, values);
-      expect(result).toBe(true);
-    });
-
-    it('should call applyItemUpdate with parent id undefined if parent id is not provided and return true for successful update', async () => {
-      const value = {
-        productName: { value: 'new' },
-      };
-      jest.spyOn(config as any, 'applyItemUpdate').mockReturnValue(Promise.resolve(true));
-      const ds = config.getDataSourceConfiguration(selectedEstimateId) as any;
-      const result = await ds.store().update(key, value);
-      expect((config as any).applyItemUpdate).toHaveBeenCalledWith(selectedEstimateId, undefined, key, value);
-      expect(result).toBe(true);
-    });
-    
-    it('should return false when values object has no keys', async () => {
-      // Arrange
-      jest.spyOn(console, 'warn').mockImplementation(() => {});
-      jest.spyOn(config as any, 'applyItemUpdate');
-      
-      // Empty object with no keys to test the if (!updatedProperty) branch
-      const emptyValues = {};
-      const ds = config.getDataSourceConfiguration(selectedEstimateId) as any;
-      
-      // Act
-      const result = await ds.store().update(key, emptyValues);
-      
-      // Assert
-      expect(console.warn).toHaveBeenCalledWith('No valid property to update');
-      expect((config as any).applyItemUpdate).not.toHaveBeenCalled();
-      expect(result).toStrictEqual({});
-    });
-
-    it('should directly access handleGridUpdate and test empty values object', async () => {
-      // Arrange
-      jest.spyOn(console, 'warn').mockImplementation(() => {});
-      
-      // Act
-      const result = await (config as any).handleGridUpdate(
-        selectedEstimateId, 
-        parentId, 
-        key, 
-        {} // Empty object to trigger the if (!updatedProperty) condition
-      );
-      
-      // Assert
-      expect(console.warn).toHaveBeenCalledWith('No valid property to update');
-      expect(result).toBe(false);
-    });
-  });
-
-  describe('applyItemUpdate', () => {
-    let config: TakeoffItemGridConfig;
-    let opfsService: QuantityTakeoffOPFSService;
-    const selectedEstimateId = 'est-1';
-    const parentId = 'parent-1';
-    const key = 'item-1';
-
-    beforeEach(() => {
-      config = TestBed.inject(TakeoffItemGridConfig);
-      opfsService = TestBed.inject(QuantityTakeoffOPFSService);
-
-      jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateElement').mockResolvedValue(true);
-      jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateItem').mockResolvedValue(true);
-
-      config.loadedItems = [
+      config[`modelsList`] = [
         {
-          id: key,
-          itemDescription: 'Item 1',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref1',
-          origin: OriginType.model3D,
-          count: { value: 1 },
-          'Product Name,Product': { value: 'YinYin' },
-        } as ConnectFileItem,
-      ];
-      config.loadedElements = [
+          id: 'model1',
+          activeProperties: [
+            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
         {
-          id: key,
-          itemDescription: 'Element 1',
-          itemType: QuantityTakeoffItemType.objectType,
-          referenceId: 'ref1',
-          origin: OriginType.model3D,
-          count: { value: 1 },
-          parentId,
-          'height,Dimensions': { value: 10, isManuallyEdited: false },
-        } as ConnectFileItem,
-      ];
-    });
-
-    it('should update primitive property and persist for item', async () => {
-      const values = { 'Height,Product': { value: '10' } };
-      jest.spyOn(config as any, 'updateEstimateItemOrElementOnOPFS');
-      const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, values);
-      expect(config.loadedItems[0]['Height,Product']).toStrictEqual({
-        annotationId: null,
-        hasAnnotation: false,
-        isManuallyEdited: true,
-        originalValue: null,
-        propertyType: null,
-        quantityTakeoffId: null,
-        value: '10',
-        
-      });
-      expect((config as any).updateEstimateItemOrElementOnOPFS).toHaveBeenCalledWith(
-        selectedEstimateId,
-        config.loadedItems[0],
-        'Height,Product',
-        undefined,
-        undefined
-      );
-      expect(result).toBe(true);
-    });
-
-    it('should update PropertyDetail value and set isManuallyEdited for item', async () => {
-      const values = { count: { value: 5 } };
-      const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, values);
-      expect(config.loadedItems[0].count.value).toBe(5);
-      expect(config.loadedItems[0].count.isManuallyEdited).toBe(true);
-      expect(result).toBe(true);
-    });
-
-    it('should update element and aggregate parent property', async () => {
-      // Setup parent item
-      config.loadedItems = [
+          id: 'model2',
+          activeProperties: [
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
         {
-          id: parentId,
-          count: { value: 10, isManuallyEdited: false },
-        } as ConnectFileItem,
-      ];
-      const values = { count: { value: 7 } };
-      const result = await (config as any).applyItemUpdate(selectedEstimateId, parentId, key, values);
-      expect(config.loadedElements[0].count.value).toBe(7);
-      expect(config.loadedElements[0].count.isManuallyEdited).toBe(true);
-      expect(config.loadedItems[0].count.value).toBe(10 + (7 - 1)); // prevValue = 1
-      expect(result).toBe(true);
+          id: 'model3',
+          activeProperties: [
+            { propertyName: 'ProductType', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
+      ] as any[];
     });
 
-    it('should update element and create property if it does not exist on parent level', async () => {
-      // Setup parent item
-      config.loadedItems = [
+    it('should update active properties for matching models', () => {
+      const activePropertiesInfo = [
         {
-          id: parentId,
-          count: { value: 10, isManuallyEdited: false },
-        } as ConnectFileItem,
-      ];
-      const values = { 'height,Dimensions': { value: 20 } };
-      const result = await (config as any).applyItemUpdate(selectedEstimateId, parentId, key, values);
-      expect(config.loadedElements[0]['height,Dimensions'].value).toBe(20);
-      expect(config.loadedElements[0]['height,Dimensions'].isManuallyEdited).toBe(true);
-      expect(config.loadedItems[0]['height,Dimensions']).toBeDefined();
-      expect(config.loadedItems[0]['height,Dimensions'].value).toBe(20);
-      expect(result).toBe(true);
-    });
-
-    it('should update element and if parent item is manually edited, should update the original value with the aggregated value', async () => {
-      // Setup parent item
-      config.loadedItems = [
+          jobModelId: 'model1',
+          activeProperties: [
+            {
+              propertyName: 'Length',
+              pSetName: 'Dimensions',
+              propertyType: PropertyType.LengthMeasure,
+            } as PsetDefinition,
+          ],
+        },
         {
-          id: parentId,
-          count: { value: 10, isManuallyEdited: true, originalValue: 5 },
-        } as ConnectFileItem,
+          jobModelId: 'model3',
+          activeProperties: [
+            {
+              propertyName: 'Material',
+              pSetName: 'Properties',
+              propertyType: PropertyType.StringValue,
+            } as PsetDefinition,
+          ],
+        },
       ];
-      const values = { count: { value: 7 } };
-      const result = await (config as any).applyItemUpdate(selectedEstimateId, parentId, key, values);
-      expect(config.loadedElements[0].count.value).toBe(7);
-      expect(config.loadedItems[0].count.originalValue).toBe(5 + (7 - 1)); // original value + (newValue - prevValue)
-      expect(result).toBe(true);
-    });
 
-    it('should not update if item not found', async () => {
-      config.loadedItems = [];
-      const values = { count: { value: 5 } };
-      const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, values);
-      expect(result).toBeFalsy();
-    });
+      config.updateActivePropertiesInModelsList(activePropertiesInfo);
 
-    it('should not update primitive property if unchanged', async () => {
-      const values = { 'Product Name,Product': { value: 'YinYin' } };
-      const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, values);
-      expect(config.loadedItems[0]['Product Name,Product']).toStrictEqual({ value: 'YinYin' });
-      expect(result).toBe(true);
-    });
-
-    it('should handle PropertyDetail with isManuallyEdited true', async () => {
-      config.loadedItems[0].count = { value: 1, isManuallyEdited: true };
-      const values = { count: { value: 3 } };
-      const result = await (config as any).applyItemUpdate(selectedEstimateId, undefined, key, values);
-      expect(config.loadedItems[0].count.value).toBe(3);
-      expect(config.loadedItems[0].count.isManuallyEdited).toBe(true);
-      expect(result).toBe(true);
-    });
-
-    it('should propagate error from updateEstimateItemOrElementOnOPFS', async () => {
-      // jest.spyOn(config as any, 'updateEstimateItemOrElementOnOPFS').mockResolvedValue(true);
-      jest.spyOn(config as any, 'updateEstimateItemOrElementOnOPFS').mockRejectedValue(new Error('Persist error'));
-      const values = { count: { value: 5 } };
-      await expect((config as any).applyItemUpdate(selectedEstimateId, undefined, key, values)).rejects.toThrow(
-        'Persist error'
-      );
-    });
-
-    it('should propagate error from updateEstimateItemOrElementOnOPFS', async () => {
-      jest.spyOn(quantityTakeoffOPFSServiceStub, 'updateEstimateElement').mockResolvedValue(false);
-      config.loadedItems = [
+      expect(config[`modelsList`]).toEqual([
         {
-          id: parentId,
-          count: { value: 10, isManuallyEdited: true, originalValue: 5 },
-        } as ConnectFileItem,
+          id: 'model1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
+        {
+          id: 'model2',
+          activeProperties: [
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
+        {
+          id: 'model3',
+          activeProperties: [
+            { propertyName: 'Material', pSetName: 'Properties', propertyType: PropertyType.StringValue },
+          ],
+        },
+      ]);
+    });
+
+    it('should not modify models that are not in the activeProperties list', () => {
+      const activePropertiesInfo = [
+        {
+          jobModelId: 'model1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
       ];
-      const values = { count: { value: 7 } };
-      const result = await (config as any).applyItemUpdate(selectedEstimateId, parentId, key, values);
-      expect(result).toBe(false);
-      expect(console.error).toHaveBeenCalledWith(
-        `Failed to update processed items or elements for estimate ${selectedEstimateId}`
-      );
-    });
-  });
 
-  describe('TakeoffItemGridConfig.applySorting', () => {
-    let config: TakeoffItemGridConfig;
+      config.updateActivePropertiesInModelsList(activePropertiesInfo);
 
-    beforeEach(() => {
-      // Provide minimal dependencies for instantiation
-      config = Object.create(TakeoffItemGridConfig.prototype);
-      // Mock getNestedValue for isolation if needed, or use the real one
-      config['getNestedValue'] = (obj: any, selector: string) => {
-        return selector.split('.').reduce((acc, key) => (acc ? acc[key] : undefined), obj);
-      };
-    });
-    it.each([
-      {
-        name: 'should sort items with mixed types and undefined/null values (asc)',
-        items: [ { a: 5 }, { a: 1 }, { a: 6 }, { a: 3 } ],
-        sortOptions: [ { selector: 'a', desc: false } ],
-        expected: [ { a: 1 }, { a: 3 }, { a: 5 }, { a: 6 } ],
-      },
-      {
-        name: 'should sort items with mixed types and undefined/null values (desc)',
-        items: [ { a: 5 }, { a: 1 }, { a: 6 }, { a: 3 } ],
-        sortOptions: [ { selector: 'a', desc: true } ],
-        expected: [ { a: 6 }, { a: 5 }, { a: 3 }, { a: 1 } ],
-      },
-      {
-        name: 'should return items as-is if sortOptions is empty',
-        items: [ { a: 2 }, { a: 1 } ],
-        sortOptions: [],
-        expected: [ { a: 2 }, { a: 1 } ],
-      },
-      {
-        name: 'should sort by a single field ascending',
-        items: [ { a: 2 }, { a: 1 }, { a: 3 } ],
-        sortOptions: [ { selector: 'a', desc: false } ],
-        expected: [ { a: 1 }, { a: 2 }, { a: 3 } ],
-      },
-      {
-        name: 'should sort by a single field descending',
-        items: [ { a: 2 }, { a: 1 }, { a: 3 } ],
-        sortOptions: [ { selector: 'a', desc: true } ],
-        expected: [ { a: 3 }, { a: 2 }, { a: 1 } ],
-      },
-      {
-        name: 'should sort by multiple fields',
-        items: [
-          { a: 1, b: 2 },
-          { a: 1, b: 1 },
-          { a: 2, b: 1 },
-          { a: 2, b: 2 },
-        ],
-        sortOptions: [ { selector: 'a', desc: false }, { selector: 'b', desc: true } ],
-        expected: [
-          { a: 1, b: 2 },
-          { a: 1, b: 1 },
-          { a: 2, b: 2 },
-          { a: 2, b: 1 },
-        ],
-      },
-      {
-        name: 'should put undefined at the beginning for ascending sort',
-        items: [ { a: 2 }, { a: undefined }, { a: 1 } ],
-        sortOptions: [ { selector: 'a', desc: false } ],
-        expected: [ { a: undefined }, { a: 1 }, { a: 2 } ],
-      },
-      {
-        name: 'should put undefined at the end for descending sort',
-        items: [ { a: 2 }, { a: undefined }, { a: 1 } ],
-        sortOptions: [ { selector: 'a', desc: true } ],
-        expected: [ { a: 2 }, { a: 1 }, { a: undefined } ],
-      },
-      {
-        name: 'should sort using nested properties',
-        items: [ { a: { b: 2 } }, { a: { b: 1 } }, { a: { b: 3 } } ],
-        sortOptions: [ { selector: 'a.b', desc: false } ],
-        expected: [ { a: { b: 1 } }, { a: { b: 2 } }, { a: { b: 3 } } ],
-      },
-      {
-        name: 'should treat both undefined as equal',
-        items: [ { a: undefined }, { a: undefined } ],
-        sortOptions: [ { selector: 'a', desc: false } ],
-        expected: [ { a: undefined }, { a: undefined } ],
-      },
-    ])('$name', ({ items, sortOptions, expected }) => {
-      expect(config['applySorting'](items, sortOptions)).toEqual(expected);
-    });
-  });
-
-  describe('TakeoffItemGridConfig.applyFiltering', () => {
-    let config: TakeoffItemGridConfig;
-
-    beforeEach(() => {
-      config = Object.create(TakeoffItemGridConfig.prototype);
-      config['getNestedValue'] = (obj: any, selector: string) => {
-        return selector.split('.').reduce((acc, key) => (acc ? acc[key] : undefined), obj);
-      };
-    });
-    it.each([
-      {
-        name: 'should return all items if filter is falsy',
-        items: [{ a: 1 }, { a: 2 }],
-        filter: null,
-        expected: [{ a: 1 }, { a: 2 }],
-      },
-      {
-        name: 'should return all items if filter is undefined',
-        items: [{ a: 1 }, { a: 2 }],
-        filter: undefined,
-        expected: [{ a: 1 }, { a: 2 }],
-      },
-      {
-        name: 'should filter items with simple "=" operator',
-        items: [{ a: 1 }, { a: 2 }, { a: 1 }],
-        filter: ['a', '=', 1],
-        expected: [{ a: 1 }, { a: 1 }],
-      },
-      {
-        name: 'should filter items with simple "<>" operator',
-        items: [{ a: 1 }, { a: 2 }, { a: 1 }],
-        filter: ['a', '<>', 1],
-        expected: [{ a: 2 }],
-      },
-      {
-        name: 'should filter items with ">" operator',
-        items: [{ a: 1 }, { a: 3 }, { a: 2 }],
-        filter: ['a', '>', 1],
-        expected: [{ a: 3 }, { a: 2 }],
-      },
-      {
-        name: 'should filter items with ">=" operator',
-        items: [{ a: 1 }, { a: 3 }, { a: 2 }],
-        filter: ['a', '>=', 2],
-        expected: [{ a: 3 }, { a: 2 }],
-      },
-      {
-        name: 'should filter items with "<" operator',
-        items: [{ a: 1 }, { a: 3 }, { a: 2 }],
-        filter: ['a', '<', 3],
-        expected: [{ a: 1 }, { a: 2 }],
-      },
-      {
-        name: 'should filter items with "<=" operator',
-        items: [{ a: 1 }, { a: 3 }, { a: 2 }],
-        filter: ['a', '<=', 2],
-        expected: [{ a: 1 }, { a: 2 }],
-      },
-      {
-        name: 'should filter items with "contains" operator',
-        items: [{ a: 'foo' }, { a: 'bar' }, { a: 'foobar' }],
-        filter: ['a', 'contains', 'foo'],
-        expected: [{ a: 'foo' }, { a: 'foobar' }],
-      },
-      {
-        name: 'should filter items with "notcontains" operator',
-        items: [{ a: 'foo' }, { a: 'bar' }, { a: 'foobar' }],
-        filter: ['a', 'notcontains', 'foo'],
-        expected: [{ a: 'bar' }],
-      },
-      {
-        name: 'should filter items with "startswith" operator',
-        items: [{ a: 'foo' }, { a: 'bar' }, { a: 'foobar' }],
-        filter: ['a', 'startswith', 'foo'],
-        expected: [{ a: 'foo' }, { a: 'foobar' }],
-      },
-      {
-        name: 'should filter items with "endswith" operator',
-        items: [{ a: 'foo' }, { a: 'bar' }, { a: 'foobar' }],
-        filter: ['a', 'endswith', 'bar'],
-        expected: [{ a: 'bar' }, { a: 'foobar' }],
-      },
-      {
-        name: 'should filter items with nested property',
-        items: [{ a: { b: 1 } }, { a: { b: 2 } }],
-        filter: ['a.b', '=', 2],
-        expected: [{ a: { b: 2 } }],
-      },
-      {
-        name: 'should filter items with compound AND filter',
-        items: [
-          { a: 1, b: 2 },
-          { a: 1, b: 3 },
-          { a: 2, b: 2 },
-        ],
-        filter: [['a', '=', 1], 'and', ['b', '=', 2]],
-        expected: [{ a: 1, b: 2 }],
-      },
-      {
-        name: 'should filter items with compound OR filter',
-        items: [
-          { a: 1, b: 2 },
-          { a: 1, b: 3 },
-          { a: 2, b: 2 },
-        ],
-        filter: [['a', '=', 1], 'or', ['b', '=', 3]],
-        expected: [
-          { a: 1, b: 2 },
-          { a: 1, b: 3 },
-        ],
-      },
-      {
-        name: 'should return empty array if no items match',
-        items: [{ a: 1 }, { a: 2 }],
-        filter: ['a', '=', 3],
-        expected: [],
-      },
-      {
-        name: 'should return [] for empty filterExpr',
-        items: [{ a: 1 }],
-        filter: [],
-        expected: [],
-      },
-      {
-        name: 'should return [] when operator is unknown (default case in switch)',
-        items: [{ a: 1 }, { a: 2 }],
-        filter: ['a', 'foo', 1],
-        expected: [],
-      },
-      {
-        name: 'should filter items with "contains" operator and empty string',
-        items: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
-        filter: ['a', 'contains', null],
-        expected: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
-      },
-      {
-        name: 'should filter items with "notcontains" operator and empty string',
-        items: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
-        filter: ['a', 'notcontains', null],
-        expected: [],
-      },
-      {
-        name: 'should filter items with "startswith" operator and empty string',
-        items: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
-        filter: ['a', 'startswith', null],
-        expected: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
-      },
-      {
-        name: 'should filter items with "endswith" operator and empty string',
-        items: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
-        filter: ['a', 'endswith', null],
-        expected: [{ a: 'foo' }, { a: '' }, { a: 'bar' }],
-      },
-    ])('$name', ({ items, filter, expected }) => {
-      expect(config['applyFiltering'](items, filter)).toEqual(expected);
-    });
-  });
-
-  describe('getNestedValue', () => {
-    let config: TakeoffItemGridConfig;
-    beforeEach(() => {
-      config = Object.create(TakeoffItemGridConfig.prototype);
+      expect(config[`modelsList`]).toEqual([
+        {
+          id: 'model1',
+          activeProperties: [
+            { propertyName: 'Length', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
+        {
+          id: 'model2',
+          activeProperties: [
+            { propertyName: 'ProductName', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
+        {
+          id: 'model3',
+          activeProperties: [
+            { propertyName: 'ProductType', pSetName: 'Product', propertyType: PropertyType.StringValue },
+          ],
+        },
+      ]);
     });
 
-    it('should return undefined when traversing a missing nested property', () => {
-      const config = Object.create(TakeoffItemGridConfig.prototype);
-      const obj = { a: { b: { c: 42 } } };
-      // 'a.b.x.y' will cause acc[key] to be undefined at 'x', then at 'y'
-      expect(config['getNestedValue'](obj, 'a.b.x.y')).toBeUndefined();
+    it('should handle empty activeProperties list', () => {
+      const originalModelsList = [...config[`modelsList`]];
+      config.updateActivePropertiesInModelsList([]);
+
+      expect(config[`modelsList`]).toEqual(originalModelsList);
     });
 
-    it('should return the value for a valid selector', () => {
-      const obj = { a: 1, b: { c: 2 } };
-      expect(config['getNestedValue'](obj, 'a')).toBe(1);
-      expect(config['getNestedValue'](obj, 'b.c')).toBe(2);
-    });
+    it('should handle non-matching model IDs', () => {
+      const originalModelsList = [...config[`modelsList`]];
+      config.updateActivePropertiesInModelsList([
+        {
+          jobModelId: 'nonexistent',
+          activeProperties: [
+            { propertyName: 'Width', pSetName: 'Dimensions', propertyType: PropertyType.LengthMeasure },
+          ],
+        },
+      ]);
 
-    it('should return undefined for an empty selector', () => {
-      const obj = { a: 1 };
-      expect(config['getNestedValue'](obj, '')).toBeUndefined();
-    });
-  });
-  
-  describe('evaluateNumericComparison', () => {
-    let config: TakeoffItemGridConfig;
-
-    beforeEach(() => {
-      config = Object.create(TakeoffItemGridConfig.prototype);
-    });
-
-    it('should return false for unknown/default operator', () => {
-      // Direct call to the private method using bracket notation and type casting
-      const result = (config as any)['evaluateNumericComparison'](5, 'invalidOperator', 10);
-      expect(result).toBe(false);
-    });
-
-    it('should handle numeric comparison operators correctly', () => {
-      // Test all the valid operators
-      expect((config as any)['evaluateNumericComparison'](5, '=', 5)).toBe(true);
-      expect((config as any)['evaluateNumericComparison'](5, '=', 10)).toBe(false);
-      expect((config as any)['evaluateNumericComparison'](5, '<>', 10)).toBe(true);
-      expect((config as any)['evaluateNumericComparison'](5, '<>', 5)).toBe(false);
-      expect((config as any)['evaluateNumericComparison'](5, '>', 3)).toBe(true);
-      expect((config as any)['evaluateNumericComparison'](5, '>=', 5)).toBe(true);
-      expect((config as any)['evaluateNumericComparison'](5, '<', 10)).toBe(true);
-      expect((config as any)['evaluateNumericComparison'](5, '<=', 5)).toBe(true);
-    });
-  });
-
-  describe('evaluateStringComparison', () => {
-    let config: TakeoffItemGridConfig;
-
-    beforeEach(() => {
-      config = Object.create(TakeoffItemGridConfig.prototype);
-    });
-
-    it('should return false when itemValue is null', () => {
-      // Test the early return when itemValue is null
-      const result = (config as any)['evaluateStringComparison'](null, 'contains', 'test');
-      expect(result).toBe(false);
-    });
-
-    it('should handle null/empty value for string operators properly', () => {
-      // For all operators except 'notcontains', it should return true when value is null/empty
-      expect((config as any)['evaluateStringComparison']('test', 'contains', null)).toBe(true);
-      expect((config as any)['evaluateStringComparison']('test', 'startswith', '')).toBe(true);
-      expect((config as any)['evaluateStringComparison']('test', 'endswith', null)).toBe(true);
-      
-      // For 'notcontains', it should return false when value is null/empty
-      expect((config as any)['evaluateStringComparison']('test', 'notcontains', null)).toBe(false);
-    });
-
-    it('should return false for unknown/default string operator', () => {
-      // Test the default case in the string comparison switch
-      const result = (config as any)['evaluateStringComparison']('test', 'unknownOperator', 'test');
-      expect(result).toBe(false);
-    });
-
-    it('should handle valid string operators correctly', () => {
-      // Test all the valid operators
-      expect((config as any)['evaluateStringComparison']('foobar', 'contains', 'foo')).toBe(true);
-      expect((config as any)['evaluateStringComparison']('foobar', 'notcontains', 'baz')).toBe(true);
-      expect((config as any)['evaluateStringComparison']('foobar', 'startswith', 'foo')).toBe(true);
-      expect((config as any)['evaluateStringComparison']('foobar', 'endswith', 'bar')).toBe(true);
-      
-      // Test case-insensitivity
-      expect((config as any)['evaluateStringComparison']('FooBar', 'contains', 'foo')).toBe(true);
-      expect((config as any)['evaluateStringComparison']('FooBar', 'endswith', 'BAR')).toBe(true);
-    });
-  });
-
-  describe('applyFilteringAndSorting', () => {
-    let config: TakeoffItemGridConfig;
-    
-    beforeEach(() => {
-      config = Object.create(TakeoffItemGridConfig.prototype);
-      
-      // Mock the applyFiltering method
-      config['applyFiltering'] = jest.fn((items, filter) => {
-        // Simple mock implementation that returns the input items
-        return items.filter(item => item.shouldBeFiltered !== true);
-      });
-      
-      // Mock the applySorting method
-      config['applySorting'] = jest.fn((items, sortOptions) => {
-        // Simple mock implementation that returns the input items
-        return [...items].sort((a, b) => {
-          // Just a basic sort implementation for testing
-          if (a.value && b.value) {
-            return a.value - b.value;
-          }
-          return 0;
-        });
-      });
-    });
-
-    it('should apply filtering when loadOptions.filter is present', () => {
-      // Arrange
-      const items = [
-        { id: '1', value: 10 },
-        { id: '2', value: 20, shouldBeFiltered: true },
-        { id: '3', value: 30 }
-      ];
-      const loadOptions = {
-        filter: ['value', '>', 15]
-      };
-      
-      // Act
-      const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
-      // Assert
-      expect(config['applyFiltering']).toHaveBeenCalledWith(items, loadOptions.filter);
-      expect(result.length).toBe(2); // Should have 2 items after filtering
-    });
-
-    it('should not apply filtering when loadOptions.filter is not present', () => {
-      // Arrange
-      const items = [
-        { id: '1', value: 10 },
-        { id: '2', value: 20 },
-        { id: '3', value: 30 }
-      ];
-      const loadOptions = {}; // No filter
-      
-      // Act
-      const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
-      // Assert
-      expect(config['applyFiltering']).not.toHaveBeenCalled();
-      expect(result).toBe(items); // Should return original items
-    });
-
-    it('should apply sorting when loadOptions.sort is an array with length > 0', () => {
-      // Arrange
-      const items = [
-        { id: '3', value: 30 },
-        { id: '1', value: 10 },
-        { id: '2', value: 20 }
-      ];
-      const loadOptions = {
-        sort: [{ selector: 'value', desc: false }]
-      };
-      
-      // Act
-      const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
-      // Assert
-      expect(config['applySorting']).toHaveBeenCalledWith(items, loadOptions.sort);
-      expect(result[0].value).toBe(10); // Should be sorted by value ascending
-      expect(result[1].value).toBe(20);
-      expect(result[2].value).toBe(30);
-    });
-
-    it('should not apply sorting when loadOptions.sort is not an array', () => {
-      // Arrange
-      const items = [
-        { id: '3', value: 30 },
-        { id: '1', value: 10 },
-        { id: '2', value: 20 }
-      ];
-      const loadOptions = {
-        sort: "value" // Not an array
-      };
-      
-      // Act
-      const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
-      // Assert
-      expect(config['applySorting']).not.toHaveBeenCalled();
-      expect(result).toEqual(items); // Should return original items
-    });
-
-    it('should not apply sorting when loadOptions.sort is an empty array', () => {
-      // Arrange
-      const items = [
-        { id: '3', value: 30 },
-        { id: '1', value: 10 },
-        { id: '2', value: 20 }
-      ];
-      const loadOptions = {
-        sort: [] // Empty array
-      };
-      
-      // Act
-      const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
-      // Assert
-      expect(config['applySorting']).not.toHaveBeenCalled();
-      expect(result).toEqual(items); // Should return original items
-    });
-
-    it('should apply both filtering and sorting when both options are present', () => {
-      // Arrange
-      const items = [
-        { id: '3', value: 30 },
-        { id: '1', value: 10 },
-        { id: '2', value: 20, shouldBeFiltered: true },
-        { id: '4', value: 40 }
-      ];
-      const loadOptions = {
-        filter: ['value', '>', 15],
-        sort: [{ selector: 'value', desc: true }]
-      };
-      
-      // Act
-      const result = config['applyFilteringAndSorting'](items, loadOptions);
-      
-      // Assert
-      expect(config['applyFiltering']).toHaveBeenCalledWith(items, loadOptions.filter);
-      expect(config['applySorting']).toHaveBeenCalled();
-      expect(result.length).toBe(3); // After filtering
-      expect(result[0].value).toBe(10); // Sorted
-      expect(result[1].value).toBe(30);
-      expect(result[2].value).toBe(40);
-    });
-
-    it('should handle undefined loadOptions', () => {
-      // Arrange
-      const items = [
-        { id: '1', value: 10 },
-        { id: '2', value: 20 }
-      ];
-      
-      // Act
-      const result = config['applyFilteringAndSorting'](items, undefined);
-      
-      // Assert
-      expect(config['applyFiltering']).not.toHaveBeenCalled();
-      expect(config['applySorting']).not.toHaveBeenCalled();
-      expect(result).toBe(items); // Should return original items
-    });
-
-    it('should handle null loadOptions', () => {
-      // Arrange
-      const items = [
-        { id: '1', value: 10 },
-        { id: '2', value: 20 }
-      ];
-      
-      // Act
-      const result = config['applyFilteringAndSorting'](items, null);
-      
-      // Assert
-      expect(config['applyFiltering']).not.toHaveBeenCalled();
-      expect(config['applySorting']).not.toHaveBeenCalled();
-      expect(result).toBe(items); // Should return original items
+      expect(config[`modelsList`]).toEqual(originalModelsList);
     });
   });
 });

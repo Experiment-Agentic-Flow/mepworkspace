@@ -5,7 +5,7 @@ import { ViewState, ViewTableRowsChangedReason, ViewRow, SnackbarService, ViewGr
 import { UndoableChange } from '@hcworkspace/ecui/utils-common-model';
 import { UndoRedoStack, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod, ChangeType } from "@hcworkspace/ecui/utils-common-model";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 
 export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandExecuter {
     constructor(commandPrefix: string, commandNames: Object, public viewState: ViewState, public clipboard: SpreadsheetClipboard, public undoRedoStack: UndoRedoStack,
@@ -248,4 +248,16 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
       return canDo;
     }
 
+    public queryModifyCells(state: CommandState | undefined, arg?: any): boolean {
+      if (state) {
+        state.isDisabled = true;
+        state.isHidden = true;
+      }
+
+      return false;
+    }
+
+    public executeModifyCells(arg?: any): boolean {
+        return false;
+    }
   }

@@ -7,11 +7,12 @@ import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimat
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
+  FabricFreehandHighlighterAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricManualCountTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
@@ -165,52 +166,33 @@ describe('objectFactory', () => {
   });
 
   describe('buildHighlighterPath()', () => {
-    let pathObject;
+    it('happy', () => {
+      jest.spyOn(annotationStylesApi, 'activeStyle').mockImplementation(
+        signal({
+          lineColor: 'red',
+          highlighterColor: 'pink',
+          strokeWidth: 5,
+          highlighterWidth: 20,
+          opacity: 0.321,
+          linePattern: LinePatternType.Solid,
+        } as Style)
+      );
 
-    beforeEach(() => {
-      pathObject = {
-        type: 'path',
+      const pathObject: Partial<FabricFreehandHighlighterAnnotation> = {
+        left: 33,
+        top: 11,
         groupType: AnnotationGroupType.freehandHighlighter,
       };
-    });
+      const result = objectFactory.buildHighlighterPath(pathObject as any, {
+        opacity: 0.123,
+      }) as FabricFreehandHighlighterAnnotation;
 
-    it('should set strokeWidth = 10 when it is < 10 in options', () => {
-      const options = {
-        strokeWidth: 5,
-      };
-      const result = objectFactory.buildHighlighterPath(pathObject, options);
-
-      expect(result.strokeWidth).toEqual(10);
-    });
-
-    it('should set strokeWidth from options', () => {
-      const options = {
-        strokeWidth: 15,
-      };
-      const result = objectFactory.buildHighlighterPath(pathObject, options);
-
-      expect(result.strokeWidth).toEqual(15);
-    });
-
-    it('should set baseStroke as options.highlighterStroke', () => {
-      const options = {
-        highlighterStroke: '#abc',
-      };
-      const result = objectFactory.buildHighlighterPath(pathObject, options);
-
-      expect((result as any).baseStroke).toEqual(options.highlighterStroke);
-    });
-
-    it('should set baseStroke as default options.baseStroke', () => {
-      jest
-        .spyOn(annotationStylesApi, 'activeStyle')
-        .mockImplementation(signal({ lineColor: 'pink', linePattern: LinePatternType.Solid } as Style));
-      const options = {
-        highlighterStroke: null,
-      };
-      const result = objectFactory.buildHighlighterPath(pathObject, options);
-
-      expect((result as any).baseStroke).toEqual('pink');
+      expect(result.left).toEqual(33);
+      expect(result.top).toEqual(11);
+      expect(result.baseStroke).toEqual('pink');
+      expect(result.stroke).toEqual('pink');
+      expect(result.strokeWidth).toEqual(20);
+      expect(result.opacity).toEqual(0.123);
     });
   });
 
@@ -340,6 +322,17 @@ describe('objectFactory', () => {
         const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
         expect(circle.description).toBe('test description');
       }
+    });
+
+    it('should include custom description if it is defined in active style', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress').mockReturnValue(undefined);
+      jest
+        .spyOn(annotationStylesApi, 'activeStyle')
+        .mockImplementation(
+          signal({ annotationDescription: 'test-description', linePattern: LinePatternType.Solid } as Style)
+        );
+      const circle = objectFactory.buildCircle({}, 11, 12) as FabricManualCountTakeoffAnnotation;
+      expect(circle.customDescription).toBe('test-description');
     });
   });
 

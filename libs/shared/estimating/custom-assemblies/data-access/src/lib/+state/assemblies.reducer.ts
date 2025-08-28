@@ -4,6 +4,7 @@ import {
   AssemblyItemUi,
   AssemblyOrchestrationRequest,
   ContentList,
+  AiDesignationsOrchestrationRequest,
   ListCategories,
   ListStatusMode,
   SplitterConfig,
@@ -11,8 +12,9 @@ import {
 import { Action, createReducer, on } from '@ngrx/store';
 
 import * as AssembliesActions from './assemblies.actions';
+import * as AiDesignationsActions from './ai-designations/ai-designations.actions';
 import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
-import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { Drawing } from 'libs/shared/estimating/drawings/model/src/lib/models/drawing-model';
 
 export const ASSEMBLIES_FEATURE_KEY = 'assemblies';
 
@@ -33,6 +35,8 @@ export interface AssembliesState {
   assemblyOrchestrationRequest?: AssemblyOrchestrationRequest; 
   aiSchedules: AISchedule[];
   showAISchedulesPreviewPanel: boolean;
+  aiSelectedDrawing: Drawing;
+  aiDesignationsOrchestrationRequest?: AiDesignationsOrchestrationRequest; // Request for AI designations
 }
 
 export interface AssembliesPartialState {
@@ -56,6 +60,8 @@ export const initialState: AssembliesState = {
   assemblyOrchestrationRequest: undefined,
   aiSchedules: [],
   showAISchedulesPreviewPanel: false,
+  aiSelectedDrawing: null, // Drawing selected for AI Schedules
+  aiDesignationsOrchestrationRequest: undefined, // Request for AI designations
   
 };
 
@@ -116,6 +122,14 @@ function removeAssemblyById(assemblies: Assembly[], id: string) {
 
 const assembliesReducer = createReducer(
   initialState,
+  on(AiDesignationsActions.startGetAiDesignations,
+    (state, action) => {
+    return {
+      ...state,
+      aiDesignationsOrchestrationRequest: {...action.aiDesignationsRequest},
+    };
+  }),
+
   on(AssembliesOrchestratorActions.startUpdateAssembly, 
     AssembliesOrchestratorActions.startCreateAssembly,
     (state, action) => {
@@ -142,17 +156,49 @@ const assembliesReducer = createReducer(
       selectedCategories: action.categories,
     };
   }),
-   on(AssembliesActions.showAISchedulesPreviewPanel, (state) => {
+   on(AiDesignationsActions.showAISchedulesPreviewPanel, (state) => {
     return {
       ...state,
       showAISchedulesPreviewPanel: !state.showAISchedulesPreviewPanel
     };
   }),
-   on(AssembliesActions.getAISchedulesSuccess, (state, action) => {
+   on(AiDesignationsActions.drawingSelected, (state, action) => {
     return {
       ...state,
-      aiSchedules: [...state.aiSchedules, ...action.aiSchedules],
+      aiSelectedDrawing: action.drawing
+    };
+  }),
+   on(AiDesignationsActions.getAiDesignationsSuccess, (state, action) => {
+    const aiSchedulesFiltered = state.aiSchedules.filter(schedule => schedule.drawingId !== action.aiSchedules[0]?.drawingId)
+
+    return {
+      ...state,
+      aiSchedules: [...aiSchedulesFiltered, ...action.aiSchedules],
       showAISchedulesPreviewPanel: true
+    };
+  }),
+  on(AiDesignationsActions.aiDesignationDescriptionChanged, (state, action) => {
+    const updatedSchedules = state.aiSchedules.map(schedule => {
+      if (schedule.id === action.scheduleId) {
+        return {
+          ...schedule,
+          designations: schedule.designations.map(designation => {
+            if (designation.id === action.designationId) {
+              return {
+                ...designation,
+                description: action.newDescription
+              };
+            }
+            return designation;
+          })
+        };
+      }
+      return schedule;
+    });
+
+    return {
+      ...state,
+      aiSchedules: [...updatedSchedules],
     };
   }),
   on(AssembliesActions.resetError, (state) => ({

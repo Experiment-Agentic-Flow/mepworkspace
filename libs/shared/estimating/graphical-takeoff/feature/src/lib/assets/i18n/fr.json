@@ -42,7 +42,7 @@
     "autoRenameDrawing": "Renommer automatiquement",
     "renameCurrentDrawing": "Renommer le dessin",
     "nameRequired": "Le nom est requis",
-    "duplicateDrawingName": "Veuillez entrer un nom de dessin unique",
+    "duplicateDrawingName": "La combinaison numéro de dessin et nom doit être unique",
     "cancel": "Annuler",
     "save": "Enregistrer",
     "calibrate": {
@@ -122,6 +122,9 @@
     "setActiveStyle": "Définir le style actif",
     "setActiveLayer": "Définir le calque actif"
   },
+  "aiSchedules": {
+    "previewPanelTooltip": "Aperçu des résultats"
+  },
   "canvas": {
     "endRun": "Moyen détourné",
     "cancelRun": "Annuler Run",
@@ -135,6 +138,8 @@
     "measurementSummary": "Aperçu des mesures",
     "addImage": "Ajouter une image",
     "downloadActiveDrawing": "Télécharger le dessin actif",
+    "lassoNotInUseToolTip": "Activer le mode lasso pour sélectionner une table de planification",
+    "lassoActiveToolTip": "Un seul horaire peut être sélectionné à la fois",
     "selection": {
       "onlyPoints": "Seuls les points peuvent être sélectionnés",
       "onlyPointsFromSameGroup": "Seuls les points de la même exécution ou du même groupe peuvent être sélectionnés"

@@ -1,13 +1,14 @@
-import { Injectable, OnDestroy, OnInit, Signal, signal } from '@angular/core';
+import { inject, Injectable, OnDestroy, OnInit, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Params } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
+import { ActivatedRoute, Params, Route, Router } from '@angular/router';
+import { TranslocoService } from '@jsverse/transloco';
 
 import { ProtectivedeviceFacade } from '../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceUseCase, NavigationServiceAction } from '../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { setupTransloco } from '../../../../../common/data-access/src/lib/transloco.helper';
 import { Subscription } from 'rxjs';
+import { noExternalNavRequired } from '../../../../../common/data-access/src/lib/common.constants';
 
 @Injectable()
 export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnDestroy {
@@ -28,6 +29,8 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnD
     CircuitProtectionDeviceType = CircuitProtectionDeviceType;
 
     private routeChangesSubscription: Subscription | undefined;
+    private noExternalNavRequired: boolean = false;
+    private router = inject(Router);
 
     constructor(
         private route: ActivatedRoute,
@@ -36,6 +39,7 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnD
         private navigationService: ProtectivedeviceSelectorNavigationService,
     ) {
 
+        this.noExternalNavRequired = this.router.getCurrentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
         let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
         setupTransloco(translocoService, lang);
 
@@ -51,6 +55,7 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnD
         });
 
     }
+
     ngOnInit(): void {
         if (!this._projectId || !this._ownerId || !this._locationId) { return; }
         this.protectivedeviceFacade.handleNavigationAction(this._projectId, this._ownerId, this._locationId);
@@ -64,6 +69,15 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit, OnD
     }
 
     private routeChangesHandler(params: Params, pdType: CircuitProtectionDeviceType): void {
+
+        if(this.noExternalNavRequired){
+            console.log('noExternalNavRequired is true, not handling route changes');
+            this.noExternalNavRequired = false;
+            return;
+        }
+
+        console.log('noExternalNavRequired is false, handling route changes');
+
         this._projectId = params['projectId'] ?? null;
         this._ownerId = params['ownerId'] ?? null;
         this._locationId = params['locationId'] ?? null;

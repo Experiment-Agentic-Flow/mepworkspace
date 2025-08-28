@@ -710,7 +710,7 @@
     },
     "assembliesContainer": {
       "emptyStateNoRowsTitle": "No Assemblies to display",
-      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+ Create&nbsp;&nbsp;</span> to create a new Assembly.",
+      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;Create&nbsp;&nbsp;</span> to create a new Assembly.",
       "deleteSuccess": "Assembly successfully deleted",
       "duplicateSuccess": "Assembly successfully duplicated",
       "duplicateFailure": "Assembly duplication Failed"
@@ -787,7 +787,7 @@
       "imageUpoaded": "Image successfully added"
     },
     "noItemsTitle": "No Items to display",
-    "noItemsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+ Create&nbsp;&nbsp;</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
+    "noItemsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;Create&nbsp;&nbsp;</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Costs",
@@ -1019,7 +1019,7 @@
   },
   "passes": {
     "nothingtoAdd": "There is nothing to Add.  Try entering one or more Variable Values.",
-    "nothingtoSubtract": "There is nothing to Subtract.  Try entering one or more Variable Values.",    
+    "nothingtoSubtract": "There is nothing to Subtract.  Try entering one or more Variable Values.",
     "conversionErrorSnackbar": "Could not apply the change to the Takeoff Quantity because of a unit conversion error.",
     "linkedToCanvas": "(2D Link)",
     "passPreviousButton": "Previous Pass",
@@ -1296,7 +1296,7 @@
       }
     },
     "title": "Estimates",
-    "createButton": "+ Create Estimate",
+    "createButton": "Create Estimate",
     "addEstimate": {
       "text": "Add Estimate",
       "menuItemCreateNew": "Create New",
@@ -1343,14 +1343,14 @@
     "createEstimate": {
       "title": "Create New Estimate",
       "estimateName": "Estimate name",
-      "projectSize": "Project Size",
-      "projectSizePlaceholder": "Optional",
+      "jobSize": "Job Size",
+      "jobSizePlaceholder": "Optional",
       "untitled": "Estimate"
     },
     "cannotMoveEstimate": {
       "title": "Cannot move this Estimate",
       "noProjects": "There are no Projects available to move into."
-    },    
+    },
     "takeoffItem": {
       "enterItemDescriptionPlaceholder": "Enter a description for Item",
       "enterAssemblyNamePlaceholder": "Enter a description for Assembly Header",
@@ -1426,7 +1426,7 @@
       }        
     },
     "tabName": {
-      "estimate": "Estimate",  
+      "jobEstimate": "Job/Estimate",  
       "client": "Client",  
       "custom": "Custom"  
     },
@@ -1491,20 +1491,20 @@
     },
     "estimateInfo": {
       "section": {
-        "estimate": "Estimate",  
+        "jobEstimate": "Job/Estimate",  
         "client": "Client",  
         "wbs": "WBS",
         "misc": "Miscellaneous"
       },      
-      "estimate" :  {
-        "projectSize": "Project Size",
-        "projectUnit": "Project Unit",
-        "projectCode": "Project Code",
-        "projectDuration": "Project Duration",
+      "jobEstimate" :  {
+        "jobSize": "Job Size",
+        "jobUnit": "Job Unit",
+        "jobCode": "Job Code",
+        "jobDuration": "Job Duration",
         "estimateType": "Estimate Type",
         "estimateStatus": "Estimate Status",
         "estimatorName": "Estimator",
-        "startDate": "Start Date",
+        "startDate": "Job Start Date",
         "bidDueDate": "Bid Due Date and Time",
         "bidStatus": "Bid Status"
       },
@@ -1694,7 +1694,7 @@
   },
   "projects": {
     "title": "Projects",
-    "createButton": "+ Create Project",
+    "createButton": "Create Project",
     "projectDate": "Project Date",
     "location": "Location",
     "locationPlaceholder": "Optional",
@@ -1791,7 +1791,6 @@
   "drawings": {
     "title": "Drawings",
     "convertDrawing": "Failed to process drawing",
-    "editDrawingName": "Failed to update the drawing name to ",
     "physicalDrawing": "Physical Drawing",
     "physicalDrawingPlaceholder": "You can perform takeoff against this drawings by manually entering the quantities into your estimate.",
     "drawingExportError": "The drawing could not be downloaded. Please try again.",
@@ -1856,10 +1855,10 @@
 
   "commands": {
     "labels": {
-      "spreadsheetColumn.EditColumnLabel": "Edit Column Label",
-      "spreadsheetColumn.EditColumnFormat": "Edit Column Format",
-      "spreadsheetColumn.InsertColumnLeft": "Insert Column Left",
-      "spreadsheetColumn.InsertColumnRight": "Insert Column Right",
+      "spreadsheetColumn.EditColumnLabel": "Edit Column Label...",
+      "spreadsheetColumn.EditColumnFormat": "Edit Column Format...",
+      "spreadsheetColumn.InsertColumnLeft": "Insert Column Left...",
+      "spreadsheetColumn.InsertColumnRight": "Insert Column Right...",
       "spreadsheetColumn.HideColumn": "Hide Column",
       "spreadsheetColumn.RemoveColumn": "Remove Column",
       "spreadsheetColumn.UnhideColumnRight": "Unhide Column Right",
@@ -1885,19 +1884,20 @@
       "spreadsheetRowCell.AddNew": "Add New Item",
       "spreadsheetRowCell.Delete": "Delete",
       "spreadsheetRowCell.Filldown": "Fill Down",
+      "spreadsheetRowCell.ModifyCells": "Modify Cells...",
       "spreadsheetRowCell.Refresh": "Refresh",
       "spreadsheetRowCell.ExportView": "Export View",
-      "spreadsheetRowCell.PrintView": "Print View",
+      "spreadsheetRowCell.PrintView": "Print View...",
       "spreadsheetRowCell.Undo": "Undo",
       "spreadsheetRowCell.Redo": "Redo",
-      "estimateItem.EstimateItemExplorer": "Estimate Item Explorer",
-      "estimateItem.RepriceEstimateItem": "Reprice Estimate Items from Cost Library",
-      "estimateItem.RepriceCostLibraryItem": "Update Cost Library Items from Estimate",
+      "estimateItem.EstimateItemExplorer": "Estimate Item Explorer...",
+      "estimateItem.RepriceEstimateItem": "Reprice Estimate Items from Cost Library...",
+      "estimateItem.RepriceCostLibraryItem": "Update Cost Library Items from Estimate...",
       "spreadsheetRowCell.ExpandAllRows": "Expand All Rows",
       "spreadsheetRowCell.CollapseAllRows": "Collapse All Rows",
       "spreadsheetRowCell.ExpandRow": "Expand Row",
       "spreadsheetRowCell.CollapseRow": "Collapse Row",
-      "estimate.AddEstimateItems": "Add Items from Cost Library",
+      "estimate.AddEstimateItems": "Add Items from Cost Library...",
       "estimate.ManageTotalsPageItems": "Manage",
       "find.ToggleFind": "Find",
       "find.FindPrevious": "Find Previous",
@@ -2298,7 +2298,7 @@
     "noAddedItemIsInViewTitle": "Cannot show any of the Estimate Items just added",
     "noAddedItemIsInViewDescription": "None of the Estimate Items just added are included in the current Estimate Item View.  You might want to switch to a Takeoff View to be sure all items are visible.",
     "noItemSelectedMessage": "No Estimate Item is selected in the Estimate spreadsheet",
-    "addItemOrAssemblyButton": "+ Add an Item or Assembly",
+    "addItemOrAssemblyButton": "Add an Item or Assembly",
     "cantLinkAnnotationTitle": "Cannot link an annotation",
     "cantLinkAnnotationDescription": "The selected annotation cannot be linked to the selected variable.",
     "cantLinkAnnotationDescriptionUnitMismatch": "The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\"."

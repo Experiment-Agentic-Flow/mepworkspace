@@ -5,12 +5,13 @@ import { DesignationTakeoffSearchComponent } from './designation-takeoff-search.
 import { DesignationTakeoffSearchConfigFactoryService } from '../../services/designation-takeoff-search-config-factory.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MockComponent, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { EMPTY, of, Subject } from 'rxjs';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { Component, Input } from '@angular/core';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Component({
     selector: 'mep-takeoff-search',
@@ -26,6 +27,7 @@ describe('DesignationTakeoffSearchComponent', () => {
   let component: DesignationTakeoffSearchComponent;
   let fixture: ComponentFixture<DesignationTakeoffSearchComponent>;
   let designationTakeoffSearchConfigFactoryService: DesignationTakeoffSearchConfigFactoryService;
+let coreTakeoffFacade: CoreTakeoffFacade;
 
   beforeEach(async () => {
     designationTakeoffSearchConfigFactoryService = MockService(DesignationTakeoffSearchConfigFactoryService, {
@@ -33,7 +35,10 @@ describe('DesignationTakeoffSearchComponent', () => {
     });
 
     const assemblyFacade = MockService(AssemblyFacade);
-
+	    coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+      takeoffFinished$: EMPTY
+    });
+	
     await TestBed.configureTestingModule({
       imports: [
         DesignationTakeoffSearchComponent,
@@ -56,6 +61,7 @@ describe('DesignationTakeoffSearchComponent', () => {
       providers: [
         { provide: DesignationTakeoffSearchConfigFactoryService, useValue: designationTakeoffSearchConfigFactoryService },
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
       ]
     }).compileComponents();
 
@@ -87,13 +93,30 @@ describe('DesignationTakeoffSearchComponent', () => {
   });
 
   describe('onTakeoffClicked', () => {
-    it('should call designationSelectedForTakeoff on the assembly facade', () => {
+    it('should call designationSelectedForTakeoff on the assembly facade and set isTakeoffPanelVisible on true', () => {
       const assemblyFacade = TestBed.inject(AssemblyFacade);
       jest.spyOn(assemblyFacade, 'assemblySelectedForTakeoff').mockImplementation();
 
       component.onTakeoffClicked(<any>{providerKey: 'key_test', item: {id: '123456', name: 'test_name'}});
 
       expect(assemblyFacade.assemblySelectedForTakeoff).toHaveBeenCalledWith('key_test','123456','test_name', AssemblyCategory.Designation);
+      expect(component.isTakeoffPanelVisible).toBeTruthy();
     });
   });
-});
+  describe('constructor', () => {
+    it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
+      const takeoffFinishedSubject = new Subject<void>();
+      coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+
+      fixture = TestBed.createComponent(DesignationTakeoffSearchComponent);
+      component = fixture.componentInstance;
+      
+      component.isTakeoffPanelVisible = true;
+      
+      takeoffFinishedSubject.next(null);
+      expect(component.isTakeoffPanelVisible).toBeFalsy();
+    });
+  });
+
+
+})

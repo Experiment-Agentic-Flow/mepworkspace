@@ -2,7 +2,7 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { IndustryToolbarComponent } from './industry-toolbar.component';
 
 describe('IndustryToolbarComponent', () => {

@@ -17,11 +17,14 @@
     "yes": "Ja",
     "no": "Nee",
     "drawing": "Tekening",
+    "workspace": "Werkruimte",
     "user": "Gebruiker",
     "downloadMeasurementSummary": "Tellijst downloaden",
     "noDataWithFilters": "Er zijn geen items om weer te geven. Wis de filters.",
     "currentDrawing": "Huidige tekening",
-    "allDrawings": "Alle tekeningen"
+    "allDrawings": "Alle tekeningen",
+    "columnPicker": "Kolomopties",
+    "showHideColumns": "Kolommen weergeven of verbergen"
   },
   "contextMenu": {
     "findOnDrawing": "Op tekening vinden"

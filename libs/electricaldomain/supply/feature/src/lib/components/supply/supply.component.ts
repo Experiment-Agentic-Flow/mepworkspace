@@ -7,7 +7,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, Params, RouterModule } from '@angular/router';
 import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply } from '@hcworkspace/electricaldomain/supply/data-access';
-import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { isConnectionType3Phase, provideUiConfig, } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
@@ -18,6 +18,7 @@ import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 defineCustomElements();
 
@@ -55,10 +56,10 @@ defineCustomElements();
         }
     ]
 })
-export class SupplyComponent implements OnDestroy {
+export class SupplyComponent {
 
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>,
-    private route: ActivatedRoute, private saveService: ProtectivedeviceSaveService, translocoService: TranslocoService,
+    route: ActivatedRoute, private saveService: ProtectivedeviceSaveService, translocoService: TranslocoService,
     private uiConfigReaderService : UiConfigReaderService) {
     this.supplies = [];
     this.supply = {};
@@ -101,12 +102,8 @@ export class SupplyComponent implements OnDestroy {
       this.uiConfigReaderService.setClientConfiguration(configKey);
     } 
 
-    this.subscriptions.push(this.supplyFacade.isLoaded$.pipe().subscribe(isloaded => this.loaded = isloaded));
-    this.subscriptions.push(this.route.params.subscribe(routeParams => this.routeChangedHandler(routeParams)));
-  }
-
-  ngOnDestroy(): void {
-    this.subscriptions.forEach(subscription => subscription.unsubscribe());
+    this.supplyFacade.isLoaded$.pipe(takeUntilDestroyed()).subscribe(isloaded => this.loaded = isloaded);
+    route.params.pipe(takeUntilDestroyed()).subscribe(routeParams => this.routeChangedHandler(routeParams));
   }
 
   supplies: SupplyEntity[];
@@ -137,8 +134,6 @@ export class SupplyComponent implements OnDestroy {
 
   isApplyEnabledSignal: Signal<boolean>;
   isApplying$: Observable<boolean>;
-
-  private subscriptions : Subscription[] = [];
 
   private routeChangedHandler(params: Params): void {
     this.isLoaded$ = this.supplyFacade.isLoaded$;

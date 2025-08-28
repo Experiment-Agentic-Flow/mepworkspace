@@ -43,7 +43,9 @@ export const setCurrentAnnotationGroup = createAction(
   (payload: { currentAnnotation: AnnotationGroup }) => ({ payload })
 );
 
-export const commitTakeoff = createAction('[Split Window Drawing] Commit Takeoff');
+export const commitTakeoff = createAction('[Split Window Drawing] Commit Takeoff',
+  (payload: { annotationGroups: AnnotationGroup[] }) => ({ payload })
+);
 
 export const cancelTakeoff = createAction('[Split Window Drawing] Cancel Takeoff');
 
@@ -63,11 +65,6 @@ export const cancelLinkAnnotation = createAction('[Split Window Drawing] Cancel 
 export const toggleTakeoffOnDrawingCompare = createAction(
   '[Split Window Drawing] Toggle Takeoff on Drawing Compare',
   (payload: { toggleTakeoff: boolean }) => ({ payload })
-);
-
-export const saveAnnotationGroups = createAction(
-  '[Split Window Drawing] Save Annotation Groups',
-  (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
 export const setIsWindowDrawingLoaded = createAction(
@@ -90,6 +87,10 @@ export const updateTakeoffByScaleChange = createAction(
   props<{ estimateId: string; scale: Scale; drawingId: string; scaleMultiplier: number }>()
 );
 
+export const endRunThroughCanvasManager = createAction('[Split Window Drawing] End Run Through Canvas Manager');
+
+export const selectDrawing = createAction('[Split Window Drawing] Select Drawing', props<{ drawingId: string }>());
+
 export const SplitWindowActions = {
   splitWindowDrawing,
   combineWindowDrawing,
@@ -104,9 +105,10 @@ export const SplitWindowActions = {
   updateLineItemsByChangingAnnotationGroups,
   cancelLinkAnnotation,
   toggleTakeoffOnDrawingCompare,
-  saveAnnotationGroups,
   setIsWindowDrawingLoaded,
   setIsWindowDrawingDisabled,
   selectAnnotationByEstimateLineItemId,
   updateTakeoffByScaleChange,
+  endRunThroughCanvasManager,
+  selectDrawing
 };

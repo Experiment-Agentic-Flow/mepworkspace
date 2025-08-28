@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { ProviderScope, TranslocoService, TranslocoTestingModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { BehaviorSubject, of } from 'rxjs';
 import { DesignationColumnsFactory } from './designation-columns.factory';
 import { featureScopeName } from '../../../transloco.scope';
