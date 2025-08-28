@@ -3562,7 +3562,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
 
     if (linkedItems.length > 0) {
-      const rowIndexes = this.getRowIndixesForItems(linkedItems);
+      const rowIndexes = this.getRowIndexesForItems(linkedItems);
 
       if (rowIndexes.length > 0) {
         //Set the selection twice in order to ensure proper spreadsheet rendering
@@ -3595,7 +3595,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return false;
   }
 
-  private getRowIndixesForItems(items: EstimateItem[]): number[] {
+  private getRowIndexesForItems(items: EstimateItem[]): number[] {
     const rowIndexes: number[] = [];
     const rowCount = this.viewState.getRowCount();
     
