@@ -72,8 +72,17 @@ describe('EstimateCloseoutQuotesComponent', () => {
       quoteCostUpdatedSuccess$: of({
         quoteId: 'quoteId',
         cost: 100,
-        netCost: 100,
-        quoteTotal: 100,
+        costAdjPercent: 10,
+        costAdjAmount: 10,
+        netCost: 110,
+        quoteTotal: 110,
+      }),
+      quoteCostAdjustmentUpdatedSuccess$: of({
+        quoteId: 'quoteId',
+        costAdjPercent: 7,
+        costAdjAmount: 15,
+        netCost: 115,
+        quoteTotal: 130
       }),
       quoteTaxUpdatedSuccess$: of({
         quoteId: 'quoteId',
@@ -153,8 +162,27 @@ describe('EstimateCloseoutQuotesComponent', () => {
         key: 'quoteId',
         data: {
           cost: 100,
-          netCost: 100,
-          total: 100
+          costAdjPercent: 10,
+          costAdjAmount: 10,
+          netCost: 110,
+          total: 110
+        }
+      }]);
+    });
+
+    it('should subscribe to closeoutQuotesFacade.quoteCostAdjustmentUpdatedSuccess$ and push updates to the grid', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      const pushSpy = jest.spyOn(component.gridOptions.dataSource as CustomStore, 'push');
+
+      expect(pushSpy).toHaveBeenCalledWith(<any>[{
+        type: 'update',
+        key: 'quoteId',
+        data: {
+          costAdjPercent: 7,
+          costAdjAmount: 15,
+          netCost: 115,
+          total: 130
         }
       }]);
     });
