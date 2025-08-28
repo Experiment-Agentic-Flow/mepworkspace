@@ -7,17 +7,20 @@
                     <div class="label-container length-inputtext-header">
                         <label>{{t('cable.details.cableLength')}}</label>
                     </div>
-                        <div class="input-container medium"
-                            [ngClass]="{'error' : !checkIfDesignLengthValid(designLengthModel.value, cableLength.opts.length) }">
-                            <input id="designLength" 
-                                name="{{cableLengthInputName}}" 
-                                type="number" step="any"
-                                maxlength="10"
-                                #designLengthModel="ngModel" 
-                                [(ngModel)]="cableLength.setting.length"
-                                (input)="onCableLengthEditing(designLengthModel, cableLength.opts.length)"
-                                (change)="onCableLengthEditComplete(cableLength.setting, cableLength.opts.length)" />
-                        </div>
+                    <div class="input-container medium"
+                        [ngClass]="{'error' : !checkIfDesignLengthValid(designLengthModel.value, cableLength.opts.length) }">
+
+                        <input id="designLength" 
+                            name="{{cableLengthInputName}}" 
+                            type="number" 
+                            step="any"
+                            maxlength="10" 
+                            #designLengthModel="ngModel"
+                            [(ngModel)]="cableLength.setting.length" 
+                            (input)="onCableLengthEditing(designLengthModel, cableLength.opts.length)" 
+                            (change)="onCableLengthEditComplete(cableLength.setting, cableLength.opts.length)"
+                            />
+                    </div>
                     <label *ngIf="!checkIfDesignLengthValid(designLengthModel.value, cableLength.opts.length)"
                         class="sub-text error">{{t('cable.details.errors.cableLength', {min: cableLength.opts.length.minValue, max: cableLength.opts.length.maxValue} )}}</label>
                 </div>

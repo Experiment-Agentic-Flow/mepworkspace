@@ -348,12 +348,6 @@ export enum Regulation {
 }
 export const DefaultRegulation = Regulation.UkAmendment2;
 
-export enum CalculationStatus{
-     NotCalculated,
-     UpToDate, 
-     OutOfDate
-}
-
 export interface ButtonStatus {
     isApplyEnabled: boolean;
     isApplying: boolean;
