@@ -3,7 +3,7 @@
  */
 
 import {
-  BooleanOptions, CalculationStatus, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, ElectricalConnectionType, NumberOptions, Regulation, RegulatoryAuthority,
+  BooleanOptions, EarthFaultDisconnectionTime, EarthFaultDisconnectionTimeOptions, ElectricalConnectionType, NumberOptions, Regulation, RegulatoryAuthority,
   SelectionOptions,
   SpacingOptions
 } from "../../../../../common/data-access/src/lib/common.models";
@@ -59,7 +59,6 @@ export interface CableOptions {
   groupedCablesSettings?: GroupedCablesSettingsOptions;
   cpc?: CpcOptions;
   regulation?: Regulation; //TODO: Remove if Project component is created; in which this will be read from the Project state.
-  calculationStatus?: CalculationStatus;
 }
 
 export interface CableType {
