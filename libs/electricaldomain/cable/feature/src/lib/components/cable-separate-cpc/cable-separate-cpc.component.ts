@@ -43,4 +43,23 @@ export class CableSeparateCpcComponent {
     cpc.sizeId = event.value;
     this.cableFacade.updateSeparateCpc(cpc);
   }
+
+  getDisplayedSize(settings: SeparateCpcConductor | undefined, options: SeparateCpcConductorOptions | undefined): number {
+    if( settings == null){
+      return -1;
+    }
+
+    if (settings.isAuto && options?.cpcSizeCalculationResults != null) {
+      const sizeOption = options.sizeId.availableOptions.find((opt) => {
+         return opt.available == true && 
+                parseFloat(opt.displayValue) == options.cpcSizeCalculationResults.actualSize;
+      });
+
+      if(sizeOption != null){
+        return sizeOption.value;
+      }
+    }
+    return settings.sizeId;
+  }
 }
+
