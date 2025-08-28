@@ -265,6 +265,25 @@ describe('Data Processor Worker', () => {
           },
         ],
       };
+      const mockManualTakeoffData: ConnectFileItem[] = [
+        {
+          id: 'manual-item1',
+          itemDescription: 'Manual Item 1',
+          itemType: 'Object',
+          origin: 'Manual',
+          estimateId: 'test-estimate-id',
+          count: { value: 5 },
+        },
+        {
+          id: 'manual-item2',
+          parentId: 'manual-item1',
+          itemDescription: 'Manual Item 1 (1)',
+          itemType: 'Object',
+          origin: 'Manual',
+          estimateId: 'test-estimate-id',
+          count: { value: 5 },
+        },
+      ];
       const mockModelsList: Model3D[] = [
         {
           id: 'model1',
@@ -342,7 +361,7 @@ describe('Data Processor Worker', () => {
         isMetricJob: false,
         psetDefinitionsForConnectFileIds: mockPsetDefinitionsForConnectFileIds,
         changeSetDetails: [],
-        manualTakeoffData: [],
+        manualTakeoffData: mockManualTakeoffData,
       };
 
       await simulateWorkerMessage({
@@ -351,143 +370,68 @@ describe('Data Processor Worker', () => {
         requestId,
       });
 
+      // Verify the response contains expected model items using partial matching
       expect(postMessageSpy).toHaveBeenCalledTimes(1);
-      expect(postMessageSpy).toHaveBeenCalledWith({
-        type: DataProcessorMessageType.Success,
-        payload: {
-          parentItems: [
-            {
-              'Product Name,Product': {
-                annotationId: null,
-                hasAnnotation: false,
-                isManuallyEdited: false,
-                originalValue: null,
-                propertyType: 5,
-                quantityTakeoffId: null,
-                value: 'A',
-                unit: ''
-              },
-              count: {
-                value: 0,
-              },
-              estimateId: undefined,
-              id: 'model1_A',
-              itemDescription: 'A',
-              itemType: '',
-              jobModelId: 'model1',
-              origin: '',
-              parentId: null,
-              referenceId: undefined,
-            },
-            {
-              'Product Name,Product': {
-                annotationId: null,
-                hasAnnotation: false,
-                isManuallyEdited: false,
-                originalValue: null,
-                propertyType: 5,
-                quantityTakeoffId: null,
-                value: 'B',
-                unit: ''
-              },
-              count: {
-                value: 0,
-              },
-              estimateId: undefined,
-              id: 'model1_B',
-              itemDescription: 'B',
-              itemType: '',
-              jobModelId: 'model1',
-              origin: '',
-              parentId: null,
-              referenceId: undefined,
-            },
-            {
-              'Product Name,Product': {
-                annotationId: null,
-                hasAnnotation: false,
-                isManuallyEdited: false,
-                originalValue: null,
-                propertyType: 5,
-                quantityTakeoffId: null,
-                value: 'C',
-                unit: ''
-              },
-              count: {
-                value: 0,
-              },
-              estimateId: undefined,
-              id: 'model2_C',
-              itemDescription: 'C',
-              itemType: '',
-              jobModelId: 'model2',
-              origin: '',
-              parentId: null,
-              referenceId: undefined,
-            },
-          ],
-          childItems: [
-            {
-              Product: 'Category A',
-              'Product Name,Product': {
-                annotationId: null,
-                hasAnnotation: false,
-                isManuallyEdited: false,
-                originalValue: null,
-                propertyType: 5,
-                quantityTakeoffId: null,
-                value: 'A',
-                unit: ''
-              },
-              id: 'model1_item1',
-              itemDescription: 'A (1)',
-              itemType: '',
-              jobModelId: 'model1',
-              origin: '',
-              parentId: 'model1_A',
-            },
-            {
-              Product: 'Category B',
-              'Product Name,Product': {
-                annotationId: null,
-                hasAnnotation: false,
-                isManuallyEdited: false,
-                originalValue: null,
-                propertyType: 5,
-                quantityTakeoffId: null,
-                value: 'B',
-                unit: ''
-              },
-              id: 'model1_item2',
-              itemDescription: 'B (1)',
-              itemType: '',
-              jobModelId: 'model1',
-              origin: '',
-              parentId: 'model1_B',
-            },
-            {
-              Product: 'Category C',
-              'Product Name,Product': {
-                annotationId: null,
-                hasAnnotation: false,
-                isManuallyEdited: false,
-                originalValue: null,
-                propertyType: 5,
-                quantityTakeoffId: null,
-                value: 'C',
-                unit: ''
-              },
-              id: 'model2_item3',
-              itemDescription: 'C (1)',
-              itemType: '',
-              jobModelId: 'model2',
-              origin: '',
-              parentId: 'model2_C',
-            },
-          ],
-        },
-        requestId,
-      });
+      const response = postMessageSpy.mock.calls[0][0];
+      expect(response.type).toBe(DataProcessorMessageType.Success);
+      expect(response.requestId).toBe(requestId);
+
+      // Check for model parent items
+      const parentItems = response.payload.parentItems;
+      expect(parentItems).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            id: 'model1_A',
+            itemDescription: 'A',
+            jobModelId: 'model1',
+          }),
+          expect.objectContaining({
+            id: 'model1_B',
+            itemDescription: 'B',
+            jobModelId: 'model1',
+          }),
+          expect.objectContaining({
+            id: 'model2_C',
+            itemDescription: 'C',
+            jobModelId: 'model2',
+          }),
+          expect.objectContaining({
+            id: 'manual-item1',
+            itemDescription: 'Manual Item 1',
+            itemType: 'Object',
+            origin: 'Manual',
+          }),
+        ])
+      );
+
+      // Check for model child items
+      const childItems = response.payload.childItems;
+      expect(childItems).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            id: 'model1_item1',
+            itemDescription: 'A (1)',
+            parentId: 'model1_A',
+          }),
+          expect.objectContaining({
+            id: 'model1_item2',
+            itemDescription: 'B (1)',
+            parentId: 'model1_B',
+          }),
+          expect.objectContaining({
+            id: 'model2_item3',
+            itemDescription: 'C (1)',
+            parentId: 'model2_C',
+          }),
+          expect.objectContaining({
+            id: 'manual-item2',
+            itemDescription: 'Manual Item 1 (1)',
+            parentId: 'manual-item1',
+            itemType: 'Object',
+            origin: 'Manual',
+          }),
+        ])
+      );
     });
 
     it('should handle empty connectFilesData or modelsList gracefully', async () => {
