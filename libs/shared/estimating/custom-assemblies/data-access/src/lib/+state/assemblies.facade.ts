@@ -85,8 +85,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.saveNewAssembly({ name, assemblyCategory, assemblyItems, assemblyType }));
   }
 
-  selectAssembly(selectedAssembly: Assembly, assemblyCategory: string) {
-    this.store.dispatch(AssembliesActions.selectAssembly({ assembly: selectedAssembly, assemblyCategory }));
+  selectAssembly(selectedAssembly: Assembly) {
+    this.store.dispatch(AssembliesActions.selectAssembly({ assembly: selectedAssembly }));
   }
 
   searchForItems(assemblyItems: AssemblyItemUi[]) {

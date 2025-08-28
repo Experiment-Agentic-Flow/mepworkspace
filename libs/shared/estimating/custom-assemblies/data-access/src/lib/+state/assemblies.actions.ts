@@ -43,7 +43,7 @@ export const selectList = createAction(
 
 export const resetError = createAction('[Assemblies] Reset error');
 
-export const selectAssembly = createAction('[Assemblies] Select Assembly', props<{ assembly: Assembly, assemblyCategory: string }>());
+export const selectAssembly = createAction('[Assemblies] Select Assembly', props<{ assembly: Assembly }>());
 
 export const createAssembly = createAction('[Assemblies] Create Assembly', props<{ assemblyCategory: string }>());
 export const createAssemblySuccess = createAction('[Assemblies] Create Assembly Success');

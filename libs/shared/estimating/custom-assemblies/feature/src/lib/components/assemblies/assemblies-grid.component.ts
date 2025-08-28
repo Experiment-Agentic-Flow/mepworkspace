@@ -139,7 +139,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
             }, 500);
           } else {
             this.gridOptions.selectedRowKeys = [];
-            this.assembliesFacade.selectAssembly(null, this.assemblyCategory);
+            this.assembliesFacade.selectAssembly(null);
           }
         });
 
@@ -303,7 +303,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   onSelectionChanged(e) {
     if (e.selectedRowsData && e.selectedRowsData[0]) {
-      this.assembliesFacade.selectAssembly(e.selectedRowsData[0], this.assemblyCategory);
+      this.assembliesFacade.selectAssembly(e.selectedRowsData[0]);
     }
   }
 
@@ -325,7 +325,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   onDragStart = (e) => {
     this.draggedRowIndex = e.fromIndex;
     const assembly = this.mepGrid.dxGrid.instance.getDataSource().items()[e.fromIndex];
-    this.assembliesFacade.selectAssembly(assembly, this.assemblyCategory);
+    this.assembliesFacade.selectAssembly(assembly);
   };
 
   ngOnDestroy(): void {

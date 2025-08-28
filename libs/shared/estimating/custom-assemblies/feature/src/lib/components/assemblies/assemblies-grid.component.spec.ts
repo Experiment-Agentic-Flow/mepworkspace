@@ -245,7 +245,7 @@ describe('AssembliesGridComponent', () => {
 
       expect(component.gridOptions.selectedRowKeys.length).toEqual(0);
 
-      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(null, undefined);
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(null);
     });
 
     describe('on selectedList$ emits', () => {
@@ -591,32 +591,35 @@ describe('AssembliesGridComponent', () => {
         });
       });
 
-       [
-      { assemblyCategory: AssemblyCategory.Assembly, tooltip: 'assemblies.assembliesGrid.deleteButtonDisabledTooltip' },
-      {
-        assemblyCategory: AssemblyCategory.Designation,
-        tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonDisabledTooltip',
-      },
-    ].forEach((testCase) => {
-      it(`should set deleteAssemblyButtonTooltip to ${testCase.tooltip} when no assembly/designation is selected and assemblyCategory is ${testCase.assemblyCategory}`, () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
+      [
+        {
+          assemblyCategory: AssemblyCategory.Assembly,
+          tooltip: 'assemblies.assembliesGrid.deleteButtonDisabledTooltip',
+        },
+        {
+          assemblyCategory: AssemblyCategory.Designation,
+          tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonDisabledTooltip',
+        },
+      ].forEach((testCase) => {
+        it(`should set deleteAssemblyButtonTooltip to ${testCase.tooltip} when no assembly/designation is selected and assemblyCategory is ${testCase.assemblyCategory}`, () => {
+          const translateService = TestBed.inject(TranslocoService);
+          const translateSpy = jest.spyOn(translateService, 'translate');
 
-        assembliesFacade.selectedAssembly$ = of(null);
-        assembliesFacade.selectedDesignationUsageCount$ = of(-1);
+          assembliesFacade.selectedAssembly$ = of(null);
+          assembliesFacade.selectedDesignationUsageCount$ = of(-1);
 
-        initializeComponent();
-        component.assemblyCategory = testCase.assemblyCategory;
+          initializeComponent();
+          component.assemblyCategory = testCase.assemblyCategory;
 
-        let deleteTooltipText = '';
-        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
-          (tooltipText) => (deleteTooltipText = tooltipText)
-        );
+          let deleteTooltipText = '';
+          component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
+            (tooltipText) => (deleteTooltipText = tooltipText)
+          );
 
-        expect(deleteTooltipText).toEqual(testCase.tooltip);
-        expect(translateSpy).toHaveBeenCalledWith(testCase.tooltip);
+          expect(deleteTooltipText).toEqual(testCase.tooltip);
+          expect(translateSpy).toHaveBeenCalledWith(testCase.tooltip);
+        });
       });
-    });
 
       [
         {
@@ -935,7 +938,7 @@ describe('AssembliesGridComponent', () => {
 
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
 
-      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith({ id: '1' } as Assembly, undefined);
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith({ id: '1' } as Assembly);
     });
 
     it('should set the selectedAssembly in the state with the provided value from event', () => {
@@ -947,7 +950,7 @@ describe('AssembliesGridComponent', () => {
       const assembly = { id: '1' } as Assembly;
       component.gridOptions.onSelectionChanged({ selectedRowsData: [assembly] } as any);
 
-      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly, undefined);
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly);
     });
   });
 
@@ -1054,7 +1057,7 @@ describe('AssembliesGridComponent', () => {
 
       component.onDragStart({ fromIndex: 1 });
 
-      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly2, undefined);
+      expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly2);
     });
   });
 
