@@ -248,32 +248,6 @@ describe('AssembliesGridComponent', () => {
       expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(null, undefined);
     });
 
-    [
-      { assemblyCategory: AssemblyCategory.Assembly, tooltip: 'assemblies.assembliesGrid.deleteButtonDisabledTooltip' },
-      {
-        assemblyCategory: AssemblyCategory.Designation,
-        tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonDisabledTooltip',
-      },
-    ].forEach((testCase) => {
-      it(`should set deleteAssemblyButtonTooltip to ${testCase.tooltip} when no assembly/designation is selected and assemblyCategory is ${testCase.assemblyCategory}`, () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
-
-        initializeComponent();
-        component.assemblyCategory = testCase.assemblyCategory;
-
-        component.ngOnInit();
-
-        let deleteTooltipText = '';
-        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
-          (tooltipText) => (deleteTooltipText = tooltipText)
-        );
-
-        expect(deleteTooltipText).toEqual(testCase.tooltip);
-        expect(translateSpy).toHaveBeenCalledWith(testCase.tooltip);
-      });
-    });
-
     describe('on selectedList$ emits', () => {
       it('should call translation for an assembly to display list name if assemblyCategory is not a designation', () => {
         const translateService = TestBed.inject(TranslocoService);
@@ -576,6 +550,107 @@ describe('AssembliesGridComponent', () => {
 
         expect(component.deleteSelectedAssembly).toHaveBeenCalledWith('1');
       });
+
+      [
+        {
+          tooltip: 'assemblies.assembliesGrid.deleteButtonTooltip',
+          assemblyCategory: AssemblyCategory.Assembly,
+          usageCount: -1,
+        },
+        {
+          tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonTooltip',
+          assemblyCategory: AssemblyCategory.Designation,
+          usageCount: -1,
+        },
+        {
+          tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonInUseTooltip',
+          assemblyCategory: AssemblyCategory.Designation,
+          usageCount: 1,
+        },
+      ].forEach((testCase) => {
+        it(`should provide translated tooltip(${testCase.tooltip}) for deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and usageCount is ${testCase.usageCount}`, () => {
+          const translateService = TestBed.inject(TranslocoService);
+          const translateSpy = jest.spyOn(translateService, 'translate');
+
+          const assembly = { id: '1' } as Assembly;
+          assembliesFacade.selectedAssembly$ = of(assembly);
+          assembliesFacade.selectedDesignationUsageCount$ = of(testCase.usageCount);
+
+          initializeComponent();
+          component.assemblyCategory = testCase.assemblyCategory;
+
+          component.gridOptions.dataSource = [{}, {}] as any;
+
+          let deleteTooltipText = '';
+          component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
+            (tooltipText) => (deleteTooltipText = tooltipText)
+          );
+
+          expect(deleteTooltipText).toEqual(testCase.tooltip);
+          expect(translateSpy).toHaveBeenCalledWith(testCase.tooltip);
+        });
+      });
+
+       [
+      { assemblyCategory: AssemblyCategory.Assembly, tooltip: 'assemblies.assembliesGrid.deleteButtonDisabledTooltip' },
+      {
+        assemblyCategory: AssemblyCategory.Designation,
+        tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonDisabledTooltip',
+      },
+    ].forEach((testCase) => {
+      it(`should set deleteAssemblyButtonTooltip to ${testCase.tooltip} when no assembly/designation is selected and assemblyCategory is ${testCase.assemblyCategory}`, () => {
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = jest.spyOn(translateService, 'translate');
+
+        assembliesFacade.selectedAssembly$ = of(null);
+        assembliesFacade.selectedDesignationUsageCount$ = of(-1);
+
+        initializeComponent();
+        component.assemblyCategory = testCase.assemblyCategory;
+
+        let deleteTooltipText = '';
+        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
+          (tooltipText) => (deleteTooltipText = tooltipText)
+        );
+
+        expect(deleteTooltipText).toEqual(testCase.tooltip);
+        expect(translateSpy).toHaveBeenCalledWith(testCase.tooltip);
+      });
+    });
+
+      [
+        {
+          assemblyCategory: AssemblyCategory.Assembly,
+          usageCount: -1,
+          disabled: false,
+        },
+        {
+          assemblyCategory: AssemblyCategory.Designation,
+          usageCount: -1,
+          disabled: false,
+        },
+        {
+          assemblyCategory: AssemblyCategory.Designation,
+          usageCount: 1,
+          disabled: true,
+        },
+      ].forEach((testCase) => {
+        it(`should ${testCase.disabled ? 'disable' : 'enable'} deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and usageCount is ${testCase.usageCount}`, (done) => {
+          const assembly = { id: '1' } as Assembly;
+          assembliesFacade.selectedAssembly$ = of(assembly);
+          assembliesFacade.selectedDesignationUsageCount$ = of(testCase.usageCount);
+
+          initializeComponent();
+          component.assemblyCategory = testCase.assemblyCategory;
+
+          component.gridOptions.dataSource = [{}, {}] as any;
+
+          component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((result) => {
+            expect(result).toBe(testCase.disabled);
+            done();
+          });
+        });
+      });
     });
 
     describe('descriptionItem', () => {
@@ -873,82 +948,6 @@ describe('AssembliesGridComponent', () => {
       component.gridOptions.onSelectionChanged({ selectedRowsData: [assembly] } as any);
 
       expect(assembliesFacade.selectAssembly).toHaveBeenCalledWith(assembly, undefined);
-    });
-
-    [
-      {
-        tooltip: 'assemblies.assembliesGrid.deleteButtonTooltip',
-        assemblyCategory: AssemblyCategory.Assembly,
-        usageCount: 0,
-      },
-      {
-        tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonTooltip',
-        assemblyCategory: AssemblyCategory.Designation,
-        usageCount: 0,
-      },
-      {
-        tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonDisabledDetailedTooltip',
-        assemblyCategory: AssemblyCategory.Designation,
-        usageCount: 1,
-      },
-    ].forEach((testCase) => {
-      it(`should provide translated tooltip(${testCase.tooltip}) for deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and usageCount is ${testCase.usageCount}`, () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
-
-        assembliesFacade.selectedDesignationUsageCount$ = of(testCase.usageCount);
-
-        initializeComponent();
-        component.assemblyCategory = testCase.assemblyCategory;
-
-        component.gridOptions.dataSource = [{}, {}] as any;
-
-        const assembly = { id: '1' } as Assembly;
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [assembly] } as any);
-
-        let deleteTooltipText = '';
-        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
-          (tooltipText) => (deleteTooltipText = tooltipText)
-        );
-
-        expect(deleteTooltipText).toEqual(testCase.tooltip);
-        expect(translateSpy).toHaveBeenCalledWith(testCase.tooltip);
-      });
-    });
-
-    [
-      {
-        assemblyCategory: AssemblyCategory.Assembly,
-        usageCount: 0,
-        disabled: false,
-      },
-      {
-        assemblyCategory: AssemblyCategory.Designation,
-        usageCount: 0,
-        disabled: false,
-      },
-      {
-        assemblyCategory: AssemblyCategory.Designation,
-        usageCount: 1,
-        disabled: true,
-      },
-    ].forEach((testCase) => {
-      it(`should ${testCase.disabled ? 'disable' : 'enable'} deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and usageCount is ${testCase.usageCount}`, (done) => {
-        assembliesFacade.selectedDesignationUsageCount$ = of(testCase.usageCount);
-
-        initializeComponent();
-        component.assemblyCategory = testCase.assemblyCategory;
-
-        component.gridOptions.dataSource = [{}, {}] as any;
-
-        const assembly = { id: '1' } as Assembly;
-        component.gridOptions.onSelectionChanged({ selectedRowsData: [assembly] } as any);
-
-        component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((result) => {
-          expect(result).toBe(testCase.disabled);
-          done();
-        });
-      });
     });
   });
 

@@ -37,7 +37,7 @@ describe('Assemblies Reducer', () => {
       showAISchedulesPreviewPanel: false,
       aiSchedules: [],
       aiSelectedDrawing: null,
-      selectedDesignationUsageCount: 0
+      selectedDesignationUsageCount: -1,
     };
   });
 
@@ -216,17 +216,13 @@ describe('Assemblies Reducer', () => {
           id: scheduleId,
           drawingId: 'drawing-123',
           name: 'Schedule 1',
-          designations: [
-            { id: designationId, description: 'Old Description' },
-          ],
+          designations: [{ id: designationId, description: 'Old Description' }],
         },
         {
           id: scheduleId,
           drawingId: 'drawing-123',
           name: 'Schedule 3',
-          designations: [
-            { id: '123', description: 'Old Description' },
-          ],
+          designations: [{ id: '123', description: 'Old Description' }],
         },
       ];
 
@@ -252,17 +248,13 @@ describe('Assemblies Reducer', () => {
           id: '123',
           drawingId: 'drawing-123',
           name: 'Schedule 1',
-          designations: [
-            { id: designationId, description: 'Old Description' },
-          ],
+          designations: [{ id: designationId, description: 'Old Description' }],
         },
         {
           id: '456',
           drawingId: 'drawing-123',
           name: 'Schedule 3',
-          designations: [
-            { id: '123', description: 'Old Description' },
-          ],
+          designations: [{ id: '123', description: 'Old Description' }],
         },
       ];
 
@@ -277,7 +269,6 @@ describe('Assemblies Reducer', () => {
       expect(result.aiSchedules[0].designations[0].description).toBe('Old Description');
       expect(result.aiSchedules[1].designations[0].description).toBe('Old Description');
     });
-
   });
 
   describe('createAssemblyFailed', () => {
@@ -608,11 +599,42 @@ describe('Assemblies Reducer', () => {
       initialState.selectedAssembly = {} as Assembly;
       const state = Object.freeze({ ...initialState });
       const selectAssemblyAction = AssembliesActions.selectAssembly({
-        assembly: selectedAssembly, assemblyCategory: AssemblyCategory.Assembly
+        assembly: selectedAssembly,
+        assemblyCategory: AssemblyCategory.Assembly,
       });
 
       const newState = reducer(state, selectAssemblyAction);
       expect(newState).toEqual({ ...state, selectedAssembly: selectedAssembly });
+    });
+
+    it('selectAssembly - should set the selected designation usage count to -1 when no assembly is selected', () => {
+      const state = Object.freeze({ ...initialState });
+      const selectAssemblyAction = AssembliesActions.selectAssembly({
+        assembly: null,
+        assemblyCategory: AssemblyCategory.Assembly,
+      });
+
+      const newState = reducer(state, selectAssemblyAction);
+      expect(newState).toEqual({ ...state, selectedAssembly: null, selectedDesignationUsageCount: -1 });
+    });
+
+    it('selectAssembly - should not change the selected designation usage count when assembly is selected', () => {
+      const selectedAssembly = {
+        id: '1',
+        description: 'Assembly 1',
+        created: new Date('01.02.2024'),
+        modified: new Date('01.02.2024'),
+      } as Assembly;
+      initialState.selectedAssembly = {} as Assembly;
+      initialState.selectedDesignationUsageCount = 1;
+      const state = Object.freeze({ ...initialState });
+      const selectAssemblyAction = AssembliesActions.selectAssembly({
+        assembly: selectedAssembly,
+        assemblyCategory: AssemblyCategory.Assembly,
+      });
+
+      const newState = reducer(state, selectAssemblyAction);
+      expect(newState).toEqual({ ...state, selectedAssembly: selectedAssembly, selectedDesignationUsageCount: 1 });
     });
   });
 
