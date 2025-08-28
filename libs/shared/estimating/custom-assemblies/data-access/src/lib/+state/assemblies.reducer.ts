@@ -63,7 +63,7 @@ export const initialState: AssembliesState = {
   showAISchedulesPreviewPanel: false,
   aiSelectedDrawing: null, // Drawing selected for AI Schedules
   aiDesignationsOrchestrationRequest: undefined, // Request for AI designations
-  selectedDesignationUsageCount: -1,
+  selectedDesignationUsageCount: undefined,
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -241,7 +241,7 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.selectAssembly, (state, action) => ({
     ...state,
     selectedAssembly: action.assembly,
-    selectedDesignationUsageCount: action.assembly ? state.selectedDesignationUsageCount : -1,
+    selectedDesignationUsageCount: action.assembly ? state.selectedDesignationUsageCount : undefined,
   })),
   on(AssembliesActions.deleteAssemblyItem, (state, action) => {
     const assemblyItemsWithoutDeleted: AssemblyItemUi[] = state.assemblyItems.filter((item) => item.id !== action.id);

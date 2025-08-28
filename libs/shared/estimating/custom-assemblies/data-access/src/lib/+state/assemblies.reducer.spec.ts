@@ -37,7 +37,7 @@ describe('Assemblies Reducer', () => {
       showAISchedulesPreviewPanel: false,
       aiSchedules: [],
       aiSelectedDrawing: null,
-      selectedDesignationUsageCount: -1,
+      selectedDesignationUsageCount: undefined,
     };
   });
 
@@ -600,22 +600,20 @@ describe('Assemblies Reducer', () => {
       const state = Object.freeze({ ...initialState });
       const selectAssemblyAction = AssembliesActions.selectAssembly({
         assembly: selectedAssembly,
-        assemblyCategory: AssemblyCategory.Assembly,
       });
 
       const newState = reducer(state, selectAssemblyAction);
       expect(newState).toEqual({ ...state, selectedAssembly: selectedAssembly });
     });
 
-    it('selectAssembly - should set the selected designation usage count to -1 when no assembly is selected', () => {
+    it('selectAssembly - should set the selected designation usage count to undefined when no assembly is selected', () => {
       const state = Object.freeze({ ...initialState });
       const selectAssemblyAction = AssembliesActions.selectAssembly({
         assembly: null,
-        assemblyCategory: AssemblyCategory.Assembly,
       });
 
       const newState = reducer(state, selectAssemblyAction);
-      expect(newState).toEqual({ ...state, selectedAssembly: null, selectedDesignationUsageCount: -1 });
+      expect(newState).toEqual({ ...state, selectedAssembly: null, selectedDesignationUsageCount: undefined });
     });
 
     it('selectAssembly - should not change the selected designation usage count when assembly is selected', () => {
@@ -630,7 +628,6 @@ describe('Assemblies Reducer', () => {
       const state = Object.freeze({ ...initialState });
       const selectAssemblyAction = AssembliesActions.selectAssembly({
         assembly: selectedAssembly,
-        assemblyCategory: AssemblyCategory.Assembly,
       });
 
       const newState = reducer(state, selectAssemblyAction);

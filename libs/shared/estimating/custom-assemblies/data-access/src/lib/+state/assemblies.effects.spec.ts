@@ -2078,9 +2078,10 @@ describe('AssembliesEffects', () => {
         // Act
         const assembly = {
           id: '123456',
+          category: AssemblyCategory.Designation,
         } as Assembly;
         actions$ = hot('-a', {
-          a: AssembliesActions.selectAssembly({ assembly: assembly, assemblyCategory: AssemblyCategory.Designation }),
+          a: AssembliesActions.selectAssembly({ assembly: assembly }),
         }) as any;
 
         // Assert
@@ -2102,9 +2103,10 @@ describe('AssembliesEffects', () => {
         // Act
         const assembly = {
           id: '123456',
+          category: AssemblyCategory.Assembly,
         } as Assembly;
         actions$ = hot('-a', {
-          a: AssembliesActions.selectAssembly({ assembly: assembly, assemblyCategory: AssemblyCategory.Assembly }),
+          a: AssembliesActions.selectAssembly({ assembly: assembly }),
         }) as any;
 
         // Assert

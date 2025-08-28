@@ -213,6 +213,7 @@ export class AssembliesEffects {
                 created: new Date(assemblyResponse.created),
                 modified: new Date(assemblyResponse.modified),
                 assemblyType: assemblyTypeStringToEnum(assemblyResponse.assemblyType),
+                category: assemblyResponse.assemblyCategory,
               };
               return assembly;
             });
@@ -309,6 +310,7 @@ export class AssembliesEffects {
                 description: replaceAssemblyRequest.description,
                 created: new Date(editAssemblyResponse.created),
                 modified: new Date(editAssemblyResponse.modified),
+                category: editAssemblyResponse.assemblyCategory,
               };
               return of(AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure({ assembly: assembly }));
             }
@@ -327,6 +329,7 @@ export class AssembliesEffects {
               created: new Date(editAssemblyResponse.created),
               modified: new Date(editAssemblyResponse.modified),
               assemblyType: action.assemblyType,
+              category: editAssemblyResponse.assemblyCategory,
             };
 
             return of(
@@ -421,6 +424,7 @@ export class AssembliesEffects {
               description: action.replaceAssemblyRequest.description,
               created: new Date(editAssemblyResponse.created),
               modified: new Date(editAssemblyResponse.modified),
+              category: selectedAssembly.category,
             };
             return of(AssembliesActions.saveAssemblyEditAssemblySucces({ assembly: assembly }));
           }),
@@ -538,6 +542,7 @@ export class AssembliesEffects {
               description: action.createAssemblyRequest.description,
               created: new Date(createAssemblyResponse.created),
               modified: new Date(createAssemblyResponse.modified),
+              category: action.createAssemblyRequest.assemblyCategory,
             };
             return AssembliesActions.duplicateAssemblySuccess({ assembly });
           }),
@@ -554,7 +559,7 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.selectAssembly),
       switchMap((action) => {
-        if (action.assemblyCategory === AssemblyCategory.Designation && action.assembly) {
+        if (action.assembly && action.assembly.category === AssemblyCategory.Designation) {
           return this.assembliesService.getDesignationUsageCount(action.assembly.id).pipe(
             map((usageCount: number) => {
               return AssembliesActions.getDesignationUsageCountSuccess({ usageCount });
