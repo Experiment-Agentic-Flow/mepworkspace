@@ -4,8 +4,8 @@ import { TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common'
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
-import { ModifyCellsCellData, ModifyCellsConfirmResult, ModifyCellsOperation, ModifyCellsState, ModifyCellsUtils } from './modify-cells-model';
+import { ModifyCellsCellData, ModifyCellsConfirmResult, ModifyCellsOperation, ModifyCellsState } from './modify-cells-model';
+import { ModifyCellsUtils } from './modify-cells-utils';
 
 @Component({
   selector: 'modify-cells',
@@ -87,11 +87,9 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
     this.maxLengthInputText = this.isStringData ? this.modifyCellsState.maxLengthInputText : FormatParse.maxLengthNumberText;
     this.skipEmptyCells = modifyCellsState.skipEmptyCells;
 
+    this.textInputLogic = new TextInputLogic(this.isStringData ? TextInputLogicMode.Text : TextInputLogicMode.FloatingPointOrUndefined);
     if (this.isStringData) {
-      this.textInputLogic = new TextInputLogic(TextInputLogicMode.Text);
       this.textInputLogic.setInitialValue("");
-    } else {
-      this.textInputLogic = new TextInputLogic(TextInputLogicMode.FloatingPointOrUndefined);
     }
 
     this.loadOperationSource(this.modifyCellsState.operations);
@@ -176,7 +174,7 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
       const newValue = ModifyCellsUtils.getModifiedStringValue(operation, operationValue, oldValue);      
 
       if (cell.maxLength && newValue.length > cell.maxLength) {
-        results.errorKey = "spreadsheet.modifyCells.messages.textIsTooLong";
+        results.errorKey = "messages.textIsTooLong";
         results.errorArgs = { fieldName: cell.fieldDisplayName, rowNumber: cell.rowIndex + 1 };
         break;
       }
@@ -187,14 +185,12 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
 
   onOkClicked() {
     this.modifyCellsState.value = this.isStringData ? this.textInputLogic.value : this.textInputLogic.floatingPointValue;
-
     this.validateModifiedResults();
 
     if ( ! this.okDisabled) {
       const result: ModifyCellsConfirmResult = { operation: this.modifyCellsState.operation, operationValue: this.modifyCellsState.value, skipEmptyCells: this.skipEmptyCells};
       this.modifyCellsState.modalAdapter.confirmClicked(result);
     }
-
   }
 
   onCancelClicked() {

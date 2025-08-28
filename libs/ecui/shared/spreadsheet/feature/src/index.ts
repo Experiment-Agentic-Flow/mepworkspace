@@ -7,6 +7,7 @@ export * from './lib/grid-options-popup.component';
 export * from './lib/insert-column/insert-column.component';
 export * from './lib/modify-cells/modify-cells.component';
 export * from './lib/modify-cells/modify-cells-model';
+export * from './lib/modify-cells/modify-cells-utils';
 export * from './lib/pipes/custom-date.pipe';
 export * from './lib/pipes/format-grid-value-pipe';
 export * from './lib/print-option/print-option.component';

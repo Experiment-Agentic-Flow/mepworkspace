@@ -83,7 +83,9 @@ export class ModifyCellsCommand  {
     if (this.queryCommand(undefined, arg)) {
       const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
       const estimate = vrm.viewRecParent as Estimate;
+
       this.modifyCellsState = new ModifyCellsState();
+      this.modifyCellsState.modalAdapter = this.modifyCellsModalAdapter;
 
       this.loadModifyCellsState(this.modifyCellsState, estimate);
       
@@ -98,7 +100,6 @@ export class ModifyCellsCommand  {
         else if (this.modifyCellsState.dataType === DataType.Number)
           this.modifyCellsState.operation = this.defaultOperationForNumbers;
 
-        this.modifyCellsState.modalAdapter = this.modifyCellsModalAdapter;
         
         this.modifyCellsModalAdapter.confirmClicked = (result: ModifyCellsConfirmResult) => {
           if (this.modifyCellsState.dataType === DataType.String)
@@ -150,7 +151,7 @@ export class ModifyCellsCommand  {
   }
 
 
-  loadModifyCellsState(state: ModifyCellsState, estimate: Estimate) {
+  loadModifyCellsState(modifyCellsState: ModifyCellsState, estimate: Estimate) {
     const fieldInfos = estimate.getFieldInfosByTypeId(EstimateItem.typeId);      
     const cellCoordinates = this.viewState.getSelectedCellIndexes();
     let dataType: DataType;
@@ -160,7 +161,7 @@ export class ModifyCellsCommand  {
     
     this.notAllowedError = ModifyCellsNotAllowedError.None;
 
-    state.selectedCells = [];      
+    modifyCellsState.selectedCells = [];      
 
     cellCoordinates.sort((cell1, cell2) => { 
       let cmp = cell1.rowIndex - cell2.rowIndex;
@@ -231,33 +232,30 @@ export class ModifyCellsCommand  {
       }
 
       // OK, we have a cell that the user can modify
-      const cellData = new ModifyCellsCellData(cellCoordinate.rowIndex, cellCoordinate.colIndex);
-      cellData.dataType = columnInfo.dataType;
-      cellData.fieldName = columnInfo.fieldName;
-      cellData.fieldDisplayName = columnInfo.fieldDisplayName;
-      cellData.value = this.viewState.getFieldValue(row.dataItem as object, cellData.fieldName);
-      if (columnInfo.dataType === DataType.String) {
-        cellData.maxLength = fieldInfo.maxLengthOrValue ?? 0;
-        if (state.maxLengthInputText < cellData.maxLength)
-          state.maxLengthInputText = cellData.maxLength;
+      const cellData = new ModifyCellsCellData(cellCoordinate.rowIndex, cellCoordinate.colIndex, fieldInfo);
+      if (fieldInfo.dataType === DataType.String) {
+        if (modifyCellsState.maxLengthInputText < cellData.maxLength)
+          modifyCellsState.maxLengthInputText = cellData.maxLength;
       }
 
-      state.selectedCells.push(cellData);
+      cellData.value = this.viewState.getFieldValue(row.dataItem as object, cellData.fieldName);
+
+      modifyCellsState.selectedCells.push(cellData);
     }
     
     this.notAllowed = this.notAllowedError !== ModifyCellsNotAllowedError.None;
 
     if (this.notAllowed) {
-      state.selectedCells = [];
+      modifyCellsState.selectedCells = [];
     }
 
-    state.operations = [];
+    modifyCellsState.operations = [];
     if ( ! this.notAllowed) {
-      state.dataType = dataType;
+      modifyCellsState.dataType = dataType;
       if (dataType === DataType.String) {
-        state.operations = [ModifyCellsOperation.Replace, ModifyCellsOperation.PrefixText, ModifyCellsOperation.PostfixText];
+        modifyCellsState.operations = [ModifyCellsOperation.Replace, ModifyCellsOperation.PrefixText, ModifyCellsOperation.PostfixText];
       } else if (dataType === DataType.Number) {
-        state.operations = [ModifyCellsOperation.Replace, ModifyCellsOperation.AddValue, ModifyCellsOperation.AddPercentage, ModifyCellsOperation.MultiplyBy];
+        modifyCellsState.operations = [ModifyCellsOperation.Replace, ModifyCellsOperation.AddValue, ModifyCellsOperation.AddPercentage, ModifyCellsOperation.MultiplyBy];
       }
     }
   }
