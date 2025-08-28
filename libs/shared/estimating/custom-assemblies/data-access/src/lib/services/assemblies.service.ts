@@ -168,7 +168,7 @@ export class AssembliesService {
 
   getDesignationUsageCount(designationId: string): Observable<number> {
     return this.httpClient.get<number>(
-      `${this.assemblyBaseURI}/assemblies/usage-count/${designationId}`
+      `${this.assemblyBaseURI}/designations/usage-count/${designationId}`
     );
   }
 }

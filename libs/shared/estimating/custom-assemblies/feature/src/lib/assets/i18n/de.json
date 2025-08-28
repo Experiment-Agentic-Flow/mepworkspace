@@ -18,7 +18,7 @@
     "deleteButtonDisabledTooltip": "Wählen Sie eine zu löschende Baugrupe aus",
     "deleteDesignationButtonTooltip": "[Delete a designation]",
     "deleteDesignationButtonDisabledTooltip": "[Select a designation to delete]",
-    "deleteDesignationButtonDisabledDetailedTooltip": "Cannot delete a designation that has been taken off",
+    "deleteDesignationButtonInUseTooltip": "Cannot delete a designation that has been taken off",
     "successDelete": "Baugruppe wurde gelöscht",
     "failureDelete": "Baugruppe wurde nicht gelöscht",
     "successDeleteDesignation": "[Designation was successfully deleted]",

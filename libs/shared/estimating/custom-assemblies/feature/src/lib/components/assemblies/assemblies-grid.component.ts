@@ -19,8 +19,8 @@ import {
   SharedUserInterfaceMepToolbarModule,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
-import { map, mergeMap, take, takeUntil } from 'rxjs/operators';
+import { Observable, of, Subject } from 'rxjs';
+import { map, mergeMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -65,8 +65,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   assembliesLoaded$: Observable<boolean>;
   translationScope: ProviderScope;
   private mepGridApi: MepGridApi;
-  private deleteAssemblyButtonDisabled$ = new BehaviorSubject<boolean>(true);
-  private deleteAssemblyButtonTooltip$ = new BehaviorSubject<string>('');
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
@@ -157,8 +155,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
         this.assembliesFacade.showOrderedContent();
       });
-
-    this.deleteAssemblyButtonTooltip$.next(this.getDeleteAssemblyButtonTooltipText(false));
   }
 
   onGridApiReady(gridApi) {
@@ -244,8 +240,14 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       {
         ...defaultDeleteToolbarItem,
         id: 'deleteAssemblyButton',
-        disableItem$: this.deleteAssemblyButtonDisabled$,
-        tooltipText$: this.deleteAssemblyButtonTooltip$,
+        disableItem$: this.assembliesFacade.selectedDesignationUsageCount$.pipe(
+          withLatestFrom(this.assembliesFacade.selectedAssembly$),
+          map(([count, assembly]) => count > 0 || !Boolean(assembly))
+        ),
+        tooltipText$: this.assembliesFacade.selectedDesignationUsageCount$.pipe(
+          withLatestFrom(this.assembliesFacade.selectedAssembly$),
+          map(([count, assembly]) => this.getDeleteAssemblyButtonTooltipText(Boolean(assembly), count))
+        ),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedAssembly(this.selectedAssembly.id);
         },
@@ -300,28 +302,17 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   };
 
   onSelectionChanged(e) {
-    if (!e.selectedRowsData || !e.selectedRowsData[0]) {
-      return;
-    }
-    this.assembliesFacade.selectAssembly(e.selectedRowsData[0], this.assemblyCategory);
-
-    this.deleteAssemblyButtonDisabled$.next(false);
-    this.deleteAssemblyButtonTooltip$.next(this.getDeleteAssemblyButtonTooltipText(true));
-
-    if (this.assemblyCategory == AssemblyCategory.Designation) {
-      this.assembliesFacade.selectedDesignationUsageCount$.pipe(take(1)).subscribe((count) => {
-        this.deleteAssemblyButtonDisabled$.next(count !== 0);
-        this.deleteAssemblyButtonTooltip$.next(this.getDeleteAssemblyButtonTooltipText(true, count));
-      });
+    if (e.selectedRowsData && e.selectedRowsData[0]) {
+      this.assembliesFacade.selectAssembly(e.selectedRowsData[0], this.assemblyCategory);
     }
   }
 
-  private getDeleteAssemblyButtonTooltipText(assemblySelected: boolean, itemTakeOffCount: number = 0): string {
+  private getDeleteAssemblyButtonTooltipText(assemblySelected: boolean, itemTakeOffCount: number): string {
     if (this.assemblyCategory === AssemblyCategory.Designation) {
       if (assemblySelected) {
-        return itemTakeOffCount === 0
+        return itemTakeOffCount <= 0
           ? this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonTooltip')
-          : this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonDisabledDetailedTooltip');
+          : this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonInUseTooltip');
       }
       return this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonDisabledTooltip');
     }
