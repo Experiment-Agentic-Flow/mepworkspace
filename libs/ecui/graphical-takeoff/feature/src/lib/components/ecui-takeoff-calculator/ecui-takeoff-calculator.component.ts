@@ -76,7 +76,10 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   private noAnnotationSelectedLabel: string;
 
   get itemCalculatorHeader(): string {
-    if (this.showingPassReview) return this.itemCalculatorPassPrefix + ' - ' + this.itemCalculatorLabel;
+    if (this.showingPassReview) 
+    {
+      return this.itemCalculatorPassPrefix + ' - ' + this.itemCalculatorLabel;
+    }
 
     return this.itemCalculatorLabel;
   }
