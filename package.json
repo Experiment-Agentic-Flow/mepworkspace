@@ -120,7 +120,6 @@
     "powerbi-client-angular": "3.0.5",
     "rxjs": "7.8.1",
     "signalr": "2.4.3",
-    "svg2pdf.js": "2.2.0",
     "three": "0.134.0",
     "trimble-connect-sdk": "3.0.1",
     "trimble-connect-workspace-api": "0.1.10",
