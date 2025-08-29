@@ -1,21 +1,16 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import {
-  BreakdownType,
-  BreakdownsPayload,
-  CloseoutFacade,
-  FinalPricingPayloadModel,
-} from '@hcworkspace/hcui/closeout/data-access';
+import { BreakdownType, CloseoutFacade, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
 import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { diff } from 'deep-object-diff';
 import { cloneDeep } from 'lodash';
-import { Observable, combineLatest } from 'rxjs';
-import { filter, startWith, takeWhile } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { filter, startWith } from 'rxjs/operators';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-estimate-closeout',
@@ -36,11 +31,9 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   breakdown$ = this.closeoutFacade.breakdown$;
   currency$ = this.estimatesApi.currency$;
 
-  alive = true;
   finalPricingState: FinalPricingPayloadModel;
   isOnFinalPricing = false;
-  selectedEstimate: Estimate;
-  selectedEstimateId: string;
+  selectedEstimate = this.estimatesApi.selectedEstimate();  
   supportedQuotationCategories: { wbsCategory: BreakdownType; productId: string }[];
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
@@ -64,59 +57,29 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
 
     this.router.events
       .pipe(
-        takeWhile(() => this.alive),
+        takeUntilDestroyed(),
         filter((event) => event instanceof NavigationEnd),
         startWith(this.router)
       )
       .subscribe((navEvent: NavigationEnd) => {
         this.isOnFinalPricing = navEvent.url.includes('final-pricing');
       });
-  }
-
-  ngOnInit(): void {
-    this.estimatesApi.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimateId) => {
-      this.selectedEstimateId = selectedEstimateId;
-      this.closeoutFacade.loadTotalLaborAndTotalPriceFromLineItem(selectedEstimateId);
-      this.closeoutFacade.loadLaborDetailFromLineItem(selectedEstimateId);
-    });
-
-    combineLatest([this.closeoutFacade.lineItemTotalLaborAndTotalPrice$, this.closeoutFacade.lineItemBreakdowns$])
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(([lineItemTotalLaborAndTotalPrice, lineItemBreakdowns]) => {
-        let totalLabor = lineItemTotalLaborAndTotalPrice.totalLabor ?? 0;
-        let totalPrice = lineItemTotalLaborAndTotalPrice.totalPrice ?? 0;
-        let drawingBreakdowns = lineItemBreakdowns.drawingBreakdowns ?? [];
-        let wbsBreakdowns = lineItemBreakdowns.wbsBreakdowns ?? [];
-
-        const lineItemPayload: BreakdownsPayload = {
-          drawingBreakdowns: drawingBreakdowns,
-          systemBreakdowns: [],
-          totalLabor: totalLabor,
-          totalPrice: totalPrice,
-          wbsBreakdowns: wbsBreakdowns,
-        };
-
-        this.closeoutFacade.loadTotalLaborUsingLineItemData(lineItemPayload);
-        this.closeoutFacade.loadFinalPricingUsingLineItemData(this.selectedEstimateId, lineItemPayload);
-        this.closeoutFacade.loadBreakdownUsingLineItemData(lineItemPayload, this.selectedEstimateId);
-      });
-
-    this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((estimate) => {
-      this.selectedEstimate = estimate;
-    });
-
-    this.isBusy$ = this.closeoutFacade.isBusy$;
 
     this.closeoutFacade.finalPricing$
       .pipe(
         filter((data) => !!data),
-        takeWhile(() => this.alive)
+        takeUntilDestroyed()
       )
       .subscribe((data) => {
         this.finalPricingPayloadModel = cloneDeep(data);
         this.finalPricingState = data;
       });
   }
+
+  ngOnInit(): void {
+    this.isBusy$ = this.closeoutFacade.isBusy$;
+  }
+
   exportEstimate() {
     this.hcuiEstimateExportApi.exportEstimate(this.selectedEstimate);
   }
@@ -141,7 +104,6 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.closeoutFacade.resetFinalPricing();
-    this.alive = false;
   }
 
   aptriniscHandleDataChange(e) {

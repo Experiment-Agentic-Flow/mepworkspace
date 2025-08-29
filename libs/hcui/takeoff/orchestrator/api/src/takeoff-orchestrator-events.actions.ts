@@ -4,7 +4,7 @@ import { createAction, props, union } from '@ngrx/store';
 
 export const updateTakeoffSuccess = createAction(
   '[TakeoffOrchestrator API] Update Takeoff Success',
-  props<{ annotationGroupSaveObjects: AnnotationGroupSaveObject[] }>()
+  props<{ annotationGroupSaveObjects: AnnotationGroupSaveObject[]; estimateLineItemIds: string[] }>()
 );
 
 export const updateTakeoffFailed = createAction(
@@ -27,20 +27,12 @@ export const editTypicalSuccess = createAction(
   props<{ typicalHeaderId: string; deletedAnnotationGroupIds: string[] }>()
 );
 
-// TO DO:
-// After TruEst_DEV_ScaleChange is deleted, the updateScaleSuccess actions needs to be removed.
-export const updateScaleSuccess = createAction(
-  '[TakeoffOrchestrator API] Update Estimate Line Items Scale Success',
-  props<{ drawingId: string }>()
-);
-
 export const TakeoffOrchestratorEvents = {
   updateTakeoffSuccess,
   updateTakeoffFailed,
   updateTakeoffByScaleChangeSuccess,
   updateTakeoffByScaleChangeFailed,
-  updateScaleSuccess,
-  editTypicalSuccess
+  editTypicalSuccess,
 };
 
 const allTakeoffOrchestratorEvents = union(TakeoffOrchestratorEvents);

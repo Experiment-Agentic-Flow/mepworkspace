@@ -17,10 +17,8 @@ import { LiveCountLegacyHttpApi } from '../../utils/livecount-legacy-http.api';
 import { LiveCountSignalrApi } from '../../utils/livecount-signalr.api';
 import { Logger } from '../../utils/logger';
 import {
-  lcInternalJobsV1ApiUrl,
-  lcInternalJobsV1ApiUrls,
-  lcInternalMeasurementsV1ApiUrl,
-  lcInternalMeasurementsV1ApiUrls,
+  lcInternalApiUrl,
+  lcInternalApiUrls,
   lcLegacyApiUrl,
   lcLegacyApiUrls,
   lcSignalrUrl,
@@ -44,11 +42,8 @@ export class MainComponent {
   readonly livecountUrls = livecountUrls;
   readonly livecountUrl = livecountUrl;
 
-  readonly lcInternalJobsApiUrls = lcInternalJobsV1ApiUrls;
-  readonly lcInternalJobsApiUrl = lcInternalJobsV1ApiUrl;
-
-  readonly lcInternalMeasurementsApiUrls = lcInternalMeasurementsV1ApiUrls;
-  readonly lcInternalMeasurementsApiUrl = lcInternalMeasurementsV1ApiUrl;
+  readonly lcInternalApiUrls = lcInternalApiUrls;
+  readonly lcInternalApiUrl = lcInternalApiUrl;
 
   readonly lcLegacyApiUrls = lcLegacyApiUrls;
   readonly lcLegacyApiUrl = lcLegacyApiUrl;
@@ -63,6 +58,8 @@ export class MainComponent {
 
   readonly jobId = signal(localStorage.getItem('jobId') || '');
 
+  readonly modelId = signal('');
+
   readonly logger = new Logger();
 
   readonly signalrApi = new LiveCountSignalrApi(this.logger);
@@ -73,6 +70,8 @@ export class MainComponent {
   readonly jsonLegacyDrawingsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonLegacyDrawingsDialog');
   readonly jsonJobsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonJobsDialog');
   readonly jsonMeasurementsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonMeasurementsDialog');
+  readonly jsonTakeoffItemsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonTakeoffItemsDialog');
+  readonly jsonModelsDialog = viewChild<ElementRef<HTMLDialogElement>>('jsonModelsDialog');
 
   constructor(private sanitizer: DomSanitizer) {
     console.log('session exp date', tidAccessTokenExpirationDate());
@@ -82,6 +81,12 @@ export class MainComponent {
         untracked(() => this.setJobActive());
       }
     });
+  }
+
+  clearJob() {
+    this.jobId.set('');
+    localStorage.removeItem('jobId');
+    location.href = '/login';
   }
 
   setJobActive() {
@@ -152,6 +157,34 @@ export class MainComponent {
 
   showJobsDialog() {
     this.jsonJobsDialog()?.nativeElement.showModal();
+  }
+
+  readonly takeoffItemsInitialRequest = (page: { index: number; size: number }) => {
+    return this.internalApi.getTakeoffItems(this.jobId(), this.modelId(), page).then(async (response) => {
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+      const items = await response.json();
+      return items;
+    });
+  };
+
+  showTakeoffItemsDialog() {
+    this.jsonTakeoffItemsDialog()?.nativeElement.showModal();
+  }
+
+  readonly modelsInitialRequest = (page: { index: number; size: number }) => {
+    return this.internalApi.getModels(this.jobId(), page).then(async (response) => {
+      if (!response.ok) {
+        throw new Error(await response.text());
+      }
+      const items = await response.json();
+      return items;
+    });
+  };
+
+  showModelsDialog() {
+    this.jsonModelsDialog()?.nativeElement.showModal();
   }
 
   readonly getMeasurementsRequest = signal<RequestResult<any[]>>({ status: 'none' });

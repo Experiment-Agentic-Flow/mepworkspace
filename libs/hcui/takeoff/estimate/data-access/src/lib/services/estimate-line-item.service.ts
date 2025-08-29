@@ -19,12 +19,14 @@ import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import { AssemblyCalculationService } from './assembly-calculation.service';
 import { AuditTrailLoadService } from './audit-trail-load.service';
+import { EstimateItemUpdateNotificationsService } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 @Injectable({
   providedIn: 'root',
 })
 export class EstimateLineItemService {
   auditTrailDataSource: DataSource;
+  private estimateItemUpdateNotificationsService = inject(EstimateItemUpdateNotificationsService);
 
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
@@ -92,7 +94,14 @@ export class EstimateLineItemService {
   }
 
   replaceEstimateLineItem(request) {
-    return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/replace`, request);
+    return this.httpClient.put(`${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/replace`, request).pipe(
+      tap(() => {
+        // Notify when an item was replaced
+        if (request && request.itemId) {
+          this.estimateItemUpdateNotificationsService.notifyEstimateItemUpdate();
+        }
+      })
+    );
   }
 
   getItemsCount(estimateId: string, lineItemId: string, sizeString: string) {
@@ -124,6 +133,13 @@ export class EstimateLineItemService {
       key: 'id',
       onBeforeSend: (method: any, options: any) => {
         options.cache = true;
+
+        if (method === 'update') {
+          if (options.data) {
+            options.data.estimateId = requestOptions.filterOptions.estimateId;
+          }
+        }
+
         errorHandler = (error) => this.onErrorHandler(method, error);
         return this.authenticateApi.accessToken$
           .pipe(
