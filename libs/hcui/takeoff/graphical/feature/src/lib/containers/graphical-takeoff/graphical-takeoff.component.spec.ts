@@ -1902,6 +1902,16 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(canvasManager.setAllObjectsSelectionBehavior).toHaveBeenCalledTimes(1);
     });
+
+    it('should call clear takeoffInProgress API', () => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onAnnotationLinkCancelled();
+
+      expect(sharedGraphicalTakeoffApi.clearTakeoffInProgress).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('mep-snackbar', () => {
