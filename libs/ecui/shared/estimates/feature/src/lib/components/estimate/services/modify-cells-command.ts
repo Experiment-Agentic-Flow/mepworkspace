@@ -1,5 +1,4 @@
 import {
-  SnackbarService,
   ViewState,
   ModalAdapter,
   SnackbarEntryMessageType,
@@ -27,7 +26,6 @@ import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { TranslocoService } from '@jsverse/transloco';
 import { ModifyCellsState, ModifyCellsOperation, ModifyCellsNotAllowedError, ModifyCellsCellData, ModifyCellsUtils, ModifyCellsConfirmResult } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { Estimate } from '../../../data/Estimate';
-import { CostItem } from '../../../data/CostItem';
 import { ModalAdapterIds } from '../modal-adapter-ids';
 
 export class ModifyCellsCommand  {
@@ -50,7 +48,6 @@ export class ModifyCellsCommand  {
   constructor (
     public viewState: ViewState,
     public undoRedoStack: UndoRedoStack,
-    public snackbarService: SnackbarService,
     public translation: TranslocoService,
     modalAdapters: ModalAdapter[]) {
       this.modifyCellsModalAdapter = modalAdapters.firstOrDefault((ma) => ma.id === ModalAdapterIds.ModifyCells);
@@ -297,8 +294,8 @@ export class ModifyCellsCommand  {
       const newValue = ModifyCellsUtils.getModifiedNumberValue(operation, operationValue, oldValue);
 
       if (newValue != undefined && oldValue != newValue) {
-        const row = this.viewState.viewTable.getRowByIndex(cell.rowIndex);
-        if (ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimateItem) {
+        const row = this.viewState.getRowAtIndex(cell.rowIndex);
+        if (ViewRow.isDataItemRow(row)) {
           this.viewState.applyUserChange(row.dataItem, cell.fieldName, newValue, ChangeMethod.CellModify);
         }
       }
@@ -315,19 +312,11 @@ export class ModifyCellsCommand  {
       const newValue = ModifyCellsUtils.getModifiedStringValue(operation, operationValue, oldValue);
 
       if (newValue != undefined && oldValue != newValue) {
-        const row = this.viewState.viewTable.getRowByIndex(cell.rowIndex);
-        if (ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimateItem) {
+        const row = this.viewState.getRowAtIndex(cell.rowIndex);
+        if (ViewRow.isDataItemRow(row)) {
           this.viewState.applyUserChange(row.dataItem, cell.fieldName, newValue, ChangeMethod.CellModify);
         }
       }
     }
   }
-
-  showSnackbar(
-    message: string,
-    messageType = SnackbarEntryMessageType.Success,
-    actionType = SnackbarEntryActionType.None
-    ) {
-      this.snackbarService.show('modify-cells', messageType, message, actionType);
-    }    
-  }
+}
