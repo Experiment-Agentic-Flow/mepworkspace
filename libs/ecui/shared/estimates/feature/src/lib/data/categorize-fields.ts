@@ -63,7 +63,9 @@ export class CategorizeFields {
         } else if (ct.costCategory === CostCategory.Labor) {
           updatableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibLabor.map(costItem => costItem.fieldName);
         } else if (ct.costCategory === CostCategory.Equipment) {
-          updatableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibEquipment.map(costItem => costItem.fieldName);
+          updatableFieldNames = ItemFormCostRowColumns.genericColInfosCostLibLabor.map(costItem => costItem.fieldName);
+          // TODO: remove when we add Equipment Rate Tables
+          updatableFieldNames.remove(FieldPath.nameof<Cost>("code"));
         } else {
           updatableFieldNames = ItemFormCostRowColumns.genericColInfosCostLib.map(costItem => costItem.fieldName);
         }
