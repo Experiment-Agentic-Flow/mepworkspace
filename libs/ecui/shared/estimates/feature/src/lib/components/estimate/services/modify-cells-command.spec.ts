@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { ModifyCellsCommand } from './modify-cells-command';
-import { CommandState, ModalAdapter, SelectionCellRange, SnackbarService, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRow, ViewSelection, ViewState } from '@hcworkspace/ecui/ui-common';
+import { CommandState, ModalAdapter, SelectionCellRange, ViewColumnInfo, ViewGroupRow, ViewInfo, ViewInfoKeys, ViewRow, ViewSelection, ViewState } from '@hcworkspace/ecui/ui-common';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
@@ -8,8 +8,8 @@ import { Estimate } from '../../../data/Estimate';
 import { EstimateItem, EstimateItemParentFooter } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { ModalAdapterIds } from '../modal-adapter-ids';
-import { DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
-import { ModifyCellsConfirmResult, ModifyCellsNotAllowedError, ModifyCellsOperation, ModifyCellsState } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { ChangeMethod, DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
+import { ModifyCellsCellData, ModifyCellsConfirmResult, ModifyCellsNotAllowedError, ModifyCellsOperation, ModifyCellsState } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 describe('ModifyCellsCommand', () => {
     let subject: ModifyCellsCommand;
@@ -17,7 +17,6 @@ describe('ModifyCellsCommand', () => {
     let modal = { show: () => {}, hide: () => {}, init: (data: any) => {} };
     let modal2 = { show: () => {}, hide: () => {}, init: (data: any) => {} };
     let undoRedoStack = new UndoRedoStack();
-    let snackbarService: SnackbarService;
     let translation: TranslocoService;
     let modifyCellsModalAdapter = new ModalAdapter(ModalAdapterIds.ModifyCells, modal);
     let errorMessageModalAdapter = new ModalAdapter(ModalAdapterIds.SimpleModal, modal2);
@@ -71,9 +70,8 @@ describe('ModifyCellsCommand', () => {
       });
 
     beforeEach(() => {
-      snackbarService = TestBed.inject(SnackbarService);
       translation = TestBed.inject(TranslocoService);
-      subject = new ModifyCellsCommand(viewState, undoRedoStack, snackbarService, translation, [modifyCellsModalAdapter, errorMessageModalAdapter]);
+      subject = new ModifyCellsCommand(viewState, undoRedoStack, translation, [modifyCellsModalAdapter, errorMessageModalAdapter]);
       subject.viewState.viewRecManager = estimateViewRecManager;
 
       columns = [columnDescr, columnTQ, columnTU, columnTQA];
@@ -82,13 +80,14 @@ describe('ModifyCellsCommand', () => {
     });    
 
     describe("query and execute", () => {
-      let state = new CommandState();
+      let state: CommandState;
       let selection = new ViewSelection();
       let viewInfo = new ViewInfo();
 
       beforeEach(() => {      
         spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
         spyOn(viewState, "getSelection").and.returnValue(selection);
+        state = new CommandState();
       });
 
       it ("should allow disallow rows", () => {
@@ -106,7 +105,6 @@ describe('ModifyCellsCommand', () => {
       });
 
       it ("should disallow totals page", () => {
-        state = new CommandState();
         state.isDisabled = false;
         viewInfo.key = ViewInfoKeys.TotalsPage;
         subject.queryCommand(state);
@@ -142,7 +140,6 @@ describe('ModifyCellsCommand', () => {
         subject.loadModifyCellsState(modifyCellsState, fieldInfos);
         expect(subject.notAllowedError).toBe(ModifyCellsNotAllowedError.MixedDataTypes1);
       });
-
 
       it ("should detect error with locked column", () => {
         columns.clear();
@@ -246,11 +243,103 @@ describe('ModifyCellsCommand', () => {
       });  
     });
 
-    it ("should showCantModifyModal", () => {
-      const spy = spyOn(errorMessageModalAdapter, "show");
-      subject.showCantModifyModal();
-      expect(spy).toHaveBeenCalled();
-    });  
+    describe("processModifyOperation number", () => {
+      let selectedCells: ModifyCellsCellData[];
+
+      beforeEach(() => {
+        row1.dataItem = ei1;
+        row2.dataItem = ei2;
+        rows = [row1, row2];        
+
+        spyOn(viewState, "getRowAtIndex").and.callFake((index) => { return rows[index]})
+        selectedCells = [];
+      });
+
+      it ("should applyUserChange the change", () => {
+        const spy = spyOn(viewState, "applyUserChange");
+        const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
+        cellData.value = 100;
+        selectedCells = [cellData];
+        subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.AddPercentage,  10, false);
+        expect(spy).toHaveBeenCalled();
+      });
+
+      it ("should applyUserChange the change and fix bad operation value", () => {
+        const spy = spyOn(viewState, "applyUserChange");
+        const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
+        cellData.value = 5;
+        selectedCells = [cellData];
+        subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.Replace, "bad", false);
+        expect(spy).toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, 0, ChangeMethod.CellModify);
+      });         
+
+      it ("should skip same old and new value and not applyUserChange the change", () => {
+        const spy = spyOn(viewState, "applyUserChange");
+        const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
+        cellData.value = 10;
+        selectedCells = [cellData];
+        subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.Replace,  10, true);
+        expect(spy).not.toHaveBeenCalled();
+      }); 
+
+      it ("should skip empty cell and not applyUserChange the change", () => {
+        const spy = spyOn(viewState, "applyUserChange");
+        const cellData = new ModifyCellsCellData(0, 0, fieldInfos[1]);
+        cellData.value = 0;
+        selectedCells = [cellData];
+        subject.processModifyOperation(selectedCells, DataType.Number, ModifyCellsOperation.AddPercentage,  10, true);
+        expect(spy).not.toHaveBeenCalled();
+      });  
+    });
+
+    describe("processModifyOperation String", () => {
+      let selectedCells: ModifyCellsCellData[];
+
+      beforeEach(() => {
+        row1.dataItem = ei1;
+        row2.dataItem = ei2;
+        rows = [row1, row2];        
+
+        spyOn(viewState, "getRowAtIndex").and.callFake((index) => { return rows[index]})
+        selectedCells = [];
+      });
+
+      it ("should applyUserChange the change", () => {
+        const spy = spyOn(viewState, "applyUserChange");
+        const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
+        cellData.value = "test";
+        selectedCells = [cellData];
+        subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.PostfixText, "_post", false);
+        expect(spy).toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "test_post", ChangeMethod.CellModify);
+      });   
+
+      it ("should applyUserChange the change and fix bad operation value", () => {
+        const spy = spyOn(viewState, "applyUserChange");
+        const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
+        cellData.value = "test";
+        selectedCells = [cellData];
+        subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.Replace, 5, false);
+        expect(spy).toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "", ChangeMethod.CellModify);
+      });   
+
+      it ("should skip same old and new value and not applyUserChange the change", () => {
+        const spy = spyOn(viewState, "applyUserChange");
+        const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
+        cellData.value = "";
+        selectedCells = [cellData];
+        subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.Replace,  "new", true);
+        expect(spy).not.toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "test_post", ChangeMethod.CellModify);
+      }); 
+
+      it ("should skip empty cell and not applyUserChange the change", () => {
+        const spy = spyOn(viewState, "applyUserChange");
+        const cellData = new ModifyCellsCellData(0, 0, fieldInfos[0]);
+        cellData.value = "";
+        selectedCells = [cellData];
+        subject.processModifyOperation(selectedCells, DataType.String, ModifyCellsOperation.PostfixText, "_post", true);
+        expect(spy).not.toHaveBeenCalledWith(row1.dataItem, cellData.fieldName, "test_post", ChangeMethod.CellModify);
+      });  
+    });
 
     describe("showModifyModal", () => {    
       let spyShow;
@@ -260,7 +349,7 @@ describe('ModifyCellsCommand', () => {
         spyShow = spyOn(modifyCellsModalAdapter, "show");
         spyHide = spyOn(modifyCellsModalAdapter, "hide");
         subject.modifyCellsState = new ModifyCellsState();
-      })
+      });
 
       it ("should showModifyModal", () => {
         subject.showModifyModal();
@@ -297,7 +386,26 @@ describe('ModifyCellsCommand', () => {
         subject.modifyCellsModalAdapter.confirmClicked(result);
         expect(subject.defaultOperationForStrings).toBe(ModifyCellsOperation.PrefixText);
         expect(spyHide).toHaveBeenCalled();
-      });  
+      });
 
+      it ("should cancelClicked for strings", () => {
+        subject.modifyCellsState.dataType = DataType.String;
+        subject.showModifyModal();
+        subject.modifyCellsModalAdapter.cancelClicked();
+        expect(spyHide).toHaveBeenCalled();
+      });  
+    });
+    
+    describe("showModifyModal", () => {    
+      let spyShow;
+
+      beforeEach(() => {
+        spyShow = spyOn(errorMessageModalAdapter, "show");
+      });
+
+      it ("should showCantModifyModal", () => {
+        subject.showCantModifyModal();
+        expect(spyShow).toHaveBeenCalled();
+      });  
     });  
   });
