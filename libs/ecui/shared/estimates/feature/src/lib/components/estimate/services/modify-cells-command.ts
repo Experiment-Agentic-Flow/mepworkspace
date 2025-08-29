@@ -80,56 +80,62 @@ export class ModifyCellsCommand  {
   }
 
   public executeCommand(arg?: any): boolean {
-    if (this.queryCommand(undefined, arg)) {
-      const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
-      const estimate = vrm.viewRecParent as Estimate;
-
-      this.modifyCellsState = new ModifyCellsState();
-      this.modifyCellsState.modalAdapter = this.modifyCellsModalAdapter;
-
-      this.loadModifyCellsState(this.modifyCellsState, estimate);
-      
-      if (this.notAllowed) {
-        this.showCantModifyModal();
-      } else {
-        this.modifyCellsState.skipEmptyCells = this.defaultSkipEmptyCells;
-
-        this.modifyCellsState.operation = ModifyCellsOperation.Replace;
-        if (this.modifyCellsState.dataType === DataType.String)
-          this.modifyCellsState.operation = this.defaultOperationForStrings;
-        else if (this.modifyCellsState.dataType === DataType.Number)
-          this.modifyCellsState.operation = this.defaultOperationForNumbers;
-
-        
-        this.modifyCellsModalAdapter.confirmClicked = (result: ModifyCellsConfirmResult) => {
-          if (this.modifyCellsState.dataType === DataType.String)
-            this.defaultOperationForStrings = result.operation;
-          else if (this.modifyCellsState.dataType === DataType.Number)
-            this.defaultOperationForNumbers = result.operation;
-
-          this.defaultSkipEmptyCells = result.skipEmptyCells;
-
-          this.processModifyOperation(this.modifyCellsState.selectedCells, this.modifyCellsState.dataType, result.operation, result.operationValue, result.skipEmptyCells);
-          this.modifyCellsModalAdapter.hide();
-          this.modifyCellsState = new ModifyCellsState();
-        };
-
-        this.modifyCellsModalAdapter.cancelClicked = () => {
-          this.modifyCellsModalAdapter.hide();
-          this.modifyCellsState = new ModifyCellsState();
-        };
-
-        this.modifyCellsModalAdapter.init(this.modifyCellsState);
-        this.modifyCellsModalAdapter.show();
-      }
-
-      return true;
+    if ( ! this.queryCommand(undefined, arg)) {
+      return false;
     }
 
-    return false;
+    const vrm = this.viewState.viewRecManager as EstimateViewRecManager;
+    const estimate = vrm.viewRecParent as Estimate;
+    const fieldInfos = estimate.getFieldInfosByTypeId(EstimateItem.typeId);  
+
+    this.modifyCellsState = new ModifyCellsState();
+    this.modifyCellsState.modalAdapter = this.modifyCellsModalAdapter;
+
+    this.loadModifyCellsState(this.modifyCellsState, fieldInfos);
+    
+    if (this.notAllowed) {
+      this.showCantModifyModal();
+    } else {
+      this.showModifyModal();
+    }
+  
+    return true;
   }
 
-  private showCantModifyModal() {
+  showModifyModal() {
+    this.modifyCellsState.skipEmptyCells = this.defaultSkipEmptyCells;
+
+    this.modifyCellsState.operation = ModifyCellsOperation.Replace;
+    if (this.modifyCellsState.dataType === DataType.String) {
+      this.modifyCellsState.operation = this.defaultOperationForStrings;
+    } else if (this.modifyCellsState.dataType === DataType.Number) {
+      this.modifyCellsState.operation = this.defaultOperationForNumbers;
+    }
+    
+    this.modifyCellsModalAdapter.confirmClicked = (result: ModifyCellsConfirmResult) => {
+      if (this.modifyCellsState.dataType === DataType.String) {
+        this.defaultOperationForStrings = result.operation;
+      } else if (this.modifyCellsState.dataType === DataType.Number) {
+        this.defaultOperationForNumbers = result.operation;
+      }
+
+      this.defaultSkipEmptyCells = result.skipEmptyCells;
+
+      this.processModifyOperation(this.modifyCellsState.selectedCells, this.modifyCellsState.dataType, result.operation, result.operationValue, result.skipEmptyCells);
+      this.modifyCellsModalAdapter.hide();
+      this.modifyCellsState = new ModifyCellsState();
+    };
+
+    this.modifyCellsModalAdapter.cancelClicked = () => {
+      this.modifyCellsModalAdapter.hide();
+      this.modifyCellsState = new ModifyCellsState();
+    };
+
+    this.modifyCellsModalAdapter.init(this.modifyCellsState);
+    this.modifyCellsModalAdapter.show();
+  }
+
+  showCantModifyModal() {
     const data = new BaseModalData();
     data.modalClass = 'modal-lg';
     data.width = '560px';
@@ -150,10 +156,22 @@ export class ModifyCellsCommand  {
     this.errorMessageModalAdapter.show();
   }
 
-
-  loadModifyCellsState(modifyCellsState: ModifyCellsState, estimate: Estimate) {
-    const fieldInfos = estimate.getFieldInfosByTypeId(EstimateItem.typeId);      
+  getSortedCellCoordinates(): { rowIndex: number, colIndex: number }[] {
     const cellCoordinates = this.viewState.getSelectedCellIndexes();
+
+    cellCoordinates.sort((cell1, cell2) => { 
+      let cmp = cell1.rowIndex - cell2.rowIndex;
+      if (cmp === 0)
+        cmp = cell1.colIndex - cell2.colIndex;
+
+      return cmp;
+    });    
+
+    return cellCoordinates;
+  }
+
+  loadModifyCellsState(modifyCellsState: ModifyCellsState, fieldInfos: FieldInfo[]) {
+    const cellCoordinates = this.getSortedCellCoordinates();
     let dataType: DataType;
     let previousDataType: DataType;
     let previousRowIndex: number;
@@ -162,14 +180,6 @@ export class ModifyCellsCommand  {
     this.notAllowedError = ModifyCellsNotAllowedError.None;
 
     modifyCellsState.selectedCells = [];      
-
-    cellCoordinates.sort((cell1, cell2) => { 
-      let cmp = cell1.rowIndex - cell2.rowIndex;
-      if (cmp === 0)
-        cmp = cell1.colIndex - cell2.colIndex;
-
-      return cmp;
-    });
 
     // analyse the cells to make sure we will be able to operate on them
     for (let cellCoordinate of cellCoordinates) {
@@ -185,14 +195,14 @@ export class ModifyCellsCommand  {
 
       const columnInfo = this.viewState.columns[cellCoordinate.colIndex];
 
+      this.notAllowedRowNumber = cellCoordinate.rowIndex + 1;
+      this.notAllowedFieldName = columnInfo.fieldDisplayName;
+
       // some fields we know are trouble
       if (row.dataItem instanceof EstimateItem) {
         if (EstimateItem.isWbsItemFieldName(columnInfo.fieldName) || 
-            columnInfo.fieldName === EstimateItem.nameof("formulaName") ||
-            EstimateItem.isCostItemFieldName(columnInfo.fieldName, FieldPath.nameof<CostItem>("conversionUnit"))) {
-          this.notAllowedError = ModifyCellsNotAllowedError.DisallowedCells;
-          this.notAllowedRowNumber = cellCoordinate.rowIndex + 1;
-          this.notAllowedFieldName = columnInfo.fieldDisplayName;
+            columnInfo.fieldName === EstimateItem.nameof("formulaName")) {
+          this.notAllowedError = ModifyCellsNotAllowedError.DisallowedCell;
           break;
         }
       }  
@@ -200,9 +210,6 @@ export class ModifyCellsCommand  {
       // cannot mix text and number
       if (previousDataType !== undefined && previousDataType !== columnInfo.dataType) {
         this.notAllowedError = previousDataType === DataType.Number ? ModifyCellsNotAllowedError.MixedDataTypes1 : ModifyCellsNotAllowedError.MixedDataTypes2;
-        
-        this.notAllowedRowNumber = cellCoordinate.rowIndex + 1;
-        this.notAllowedFieldName = columnInfo.fieldDisplayName;
         this.notAllowedRowNumber2 = previousRowIndex + 1;
         this.notAllowedFieldName2 = previousFieldName;                        
         // no need to inspect further!
@@ -217,17 +224,13 @@ export class ModifyCellsCommand  {
       // columns can optionally be locked in a view to prevent edits, even if the field is normally editable
       if (columnInfo.locked) {
         this.notAllowedError = ModifyCellsNotAllowedError.LockedColumn;
-        this.notAllowedRowNumber = cellCoordinate.rowIndex + 1;
-        this.notAllowedFieldName = columnInfo.fieldDisplayName;          
         break;
       }
 
       // some fields are not editable at all or can be put into readonly state
       const fieldInfo = fieldInfos.firstOrDefault((fi) => fi.fieldName === columnInfo.fieldName);
       if (fieldInfo && (fieldInfo.nonEditable || fieldInfo.readOnly)) {
-        this.notAllowedError = ModifyCellsNotAllowedError.ReadonlyCells;
-        this.notAllowedRowNumber = cellCoordinate.rowIndex + 1;
-        this.notAllowedFieldName = columnInfo.fieldDisplayName;          
+        this.notAllowedError = fieldInfo.nonEditable ? ModifyCellsNotAllowedError.NonEditableCell : ModifyCellsNotAllowedError.ReadonlyCell;
         break;
       }
 

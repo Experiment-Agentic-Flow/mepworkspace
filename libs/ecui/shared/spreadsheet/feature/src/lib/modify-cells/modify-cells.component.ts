@@ -188,7 +188,7 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
     this.validateModifiedResults();
 
     if ( ! this.okDisabled) {
-      const result: ModifyCellsConfirmResult = { operation: this.modifyCellsState.operation, operationValue: this.modifyCellsState.value, skipEmptyCells: this.skipEmptyCells};
+      const result = new ModifyCellsConfirmResult(this.modifyCellsState.operation, this.modifyCellsState.value, this.skipEmptyCells);
       this.modifyCellsState.modalAdapter.confirmClicked(result);
     }
   }
