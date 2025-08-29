@@ -20,23 +20,24 @@ export class ToastControlService {
     previousDownloadsListLength?: number,
     currentDownloadsListLength?: number
   ): { message: string; itemLengthDiff: number } {
-    let itemLengthDiff: number;
+    
+    let itemLengthDiff: number = null;
     let itemWord, itemWord2: string;
     let verb, verb2: string;
     let message: string;
 
-    if (currentDownloadsListLength) {
+    if (actionType === ActionType.AddToDownload && currentDownloadsListLength) {
       if (currentDownloadsListLength > previousDownloadsListLength) {
         itemLengthDiff = currentDownloadsListLength - previousDownloadsListLength;
         itemWord = itemLengthDiff === 1 ? 'item' : 'items';
         verb = itemLengthDiff === 1 ? 'has' : 'have';
 
         if (itemLengthDiff === downloadedFilesCount) {
-          // Case 1: New item(s) added to the Download List.
+          // CASE 1: All selected item(s) were new to the Download List and were added.
           itemLengthDiff = null;
           actionType = ActionType.AddToDownload;
         } else {
-          // CASE 2: Some items were added and some were already in the Download List.
+          // CASE 2: Some selected items were added and some were already in the Download List.
           itemWord2 = downloadedFilesCount - itemLengthDiff === 1 ? 'item' : 'items';
           verb2 = downloadedFilesCount - itemLengthDiff === 1 ? 'was' : 'were';
           actionType = ActionType.AddToDownload2;
@@ -47,6 +48,9 @@ export class ToastControlService {
         verb = downloadedFilesCount === 1 ? 'was' : 'were';
         actionType = ActionType.AddToDownload3;
       }
+    } else{
+      itemWord = downloadedFilesCount === 1 ? 'item' : 'items';
+      verb = downloadedFilesCount === 1 ? 'has' : 'have';
     }
 
     switch (actionType) {
