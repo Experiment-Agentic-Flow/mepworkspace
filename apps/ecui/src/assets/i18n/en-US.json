@@ -1940,10 +1940,11 @@
       "messages": {
         "notAllowedTitle": "Modify cells is not allowed",
         "notAllowedForSelectedCells": "Modify cells is not allowed for the currently selected cells.",
-        "disallowedCells": "The '{{fieldName}}' cell on row {{rowNumber}} is not directly editable.",
+        "disallowedCell": "The '{{fieldName}}' cell on row {{rowNumber}} is not changeable by Modify Cells.",
         "mixedDataTypes1": "All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is text and the '{{fieldName2}}' cell on row {{rowNumber2}} is a number",
         "mixedDataTypes2": "All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is a number and the '{{fieldName2}}' cell on row {{rowNumber2}} is text",
-        "readonlyCells": "The '{{fieldName}}' cell on row {{rowNumber}} is read-only.",
+        "readonlyCell": "The '{{fieldName}}' cell on row {{rowNumber}} is read-only.",
+        "nonEditableCell": "The '{{fieldName}}' cell on row {{rowNumber}} is not directly editable.",
         "lockedColumn": "The '{{fieldName}}' cell on row {{rowNumber}} is in a locked column.",
         "textIsTooLong": "The '{{fieldName}}' cell on row {{rowNumber}} will become longer than is allowed if this modification is applied.",
         "isNanResult": "The '{{fieldName}}' cell on row {{rowNumber}} would become an invalid number if the specified change were applied.  Enter a new Value.",

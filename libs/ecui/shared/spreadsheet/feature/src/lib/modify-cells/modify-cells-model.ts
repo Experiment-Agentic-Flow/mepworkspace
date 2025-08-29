@@ -14,8 +14,9 @@ export enum ModifyCellsNotAllowedError {
   None = "none",
   MixedDataTypes1 = "mixedDataTypes1",
   MixedDataTypes2 = "mixedDataTypes2",
-  DisallowedCells = "disallowedCells",
-  ReadonlyCells = "readonlyCells",
+  DisallowedCell = "disallowedCell",
+  ReadonlyCell = "readonlyCell",
+  NonEditableCell = "nonEditableCell",
   LockedColumn = "lockedColumn"
 }
 export class ModifyCellsCellData {
@@ -44,9 +45,11 @@ export class ModifyCellsCellData {
 }
 
 export class ModifyCellsConfirmResult {
-  operation: ModifyCellsOperation; 
-  operationValue: number | string;
-  skipEmptyCells: boolean  
+  constructor( 
+    public operation: ModifyCellsOperation,
+    public operationValue: number | string,
+    public skipEmptyCells: boolean) {
+    }
 }
 
 export class ModifyCellsState {
