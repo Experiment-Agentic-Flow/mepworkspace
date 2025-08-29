@@ -164,7 +164,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       );
     });
 
-    it('should dispatch the createAssemblyLineItemAnnotation action if the item is an assembly, auto fittings are enabled and the line item is length based', () => {
+    it('should dispatch the createAssemblyLineItemAnnotations action if the item is an assembly, auto fittings are enabled and the line item is length based', () => {
       automaticFittingsFacade.isFittingGenerationEnabled$ = of(true);
 
       const lineItem = { ...createPartialLineItem(), isAssembly: true };
@@ -176,7 +176,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: lineItem, annotationGroups }));
 
       expect(emits[0]).toEqual(
-        TakeoffOrchestratorAction.createAssemblyLineItemAnnotation({
+        TakeoffOrchestratorAction.createAssemblyLineItemAnnotations({
           lineItem: expect.objectContaining({
             ...mappedLineItem,
             annotationGroupId: annotationGroups[0].id,
@@ -184,7 +184,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               annotationSourceName: annotationGroups[0].sourceName,
             },
           }),
-          annotationGroup: annotationGroups[0],
+          annotationGroups: annotationGroups,
         })
       );
     });
@@ -211,7 +211,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       );
     });
 
-    it('should dispatch the createAssemblyLineItemAnnotation action the item is an assembly, auto fittings are not enabled', () => {
+    it('should dispatch the createAssemblyLineItemAnnotations action the item is an assembly, auto fittings are not enabled', () => {
       const lineItem = { ...createPartialLineItem(), isAssembly: true };
       const mappedLineItem = createMockMappedLineItem(activeTakeoff, createMockDrawing(), estimateId, lineItem);
       (estimateLineItemMapperService.mapToEstimateLineItem as jest.Mock).mockReturnValue(mappedLineItem);
@@ -221,12 +221,12 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: lineItem, annotationGroups }));
 
       expect(emits[0]).toEqual(
-        TakeoffOrchestratorAction.createAssemblyLineItemAnnotation({
+        TakeoffOrchestratorAction.createAssemblyLineItemAnnotations({
           lineItem: expect.objectContaining({
             ...mappedLineItem,
             annotationGroupId: annotationGroups[0].id,
           }),
-          annotationGroup: annotationGroups[0],
+          annotationGroups: annotationGroups,
         })
       );
     });
@@ -412,7 +412,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         id: '45x',
         annotationId: drawnAnnotations[1].id,
         annotationGroupId: annotationGroupId,
-        drawingId: drawingId, 
+        drawingId: drawingId,
         isAutomaticFitting: true,
         itemDescription: 'Bend 45 degree',
         catalog: Catalog.Custom,
@@ -421,7 +421,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         id: '90x',
         annotationId: drawnAnnotations[3].id,
         annotationGroupId: annotationGroupId,
-        drawingId: drawingId, 
+        drawingId: drawingId,
         isAutomaticFitting: true,
         itemDescription: 'Bend 90 degree',
         catalog: Catalog.Custom,
@@ -461,7 +461,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               annotationId: drawnAnnotations[1].id,
               itemDescription: fitting1ExpectedDescription,
               annotationGroupId: annotationGroupId,
-              drawingId: drawingId, 
+              drawingId: drawingId,
               estimateId: estimateId,
               wbsMetadata: undefined,
               workBreakdown1: undefined,
@@ -476,7 +476,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               annotationId: drawnAnnotations[3].id,
               itemDescription: fitting2ExpectedDescription,
               annotationGroupId: annotationGroupId,
-              drawingId: drawingId, 
+              drawingId: drawingId,
               estimateId: estimateId,
               wbsMetadata: undefined,
               workBreakdown1: undefined,
@@ -496,6 +496,55 @@ describe('GenerateLineItemOrchestratorEffects', () => {
               ],
             }),
           ],
+        })
+      );
+    });
+
+    it('should set annotationGroupId from estimateLineItem on each fitting in lineItemsFittings', () => {
+      const lineItemPipeId = 'pipe_444';
+      const drawnAnnotations = [
+        { id: '111', takeoffId: lineItemPipeId, type: 'line' },
+        { id: '222', takeoffId: null, type: 'circle' },
+      ] as any;
+      annotationGroups[0].annotations = drawnAnnotations;
+
+      const drawingId = createMockDrawing().id;
+      const annotationGroupId = annotationGroups[0].id;
+
+      automaticFittingsFacade.isFittingGenerationEnabled$ = of(true);
+
+      const fittingSolution: Partial<EstimateLineItem> = {
+        id: '45x',
+        annotationId: drawnAnnotations[1].id,
+        drawingId: drawingId,
+        isAutomaticFitting: true,
+        itemDescription: 'Bend 45 degree',
+        catalog: Catalog.Custom,
+      };
+
+      automaticFittingsFacade.fittingsSolutions$ = of([fittingSolution]);
+
+      const lineItem = createPartialLineItem();
+      const mappedLineItem = {
+        ...createMockMappedLineItem(activeTakeoff, createMockDrawing(), estimateId, lineItem),
+        measureType: ItemMeasureType.Length,
+        annotationGroupId: annotationGroupId,
+      };
+      (estimateLineItemMapperService.mapToEstimateLineItem as jest.Mock).mockReturnValue(mappedLineItem);
+
+      const emits = [];
+      effect.generateEstimateLineItem$.subscribe((action) => emits.push(action));
+      actions$.next(TakeoffOrchestratorAction.generateLineItem({ estimateLineItem: lineItem, annotationGroups }));
+
+      expect(emits[0]).toEqual(
+        TakeoffOrchestratorAction.createComponentLineItemsAnnotations({
+          lineItems: expect.arrayContaining([
+            expect.objectContaining({
+              id: fittingSolution.id,
+              annotationGroupId: annotationGroupId,
+            }),
+          ]),
+          annotationGroups: expect.any(Array),
         })
       );
     });

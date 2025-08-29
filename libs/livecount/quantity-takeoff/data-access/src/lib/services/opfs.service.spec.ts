@@ -945,6 +945,84 @@ describe('OPFSService', () => {
       });
     });
   });
+
+  describe('replaceEstimateItem', () => {
+    const estimateId = 'test-estimate';
+    const existingItem: ConnectFileItem = {
+      id: 'item-1',
+      itemType: QuantityTakeoffItemType.objectType,
+      referenceId: 'ref1',
+      origin: OriginType.model3D,
+      count: { value: 5 }
+    };
+    const updatedItem: ConnectFileItem = {
+      id: 'item-1',
+      itemType: QuantityTakeoffItemType.objectType,
+      referenceId: 'ref1',
+      origin: OriginType.model3D,
+      count: { value: 10 }
+    };
+    const newItem: ConnectFileItem = {
+      id: 'item-2',
+      itemType: QuantityTakeoffItemType.objectType,
+      referenceId: 'ref2',
+      origin: OriginType.model3D,
+    };
+    
+    const mockEstimateSubDirHandle = {
+      getFileHandle: jest.fn(),
+    } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
+
+    beforeEach(() => {
+      // Reset mocks
+      fileHandle.createWritable.mockResolvedValue(writableStream);
+      estimatesDirectoryHandle.getDirectoryHandle.mockResolvedValue(mockEstimateSubDirHandle);
+      mockEstimateSubDirHandle.getFileHandle.mockResolvedValue(fileHandle);
+    });
+
+    it('should successfully replace an existing item', async () => {
+      // Setup current items in the file
+      file.text.mockResolvedValueOnce(JSON.stringify([existingItem]));
+      
+      const result = await service.replaceEstimateItem(estimateId, updatedItem);
+
+      expect(result).toBe(true);
+      expect(mockEstimateSubDirHandle.getFileHandle).toHaveBeenCalledWith('items.json');
+      expect(writableStream.write).toHaveBeenCalledWith(JSON.stringify([updatedItem]));
+      expect(writableStream.close).toHaveBeenCalled();
+    });
+
+    it('should return false when an error occurs', async () => {
+      // Setup to simulate an error
+      estimatesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Directory error'));
+      
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      const result = await service.replaceEstimateItem(estimateId, updatedItem);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalledWith(
+        `Failed to replace item ${updatedItem.id} for estimate ${estimateId}:`,
+        expect.any(Error)
+      );
+      consoleErrorSpy.mockRestore();
+    });
+
+    it('should handle file write errors', async () => {
+      // Setup current items in the file
+      file.text.mockResolvedValueOnce(JSON.stringify([existingItem]));
+      
+      // Make the write operation fail
+      writableStream.write.mockRejectedValueOnce(new Error('Write error'));
+      
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      const result = await service.replaceEstimateItem(estimateId, updatedItem);
+
+      expect(result).toBe(false);
+      expect(consoleErrorSpy).toHaveBeenCalled();
+      consoleErrorSpy.mockRestore();
+    });
+  });
+  
   describe('OPFS Record Retrieval Operations', () => {
     describe('getEstimateElementById', () => {
       const estimateId = 'test-estimate';

@@ -36,8 +36,6 @@
                     [disabled]="hasWbsError || loadingData"
                     [title]="addRowButtonTooltip"
                     [ngClass]="(hasWbsError || loadingData) ? 'disableClickEvent' : 'enableClickEvent'"
-                    charIcon="+"
-                    [rightIcon]="false"
                     text="{{ tl('addButton', { value: 1 }) }}"
                     height="2.5em"
                     id="add-level"

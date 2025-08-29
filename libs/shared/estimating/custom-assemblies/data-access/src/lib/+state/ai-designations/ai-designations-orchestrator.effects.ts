@@ -1,0 +1,160 @@
+import { Inject, Injectable } from '@angular/core';
+import { Actions, createEffect, ofType } from '@ngrx/effects';
+import {
+  HubAction,
+  createSignalRHub,
+  findHub,
+  signalrConnected,
+  signalrDisconnected,
+  signalrError,
+  signalrHubUnstarted,
+  startSignalRHub,
+  stopSignalRHub,
+  switchMapHubToAction,
+} from 'ngrx-signalr-core';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { catchError, filter, map, merge, mergeMap, of, switchMap, withLatestFrom } from 'rxjs';
+import { AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { Guid } from 'guid-typescript';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import * as AiDesignationsActions from './ai-designations.actions';
+import { AiDesignationsFacade } from './ai-designations.facade';
+import { AiDesignationsService } from '../../services/ai-designations.service';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+
+export const ngrxSignalr = {
+  switchMapHubToAction,
+  startSignalRHub,
+  createSignalRHub,
+  stopSignalRHub,
+  signalrHubUnstarted,
+  signalrConnected,
+  signalrDisconnected,
+  signalrError,
+  findHub,
+};
+
+@Injectable()
+export class AiDesignationsOrchestratorEffects {
+  constructor(
+    private actions$: Actions,
+    private actionsHub$: Actions<HubAction>,
+    private authenticateApi: AuthenticateApi,
+    private aiDesignationsFacade: AiDesignationsFacade,
+    private toastService: MepToastService,
+    private aiDesignationsService: AiDesignationsService,
+    private estimatesApi: EstimatesApi,
+    @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
+  ) {}
+
+  createAiDesignationsHub$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AiDesignationsActions.startGetAiDesignations),
+      withLatestFrom(this.authenticateApi.userId$),
+      map(([action, userId]) => this.createSignalRHubConfig(userId, action.aiDesignationsRequest.estimateId))
+    )
+  );
+
+  onHubConnected$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrConnected),
+      filter((action) => action.hubName == this.aiDesignationsSagaHub.hubName),
+      withLatestFrom(this.aiDesignationsFacade.aiDesignationsOrchestrationRequest$),
+      map(([_, aiDesignationsOrchestrationRequest]) => {
+        return AiDesignationsActions.orchestrateGetAiDesignations({ aiDesignationsRequest: aiDesignationsOrchestrationRequest });
+      })
+    )
+  );
+
+  orchestrateGetAiDesignations$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AiDesignationsActions.orchestrateGetAiDesignations),
+      switchMap((action) => {
+        const aiDesignationsRequest: AiDesignationsOrchestrationRequest = {
+          correlationId: Guid.create().toString(),
+          snapshotImageUrl: action.aiDesignationsRequest.snapshotImageUrl,
+          drawingId: action.aiDesignationsRequest.drawingId,
+          estimateId: action.aiDesignationsRequest.estimateId,
+        };
+
+        return this.aiDesignationsService.orchestrateGetAiDesignations(aiDesignationsRequest).pipe(
+          map((_) => {
+            return AiDesignationsActions.getAiDesignationsStarted();
+          }),
+          catchError((error) => {
+            return of(
+             AiDesignationsActions.getAiDesignationsFailed({ errorMessage: error.message})
+            );
+          })
+        );
+      })
+    )
+  );
+
+  listenToAiDesignationsEvents$ = createEffect(() =>
+    this.actionsHub$.pipe(
+      ofType(signalrHubUnstarted),
+      filter((action) => action.hubName === this.aiDesignationsSagaHub.hubName),
+      ngrxSignalr.switchMapHubToAction(({ hub }) => {
+        const onGetAiDesignationsSuccess$ = hub
+          .on<{
+            schedules;
+          }>('GetAIDesignationsSuccess')
+          .pipe(
+              map((result) => {
+                return AiDesignationsActions.getAiDesignationsSuccess({
+                  aiSchedules: result.schedules
+              })
+          }));
+        return merge(
+          onGetAiDesignationsSuccess$,
+          of(ngrxSignalr.startSignalRHub(hub)) // this dispatches signalrConnected
+        );
+      })
+    )
+  );
+
+  getAiDesignationsSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AiDesignationsActions.getAiDesignationsSuccess),
+      withLatestFrom(this.authenticateApi.userId$, this.estimatesApi.selectedEstimateId$),
+      mergeMap(([_, userId, estimateId]) => {
+        const hub = {
+          url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+          hubName: this.aiDesignationsSagaHub.hubName,
+          automaticReconnect: true,
+        };
+        return [
+          ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected
+        ];
+      })
+    )
+  );
+
+  getAiDesignationsFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AiDesignationsActions.getAiDesignationsFailed),
+      withLatestFrom(this.authenticateApi.userId$, this.estimatesApi.selectedEstimateId$),
+      mergeMap(([action, userId, estimateId]) => {
+        this.toastService.error(`Failed to get designations: ${action.errorMessage}`);
+
+        const hub = {
+          url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+          hubName: this.aiDesignationsSagaHub.hubName,
+          automaticReconnect: true,
+        };
+
+        return [ngrxSignalr.stopSignalRHub(hub)]; // this dispatches signalrDisconnected
+      })
+    )
+  );
+
+  private createSignalRHubConfig(userId: string, estimateId: string): HubAction {
+    return ngrxSignalr.createSignalRHub({
+      url: `${this.aiDesignationsSagaHub.url}?userId=${userId}&estimateId=${estimateId}`,
+      hubName: this.aiDesignationsSagaHub.hubName,
+      automaticReconnect: true,
+    });
+  }
+}

@@ -10,11 +10,11 @@ import { TestBed } from '@angular/core/testing';
 import { QuantityTakeoffOPFSService } from './quantity-takeoff-opfs.service';
 import { OPFSService } from './opfs.service';
 import { ConnectFileItem } from '../models/connect-file-data.interface';
-import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginType, PropertyDetail, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { of, throwError, Subject, firstValueFrom } from 'rxjs';
-import { Model3D } from '@hcworkspace/livecount/models/model';
-import { DataProcessorMessage, DataProcessorMessageType } from '../models/data-processor';
+import { Model3D, PropertyType } from '@hcworkspace/livecount/models/model';
+import { DataProcessorMessage, DataProcessorMessageType, RecomputedPropertyValues } from '../models/data-processor';
 import * as workerUtil from '../utils/data-processor-worker.util';
 import { DEFAULT_CONNECT_FILE_ITEM_FIELDS } from '../constants/connect-file.constants';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
@@ -102,6 +102,7 @@ describe('QuantityTakeoffOPFSService', () => {
       createTakeoffElement: jest.fn().mockReturnValue(true),
       getEstimateElementById: jest.fn(),
       getEstimateItemById: jest.fn(),
+      replaceEstimateItem: jest.fn().mockResolvedValue(true),
     } as unknown as jest.Mocked<OPFSService>;
 
     estimatesApiMock = {
@@ -494,26 +495,8 @@ describe('QuantityTakeoffOPFSService', () => {
     });
   });
 
-  describe('loadEstimateItems and loadEstimateElements', () => {
-    it('should load estimate items successfully with default fields', (done) => {
-      // Mock projectItemFields to return the same items
-      // @ts-ignore - Mock private method
-      quantityTakeoffOPFSService['projectItemFields'] = jest.fn().mockReturnValue(of(mockConnectFileItems));
-
-      quantityTakeoffOPFSService.loadEstimateItems().subscribe((result) => {
-        expect(opfsServiceMock.loadEstimateItems).toHaveBeenCalledWith(mockEstimateId);
-        // Verify projectItemFields was called with default fields
-        // @ts-ignore - Verify private method call
-        expect(quantityTakeoffOPFSService['projectItemFields']).toHaveBeenCalledWith(
-          mockConnectFileItems,
-          DEFAULT_CONNECT_FILE_ITEM_FIELDS
-        );
-        expect(result).toEqual(mockConnectFileItems);
-        done();
-      });
-    });
-
-    it('should load estimate items with custom fields projection', (done) => {
+  describe('loadEstimateItems', () => {
+    it('should load estimate items with optional projection fields', (done) => {
       const customFields: (keyof ConnectFileItem)[] = ['id', 'itemType'];
       const projectedItems = mockConnectFileItems.map((item) => ({
         id: item.id,
@@ -565,14 +548,6 @@ describe('QuantityTakeoffOPFSService', () => {
       });
     });
 
-    it('should load estimate elements successfully', (done) => {
-      // For simplicity, we'll mock both loadEstimateElements and projectItemFields
-      quantityTakeoffOPFSService.loadEstimateElementsByParentId('parent-id').subscribe((result) => {
-        expect(opfsServiceMock.loadEstimateElements).toHaveBeenCalledWith(mockEstimateId);
-        done();
-      });
-    });
-
     it('should propagate errors when loadEstimateItems fails', (done) => {
       opfsServiceMock.loadEstimateItems.mockRejectedValueOnce(new Error('Parse error'));
 
@@ -588,6 +563,33 @@ describe('QuantityTakeoffOPFSService', () => {
         }
       );
     });
+  });
+
+  describe('loadEstimateElementsByParentId', () => {
+    it('should load estimate elements successfully with parentId', (done) => {
+      // For simplicity, we'll mock both loadEstimateElements and projectItemFields
+      quantityTakeoffOPFSService.loadEstimateElementsByParentId('parent-id').subscribe((result) => {
+        expect(opfsServiceMock.loadEstimateElements).toHaveBeenCalledWith(mockEstimateId);
+        done();
+      });
+    });
+    
+    it('should load all estimate elements when parentId is not provided', (done) => {
+      // Setup
+      const allElements = [
+        { id: '1', parentId: 'parent-1' },
+        { id: '2', parentId: 'parent-2' }
+      ] as ConnectFileItem[];
+      opfsServiceMock.loadEstimateElements.mockResolvedValueOnce(allElements);
+      
+      // Test
+      quantityTakeoffOPFSService.loadEstimateElementsByParentId().subscribe((result) => {
+        expect(opfsServiceMock.loadEstimateElements).toHaveBeenCalledWith(mockEstimateId);
+        expect(result).toEqual(allElements); // Should return all elements without filtering
+        done();
+      });
+    });
+
     it('should load estimate elements with projected fields successfully', (done) => {
       var projectFields = ['id', 'itemType', 'referenceId', 'origin'];
       // For simplicity, we'll mock both loadEstimateElements and projectItemFields
@@ -1382,7 +1384,7 @@ describe('QuantityTakeoffOPFSService', () => {
   describe('updateEstimateItem', () => {
     it('should update an estimate item successfully', async () => {
       opfsServiceMock.saveEstimateItems.mockResolvedValueOnce(true);
-      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateItems').mockReturnValue(of(mockConnectFileItems));
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(mockConnectFileItems));
 
       const item = {
         id: '1',
@@ -1397,7 +1399,7 @@ describe('QuantityTakeoffOPFSService', () => {
     });
     it('should return false if saveEstimateItems fails', async () => {
       opfsServiceMock.saveEstimateItems.mockResolvedValueOnce(false);
-      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateItems').mockReturnValue(of(mockConnectFileItems));
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(mockConnectFileItems));
 
       const item = {
         id: '1',
@@ -1413,7 +1415,7 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should propagate errors from saveEstimateItems', async () => {
       opfsServiceMock.saveEstimateItems.mockRejectedValueOnce(new Error('Update error'));
-      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateItems').mockReturnValue(of(mockConnectFileItems));
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(mockConnectFileItems));
 
       const item = {
         id: '1',
@@ -1430,7 +1432,7 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should propagate errors if item is not found', async () => {
       opfsServiceMock.saveEstimateItems.mockRejectedValueOnce(true);
-      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateItems').mockReturnValue(of(mockConnectFileItems));
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateItems').mockReturnValue(of(mockConnectFileItems));
 
       const item = {
         id: '3',
@@ -1449,7 +1451,7 @@ describe('QuantityTakeoffOPFSService', () => {
   describe('updateEstimateElement', () => {
     it('should update an estimate element successfully', async () => {
       opfsServiceMock.saveEstimateElements.mockResolvedValueOnce(true);
-      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateElements').mockReturnValue(of(mockConnectFileItems));
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of(mockConnectFileItems));
 
       const element = {
         id: '2',
@@ -1469,7 +1471,7 @@ describe('QuantityTakeoffOPFSService', () => {
     });
     it('should return false if saveEstimateElements fails', async () => {
       opfsServiceMock.saveEstimateElements.mockResolvedValueOnce(false);
-      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateElements').mockReturnValue(of(mockConnectFileItems));
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of(mockConnectFileItems));
 
       const element = {
         id: '2',
@@ -1489,7 +1491,7 @@ describe('QuantityTakeoffOPFSService', () => {
     });
     it('should propagate errors from saveEstimateElements', async () => {
       opfsServiceMock.saveEstimateElements.mockRejectedValueOnce(new Error('Update error'));
-      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateElements').mockReturnValue(of(mockConnectFileItems));
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of(mockConnectFileItems));
       const element = {
         id: '2',
         itemType: QuantityTakeoffItemType.beam,
@@ -1506,7 +1508,7 @@ describe('QuantityTakeoffOPFSService', () => {
 
     it('should propagate error if element is not found', async () => {
       opfsServiceMock.saveEstimateElements.mockRejectedValueOnce(true);
-      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateElements').mockReturnValue(of(mockConnectFileItems));
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of(mockConnectFileItems));
       const element = {
         id: '4',
         itemType: QuantityTakeoffItemType.beam,
@@ -1522,71 +1524,216 @@ describe('QuantityTakeoffOPFSService', () => {
     });
   });
 
-  describe('#getAllEstimateElements', () => {
-    it('should load all elements for an estimate and return them', (done) => {
-      opfsServiceMock.loadEstimateElements.mockResolvedValueOnce(mockConnectFileItems);
-      quantityTakeoffOPFSService.getAllEstimateElements().subscribe((result) => {
-        expect(opfsServiceMock.loadEstimateElements).toHaveBeenCalledWith(mockEstimateId);
-        expect(result).toEqual(mockConnectFileItems);
-        done();
-      });
+  describe('replaceEstimateItem', () => {
+    it('should replace an estimate item successfully', async () => {
+      const updatedItem: ConnectFileItem = {
+        id: 'item-1',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'ref1',
+        origin: OriginType.model3D,
+        count: { value: 10 }
+      };
+      
+      // Mock the OPFS replaceEstimateItem method
+      opfsServiceMock.replaceEstimateItem = jest.fn().mockResolvedValue(true);
+      
+      const result = await quantityTakeoffOPFSService.replaceEstimateItem(updatedItem);
+      expect(opfsServiceMock.replaceEstimateItem).toHaveBeenCalledWith(mockEstimateId, updatedItem);
+      expect(result).toBe(true);
     });
-
-    it('should return empty array if no elements are found', (done) => {
-      opfsServiceMock.loadEstimateElements.mockResolvedValueOnce([]);
-      quantityTakeoffOPFSService.getAllEstimateElements().subscribe((result) => {
-        expect(result).toEqual([]);
-        done();
-      });
-    });
-
-    it('should handle errors from OPFS and propagate', (done) => {
-      opfsServiceMock.loadEstimateElements.mockRejectedValueOnce(new Error('Load error'));
-      quantityTakeoffOPFSService.getAllEstimateElements().subscribe(
-        () => {
-          fail('Should have thrown an error');
-          done();
-        },
-        (error) => {
-          expect(error).toBeTruthy();
-          expect(error.message).toBe('Load error');
-          done();
-        }
-      );
+    
+    it('should handle errors when replacing an estimate item', async () => {
+      const updatedItem: ConnectFileItem = {
+        id: 'item-1',
+        itemType: QuantityTakeoffItemType.objectType,
+        referenceId: 'ref1',
+        origin: OriginType.model3D
+      };
+      
+      // Mock the OPFS replaceEstimateItem method to fail
+      opfsServiceMock.replaceEstimateItem = jest.fn().mockResolvedValue(false);
+      
+      const result = await quantityTakeoffOPFSService.replaceEstimateItem(updatedItem);
+      expect(opfsServiceMock.replaceEstimateItem).toHaveBeenCalledWith(mockEstimateId, updatedItem);
+      expect(result).toBe(false);
     });
   });
 
-  describe('#getAllEstimateItems', () => {
-    it('should load all items for an estimate and return them', (done) => {
-      opfsServiceMock.loadEstimateItems.mockResolvedValueOnce(mockConnectFileItems);
-      quantityTakeoffOPFSService.getAllEstimateItems().subscribe((result) => {
-        expect(opfsServiceMock.loadEstimateItems).toHaveBeenCalledWith(mockEstimateId);
-        expect(result).toEqual(mockConnectFileItems);
+  describe('recomputeItemProperties', () => {
+    it('should recompute item properties from elements', (done) => {
+      // Mock elements
+      const elements: ConnectFileItem[] = [
+        {
+          id: 'element-1',
+          parentId: 'parent-1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.model3D,
+          count: {
+            value: 5,
+            propertyType: null
+          } as PropertyDetail,
+          length: {
+            value: 10,
+            propertyType: PropertyType.LengthMeasure
+          } as PropertyDetail,
+          area: {
+            value: 20,
+            propertyType: PropertyType.AreaMeasure
+          } as PropertyDetail,
+          volume: {
+            value: 30,
+            propertyType: PropertyType.VolumeMeasure
+          } as PropertyDetail,
+          familyName: {
+            value: 'Family A',
+            propertyType: PropertyType.StringValue
+          } as PropertyDetail,
+          level: {
+            value: 'Level 1',
+            propertyType: PropertyType.StringValue
+          } as PropertyDetail,
+          description: 'Test element 1'
+        },
+        {
+          id: 'element-2',
+          parentId: 'parent-1',
+          itemType: QuantityTakeoffItemType.objectType,
+          referenceId: 'ref1',
+          origin: OriginType.manual,
+          count: {
+            value: 10,
+            propertyType: null
+          } as PropertyDetail,
+          length: {
+            value: 15,
+            propertyType: PropertyType.LengthMeasure
+          } as PropertyDetail,
+          area: {
+            value: 30,
+            propertyType: PropertyType.AreaMeasure
+          } as PropertyDetail,
+          volume: {
+            value: 50,
+            propertyType: PropertyType.VolumeMeasure
+          } as PropertyDetail,
+          familyName: {
+            value: 'Family A',
+            propertyType: PropertyType.StringValue
+          } as PropertyDetail,
+          level: {
+            value: 'Level 2',
+            propertyType: PropertyType.StringValue
+          } as PropertyDetail,
+          description: 'Test element 2'
+        }
+      ];
+      
+      // Mock expected output - sum of count values
+      const expectedResult: RecomputedPropertyValues = {
+        propertyValues: {
+          'origin': OriginType.varies,
+          'count': 15, // 5 + 10
+          'length': 25, // 10 + 15
+          'area': 50, // 20 + 30
+          'volume': 80, // 30 + 50
+          'familyName': 'Family A', // Same across elements
+          'level': 'varies', // Different across elements
+        },
+      };
+      
+      // Mock the service's sendToDataProcessor method to return our expected result
+      // @ts-ignore - Mock private method
+      jest.spyOn(quantityTakeoffOPFSService, 'sendToDataProcessor').mockReturnValue(of({
+        recomputedValues: expectedResult
+      }));
+      
+      // Test
+      quantityTakeoffOPFSService.recomputeItemProperties(elements).subscribe(result => {
+        expect(result).toEqual(expectedResult);
+        done();
+      });
+    });
+    
+    it('should handle empty elements array', (done) => {
+      // Mock empty result
+      const emptyResult = {
+        propertyValues: {}
+      };
+      
+      // Mock the service's sendToDataProcessor method for empty array
+      // @ts-ignore - Mock private method
+      jest.spyOn(quantityTakeoffOPFSService, 'sendToDataProcessor').mockReturnValue(of({
+        recomputedValues: emptyResult
+      }));
+      
+      // Test with empty array
+      quantityTakeoffOPFSService.recomputeItemProperties([]).subscribe(result => {
+        expect(result).toEqual(emptyResult);
         done();
       });
     });
 
-    it('should return empty array if no items are found', (done) => {
-      opfsServiceMock.loadEstimateItems.mockResolvedValueOnce([]);
-      quantityTakeoffOPFSService.getAllEstimateItems().subscribe((result) => {
-        expect(result).toEqual([]);
-        done();
-      });
-    });
-
-    it('should handle errors from OPFS and propagate', (done) => {
-      opfsServiceMock.loadEstimateItems.mockRejectedValueOnce(new Error('Load error'));
-      quantityTakeoffOPFSService.getAllEstimateItems().subscribe(
-        () => {
-          fail('Should have thrown an error');
+    it('should handle missing data processor worker', (done) => {
+      // Create a simple test element
+      const elements: ConnectFileItem[] = [{
+        id: 'test-element',
+        itemType: QuantityTakeoffItemType.objectType,
+        origin: OriginType.model3D
+      }];
+      
+      // Mock missing data processor worker
+      // @ts-ignore - Directly modify private property for testing
+      quantityTakeoffOPFSService['dataProcessorWorker'] = null;
+      
+      // No need to spy on console.error as it's not called in this case
+      // The method just returns a default object when worker is missing
+      
+      // Test
+      quantityTakeoffOPFSService.recomputeItemProperties(elements).subscribe({
+        next: (result) => {
+          // Verify we get the default empty result
+          expect(result).toEqual({ propertyValues: {} });
           done();
         },
-        (error) => {
-          expect(error).toBeTruthy();
-          expect(error.message).toBe('Load error');
+        error: (err) => {
+          // This should not be called
+          fail('Should not have thrown an error: ' + err);
           done();
         }
-      );
+      });
+    });
+
+    it('should handle worker error during property recomputation', (done) => {
+      // Create test elements
+      const elements: ConnectFileItem[] = [{
+        id: 'test-element',
+        itemType: QuantityTakeoffItemType.objectType,
+        origin: OriginType.model3D
+      }];
+      
+      const testError = new Error('Test worker error');
+      
+      // Mock sendToDataProcessor to throw an error
+      // @ts-ignore - Mock private method
+      jest.spyOn(quantityTakeoffOPFSService, 'sendToDataProcessor').mockReturnValue(throwError(() => testError));
+      
+      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      
+      // Test
+      quantityTakeoffOPFSService.recomputeItemProperties(elements).subscribe({
+        next: (result) => {
+          expect(result).toEqual({ propertyValues: {} });
+          // Check that the error is logged with the correct message
+          expect(errorSpy).toHaveBeenCalledWith('Error recomputing item properties:', testError);
+          done();
+        },
+        error: (err) => {
+          // This should not be called since the error is caught and handled
+          fail('Should not have thrown an error: ' + err);
+          done();
+        }
+      });
     });
   });
 
@@ -1609,8 +1756,8 @@ describe('QuantityTakeoffOPFSService', () => {
         { id: 'e2', parentId: 'different-parent-2', itemType: 'door' },
       ] as ConnectFileItem[];
 
-      // Mock the getAllEstimateElements method to return elements with no children for our parent
-      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateElements').mockReturnValue(of(mockElements));
+      // Mock the loadEstimateElementsByParentId method to return elements with no children for our parent
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of(mockElements));
 
       // Add spy on saveEstimateElements to verify it's NOT called
       const saveElementsSpy = jest.spyOn(quantityTakeoffOPFSService, 'saveEstimateElements');
@@ -1625,8 +1772,8 @@ describe('QuantityTakeoffOPFSService', () => {
       // Verify the result is true
       expect(result).toBe(true);
 
-      // Verify getAllEstimateElements was called
-      expect(quantityTakeoffOPFSService.getAllEstimateElements).toHaveBeenCalled();
+      // Verify loadEstimateElementsByParentId was called
+      expect(quantityTakeoffOPFSService.loadEstimateElementsByParentId).toHaveBeenCalled();
 
       // Verify saveEstimateElements was NOT called (since there are no children to update)
       expect(saveElementsSpy).not.toHaveBeenCalled();
@@ -1646,8 +1793,8 @@ describe('QuantityTakeoffOPFSService', () => {
         { id: 'e4', parentId, itemType: newPropertyValue }, // Already has the new value
       ] as ConnectFileItem[];
 
-      // Mock the getAllEstimateElements method to return our test data
-      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateElements').mockReturnValue(of(mockElements));
+      // Mock the loadEstimateElementsByParentId method to return our test data
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of(mockElements));
 
       // Mock the saveEstimateElements method to indicate success
       jest.spyOn(quantityTakeoffOPFSService, 'saveEstimateElements').mockReturnValue(of(true));
@@ -1662,8 +1809,8 @@ describe('QuantityTakeoffOPFSService', () => {
       // Verify the result
       expect(result).toBe(true);
 
-      // Verify getAllEstimateElements was called
-      expect(quantityTakeoffOPFSService.getAllEstimateElements).toHaveBeenCalled();
+      // Verify loadEstimateElementsByParentId was called
+      expect(quantityTakeoffOPFSService.loadEstimateElementsByParentId).toHaveBeenCalled();
 
       // Verify saveEstimateElements was called with updated elements
       expect(quantityTakeoffOPFSService.saveEstimateElements).toHaveBeenCalledWith(
@@ -1677,12 +1824,12 @@ describe('QuantityTakeoffOPFSService', () => {
       );
     });
 
-    it('should return false and log error when getAllEstimateElements fails', async () => {
+    it('should return false and log error when loadEstimateElementsByParentId fails', async () => {
       const errorSpy = jest.spyOn(console, 'error').mockImplementation();
 
-      // Mock getAllEstimateElements to throw an error
+      // Mock loadEstimateElementsByParentId to throw an error
       jest
-        .spyOn(quantityTakeoffOPFSService, 'getAllEstimateElements')
+        .spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId')
         .mockReturnValue(throwError(() => new Error('Failed to load elements')));
 
       // Call the method under test
@@ -1711,7 +1858,7 @@ describe('QuantityTakeoffOPFSService', () => {
       const mockElements = [{ id: 'e1', parentId, itemType: 'wall' }] as ConnectFileItem[];
 
       // Mock methods
-      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateElements').mockReturnValue(of(mockElements));
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of(mockElements));
 
       // Mock saveEstimateElements to fail
       jest
@@ -1745,8 +1892,8 @@ describe('QuantityTakeoffOPFSService', () => {
         { id: 'e3', parentId: 'different-parent', itemType: 'ceiling' },
       ] as ConnectFileItem[];
 
-      // Mock the getAllEstimateElements method to return our test data
-      jest.spyOn(quantityTakeoffOPFSService, 'getAllEstimateElements').mockReturnValue(of(mockElements));
+      // Mock the loadEstimateElementsByParentId method to return our test data
+      jest.spyOn(quantityTakeoffOPFSService, 'loadEstimateElementsByParentId').mockReturnValue(of(mockElements));
 
       // Add spy on saveEstimateElements to verify it's NOT called
       const saveElementsSpy = jest.spyOn(quantityTakeoffOPFSService, 'saveEstimateElements');
@@ -1761,8 +1908,8 @@ describe('QuantityTakeoffOPFSService', () => {
       // Verify the result is true
       expect(result).toBe(true);
 
-      // Verify getAllEstimateElements was called
-      expect(quantityTakeoffOPFSService.getAllEstimateElements).toHaveBeenCalled();
+      // Verify loadEstimateElementsByParentId was called
+      expect(quantityTakeoffOPFSService.loadEstimateElementsByParentId).toHaveBeenCalled();
 
       // Verify saveEstimateElements was NOT called (since no elements needed updating)
       expect(saveElementsSpy).not.toHaveBeenCalled();

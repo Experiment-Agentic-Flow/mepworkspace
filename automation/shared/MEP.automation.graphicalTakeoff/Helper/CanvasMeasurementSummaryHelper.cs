@@ -32,6 +32,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       if (options.GetAll || options.IncludeLength) summary.Length = _canvasMeasurementSummaryPage.ReturnLengthValue(rowIndex);
       if (options.GetAll || options.IncludeUOM) summary.UOM = _canvasMeasurementSummaryPage.ReturnUomValue(rowIndex);
       if (options.GetAll || options.IncludeUserName) summary.UserName = _canvasMeasurementSummaryPage.ReturnUserNameValue(rowIndex);
+      if (options.GetAll || options.IncludeWorkspace) summary.Workspace = _canvasMeasurementSummaryPage.ReturnWorkspaceValue(rowIndex);
 
       return summary;
     }
@@ -57,7 +58,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
       string expectedItemDescription = null,
       string expectedLength = null,
       string expectedUOM = null,
-      string expectedUserName = null
+      string expectedUserName = null,
+      string expectedWorkspace = null
       )
     {
       MeasurementSummaryFields summary = MeasurementSummaryReturnTextHelper(rowIndex, options);
@@ -94,6 +96,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
       if (expectedUserName != null)
         Assert.Equal(expectedUserName, summary.UserName);
+
+      if (expectedWorkspace != null)
+        Assert.Equal(expectedWorkspace, summary.Workspace);
     }
   }
 }
