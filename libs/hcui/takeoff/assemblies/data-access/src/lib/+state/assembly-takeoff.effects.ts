@@ -9,20 +9,20 @@ import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { catchError, concatMap, debounceTime, filter, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as AssemblyTakeoffAction from '../../lib/+state/shared/assembly-takeoff.actions';
-import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
 import * as AssemblyItemAction from './assembly-items/assembly-items.actions';
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
+import { AssembliesContentProviderFactory } from '../services/assemblies-content-provider-factory';
 
 @Injectable()
 export class AssemblyTakeoffEffects {
   constructor(
     private actions$: Actions,
-    private stateService: AssemblyTakeoffDataAccessStateServiceInterface,
     private assemblyTakeoffService: AssemblyTakeoffService,
     private assemblyMapperService: AssemblyMapperService,
+    private assemblyContentProviderFactory: AssembliesContentProviderFactory,
     private store: Store
   ) {}
 
@@ -43,7 +43,7 @@ export class AssemblyTakeoffEffects {
   loadAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly),
-      withLatestFrom(this.stateService.assembliesContentProviders$),
+      withLatestFrom(this.assemblyContentProviderFactory.assembliesContentProviders$),
       switchMap(([action, providers]) =>
         providers
           .find((p) => p.providerKey === action.catalog)
@@ -65,7 +65,7 @@ export class AssemblyTakeoffEffects {
   loadRecommendedAssembly$ = createEffect(() =>
     this.actions$.pipe(
       ofType(SharedAssemblyTakeoffAction.takeoffRecommendedAssembly),
-      withLatestFrom(this.stateService.assembliesContentProviders$),
+      withLatestFrom(this.assemblyContentProviderFactory.assembliesContentProviders$),
       switchMap(([action, providers]) => {
         return providers
           .find((p) => p.providerKey === action.catalog)
@@ -89,7 +89,7 @@ export class AssemblyTakeoffEffects {
   loadAssemblyItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssemblyItemAction.assemblyLibraryItemAdded, AssemblyItemAction.assemblyFavoriteItemAdded),
-      withLatestFrom(this.stateService.libraryContentProviders$),
+      withLatestFrom(this.assemblyContentProviderFactory.libraryContentProviders$),
       switchMap(([action, providers]) =>
         providers
           .find((p) => p.providerKey === action.catalog)

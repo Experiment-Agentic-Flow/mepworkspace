@@ -13,7 +13,6 @@ import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
 import { Subject, of, throwError } from 'rxjs';
 import * as AssemblyTakeoffAction from '../../lib/+state/shared/assembly-takeoff.actions';
-import { AssemblyTakeoffDataAccessStateServiceInterface } from '../application-services/state.service';
 import { AssemblyTakeoffService } from '../services/assembly-takeoff.service';
 import * as AssemblyItemsAction from './assembly-items/assembly-items.actions';
 import { AssemblyTakeoffEffects } from './assembly-takeoff.effects';
@@ -21,7 +20,7 @@ import { ASSEMBLY_TAKEOFF_FEATURE_KEY, AssemblyTakeoffState, initialState } from
 import * as AssemblyTakeoffQuery from './assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
-
+import { AssembliesContentProviderFactory } from '../services/assemblies-content-provider-factory';
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
   let assemblyTakeoffService: AssemblyTakeoffService;
@@ -29,7 +28,7 @@ describe('AssemblyTakeoffEffects', () => {
   beforeEach(() => {
     actions$ = new Subject();
 
-    let mockStateService = {
+    let mockAssembliesContentProviderFactory = {
       assembliesContentProviders$: [],
       libraryContentProviders$: [],
     };
@@ -53,7 +52,7 @@ describe('AssemblyTakeoffEffects', () => {
       ],
       providers: [
         AssemblyTakeoffEffects,
-        { provide: AssemblyTakeoffDataAccessStateServiceInterface, useFactory: () => mockStateService },
+        { provide: AssembliesContentProviderFactory, useFactory: () => mockAssembliesContentProviderFactory },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
         provideMockActions(() => actions$.asObservable()),
         provideMockStore({ initialState: { [ASSEMBLY_TAKEOFF_FEATURE_KEY]: cloneDeep(initialState) } }),
@@ -139,8 +138,8 @@ describe('AssemblyTakeoffEffects', () => {
           providerKey: 'test-catalog',
           getContentDetails: jest.fn().mockName('getContentDetails').mockReturnValue(of({})),
         };
-        const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
-        mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
+        const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+        mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         effect.loadAssembly$.subscribe();
 
@@ -175,10 +174,10 @@ describe('AssemblyTakeoffEffects', () => {
           getContentDetails: () => of({}),
         };
 
-        const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+        const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
         const mockMapper = TestBed.inject(AssemblyMapperService);
         jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
-        mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
+        mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits: any[] = [];
         effect.loadAssembly$.subscribe((action) => emits.push(action));
@@ -214,10 +213,10 @@ describe('AssemblyTakeoffEffects', () => {
           getContentDetails: () => of({}),
         };
 
-        const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+        const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
         const mockMapper = TestBed.inject(AssemblyMapperService);
         jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
-        mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
+        mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits: any[] = [];
         effect.loadAssembly$.subscribe((action) => emits.push(action));
@@ -242,10 +241,10 @@ describe('AssemblyTakeoffEffects', () => {
           getContentDetails: () => of({}),
         };
 
-        const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+        const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
         const mockMapper = TestBed.inject(AssemblyMapperService);
         jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
-        mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
+        mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits: any[] = [];
         effect.loadAssembly$.subscribe((action) => emits.push(action));
@@ -277,8 +276,8 @@ describe('AssemblyTakeoffEffects', () => {
 
         jest.spyOn(expectedProvider, 'getContentDetails').mockReturnValue(throwError(mockError));
 
-        const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
-        mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
+        const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+        mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
         effect.loadAssembly$.subscribe((action) => emits.push(action));
@@ -304,8 +303,8 @@ describe('AssemblyTakeoffEffects', () => {
         providerKey: 'test-catalog',
         getContentDetails: jest.fn().mockName('getContentDetails').mockReturnValue(of({})),
       };
-      const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
-      mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       effect.loadRecommendedAssembly$.subscribe();
 
@@ -324,10 +323,10 @@ describe('AssemblyTakeoffEffects', () => {
         getContentDetails: () => of({}),
       };
 
-      const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
       const mockMapper = TestBed.inject(AssemblyMapperService);
       jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
-      mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
+      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits: any[] = [];
       effect.loadRecommendedAssembly$.subscribe((action) => emits.push(action));
@@ -355,10 +354,10 @@ describe('AssemblyTakeoffEffects', () => {
         getContentDetails: () => of({}),
       };
 
-      const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
       const mockMapper = TestBed.inject(AssemblyMapperService);
       jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
-      mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
+      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits: any[] = [];
       effect.loadRecommendedAssembly$.subscribe((action) => emits.push(action));
@@ -382,10 +381,10 @@ describe('AssemblyTakeoffEffects', () => {
         getContentDetails: () => of({}),
       };
 
-      const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
       const mockMapper = TestBed.inject(AssemblyMapperService);
       jest.spyOn(mockMapper, 'mapContentItemToAssembly').mockReturnValue(assembly);
-      mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
+      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits: any[] = [];
       effect.loadRecommendedAssembly$.subscribe((action) => emits.push(action));
@@ -412,8 +411,8 @@ describe('AssemblyTakeoffEffects', () => {
 
       jest.spyOn(expectedProvider, 'getContentDetails').mockReturnValue(throwError(mockError));
 
-      const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
-      mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.assembliesContentProviders$ = of(<any>[expectedProvider]);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = [];
       effect.loadRecommendedAssembly$.subscribe((action) => emits.push(action));
@@ -439,8 +438,8 @@ describe('AssemblyTakeoffEffects', () => {
           providerKey: 'test-catalog',
           getContentDetails: jest.fn().mockName('getContentDetails').mockReturnValue(of({})),
         };
-        const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
-        mockStateService.libraryContentProviders$ = of(<any>[expectedProvider]);
+        const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+        mockAssembliesContentProviderFactory.libraryContentProviders$ = of(<any>[expectedProvider]);
         const mockMapper = TestBed.inject(AssemblyMapperService);
         jest.spyOn(mockMapper, 'mapContentItemToAssemblyItem').mockReturnValue(assemblyItem);
 
@@ -466,8 +465,8 @@ describe('AssemblyTakeoffEffects', () => {
         getContentDetails: () => throwError(mockError),
       };
 
-      const mockStateService = TestBed.inject(AssemblyTakeoffDataAccessStateServiceInterface);
-      mockStateService.libraryContentProviders$ = of(<any>[expectedProvider]);
+      const mockAssembliesContentProviderFactory = TestBed.inject(AssembliesContentProviderFactory);
+      mockAssembliesContentProviderFactory.libraryContentProviders$ = of(<any>[expectedProvider]);
       const effect = TestBed.inject(AssemblyTakeoffEffects);
       const emits = <any>[];
       effect.loadAssemblyItem$.subscribe((action) => emits.push(action));
