@@ -178,6 +178,43 @@ describe('estimateViewRecManager', () => {
     });
   });
 
+  it('batchChangeBegin/End should supress calls to calculateTotalsPage inside and then do so on completion', () => {
+    estimateViewRecManager.estimateDataAccess = <any>{
+      batchUpdateBegin: () => {},
+      batchDeleteBegin: () => {},
+      batchAddBegin: () => {},
+      batchEnd(completed?: (count: number) => void) {
+        if (completed) completed(1);
+      },
+      batchUpdateEnd(completed?: (count: number) => void) {
+        this.batchEnd(completed);
+      },
+      batchDeleteEnd(completed?: (count: number) => void) {
+        this.batchEnd(completed);
+      },
+      batchAddEnd(completed?: (count: number) => void) {
+        this.batchEnd(completed);
+      },
+    };
+    
+    const spyCalculateTotalsPage = spyOn(estimateViewRecManager, "calculateTotalsPage");
+
+    estimateViewRecManager.batchChangeBegin(ChangeType.Update, ChangeMethod.RowDelete);
+    expect(estimateViewRecManager.batchLevel).toBe(1);
+    estimateViewRecManager.batchChangeBegin(ChangeType.Update, ChangeMethod.RowDelete);
+    expect(estimateViewRecManager.batchLevel).toBe(2);
+
+    estimateViewRecManager.calculateTotalsPageOnBatchEnd = true;
+
+    estimateViewRecManager.batchChangeEnd(ChangeType.Update, ChangeMethod.Unknown, () => {});
+    expect(estimateViewRecManager.batchLevel).toBe(1);
+    expect(spyCalculateTotalsPage).toHaveBeenCalledTimes(0);
+    estimateViewRecManager.batchChangeEnd(ChangeType.Update, ChangeMethod.Unknown, () => {});
+    expect(estimateViewRecManager.batchLevel).toBe(0);
+    expect(estimateViewRecManager.calculateTotalsPageOnBatchEnd).toBe(false);
+    expect(spyCalculateTotalsPage).toHaveBeenCalledTimes(1);
+  });
+
   it('should test fieldValueFormatter ', () => {
 
     let dataItemFooter = new EstimateItemParentFooter("1", "2");

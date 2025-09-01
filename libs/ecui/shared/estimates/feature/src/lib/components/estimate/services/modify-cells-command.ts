@@ -182,7 +182,7 @@ export class ModifyCellsCommand  {
     for (let cellCoordinate of cellCoordinates) {
       const row = this.viewState.getRowAtIndex(cellCoordinate.rowIndex);
 
-      if ( ! row || ! ViewRow.isDataItemRow(row) || cellCoordinate.colIndex >= this.viewState.columns.length) {
+      if (!row || !ViewRow.isDataItemRow(row) || cellCoordinate.colIndex >= this.viewState.columns.length) {
         continue;
       }
 
@@ -250,7 +250,7 @@ export class ModifyCellsCommand  {
     }
 
     modifyCellsState.operations = [];
-    if ( ! this.notAllowed) {
+    if (!this.notAllowed) {
       modifyCellsState.dataType = dataType;
       if (dataType === DataType.String) {
         modifyCellsState.operations = [ModifyCellsOperation.Replace, ModifyCellsOperation.PrefixText, ModifyCellsOperation.PostfixText];

@@ -333,10 +333,10 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
 
     this.batchLevel--;
 
-    if (this.calculateTotalsPageOnBatchEnd && this.batchLevel === 0)
+    if (this.calculateTotalsPageOnBatchEnd && this.batchLevel === 0) {
+      this.calculateTotalsPageOnBatchEnd = false;
       this.calculateTotalsPage();
-
-    this.calculateTotalsPageOnBatchEnd = false;
+    }
   }
 
   public get orderFieldName(): string {
@@ -345,10 +345,6 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   }
 
   calculateTotalsPage() {
-    if (this.batchLevel)
-      return;
-
-
     if (!this.estimate || !this.estimate.estimateItems) 
         return;
 
