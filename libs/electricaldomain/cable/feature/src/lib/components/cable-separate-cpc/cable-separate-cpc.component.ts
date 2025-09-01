@@ -45,14 +45,13 @@ export class CableSeparateCpcComponent {
   }
 
   getDisplayedSize(settings: SeparateCpcConductor | undefined, options: SeparateCpcConductorOptions | undefined): number {
-    if( settings == null){
+    if( !settings || !options){
       return -1;
     }
 
-    if (settings.isAuto && options?.cpcSizeCalculationResults != null) {
+    if (settings.isAuto && options.cpcSizeCalculationResults != null) {
       const sizeOption = options.sizeId.availableOptions.find((opt) => {
-         return opt.available == true && 
-                parseFloat(opt.displayValue) == options.cpcSizeCalculationResults.actualSize;
+         return parseFloat(opt.displayValue) == options.cpcSizeCalculationResults.actualSize;
       });
 
       if(sizeOption != null){
