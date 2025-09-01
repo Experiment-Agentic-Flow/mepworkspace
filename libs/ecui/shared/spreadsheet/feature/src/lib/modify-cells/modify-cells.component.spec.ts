@@ -31,7 +31,6 @@ describe(ModifyCellsComponent.name, () => {
       ],
       declarations:[ModifyCellsComponent],
       providers: [
-        //{ provide: StateService, useFactory: () => stateServiceStub }
       ]
     }).compileComponents();
   });

@@ -11,8 +11,7 @@ import { ModifyCellsUtils } from './modify-cells-utils';
   selector: 'modify-cells',
   templateUrl: './modify-cells.component.html',
   styleUrls: [
-    './modify-cells.component.css',
-    '../../../../../../ui-common/src/lib/components/modals/bs-modal.css'
+    './modify-cells.component.css'
   ],
   standalone: false
 })
@@ -187,7 +186,7 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
     this.modifyCellsState.value = this.isStringData ? this.textInputLogic.value : this.textInputLogic.floatingPointValue;
     this.validateModifiedResults();
 
-    if ( ! this.okDisabled) {
+    if (!this.okDisabled) {
       const result = new ModifyCellsConfirmResult(this.modifyCellsState.operation, this.modifyCellsState.value, this.skipEmptyCells);
       this.modifyCellsState.modalAdapter.confirmClicked(result);
     }
@@ -202,7 +201,6 @@ export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
   onSkipCheckboxClicked() {
     this.skipEmptyCells = !this.skipEmptyCells;
   }
-
 
   onOperationChanged(key: string) {
     const elementId = this.id + "-input";

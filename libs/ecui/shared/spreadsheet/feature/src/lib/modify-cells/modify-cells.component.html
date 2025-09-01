@@ -1,5 +1,4 @@
-<!-- TODO: this was borrowed from another dialog, should clean it up a bit -->
-<div class="w-100 h-100" style="padding: 20px" *transloco="let tl; read: 'spreadsheet.modifyCells'" (keydown)="onKeyDown($event)">
+<div class="w-100 h-100 modify-cells-frame" *transloco="let tl; read: 'spreadsheet.modifyCells'" (keydown)="onKeyDown($event)">
   <div class="row mb-3">
     <div id="{{id}}-id" class="modal-title">{{tl('title')}}</div>
   </div>
@@ -80,7 +79,6 @@
       </div>
     </div>
   }
-
 
   <div id="{{id}}-buttons" class="row justify-content-between" *transloco="let tl2; read: ''">
     <div class="col">

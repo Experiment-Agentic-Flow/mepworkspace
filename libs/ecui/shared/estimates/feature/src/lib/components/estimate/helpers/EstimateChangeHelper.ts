@@ -1171,9 +1171,10 @@ export class EstimateChangeHelper extends ChangeHelper {
       text = '"' + text + '"';
     } else if (value instanceof PassValue) {
       text = FormatParse.getFormattedNumberText(value.value, 'V4:S+:Z+');
-      if (value.unit)
+      if (value.unit) {
         text += ' ' + value.unit;
-
+      }
+      
       if (value.annotationId) {
         text += ' ' + this.linkedToCanvas;
       }
