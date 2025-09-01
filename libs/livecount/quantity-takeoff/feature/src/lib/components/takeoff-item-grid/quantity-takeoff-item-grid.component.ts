@@ -20,6 +20,7 @@ import {
   QuantityTakeoffItem,
   ConnectFilePsetDefinition,
   PsetDefinition,
+  OriginType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
@@ -41,7 +42,7 @@ import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
 import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { CellClickEvent } from 'devextreme/ui/data_grid';
+import { CellClickEvent, DataChange } from 'devextreme/ui/data_grid';
 import { USER_SELECTED_VIEW, View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { formatDate } from '@angular/common';
 import { Workbook } from 'exceljs';
@@ -394,7 +395,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.quantityTakeoffManagerFacade.createTakeoffItemResponse$
+    this.quantityTakeoffManagerFacade.addTakeoffEntryResponse$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((response) => response !== undefined)
@@ -406,17 +407,17 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.takeoffItems.reload().then(() => {
             this.isTakeoffItemsAvailable.next(this.takeoffItems.items().length > 0);
             this.toastService.success(
-              this.translocoService.translate('quantityTakeoffFeature.addTakeoff.createTakeoffItemSuccessMessage')
+              this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffEntrySuccessMessage')
             );
           });
         } else {
           this.toastService.error(
-            this.translocoService.translate('quantityTakeoffFeature.addTakeoff.craeteTakeoffItemErrorMessage')
+            this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffEntryFailureMessage')
           );
         }
-        this.mepGrid.dxGrid.instance.endCustomLoading();
+        this.endCustomLoading();
       });
-    }
+  }
 
   ngOnDestroy() {
     this.unsubscribe$.next();
@@ -595,6 +596,10 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
+    this.gridOptions.onInitNewRow = (e) => {
+      e.data.itemType = 'other';
+      e.data.origin = OriginType.manual;
+    };
     this.setUpToolbarOptions();
   }
 
@@ -826,7 +831,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
     const response = await firstValueFrom(this.quantityTakeoffManagerFacade.publishTakeoffDataResponse$);
 
-    this.mepGrid.dxGrid.instance.instance().endCustomLoading();
+    this.endCustomLoading();
 
     this.handlePublishResponse(response);
   }
@@ -907,7 +912,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private addNewRowToGrid(): void {
-    if (!this.mepGrid?.dxGrid?.instance) return;
+    if (!this.hasValidGridInstance()) return;
 
     const gridInstance = this.mepGrid.dxGrid.instance;
     const scrollable = gridInstance.getScrollable();
@@ -936,49 +941,74 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   onAddTakeoffItemCommit() {
     // Save the editing state in the grid
     if (this.mepGrid && this.mepGrid.dxGrid && this.mepGrid.dxGrid.instance) {
-      this.mepGrid.dxGrid.instance.beginCustomLoading('');
+      this.beginCustomLoading();
       // Get the grid instance
-      const newRowData = this.getNewTakeoffItemRowData();
-      const manualTakeoffData = this.getTakeoffItemAndElementFromRowData(newRowData);
-      console.log('New Row Data:', newRowData, manualTakeoffData);
-      this.quantityTakeoffManagerFacade.createTakeoffItem(manualTakeoffData);
+      const newRowData = this.extractInsertedRowData();
+      const manualTakeoffData = this.buildTakeoffItemWithElements(newRowData);
+      this.quantityTakeoffManagerFacade.addTakeoffEntry(manualTakeoffData);
     }
   }
 
-  getNewTakeoffItemRowData(): any {
-    if (this.mepGrid && this.mepGrid.dxGrid && this.mepGrid.dxGrid.instance) {
-      // Find the inserted row (DevExtreme keeps inserted rows in editData)
-      const editData = this.mepGrid.dxGrid.instance.option('editing')?.changes;
-      if (Array.isArray(editData)) {
-        const insertedRow = editData.find((e) => e.type === 'insert');
-        if (insertedRow && insertedRow.data) {
-          return insertedRow.data;
-        }
-      }
+  private extractInsertedRowData(): any {
+    const insertedRow = this.getInsertedRow();
+    if (insertedRow && insertedRow.data) {
+      return insertedRow.data;
     }
     return null;
   }
 
-  getTakeoffItemAndElementFromRowData(rowData: any): ConnectFileItem[] {
+  private getInsertedRow(): DataChange<any, any> {
+    if (!this.hasValidGridInstance()) return null;
+    // Find the inserted row (DevExtreme keeps inserted rows in editData)
+    const editingChanges = this.mepGrid.dxGrid.instance.option('editing')?.changes;
+    const insertedRow = editingChanges.find((e) => e.type === 'insert');
+    return insertedRow;
+  }
+
+  // Returns true if the add row has any validation errors
+  private isAddRowInvalid(): boolean {
+    const insertedRow = this.getInsertedRow();
+    if (!insertedRow) return true;
+
+    console.log('Inserted Row:', insertedRow);
+
+    // Check for validation errors on the inserted row
+    // DevExtreme sets a 'isValid' property on the row if validation has run
+    if ('isValid' in insertedRow && (insertedRow as any).isValid === false) {
+      return true;
+    }
+
+    // Optionally, you can trigger validation manually:
+    // const result = gridInstance.validate();
+    // return !result.isValid;
+
+    return false;
+  }
+  private buildTakeoffItemWithElements(rowData: any): ConnectFileItem[] {
     if (!rowData) {
       return null;
     }
-    const partialTakeoffData = rowData as ConnectFileItem;
 
+    // Create the item with only necessary properties
     const takeoffItem: ConnectFileItem = {
+      // Preserve specific properties from rowData
+      ...rowData,
+      // Override with new values
       id: Guid.create().toString(),
       estimateId: this.selectedEstimateId,
-      ...partialTakeoffData,
     };
 
-    let takeoffElement: ConnectFileItem = {
-      id: Guid.create().toString(), // Generate a new ID for the element
-      parentId: takeoffItem.id, // Set the parent ID to the element
+    // Create the element with relation to the parent
+    const takeoffElement: ConnectFileItem = {
+      // Preserve specific properties from rowData, except itemDescription
+      ...rowData,
+      // Override with new values
+      id: Guid.create().toString(),
+      parentId: takeoffItem.id,
       estimateId: this.selectedEstimateId,
-      ...partialTakeoffData,
+      itemDescription: rowData.itemDescription ? `${rowData.itemDescription} (1)` : '',
     };
-    // Ensure element itemDescription is unique from item by appending ' (1)' to the end
-    takeoffElement.itemDescription = partialTakeoffData.itemDescription + ' (1)';
+
     return [takeoffItem, takeoffElement];
   }
 
@@ -1309,7 +1339,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
    * @param takeoffItemId item ID to delete
    */
   deleteRowFromGrid(takeoffItemId: string) {
-    if (!takeoffItemId || !this.mepGrid?.dxGrid?.instance) {
+    if (!this.hasValidGridInstance()) {
       console.warn('No valid IDs provided for deletion or grid not initialized');
       return;
     }
@@ -1408,10 +1438,16 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   beginCustomLoading() {
     this.mepGrid.dxGrid?.instance?.instance().beginCustomLoading('');
+    this.loaderEnabled = true;
   }
 
   endCustomLoading() {
     this.mepGrid.dxGrid?.instance?.instance().endCustomLoading();
+    this.loaderEnabled = false;
+  }
+
+  private hasValidGridInstance(): boolean {
+    return !!this.mepGrid?.dxGrid?.instance;
   }
 
   resetGridRowSelectionData() {

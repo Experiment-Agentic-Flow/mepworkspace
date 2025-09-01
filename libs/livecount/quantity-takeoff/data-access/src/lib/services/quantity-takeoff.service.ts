@@ -35,14 +35,14 @@ export class QuantityTakeoffService {
     });
   }
 
-  addManualTakeoffData(manualTakeoffData: ConnectFileItem[]): Observable<boolean> {
-    return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/ManualTakeoffRecord/addManualTakeoffData`, manualTakeoffData, {
+  addManualTakeoffEntries(manualTakeoffData: ConnectFileItem[]): Observable<boolean> {
+    return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/ManualTakeoffEntry/addManualTakeoffEntries`, manualTakeoffData, {
       headers: this.getHeaders(),
     });
   }
 
-  getManualTakeoffData(estimateId: string): Observable<ConnectFileItem[]> {
-    return this.httpClient.get<ConnectFileItem[]>(`${this.quantityTakeoffBaseURI}/ManualTakeoffRecord/${estimateId}`, {
+  getManualTakeoffEntries(estimateId: string): Observable<ConnectFileItem[]> {
+    return this.httpClient.get<ConnectFileItem[]>(`${this.quantityTakeoffBaseURI}/ManualTakeoffEntry/${estimateId}`, {
       headers: this.getHeaders(),
     });
   }

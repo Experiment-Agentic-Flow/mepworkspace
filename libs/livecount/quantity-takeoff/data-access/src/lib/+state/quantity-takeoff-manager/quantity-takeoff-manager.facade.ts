@@ -38,13 +38,13 @@ export class QuantityTakeoffManagerFacade {
       map(() => ({ isSuccess: false }))
     )
   );
-  createTakeoffItemResponse$ = merge(
+  addTakeoffEntryResponse$ = merge(
     this.actions$.pipe(
-      ofType(quantityTakeoffManagerAction.createTakeoffItemSuccess),
+      ofType(quantityTakeoffManagerAction.addTakeoffEntrySuccess),
       map(() => ({ isSuccess: true }))
     ),
     this.actions$.pipe(
-      ofType(quantityTakeoffManagerAction.createTakeoffItemFailure),
+      ofType(quantityTakeoffManagerAction.addTakeoffEntryFailure),
       map(() => ({ isSuccess: false }))
     )
   );
@@ -114,8 +114,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.setFieldsToProject({ value }));
   }
 
-  createTakeoffItem(manualTakeoffData: ConnectFileItem[]) {
-    this.store.dispatch(quantityTakeoffManagerAction.createTakeoffItem({ manualTakeoffData }));
+  addTakeoffEntry(manualTakeoffData: ConnectFileItem[]) {
+    this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffData }));
   }
 
   ngOnDestroy() {
