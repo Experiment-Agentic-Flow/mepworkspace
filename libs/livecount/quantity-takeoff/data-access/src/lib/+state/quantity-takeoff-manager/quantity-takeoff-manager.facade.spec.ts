@@ -303,7 +303,7 @@ describe('QuantityTakeoffManagerFacade', () => {
 
   describe('createTakeoffItem', () => {
   describe('createTakeoffItem', () => {
-    it('should dispatch createTakeoffItem action with provided data', () => {
+    it('should dispatch addTakeoffEntry action with provided data', () => {
       // Arrange
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
@@ -330,25 +330,25 @@ describe('QuantityTakeoffManagerFacade', () => {
       const facade = TestBed.inject(QuantityTakeoffManagerFacade);
 
       // Act
-      facade.createTakeoffItem(manualTakeoffData);
+      facade.addTakeoffEntry(manualTakeoffData);
 
       // Assert
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.createTakeoffItem({ manualTakeoffData })
+        QuantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffData })
       );
     });
   });
   
   describe('createTakeoffItemResponse$', () => {
-    it('should emit true when createTakeoffItemSuccess action is dispatched', (done) => {
+    it('should emit true when addTakeoffEntrySuccess action is dispatched', (done) => {
       // Arrange
       facade = TestBed.inject(QuantityTakeoffManagerFacade);
-      const action = QuantityTakeoffManagerAction.createTakeoffItemSuccess({ 
+      const action = QuantityTakeoffManagerAction.addTakeoffEntrySuccess({ 
         result: true
       });
       
       // Act & Assert
-      facade.createTakeoffItemResponse$.subscribe(response => {
+      facade.addTakeoffEntryResponse$.subscribe(response => {
         expect(response).toEqual({ isSuccess: true });
         done();
       });
@@ -357,15 +357,15 @@ describe('QuantityTakeoffManagerFacade', () => {
       actions$.next(action);
     });
 
-    it('should emit false when createTakeoffItemFailure action is dispatched', (done) => {
+    it('should emit false when addTakeoffEntryFailure action is dispatched', (done) => {
       // Arrange
       facade = TestBed.inject(QuantityTakeoffManagerFacade);
-      const action = QuantityTakeoffManagerAction.createTakeoffItemFailure({ 
+      const action = QuantityTakeoffManagerAction.addTakeoffEntryFailure({ 
         error: new Error('Failed to create takeoff item') 
       });
       
       // Act & Assert
-      facade.createTakeoffItemResponse$.subscribe(response => {
+      facade.addTakeoffEntryResponse$.subscribe(response => {
         expect(response).toEqual({ isSuccess: false });
         done();
       });

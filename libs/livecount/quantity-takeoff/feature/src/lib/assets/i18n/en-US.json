@@ -1,4 +1,4 @@
-{
+﻿{
   "columnHeaders": {
     "itemDescription": "Item Description",
     "itemType": "Item Type",
@@ -35,8 +35,8 @@
     "addTakeoffButtonText": "Add Takeoff",
     "cancel": "Cancel",
     "commit": "Commit",
-    "createTakeoffItemSuccessMessage": "Successfully created",
-    "craeteTakeoffItemErrorMessage": "Failed to create",
+    "addTakeoffEntrySuccessMessage": "Successfully created",
+    "addTakeoffEntryFailureMessage": "Failed to create",
     "addTakeoffPanel": {
       "panelHeader": "New Takeoff Item",
       "itemDescription": "Item Description",

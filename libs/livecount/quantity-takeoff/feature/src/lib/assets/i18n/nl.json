@@ -35,8 +35,8 @@
     "addTakeoffButtonText": "Hoeveelheid toevoegen",
     "cancel": "Annuleren",
     "commit": "Toepassen",
-    "createTakeoffItemSuccessMessage": "Succesvol aangemaakt",
-    "craeteTakeoffItemErrorMessage": "Kon niet worden aangemaakt",
+    "addTakeoffEntrySuccessMessage": "Succesvol aangemaakt",
+    "addTakeoffEntryFailureMessage": "Kon niet worden aangemaakt",
     "addTakeoffPanel": {
       "panelHeader": "Nieuw item met hoeveelheid",
       "itemDescription": "Itembeschrijving",

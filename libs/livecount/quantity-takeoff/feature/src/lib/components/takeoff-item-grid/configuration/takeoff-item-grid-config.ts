@@ -96,16 +96,6 @@ export class TakeoffItemGridConfig {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
-      editing: createEditingOptions({
-        mode: 'row',
-        allowAdding: true,
-        allowUpdating: true,
-        newRowHasExclusivity: true,
-      }),
-      onInitNewRow(e) {
-        e.data.itemType = 'other';
-        e.data.origin = OriginType.manual;
-      },
     });
     const userId = await firstValueFrom(this.stateService.userId$);
     this.options.stateStoring.storageKey = `takeoff-manager-grid-user-state-${userId}`;
