@@ -22,7 +22,7 @@ export class ConsumeAnnotationCommandsEffects {
         ofType(AnnotationCommands.syncLinkedAnnotationGroup),
         map(() => {
           this.toastService.success(
-            this.translocoService.translate('sharedAnnotationsDataAccess.linkAnnotation.successLink')
+            this.translocoService.translate('sharedAnnotationsDataAccess.linkItemToAnnotation.successLink')
           );
         })
       ),
@@ -35,7 +35,7 @@ export class ConsumeAnnotationCommandsEffects {
         ofType(AnnotationCommands.syncUnlinkedAnnotationGroup),
         map(() => {
           this.toastService.success(
-            this.translocoService.translate('sharedAnnotationsDataAccess.unlinkAnnotation.successUnlink')
+            this.translocoService.translate('sharedAnnotationsDataAccess.unlinkItemFromAnnotation.successUnlink')
           );
         })
       ),
@@ -78,7 +78,7 @@ export class ConsumeAnnotationCommandsEffects {
       map(([_, drawingId]) => AnnotationActions.loadDrawingAnnotations(drawingId))
     )
   );
-  
+
   loadAnnotationGroupsForDrawing$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationCommands.loadAnnotationGroupsForDrawing),

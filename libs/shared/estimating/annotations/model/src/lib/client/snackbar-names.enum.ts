@@ -9,7 +9,7 @@ export enum SnackbarNames {
   AnnotationLink = 'annotationLink',
   AnnotationMerge = 'annotationMerge',
   AnnotationSplit = 'annotationSplit',
-  LinkExistingTakeoff = 'linkExistingTakeoff',
+  DrawAndLinkNewAnnotation = 'drawAndLinkNewAnnotation',
   LinkToEstimating = 'linkToEstimating',
   MultiPageRunSelect = 'multiPageRunSelect',
   MultiPageRunInProgress = 'multiPageRunInProgress',

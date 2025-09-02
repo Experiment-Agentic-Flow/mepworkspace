@@ -4,7 +4,7 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -27,7 +27,7 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private navigationFacade: NavigationFacade,
     private snackbarService: DrawingCanvasSnackbarService,
     private translocoService: TranslocoService,
-    private toastService: ToastService,
+    private toastService: MepToastService
   ) {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntil(this.unsubscribe))
@@ -46,13 +46,13 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.graphicalTakeoffApi.takeoffInProgress$.pipe(takeUntil(this.unsubscribe)).subscribe((takeoffInProgress) => {
       if (takeoffInProgress) {
         if (takeoffInProgress.isLinkToEstimatingStep) {
-          this.snackbarService.toggleLinkToEstimating(true);
+          this.snackbarService.setLinkToEstimating(true);
         } else {
-          this.snackbarService.toggleLinkExistingTakeoff(true);
+          this.snackbarService.setDrawAndLinkNewAnnotation(true);
         }
       } else {
-        this.snackbarService.toggleLinkExistingTakeoff(false);
-        this.snackbarService.toggleLinkToEstimating(false);
+        this.snackbarService.setDrawAndLinkNewAnnotation(false);
+        this.snackbarService.setLinkToEstimating(false);
       }
     });
   }
