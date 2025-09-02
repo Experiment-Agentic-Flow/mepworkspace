@@ -158,19 +158,19 @@
 
   <mep-snackbar
     *ngIf="snackbarService.multiPageRunSelectConfig"
-    (snackbarCancel)="onMultiPageRunCancelled()"
+    (snackbarCancel)="cancelRun()"
     [config]="snackbarService.multiPageRunSelectConfig"
   ></mep-snackbar>
 
   <mep-snackbar
     *ngIf="snackbarService.multiPageRunInProgressConfig"
-    (snackbarCancel)="onMultiPageRunCancelled()"
+    (snackbarCancel)="cancelRun()"
     [config]="snackbarService.multiPageRunInProgressConfig"
   ></mep-snackbar>
 
   <mep-snackbar
     *ngIf="snackbarService.multiPageRunNoScaleConfig"
-    (snackbarCancel)="onMultiPageRunCancelled()"
+    (snackbarCancel)="cancelRun()"
     [config]="snackbarService.multiPageRunNoScaleConfig"
   ></mep-snackbar>
 
@@ -189,15 +189,15 @@
   <mep-iso-quantity-popup></mep-iso-quantity-popup>
 
   <mep-snackbar
-    *ngIf="snackbarService.drawAndLinkNewAnnotationConfig"
-    [config]="snackbarService.drawAndLinkNewAnnotationConfig"
-    (snackbarCancel)="drawOrLinkToExistingAnnotation()"
+    *ngIf="snackbarService.drawNewAnnotationAndCommitConfig"
+    [config]="snackbarService.drawNewAnnotationAndCommitConfig"
+    (snackbarCancel)="cancelRun()"
   ></mep-snackbar>
 
   <mep-snackbar
     *ngIf="snackbarService.linkToEstimatingConfig"
     [config]="snackbarService.linkToEstimatingConfig"
-    (snackbarCancel)="drawOrLinkToExistingAnnotation()"
+    (snackbarCancel)="cancelRun()"
   ></mep-snackbar>
 
   <dx-popup

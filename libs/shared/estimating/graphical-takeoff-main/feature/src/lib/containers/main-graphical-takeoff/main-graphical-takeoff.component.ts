@@ -455,8 +455,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         const drawingChanged = previousDrawing?.id !== this.activeDrawing.id;
 
         let shouldCancelRun = false;
-
-        if (!this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress()) {
+        if (
+          !this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress() &&
+          !this.linkedViewService.isLinkingInProgress()
+        ) {
           if (drawingChanged) {
             shouldCancelRun = true;
           } else if (previousDrawing) {
@@ -469,7 +471,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
 
         if (shouldCancelRun) {
-          this.cancelRun();
+          this.canvasManager.cancelRun(null);
         }
 
         if (drawingChanged) {
@@ -680,8 +682,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.sharedGraphicalTakeoffApi.closeRightCanvasPanel();
   }
 
-  onMultiPageRunCancelled(): void {
-    this.canvasManager.cancelRun(false);
+  cancelRun() {
+    this.sharedGraphicalTakeoffApi.cancelRun(false);
   }
 
   onMergeModeCancelled(): void {
@@ -692,21 +694,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.sharedGraphicalTakeoffApi.setSplitMode(false);
   }
 
-  private cancelRun(): void {
-    if (!this.linkedViewService.isLinkingInProgress()) {
-      this.canvasManager.cancelRun(null);
-    }
-  }
-
   onCreateStyleCanceled() {
     this.stylesFacade.toggleCreateStyleDialog();
   }
 
   onManageSymbolPointsCancelled() {
     this.symbolPointsApi.activeContext.set({ type: SymbolPointContextType.none });
-  }
-
-  drawOrLinkToExistingAnnotation() {
-    this.sharedGraphicalTakeoffApi.cancelRun(false);
   }
 }

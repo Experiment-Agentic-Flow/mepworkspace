@@ -178,10 +178,10 @@ describe('DrawingCanvasSnackbarService', () => {
     });
   });
 
-  describe('setDrawAndLinkNewAnnotation', () => {
-    it(`should set the draw and link new annotation config if argument is true`, () => {
+  describe('setDrawNewAnnotationAndCommit', () => {
+    it(`should set the draw new annotation and commit config if argument is true`, () => {
       const expected: SnackbarConfig = {
-        id: SnackbarNames.DrawAndLinkNewAnnotation,
+        id: SnackbarNames.DrawNewAnnotationAndCommit,
         content: 'translatedContent',
         type: 'snack-info',
         cancelBtnText: 'translatedContent',
@@ -191,20 +191,20 @@ describe('DrawingCanvasSnackbarService', () => {
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = jest.spyOn(translateService, 'translate').mockReturnValue('translatedContent');
 
-      service.setDrawAndLinkNewAnnotation(true);
+      service.setDrawNewAnnotationAndCommit(true);
 
-      expect(service.drawAndLinkNewAnnotationConfig).toEqual(expected);
-      expect(translateSpy.mock.calls[0][0]).toEqual('sharedAnnotations.linkTakeoff.drawAndLinkNewAnnotationToast');
+      expect(service.drawNewAnnotationAndCommitConfig).toEqual(expected);
+      expect(translateSpy.mock.calls[0][0]).toEqual('sharedAnnotations.linkTakeoff.drawNewAnnotationAndCommit');
     });
 
-    it(`should set the draw and link new annotation config to null if argument is false`, () => {
+    it(`should set the draw new annotation and commit config to null if argument is false`, () => {
       const service: DrawingCanvasSnackbarService = TestBed.inject(DrawingCanvasSnackbarService);
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = jest.spyOn(translateService, 'translate');
 
-      service.setDrawAndLinkNewAnnotation(false);
+      service.setDrawNewAnnotationAndCommit(false);
 
-      expect(service.drawAndLinkNewAnnotationConfig).toBeNull();
+      expect(service.drawNewAnnotationAndCommitConfig).toBeNull();
       expect(translateSpy).not.toHaveBeenCalled();
     });
   });
@@ -390,7 +390,7 @@ describe('DrawingCanvasSnackbarService', () => {
       const linkedViewSecondSpy = jest.spyOn(service, 'toggleLinkedViewSecond');
       const annotationMergeSpy = jest.spyOn(service, 'toggleAnnotationMerge');
       const annotationSplitSpy = jest.spyOn(service, 'toggleAnnotationSplit');
-      const setDrawAndLinkNewAnnotationSpy = jest.spyOn(service, 'setDrawAndLinkNewAnnotation');
+      const setDrawNewAnnotationAndCommitSpy = jest.spyOn(service, 'setDrawNewAnnotationAndCommit');
       const linkToEstimatingSpy = jest.spyOn(service, 'setLinkToEstimating');
       const multiPageRunSelectSpy = jest.spyOn(service, 'toggleMultiPageRunSelect');
       const multiPageRunInProgressSpy = jest.spyOn(service, 'toggleMultiPageRunInProgress');
@@ -403,7 +403,7 @@ describe('DrawingCanvasSnackbarService', () => {
       expect(linkedViewSecondSpy).toHaveBeenCalledExactlyOnceWith(false);
       expect(annotationMergeSpy).toHaveBeenCalledExactlyOnceWith(false);
       expect(annotationSplitSpy).toHaveBeenCalledExactlyOnceWith(false);
-      expect(setDrawAndLinkNewAnnotationSpy).toHaveBeenCalledExactlyOnceWith(false);
+      expect(setDrawNewAnnotationAndCommitSpy).toHaveBeenCalledExactlyOnceWith(false);
       expect(linkToEstimatingSpy).toHaveBeenCalledExactlyOnceWith(false);
       expect(multiPageRunSelectSpy).toHaveBeenCalledExactlyOnceWith(false);
       expect(multiPageRunInProgressSpy).toHaveBeenCalledExactlyOnceWith(false);

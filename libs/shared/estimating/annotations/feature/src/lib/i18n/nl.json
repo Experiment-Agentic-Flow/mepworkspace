@@ -33,7 +33,7 @@
     "cancel": "Annuleren",
     "linkExistingTakeoffAnnotation": "Link bestaande hoeveelheid-annotatie",
     "linkToEstimating": "Link aan calculatie",
-    "drawAndLinkNewAnnotationToast": "Plaats een nieuwe annotatie en koppel deze met uw item.",
+    "drawNewAnnotationAndCommit": "Plaats een nieuwe annotatie en koppel deze met uw item.",
     "linkToEstimatingToast": "Selecteer een bestaande annotatie om aan uw item te koppelen."
   },
   "annotationDetails": {
