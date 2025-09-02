@@ -54,6 +54,7 @@
         ngDefaultControl
         valueChangeEvent="input"
         [formControl]="message"
+        [validationStatus]="message.invalid && message.dirty ? FormValidTypes.Invalid : FormValidTypes.Valid"
         height="100"
         width="100%"
         placeholder="Message"

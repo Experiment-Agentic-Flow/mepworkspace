@@ -20,7 +20,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Observable, of, Subject } from 'rxjs';
-import { map, mergeMap, takeUntil } from 'rxjs/operators';
+import { map, mergeMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
@@ -32,17 +32,17 @@ import { ContentListManagementApiService } from '@hcworkspace/shared/content/lis
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
-    selector: 'mep-assemblies-grid',
-    templateUrl: './assemblies-grid.component.html',
-    styleUrls: ['./assemblies-grid.component.scss'],
-    imports: [
-        CommonModule,
-        TranslocoDirective,
-        SharedUserInterfaceMepSpinnerModule,
-        SharedUserInterfaceMepToolbarModule,
-        SharedUserInterfaceMepGridModule,
-    ],
-    providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }]
+  selector: 'mep-assemblies-grid',
+  templateUrl: './assemblies-grid.component.html',
+  styleUrls: ['./assemblies-grid.component.scss'],
+  imports: [
+    CommonModule,
+    TranslocoDirective,
+    SharedUserInterfaceMepSpinnerModule,
+    SharedUserInterfaceMepToolbarModule,
+    SharedUserInterfaceMepGridModule,
+  ],
+  providers: [{ provide: ContentListManagementApi, useExisting: ContentListManagementApiService }],
 })
 export class AssembliesGridComponent implements OnDestroy, OnInit {
   private readonly unsubscribe$ = new Subject<void>();
@@ -240,19 +240,13 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       {
         ...defaultDeleteToolbarItem,
         id: 'deleteAssemblyButton',
-        disableItem$: this.assembliesFacade.selectedAssembly$.pipe(map((row) => !Boolean(row))),
-        tooltipText$: this.assembliesFacade.selectedAssembly$.pipe(
-          map((row) => {
-            if (this.assemblyCategory === AssemblyCategory.Designation) {
-              return row
-                ? this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonTooltip')
-                : this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonDisabledTooltip');
-            } else {
-              return row
-                ? this.translocoService.translate('assemblies.assembliesGrid.deleteButtonTooltip')
-                : this.translocoService.translate('assemblies.assembliesGrid.deleteButtonDisabledTooltip');
-            }
-          })
+        disableItem$: this.assembliesFacade.selectedDesignationUsageCount$.pipe(
+          withLatestFrom(this.assembliesFacade.selectedAssembly$),
+          map(([count, assembly]) => count > 0 || !Boolean(assembly))
+        ),
+        tooltipText$: this.assembliesFacade.selectedDesignationUsageCount$.pipe(
+          withLatestFrom(this.assembliesFacade.selectedAssembly$),
+          map(([count, assembly]) => this.getDeleteAssemblyButtonTooltipText(Boolean(assembly), count))
         ),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedAssembly(this.selectedAssembly.id);
@@ -311,6 +305,21 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     if (e.selectedRowsData && e.selectedRowsData[0]) {
       this.assembliesFacade.selectAssembly(e.selectedRowsData[0]);
     }
+  }
+
+  private getDeleteAssemblyButtonTooltipText(assemblySelected: boolean, itemTakeOffCount: number): string {
+    if (this.assemblyCategory === AssemblyCategory.Designation) {
+      if (assemblySelected) {
+        return itemTakeOffCount <= 0
+          ? this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonTooltip')
+          : this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonInUseTooltip');
+      }
+      return this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonDisabledTooltip');
+    }
+
+    return assemblySelected
+      ? this.translocoService.translate('assemblies.assembliesGrid.deleteButtonTooltip')
+      : this.translocoService.translate('assemblies.assembliesGrid.deleteButtonDisabledTooltip');
   }
 
   onDragStart = (e) => {
