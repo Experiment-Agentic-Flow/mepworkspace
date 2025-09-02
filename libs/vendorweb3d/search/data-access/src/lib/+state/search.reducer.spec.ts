@@ -27,6 +27,7 @@ describe('Search Reducer', () => {
         filtersState: FILTER_INITIAL_STATE,
         filtersData: null,
         selectedProductsWithFiles: [],
+        productsViewType: null,
       },
       action
     );
@@ -152,7 +153,7 @@ describe('Search Reducer', () => {
           productTypes: [],
           materialSchedule: [],
           pressureClass: [],
-        }
+        },
       });
 
       const newState = searchReducer(initialState, action);
@@ -298,6 +299,16 @@ describe('Search Reducer', () => {
     });
   });
 
+  describe('Should set ProductsViewType', () => {
+    it('should set product view type', () => {
+      const viewType = 'Grid View';
+      const action = SearchActions.setProductViewType({ viewType });
+      const result = searchReducer(initialState, action);
+      
+      expect(result.productsViewType).toBe(viewType);
+    });
+  });
+
   describe('Clear Search Results', () => {
     it('should clear search results when clearSearchResults action was called', () => {
       const action = SearchActions.clearSearchResults();
@@ -356,7 +367,7 @@ describe('Search Reducer', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-             {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
@@ -378,12 +389,12 @@ describe('Search Reducer', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-             {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
       ];
@@ -412,12 +423,12 @@ describe('Search Reducer', () => {
           isFergusonApproved: false,
           material: 'Test material',
           files: [
-             {
+            {
               fileName: 'file1',
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
       ]);

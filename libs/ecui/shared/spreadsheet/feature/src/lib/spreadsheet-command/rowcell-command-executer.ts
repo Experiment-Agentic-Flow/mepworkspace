@@ -248,4 +248,16 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
       return canDo;
     }
 
+    public queryModifyCells(state: CommandState | undefined, arg?: any): boolean {
+      if (state) {
+        state.isDisabled = true;
+        state.isHidden = true;
+      }
+
+      return false;
+    }
+
+    public executeModifyCells(arg?: any): boolean {
+        return false;
+    }
   }

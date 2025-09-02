@@ -12,6 +12,7 @@ const getAllProducts = createSelector(getSearchState, (state) => state.products)
 const getFiltersState = createSelector(getSearchState, (state) => state.filtersState);
 const getFiltersData = createSelector(getSearchState, (state) => state.filtersData);
 const getSelectProductsWithFiles = createSelector(getSearchState, (state) => state.selectedProductsWithFiles);
+const getProductViewType = createSelector(getSearchState, (state) => state.productsViewType);
 
 export const searchQuery = {
   getTreeData,
@@ -22,4 +23,5 @@ export const searchQuery = {
   getFiltersState,
   getFiltersData,
   getSelectProductsWithFiles,
+  getProductViewType,
 };

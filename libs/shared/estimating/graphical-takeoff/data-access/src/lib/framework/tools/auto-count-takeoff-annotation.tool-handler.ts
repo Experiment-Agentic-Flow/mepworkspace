@@ -15,6 +15,7 @@ import { ObjectFactory } from '../core/object-factory';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
+import WorkspaceUtil from '../core/utilities.workspace';
 import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
@@ -30,7 +31,8 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
     private decoration: Decoration,
     private objectFactory: ObjectFactory,
     private utilities: Utilities,
-    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade
+    sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private workspaceUtil: WorkspaceUtil
   ) {
     super(sharedGraphicalTakeoffFacade);
   }
@@ -85,6 +87,9 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
         point.showDecorations(Config.showPointText);
       }
     }
+
+    const { workspaceId } = this.workspaceUtil.getDetailScale(point);
+    point.workspaceId = workspaceId;
 
     this.objectsToSave.push(point);
 

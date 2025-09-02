@@ -9,6 +9,7 @@ import {
   AggregatedPropertyDetails,
   ConnectFileProcessingRequest,
   PropertyValuesMap,
+  RecomputedPropertyValues,
   SegregatedConnectFileItems,
 } from '../models/data-processor';
 import { getCovertedPropertyValue, getUnitForPropertyType } from '../utils/unit-conversion.util';
@@ -23,11 +24,9 @@ import { DEFAULT_CONNECT_FILE_ITEM_FIELDS, PRIMITIVE_FIELDS } from '../constants
 })
 export class ConnectFileProcessor {
   /**
-   * Converts and aggregates ConnectFileItems by specified fields
-   * @param connectFileItems The connect file items to group
-   * @param groupBy Array of fields to group by (composite key)
-   * @param modelId ID of the model to assign to the jobModelId field
-   * @returns Flat array of ConnectFileItems with parent-child relationships
+   * Processes connect file items by normalizing units, grouping, and applying change sets
+   * @param processingRequest Object containing items to process, grouping criteria, model ID, and other processing parameters
+   * @returns Flat array of ConnectFileItems with parent-child relationships and applied change sets
    */
   convertAndAggregateItemsByGroup(processingRequest: ConnectFileProcessingRequest): ConnectFileItem[] {
     // Early return if no data
@@ -53,12 +52,9 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Converts and groups ConnectFileItems by composite key based on specified fields
-   * @param items The connect file items to process
-   * @param groupBy Array of fields to group by (composite key)
-   * @param modelId ID of the model to assign to the jobModelId field
-   * @param isMetricJob Whether the job is metric or imperial
-   * @param psetDefinitions Pset definitions for property conversion
+   * Normalizes item property units and groups items by composite key
+   * @param processingRequest Contains items to process, grouping criteria, and metric/imperial flag
+   * @param psetDefMap Map of property set definitions for unit conversion
    * @returns Map of grouped items by composite key
    */
   private normalizeUnitsAndGroupItemsByProperties(
@@ -76,11 +72,12 @@ export class ConnectFileProcessor {
     return groups;
   }
 
-  /** Converts item property values based on pset definitions
-   * @param item The ConnectFileItem to convert
-   * @param isMetricJob Whether the job is metric or imperial
-   * @param psetDefinitionMap Map of pset definitions for property conversion
-   * @returns Converted ConnectFileItem with updated property values
+  /**
+   * Converts item property values based on their property type and metric/imperial settings
+   * @param item The ConnectFileItem to convert properties for
+   * @param isMetricJob Whether the job uses metric (true) or imperial (false) units
+   * @param psetDefinitionMap Map of property set definitions for type information
+   * @returns Converted ConnectFileItem with transformed property values and correct units
    */
   private convertItemPropertyValues(
     item: ConnectFileItem,
@@ -121,11 +118,12 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Adds an item to the appropriate group based on its composite key
-   * @param item The ConnectFileItem to group
-   * @param groupBy Array of fields to group by
+   * Groups an item based on a composite key created from specified fields
+   * @param item The ConnectFileItem to add to a group
+   * @param groupBy Array of property keys to use when building the composite key
    * @param modelId Model ID to assign to the jobModelId field
-   * @returns Map of grouped items by composite key
+   * @param groups Existing map of grouped items to update
+   * @returns Updated map with the item added to its appropriate group
    */
   private addItemToGroup(
     item: ConnectFileItem,
@@ -152,12 +150,12 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Creates header records and child items for each group with optimized change set application
-   * @param groups Grouped items by composite key
-   * @param modelId Model ID to assign
-   * @param changeSetDetails Change sets to apply
-   * @param psetDefMap Map of property definitions
-   * @returns Flat array with header and child items
+   * Creates header and child records from grouped items with change set application
+   * @param groups Map of items grouped by composite key
+   * @param modelId Model ID to assign to created items
+   * @param changeSetDetails Array of change sets to apply to items
+   * @param psetDefMap Map of property definitions for change set application
+   * @returns Flat array containing both header records and their child items, with deleted items filtered out
    */
   private createHeadersAndChildItems(
     groups: Map<string, ConnectFileItem[]>,
@@ -171,7 +169,13 @@ export class ConnectFileProcessor {
     }
 
     // Create change set lookup map for O(1) access
-    const changeSetMap = this.buildChangeSetMap(changeSetDetails);
+    const changeSetMap = this.buildChangeSetMap(changeSetDetails.filter((cs) => !cs?.isDeleted));
+    const deletedItemIds = new Set<string>(
+      changeSetDetails
+        .filter((cs) => cs?.isDeleted)
+        .map((cs) => cs?.id)
+        .filter(Boolean)
+    );
     // Create result arrays for headers and children
     const result: ConnectFileItem[] = [];
     const headerRecords: ConnectFileItem[] = [];
@@ -179,14 +183,22 @@ export class ConnectFileProcessor {
     // Process each group once
     groups.forEach((items, groupKey) => {
       const parentId = modelId ? `${modelId}_${groupKey}` : groupKey;
+      if (deletedItemIds.has(parentId)) {
+        return; // Skip processing if this group is marked as deleted
+      }
       // Process child items
-      const childItems = items.map((item, index) => {
-        const childItem = {
-          ...item,
-          id: modelId ? `${modelId}_${item.id}` : item.id,
-          parentId,
-          itemDescription: `${groupKey} (${index + 1})`,
-        };
+      const childItems = items
+        .map((item, index) => {
+          const childId = modelId ? `${modelId}_${item.id}` : item.id;
+          if (deletedItemIds.has(childId)) {
+            return null; // Skip processing if this child item is marked as deleted
+          }
+          const childItem = {
+            ...item,
+            id: childId,
+            parentId,
+            itemDescription: `${groupKey} (${index + 1})`,
+          };
 
           // Apply change set to child item inline
           this.applyChangeSetToItem(childItem, changeSetMap.get(childItem.id), psetDefMap);
@@ -195,7 +207,8 @@ export class ConnectFileProcessor {
           this.propagateItemTypeChangeToChildElement(childItem, changeSetMap);
 
           return childItem;
-        });
+        })
+        .filter((item) => item !== null);
       // Add child items to result
       result.push(...childItems);
 
@@ -213,11 +226,10 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Propagates itemType from parent to child element item if applicable
-   * Child itemType is always inherited from parent when parent itemType changes
-   *
-   * @param childItem The child element item to update
-   * @param changeSetMap Map of change sets by item ID
+   * Propagates itemType changes from parent to child elements
+   * @param childItem The child element item to update with parent's itemType
+   * @param changeSetMap Map of change sets indexed by item ID
+   * @description Ensures child items inherit itemType changes from their parent elements
    */
   private propagateItemTypeChangeToChildElement(
     childItem: ConnectFileItem,
@@ -225,7 +237,7 @@ export class ConnectFileProcessor {
   ): void {
     // Get parent change set directly using the child's parentId
     const parentId = childItem.parentId;
-    
+
     // Get parent change set using the parentId
     const parentChangeSet = changeSetMap.get(parentId);
 
@@ -238,33 +250,49 @@ export class ConnectFileProcessor {
     }
   }
 
+  /**
+   * Creates a parent/header record from a group of child items
+   * @param childItems Array of child items belonging to the same group
+   * @param groupKey The composite key identifying this group
+   * @param modelId Model ID to assign to the header record
+   * @returns A new ConnectFileItem representing the header/parent for the group
+   */
   private createHeaderRecord(childItems: ConnectFileItem[], groupKey: string, modelId: string): ConnectFileItem {
     const firstItem = childItems[0];
-    const aggregatedProperties = this.aggregateItemProperties(childItems);
-    return {
+    const aggregatedResult = this.aggregateItemProperties(childItems);
+
+    // Create the base header record with aggregated properties
+    const headerRecord: ConnectFileItem = {
       id: modelId ? `${modelId}_${groupKey}` : groupKey,
       parentId: null,
       itemDescription: groupKey,
       itemType: firstItem.itemType,
       referenceId: firstItem.referenceId,
       origin: firstItem.origin,
-      count: { value: aggregatedProperties.totalCountValue },
       estimateId: firstItem.estimateId,
       jobModelId: modelId || firstItem.jobModelId,
-      ...aggregatedProperties.otherAggregatedProperties,
+      ...aggregatedResult.aggregatedProperties, // Add all aggregated properties using spread operator
     };
+
+    return headerRecord;
   }
 
+  /**
+   * Creates a lookup map for change sets indexed by their ID
+   * @param changeSetDetails Array of change set details to index
+   * @returns Map of change sets with O(1) lookup by ID
+   */
   private buildChangeSetMap(changeSetDetails: ChangeSetDetails[]): Map<string, ChangeSetDetails> {
     const map = new Map<string, ChangeSetDetails>();
     changeSetDetails?.forEach((cs) => cs?.id && map.set(cs.id, cs));
     return map;
   }
   /**
-   * Applies a change set to a single item (helper method to avoid redundant code)
-   * @param item The item to update
-   * @param changeSet The change set to apply
-   * @param psetDefMap Map of property definitions
+   * Applies change set modifications to a ConnectFileItem
+   * @param item The ConnectFileItem to update with changes
+   * @param changeSet The change set containing modifications to apply
+   * @param psetDefMap Map of property definitions for type information
+   * @description Handles both primitive fields and property detail objects differently
    */
   private applyChangeSetToItem(
     item: ConnectFileItem,
@@ -311,56 +339,158 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Aggregates item properties from a list of ConnectFileItems
-   * @param items The ConnectFileItems to aggregate
-   * @returns An object with aggregated property details and total count value
+   * Aggregates properties across multiple ConnectFileItems for a header record
+   * @param items Array of ConnectFileItems to aggregate properties from
+   * @returns Object containing aggregated property values with full PropertyDetail objects
+   * @description Sums numeric properties and determines consistent values for non-numeric properties
+   * @remarks This method is primarily intended for initial data processing when creating new parent items
    */
   aggregateItemProperties(items: ConnectFileItem[]): AggregatedPropertyDetails {
-    const propertyValuesMap: PropertyValuesMap = {};
-    let totalCountValue = 0;
+    // Collect property values from all items
+    const defaultFieldsToInclude = ['count'];
+    const propertyValuesMap = this.collectPropertyValues(items, defaultFieldsToInclude);
 
-    // Single pass: sum count and collect property values
+    // Aggregate the collected values
+    const aggregatedProperties = this.aggregatePropertyValues(propertyValuesMap, true);
+
+    return { aggregatedProperties };
+  }
+
+  /**
+   * Collects property values from an array of `ConnectFileItem` objects, organizing them into a map keyed by property name.
+   *
+   * @param items - The array of `ConnectFileItem` objects to process.
+   * @param defaultFieldsToInclude - The list of default field names to include even if they are in the default fields list.
+   * @returns A `PropertyValuesMap` where each key is a property name and the value is an array of property detail objects.
+   */
+  private collectPropertyValues(items: ConnectFileItem[], defaultFieldsToInclude: string[]): PropertyValuesMap {
+    const propertyValuesMap: PropertyValuesMap = {};
+
     for (const item of items) {
-      totalCountValue += item.count ? this.parseCountValue(item.count.value) : 0;
       for (const key in item) {
-        if (DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key)) continue;
+        // Skip default fields unless explicitly included
+        if (DEFAULT_CONNECT_FILE_ITEM_FIELDS.includes(key) && !defaultFieldsToInclude.includes(key)) continue;
+
         const value = item[key];
-        if (value && typeof value === 'object' && 'propertyType' in value && 'value' in value) {
+
+        // Only process property detail values
+        if (value && typeof value === 'object' && 'value' in value && (key === 'count' || 'propertyType' in value)) {
           if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
-          value.isManuallyEdited = false; // Reset manual edit flag from child items, so that the Item properties are not marked as manually edited
-          propertyValuesMap[key].push(value);
+          const clonedProperty = { ...value };
+          clonedProperty.isManuallyEdited = false; // Reset manual edit flag from child items
+          propertyValuesMap[key].push(clonedProperty);
+        }
+         else {
+          if (!propertyValuesMap[key]) propertyValuesMap[key] = [];
+          // Create a PropertyDetail-like object for consistency
+          propertyValuesMap[key].push({
+            value: value,
+            propertyType: null,
+          });
         }
       }
     }
 
-    // Aggregate other properties
-    const otherAggregatedProperties: { [key: string]: PropertyDetail } = {};
+    return propertyValuesMap;
+  }
+
+  /**
+   * Aggregates property values from a map of property keys to arrays of property details.
+   *
+   * @param propertyValuesMap - A map where each key corresponds to a property and its value is an array of property details.
+   * @param returnEntirePropertyDetail - If `true`, returns the entire aggregated property detail object; otherwise, returns only the aggregated value.
+   * @returns An object mapping property keys to either the aggregated property detail or the aggregated value.
+   */
+  private aggregatePropertyValues(
+    propertyValuesMap: PropertyValuesMap,
+    returnEntirePropertyDetail: boolean
+  ): { [key: string]: any } {
+    const aggregatedProperties: { [key: string]: any } = {};
+
     for (const key in propertyValuesMap) {
       const values = propertyValuesMap[key];
       if (values.length === 0) continue;
-      const propertyType = values[0].propertyType;
-      if (
-        propertyType === PropertyType.LengthMeasure ||
-        propertyType === PropertyType.AreaMeasure ||
-        propertyType === PropertyType.VolumeMeasure
-      ) {
-        // Sum all values
-        const sum = values.reduce((acc, v) => acc + (typeof v.value === 'number' ? v.value : 0), 0);
-        otherAggregatedProperties[key] = { ...values[0], value: sum };
+
+      if (this.isQuantitativeProperty(key, values[0].propertyType)) {
+        aggregatedProperties[key] = returnEntirePropertyDetail
+          ? this.aggregateQuantitativeProperty(values)
+          : this.aggregateQuantitativeProperty(values).value;
       } else {
-        // For other types, check if all values are the same
-        const firstVal = values[0].value;
-        const allSame = !values.some((v) => v.value !== firstVal);
-        otherAggregatedProperties[key] = { ...values[0], value: allSame ? firstVal : 'Varies' };
+        aggregatedProperties[key] = returnEntirePropertyDetail
+          ? this.aggregateDescriptiveProperty(values)
+          : this.aggregateDescriptiveProperty(values).value;
       }
     }
 
-    return { totalCountValue, otherAggregatedProperties };
+    return aggregatedProperties;
   }
+
   /**
-   * Segregates ConnectFileItems into parent and child items based on parentId
-   * @param items The ConnectFileItem array to segregate
-   * @returns A SegregatedConnectFileItems object with parent items and child items
+   * Determines if a property is quantitative (should be summed)
+   * @param key Property key
+   * @param propertyType The property's type
+   * @returns True if the property should be treated as a numeric value to sum
+   * @private
+   */
+  private isQuantitativeProperty(key: string, propertyType: PropertyType | null): boolean {
+    return (
+      propertyType === PropertyType.LengthMeasure ||
+      propertyType === PropertyType.AreaMeasure ||
+      propertyType === PropertyType.VolumeMeasure ||
+      key === 'count' // Count is always treated as a summable numeric property
+    );
+  }
+
+  /**
+   * Aggregates a quantitative property by summing all values
+   * @param values Array of property values to aggregate
+   * @returns Aggregated PropertyDetail with summed value
+   * @private
+   */
+  private aggregateQuantitativeProperty(values: PropertyDetail[]): PropertyDetail {
+    const sum = values.reduce((acc, v) => acc + this.parseCountValue(v.value), 0);
+    return { ...values[0], value: sum };
+  }
+
+  /**
+   * Aggregates a descriptive property by checking for value consistency
+   * @param values Array of property values to aggregate
+   * @returns Aggregated PropertyDetail with consistent value or "Varies"
+   * @private
+   */
+  private aggregateDescriptiveProperty(values: PropertyDetail[]): PropertyDetail {
+    const firstVal = values[0].value;
+    const allSame = !values.some((v) => v.value !== firstVal);
+    return { ...values[0], value: allSame ? firstVal : 'Varies' };
+  }
+
+  /**
+   * Recomputes aggregated property values from a set of elements for updating an existing parent item
+   * @param elements Array of child ConnectFileItems to aggregate properties from
+   * @returns Object containing computed values that can be applied to parent properties
+   */
+  recomputeItemPropertiesFromElements(elements: ConnectFileItem[]): RecomputedPropertyValues {
+    // Early return for empty elements
+    if (!elements?.length) {
+      return { propertyValues: {} };
+    }
+
+    const defaultFieldsToInclude = ['count', 'origin'];
+
+    // Collect property values using the existing helper method with modifications
+    const propertyValuesMap = this.collectPropertyValues(elements, defaultFieldsToInclude);
+
+    // Compute simplified property values for parent update
+    const propertyValues = this.aggregatePropertyValues(propertyValuesMap, false);
+
+    return { propertyValues };
+  }
+
+  /**
+   * Separates ConnectFileItems into parent and child categories based on parentId
+   * @param items Array of ConnectFileItems to segregate
+   * @returns Object containing separate arrays for parent and child items
+   * @description Parent items have null/undefined parentId, child items have a valid parentId
    */
   segregateItemsByParentId(items: ConnectFileItem[]): SegregatedConnectFileItems {
     if (!items || items.length === 0) {
@@ -374,10 +504,11 @@ export class ConnectFileProcessor {
     return { parentItems, childItems };
   }
   /**
-   * Filters items by selected item types
-   * @param items The items to filter
-   * @param selectedItemTypes Array of item types to filter by
-   * @returns Filtered items based on selected item types
+   * Filters ConnectFileItems based on their itemType property
+   * @param items Array of ConnectFileItems to filter
+   * @param selectedItemTypes Array of itemType values to include in results
+   * @returns Filtered array of ConnectFileItems matching the selected types
+   * @description Returns all items if no filter types are specified
    */
   filterItemsByType(items: ConnectFileItem[], selectedItemTypes: string[] | null | undefined): ConnectFileItem[] {
     // Early return if no items
@@ -392,9 +523,10 @@ export class ConnectFileProcessor {
   }
 
   /**
-   * Safely parse a count value that might be a number or string
-   * @param countValue The value to parse
-   * @returns A numeric value, or 0 if parsing failed
+   * Safely parses count values that may be in different formats
+   * @param countValue Value to parse, which could be a number, string, or other type
+   * @returns Parsed numeric value, or 0 if the value couldn't be parsed as a number
+   * @description Handles type coercion for count values that might come in different formats
    */
   private parseCountValue(countValue: unknown): number {
     if (typeof countValue === 'number') {
