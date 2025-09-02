@@ -18,9 +18,6 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TablePopupComponent } from './table-popup/table-popup.component';
 import { SelectDialogComponent } from './select-dialog/select-dialog.component';
-import { ModifyCellsComponent } from './modify-cells/modify-cells.component';
-
-
 @NgModule({
     imports: [
         CommonModule, FormsModule, WjGridModule, WjInputModule, TranslocoModule, TranslocoLocaleModule, UiCommonModule, UtilsCommonModule
@@ -30,7 +27,6 @@ import { ModifyCellsComponent } from './modify-cells/modify-cells.component';
         UnitEditorComponent,
         SpreadsheetComponent,
         ColumnPopupComponent,
-        ModifyCellsComponent,
         GridOptionsPopupComponent,
         PrintOptionComponent,
         ClipboardInstructionComponent,
@@ -42,7 +38,6 @@ import { ModifyCellsComponent } from './modify-cells/modify-cells.component';
         UnitEditorComponent,
         SpreadsheetComponent,
         ColumnPopupComponent,
-        ModifyCellsComponent,
         GridOptionsPopupComponent,
         PrintOptionComponent,
         TablePopupComponent,

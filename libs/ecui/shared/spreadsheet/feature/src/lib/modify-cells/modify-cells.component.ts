@@ -1,11 +1,13 @@
 import { Component, Input, AfterViewChecked, OnDestroy } from '@angular/core';
-import { HashMap, TranslocoService } from '@jsverse/transloco';
+import { HashMap, TranslocoService, TranslocoModule } from '@jsverse/transloco';
 import { TextInputLogic, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
-import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FocusHelper, FormatParse, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { ModifyCellsCellData, ModifyCellsConfirmResult, ModifyCellsOperation, ModifyCellsState } from './modify-cells-model';
 import { ModifyCellsUtils } from './modify-cells-utils';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'modify-cells',
@@ -13,7 +15,8 @@ import { ModifyCellsUtils } from './modify-cells-utils';
   styleUrls: [
     './modify-cells.component.css'
   ],
-  standalone: false
+  standalone: true,
+  imports: [CommonModule, TranslocoModule, UiCommonModule, FormsModule]
 })
 export class ModifyCellsComponent implements OnDestroy, AfterViewChecked {
   readonly dialogWidth = 350;
