@@ -51,6 +51,11 @@ export const updateQuoteTax = createAction(
   props<{ estimateId: string; quoteId: string; tax: number }>()
 );
 
+export const updateQuoteMarkup = createAction(
+  '[Closeout] Update Quote Markup',
+  props<{ estimateId: string; quoteId: string; markup: number }>()
+);
+
 export const updateQuoteCostSent = createAction(
   '[Closeout] Update Quote Cost Sent',
   props<{ quoteId: string; cost: number }>()
@@ -64,6 +69,11 @@ export const updateQuoteCostAdjustmentSent = createAction(
 export const updateQuoteTaxSent = createAction(
   '[Closeout] Update Quote Tax Sent',
   props<{ quoteId: string; tax: number }>()
+);
+
+export const updateQuoteMarkupSent = createAction(
+  '[Closeout] Update Quote Markup Sent',
+  props<{ quoteId: string; markup: number }>()
 );
 
 export const updateQuoteCostSuccess = createAction(
@@ -81,6 +91,11 @@ export const updateQuoteTaxSuccess = createAction(
   props<{ quoteId: string; tax: number; netCost: number; quoteTotal: number }>()
 );
 
+export const updateQuoteMarkupSuccess = createAction(
+  '[Closeout] Update Quote Markup Success',
+  props<{ quoteId: string; markup: number; netCost: number; quoteTotal: number }>()
+);
+
 export const updateQuoteCostFailure = createAction(
   '[Closeout] Update Quote Cost Failure',
   props<{ quoteId: string; error: any }>()
@@ -93,6 +108,11 @@ export const updateQuoteCostAdjustmentFailure = createAction(
 
 export const updateQuoteTaxFailure = createAction(
   '[Closeout] Update Quote Tax Failure',
+  props<{ quoteId: string; error: any }>()
+);
+
+export const updateQuoteMarkupFailure = createAction(
+  '[Closeout] Update Quote Markup Failure',
   props<{ quoteId: string; error: any }>()
 );
 

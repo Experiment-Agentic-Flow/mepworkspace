@@ -1,9 +1,9 @@
+import { JsonPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { template } from 'lodash-es';
 
 @Component({
   standalone: true,
-  imports: [],
+  imports: [JsonPipe],
   selector: 'lcs-json-table',
   template: `<table>
     <thead>
@@ -19,7 +19,7 @@ import { template } from 'lodash-es';
         <tr>
           <td>{{ $index + 1 }}</td>
           @for (column of tableData().columns; track column) {
-            <td>{{ row[column] }}</td>
+            <td>{{ row[column] | json }}</td>
           }
         </tr>
       }

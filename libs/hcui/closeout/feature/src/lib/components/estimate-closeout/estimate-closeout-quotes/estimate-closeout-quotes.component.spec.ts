@@ -75,6 +75,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
       quoteCreated: jest.fn(),
       quoteCreatedSuccess$: of(null),
       quoteCostUpdatedSuccess$: new Subject<{quoteId: string; cost: number; netCost: number; quoteTotal: number; }>(),
+      quoteMarkupUpdatedSuccess$: new Subject<{quoteId: string; markup:number; netCost: number; quoteTotal: number; }>(),
       quoteCostAdjustmentUpdatedSuccess$: new Subject<{quoteId: string; costAdjPercent:number; costAdjAmount:number; netCost: number; quoteTotal: number; }>(),
       quoteTaxUpdatedSuccess$: new Subject<{quoteId: string; tax:number; netCost: number; quoteTotal: number; }>(),
     });
@@ -209,6 +210,28 @@ describe('EstimateCloseoutQuotesComponent', () => {
           tax: 10,
           netCost: 100,
           total: 110
+        }
+      }]);
+    });
+    
+    it('should subscribe to closeoutQuotesFacade.quoteMarkupUpdatedSuccess$ and push updates to the grid', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+
+      (facade.quoteMarkupUpdatedSuccess$ as Subject<{quoteId: string; markup:number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        markup: 20,
+        netCost: 100,
+        quoteTotal: 120
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
+        type: 'update',
+        key: 'quoteId',
+        data: {
+          markup: 20,
+          netCost: 100,
+          total: 120
         }
       }]);
     });
