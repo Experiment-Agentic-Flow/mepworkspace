@@ -396,7 +396,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator creates a typical with count only lnc assembly items")]
     public void WhenTheEstimatorCreatesATypicalWithCountOnlyLncAssemblyItems()
     {
-      //_auditTrailHelper.NavigateToAuditTrailAndWait();
       _typicalsHelper.CreateTypical(index , typicalsDataList[6], wbsAreaTag);
     }
 
