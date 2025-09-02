@@ -42,7 +42,7 @@ export class EstimateCloseoutLaborComponent implements OnInit {
     );
   }
 
-  public aptrinsicHandleLaborChange(labor: LaborPayloadModel): void {
+  aptrinsicHandleLaborChange(labor: LaborPayloadModel): void {
     try {
       this.resetChangeTracking();
       const changes = diff(this.laborState, labor);
