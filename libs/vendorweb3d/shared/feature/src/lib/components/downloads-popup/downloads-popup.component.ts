@@ -315,7 +315,6 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   private setupToastConfig(actionType: ActionType): void {
     const downloadCount = this.calculateDownloadFileCount();
-    console.log(this.toastFilesCount, 'toastFilesCount');
     this.toastConfig = this.toastControlService.getSuccessToastConfig(
       actionType,
       downloadCount,
