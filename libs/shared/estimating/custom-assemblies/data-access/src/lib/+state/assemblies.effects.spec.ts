@@ -45,14 +45,16 @@ import { ItemConverterFactoryService } from '../services/item-converter-factory.
 import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
 import { assembliesQuery } from './assemblies.selectors';
 import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { Action } from 'rxjs/internal/scheduler/Action';
+import { Actions } from '@ngrx/effects';
 
 describe('AssembliesEffects', () => {
   let actions$: ReplaySubject<any>;
   let customAssembliesApi: CustomAssembliesApi;
   let assembliesFacade: AssembliesFacade;
   let trimbleContentExplorerApi: TrimbleContentExplorerApi;
-  let itemConverterFactoryService: ItemConverterFactoryService
-  let assembliesContentSearchProviders: AssembliesContentSearchProviders
+  let itemConverterFactoryService: ItemConverterFactoryService;
+  let assembliesContentSearchProviders: AssembliesContentSearchProviders;
 
   const mepAuthenticateFacadeStub = <MepAuthenticateFacade>{
     sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),
@@ -61,11 +63,9 @@ describe('AssembliesEffects', () => {
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     itemConverterFactoryService = MockService(ItemConverterFactoryService);
-    assembliesContentSearchProviders = MockService(AssembliesContentSearchProviders,
-      {
-        assembliesContentProviders$: EMPTY
-      }
-    );
+    assembliesContentSearchProviders = MockService(AssembliesContentSearchProviders, {
+      assembliesContentProviders$: EMPTY,
+    });
     customAssembliesApi = MockService(CustomAssembliesApi);
     assembliesFacade = MockService(AssembliesFacade);
 
@@ -84,7 +84,7 @@ describe('AssembliesEffects', () => {
     });
 
     const router: Router = {
-      navigate: () => { },
+      navigate: () => {},
     } as any;
 
     TestBed.configureTestingModule({
@@ -152,13 +152,20 @@ describe('AssembliesEffects', () => {
       const response = cold('a', { a: [item] });
       const serviceSpy = jest.spyOn(serviceStub, 'getAllItems').mockReturnValue(response);
       actions$ = hot('-a', {
-        a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id', assemblyCategory: AssemblyCategory.Designation }),
+        a: AssembliesActions.loadAssemblyItems({
+          selectedAssemblyId: 'id',
+          assemblyCategory: AssemblyCategory.Designation,
+        }),
       }) as any;
 
       expect(subject.loadAssemblyItems$).toSatisfyOnFlush(() => {
         expect(subject.loadAssemblyItems$).toBeObservable(
           hot('-a', {
-            a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'id', items: [item], assemblyCategory: AssemblyCategory.Designation }),
+            a: AssembliesActions.loadAssemblyItemsSuccess({
+              assemblyId: 'id',
+              items: [item],
+              assemblyCategory: AssemblyCategory.Designation,
+            }),
           })
         );
         expect(serviceSpy).toHaveBeenCalled();
@@ -177,7 +184,10 @@ describe('AssembliesEffects', () => {
       const response = cold('#', null, errorResponse);
       const serviceSpy = jest.spyOn(serviceStub, 'getAllItems').mockReturnValue(response);
       actions$ = hot('-a', {
-        a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id', assemblyCategory: AssemblyCategory.Designation }),
+        a: AssembliesActions.loadAssemblyItems({
+          selectedAssemblyId: 'id',
+          assemblyCategory: AssemblyCategory.Designation,
+        }),
       }) as any;
 
       expect(subject.loadAssemblyItems$).toSatisfyOnFlush(() => {
@@ -194,13 +204,17 @@ describe('AssembliesEffects', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      actions$ = hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'dummy', items: [], assemblyCategory: null }) }) as any;
+      actions$ = hot('-a-|', {
+        a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'dummy', items: [], assemblyCategory: null }),
+      }) as any;
 
       const effect = TestBed.inject(AssembliesEffects);
 
       expect(effect.loadAssemblyItemsSuccess$).toSatisfyOnFlush(() => {
         expect(effect.loadAssemblyItemsSuccess$).toBeObservable(
-          hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'dummy', items: [], assemblyCategory: null  }) })
+          hot('-a-|', {
+            a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'dummy', items: [], assemblyCategory: null }),
+          })
         );
 
         expect(routerSpy).toHaveBeenCalledWith(['assembly-builder']);
@@ -211,13 +225,25 @@ describe('AssembliesEffects', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      actions$ = hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'dummy', items: [], assemblyCategory: AssemblyCategory.Designation }) }) as any;
+      actions$ = hot('-a-|', {
+        a: AssembliesActions.loadAssemblyItemsSuccess({
+          assemblyId: 'dummy',
+          items: [],
+          assemblyCategory: AssemblyCategory.Designation,
+        }),
+      }) as any;
 
       const effect = TestBed.inject(AssembliesEffects);
 
       expect(effect.loadAssemblyItemsSuccess$).toSatisfyOnFlush(() => {
         expect(effect.loadAssemblyItemsSuccess$).toBeObservable(
-          hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'dummy', items: [], assemblyCategory: AssemblyCategory.Designation  }) })
+          hot('-a-|', {
+            a: AssembliesActions.loadAssemblyItemsSuccess({
+              assemblyId: 'dummy',
+              items: [],
+              assemblyCategory: AssemblyCategory.Designation,
+            }),
+          })
         );
 
         expect(routerSpy).toHaveBeenCalledWith(['designation-builder']);
@@ -230,12 +256,16 @@ describe('AssembliesEffects', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      actions$ = hot('-a-|', { a: AssembliesActions.createAssembly({assemblyCategory: AssemblyCategory.Assembly }) }) as any;
+      actions$ = hot('-a-|', {
+        a: AssembliesActions.createAssembly({ assemblyCategory: AssemblyCategory.Assembly }),
+      }) as any;
 
       const effect = TestBed.inject(AssembliesEffects);
 
       expect(effect.createAssembly$).toSatisfyOnFlush(() => {
-        expect(effect.createAssembly$).toBeObservable(hot('-a-|', { a: AssembliesActions.createAssembly({assemblyCategory: AssemblyCategory.Assembly}) }));
+        expect(effect.createAssembly$).toBeObservable(
+          hot('-a-|', { a: AssembliesActions.createAssembly({ assemblyCategory: AssemblyCategory.Assembly }) })
+        );
 
         expect(routerSpy).toHaveBeenCalledWith(['assembly-builder']);
       });
@@ -245,12 +275,16 @@ describe('AssembliesEffects', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      actions$ = hot('-a-|', { a: AssembliesActions.createAssembly({assemblyCategory: AssemblyCategory.Designation }) }) as any;
+      actions$ = hot('-a-|', {
+        a: AssembliesActions.createAssembly({ assemblyCategory: AssemblyCategory.Designation }),
+      }) as any;
 
       const effect = TestBed.inject(AssembliesEffects);
 
       expect(effect.createAssembly$).toSatisfyOnFlush(() => {
-        expect(effect.createAssembly$).toBeObservable(hot('-a-|', { a: AssembliesActions.createAssembly({assemblyCategory: AssemblyCategory.Designation}) }));
+        expect(effect.createAssembly$).toBeObservable(
+          hot('-a-|', { a: AssembliesActions.createAssembly({ assemblyCategory: AssemblyCategory.Designation }) })
+        );
 
         expect(routerSpy).toHaveBeenCalledWith(['designation-builder']);
       });
@@ -839,7 +873,14 @@ describe('AssembliesEffects', () => {
       subject.moveAssembly$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(AssembliesActions.moveAssembly({ assemblyId: '1', lowerBoundId: '2', upperBoundId: '3', destinationListId: null }));
+      actions$.next(
+        AssembliesActions.moveAssembly({
+          assemblyId: '1',
+          lowerBoundId: '2',
+          upperBoundId: '3',
+          destinationListId: null,
+        })
+      );
 
       // Assert
       expect(emits[0]).toEqual(AssembliesActions.moveAssemblySuccess());
@@ -858,10 +899,17 @@ describe('AssembliesEffects', () => {
       subject.moveAssembly$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(AssembliesActions.moveAssembly({ assemblyId: '1', lowerBoundId: '2', upperBoundId: '3', destinationListId: 'id' }));
+      actions$.next(
+        AssembliesActions.moveAssembly({
+          assemblyId: '1',
+          lowerBoundId: '2',
+          upperBoundId: '3',
+          destinationListId: 'id',
+        })
+      );
 
       // Assert
-      expect(emits[0]).toEqual(AssembliesActions.moveAssemblyToDifferentListSuccess({ assemblyId: '1'}));
+      expect(emits[0]).toEqual(AssembliesActions.moveAssemblyToDifferentListSuccess({ assemblyId: '1' }));
       expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedSuccess');
     });
 
@@ -877,7 +925,14 @@ describe('AssembliesEffects', () => {
       subject.moveAssembly$.subscribe((action) => emits.push(action));
 
       // Act
-      actions$.next(AssembliesActions.moveAssembly({ assemblyId: '1', lowerBoundId: '2', upperBoundId: '3', destinationListId: null }));
+      actions$.next(
+        AssembliesActions.moveAssembly({
+          assemblyId: '1',
+          lowerBoundId: '2',
+          upperBoundId: '3',
+          destinationListId: null,
+        })
+      );
 
       // Assert
       expect(emits[0]).toEqual(AssembliesActions.moveAssemblyFailure());
@@ -982,55 +1037,53 @@ describe('AssembliesEffects', () => {
   });
 
   describe('deleteAssembly$', () => {
-    [
-      { category: AssemblyCategory.Assembly },
-      { category: AssemblyCategory.Designation },
-    ].forEach((assemblyCategory) => {
-      it('should dispatch an action to deleteAssemblySuccess after assembly was deleted', () => {
-        const serviceStub = TestBed.inject(AssembliesService);
-        const subject = TestBed.inject(AssembliesEffects);
-        const deleteResponse = of(true);
+    [{ category: AssemblyCategory.Assembly }, { category: AssemblyCategory.Designation }].forEach(
+      (assemblyCategory) => {
+        it('should dispatch an action to deleteAssemblySuccess after assembly was deleted', () => {
+          const serviceStub = TestBed.inject(AssembliesService);
+          const subject = TestBed.inject(AssembliesEffects);
+          const deleteResponse = of(true);
 
-        const serviceResponse = cold('a', { a: deleteResponse });
-        const serviceSpy = jest.spyOn(serviceStub, 'deleteAssembly').mockReturnValue(serviceResponse);
-        actions$ = hot('-a', {
-          a: AssembliesActions.deleteAssembly({ assemblyId: '456', assemblyCategory: assemblyCategory.category }),
-        }) as any;
+          const serviceResponse = cold('a', { a: deleteResponse });
+          const serviceSpy = jest.spyOn(serviceStub, 'deleteAssembly').mockReturnValue(serviceResponse);
+          actions$ = hot('-a', {
+            a: AssembliesActions.deleteAssembly({ assemblyId: '456', assemblyCategory: assemblyCategory.category }),
+          }) as any;
 
-        expect(subject.deleteAssembly$).toSatisfyOnFlush(() => {
-          expect(subject.deleteAssembly$).toBeObservable(
-            hot('-a', { a: AssembliesActions.deleteAssemblySuccess({ assemblyId: '456' }) })
-          );
-          expect(serviceSpy).toHaveBeenCalled();
+          expect(subject.deleteAssembly$).toSatisfyOnFlush(() => {
+            expect(subject.deleteAssembly$).toBeObservable(
+              hot('-a', { a: AssembliesActions.deleteAssemblySuccess({ assemblyId: '456' }) })
+            );
+            expect(serviceSpy).toHaveBeenCalled();
+          });
         });
-      });
-    });
+      }
+    );
 
-    [
-      { category: AssemblyCategory.Assembly },
-      { category: AssemblyCategory.Designation },
-    ].forEach((assemblyCategory) => {
-      it('should dispatch an action to deleteAssemblyFailure on error from server', () => {
-        const serviceStub = TestBed.inject(AssembliesService);
-        const subject = TestBed.inject(AssembliesEffects);
-        const errorResponse = new HttpErrorResponse({
-          error: '404 error',
-          status: 404,
-          statusText: 'Not Found',
+    [{ category: AssemblyCategory.Assembly }, { category: AssemblyCategory.Designation }].forEach(
+      (assemblyCategory) => {
+        it('should dispatch an action to deleteAssemblyFailure on error from server', () => {
+          const serviceStub = TestBed.inject(AssembliesService);
+          const subject = TestBed.inject(AssembliesEffects);
+          const errorResponse = new HttpErrorResponse({
+            error: '404 error',
+            status: 404,
+            statusText: 'Not Found',
+          });
+
+          const serviceResponse = cold('#', null, errorResponse);
+          const serviceSpy = jest.spyOn(serviceStub, 'deleteAssembly').mockReturnValue(serviceResponse);
+          actions$ = hot('-a', {
+            a: AssembliesActions.deleteAssembly({ assemblyId: '456', assemblyCategory: assemblyCategory.category }),
+          }) as any;
+
+          expect(subject.deleteAssembly$).toSatisfyOnFlush(() => {
+            expect(subject.deleteAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.deleteAssemblyFailure() }));
+            expect(serviceSpy).toHaveBeenCalled();
+          });
         });
-
-        const serviceResponse = cold('#', null, errorResponse);
-        const serviceSpy = jest.spyOn(serviceStub, 'deleteAssembly').mockReturnValue(serviceResponse);
-        actions$ = hot('-a', {
-          a: AssembliesActions.deleteAssembly({ assemblyId: '456', assemblyCategory: assemblyCategory.category }),
-        }) as any;
-
-        expect(subject.deleteAssembly$).toSatisfyOnFlush(() => {
-          expect(subject.deleteAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.deleteAssemblyFailure() }));
-          expect(serviceSpy).toHaveBeenCalled();
-        });
-      });
-    });
+      }
+    );
   });
 
   describe('duplicateAssembly$', () => {
@@ -1047,7 +1100,7 @@ describe('AssembliesEffects', () => {
         description: 'description',
         listId: 'listId',
         assemblyId: 'assemblyId',
-        assemblyCategory: ''
+        assemblyCategory: '',
       };
       actions$ = hot('-a', {
         a: AssembliesActions.duplicateAssembly({ createAssemblyRequest }),
@@ -1101,68 +1154,67 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.duplicateAssembly({ createAssemblyRequest }),
       }) as any;
 
-      expect(subject.duplicateAssembly$).toSatisfyOnFlush(() => { });
+      expect(subject.duplicateAssembly$).toSatisfyOnFlush(() => {});
     });
   });
 
   describe('saveAssemblyEditAssembly$', () => {
-    [
-      { assemblyCategory: AssemblyCategory.Assembly },
-      { assemblyCategory: AssemblyCategory.Designation },
-    ].forEach((testCase) => {
-      it('should dispatch saveAssemblyEditAssemblySucces after succesfully editing the assembly', () => {
-        const selectedAssembly = { id: '456', description: 'Assembly' } as Assembly;
-        assembliesFacade.selectedAssembly$ = of(selectedAssembly);
+    [{ assemblyCategory: AssemblyCategory.Assembly }, { assemblyCategory: AssemblyCategory.Designation }].forEach(
+      (testCase) => {
+        it('should dispatch saveAssemblyEditAssemblySucces after succesfully editing the assembly', () => {
+          const selectedAssembly = { id: '456', description: 'Assembly' } as Assembly;
+          assembliesFacade.selectedAssembly$ = of(selectedAssembly);
 
-        const replaceAssemblyRequest: ReplaceAssemblyRequest = {
-          description: 'New Assembly',
-          listId: '123',
-        };
+          const replaceAssemblyRequest: ReplaceAssemblyRequest = {
+            description: 'New Assembly',
+            listId: '123',
+          };
 
-        const editAssemblyResponse = {
-          assemblyId: selectedAssembly.id,
-          description: 'New Assembly',
-          created: new Date(),
-          modified: new Date(),
-        };
+          const editAssemblyResponse = {
+            assemblyId: selectedAssembly.id,
+            description: 'New Assembly',
+            created: new Date(),
+            modified: new Date(),
+          };
 
-        const editResponse: ReplaceAssemblyResponse = {
-          created: new Date().toISOString(),
-          modified: new Date().toISOString(),
-        };
+          const editResponse: ReplaceAssemblyResponse = {
+            created: new Date().toISOString(),
+            modified: new Date().toISOString(),
+          };
 
-        const serviceStub = TestBed.inject(AssembliesService);
-        const serviceEditAssemblySpy = jest.spyOn(serviceStub, 'editAssembly').mockReturnValue(of(editResponse));
+          const serviceStub = TestBed.inject(AssembliesService);
+          const serviceEditAssemblySpy = jest.spyOn(serviceStub, 'editAssembly').mockReturnValue(of(editResponse));
 
-        const toastServiceStub = TestBed.inject(MepToastService);
-        const toastSpy = jest.spyOn(toastServiceStub, 'success');
+          const toastServiceStub = TestBed.inject(MepToastService);
+          const toastSpy = jest.spyOn(toastServiceStub, 'success');
 
-        const subject = TestBed.inject(AssembliesEffects);
-        const assemblyCategory = testCase.assemblyCategory;
+          const subject = TestBed.inject(AssembliesEffects);
+          const assemblyCategory = testCase.assemblyCategory;
 
-        actions$ = hot('-a', {
-          a: AssembliesActions.saveAssemblyEditAssembly({
-            replaceAssemblyRequest,
-            assemblyCategory,
-          }),
-        }) as any;
+          actions$ = hot('-a', {
+            a: AssembliesActions.saveAssemblyEditAssembly({
+              replaceAssemblyRequest,
+              assemblyCategory,
+            }),
+          }) as any;
 
-        const expectedAction = AssembliesActions.saveAssemblyEditAssemblySucces({
-          assembly: {
-            id: editAssemblyResponse.assemblyId,
-            description: editAssemblyResponse.description,
-            created: expect.any(Date),
-            modified: expect.any(Date),
-          },
+          const expectedAction = AssembliesActions.saveAssemblyEditAssemblySucces({
+            assembly: {
+              id: editAssemblyResponse.assemblyId,
+              description: editAssemblyResponse.description,
+              created: expect.any(Date),
+              modified: expect.any(Date),
+            },
+          });
+
+          expect(subject.saveAssemblyEditAssembly$).toSatisfyOnFlush(() => {
+            expect(subject.saveAssemblyEditAssembly$).toBeObservable(hot('-a', { a: expectedAction }));
+            expect(serviceEditAssemblySpy).toHaveBeenCalledWith(selectedAssembly.id, replaceAssemblyRequest);
+            expect(toastSpy).toHaveBeenCalledTimes(1);
+          });
         });
-
-        expect(subject.saveAssemblyEditAssembly$).toSatisfyOnFlush(() => {
-          expect(subject.saveAssemblyEditAssembly$).toBeObservable(hot('-a', { a: expectedAction }));
-          expect(serviceEditAssemblySpy).toHaveBeenCalledWith(selectedAssembly.id, replaceAssemblyRequest);
-          expect(toastSpy).toHaveBeenCalledTimes(1);
-        });
-      });
-    });
+      }
+    );
 
     it('should dispatch saveAssemblyFailure after failing to edit the assembly', () => {
       const selectedAssembly = { id: '456', description: 'Assembly' } as Assembly;
@@ -1236,75 +1288,78 @@ describe('AssembliesEffects', () => {
       assembliesFacade.trackingAssemblyItems$ = of(trackingAssemblyItems);
     });
 
-    [
-      { assemblyCategory: AssemblyCategory.Assembly },
-      { assemblyCategory: AssemblyCategory.Designation },
-    ].forEach((testCase) => {
-      it('should dispatch saveAssemblySuccess action when create request success', () => {
-        assembliesFacade.trackingAssemblyItems$ = of([]);
-        const serviceStub = TestBed.inject(AssembliesService);
-        const serviceSaveAssemblyItemsSpy = jest
-          .spyOn(serviceStub, 'saveAssemblyItems')
-          .mockReturnValue(of(saveItemsResponse));
-        const serviceEditAssemblySpy = jest.spyOn(serviceStub, 'editAssembly').mockReturnValue(of(editResponse));
-        const assemblyItemUiCreate = { id: '121', itemDescription: 'Assembly', quantity: 5 } as AssemblyItemUi;
-        const toastServiceStub = TestBed.inject(MepToastService);
-        const toastSpy = jest.spyOn(toastServiceStub, 'success');
-        const subject = TestBed.inject(AssembliesEffects);
-        const itemRequest: ItemRequest = {
-          itemId: null,
-          operation: OperationType.Create,
-          item: {
-            quantity: 5,
-            sourceId: undefined,
-            source: undefined,
-            calculationBase: undefined,
-            frequency: undefined,
-            sanitizedProps: undefined,
-            isQuotedItem: false,
-          },
-        };
+    [{ assemblyCategory: AssemblyCategory.Assembly }, { assemblyCategory: AssemblyCategory.Designation }].forEach(
+      (testCase) => {
+        it('should dispatch saveAssemblySuccess action when create request success', () => {
+          assembliesFacade.trackingAssemblyItems$ = of([]);
+          const serviceStub = TestBed.inject(AssembliesService);
+          const serviceSaveAssemblyItemsSpy = jest
+            .spyOn(serviceStub, 'saveAssemblyItems')
+            .mockReturnValue(of(saveItemsResponse));
+          const serviceEditAssemblySpy = jest.spyOn(serviceStub, 'editAssembly').mockReturnValue(of(editResponse));
+          const assemblyItemUiCreate = { id: '121', itemDescription: 'Assembly', quantity: 5 } as AssemblyItemUi;
+          const toastServiceStub = TestBed.inject(MepToastService);
+          const toastSpy = jest.spyOn(toastServiceStub, 'success');
+          const subject = TestBed.inject(AssembliesEffects);
+          const itemRequest: ItemRequest = {
+            itemId: null,
+            operation: OperationType.Create,
+            item: {
+              quantity: 5,
+              sourceId: undefined,
+              source: undefined,
+              calculationBase: undefined,
+              frequency: undefined,
+              sanitizedProps: undefined,
+              isQuotedItem: false,
+            },
+          };
 
-        const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest], assemblyCategory: testCase.assemblyCategory };
-        const replaceAssemblyRequest: ReplaceAssemblyRequest = {
-          description: 'New Assembly',
-          listId: selectedList.id,
-        };
-        const editAssemblyResponse = {
-          assemblyId: selectedAssembly.id,
-          description: 'New Assembly',
-          created: new Date(),
-          modified: new Date(),
-        };
-        const assemblyItemsUi: AssemblyItemUi[] = [assemblyItemUiCreate];
-        const assemblyCategory = testCase.assemblyCategory;
+          const itemsRequest: ItemsRequest = {
+            assemblyId: selectedAssembly.id,
+            items: [itemRequest],
+            assemblyCategory: testCase.assemblyCategory,
+          };
+          const replaceAssemblyRequest: ReplaceAssemblyRequest = {
+            description: 'New Assembly',
+            listId: selectedList.id,
+          };
+          const editAssemblyResponse = {
+            assemblyId: selectedAssembly.id,
+            description: 'New Assembly',
+            created: new Date(),
+            modified: new Date(),
+          };
+          const assemblyItemsUi: AssemblyItemUi[] = [assemblyItemUiCreate];
+          const assemblyCategory = testCase.assemblyCategory;
 
-        actions$ = hot('-a', {
-          a: AssembliesActions.saveAssembly({
-            name: 'New Assembly',
-            assemblyItems: assemblyItemsUi,
-            assemblyCategory: assemblyCategory,
-          }),
-        }) as any;
+          actions$ = hot('-a', {
+            a: AssembliesActions.saveAssembly({
+              name: 'New Assembly',
+              assemblyItems: assemblyItemsUi,
+              assemblyCategory: assemblyCategory,
+            }),
+          }) as any;
 
-        const expectedAction = AssembliesActions.saveAssemblySuccess({
-          assembly: {
-            id: editAssemblyResponse.assemblyId,
-            description: editAssemblyResponse.description,
-            created: expect.any(Date),
-            modified: expect.any(Date),
-          },
-          itemsResponse: saveItemsResponse,
+          const expectedAction = AssembliesActions.saveAssemblySuccess({
+            assembly: {
+              id: editAssemblyResponse.assemblyId,
+              description: editAssemblyResponse.description,
+              created: expect.any(Date),
+              modified: expect.any(Date),
+            },
+            itemsResponse: saveItemsResponse,
+          });
+
+          expect(subject.saveAssembly$).toSatisfyOnFlush(() => {
+            expect(subject.saveAssembly$).toBeObservable(hot('-a', { a: expectedAction }));
+            expect(serviceSaveAssemblyItemsSpy).toHaveBeenCalledWith(itemsRequest);
+            expect(serviceEditAssemblySpy).toHaveBeenCalledWith(selectedAssembly.id, replaceAssemblyRequest);
+            expect(toastSpy).toHaveBeenCalledTimes(1);
+          });
         });
-
-        expect(subject.saveAssembly$).toSatisfyOnFlush(() => {
-          expect(subject.saveAssembly$).toBeObservable(hot('-a', { a: expectedAction }));
-          expect(serviceSaveAssemblyItemsSpy).toHaveBeenCalledWith(itemsRequest);
-          expect(serviceEditAssemblySpy).toHaveBeenCalledWith(selectedAssembly.id, replaceAssemblyRequest);
-          expect(toastSpy).toHaveBeenCalledTimes(1);
-        });
-      });
-    });
+      }
+    );
 
     it('should dispatch saveAssemblySuccess action when both requests succeed', () => {
       const serviceStub = TestBed.inject(AssembliesService);
@@ -1333,7 +1388,11 @@ describe('AssembliesEffects', () => {
       };
 
       const assemblyCategory = AssemblyCategory.Assembly;
-      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest], assemblyCategory: assemblyCategory };
+      const itemsRequest: ItemsRequest = {
+        assemblyId: selectedAssembly.id,
+        items: [itemRequest],
+        assemblyCategory: assemblyCategory,
+      };
 
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {
         description: 'New Assembly',
@@ -1349,7 +1408,7 @@ describe('AssembliesEffects', () => {
       };
 
       const assemblyItemsUi: AssemblyItemUi[] = [assemblyItemUi];
-      
+
       actions$ = hot('-a', {
         a: AssembliesActions.saveAssembly({
           name: 'New Assembly',
@@ -1400,7 +1459,7 @@ describe('AssembliesEffects', () => {
 
       const expectedAction = AssembliesActions.saveAssemblyEditAssembly({
         replaceAssemblyRequest,
-        assemblyCategory
+        assemblyCategory,
       });
 
       expect(subject.saveAssembly$).toSatisfyOnFlush(() => {
@@ -1474,7 +1533,11 @@ describe('AssembliesEffects', () => {
           isQuotedItem: false,
         },
       };
-      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest], assemblyCategory: AssemblyCategory.Designation };
+      const itemsRequest: ItemsRequest = {
+        assemblyId: selectedAssembly.id,
+        items: [itemRequest],
+        assemblyCategory: AssemblyCategory.Designation,
+      };
 
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {
         description: 'New Assembly',
@@ -1542,7 +1605,11 @@ describe('AssembliesEffects', () => {
           isQuotedItem: false,
         },
       };
-      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest], assemblyCategory: AssemblyCategory.Designation };
+      const itemsRequest: ItemsRequest = {
+        assemblyId: selectedAssembly.id,
+        items: [itemRequest],
+        assemblyCategory: AssemblyCategory.Designation,
+      };
 
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {
         description: 'New Assembly',
@@ -1616,7 +1683,11 @@ describe('AssembliesEffects', () => {
           isQuotedItem: false,
         },
       };
-      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest], assemblyCategory: AssemblyCategory.Designation };
+      const itemsRequest: ItemsRequest = {
+        assemblyId: selectedAssembly.id,
+        items: [itemRequest],
+        assemblyCategory: AssemblyCategory.Designation,
+      };
 
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {
         description: 'New Assembly',
@@ -1672,81 +1743,86 @@ describe('AssembliesEffects', () => {
       });
     });
 
-    [
-      { assemblyCategory: AssemblyCategory.Assembly },
-      { assemblyCategory: AssemblyCategory.Designation },
-    ].forEach((testCase) => {
-      it('should dispatch saveAssemblySuccess action when both requests succeed and assembly is new', () => {
-        assembliesFacade.selectedAssembly$ = of(undefined);
+    [{ assemblyCategory: AssemblyCategory.Assembly }, { assemblyCategory: AssemblyCategory.Designation }].forEach(
+      (testCase) => {
+        it('should dispatch saveAssemblySuccess action when both requests succeed and assembly is new', () => {
+          assembliesFacade.selectedAssembly$ = of(undefined);
 
-        const createAssemblyRequest = {
-          assemblyId: null,
-          description: 'New Assembly',
-          assemblyCategory: testCase.assemblyCategory,
-          listId: selectedList.id,
-        };
-
-        const serviceStub = TestBed.inject(AssembliesService);
-        const serviceCreateAssemblySpy = jest.spyOn(serviceStub, 'createAssembly').mockReturnValue(of(createResponse));
-        const serviceSaveAssemblyItemsSpy = jest
-          .spyOn(serviceStub, 'saveAssemblyItems')
-          .mockReturnValue(of(saveItemsResponse));
-
-        const toastServiceStub = TestBed.inject(MepToastService);
-        const toastSpy = jest.spyOn(toastServiceStub, 'success');
-
-        const subject = TestBed.inject(AssembliesEffects);
-
-        const itemRequest: ItemRequest = {
-          itemId: assemblyItemUi.id,
-          operation: OperationType.Update,
-          item: {
-            quantity: 5,
-            sourceId: undefined,
-            source: undefined,
-            calculationBase: undefined,
-            frequency: undefined,
-            sanitizedProps: undefined,
-            isQuotedItem: false,
-          },
-        };
-        const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest], assemblyCategory: testCase.assemblyCategory };
-
-        const createAssemblyResponse = {
-          assemblyId: selectedAssembly.id,
-          description: 'New Assembly',
-          created: new Date(),
-          modified: new Date(),
-        };
-
-        const assemblyItemsUi: AssemblyItemUi[] = [assemblyItemUi];
-
-        actions$ = hot('-a', {
-          a: AssembliesActions.saveNewAssembly({
-            name: 'New Assembly',
+          const createAssemblyRequest = {
+            assemblyId: null,
+            description: 'New Assembly',
             assemblyCategory: testCase.assemblyCategory,
-            assemblyItems: assemblyItemsUi,
-          }),
-        }) as any;
+            listId: selectedList.id,
+          };
 
-        const expectedAction = AssembliesActions.saveAssemblySuccess({
-          assembly: {
-            id: createAssemblyResponse.assemblyId,
-            description: createAssemblyResponse.description,
-            created: expect.any(Date),
-            modified: expect.any(Date),
-          },
-          itemsResponse: saveItemsResponse,
-        });
+          const serviceStub = TestBed.inject(AssembliesService);
+          const serviceCreateAssemblySpy = jest
+            .spyOn(serviceStub, 'createAssembly')
+            .mockReturnValue(of(createResponse));
+          const serviceSaveAssemblyItemsSpy = jest
+            .spyOn(serviceStub, 'saveAssemblyItems')
+            .mockReturnValue(of(saveItemsResponse));
 
-        expect(subject.saveNewAssembly$).toSatisfyOnFlush(() => {
-          expect(subject.saveNewAssembly$).toBeObservable(hot('-a', { a: expectedAction }));
-          expect(serviceSaveAssemblyItemsSpy).toHaveBeenCalledWith(itemsRequest);
-          expect(serviceCreateAssemblySpy).toHaveBeenCalledWith(createAssemblyRequest);
-          expect(toastSpy).toHaveBeenCalledTimes(1);
+          const toastServiceStub = TestBed.inject(MepToastService);
+          const toastSpy = jest.spyOn(toastServiceStub, 'success');
+
+          const subject = TestBed.inject(AssembliesEffects);
+
+          const itemRequest: ItemRequest = {
+            itemId: assemblyItemUi.id,
+            operation: OperationType.Update,
+            item: {
+              quantity: 5,
+              sourceId: undefined,
+              source: undefined,
+              calculationBase: undefined,
+              frequency: undefined,
+              sanitizedProps: undefined,
+              isQuotedItem: false,
+            },
+          };
+          const itemsRequest: ItemsRequest = {
+            assemblyId: selectedAssembly.id,
+            items: [itemRequest],
+            assemblyCategory: testCase.assemblyCategory,
+          };
+
+          const createAssemblyResponse = {
+            assemblyId: selectedAssembly.id,
+            description: 'New Assembly',
+            created: new Date(),
+            modified: new Date(),
+          };
+
+          const assemblyItemsUi: AssemblyItemUi[] = [assemblyItemUi];
+
+          actions$ = hot('-a', {
+            a: AssembliesActions.saveNewAssembly({
+              name: 'New Assembly',
+              assemblyCategory: testCase.assemblyCategory,
+              assemblyItems: assemblyItemsUi,
+            }),
+          }) as any;
+
+          const expectedAction = AssembliesActions.saveAssemblySuccess({
+            assembly: {
+              id: createAssemblyResponse.assemblyId,
+              description: createAssemblyResponse.description,
+              created: expect.any(Date),
+              modified: expect.any(Date),
+            },
+            itemsResponse: saveItemsResponse,
+          });
+
+          expect(subject.saveNewAssembly$).toSatisfyOnFlush(() => {
+            expect(subject.saveNewAssembly$).toBeObservable(hot('-a', { a: expectedAction }));
+            expect(serviceSaveAssemblyItemsSpy).toHaveBeenCalledWith(itemsRequest);
+            expect(serviceCreateAssemblySpy).toHaveBeenCalledWith(createAssemblyRequest);
+            expect(toastSpy).toHaveBeenCalledTimes(1);
+          });
         });
-      });
-    });
+      }
+    );
 
     it('should dispatch saveAssemblyFailure action when create assembly fails', () => {
       assembliesFacade.selectedAssembly$ = of(undefined);
@@ -1841,7 +1917,11 @@ describe('AssembliesEffects', () => {
         },
       };
 
-      const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest], assemblyCategory: AssemblyCategory.Assembly };
+      const itemsRequest: ItemsRequest = {
+        assemblyId: selectedAssembly.id,
+        items: [itemRequest],
+        assemblyCategory: AssemblyCategory.Assembly,
+      };
 
       const createAssemblyRequest = {
         assemblyId: null,
@@ -1861,7 +1941,10 @@ describe('AssembliesEffects', () => {
     describe('deleteAssemblyItem', () => {
       [
         { assemblyCategory: AssemblyCategory.Assembly, tooltip: 'assemblies.assemblyDetailsGrid.successDeleteItem' },
-        { assemblyCategory: AssemblyCategory.Designation, tooltip: 'assemblies.assemblyDetailsGrid.successDesignationDeleteItem' },
+        {
+          assemblyCategory: AssemblyCategory.Designation,
+          tooltip: 'assemblies.assemblyDetailsGrid.successDesignationDeleteItem',
+        },
       ].forEach((testCase) => {
         it('should display a message and show a success toast when deleteAssemblyItem action is dispatched', () => {
           const toastServiceStub = TestBed.inject(MepToastService);
@@ -1890,7 +1973,10 @@ describe('AssembliesEffects', () => {
     describe('addSearchItem', () => {
       [
         { assemblyCategory: AssemblyCategory.Assembly, tooltip: 'assemblies.assembliesContentSearch.successAddItem' },
-        { assemblyCategory: AssemblyCategory.Designation, tooltip: 'assemblies.assembliesContentSearch.successDesignationAddItem' },
+        {
+          assemblyCategory: AssemblyCategory.Designation,
+          tooltip: 'assemblies.assembliesContentSearch.successDesignationAddItem',
+        },
       ].forEach((testCase) => {
         it('should convert an item to an AssemblyItemUi show a toast message and dispatch an addSearchItemSuccess', () => {
           const toastServiceStub = TestBed.inject(MepToastService);
@@ -1900,9 +1986,9 @@ describe('AssembliesEffects', () => {
           const translocoStub = TestBed.inject(TranslocoService);
           jest.spyOn(translocoStub, 'translate');
           const subject = TestBed.inject(AssembliesEffects);
-          const expectedAction = AssembliesActions.addSearchItemSuccess({ assemblyItem:  assemblyItemUi });
+          const expectedAction = AssembliesActions.addSearchItemSuccess({ assemblyItem: assemblyItemUi });
 
-          const searchItem = {id: 'dummyId', description: 'dummyDescription', providerKey: 'dummyProviderKey' };
+          const searchItem = { id: 'dummyId', description: 'dummyDescription', providerKey: 'dummyProviderKey' };
           const assemblyCategory = testCase.assemblyCategory;
           actions$ = hot('-a', {
             a: AssembliesActions.addSearchItem({
@@ -1920,30 +2006,31 @@ describe('AssembliesEffects', () => {
       });
     });
 
-
     describe('addSearchedAssemblyItems', () => {
       it(`should load additional content details from the correct provider when an assembly has been selected
         and convert the items to AssemblyItemUi items
         and dispath an addSearchedAssemblyItemsSuccess action`, () => {
-          const toastServiceStub = TestBed.inject(MepToastService);
-          const toastSpy = jest.spyOn(toastServiceStub, 'success');
-          const searchItem = {id: 'dummyId', description: 'dummyDescription', providerKey: 'dummyProviderKey' };
+        const toastServiceStub = TestBed.inject(MepToastService);
+        const toastSpy = jest.spyOn(toastServiceStub, 'success');
+        const searchItem = { id: 'dummyId', description: 'dummyDescription', providerKey: 'dummyProviderKey' };
         const expectedProvider = {
           providerKey: 'dummyProviderKey',
-          getContentDetails: jest.fn().mockName('getContentDetails').mockReturnValue(of({children: [searchItem]})),
+          getContentDetails: jest
+            .fn()
+            .mockName('getContentDetails')
+            .mockReturnValue(of({ children: [searchItem] })),
         };
         const itemConverterFactoryServiceStub = TestBed.inject(ItemConverterFactoryService);
         jest.spyOn(itemConverterFactoryServiceStub, 'convertItem').mockReturnValue(assemblyItemUi);
         const mockStateService = TestBed.inject(AssembliesContentSearchProviders);
         mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
         const subject = TestBed.inject(AssembliesEffects);
-        const expectedAction = AssembliesActions.addSearchedAssemblyItemsSuccess({ assemblyItems:  [assemblyItemUi] });
-
+        const expectedAction = AssembliesActions.addSearchedAssemblyItemsSuccess({ assemblyItems: [assemblyItemUi] });
 
         // Act
-        const item = { providerKey: 'dummyProviderKey', data: [{id: '123456'}] };
+        const item = { providerKey: 'dummyProviderKey', data: [{ id: '123456' }] };
         actions$ = hot('-a', {
-          a: AssembliesActions.addSearchedAssemblyItems({item: item}),
+          a: AssembliesActions.addSearchedAssemblyItems({ item: item }),
         }) as any;
 
         // Assert
@@ -1953,10 +2040,9 @@ describe('AssembliesEffects', () => {
           expect(itemConverterFactoryService.convertItem).toHaveBeenCalledWith('dummyProviderKey', searchItem);
           expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesContentSearch.successAddAssemblyItems');
         });
-
       });
       it(`should dispatch a searchForItemsFailure action if an error occurs`, () => {
-          const searchItem = {id: 'dummyId', description: 'dummyDescription', providerKey: 'dummyProviderKey' };
+        const searchItem = { id: 'dummyId', description: 'dummyDescription', providerKey: 'dummyProviderKey' };
         const expectedProvider = {
           providerKey: 'dummyProviderKey',
           getContentDetails: jest.fn().mockName('getContentDetails').mockReturnValue(throwError('error')),
@@ -1968,11 +2054,10 @@ describe('AssembliesEffects', () => {
         const subject = TestBed.inject(AssembliesEffects);
         const expectedAction = AssembliesActions.searchForItemsFailure({ error: 'error' });
 
-
         // Act
-        const item = { providerKey: 'dummyProviderKey', data: [{id: '123456'}] };
+        const item = { providerKey: 'dummyProviderKey', data: [{ id: '123456' }] };
         actions$ = hot('-a', {
-          a: AssembliesActions.addSearchedAssemblyItems({item: item}),
+          a: AssembliesActions.addSearchedAssemblyItems({ item: item }),
         }) as any;
 
         // Assert
@@ -1980,6 +2065,54 @@ describe('AssembliesEffects', () => {
           expect(subject.addSearchedAssemblyItems$).toBeObservable(hot('-a', { a: expectedAction }));
           expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('123456');
           expect(itemConverterFactoryService.convertItem).not.toHaveBeenCalled();
+        });
+      });
+    });
+
+    describe('selectedAssembly', () => {
+      it(`should get designation usage count if designation is selected and dispatch a getDesignationUsageCountSuccess action`, () => {
+        const assembliesService = TestBed.inject(AssembliesService);
+        jest.spyOn(assembliesService, 'getDesignationUsageCount').mockReturnValue(of(5));
+        const subject = TestBed.inject(AssembliesEffects);
+
+        // Act
+        const assembly = {
+          id: '123456',
+          category: AssemblyCategory.Designation,
+        } as Assembly;
+        actions$ = hot('-a', {
+          a: AssembliesActions.selectAssembly({ assembly: assembly }),
+        }) as any;
+
+        // Assert
+        expect(subject.selectedAssembly$).toSatisfyOnFlush(() => {
+          expect(subject.selectedAssembly$).toBeObservable(
+            hot('-a', {
+              a: AssembliesActions.getDesignationUsageCountSuccess({ usageCount: 5 }),
+            })
+          );
+          expect(assembliesService.getDesignationUsageCount).toHaveBeenCalledWith('123456');
+        });
+      });
+
+      it(`should not call getDesignationUsageCount if assembly is selected`, () => {
+        const assembliesService = TestBed.inject(AssembliesService);
+        jest.spyOn(assembliesService, 'getDesignationUsageCount').mockReturnValue(of(5));
+        const subject = TestBed.inject(AssembliesEffects);
+
+        // Act
+        const assembly = {
+          id: '123456',
+          category: AssemblyCategory.Assembly,
+        } as Assembly;
+        actions$ = hot('-a', {
+          a: AssembliesActions.selectAssembly({ assembly: assembly }),
+        }) as any;
+
+        // Assert
+        expect(subject.selectedAssembly$).toSatisfyOnFlush(() => {
+          expect(subject.selectedAssembly$).toBeObservable(hot('-|'));
+          expect(assembliesService.getDesignationUsageCount).not.toHaveBeenCalledWith('123456');
         });
       });
     });

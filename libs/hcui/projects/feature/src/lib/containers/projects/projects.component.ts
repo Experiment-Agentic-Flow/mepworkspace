@@ -10,6 +10,7 @@ import { combineLatest, Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { ProjectsComponent as SharedProjectsComponent } from '@hcworkspace/shared/platform/projects/feature';
+import { featureScopeName } from '../../transloco.scope';
 
 @Component({
   selector: 'mep-estimation-projects',
@@ -26,7 +27,7 @@ export class ProjectsComponent implements OnInit, OnDestroy {
   isCreateEstimatePopUpVisible: boolean;
   estimateViewModel: HcuiEstimateViewModel;
   user: string;
-
+  translocoScopeName = featureScopeName;
   constructor(
     private translocoService: TranslocoService,
     private projectsFacade: ProjectsFacade,

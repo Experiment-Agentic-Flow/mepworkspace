@@ -301,4 +301,13 @@ describe('Assemblies Selectors', () => {
 
     expect(result).toBeTruthy();
   });
+
+  it("getDesignationUsageCount should return the 'selectedDesignationUsageCount'", () => {
+    const expectedUsageCount = 1;
+    storeState.assemblies.selectedDesignationUsageCount = expectedUsageCount;
+
+    const result = assembliesQuery.getDesignationUsageCount(storeState);
+
+    expect(result).toEqual(expectedUsageCount);
+  });
 });
