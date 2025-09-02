@@ -23,7 +23,7 @@ import { CreateAssemblyAndItemsRequest } from '../models/create-assembly-and-ite
   providedIn: 'root',
 })
 export class AssembliesService {
- 
+
   constructor(@Inject(ASSEMBLY_BASE_URI) private assemblyBaseURI, private httpClient: HttpClient) { }
 
   private getAssemblies(listId: string, pageNumber: number, pageSize: number = 100, orderBy?: string): Observable<PageResponse<AssemblyResponse>> {
@@ -164,5 +164,11 @@ export class AssembliesService {
     };
 
     return this.httpClient.post<void>(`${this.assemblyBaseURI}/assemblies/${assemblyHeaderId}/move`, body);
+  }
+
+  getDesignationUsageCount(designationId: string): Observable<number> {
+    return this.httpClient.get<number>(
+      `${this.assemblyBaseURI}/designations/usage-count/${designationId}`
+    );
   }
 }
