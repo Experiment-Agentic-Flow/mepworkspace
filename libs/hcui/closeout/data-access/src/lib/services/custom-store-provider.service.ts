@@ -28,8 +28,14 @@ export class CustomStoreProviderService {
           this.closeoutQuotesFacade.updateQuoteCost(estimateId, key, values.cost);
         }
 
-         if (key && values.tax) {
+        if (key && values.tax !== undefined) {
+          if (values.tax === null) values.tax = 0;
           this.closeoutQuotesFacade.updateQuoteTax(estimateId, key, values.tax);
+        }
+        
+        if (key && values.markup !== undefined) {
+          if (values.markup === null) values.markup = 0;
+          this.closeoutQuotesFacade.updateQuoteMarkup(estimateId, key, values.markup);
         }
 
         if (key && (values.costAdjPercent !== undefined || values.costAdjAmount !== undefined)) {
