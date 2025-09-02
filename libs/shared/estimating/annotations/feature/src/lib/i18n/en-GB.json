@@ -33,7 +33,7 @@
     "cancel": "Cancel",
     "linkExistingTakeoffAnnotation": "Link Existing Takeoff Annotation",
     "linkToEstimating": "Link to Estimating",
-    "drawAndLinkNewAnnotationToast": "Draw a new annotation and commit to link your item.",
+    "drawNewAnnotationAndCommit": "Draw a new annotation and commit to link your item.",
     "linkToEstimatingToast": "Select an existing annotation to link to your item."
   },
   "annotationDetails": {

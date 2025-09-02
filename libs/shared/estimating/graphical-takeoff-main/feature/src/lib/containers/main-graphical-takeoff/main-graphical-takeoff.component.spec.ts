@@ -1573,11 +1573,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(drawingCanvasSnackbarService.toggleMultiPageRunNoScale).toHaveBeenCalledWith(false);
     });
 
-    it(`onMultiPageRunCancelled should cancel run`, () => {
-      createComponent().onMultiPageRunCancelled();
-      expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
-    });
-
     it('should toggle the drawing tab when multi-page run and drawing panel is not open', () => {
       const multiPageRunInfo$ = new Subject<MultiPageRunInfo>();
       jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(multiPageRunInfo$);
@@ -1658,9 +1653,9 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('drawOrLinkToExistingAnnotation', () => {
+  describe('cancelRun', () => {
     it('should cancel the run', () => {
-      createComponent().drawOrLinkToExistingAnnotation();
+      createComponent().cancelRun();
 
       expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(false);
     });

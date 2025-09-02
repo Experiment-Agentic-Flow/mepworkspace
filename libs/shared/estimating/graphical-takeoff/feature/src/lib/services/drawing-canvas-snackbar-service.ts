@@ -12,7 +12,7 @@ export class DrawingCanvasSnackbarService {
   annotationLinkConfig: SnackbarConfig = null;
   annotationMergeConfig: SnackbarConfig = null;
   annotationSplitConfig: SnackbarConfig = null;
-  drawAndLinkNewAnnotationConfig: SnackbarConfig = null;
+  drawNewAnnotationAndCommitConfig: SnackbarConfig = null;
   linkToEstimatingConfig: SnackbarConfig = null;
   multiPageRunSelectConfig: SnackbarConfig = null;
   multiPageRunInProgressConfig: SnackbarConfig = null;
@@ -100,11 +100,11 @@ export class DrawingCanvasSnackbarService {
     }
   }
 
-  setDrawAndLinkNewAnnotation(isShown: boolean) {
-    this.drawAndLinkNewAnnotationConfig = isShown
+  setDrawNewAnnotationAndCommit(isShown: boolean) {
+    this.drawNewAnnotationAndCommitConfig = isShown
       ? {
-          id: SnackbarNames.DrawAndLinkNewAnnotation,
-          content: this.translocoService.translate('sharedAnnotations.linkTakeoff.drawAndLinkNewAnnotationToast'),
+          id: SnackbarNames.DrawNewAnnotationAndCommit,
+          content: this.translocoService.translate('sharedAnnotations.linkTakeoff.drawNewAnnotationAndCommit'),
           type: 'snack-info',
           cancelBtnText: this.translocoService.translate('sharedAnnotations.linkTakeoff.cancel'),
         }
@@ -167,7 +167,7 @@ export class DrawingCanvasSnackbarService {
     this.toggleAnnotationLink(false);
     this.toggleAnnotationMerge(false);
     this.toggleAnnotationSplit(false);
-    this.setDrawAndLinkNewAnnotation(false);
+    this.setDrawNewAnnotationAndCommit(false);
     this.setLinkToEstimating(false);
     this.toggleMultiPageRunSelect(false);
     this.toggleMultiPageRunInProgress(false);
