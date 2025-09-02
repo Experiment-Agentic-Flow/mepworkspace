@@ -1,6 +1,7 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, ActivatedRouteSnapshot, ParamMap, Router } from '@angular/router';
-import { EstimateDataService, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Customer, TrimbleLicense } from '@hcworkspace/shared/platform/mep-license/model';
@@ -11,8 +12,6 @@ import { MockDirective, MockService } from 'ng-mocks';
 import { NEVER, of, ReplaySubject, throwError } from 'rxjs';
 import { ROUTE_PATHS } from '../app.constants';
 import { SetJobComponent } from './set-job.component';
-import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
-import { ApplicationRef } from '@angular/core';
 
 describe('SetJobComponent', () => {
   let component: SetJobComponent;
@@ -84,33 +83,33 @@ describe('SetJobComponent', () => {
     }).compileComponents();
   });
 
-  async function initComponent() {
+  function initComponent() {
     fixture = TestBed.createComponent(SetJobComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-
-    // wait a task for promises in the constructor to resolve
-    await new Promise<void>((resolve) => {
-      setTimeout(() => {
-        resolve();
-      });
-    });
   }
 
   beforeEach(() => {
     fixture = undefined;
     component = undefined;
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   it('should load customers if they are NOT already loaded', async () => {
     customerFacade.loaded$ = of(false);
-    await initComponent();
+    initComponent();
+    await jest.runAllTimersAsync();
     expect(customerFacade.loadCustomers).toHaveBeenCalled();
   });
 
   it('should NOT load customers if they are already loaded', async () => {
     customerFacade.loaded$ = of(true);
-    await initComponent();
+    initComponent();
+    await jest.runAllTimersAsync();
     expect(customerFacade.loadCustomers).not.toHaveBeenCalled();
   });
 
@@ -119,7 +118,8 @@ describe('SetJobComponent', () => {
       get: () => '',
     } as Partial<ParamMap> as ParamMap);
 
-    await initComponent();
+    initComponent();
+    await jest.runAllTimersAsync();
 
     expect(estimateDataService.getEstimateForUsersCustomers).not.toHaveBeenCalled();
     expect(router.navigate).not.toHaveBeenCalled();
@@ -135,7 +135,8 @@ describe('SetJobComponent', () => {
     it('should navigate to error page if getting the job throws an error', async () => {
       jest.spyOn(estimateDataService, 'getEstimateForUsersCustomers').mockReturnValue(throwError(() => '😭'));
 
-      await initComponent();
+      initComponent();
+      await jest.runAllTimersAsync();
 
       expect(TestBed.inject(Logger).error).toHaveBeenCalledWith('Failed to get job test-job-id', '😭');
       expect(livecountJobsFacade.setPendingJobToSelect).not.toHaveBeenCalled();
@@ -145,7 +146,8 @@ describe('SetJobComponent', () => {
     it('should navigate to error page if job was not found', async () => {
       jest.spyOn(estimateDataService, 'getEstimateForUsersCustomers').mockReturnValue(of(null));
 
-      await initComponent();
+      initComponent();
+      await jest.runAllTimersAsync();
 
       expect(livecountJobsFacade.setPendingJobToSelect).not.toHaveBeenCalled();
       expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.SET_JOB_ERROR}`], { replaceUrl: true });
@@ -160,7 +162,8 @@ describe('SetJobComponent', () => {
 
       it('should set pending master job to select, if subJobId is not provided', async () => {
         activatedRoute.snapshot.queryParams = {}; // no subJobId provided
-        await initComponent();
+        initComponent();
+        await jest.runAllTimersAsync();
         expect(livecountJobsFacade.setPendingJobToSelect).toHaveBeenCalledWith(
           {
             id: 'test-job-id',
@@ -173,7 +176,8 @@ describe('SetJobComponent', () => {
 
       it('should set pending sub job to select, if subJobId is provided', async () => {
         activatedRoute.snapshot.queryParams = { subJobId: 'test-sub-job-id', subJobName: 'Test SubJob' };
-        await initComponent();
+        initComponent();
+        await jest.runAllTimersAsync();
         expect(livecountJobsFacade.setPendingJobToSelect).toHaveBeenCalledWith(
           {
             id: 'test-job-id',
@@ -194,7 +198,8 @@ describe('SetJobComponent', () => {
         it('if license is already loaded, that customer should be selected as the same', async () => {
           licenseFacade.license$ = of({} as TrimbleLicense);
 
-          await initComponent();
+          initComponent();
+          await jest.runAllTimersAsync();
 
           expect(licenseFacade.sameCustomerSelection).toHaveBeenCalled();
           expect(licenseFacade.newCustomerSelection).not.toHaveBeenCalled();
@@ -203,7 +208,8 @@ describe('SetJobComponent', () => {
         it('if license is NOT already loaded, that customer should be selected as new', async () => {
           licenseFacade.license$ = of(null);
 
-          await initComponent();
+          initComponent();
+          await jest.runAllTimersAsync();
 
           expect(licenseFacade.sameCustomerSelection).not.toHaveBeenCalled();
           expect(licenseFacade.newCustomerSelection).toHaveBeenCalled();
@@ -219,7 +225,8 @@ describe('SetJobComponent', () => {
         });
 
         it('that customer should be selected as new', async () => {
-          await initComponent();
+          initComponent();
+          await jest.runAllTimersAsync();
 
           expect(licenseFacade.sameCustomerSelection).not.toHaveBeenCalled();
           expect(licenseFacade.newCustomerSelection).toHaveBeenCalled();
@@ -234,7 +241,8 @@ describe('SetJobComponent', () => {
         });
 
         it('that customer should be selected as new', async () => {
-          await initComponent();
+          initComponent();
+          await jest.runAllTimersAsync();
 
           expect(licenseFacade.sameCustomerSelection).not.toHaveBeenCalled();
           expect(licenseFacade.newCustomerSelection).toHaveBeenCalled();
@@ -251,7 +259,8 @@ describe('SetJobComponent', () => {
 
       it('should set pending master job to select, if subJobId is not provided', async () => {
         activatedRoute.snapshot.queryParams = {}; // no subJobId provided
-        await initComponent();
+        initComponent();
+        await jest.runAllTimersAsync();
         expect(livecountJobsFacade.setPendingJobToSelect).toHaveBeenCalledWith(
           {
             id: 'test-job-id',
@@ -263,7 +272,8 @@ describe('SetJobComponent', () => {
 
       it('should set pending sub job to select, if subJobId is provided', async () => {
         activatedRoute.snapshot.queryParams = { subJobId: 'test-sub-job-id', subJobName: 'Test SubJob' };
-        await initComponent();
+        initComponent();
+        await jest.runAllTimersAsync();
         expect(livecountJobsFacade.setPendingJobToSelect).toHaveBeenCalledWith(
           {
             id: 'test-job-id',
@@ -274,7 +284,8 @@ describe('SetJobComponent', () => {
       });
 
       it('should navigate to customer selection', async () => {
-        await initComponent();
+        initComponent();
+        await jest.runAllTimersAsync();
         expect(router.navigate).toHaveBeenCalledWith([`/${ROUTE_PATHS.CUSTOMERS}`], { replaceUrl: true });
       });
     });

@@ -94,7 +94,7 @@ describe('MepDialogService', () => {
   });
 
   describe('deleteConfirmation', () => {
-    it('should call open on the dialog service with specific defaults', () => {
+    it('should call open on the dialog service with specific defaults when the options is undefined', () => {
       const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
 
       mepDialogService.deleteConfirmation();
@@ -115,6 +115,43 @@ describe('MepDialogService', () => {
           isCloseButtonDisabled: defaultDeleteConfirmationDialog.isCloseDisabled,
           useInnerHTML: defaultDeleteConfirmationDialog.useInnerHTML,
           wrapperClass: defaultDeleteConfirmationDialog.wrapperClass,
+        },
+      });
+    });
+
+    it('should call open on the dialog service with the provided options', () => {
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
+      const options: MEPDialogOptions = {
+        title: 'rawTitle',
+        message: 'rawMessage',
+        primaryButtonText: 'primaryBtn',
+        secondaryButtonText: 'secondaryBtn',
+        isCloseDisabled: true,
+        dialogWidth: '400px',
+        dialogHeight: '250px',
+        dialogMinHeight: '120px',
+        useInnerHTML: true,
+        wrapperClass: 'custom-wrapper',
+        icon: 'test-icon',
+      };
+
+      mepDialogService.deleteConfirmation(options);
+
+      expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        closeButton: false,
+        enableClose: false,
+        width: options.dialogWidth,
+        height: options.dialogHeight,
+        minHeight: options.dialogMinHeight,
+        data: {
+          title: options.title,
+          message: options.message,
+          icon: options.icon,
+          primaryButtonText: options.primaryButtonText,
+          secondaryButtonText: options.secondaryButtonText,
+          isCloseButtonDisabled: options.isCloseDisabled,
+          useInnerHTML: options.useInnerHTML,
+          wrapperClass: options.wrapperClass,
         },
       });
     });
