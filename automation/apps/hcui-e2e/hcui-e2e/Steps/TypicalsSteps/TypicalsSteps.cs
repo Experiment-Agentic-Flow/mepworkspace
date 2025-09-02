@@ -120,7 +120,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator select items and open create typical dialog")]
     public void WhenTheEstimatorSelectItemsAndOpenCreateTypicalDialog()
     {
-      _auditTrailHelper.NavigateToAuditTrailAndWait();
+      //_auditTrailHelper.NavigateToAuditTrailAndWait();
       _typicalsHelper.SelectItemsAndOpenCreateTypicalDialog(index);
     }
 
@@ -151,7 +151,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator deletes an item from typical item grid")]
     public void WhenTheEstimatorDeletesAnItemFromTypicalItemGrid()
     {
-      _auditTrailHelper.NavigateToAuditTrailAndWait();
+      //_auditTrailHelper.NavigateToAuditTrailAndWait();
       _typicalsHelper.SelectItemsAndOpenCreateTypicalDialog(index);
       _typicalsHelper.DeleteItemFromTypicalItemsGrid(0,1);
     }
@@ -192,7 +192,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator creates a typical")]
     public void WhenTheEstimatorCreatesATypical()
     {
-      _auditTrailHelper.NavigateToAuditTrailAndWait();
+      //_auditTrailHelper.NavigateToAuditTrailAndWait();
       _typicalsHelper.CreateTypical(index, typicalsDataList[0], wbsAreaTag);
     }
 
@@ -396,8 +396,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator creates a typical with count only lnc assembly items")]
     public void WhenTheEstimatorCreatesATypicalWithCountOnlyLncAssemblyItems()
     {
-      _auditTrailHelper.NavigateToAuditTrailAndWait();
-      _typicalsHelper.CreateTypical(index, typicalsDataList[6], wbsAreaTag);
+      //_auditTrailHelper.NavigateToAuditTrailAndWait();
+      _typicalsHelper.CreateTypical(index , typicalsDataList[6], wbsAreaTag);
     }
 
     [Then(@"created typical with count only lnc assembly item should be displayed in audit trail grid")]
