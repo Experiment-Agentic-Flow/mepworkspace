@@ -23,7 +23,7 @@ import { CreateAssemblyAndItemsRequest } from '../models/create-assembly-and-ite
   providedIn: 'root',
 })
 export class AssembliesService {
- 
+
   constructor(@Inject(ASSEMBLY_BASE_URI) private assemblyBaseURI, private httpClient: HttpClient) { }
 
   private getAssemblies(listId: string, pageNumber: number, pageSize: number = 100, orderBy?: string): Observable<PageResponse<AssemblyResponse>> {
@@ -166,29 +166,9 @@ export class AssembliesService {
     return this.httpClient.post<void>(`${this.assemblyBaseURI}/assemblies/${assemblyHeaderId}/move`, body);
   }
 
-  // Temporary method to get AISchedules, this will be replaced with a more specific method later
-   getAISchedules(drawingId: string): Observable<AISchedule[]> {
-    //Mock returned schedules and return designations specific to the drawingId 
-    const mockSchedules: AISchedule[] = [
-      {
-        id: Guid.create().toString(),
-        drawingId: drawingId,
-        scheduleName: 'Schedule 1',
-        designations: [
-          { id: Guid.create().toString(), description: 'Designation 1' },
-          { id: Guid.create().toString(), description: 'Designation 2' }
-        ]
-      },
-      {
-        id: Guid.create().toString(),
-        drawingId: drawingId,
-        scheduleName: 'Schedule 2',
-        designations: [
-          { id: Guid.create().toString(), description: 'Designation 3' }
-        ]
-      }
-    ];
-
-    return of(mockSchedules);
+  getDesignationUsageCount(designationId: string): Observable<number> {
+    return this.httpClient.get<number>(
+      `${this.assemblyBaseURI}/designations/usage-count/${designationId}`
+    );
   }
 }

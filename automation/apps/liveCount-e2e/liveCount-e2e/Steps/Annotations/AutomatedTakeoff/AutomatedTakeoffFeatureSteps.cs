@@ -19,6 +19,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
     private LC_AssertHelper _assertHelper;
     private AutomatedTakeoffHelper _automatedTakeoffHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private DrawingsPage _drawingsPage;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
@@ -36,6 +37,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       (
       AutomatedTakeoffHelper automatedTakeoffHelper,
       CanvasAnnotationHelper canvasAnnotationHelper,
+      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
       CanvasSetupHelper canvasSetupHelper,
       DrawingsPage drawingsPage,
       GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
@@ -50,6 +52,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _assertHelper = assertHelper;
       _automatedTakeoffHelper = automatedTakeoffHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _drawingsPage = drawingsPage;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
@@ -112,10 +115,10 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _drawingsPage.ClickSelectAllDrawingsCheckBox();
       _automatedTakeoffHelper.RunAutomatedTakeoffProcessFromDrawingsPage();
       _leftHandNavigationPanelPage.ClickTakeoffLink();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
       _spinner.WaitForMepMiniBlueSpinnerToBeInvisible();
       _assertHelper.AutomatedTakeoffResultsAssertHelper("Duplex Receptacle", "44/44", 0);
-      //_assertHelper.AutomatedTakeoffResultsAssertHelper("Junction Box", "1/1", 1);
       _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
       Assert.True(_graphicalTakeoffAutoCountPage.IsSearchAreaImageDisplayed());
     }

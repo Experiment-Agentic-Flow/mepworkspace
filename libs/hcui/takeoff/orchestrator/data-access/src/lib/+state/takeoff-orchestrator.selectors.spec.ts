@@ -26,7 +26,7 @@ describe('TakeoffOrchestrator Selectors', () => {
   });
 
   it("getLinkSuccessResult() should return the value of 'linkInformation.success'", () => {
-    const expected = { success: true, estimateLineItemId: '', annotationGroupId: null, itemDescription: '' };    
+    const expected = { success: true, estimateLineItemId: '', annotationGroupId: null, itemDescription: '' };
     const storeState = { takeoffOrchestrator: { linkInformation: expected } };
     const result = takeoffOrchestratorQuery.getLinkSuccessResult(storeState);
 
@@ -34,15 +34,19 @@ describe('TakeoffOrchestrator Selectors', () => {
   });
 
   it("getLinkErrorInformation() should return the value of 'linkErrorInformation'", () => {
-    const expected = { errorMessage: "error"};
-    const storeState = { takeoffOrchestrator: { linkErrorInformation: { errorMessage: "error" } } };
+    const expected = { errorMessage: 'error' };
+    const storeState = { takeoffOrchestrator: { linkErrorInformation: { errorMessage: 'error' } } };
     const result = takeoffOrchestratorQuery.getLinkErrorInformation(storeState);
 
     expect(result).toEqual(expected);
   });
 
   it("getDeleteTakeoffInformation () should return the value of 'deleteTakeoffInformation'", () => {
-    const expected = { success: true, annotationGroupId: 'annotationGroupId', annotationGroupIdList: ['annotationGroupId1'] };
+    const expected = {
+      success: true,
+      annotationGroupId: 'annotationGroupId',
+      annotationGroupIdList: ['annotationGroupId1'],
+    };
     const storeState = { takeoffOrchestrator: { deleteTakeoffInformation: expected } };
     const result = takeoffOrchestratorQuery.getDeleteTakeoffInformation(storeState);
 
@@ -55,13 +59,5 @@ describe('TakeoffOrchestrator Selectors', () => {
     const result = takeoffOrchestratorQuery.getDeleteErrorInformation(storeState);
 
     expect(result).toEqual(deleteErrorInformation);
-  });
-  
-  it("getUpdateScaleInformation() should return the value of 'updateScaleInformation'", () => {
-    const updateScaleInformation = {success: true};
-    const storeState = { takeoffOrchestrator: { updateScaleInformation: updateScaleInformation } };
-    const result = takeoffOrchestratorQuery.getUpdateScaleInformation(storeState);
-
-    expect(result).toEqual(updateScaleInformation);
   });
 });

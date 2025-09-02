@@ -184,7 +184,6 @@ import LogRocket from 'logrocket';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
 import * as env from '../environments/environment';
-import { FeatureFlags } from '../hcui-flags';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { OrchestrationEffects } from './+state/orchestration.effects';
@@ -447,26 +446,20 @@ const providers: EnvironmentProviders | Provider = [
   },
   { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
   provideDrawingsConfig(() => {
-    const featureFlagsApi = inject(FeatureFlagsApi);
     const store = inject(Store);
-    const isScaleChangeEnabled = featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
 
     return {
       get handleScaleChange() {
-        if (isScaleChangeEnabled()) {
-          return (scale, drawingId, estimateId, multiplier) => {
-            store.dispatch(
-              handleScaleChangeRequested({
-                newScale: scale,
-                drawingId: drawingId,
-                estimateId: estimateId,
-                scaleMultiplier: multiplier,
-              })
-            );
-          };
-        } else {
-          return undefined;
-        }
+        return (scale, drawingId, estimateId, multiplier) => {
+          store.dispatch(
+            handleScaleChangeRequested({
+              newScale: scale,
+              drawingId: drawingId,
+              estimateId: estimateId,
+              scaleMultiplier: multiplier,
+            })
+          );
+        };
       },
     };
   }),

@@ -274,6 +274,95 @@ describe('CustomStoreProviderService', () => {
         expect(closeoutQuotesFacade.updateQuoteCost).toHaveBeenCalledWith('estimateId', 'quoteId', 100);
         expect(result).resolves.toEqual({ id: 'quoteId', cost: 100 }); // Returns id and updated values
       });
+
+      it('should update tax for the given quote if tax is provided and return promise with user updated values', () => {
+        const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+        jest.spyOn(closeoutQuotesFacade, 'updateQuoteTax');
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const customStore = subject.createCustomStore('estimateId');
+        subject.cachedItems = [<any>{
+          id: 'quoteId',
+          estimateId: 'estimateId',
+          tax: 10
+        }];
+
+        // Act
+        const result = customStore.update('quoteId', { tax: 100 });
+
+        // Quotes loaded, promise should resolve
+        expect(closeoutQuotesFacade.updateQuoteTax).toHaveBeenCalledWith('estimateId', 'quoteId', 100);
+        expect(result).resolves.toEqual({ id: 'quoteId', tax: 100 }); // Returns id and updated values
+      });
+
+      it('should update costAdjPercent for the given quote if costAdjPercent is provided and return promise with user updated values', () => {
+        const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+        jest.spyOn(closeoutQuotesFacade, 'updateQuoteCostAdjustment');
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const customStore = subject.createCustomStore('estimateId');
+        subject.cachedItems = [<any>{
+          id: 'quoteId',
+          estimateId: 'estimateId',
+          costAdjPercent: 5
+        }];
+
+        // Act
+        const result = customStore.update('quoteId', { costAdjPercent: 10 });
+
+        // Quotes loaded, promise should resolve
+        expect(closeoutQuotesFacade.updateQuoteCostAdjustment).toHaveBeenCalledWith('estimateId', 'quoteId', 10, undefined);
+        expect(result).resolves.toEqual({ id: 'quoteId', costAdjPercent: 10 }); // Returns id and updated values
+      });
+
+      it('should update costAdjAmount for the given quote if costAdjAmount is provided and return promise with user updated values', () => {
+        const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+        jest.spyOn(closeoutQuotesFacade, 'updateQuoteCostAdjustment');
+
+        const subject = TestBed.inject(CustomStoreProviderService);
+        const customStore = subject.createCustomStore('estimateId');
+        subject.cachedItems = [<any>{
+          id: 'quoteId',
+          estimateId: 'estimateId',
+          costAdjAmount: 50
+        }];
+
+        // Act
+        const result = customStore.update('quoteId', { costAdjAmount: 100 });
+
+        // Quotes loaded, promise should resolve
+        expect(closeoutQuotesFacade.updateQuoteCostAdjustment).toHaveBeenCalledWith('estimateId', 'quoteId', undefined, 100);
+        expect(result).resolves.toEqual({ id: 'quoteId', costAdjAmount: 100 }); // Returns id and updated values
+      });
+    });
+    it('should convert null costAdjPercent to 0 when updating quote', () => {
+      const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+      jest.spyOn(closeoutQuotesFacade, 'updateQuoteCostAdjustment');
+
+      const subject = TestBed.inject(CustomStoreProviderService);
+      const customStore = subject.createCustomStore('estimateId');
+
+      // Act
+      const result = customStore.update('quoteId', { costAdjPercent: null });
+
+      // Assert
+      expect(closeoutQuotesFacade.updateQuoteCostAdjustment).toHaveBeenCalledWith('estimateId', 'quoteId', 0, undefined);
+      expect(result).resolves.toEqual({ id: 'quoteId', costAdjPercent: null });
+    });
+
+    it('should convert null costAdjAmount to 0 when updating quote', () => {
+      const closeoutQuotesFacade = TestBed.inject(CloseoutQuotesFacade);
+      jest.spyOn(closeoutQuotesFacade, 'updateQuoteCostAdjustment');
+
+      const subject = TestBed.inject(CustomStoreProviderService);
+      const customStore = subject.createCustomStore('estimateId');
+
+      // Act
+      const result = customStore.update('quoteId', { costAdjAmount: null });
+
+      // Assert
+      expect(closeoutQuotesFacade.updateQuoteCostAdjustment).toHaveBeenCalledWith('estimateId', 'quoteId', undefined, 0);
+      expect(result).resolves.toEqual({ id: 'quoteId', costAdjAmount: null });
     });
 
     describe('Remove', () => {

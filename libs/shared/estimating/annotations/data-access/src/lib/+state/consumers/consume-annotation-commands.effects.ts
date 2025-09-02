@@ -78,4 +78,11 @@ export class ConsumeAnnotationCommandsEffects {
       map(([_, drawingId]) => AnnotationActions.loadDrawingAnnotations(drawingId))
     )
   );
+  
+  loadAnnotationGroupsForDrawing$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationCommands.loadAnnotationGroupsForDrawing),
+      map((action) => AnnotationActions.loadDrawingAnnotations(action.drawingId))
+    )
+  );
 }

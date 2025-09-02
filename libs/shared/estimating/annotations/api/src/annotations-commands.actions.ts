@@ -55,6 +55,10 @@ export const syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess = createActio
 );
 
 export const reloadAnnotationGroups = createAction('[Annotations API] Reload Annotation Groups');
+export const loadAnnotationGroupsForDrawing = createAction(
+  '[Annotations API] Load Annotation Groups For Drawing',
+  (drawingId: string) => ({ drawingId })
+);
 
 export const AnnotationCommands = {
   syncSaveAnnotationGroupsSuccess,
@@ -67,6 +71,7 @@ export const AnnotationCommands = {
   updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   reloadAnnotationGroups,
+  loadAnnotationGroupsForDrawing
 };
 
 const allAnnotationCommands = union(AnnotationCommands);

@@ -9,7 +9,7 @@ import {
   ViewChildren,
 } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { Observable, skip, Subject, takeUntil, take, combineLatest, filter} from 'rxjs';
+import { Observable, skip, Subject, takeUntil, take, combineLatest, filter } from 'rxjs';
 import { ProductSelectionService } from '../../services/product-selection.service';
 import { SearchService } from '../../services/search.service';
 import { ProductsViewTypes, Filters, Schedule } from '@hcworkspace/vendorweb3d/search/model';
@@ -74,6 +74,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   filtersData: Filters;
   selectedProducts: ProductDetails[] = [];
   productsPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
+  productsGlobalSelectionState: boolean | null; 
   hasExtendedAccess: boolean;
   productDetails$: Observable<ProductDetails>;
   areProductDetailsLoading$: Observable<boolean>;
@@ -134,6 +135,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToRouteFolderPopup();
     this.checkUserAccess();
     this.initDownloadNotifications();
+    this.initProductView();
 
     this.productDetails$ = this.productFacade.productDetails$;
     this.areProductDetailsLoading$ = this.productFacade.areProductDetailsLoading$;
@@ -178,7 +180,9 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
         this.areProductsLoading = products.loading;
         this.totalPages = products.totalPages;
         const itemIds = this.items.map((item) => item.id);
-        const selectedIdsOnPage = itemIds.filter((id) => this.selectedProducts.some((selectedProduct) => selectedProduct.id === id));
+        const selectedIdsOnPage = itemIds.filter((id) =>
+          this.selectedProducts.some((selectedProduct) => selectedProduct.id === id)
+        );
 
         if (selectedIdsOnPage.length > 0) {
           this.selectionService.selectAllProductsOnPage(selectedIdsOnPage, this.pageNumber);
@@ -231,7 +235,11 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       )
       .subscribe((selectedSchedule: Schedule) => {
         const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
-        this.queryParamsService.setTreeViewMode(valuesToRemove, selectedSchedule.schedulePath, selectedSchedule.manufProductLine);
+        this.queryParamsService.setTreeViewMode(
+          valuesToRemove,
+          selectedSchedule.schedulePath,
+          selectedSchedule.manufProductLine
+        );
         this.runScheduleFilter(selectedSchedule.manufProductLine);
       });
   }
@@ -247,6 +255,20 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
         this.items,
         this.pageNumber
       );
+
+      // This detemines the checkbox state of the mep-multi-select-checkbox
+      if (this.productsPageSelectionState) {
+        // checked (when all items on the page are selected)
+        this.productsGlobalSelectionState = this.productsPageSelectionState
+      }
+      else if (this.areTherePagesWithItems()) {
+        // indeterminate/null (there are items still selected on other pages)
+        this.productsGlobalSelectionState = null;
+      }
+      else {
+        // unchecked (no items selected on page) 
+        this.productsGlobalSelectionState = false;
+      }
     });
   }
 
@@ -262,15 +284,30 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     const selectedOnPage = [...(this.selectionService.selectedProductsPerPage[this.pageNumber] || [])];
     if ((event && !this.productsPageSelectionState) || (event === null && !selectedOnPage.length)) {
       this.pageNumber = 1;
-      const pageSizeCount = this.totalResultCount < this.maxPageSizeCount ? this.totalResultCount : this.maxPageSizeCount;
+      const pageSizeCount =
+        this.totalResultCount < this.maxPageSizeCount ? this.totalResultCount : this.maxPageSizeCount;
       this.loadProducts(this.searchKey, this.pageNumber, pageSizeCount);
     } else if (event === false) {
       this.areProductsLoading = true;
       this.deselectAll();
       setTimeout(() => {
         this.areProductsLoading = false;
-      });
+      }, 500);
     }
+  }
+
+  areTherePagesWithItems() {
+    const selectedItemsStateOnAllPages = [];
+    Object.keys(this.previousSelectedIndex).forEach((page) => {
+      selectedItemsStateOnAllPages.push(this.selectionService.getProductsPageSelectionState(this.items, +page)); 
+    })
+
+    for(let pageState = 0; pageState < selectedItemsStateOnAllPages.length; pageState++) {
+      if (selectedItemsStateOnAllPages[pageState] === null || selectedItemsStateOnAllPages[pageState] === true) {
+        return true; // there are still items selected on pages
+      }
+    } 
+    return false;
   }
 
   deselectAll(): void {
@@ -346,8 +383,10 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
   transformToFilters(filters: FiltersState): FilterParam[] {
     return Object.keys(filters)
-      .filter((key) => filters[key] !== DEFAULT_FILTER_VALUE && filters[key] !== '' && 
-        filters[key] !== null && key !== 'touched')
+      .filter(
+        (key) =>
+          filters[key] !== DEFAULT_FILTER_VALUE && filters[key] !== '' && filters[key] !== null && key !== 'touched'
+      )
       .map((key) => ({
         property: FILTERS_API_MAPPER_OBJ[key],
         values: [String(filters[key])],
@@ -411,13 +450,21 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.productsViewType === viewType) {
       return;
     }
-
-    this.productsViewType = viewType;
+    
+    this.searchFacade.setProductViewType(viewType);
 
     const scrollProductId =
       this.selectedProducts.length > 0 ? this.getFirstSelectedProductId() : this.getLastViewedProductId();
 
     this.scrollToProduct(scrollProductId);
+  }
+
+  initProductView(): void {
+    this.searchFacade.productViewType$.pipe(takeUntil(this.unsubscribe)).subscribe((storedViewType) => {
+      if (storedViewType && storedViewType !== this.productsViewType) {
+        this.productsViewType = storedViewType;
+      }
+    });
   }
 
   onPageChange(event: CustomEvent): void {
@@ -463,11 +510,10 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
         }, 0);
       });
     } else {
+      this.previousSelectedIndex[this.pageNumber] = index;
       this.selectionService.addToSelectedProductsPerPage(event.product.id, this.pageNumber);
       this.searchFacade.selectProductsWithFiles([event.product]);
     }
-
-    this.previousSelectedIndex[this.pageNumber] = index;
   }
 
   productSelectRemoved(event: { product: ProductDetails; isShiftPressed: boolean }, index: number): void {
