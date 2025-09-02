@@ -749,7 +749,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       this.isSplitDisabled = false;
       this.bottomContainerConfig.isContainerVisible = true;
       this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
-      this.refreshGridWithoutDataReload();
     }
   }
 
