@@ -19,7 +19,7 @@ describe(ModifyCellsComponent.name, () => {
   
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [FormsModule, RouterTestingModule, UiCommonModule, 
+      imports: [ModifyCellsComponent, FormsModule, RouterTestingModule, UiCommonModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -29,7 +29,7 @@ describe(ModifyCellsComponent.name, () => {
         }),
         HttpClientModule
       ],
-      declarations:[ModifyCellsComponent],
+      declarations:[],
       providers: [
       ]
     }).compileComponents();
