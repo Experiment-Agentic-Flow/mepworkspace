@@ -42,74 +42,85 @@ export class EstimateCloseoutLaborComponent implements OnInit {
     );
   }
 
-  aptrinsicHandleLaborChange(labor: LaborPayloadModel) {
+  public aptrinsicHandleLaborChange(labor: LaborPayloadModel): void {
     try {
-      this.value = null;
-      this.key = null;
-      this.index = -1;
-      // what's different
-      const ekp = diff(this.laborState, labor);
-      this.iterate(ekp);
+      this.resetChangeTracking();
+      const changes = diff(this.laborState, labor);
+      this.iterate(changes);
 
-      let bothPopulated = false;
-      let tableType = 'Average';
-      if (labor.rateType === LaborRateType.Crew) {
-        tableType = 'Calculated';
+      if (this.key === 'delete') {
+        return;
       }
 
-      if (this.key !== 'delete') {
-        if (this.key === 'burden') {
-          let changed = true;
-          if (labor.rateType === LaborRateType.Blended) {
-            if (this.laborState.blended.burden === 0) {
-              changed = false;
-            }
-            bothPopulated = labor.blended.burden !== 0 && labor.blended.fringe !== 0;
-          } else {
-            if (this.laborState.crewItemList[this.index].burden === 0) {
-              changed = false;
-            }
-            bothPopulated = labor.crewItemList[this.index].burden !== 0 && labor.crewItemList[this.index].fringe !== 0;
-          }
-          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeBurden, {
-            [aptrinsicEvents.TableType]: tableType,
-            [aptrinsicEvents.IsChange]: changed,
-            [aptrinsicEvents.Value]: this.value,
-            [aptrinsicEvents.AreBothPopulated]: bothPopulated,
-          });
-        }
+      const tableType = this.getTableType(labor.rateType);
 
-        if (this.key === 'fringe') {
-          let changed = true;
-          if (labor.rateType === LaborRateType.Blended) {
-            if (this.laborState.blended.fringe === 0) {
-              changed = false;
-            }
-            bothPopulated = labor.blended.burden !== 0 && labor.blended.fringe !== 0;
-          } else {
-            if (this.laborState.crewItemList[this.index].fringe === 0) {
-              changed = false;
-            }
-            bothPopulated = labor.crewItemList[this.index].burden !== 0 && labor.crewItemList[this.index].fringe !== 0;
-          }
-          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeFringe, {
-            [aptrinsicEvents.TableType]: tableType,
-            [aptrinsicEvents.IsChange]: changed,
-            [aptrinsicEvents.Value]: this.value,
-            [aptrinsicEvents.AreBothPopulated]: bothPopulated,
-          });
-        }
-
-        if (this.key === 'description') {
-          this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeCalcLaborName, {
-            [aptrinsicEvents.RowNum]: this.index,
-            [aptrinsicEvents.NewName]: this.value,
-          });
-        }
+      if (this.key === 'burden') {
+        this.trackBurdenChange(labor, tableType);
+      } else if (this.key === 'fringe') {
+        this.trackFringeChange(labor, tableType);
+      } else if (this.key === 'description') {
+        this.trackDescriptionChange();
       }
     } catch (e) {
       console.error('handle labor failure ' + e);
     }
+  }
+
+  private resetChangeTracking(): void {
+    this.value = null;
+    this.key = null;
+    this.index = -1;
+  }
+
+  private getTableType(rateType: LaborRateType): string {
+    return rateType === LaborRateType.Crew ? 'Calculated' : 'Average';
+  }
+
+  private trackBurdenChange(labor: LaborPayloadModel, tableType: string): void {
+    const isBlendedRateType = labor.rateType === LaborRateType.Blended;
+    const changed = this.wasValueChanged(isBlendedRateType, 'burden');
+    const bothPopulated = this.areBothFieldsPopulated(labor, isBlendedRateType);
+
+    this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeBurden, {
+      [aptrinsicEvents.TableType]: tableType,
+      [aptrinsicEvents.IsChange]: changed,
+      [aptrinsicEvents.Value]: this.value,
+      [aptrinsicEvents.AreBothPopulated]: bothPopulated,
+    });
+  }
+
+  private trackFringeChange(labor: LaborPayloadModel, tableType: string): void {
+    const isBlendedRateType = labor.rateType === LaborRateType.Blended;
+    const changed = this.wasValueChanged(isBlendedRateType, 'fringe');
+    const bothPopulated = this.areBothFieldsPopulated(labor, isBlendedRateType);
+
+    this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeFringe, {
+      [aptrinsicEvents.TableType]: tableType,
+      [aptrinsicEvents.IsChange]: changed,
+      [aptrinsicEvents.Value]: this.value,
+      [aptrinsicEvents.AreBothPopulated]: bothPopulated,
+    });
+  }
+
+  private trackDescriptionChange(): void {
+    this.aptrinsic.aptrinsicTrack(aptrinsicEvents.CL_ChangeCalcLaborName, {
+      [aptrinsicEvents.RowNum]: this.index,
+      [aptrinsicEvents.NewName]: this.value,
+    });
+  }
+
+  private wasValueChanged(isBlendedRateType: boolean, fieldName: 'burden' | 'fringe'): boolean {
+    if (isBlendedRateType) {
+      return this.laborState.blended[fieldName] !== 0;
+    }
+    return this.laborState.crewItemList[this.index][fieldName] !== 0;
+  }
+
+  private areBothFieldsPopulated(labor: LaborPayloadModel, isBlendedRateType: boolean): boolean {
+    if (isBlendedRateType) {
+      return labor.blended.burden !== 0 && labor.blended.fringe !== 0;
+    }
+    return labor.crewItemList[this.index].burden !== 0 && labor.crewItemList[this.index].fringe !== 0;
   }
 
   iterate(obj) {
