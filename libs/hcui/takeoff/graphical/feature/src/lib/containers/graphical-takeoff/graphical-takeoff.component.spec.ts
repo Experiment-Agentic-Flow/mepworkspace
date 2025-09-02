@@ -235,6 +235,7 @@ describe('GraphicalTakeoffComponent', () => {
     drawingsApi = MockService(DrawingsApi, {
       isChangeScaleInProgress$: of(false),
       showSpinnerDuringScaleChange: true,
+      selectedDrawing$: of({} as Drawing),
     });
     spyOnAllFunctions(drawingsApi);
 
@@ -745,7 +746,7 @@ describe('GraphicalTakeoffComponent', () => {
         isDigitalDrawing: false,
         name: 'name',
       } as Drawing;
-      stateService.selectedDrawing$ = of(drawing);
+      drawingsApi.selectedDrawing$ = of(drawing);
       jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
@@ -760,7 +761,7 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
         scaleId: 'scaleId',
       } as Drawing;
-      stateService.selectedDrawing$ = of(drawing);
+      drawingsApi.selectedDrawing$ = of(drawing);
       jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
@@ -774,7 +775,7 @@ describe('GraphicalTakeoffComponent', () => {
           scaleId: 'scaleId',
           isDigitalDrawing: true,
         } as Drawing);
-        stateService.selectedDrawing$ = selectedDrawingSubject;
+        drawingsApi.selectedDrawing$ = selectedDrawingSubject;
         jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
         createComponent();
@@ -801,7 +802,7 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
         scaleId: 'scaleId',
       } as Drawing;
-      stateService.selectedDrawing$ = of(drawing);
+      drawingsApi.selectedDrawing$ = of(drawing);
       jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
@@ -817,7 +818,7 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
         scaleId: 'scaleId',
       } as Drawing;
-      stateService.selectedDrawing$ = of(drawing);
+      drawingsApi.selectedDrawing$ = of(drawing);
 
       createComponent();
 
@@ -826,7 +827,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should close the bottom panel for drawing without scale', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
-      stateService.selectedDrawing$ = selectedDrawingSubject;
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject;
       jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
@@ -888,7 +889,7 @@ describe('GraphicalTakeoffComponent', () => {
       it(`should ${testCase.expectedResult ? 'open and enable' : 'close and disable'} the bottom panel when is scale is set is ${!!testCase.scaleId}
         and is digital drawing is ${testCase.isDigitalDrawing} and linkingProgress is ${testCase.linkingProgress}`, () => {
         const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
-        stateService.selectedDrawing$ = selectedDrawingSubject;
+        drawingsApi.selectedDrawing$ = selectedDrawingSubject;
         jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(testCase.linkingProgress));
 
         createComponent();
@@ -2438,6 +2439,75 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.activeContainer).toBe(testCase);
         expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
       });
+    });
+  });
+
+  describe('isDrawingEquivalent', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should return false when drawing IDs are different', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+      const currDrawing = { id: 'drawing2', scaleId: 'scale1' } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return true when drawings are identical', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+      const currDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false when scale status changes from not set to set', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: NOT_SET_SCALE_ID } as Drawing;
+      const currDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when scale status changes from set to not set', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+      const currDrawing = { id: 'drawing1', scaleId: NOT_SET_SCALE_ID } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when scale is removed', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+      const currDrawing = { id: 'drawing1', scaleId: null } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return true when both drawings have no scale', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: null } as Drawing;
+      const currDrawing = { id: 'drawing1', scaleId: null } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(true);
+    });
+
+    it('should handle undefined drawings gracefully', () => {
+      const prevDrawing = undefined;
+      const currDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(false);
     });
   });
 
