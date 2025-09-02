@@ -292,4 +292,19 @@ describe('AssembliesService', () => {
     expect(testRequest.request.method).toEqual('POST');
     expect(emits[0]).toBeTruthy();
   });
+
+   describe('getDesignationUsageCount', () => {
+    it('should get designation usage count', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result = [];
+      assembliesService.getDesignationUsageCount('designationId').subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://assemblies.service/designations/usage-count/designationId');
+      request.flush('');
+      expect(request.request.method).toEqual('GET');
+      expect(result.length).toEqual(1);
+    });
+  });
 });

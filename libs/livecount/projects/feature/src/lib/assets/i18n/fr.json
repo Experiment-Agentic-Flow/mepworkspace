@@ -1,0 +1,6 @@
+{
+  "deleteProjectsConfirmationTitle": "Supprimer le projet",
+  "deleteProjectsConfirmationMessage": "La suppression de ce projet entraînera également la suppression des données du projet dans Trimble Connect.<br/> <br/>Cette action ne peut pas être annulée. Êtes-vous sûr de vouloir continuer ?",
+  "deleteProjectsConfirmationButton": "Supprimer le projet",
+  "deleteProjectsCancelButton": "Annuler"
+}

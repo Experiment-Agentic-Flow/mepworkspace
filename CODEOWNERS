@@ -9,7 +9,7 @@ CODEOWNERS.destination_branch_pattern develop
 @@@Phoenix                dan_roberts@trimble.com neil_clayton@trimble.com richard_klopfer@trimble.com william_peck@trimble.com karen_hughes@trimble.com
 @@@Willow                 alex_neacsu@trimble.com anca_handaric@trimble.com danut_iarca@trimble.com satbir_bains@trimble.com vijayabaskar_e@trimble.com
 @@@Quantum                andra_musca@trimble.com ioana_chiriacescu@trimble.com luizagabriela_lazaschievici@trimble.com radu_andrei@trimble.com nicoleta_hermeneanu@trimble.com nicolae_tipeiu@trimble.com george_trasca@trimble.com
-@@@Analytics              rekha_bhupatiraju@trimble.com ron_niave@trimble.com menita_subramanian@trimble.com sonaz_jazny@trimble.com
+@@@Analytics              ron_niave@trimble.com menita_subramanian@trimble.com sonaz_jazny@trimble.com
 @@@Twine                  gayathri_manivannan@trimble.com saisree_krishnarajendran@trimble.com dan_roberts@trimble.com richard_klopfer@trimble.com vasistan_shakkaravarthi@trimble.com
 @@@Atom                   sergiu_solomon@trimble.com rich_olson@trimble.com george_folea@trimble.com mariamagdalena_marin@trimble.com
 @@@Rocket                 lachlan_crawford@trimble.com damian_fernandes@trimble.com
