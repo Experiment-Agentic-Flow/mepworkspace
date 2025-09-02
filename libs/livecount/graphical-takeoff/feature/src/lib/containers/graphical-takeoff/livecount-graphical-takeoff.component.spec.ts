@@ -9,9 +9,9 @@ import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/gr
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
@@ -25,7 +25,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   let drawingCompareApi: DrawingCompareApi;
   let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let navigationFacade: NavigationFacade;
-  let toastService: ToastService;
+  let toastService: MepToastService;
   let translocoService: TranslocoService;
 
   let component: LiveCountGraphicalTakeoffComponent;
@@ -35,7 +35,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     navigationFacade = MockService(NavigationFacade);
     spyOnAllFunctions(navigationFacade);
 
-    toastService = MockService(ToastService);
+    toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
 
     annotationsApi = MockService(AnnotationsApi, {
@@ -76,7 +76,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       providers: [
         { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: NavigationFacade, useValue: navigationFacade },
-        { provide: ToastService, useValue: toastService },
+        { provide: MepToastService, useValue: toastService },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
@@ -195,7 +195,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   });
 
   describe('takeoff in progress', () => {
-    it('should display linkExistingTakeoff snackbar', () => {
+    it('should display setDrawAndLinkNewAnnotation snackbar', () => {
       jest.spyOn(graphicalTakeoffApi, 'takeoffInProgress$', 'get').mockReturnValue(
         of({
           takeoffId: 'takeoffId',
@@ -207,7 +207,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(drawingCanvasSnackbarService.toggleLinkExistingTakeoff).toHaveBeenCalledWith(true);
+      expect(drawingCanvasSnackbarService.setDrawAndLinkNewAnnotation).toHaveBeenCalledWith(true);
     });
 
     it('should display linkToEstimating snackbar', () => {
@@ -222,7 +222,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(drawingCanvasSnackbarService.toggleLinkToEstimating).toHaveBeenCalledWith(true);
+      expect(drawingCanvasSnackbarService.setLinkToEstimating).toHaveBeenCalledWith(true);
     });
 
     it('should hide linkTakeoff snackbars when takeoff is not in progress', () => {
@@ -232,8 +232,8 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(drawingCanvasSnackbarService.toggleLinkExistingTakeoff).toHaveBeenCalledWith(false);
-      expect(drawingCanvasSnackbarService.toggleLinkToEstimating).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.setDrawAndLinkNewAnnotation).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.setLinkToEstimating).toHaveBeenCalledWith(false);
     });
   });
 });

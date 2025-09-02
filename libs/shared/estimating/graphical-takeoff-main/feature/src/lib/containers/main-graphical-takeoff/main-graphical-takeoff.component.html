@@ -189,13 +189,15 @@
   <mep-iso-quantity-popup></mep-iso-quantity-popup>
 
   <mep-snackbar
-    *ngIf="snackbarService.linkExistingTakeoffConfig"
-    [config]="snackbarService.linkExistingTakeoffConfig"
+    *ngIf="snackbarService.drawAndLinkNewAnnotationConfig"
+    [config]="snackbarService.drawAndLinkNewAnnotationConfig"
+    (snackbarCancel)="drawOrLinkToExistingAnnotation()"
   ></mep-snackbar>
 
   <mep-snackbar
     *ngIf="snackbarService.linkToEstimatingConfig"
     [config]="snackbarService.linkToEstimatingConfig"
+    (snackbarCancel)="drawOrLinkToExistingAnnotation()"
   ></mep-snackbar>
 
   <dx-popup

@@ -12,7 +12,7 @@ export class DrawingCanvasSnackbarService {
   annotationLinkConfig: SnackbarConfig = null;
   annotationMergeConfig: SnackbarConfig = null;
   annotationSplitConfig: SnackbarConfig = null;
-  linkExistingTakeoffConfig: SnackbarConfig = null;
+  drawAndLinkNewAnnotationConfig: SnackbarConfig = null;
   linkToEstimatingConfig: SnackbarConfig = null;
   multiPageRunSelectConfig: SnackbarConfig = null;
   multiPageRunInProgressConfig: SnackbarConfig = null;
@@ -25,9 +25,13 @@ export class DrawingCanvasSnackbarService {
     if (isShown) {
       this.linkedViewFirstConfig = {
         id: SnackbarNames.LinkedViewFirstStep,
-        content: this.translocoService.translate('sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.content'),
+        content: this.translocoService.translate(
+          'sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.content'
+        ),
         type: 'snack-info',
-        cancelBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.cancelButton'),
+        cancelBtnText: this.translocoService.translate(
+          'sharedGraphicalTakeoffFeature.linkedView.firstStepInstructions.cancelButton'
+        ),
       };
     } else {
       this.linkedViewFirstConfig = null;
@@ -38,10 +42,16 @@ export class DrawingCanvasSnackbarService {
     if (isShown) {
       this.linkedViewSecondConfig = {
         id: SnackbarNames.LinkedViewSecondStep,
-        content: this.translocoService.translate('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.content'),
+        content: this.translocoService.translate(
+          'sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.content'
+        ),
         type: 'snack-info',
-        okBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.nextButton'),
-        cancelBtnText: this.translocoService.translate('sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.cancelButton'),
+        okBtnText: this.translocoService.translate(
+          'sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.nextButton'
+        ),
+        cancelBtnText: this.translocoService.translate(
+          'sharedGraphicalTakeoffFeature.linkedView.secondStepInstructions.cancelButton'
+        ),
       };
     } else {
       this.linkedViewSecondConfig = null;
@@ -90,28 +100,26 @@ export class DrawingCanvasSnackbarService {
     }
   }
 
-  toggleLinkExistingTakeoff(isShown) {
-    if (isShown) {
-      this.linkExistingTakeoffConfig = {
-        id: SnackbarNames.LinkExistingTakeoff,
-        content: this.translocoService.translate('sharedAnnotations.linkTakeoff.linkExistingTakeoffAnnotationToast'),
-        type: 'snack-info',
-      };
-    } else {
-      this.linkExistingTakeoffConfig = null;
-    }
+  setDrawAndLinkNewAnnotation(isShown: boolean) {
+    this.drawAndLinkNewAnnotationConfig = isShown
+      ? {
+          id: SnackbarNames.DrawAndLinkNewAnnotation,
+          content: this.translocoService.translate('sharedAnnotations.linkTakeoff.drawAndLinkNewAnnotationToast'),
+          type: 'snack-info',
+          cancelBtnText: this.translocoService.translate('sharedAnnotations.linkTakeoff.cancel'),
+        }
+      : null;
   }
 
-  toggleLinkToEstimating(isShown) {
-    if (isShown) {
-      this.linkToEstimatingConfig = {
-        id: SnackbarNames.LinkToEstimating,
-        content: this.translocoService.translate('sharedAnnotations.linkTakeoff.linkToEstimatingToast'),
-        type: 'snack-info',
-      };
-    } else {
-      this.linkToEstimatingConfig = null;
-    }
+  setLinkToEstimating(isShown: boolean) {
+    this.linkToEstimatingConfig = isShown
+      ? {
+          id: SnackbarNames.LinkToEstimating,
+          content: this.translocoService.translate('sharedAnnotations.linkTakeoff.linkToEstimatingToast'),
+          type: 'snack-info',
+          cancelBtnText: this.translocoService.translate('sharedAnnotations.linkTakeoff.cancel'),
+        }
+      : null;
   }
 
   toggleMultiPageRunSelect(isShown) {
@@ -159,8 +167,8 @@ export class DrawingCanvasSnackbarService {
     this.toggleAnnotationLink(false);
     this.toggleAnnotationMerge(false);
     this.toggleAnnotationSplit(false);
-    this.toggleLinkExistingTakeoff(false);
-    this.toggleLinkToEstimating(false);
+    this.setDrawAndLinkNewAnnotation(false);
+    this.setLinkToEstimating(false);
     this.toggleMultiPageRunSelect(false);
     this.toggleMultiPageRunInProgress(false);
     this.toggleMultiPageRunNoScale(false);

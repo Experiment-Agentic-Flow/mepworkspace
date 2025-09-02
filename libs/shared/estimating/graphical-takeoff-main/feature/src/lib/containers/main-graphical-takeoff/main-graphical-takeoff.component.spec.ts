@@ -35,6 +35,7 @@ import {
   AutocountContext,
   AutocountContextType,
   PatternSearchArea,
+  SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingCompareSetupContainerComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -152,6 +153,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       toggleLeftCanvasPanel: jest.fn(),
       setRightCanvasPanel: jest.fn(),
       closeRightCanvasPanel: jest.fn(),
+      cancelRun: jest.fn(),
       canvasTool: signal<CanvasTool>(undefined),
       get splitMode() {
         return signal(undefined);
@@ -1653,6 +1655,14 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.onManageSymbolPointsCancelled();
 
       expect(symbolPointsApi.activeContext()).toEqual({ type: SymbolPointContextType.none });
+    });
+  });
+
+  describe('drawOrLinkToExistingAnnotation', () => {
+    it('should cancel the run', () => {
+      createComponent().drawOrLinkToExistingAnnotation();
+
+      expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(false);
     });
   });
 
