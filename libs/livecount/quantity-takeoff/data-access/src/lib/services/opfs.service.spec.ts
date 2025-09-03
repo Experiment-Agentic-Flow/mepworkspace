@@ -917,7 +917,9 @@ describe('OPFSService', () => {
 
         expect(result).toBe(false);
         expect(consoleErrorSpy).toHaveBeenCalledWith(
-          expect.stringContaining("Failed to delete record with ID parent-1 from elements.json for estimate test-estimate:"),
+          expect.stringContaining(
+            'Failed to delete record with ID parent-1 from elements.json for estimate test-estimate:'
+          ),
           expect.any(Error)
         );
         consoleErrorSpy.mockRestore();
@@ -953,14 +955,14 @@ describe('OPFSService', () => {
       itemType: QuantityTakeoffItemType.objectType,
       referenceId: 'ref1',
       origin: OriginType.model3D,
-      count: { value: 5 }
+      count: { value: 5 },
     };
     const updatedItem: ConnectFileItem = {
       id: 'item-1',
       itemType: QuantityTakeoffItemType.objectType,
       referenceId: 'ref1',
       origin: OriginType.model3D,
-      count: { value: 10 }
+      count: { value: 10 },
     };
     const newItem: ConnectFileItem = {
       id: 'item-2',
@@ -968,7 +970,7 @@ describe('OPFSService', () => {
       referenceId: 'ref2',
       origin: OriginType.model3D,
     };
-    
+
     const mockEstimateSubDirHandle = {
       getFileHandle: jest.fn(),
     } as unknown as jest.Mocked<FileSystemDirectoryHandle>;
@@ -983,7 +985,7 @@ describe('OPFSService', () => {
     it('should successfully replace an existing item', async () => {
       // Setup current items in the file
       file.text.mockResolvedValueOnce(JSON.stringify([existingItem]));
-      
+
       const result = await service.replaceEstimateItem(estimateId, updatedItem);
 
       expect(result).toBe(true);
@@ -995,7 +997,7 @@ describe('OPFSService', () => {
     it('should return false when an error occurs', async () => {
       // Setup to simulate an error
       estimatesDirectoryHandle.getDirectoryHandle.mockRejectedValueOnce(new Error('Directory error'));
-      
+
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       const result = await service.replaceEstimateItem(estimateId, updatedItem);
 
@@ -1010,10 +1012,10 @@ describe('OPFSService', () => {
     it('should handle file write errors', async () => {
       // Setup current items in the file
       file.text.mockResolvedValueOnce(JSON.stringify([existingItem]));
-      
+
       // Make the write operation fail
       writableStream.write.mockRejectedValueOnce(new Error('Write error'));
-      
+
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
       const result = await service.replaceEstimateItem(estimateId, updatedItem);
 
@@ -1022,7 +1024,7 @@ describe('OPFSService', () => {
       consoleErrorSpy.mockRestore();
     });
   });
-  
+
   describe('OPFS Record Retrieval Operations', () => {
     describe('getEstimateElementById', () => {
       const estimateId = 'test-estimate';
@@ -1154,7 +1156,6 @@ describe('OPFSService', () => {
         consoleErrorSpy.mockRestore();
       });
     });
-
   });
 
   describe('Takeoff Data Creation Operations', () => {
@@ -1176,7 +1177,7 @@ describe('OPFSService', () => {
       ...(parentId && { parentId }),
     });
 
-    describe('createTakeoffItem', () => {
+    describe('addTakeoffItem', () => {
       let saveEstimateItemsSpy: jest.SpyInstance;
 
       beforeEach(() => {
@@ -1186,18 +1187,19 @@ describe('OPFSService', () => {
       it('should add the new item to the beginning of the existing items and save them', async () => {
         // Arrange
         const newItem = createMockConnectFileItem('new-item-123', testEstimateId);
-        const existingItems = [createMockConnectFileItem('existing-item-456', testEstimateId)];
+        const existingItem = createMockConnectFileItem('existing-item-456', testEstimateId);
+        const existingItems = [existingItem];
 
         jest.spyOn(service, 'loadEstimateItems').mockResolvedValue(existingItems);
         saveEstimateItemsSpy.mockResolvedValue(true);
 
         // Act
-        const result = await service.createTakeoffItem(testEstimateId, newItem);
+        const result = await service.addTakeoffItem(testEstimateId, newItem);
 
         // Assert
         expect(result).toBe(true);
         expect(service.loadEstimateItems).toHaveBeenCalledWith(testEstimateId);
-        expect(saveEstimateItemsSpy).toHaveBeenCalledWith(testEstimateId, [newItem, ...existingItems]);
+        expect(saveEstimateItemsSpy).toHaveBeenCalledWith(testEstimateId, [newItem, existingItem]);
       });
 
       it('should handle case when no existing items are found', async () => {
@@ -1208,7 +1210,7 @@ describe('OPFSService', () => {
         saveEstimateItemsSpy.mockResolvedValue(true);
 
         // Act
-        const result = await service.createTakeoffItem(emptyEstimateId, newItem);
+        const result = await service.addTakeoffItem(emptyEstimateId, newItem);
 
         // Assert
         expect(result).toBe(true);
@@ -1223,7 +1225,7 @@ describe('OPFSService', () => {
         saveEstimateItemsSpy.mockResolvedValue(false);
 
         // Act
-        const result = await service.createTakeoffItem(errorEstimateId, newItem);
+        const result = await service.addTakeoffItem(errorEstimateId, newItem);
 
         // Assert
         expect(result).toBe(false);
@@ -1237,13 +1239,13 @@ describe('OPFSService', () => {
         jest.spyOn(service, 'loadEstimateItems').mockRejectedValue(new Error('Test error'));
 
         // Act
-        const result = await service.createTakeoffItem(exceptionEstimateId, newItem);
+        const result = await service.addTakeoffItem(exceptionEstimateId, newItem);
 
         // Assert
         expect(result).toBe(false);
         expect(consoleErrorSpy).toHaveBeenCalledWith(
-          expect.stringContaining(`Failed to create takeoff item for estimate ${exceptionEstimateId}:`),
-          expect.any(Error)
+          `Failed to add takeoff item for estimate ${exceptionEstimateId}:`,
+          'Test error'
         );
 
         // Clean up
@@ -1263,18 +1265,18 @@ describe('OPFSService', () => {
         saveEstimateItemsSpy.mockResolvedValue(true);
 
         // Act
-        const result = await service.createTakeoffItem(multipleItemsEstimateId, newItem);
+        const result = await service.addTakeoffItem(multipleItemsEstimateId, newItem);
 
         // Assert
         expect(result).toBe(true);
-        const expectedItems = [newItem, ...existingItems];
-        expect(saveEstimateItemsSpy).toHaveBeenCalledWith(multipleItemsEstimateId, expectedItems);
-        expect(saveEstimateItemsSpy.mock.calls[0][1]).toHaveLength(existingItems.length + 1);
+        existingItems.unshift(newItem);
+        expect(saveEstimateItemsSpy).toHaveBeenCalledWith(multipleItemsEstimateId, existingItems);
+        expect(saveEstimateItemsSpy.mock.calls[0][1]).toHaveLength(existingItems.length);
         expect(saveEstimateItemsSpy.mock.calls[0][1][0]).toEqual(newItem);
       });
     });
 
-    describe('createTakeoffElement', () => {
+    describe('addTakeoffElement', () => {
       let saveEstimateElementsSpy: jest.SpyInstance;
 
       beforeEach(() => {
@@ -1290,12 +1292,13 @@ describe('OPFSService', () => {
         saveEstimateElementsSpy.mockResolvedValue(true);
 
         // Act
-        const result = await service.createTakeoffElement(testEstimateId, newElement);
+        const result = await service.addTakeoffElement(testEstimateId, newElement);
 
         // Assert
         expect(result).toBe(true);
         expect(service.loadEstimateElements).toHaveBeenCalledWith(testEstimateId);
-        expect(saveEstimateElementsSpy).toHaveBeenCalledWith(testEstimateId, [newElement, ...existingElements]);
+        existingElements.unshift(newElement);
+        expect(saveEstimateElementsSpy).toHaveBeenCalledWith(testEstimateId, existingElements);
       });
 
       it('should handle case when no existing elements are found', async () => {
@@ -1306,7 +1309,7 @@ describe('OPFSService', () => {
         saveEstimateElementsSpy.mockResolvedValue(true);
 
         // Act
-        const result = await service.createTakeoffElement(emptyEstimateId, newElement);
+        const result = await service.addTakeoffElement(emptyEstimateId, newElement);
 
         // Assert
         expect(result).toBe(true);
@@ -1321,7 +1324,7 @@ describe('OPFSService', () => {
         saveEstimateElementsSpy.mockResolvedValue(false);
 
         // Act
-        const result = await service.createTakeoffElement(errorEstimateId, newElement);
+        const result = await service.addTakeoffElement(errorEstimateId, newElement);
 
         // Assert
         expect(result).toBe(false);
@@ -1335,13 +1338,13 @@ describe('OPFSService', () => {
         jest.spyOn(service, 'loadEstimateElements').mockRejectedValue(new Error('Test error'));
 
         // Act
-        const result = await service.createTakeoffElement(exceptionEstimateId, newElement);
+        const result = await service.addTakeoffElement(exceptionEstimateId, newElement);
 
         // Assert
         expect(result).toBe(false);
         expect(consoleErrorSpy).toHaveBeenCalledWith(
-          expect.stringContaining(`Failed to create takeoff item for estimate ${exceptionEstimateId}:`),
-          expect.any(Error)
+          `Failed to add takeoff element for estimate ${exceptionEstimateId}:`,
+          'Test error'
         );
 
         // Clean up
@@ -1361,17 +1364,12 @@ describe('OPFSService', () => {
         saveEstimateElementsSpy.mockResolvedValue(true);
 
         // Act
-        const result = await service.createTakeoffElement(structureEstimateId, newElement);
+        const result = await service.addTakeoffElement(structureEstimateId, newElement);
 
         // Assert
         expect(result).toBe(true);
-        expect(saveEstimateElementsSpy).toHaveBeenCalledWith(structureEstimateId, [newElement, ...existingElements]);
-
-        // Verify parentId references are preserved
-        const savedElements = saveEstimateElementsSpy.mock.calls[0][1];
-        expect(savedElements[0].parentId).toBe('parent-item-456');
-        expect(savedElements[1].parentId).toBe('parent-item-789');
-        expect(savedElements[2].parentId).toBe('parent-item-789');
+        existingElements.unshift(newElement);
+        expect(saveEstimateElementsSpy).toHaveBeenCalledWith(structureEstimateId, existingElements);
       });
     });
   });

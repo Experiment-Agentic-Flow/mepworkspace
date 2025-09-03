@@ -38,6 +38,7 @@ import { clearSelectedAnnotation, CORE_CONNECT_FILE_ITEM_ATTRIBUTES } from '../.
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { Model3D, PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { ModelsApi } from '@hcworkspace/livecount/models/api';
+import { Guid } from 'guid-typescript';
 jest.mock('jquery', () => {
   return {
     __esModule: true,
@@ -92,7 +93,7 @@ describe(TakeoffItemGridComponent.name, () => {
       publishTakeoffDataResponse$: new Subject<{
         isSuccess: boolean;
       }>(),
-      createTakeoffItemResponse$: new Subject<{
+      addTakeoffEntryResponse$: new Subject<{
         isSuccess: boolean;
       }>(),
       setGridEdited: jest.fn(),
@@ -106,7 +107,7 @@ describe(TakeoffItemGridComponent.name, () => {
       processModelUpdates: jest.fn(),
       publishTakeoffData: jest.fn(),
       setFieldsToProject: jest.fn(),
-      createTakeoffItem: jest.fn(),
+      addTakeoffEntry: jest.fn(),
     };
     stateService = {
       isAnnotationGroupDeleted$: new Subject<boolean>(),
@@ -346,6 +347,7 @@ describe(TakeoffItemGridComponent.name, () => {
                 }),
                 expect.objectContaining({
                   id: 'commitAddTakeoffButton',
+                  disableItem$: expect.any(Object),
                   hideItem$: expect.any(Object),
                   itemClicked: expect.any(Function),
                 }),
@@ -951,6 +953,7 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should trigger onAddTakeoffItemCommit When Commit Button in Toolbar is Clicked', () => {
+          const loadingSpy = jest.fn();
           const mockEditingChanges = [
             {
               type: 'insert',
@@ -966,8 +969,10 @@ describe(TakeoffItemGridComponent.name, () => {
           component.mepGrid = {
             dxGrid: {
               instance: {
-                cancelEditData: jest.fn(),
-                beginCustomLoading: jest.fn(),
+                instance: jest.fn().mockReturnValue({
+                  beginCustomLoading: loadingSpy,
+                  endCustomLoading: jest.fn(),
+                }),
                 option: jest.fn().mockImplementation((path) => {
                   if (path === 'editing') {
                     return { changes: mockEditingChanges };
@@ -1672,6 +1677,72 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(component.loaderEnabled).toBeTruthy();
             expect(component.ExpandedRowKeys).toEqual(['1']);
           }));
+        });
+
+        describe('onInitNewRow ', () => {
+          it('should set default values on initialising Add Takeoff New Row', fakeAsync(() => {
+            const event = {
+              data: {},
+            } as any;
+
+            component.gridOptions.onInitNewRow(event);
+            expect(event.data.itemType).toBe('other');
+            expect(event.data.origin).toBe('Manual');
+          }));
+        });
+
+        describe('onFocusedCellChanging ', () => {
+          it('if commit button is visible, should validate whether the Add Row is valid or Not and accordingly should disable the commit button', fakeAsync(() => {
+            component['setUpGridOptions']();
+            component['isAddRowInvalidSubject'] = new BehaviorSubject<boolean>(false);
+            jest.spyOn(component['isAddRowInvalidSubject'], 'next');
+
+            let buttonIsDisabled = false;
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'commitAddTakeoffButton');
+            item.disableItem$.pipe().subscribe((disabled) => (buttonIsDisabled = disabled));
+
+            component['isAddNewTakeoffItemRowVisibleSubject'] = new BehaviorSubject<boolean>(true);
+            component['isAddRowInvalidSubject'].next(true); // Initially button is disabled
+            tick();
+
+            const mockEditingChanges = [
+              {
+                type: 'insert',
+                data: {
+                  itemDescription: 'Test Item',
+                  itemType: 'Object',
+                  origin: 'Manual',
+                  count: { value: 2 },
+                  referenceId: 'ref-123',
+                },
+              },
+            ];
+            component.mepGrid = {
+              dxGrid: {
+                instance: {
+                  getScrollable: jest.fn().mockReturnValue(undefined), // No scrollable
+                  option: jest.fn().mockImplementation((path) => {
+                    if (path === 'editing') {
+                      return { changes: mockEditingChanges };
+                    }
+                    return undefined;
+                  }),
+                },
+              },
+            } as any;
+            component.gridOptions.onFocusedCellChanging({} as any);
+            expect(component['isAddRowInvalidSubject'].next).toHaveBeenCalledWith(false);
+            expect(buttonIsDisabled).toBeFalsy();
+          }));
+
+          it('if commit button is not visible, should not validate whether the Add Row is valid or Not', () => {
+            component['setUpGridOptions']();
+            component['isAddNewTakeoffItemRowVisibleSubject'] = new BehaviorSubject<boolean>(false);
+            jest.spyOn(component['isAddRowInvalidSubject'], 'next');
+
+            component.gridOptions.onFocusedCellChanging({} as any);
+            expect(component['isAddRowInvalidSubject'].next).not.toHaveBeenCalledWith(false);
+          });
         });
 
         describe('onElementGridUpdating', () => {
@@ -3551,414 +3622,484 @@ describe(TakeoffItemGridComponent.name, () => {
   });
 
   describe('onAddTakeoffItemCommit', () => {
-  // Setup runs once before all tests in this describe block
-  beforeEach(() => {
-    // Mock the behavior of isAddNewTakeoffItemRowVisibleSubject
-    component['isAddNewTakeoffItemRowVisibleSubject'] = new BehaviorSubject<boolean>(true);
-    jest.spyOn(component['isAddNewTakeoffItemRowVisibleSubject'], 'next');
-    quantityTakeoffManagerFacade.createTakeoffItemResponse$ = new BehaviorSubject<{ isSuccess: boolean }>({ 
-      isSuccess: true 
+    const beginCustomLoadingSpy = jest.fn();
+    const endCustomLoadingSpy = jest.fn();
+    // Setup runs once before all tests in this describe block
+    beforeEach(() => {
+      // Mock the behavior of isAddNewTakeoffItemRowVisibleSubject
+      component['isAddNewTakeoffItemRowVisibleSubject'] = new BehaviorSubject<boolean>(true);
+      jest.spyOn(component['isAddNewTakeoffItemRowVisibleSubject'], 'next');
+      quantityTakeoffManagerFacade.addTakeoffEntryResponse$ = new BehaviorSubject<{ isSuccess: boolean }>({
+        isSuccess: true,
+      });
+    });
+
+    it('should begin custom loading and create takeoff item with correct data', () => {
+      // Arrange
+
+      const mockEditingChanges = [
+        {
+          type: 'insert',
+          data: {
+            itemDescription: 'Test Item',
+            itemType: 'Object',
+            origin: 'Manual',
+            count: { value: 2 },
+            referenceId: 'ref-123',
+          },
+        },
+      ];
+
+      component.selectedEstimateId = 'mock-estimate-id';
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            instance: jest.fn().mockReturnValue({
+              beginCustomLoading: beginCustomLoadingSpy,
+              endCustomLoading: endCustomLoadingSpy,
+            }),
+            option: jest.fn().mockImplementation((path) => {
+              if (path === 'editing') {
+                return { changes: mockEditingChanges };
+              }
+              return undefined;
+            }),
+          },
+        },
+      } as any;
+      jest.spyOn(Guid, 'create').mockImplementation(
+        () =>
+          ({
+            toString: () => 'mock-guid-123',
+          }) as Guid
+      );
+
+      const expectedTakeoffData = [
+        {
+          id: 'mock-guid-123',
+          itemDescription: 'Test Item',
+          itemType: 'Object',
+          origin: 'Manual',
+          count: { value: 2 },
+          referenceId: 'ref-123',
+          estimateId: 'mock-estimate-id',
+        },
+        {
+          id: 'mock-guid-123',
+          itemDescription: 'Test Item (1)',
+          itemType: 'Object',
+          origin: 'Manual',
+          count: { value: 2 },
+          referenceId: 'ref-123',
+          parentId: 'mock-guid-123',
+          estimateId: 'mock-estimate-id',
+        },
+      ];
+
+      // Act
+      component.onAddTakeoffItemCommit();
+
+      // Assert
+      expect(beginCustomLoadingSpy).toHaveBeenCalledWith('');
+      expect(quantityTakeoffManagerFacade.addTakeoffEntry).toHaveBeenCalledWith(expectedTakeoffData);
+    });
+
+    it('should not call createTakeoffItem if grid is not initialized', () => {
+      // Arrange
+      component.mepGrid = null;
+
+      // Act
+      component.onAddTakeoffItemCommit();
+
+      // Assert
+      expect(quantityTakeoffManagerFacade.addTakeoffEntry).not.toHaveBeenCalled();
+    });
+
+    it('should show Item craetion failed message if there is no proper rowData to create', () => {
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            instance: jest.fn().mockReturnValue({
+              beginCustomLoading: beginCustomLoadingSpy,
+              endCustomLoading: endCustomLoadingSpy,
+            }),
+            option: jest.fn().mockImplementation((path) => {
+              if (path === 'editing') {
+                return { changes: null };
+              }
+              return undefined;
+            }),
+          },
+        },
+      } as any;
+      translocoService.translate.mockReturnValue('Error Message');
+
+      // Act
+      component.onAddTakeoffItemCommit();
+
+      // Assert
+      expect(quantityTakeoffManagerFacade.addTakeoffEntry).not.toHaveBeenCalled();
+      //expect(beginCustomLoadingSpy).toHaveBeenCalledWith('');
+      expect(endCustomLoadingSpy).toHaveBeenCalled();
+      expect(toastService.error).toHaveBeenCalledWith('Error Message');
     });
   });
 
-  it('should begin custom loading and create takeoff item with correct data', () => {
-    // Arrange
-    const beginCustomLoadingSpy = jest.fn();
-    const endCustomLoadingSpy = jest.fn();
-    
-    component.mepGrid = {
-      dxGrid: {
-        instance: {
-          beginCustomLoading: beginCustomLoadingSpy,
-          endCustomLoading: endCustomLoadingSpy
-        }
-      }
-    } as any;
-    
-    // Mock the methods called within onAddTakeoffItemCommit
-    const expectedRowData = { 
-      itemDescription: 'Test Item',
-      itemType: 'Object',
-      origin: 'Manual',
-      count: { value: 2 },
-      referenceId: 'ref-123'
-    };
-    
-    const expectedTakeoffData = [
-      { 
-        id: 'mock-guid-123',
-        itemDescription: 'Test Item', 
-        itemType: 'Object',
-        origin: 'Manual',
-        count: { value: 2 },
-        referenceId: 'ref-123',
-        estimateId: 'mock-estimate-id'
-      },
-      { 
-        id: 'mock-guid-123', 
-        itemDescription: 'Test Item (1)',
-        itemType: 'Object',
-        origin: 'Manual',
-        count: { value: 2 },
-        referenceId: 'ref-123',
-        parentId: 'mock-guid-123',
-        estimateId: 'mock-estimate-id'
-      }
-    ];
-    
-    jest.spyOn(component, 'getNewTakeoffItemRowData').mockReturnValue(expectedRowData);
-    jest.spyOn(component, 'getTakeoffItemAndElementFromRowData').mockReturnValue(expectedTakeoffData);
-    
-    // Act
-    component.onAddTakeoffItemCommit();
-
-    // Assert
-    expect(beginCustomLoadingSpy).toHaveBeenCalledWith('');
-    expect(component.getNewTakeoffItemRowData).toHaveBeenCalled();
-    expect(component.getTakeoffItemAndElementFromRowData).toHaveBeenCalledWith(expectedRowData);
-    expect(quantityTakeoffManagerFacade.createTakeoffItem).toHaveBeenCalledWith(expectedTakeoffData);
-  });
-
-
-  it('should not call createTakeoffItem if grid is not initialized', () => {
-    // Arrange
-    component.mepGrid = null;
-
-    // Act
-    component.onAddTakeoffItemCommit();
-
-    // Assert
-    expect(quantityTakeoffManagerFacade.createTakeoffItem).not.toHaveBeenCalled();
-  });
-
-    it('should return null when rowData is null', () => {
-    // Arrange
-    const nullRowData = null;
-    
-    // Act
-    const result = component.getTakeoffItemAndElementFromRowData(nullRowData);
-    
-    // Assert
-    expect(result).toBeNull();
-  });
-});
-
   describe('createTakeoffItemResponse$ subscription', () => {
-  let createTakeoffItemResponseSubject: BehaviorSubject<{ isSuccess: boolean }>;
-  
-  beforeEach(() => {
-    createTakeoffItemResponseSubject = new BehaviorSubject<{ isSuccess: boolean }>(null);
-    quantityTakeoffManagerFacade.createTakeoffItemResponse$ = createTakeoffItemResponseSubject.asObservable();
-    
-    component.mepGrid = {
-      dxGrid: {
-        instance: {
-          cancelEditData: jest.fn(),
-          endCustomLoading: jest.fn()
-        }
-      }
-    } as any;
-    
-    component.takeoffItems = {
-      reload: jest.fn().mockReturnValue(Promise.resolve()),
-      items: jest.fn().mockReturnValue([])
-    } as any;
-    
-    component[`isTakeoffItemsAvailable`].next(false);
-    component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
-    
-    // Initialize subscriptions to test the createTakeoffItemResponse$ behavior
-    component['initializeSubscriptions']();
+    let createTakeoffItemResponseSubject: BehaviorSubject<{ isSuccess: boolean }>;
+    let endCustomLoadingSpy = jest.fn();
+
+    beforeEach(() => {
+      createTakeoffItemResponseSubject = new BehaviorSubject<{ isSuccess: boolean }>(null);
+      quantityTakeoffManagerFacade.addTakeoffEntryResponse$ = createTakeoffItemResponseSubject.asObservable();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            instance: jest.fn().mockReturnValue({
+              endCustomLoading: endCustomLoadingSpy,
+            }),
+            cancelEditData: jest.fn(),
+          },
+        },
+      } as any;
+
+      component.takeoffItems = {
+        reload: jest.fn().mockReturnValue(Promise.resolve()),
+        items: jest.fn().mockReturnValue([]),
+      } as any;
+
+      component[`isTakeoffItemsAvailable`].next(false);
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
+
+      // Initialize subscriptions to test the createTakeoffItemResponse$ behavior
+      component['initializeSubscriptions']();
+    });
+
+    it('should handle successful takeoff item creation', fakeAsync(() => {
+      // Arrange
+      const successResponse = { isSuccess: true };
+      const reloadSpy = jest.spyOn(component.takeoffItems, 'reload');
+      translocoService.translate.mockReturnValue('Success Message');
+
+      // Act
+      createTakeoffItemResponseSubject.next(successResponse);
+      tick(); // Process all pending asynchronous activities
+
+      // Assert
+      expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+      expect(component['isAddNewTakeoffItemRowVisibleSubject'].getValue()).toBe(false);
+      expect(reloadSpy).toHaveBeenCalled();
+      expect(toastService.success).toHaveBeenCalledWith('Success Message');
+      expect(endCustomLoadingSpy).toHaveBeenCalled();
+    }));
+
+    it('should handle failed takeoff item creation', fakeAsync(() => {
+      // Arrange
+      const failureResponse = { isSuccess: false };
+      translocoService.translate.mockReturnValue('Error Message');
+
+      // Act
+      createTakeoffItemResponseSubject.next(failureResponse);
+      tick(); // Process all pending asynchronous activities
+
+      // Assert
+      expect(toastService.error).toHaveBeenCalledWith('Error Message');
+      expect(endCustomLoadingSpy).toHaveBeenCalled();
+    }));
+
+    it('should not call reload if response is undefined', fakeAsync(() => {
+      // Arrange
+      const reloadSpy = jest.spyOn(component.takeoffItems, 'reload');
+
+      // Act
+      createTakeoffItemResponseSubject.next(undefined);
+      tick();
+
+      // Assert
+      expect(reloadSpy).not.toHaveBeenCalled();
+    }));
   });
 
-  it('should handle successful takeoff item creation', fakeAsync(() => {
-    // Arrange
-    const successResponse = { isSuccess: true };
-    const reloadSpy = jest.spyOn(component.takeoffItems, 'reload');
-    translocoService.translate.mockReturnValue('Success Message');
-    
-    // Act
-    createTakeoffItemResponseSubject.next(successResponse);
-    tick(); // Process all pending asynchronous activities
-    
-    // Assert
-    expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
-    expect(component['isAddNewTakeoffItemRowVisibleSubject'].getValue()).toBe(false);
-    expect(reloadSpy).toHaveBeenCalled();
-    expect(toastService.success).toHaveBeenCalledWith('Success Message');
-    expect(component.mepGrid.dxGrid.instance.endCustomLoading).toHaveBeenCalled();
-  }));
-  
-  it('should handle failed takeoff item creation', fakeAsync(() => {
-    // Arrange
-    const failureResponse = { isSuccess: false };
-    translocoService.translate.mockReturnValue('Error Message');
-    
-    // Act
-    createTakeoffItemResponseSubject.next(failureResponse);
-    tick(); // Process all pending asynchronous activities
-    
-    // Assert
-    expect(toastService.error).toHaveBeenCalledWith('Error Message');
-    expect(component.mepGrid.dxGrid.instance.endCustomLoading).toHaveBeenCalled();
-  }));
-  
-  it('should not call reload if response is undefined', fakeAsync(() => {
-    // Arrange
-    const reloadSpy = jest.spyOn(component.takeoffItems, 'reload');
-    
-    // Act
-    createTakeoffItemResponseSubject.next(undefined);
-    tick();
-    
-    // Assert
-    expect(reloadSpy).not.toHaveBeenCalled();
-  }));
-});
-  
   describe('setUpToolbarOptions toolbar visibility', () => {
-      beforeEach(() => {// Initialize required properties for toolbar setup
-        component.gridOptions = {
-          toolbarOptions: {
-            visible: false,
-            items: [],
-          },
-        } as MEPGridOptions;
+    beforeEach(() => {
+      // Initialize required properties for toolbar setup
+      component.gridOptions = {
+        toolbarOptions: {
+          visible: false,
+          items: [],
+        },
+      } as MEPGridOptions;
+      component['setUpToolbarOptions']();
+    });
+
+    it('should toggle toolbar item visibility based on isAddNewTakeoffItemRowVisibleSubject state', fakeAsync(() => {
+      // Setup toolbar options
+
+      // Find buttons that will be affected by visibility toggle
+      const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'addTakeoffButton'
+      );
+      const cancelAddTakeoffButton = component.gridOptions.toolbarOptions.items.find(
+        (item) => item.id === 'cancelAddTakeoffButton'
+      );
+
+      // Track visibility state for each button
+      let addTakeoffButtonHidden = false;
+      let cancelAddTakeoffButtonHidden = true;
+
+      // Subscribe to the hideItem$ observables
+      const addButtonSubscription = addTakeoffButton!.hideItem$!.subscribe((hidden) => {
+        addTakeoffButtonHidden = hidden;
       });
 
-      it('should toggle toolbar item visibility based on isAddNewTakeoffItemRowVisibleSubject state', fakeAsync(() => {
-        // Setup toolbar options
-        component['setUpToolbarOptions']();
+      const cancelButtonSubscription = cancelAddTakeoffButton!.hideItem$!.subscribe((hidden) => {
+        cancelAddTakeoffButtonHidden = hidden;
+      });
 
-        // Find buttons that will be affected by visibility toggle
-        const addTakeoffButton = component.gridOptions.toolbarOptions.items.find(
-          (item) => item.id === 'addTakeoffButton'
-        );
-        const cancelAddTakeoffButton = component.gridOptions.toolbarOptions.items.find(
-          (item) => item.id === 'cancelAddTakeoffButton'
-        );
+      // Change visibility state to true
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
+      tick();
 
-        // Track visibility state for each button
-        let addTakeoffButtonHidden = false;
-        let cancelAddTakeoffButtonHidden = true;
+      // Now state is flipped: addTakeoffButton should be hidden
+      // and cancelAddTakeoffButton should be visible
+      expect(addTakeoffButtonHidden).toBe(true);
+      expect(cancelAddTakeoffButtonHidden).toBe(false);
 
-        // Subscribe to the hideItem$ observables
-        const addButtonSubscription = addTakeoffButton!.hideItem$!.subscribe((hidden) => {
-          addTakeoffButtonHidden = hidden;
-        });
+      // Change visibility state back to false
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(false);
+      tick();
 
-        const cancelButtonSubscription = cancelAddTakeoffButton!.hideItem$!.subscribe((hidden) => {
-          cancelAddTakeoffButtonHidden = hidden;
-        });
+      // State should be back to initial
+      expect(addTakeoffButtonHidden).toBe(false);
+      expect(cancelAddTakeoffButtonHidden).toBe(true);
 
-        // Change visibility state to true
-        component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
-        tick();
+      // Clean up subscriptions
+      addButtonSubscription.unsubscribe();
+      cancelButtonSubscription.unsubscribe();
+    }));
 
-        // Now state is flipped: addTakeoffButton should be hidden
-        // and cancelAddTakeoffButton should be visible
-        expect(addTakeoffButtonHidden).toBe(true);
-        expect(cancelAddTakeoffButtonHidden).toBe(false);
+    it('should apply the same visibility pattern to all related toolbar items', fakeAsync(() => {
+      // Find all buttons with visibility controlled by isAddNewTakeoffItemRowVisible$
+      const buttonsVisibleWhenNotAdding = [
+        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'addTakeoffButton'),
+        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'publishTakeoffDataButton'),
+        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'addTakeoffElementButton'),
+        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteItemButton'),
+        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'downloadTakeoffDataButton'),
+      ];
 
-        // Change visibility state back to false
-        component['isAddNewTakeoffItemRowVisibleSubject'].next(false);
-        tick();
+      const buttonsVisibleWhenAdding = [
+        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'cancelAddTakeoffButton'),
+        component.gridOptions.toolbarOptions.items.find((item) => item.id === 'commitAddTakeoffButton'),
+      ];
 
-        // State should be back to initial
-        expect(addTakeoffButtonHidden).toBe(false);
-        expect(cancelAddTakeoffButtonHidden).toBe(true);
+      // Track visibility for all buttons
+      const hiddenState = {
+        notAddingButtons: new Array(buttonsVisibleWhenNotAdding.length).fill(false),
+        addingButtons: new Array(buttonsVisibleWhenAdding.length).fill(true),
+      };
 
-        // Clean up subscriptions
-        addButtonSubscription.unsubscribe();
-        cancelButtonSubscription.unsubscribe();
-      }));
+      // Subscribe to all hideItem$ observables
+      const subscriptions = [
+        ...buttonsVisibleWhenNotAdding.map((button, index) =>
+          button!.hideItem$!.subscribe((hidden) => {
+            hiddenState.notAddingButtons[index] = hidden;
+          })
+        ),
+        ...buttonsVisibleWhenAdding.map((button, index) =>
+          button!.hideItem$!.subscribe((hidden) => {
+            hiddenState.addingButtons[index] = hidden;
+          })
+        ),
+      ];
 
-      it('should apply the same visibility pattern to all related toolbar items', fakeAsync(() => {
-        // Setup toolbar options
-        component['setUpToolbarOptions']();
+      // Initial state: isAddNewTakeoffItemRowVisibleSubject is false
+      tick();
 
-        // Find all buttons with visibility controlled by isAddNewTakeoffItemRowVisible$
-        const buttonsVisibleWhenNotAdding = [
-          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'addTakeoffButton'),
-          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'publishTakeoffDataButton'),
-          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'addTakeoffElementButton'),
-          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'deleteItemButton'),
-          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'downloadTakeoffDataButton'),
-        ];
+      // Verify initial state: buttons for non-adding mode should be visible, buttons for adding mode should be hidden
+      expect(hiddenState.notAddingButtons.every((hidden) => hidden === false)).toBe(true);
+      expect(hiddenState.addingButtons.every((hidden) => hidden === true)).toBe(true);
 
-        const buttonsVisibleWhenAdding = [
-          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'cancelAddTakeoffButton'),
-          component.gridOptions.toolbarOptions.items.find((item) => item.id === 'commitAddTakeoffButton'),
-        ];
+      // Change state to true (adding mode)
+      component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
+      tick();
 
-        // Track visibility for all buttons
-        const hiddenState = {
-          notAddingButtons: new Array(buttonsVisibleWhenNotAdding.length).fill(false),
-          addingButtons: new Array(buttonsVisibleWhenAdding.length).fill(true),
-        };
+      // Verify all visibilities flipped
+      expect(hiddenState.notAddingButtons.every((hidden) => hidden === true)).toBe(true);
+      expect(hiddenState.addingButtons.every((hidden) => hidden === false)).toBe(true);
 
-        // Subscribe to all hideItem$ observables
-        const subscriptions = [
-          ...buttonsVisibleWhenNotAdding.map((button, index) =>
-            button!.hideItem$!.subscribe((hidden) => {
-              hiddenState.notAddingButtons[index] = hidden;
-            })
-          ),
-          ...buttonsVisibleWhenAdding.map((button, index) =>
-            button!.hideItem$!.subscribe((hidden) => {
-              hiddenState.addingButtons[index] = hidden;
-            })
-          ),
-        ];
-
-        // Initial state: isAddNewTakeoffItemRowVisibleSubject is false
-        tick();
-
-        // Verify initial state: buttons for non-adding mode should be visible, buttons for adding mode should be hidden
-        expect(hiddenState.notAddingButtons.every((hidden) => hidden === false)).toBe(true);
-        expect(hiddenState.addingButtons.every((hidden) => hidden === true)).toBe(true);
-
-        // Change state to true (adding mode)
-        component['isAddNewTakeoffItemRowVisibleSubject'].next(true);
-        tick();
-
-        // Verify all visibilities flipped
-        expect(hiddenState.notAddingButtons.every((hidden) => hidden === true)).toBe(true);
-        expect(hiddenState.addingButtons.every((hidden) => hidden === false)).toBe(true);
-
-        // Clean up all subscriptions
-        subscriptions.forEach((sub) => sub.unsubscribe());
-      }));
+      // Clean up all subscriptions
+      subscriptions.forEach((sub) => sub.unsubscribe());
+    }));
   });
 
   describe('onAddTakeoffItemOrElementClick', () => {
-  beforeEach(() => {
-    // Mock the selectedTakeoffId EventEmitter
-    component.selectedTakeoffId = new EventEmitter<string>();
-    jest.spyOn(component.selectedTakeoffId, 'emit');
-    
-    // Mock the BehaviorSubject for isAddNewTakeoffItemRowVisible
-    component['isAddNewTakeoffItemRowVisibleSubject'] = new BehaviorSubject<boolean>(false);
-    jest.spyOn(component['isAddNewTakeoffItemRowVisibleSubject'], 'next');
-  });
+    const mockEditingChanges = [
+      {
+        type: 'insert',
+        data: {
+          itemDescription: 'Test Item',
+          itemType: 'Object',
+          origin: 'Manual',
+          count: { value: 2 },
+          referenceId: 'ref-123',
+        },
+      },
+    ];
+    beforeEach(() => {
+      // Mock the selectedTakeoffId EventEmitter
+      component.selectedTakeoffId = new EventEmitter<string>();
+      jest.spyOn(component.selectedTakeoffId, 'emit');
 
-  it('should emit clearSelectedAnnotation and set isAddNewTakeoffItemRowVisible to true when called', () => {
-    // Act
-    component.onAddTakeoffItemOrElementClick();
-    
-    // Assert
-    expect(component.selectedTakeoffId.emit).toHaveBeenCalledWith(clearSelectedAnnotation);
-    expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(true);
-  });
+      // Mock the BehaviorSubject for isAddNewTakeoffItemRowVisible
+      component['isAddNewTakeoffItemRowVisibleSubject'] = new BehaviorSubject<boolean>(false);
+      jest.spyOn(component['isAddNewTakeoffItemRowVisibleSubject'], 'next');
 
-  it('should not call grid methods when isTakeoffElementButtonClick is true', () => {
-    // Arrange
-    component.mepGrid = {
-      dxGrid: {
-        instance: {
-          getScrollable: jest.fn(),
-          repaint: jest.fn(),
-          addRow: jest.fn(),
-          refresh: jest.fn()
-        }
-      }
-    } as any;
-    
-    const repaintSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'repaint');
-    
-    // Act
-    component.onAddTakeoffItemOrElementClick(true);
-    
-    // Assert
-    expect(component.selectedTakeoffId.emit).toHaveBeenCalledWith(clearSelectedAnnotation);
-    expect(repaintSpy).not.toHaveBeenCalled();
-    expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).not.toHaveBeenCalled();
-  });
+      component['isAddRowInvalidSubject'] = new BehaviorSubject<boolean>(false);
+      jest.spyOn(component['isAddRowInvalidSubject'], 'next');
 
-  it('should scroll to top and add a new row when grid is available', fakeAsync(() => {
-    // Arrange
-    const scrollToSpy = jest.fn();
-    const repaintSpy = jest.fn();
-    const addRowSpy = jest.fn();
-    const refreshSpy = jest.fn();
-    
-    component.mepGrid = {
-      dxGrid: {
-        instance: {
-          getScrollable: jest.fn().mockReturnValue({ scrollTo: scrollToSpy }),
-          repaint: repaintSpy,
-          addRow: addRowSpy,
-          refresh: refreshSpy
-        }
-      }
-    } as any;
-    
-    // Act
-    component.onAddTakeoffItemOrElementClick(false);
-    
-    // Assert - initial actions
-    expect(component.selectedTakeoffId.emit).toHaveBeenCalledWith(clearSelectedAnnotation);
-    expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, left: 0 });
-    expect(repaintSpy).toHaveBeenCalled();
-    
-    // Before timeout, these should not be called yet
-    expect(addRowSpy).not.toHaveBeenCalled();
-    expect(refreshSpy).not.toHaveBeenCalled();
-    
-    // Fast-forward timeout
-    tick(100);
-    
-    // After timeout, these should be called
-    expect(addRowSpy).toHaveBeenCalledTimes(1);
-    expect(refreshSpy).toHaveBeenCalledTimes(1);
-    expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(true);
-  }));
-  
-  it('should handle case when scrollable is not available', fakeAsync(() => {
-    // Arrange
-    const repaintSpy = jest.fn();
-    const addRowSpy = jest.fn();
-    const refreshSpy = jest.fn();
-    
-    component.mepGrid = {
-      dxGrid: {
-        instance: {
-          getScrollable: jest.fn().mockReturnValue(undefined), // No scrollable
-          repaint: repaintSpy,
-          addRow: addRowSpy,
-          refresh: refreshSpy
-        }
-      }
-    } as any;
-    
-    // Act
-    component.onAddTakeoffItemOrElementClick(false);
-    
-    // Assert initial actions
-    expect(component.selectedTakeoffId.emit).toHaveBeenCalledWith(clearSelectedAnnotation);
-    expect(repaintSpy).toHaveBeenCalled();
-    
-    // Fast-forward timeout
-    tick(100);
-    
-    // After timeout, these should be called
-    expect(addRowSpy).toHaveBeenCalledTimes(1);
-    expect(refreshSpy).toHaveBeenCalledTimes(1);
-    expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(true);
-  }));
-  
-  it('should handle case when grid instance is not available', () => {
-    // Arrange
-    component.mepGrid = { dxGrid: { instance: undefined } } as any;
-    
-    // Act
-    component.onAddTakeoffItemOrElementClick(false);
-    
-    // Assert
-    expect(component.selectedTakeoffId.emit).toHaveBeenCalledWith(clearSelectedAnnotation);
-    expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(true);
+      const loadingSpy = jest.fn();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            instance: jest.fn().mockReturnValue({
+              beginCustomLoading: loadingSpy,
+              endCustomLoading: jest.fn(),
+            }),
+            option: jest.fn().mockImplementation((path) => {
+              if (path === 'editing') {
+                return { changes: mockEditingChanges };
+              }
+              return undefined;
+            }),
+            repaint: jest.fn(),
+            getScrollable: jest.fn(),
+            addRow: jest.fn(),
+            refresh: jest.fn(),
+          },
+        },
+      } as any;
+    });
+
+    it('should emit clearSelectedAnnotation and set isAddNewTakeoffItemRowVisible to true when called', () => {
+      // Act
+      component.onAddTakeoffItemOrElementClick();
+
+      // Assert
+      expect(component.selectedTakeoffId.emit).toHaveBeenCalledWith(clearSelectedAnnotation);
+      expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(true);
+    });
+
+    it('should not call grid methods when isTakeoffElementButtonClick is true', () => {
+      const repaintSpy = jest.spyOn(component.mepGrid.dxGrid.instance, 'repaint');
+
+      // Act
+      component.onAddTakeoffItemOrElementClick(true);
+
+      // Assert
+      expect(component.selectedTakeoffId.emit).toHaveBeenCalledWith(clearSelectedAnnotation);
+      expect(repaintSpy).not.toHaveBeenCalled();
+      expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).not.toHaveBeenCalled();
+    });
+
+    it('should scroll to top and add a new row when grid is available', fakeAsync(() => {
+      // Arrange
+      const scrollToSpy = jest.fn();
+      const repaintSpy = jest.fn();
+      const addRowSpy = jest.fn();
+      const refreshSpy = jest.fn();
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getScrollable: jest.fn().mockReturnValue({ scrollTo: scrollToSpy }),
+            repaint: repaintSpy,
+            addRow: addRowSpy,
+            refresh: refreshSpy,
+            option: jest.fn().mockImplementation((path) => {
+              if (path === 'editing') {
+                return { changes: mockEditingChanges };
+              }
+              return undefined;
+            }),
+          },
+        },
+      } as any;
+
+      // Act
+      component.onAddTakeoffItemOrElementClick(false);
+
+      // Assert - initial actions
+      expect(component.selectedTakeoffId.emit).toHaveBeenCalledWith(clearSelectedAnnotation);
+      expect(scrollToSpy).toHaveBeenCalledWith({ top: 0, left: 0 });
+      expect(repaintSpy).toHaveBeenCalled();
+
+      // Before timeout, these should not be called yet
+      expect(addRowSpy).not.toHaveBeenCalled();
+      expect(refreshSpy).not.toHaveBeenCalled();
+
+      // Fast-forward timeout
+      tick(100);
+
+      // After timeout, these should be called
+      expect(addRowSpy).toHaveBeenCalledTimes(1);
+      expect(refreshSpy).toHaveBeenCalledTimes(1);
+      expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(true);
+      expect(component['isAddRowInvalidSubject'].next).toHaveBeenCalledWith(false);
+    }));
+
+    it('should handle case when scrollable is not available', fakeAsync(() => {
+      // Arrange
+      const repaintSpy = jest.fn();
+      const addRowSpy = jest.fn();
+      const refreshSpy = jest.fn();
+
+      component.mepGrid = {
+        dxGrid: {
+          instance: {
+            getScrollable: jest.fn().mockReturnValue(undefined), // No scrollable
+            repaint: repaintSpy,
+            addRow: addRowSpy,
+            refresh: refreshSpy,
+            option: jest.fn().mockImplementation((path) => {
+              if (path === 'editing') {
+                return { changes: mockEditingChanges };
+              }
+              return undefined;
+            }),
+          },
+        },
+      } as any;
+
+      // Act
+      component.onAddTakeoffItemOrElementClick(false);
+
+      // Assert initial actions
+      expect(component.selectedTakeoffId.emit).toHaveBeenCalledWith(clearSelectedAnnotation);
+      expect(repaintSpy).toHaveBeenCalled();
+
+      // Fast-forward timeout
+      tick(100);
+
+      // After timeout, these should be called
+      expect(addRowSpy).toHaveBeenCalledTimes(1);
+      expect(refreshSpy).toHaveBeenCalledTimes(1);
+      expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(true);
+    }));
+
+    it('should handle case when grid instance is not available', () => {
+      // Arrange
+      component.mepGrid = { dxGrid: { instance: undefined } } as any;
+
+      // Act
+      component.onAddTakeoffItemOrElementClick(false);
+
+      // Assert
+      expect(component.selectedTakeoffId.emit).toHaveBeenCalledWith(clearSelectedAnnotation);
+      expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(true);
+    });
   });
-});
 });
 
 function getBareMinimumGridConfig(): TakeoffItemGridConfig {

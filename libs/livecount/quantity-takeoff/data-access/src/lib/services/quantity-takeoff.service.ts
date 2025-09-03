@@ -36,13 +36,13 @@ export class QuantityTakeoffService {
   }
 
   addManualTakeoffEntries(manualTakeoffData: ConnectFileItem[]): Observable<boolean> {
-    return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/ManualTakeoffEntry/addManualTakeoffEntries`, manualTakeoffData, {
+    return this.httpClient.post<boolean>(`${this.quantityTakeoffBaseURI}/ManualTakeoff`, manualTakeoffData, {
       headers: this.getHeaders(),
     });
   }
 
   getManualTakeoffEntries(estimateId: string): Observable<ConnectFileItem[]> {
-    return this.httpClient.get<ConnectFileItem[]>(`${this.quantityTakeoffBaseURI}/ManualTakeoffEntry/${estimateId}`, {
+    return this.httpClient.get<ConnectFileItem[]>(`${this.quantityTakeoffBaseURI}/ManualTakeoff/${estimateId}`, {
       headers: this.getHeaders(),
     });
   }
