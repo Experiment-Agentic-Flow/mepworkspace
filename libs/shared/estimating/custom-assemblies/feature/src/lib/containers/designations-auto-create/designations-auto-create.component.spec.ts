@@ -120,8 +120,28 @@ describe('DesignationsAutoCreateComponent ', () => {
 
       fixture.detectChanges();
 
+      expect(component.aiScheduleTitle).toBe('Schedule 1');
       expect(component.getAiSchedulesSuccess).toBe(true);
       expect(component.createDesignationsButtonDisabled).toBe(false);
+    });
+
+    it('should update aiScheduleTitle to empty string when aiSchedules is empty', () => {
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      const fixture = TestBed.createComponent(DesignationsAutoCreateComponent);
+      const component = fixture.componentInstance;
+
+      const aiSchedules: AISchedule[] = [];
+
+      expect(component.getAiSchedulesSuccess).toBe(false);
+      expect(component.createDesignationsButtonDisabled).toBe(true);
+
+      jest.spyOn(aiDesignationsFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+
+      fixture.detectChanges();
+
+      expect(component.aiScheduleTitle).toBe('');
+      expect(component.getAiSchedulesSuccess).toBe(false);
+      expect(component.createDesignationsButtonDisabled).toBe(true);
     });
   });
 

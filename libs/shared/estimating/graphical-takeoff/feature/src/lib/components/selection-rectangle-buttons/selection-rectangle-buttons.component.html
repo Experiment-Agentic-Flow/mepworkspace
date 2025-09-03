@@ -1,7 +1,7 @@
   @if (displayButtonPanel) {
     <div class="button-container" [ngClass]="{'success': isDesignationCreated}" [ngStyle]="buttonPanelPosition">
       @if (isDesignationCreated) {
-        <span class="schedule-title" title="{{scheduleTitle}}">{{scheduleTitle}}</span>
+        <span class="schedule-title" title="{{aiScheduleTitle}}">{{aiScheduleTitle}}</span>
       }
       <i class="ticons ticons-trash_outline delete-icon" (click)="onCancelButtonClicked($event)" id="delete-check-box"></i>
       @if (!isDesignationCreated) {

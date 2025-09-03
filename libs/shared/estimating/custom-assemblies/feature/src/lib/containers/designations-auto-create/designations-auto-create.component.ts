@@ -47,6 +47,7 @@ export class DesignationsAutoCreateComponent {
     userName: this.authenticateApi.userName(),
   }
   
+  aiScheduleTitle: string = '';
   createDesignationsButtonDisabled: boolean = true;
   getAiSchedulesSuccess: boolean = false;
 
@@ -59,7 +60,8 @@ export class DesignationsAutoCreateComponent {
     effect(() => {
       const aiSchedules = this.aiDesignationsFacade.aiSchedules();
       const success = aiSchedules && aiSchedules.length > 0;
-      
+
+      this.aiScheduleTitle = success ? aiSchedules[0].name : '';
       this.getAiSchedulesSuccess = success;
       this.createDesignationsButtonDisabled = !success;
     });
