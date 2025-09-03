@@ -513,6 +513,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
           this.toastService.error(
             this.translocoService.translate(`${featureScopeName}.contentListsTree.listDeletionNotAllowed`), '', 5000
           );
+          // Remove focus from the delete button
+          document.getElementById('deleteListButton')?.blur();
         }
       });
     });
