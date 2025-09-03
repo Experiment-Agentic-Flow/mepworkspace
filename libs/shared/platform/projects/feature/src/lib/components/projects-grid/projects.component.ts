@@ -1,7 +1,7 @@
-import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, input, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { ProjectModel, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   defaultCreateToolbarItem,
@@ -19,7 +19,7 @@ import { ProjectsGridConfig } from './configuration/projects-grid.config';
   selector: 'mep-projects',
   templateUrl: './projects.component.html',
   styleUrls: ['./projects.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ProjectsComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
@@ -27,6 +27,7 @@ export class ProjectsComponent implements OnInit {
   @Input() additionalEmptyGridToolbarItems: MEPToolbarItem[];
   @Input() isDeleteButtonHidden: boolean;
   @Input() customGridOptions: MEPGridOptions;
+  translocoScopeName = input<string>('projects');
   @Output() rowDbClickEvent = new EventEmitter();
   @Output() editClickEvent = new EventEmitter();
 
@@ -202,7 +203,17 @@ export class ProjectsComponent implements OnInit {
   }
 
   deleteProject(project: ProjectModel) {
-    const deleteDialog = this.dialogService.deleteConfirmation();
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(`${this.translocoScopeName()}.deleteProjectsConfirmationTitle`),
+      message: this.translocoService.translate(`${this.translocoScopeName()}.deleteProjectsConfirmationMessage`),
+      primaryButtonText: this.translocoService.translate(`${this.translocoScopeName()}.deleteProjectsConfirmationButton`),
+      secondaryButtonText: this.translocoService.translate(`${this.translocoScopeName()}.deleteProjectsCancelButton`),
+      dialogWidth: '380px',
+      useInnerHTML: true,
+      wrapperClass: 'delete-projects-dialog',
+    });
+
+    const deleteDialog = this.dialogService.deleteConfirmation(dialogOptions);
 
     deleteDialog.afterClosed$.subscribe((dialogResult) => {
       if (dialogResult) {

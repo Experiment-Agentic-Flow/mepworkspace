@@ -666,6 +666,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   onAnnotationLinkCancelled(): void {
     this.canvasManager.setAllObjectsSelectionBehavior();
+    this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
     this.drawingSnackbarService.toggleAnnotationLink(false);
 
     this.openAndEnableBottomPanel();
@@ -734,7 +735,6 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       this.isSplitDisabled = false;
       this.bottomContainerConfig.isContainerVisible = true;
       this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
-      this.refreshGridWithoutDataReload();
     }
   }
 

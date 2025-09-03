@@ -209,8 +209,9 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     {
       PointCoords[] firstManualCountPointGroup1 = { new(85, 85) };
       PointCoords[] firstManualCountPointGroup2 = { new(250, 85) };
+      PointCoords[] deSelectCoords = { new(300, 300) };
       RectangleCoords xyRecCoords = new(65, 65, 115, 115);
-
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(xyRecCoords);
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "split");

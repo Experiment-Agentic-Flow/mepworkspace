@@ -1226,50 +1226,6 @@ describe('GraphicalTakeoffComponent', () => {
       // Assert
       expect(gridRefreshService.triggerGridRefreshWithoutDataReload).not.toHaveBeenCalled();
     });
-
-    it('should call gridRefreshService.triggerGridRefreshWithoutDataReload when expanding the bottom panel with AuditTrail active', () => {
-      // Arrange
-      createComponent();
-      component.activeContainer = TakeoffContainerType.AuditTrail;
-      fixture.detectChanges();
-      const mockSplitComponent = { unit: undefined };
-      component.splitComponent = mockSplitComponent as SplitComponent;
-
-      const mockSplitAreas = new QueryList<SplitAreaDirective>();
-      const firstArea = { size: 0 } as SplitAreaDirective;
-      const lastArea = { size: 0 } as SplitAreaDirective;
-      mockSplitAreas.reset([firstArea, lastArea]);
-      component.splitArea = mockSplitAreas;
-      jest.clearAllMocks();
-
-      // Act
-      component['expandBottomPanel']();
-
-      // Asssert
-      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not call gridRefreshService.triggerGridRefreshWithoutDataReload when expanding the bottom panel with Library active', () => {
-      // Arrange
-      createComponent();
-      component.activeContainer = TakeoffContainerType.Library;
-      fixture.detectChanges();
-
-      const mockSplitComponent = { unit: undefined };
-      component.splitComponent = mockSplitComponent as SplitComponent;
-      const mockSplitAreas = new QueryList<SplitAreaDirective>();
-      const firstArea = { size: 0 } as SplitAreaDirective;
-      const lastArea = { size: 0 } as SplitAreaDirective;
-      mockSplitAreas.reset([firstArea, lastArea]);
-      component.splitArea = mockSplitAreas;
-      jest.clearAllMocks();
-
-      // Act
-      component['expandBottomPanel']();
-
-      // Assert
-      expect(gridRefreshService.triggerGridRefreshWithoutDataReload).not.toHaveBeenCalled();
-    });
   });
 
   describe('Auto Rename Panel', () => {
@@ -1901,6 +1857,16 @@ describe('GraphicalTakeoffComponent', () => {
       component.onAnnotationLinkCancelled();
 
       expect(canvasManager.setAllObjectsSelectionBehavior).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call clear takeoffInProgress API', () => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onAnnotationLinkCancelled();
+
+      expect(sharedGraphicalTakeoffApi.clearTakeoffInProgress).toHaveBeenCalledTimes(1);
     });
   });
 

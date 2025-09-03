@@ -120,21 +120,6 @@
     "selectSubJob": "Select Sub Job",
     "continueWithMasterJob": "Continue with Master Job"
   },
-  "sharedAnnotationsDataAccess": {
-    "split": {
-      "success": "Annotation was successfully split",
-      "failure": "Annotation was not successfully split"
-    },
-    "merge": {
-      "success": "Annotations were successfully merged",
-      "failure": "Annotations were not successfully merged"
-    },
-    "failedSoftDeleteAnnotations": "Failed to delete the annotation(s)",
-    "failedToSaveAnnotations": "Failed to save the annotations",
-    "drawingCompare": {
-      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
-    }
-  },
   "cannotDeleteTakeoffToast": "Takeoff annotation is linked to an item in Estimating. Please unlink first or delete the item from Estimating",
   "invalidLicense": {
     "title": "Uh-oh. No license was found.",
