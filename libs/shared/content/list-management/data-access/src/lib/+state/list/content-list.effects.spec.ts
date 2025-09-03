@@ -596,7 +596,7 @@ describe('ContentListEffects', () => {
       expect(serviceStub.deleteList).toHaveBeenCalled();
     });
 
-    it('should dispatch an action to listDeletedFailure when there is a deletionHandler set and deleting content list is not allowed', () => {
+    it('should dispatch an action to listDeletedRejected when there is a deletionHandler set and deleting content list is not allowed', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListEffects);
       const deletionHandlerMock = {
@@ -613,7 +613,7 @@ describe('ContentListEffects', () => {
         }),
       }) as any;
 
-      expect(subject.listDeleted$).toBeObservable(hot('-a', { a: ContentListActions.listDeletedFailure() }));
+      expect(subject.listDeleted$).toBeObservable(hot('-a', { a: ContentListActions.listDeletedRejected() }));
       expect(serviceStub.getDescendantsListIds).toHaveBeenCalledWith('1234');
       expect(deletionHandlerMock.canDelete).toHaveBeenCalledWith(['1234']);
     });
@@ -635,7 +635,7 @@ describe('ContentListEffects', () => {
         }),
       }) as any;
 
-      expect(subject.listDeleted$).toBeObservable(hot('-a', { a: ContentListActions.listDeletedFailure() }));
+      expect(subject.listDeleted$).toBeObservable(hot('-a', { a: ContentListActions.listDeletedRejected() }));
       expect(serviceStub.getDescendantsListIds).toHaveBeenCalledWith('1234');
       expect(deletionHandlerMock.canDelete).toHaveBeenCalledWith(['1234']);
       expect(deletionHandlerMock.deletionRejected()).toBe(true);

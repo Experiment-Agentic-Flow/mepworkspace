@@ -162,6 +162,10 @@ export const contentListReducer = createReducer<ContentListState>(
     ...state,
     isSpinnerVisible: false,
   })),
+  on(ContentListActions.listDeletedRejected, (state) => ({
+    ...state,
+    isSpinnerVisible: false,
+  })),
   on(ContentListActions.listMoved, (state) => ({
     ...state,
     isSpinnerVisible: true,
