@@ -171,4 +171,8 @@ export class AssembliesService {
       `${this.assemblyBaseURI}/designations/usage-count/${designationId}`
     );
   }
+
+  hasDesignationsInUse(listIds: string[]): Observable<boolean> {
+    return this.httpClient.get<boolean>(`${this.assemblyBaseURI}/designations/designations-in-use`, { params: { listIds } });
+  }
 }

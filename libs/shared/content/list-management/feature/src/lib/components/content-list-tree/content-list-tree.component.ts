@@ -19,8 +19,14 @@ import {
   ContentListFacade,
   ContentListItemFacade,
   ContextFacade,
+  ContentListManagementService,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
+import {
+  ContentList,
+  ListDeletionHandler,
+  listAddedEvent,
+  listEditedEvent,
+} from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import {
@@ -51,6 +57,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() isListManagementDisabled: boolean = false;
   @Input() isSelectionChangeDisabled: boolean = false;
   @Input() customAddActions: DropDownButtonItem[] = [];
+  @Input() listDeletionHandler: ListDeletionHandler | undefined;
 
   // This input was added to avoid duplicated data field attributes for multiple components in E2E tests.
   // For example, the content list tree and the mep grid have the same data field 'description', which causes issues in E2E tests.
@@ -88,7 +95,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     private translocoService: TranslocoService,
     private contentListFacade: ContentListFacade,
     private contentListItemFacade: ContentListItemFacade,
-    private contextFacade: ContextFacade
+    private contextFacade: ContextFacade,
+    private contentListManagementService: ContentListManagementService
   ) {
     this.onAdd = this.onAdd.bind(this);
 
@@ -270,7 +278,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     lowerBoundList: DxTreeListTypes.Node,
     upperBoundList: DxTreeListTypes.Node
   ) {
-    if (lowerBoundList?.data.isSeeded){
+    if (lowerBoundList?.data.isSeeded) {
       this.contentListFacade.listMoved(itemToMove.id, null, upperBoundList?.data.id, upperBoundList?.data.parentId);
       return;
     }
@@ -290,19 +298,19 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   private showErrorToast(movedSeededList: boolean, movedIntoSeededList: boolean, movedAboveSeededList: boolean) {
-    if(movedSeededList){
+    if (movedSeededList) {
       this.toastService.error(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.seededListMoveError`)
       );
       return;
     }
-    if(movedIntoSeededList) {
+    if (movedIntoSeededList) {
       this.toastService.error(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listToSeededListMoveError`)
       );
       return;
     }
-    if(movedAboveSeededList) {
+    if (movedAboveSeededList) {
       this.toastService.error(
         this.translocoService.translate(`${featureScopeName}.contentListsTree.listAboveSeededListMoveError`)
       );
@@ -400,7 +408,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
           this.isEditModeEnabled = true;
           this.isManageListPopUpVisible = true;
         },
-      }),     
+      }),
     ] as MEPToolbarItem[];
 
     if (this.customAddActions?.length > 0) {
@@ -408,35 +416,38 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         ...defaultAddDropDownButtonItem,
         id: 'addListDropDownButton',
         items: [
-        {
-          id: 'addList',
-          text: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.createList`),
-          itemClicked: (action) => {
+          {
+            id: 'addList',
+            text: this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.createList`),
+            itemClicked: (action) => {
               this.isEditModeEnabled = false;
               this.isManageListPopUpVisible = true;
               this.customAddActionClicked.emit(action);
             },
-        },
-        ...this.customAddActions.map((item) => ({
-          ...item,
-          itemClicked: (action) => {
-            this.customAddActionClicked.emit(action);
-          }
-        }))
-      ]});   
+          },
+          ...this.customAddActions.map((item) => ({
+            ...item,
+            itemClicked: (action) => {
+              this.customAddActionClicked.emit(action);
+            },
+          })),
+        ],
+      });
     } else {
       this.toolbarItems.push(
         getAddToolbarItem({
           id: 'addListButton',
           text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
           isDisabled: computed(() => this.isListReadOnly() || this.isListManagementDisabledSignal()),
-          tooltip: signal(this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`)),
+          tooltip: signal(
+            this.translocoService.translate(`${featureScopeName}.contentListsTree.toolbar.addListTooltip`)
+          ),
           itemClicked: (action: MEPToolbarItem) => {
             this.isEditModeEnabled = false;
             this.isManageListPopUpVisible = true;
           },
-        }),
-      )
+        })
+      );
     }
   }
 
@@ -468,19 +479,42 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   private deleteList() {
     const deleteListTitle = `${featureScopeName}.contentListsTree.deleteListDialogTitle`;
     const deleteListDescription = `${featureScopeName}.contentListsTree.deleteListDialogDescription`;
+    const selectedListId = this.selectedList()?.id;
 
-    const dialogOptions = createDialogOptions({
-      title: this.translocoService.translate(deleteListTitle),
-      message: this.translocoService.translate(deleteListDescription),
-      primaryButtonText: this.translocoService.translate('yesDelete'),
-      secondaryButtonText: this.translocoService.translate('cancelButton'),
-    });
+    const deleteListWithConfirmation = () => {
+      const dialogOptions = createDialogOptions({
+        title: this.translocoService.translate(deleteListTitle),
+        message: this.translocoService.translate(deleteListDescription),
+        primaryButtonText: this.translocoService.translate('yesDelete'),
+        secondaryButtonText: this.translocoService.translate('cancelButton'),
+      });
 
-    const result = this.dialogService.customDialog(dialogOptions);
-    result.afterClosed$.subscribe((deleteConfirmed) => {
-      if (deleteConfirmed) {
-        this.contentListFacade.listDeleted(this.selectedList()?.id);
-      }
+      const result = this.dialogService.customDialog(dialogOptions);
+      result.afterClosed$.subscribe((deleteConfirmed) => {
+        if (deleteConfirmed) {
+          this.contentListFacade.listDeleted(selectedListId);
+        }
+      });
+    };
+
+    // If there is no listDeletionHandler set, proceed with standard delete process
+    if (!this.listDeletionHandler) {
+      deleteListWithConfirmation();
+      return;
+    }
+
+    // First get all descendant list IDs
+    this.contentListManagementService.getDescendantsLists(selectedListId).subscribe((descendantListIds) => {
+      // Call the deletion handler to check if deletion is allowed
+      this.listDeletionHandler.canDelete([selectedListId, ...descendantListIds]).subscribe((canDelete) => {
+        if (canDelete) {
+          deleteListWithConfirmation();
+        } else {
+          this.toastService.error(
+            this.translocoService.translate(`${featureScopeName}.contentListsTree.listDeletionNotAllowed`), '', 5000
+          );
+        }
+      });
     });
   }
 }

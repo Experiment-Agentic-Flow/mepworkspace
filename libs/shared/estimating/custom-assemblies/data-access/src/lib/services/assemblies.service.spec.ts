@@ -1,7 +1,6 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
-  AISchedule,
   CalculationBaseType,
   CreateAssemblyRequest,
   ItemSourceType,
@@ -11,7 +10,6 @@ import {
 import { AssembliesService } from './assemblies.service';
 import { AssembliesHelper } from './assemblies-helper.spec';
 import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
-import { UpdateAssemblyRequest } from '../models/update-assembly-request';
 
 describe('AssembliesService', () => {
   beforeEach(() => {
@@ -175,7 +173,7 @@ describe('AssembliesService', () => {
     });
   });
 
-   describe('orchestrateUpdateAssembly', () => {
+  describe('orchestrateUpdateAssembly', () => {
     it('should call updateAssembly', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
@@ -216,7 +214,6 @@ describe('AssembliesService', () => {
       expect(result.length).toEqual(1);
     });
   });
-
 
   describe('editAssembly', () => {
     it('should call put method on files', () => {
@@ -288,12 +285,16 @@ describe('AssembliesService', () => {
     const testRequest = httpTestController.expectOne(`${assemblyURI}/assemblies/assemblyId/move`);
     testRequest.flush({ data: {} });
 
-    expect(testRequest.request.body).toEqual({ lowerBoundId: 'lowerBoundId', upperBoundId: 'upperBoundId', destinationListId: 'destinationListId' });
+    expect(testRequest.request.body).toEqual({
+      lowerBoundId: 'lowerBoundId',
+      upperBoundId: 'upperBoundId',
+      destinationListId: 'destinationListId',
+    });
     expect(testRequest.request.method).toEqual('POST');
     expect(emits[0]).toBeTruthy();
   });
 
-   describe('getDesignationUsageCount', () => {
+  describe('getDesignationUsageCount', () => {
     it('should get designation usage count', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
@@ -301,10 +302,27 @@ describe('AssembliesService', () => {
       const result = [];
       assembliesService.getDesignationUsageCount('designationId').subscribe((res) => result.push(res));
 
-      const request = httpTestingController.expectOne('http://assemblies.service/designations/usage-count/designationId');
+      const request = httpTestingController.expectOne(
+        'http://assemblies.service/designations/usage-count/designationId'
+      );
       request.flush('');
       expect(request.request.method).toEqual('GET');
       expect(result.length).toEqual(1);
+    });
+  });
+
+  describe('hasDesignationsInUse', () => {
+    it('should check if specified lists have designations in use', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result = [];
+      assembliesService.hasDesignationsInUse(['listId1', 'listId2']).subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://assemblies.service/designations/designations-in-use?listIds=listId1&listIds=listId2');
+      request.flush(true);
+      expect(request.request.method).toEqual('GET');
+      expect(result).toBeTruthy();
     });
   });
 });

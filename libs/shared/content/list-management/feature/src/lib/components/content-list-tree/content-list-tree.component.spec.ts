@@ -4,6 +4,7 @@ import { By } from '@angular/platform-browser';
 import {
   ContentListFacade,
   ContentListItemFacade,
+  ContentListManagementService,
   ContextFacade,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
@@ -29,6 +30,7 @@ describe('ContentListTreeComponent', () => {
   let contentListFacade: ContentListFacade;
   let contentListItemFacade: ContentListItemFacade;
   let mepDialogService: MepDialogService;
+  let contentListManagementService: ContentListManagementService;
 
   beforeEach(waitForAsync(() => {
     jest.resetAllMocks();
@@ -56,6 +58,8 @@ describe('ContentListTreeComponent', () => {
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
+
+    contentListManagementService = MockService(ContentListManagementService);
 
     contentListItemFacade = MockService(ContentListItemFacade);
 
@@ -104,6 +108,10 @@ describe('ContentListTreeComponent', () => {
           provide: ContextFacade,
           useFactory: () => contextFacade,
         },
+        {
+          provide: ContentListManagementService,
+          useValue: contentListManagementService,
+        }
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -1537,6 +1545,55 @@ describe('ContentListTreeComponent', () => {
 
       jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
       initComponent();
+
+      component.toolbarItems[2].itemClicked();
+
+      expect(toastService.toastOnOperationFailure).toHaveBeenCalled();
+    });
+
+    it('should call contentListFacade deleteList when a listDeletionHandler is set and deletion is allowed', () => {
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.selectedList = signal({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+      jest.spyOn(contentListFacade, 'listDeleted');
+
+      const contentListManagementService = TestBed.inject(ContentListManagementService);
+      jest.spyOn(contentListManagementService, 'getDescendantsLists').mockReturnValue(of([]));
+
+      initComponent();
+
+      component.listDeletionHandler = {
+        canDelete: jest.fn().mockReturnValue(of(true))
+      };
+
+      component.toolbarItems[2].itemClicked();
+
+      expect(contentListFacade.listDeleted).toHaveBeenCalledWith('1234');
+    });
+
+    it('should show error toast when a listDeletionHandler is set and deletion fails', () => {
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.selectedList = signal({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+
+      const contentListManagementService = TestBed.inject(ContentListManagementService);
+      jest.spyOn(contentListManagementService, 'getDescendantsLists').mockReturnValue(of([]));
+
+      const toastService = TestBed.inject(OperationToastService);
+      jest.spyOn(toastService, 'toastOnOperationFailure');
+
+      jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+      initComponent();
+
+      component.listDeletionHandler = {
+        canDelete: jest.fn().mockReturnValue(of(false))
+      };
 
       component.toolbarItems[2].itemClicked();
 

@@ -558,4 +558,20 @@ describe('ContentListManagementService', () => {
       expect(emits[0]).toBeTruthy();
     });
   });
+
+  describe('getDescendantsLists', () => {
+    it('should call the specified URI to get the descendants lists', () => {
+      const listManagementURI = TestBed.inject(LIST_MANAGEMENT_BASE_URI);
+
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(ContentListManagementService);
+      const emits = [];
+      subject.getDescendantsLists('listId').subscribe((response) => emits.push(response));
+      const testRequest = httpTestingController.expectOne(`${listManagementURI}/contentlist/lists/descendants/listId`);
+      testRequest.flush(['id1', 'id2']);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(emits[0]).toEqual(['id1', 'id2']);
+    });
+  });
 });

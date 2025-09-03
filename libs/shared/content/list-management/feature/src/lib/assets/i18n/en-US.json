@@ -15,6 +15,7 @@
     },
     "deleteListDialogTitle": "Delete List?",
     "deleteListDialogDescription": "This will permanently delete this list and any child lists.",
+    "listDeletionNotAllowed": "The selected list (or sub list) contains Designations so cannot be deleted",
     "listCreatedSuccess": "New list was successfully created",
     "listCreatedFailure": "Failed to create the list",
     "listDeletedSuccess": "The list was successfully deleted",

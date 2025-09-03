@@ -173,6 +173,10 @@ export class ContentListManagementService {
     return this.httpClient.post<void>(`${this.listManagementBaseURI}/contentlist/items/${itemId}/move`, body);
   }
 
+  getDescendantsLists(listId: string): Observable<string[]> {
+    return this.httpClient.get<string[]>(`${this.listManagementBaseURI}/contentlist/lists/descendants/${listId}`);
+  }
+
   private generatePatchOperationsFromPartial(partial: any, basePath: string = ''): any[] {
     const patchOperations = [];
 
