@@ -3,36 +3,61 @@ import CustomStore from 'devextreme/data/custom_store';
 import { Observable, Observer, of } from 'rxjs';
 import { filter, map, raceWith, take, tap } from 'rxjs/operators';
 import { CloseoutQuote } from '../models';
-import { CloseoutFacade } from '../+state/closeout.facade';
+import { CloseoutQuotesFacade } from '../+state/closeout-quotes/closeout-quotes.facade';
 
 @Injectable()
 export class CustomStoreProviderService {
-  private cachedItems: CloseoutQuote[] = [];
+  public cachedItems: CloseoutQuote[] = [];
 
   constructor(
-    private closeoutFacade: CloseoutFacade,
+    private closeoutQuotesFacade: CloseoutQuotesFacade,
   ) {}
 
   createCustomStore(estimateId: string): CustomStore {
     const dataSource = new CustomStore({
       key: 'id',
       insert: (newQuote: CloseoutQuote) => {
-        this.closeoutFacade.quoteCreated(newQuote);
-        const success$ = this.closeoutFacade.quoteCreatedSuccess$.pipe(filter((quote) => !!quote));
-        const failure$ = this.closeoutFacade.quoteCreatedFailure$.pipe(filter((failure) => failure === newQuote));
+        this.closeoutQuotesFacade.quoteCreated(newQuote);
+        const success$ = this.closeoutQuotesFacade.quoteCreatedSuccess$.pipe(filter((quote) => !!quote));
+        const failure$ = this.closeoutQuotesFacade.quoteCreatedFailure$.pipe(filter((failure) => failure === newQuote));
 
         return this.convertToPromise(success$, failure$);
       },
-      update: (key, values: Partial<CloseoutQuote>) => {
-        // Add update functionality in follow up ticket
-        const success$ = of(true);
+      update: (key: string, values: Partial<CloseoutQuote>) => {
+        if (key && values.cost) {
+          this.closeoutQuotesFacade.updateQuoteCost(estimateId, key, values.cost);
+        }
+
+        if (key && values.tax !== undefined) {
+          if (values.tax === null) values.tax = 0;
+          this.closeoutQuotesFacade.updateQuoteTax(estimateId, key, values.tax);
+        }
+        
+        if (key && values.markup !== undefined) {
+          if (values.markup === null) values.markup = 0;
+          this.closeoutQuotesFacade.updateQuoteMarkup(estimateId, key, values.markup);
+        }
+
+        if (key && (values.costAdjPercent !== undefined || values.costAdjAmount !== undefined)) {
+          if (values.costAdjPercent === null) values.costAdjPercent = 0;
+          if (values.costAdjAmount === null) values.costAdjAmount = 0;
+
+          this.closeoutQuotesFacade.updateQuoteCostAdjustment(
+            estimateId,
+            key,
+            values.costAdjPercent,
+            values.costAdjAmount
+          );
+        }
+
+        const success$ = of({ 'id': key, ...values }); // Update immediately new values (without calcs) in UI
         const failure$ = of(false);
         return this.convertToPromise(success$, failure$);
       },
-      load: () => {
-        this.closeoutFacade.loadQuotes(estimateId);
+      load: (loadOptions) => {
+        this.closeoutQuotesFacade.loadQuotes(estimateId);
 
-        const success$ = this.closeoutFacade.quoteLoadedSuccess$.pipe(
+        const success$ = this.closeoutQuotesFacade.quoteLoadedSuccess$.pipe(
           map((quotes) => {
             if (!quotes) {
               this.cachedItems = [];
@@ -42,7 +67,7 @@ export class CustomStoreProviderService {
             return { data: quotes, totalCount: quotes.length };
           })
         );
-        const failure$ = this.closeoutFacade.quoteLoadedFailure$.pipe(
+        const failure$ = this.closeoutQuotesFacade.quoteLoadedFailure$.pipe(
           tap(() => (this.cachedItems = [])),
           map(() => {
             return { data: [], totalCount: 0 };
@@ -57,6 +82,7 @@ export class CustomStoreProviderService {
         return this.convertToPromise(success$, failure$);
       },
     });
+
     return dataSource;
   }
 

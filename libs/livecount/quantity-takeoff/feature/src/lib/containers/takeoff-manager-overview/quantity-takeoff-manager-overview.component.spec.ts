@@ -45,9 +45,6 @@ describe('TakeoffManagerOverviewComponent', () => {
       quantityTakeoffPanelOpened$: of(true),
     });
 
-    const quantityTakeoffServiceStub = MockService(QuantityTakeoffService, {
-      getDataSourceConfiguration: () => <any>{},
-    });
 
     const quantityTakeoffManagerFacadeStub = MockService(QuantityTakeoffManagerFacade, {
       getCurrentGridState$: EMPTY,
@@ -92,7 +89,6 @@ describe('TakeoffManagerOverviewComponent', () => {
       ],
       providers: [
         { provide: QuantityTakeoffFacade, useFactory: () => takeoffFacade },
-        { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacadeStub },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: TakeoffItemGridComponent, useFactory: () => takeoffItemGridStub },

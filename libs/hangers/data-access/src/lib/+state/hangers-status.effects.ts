@@ -8,8 +8,8 @@ import { Store } from '@ngrx/store';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import * as statusActions from './hangers-status.actions';
-import * as applyModelActions from './hangers-apply-model.actions';
 import { ClientController } from '../services/client-controller';
+import { HangersStatusFacade } from './hangers-status.facade';
 
 @Injectable()
 export class HangersStatusEffects {
@@ -17,7 +17,8 @@ export class HangersStatusEffects {
     protected readonly action$: Actions,
     protected readonly store$: Store<any>,
     protected clientService: HangersUiClientService,
-    protected clientController: ClientController
+    protected clientController: ClientController,
+    protected hangersStatusFacade: HangersStatusFacade
   ) {}
 
   pollDistribution = createEffect(() =>
@@ -29,26 +30,23 @@ export class HangersStatusEffects {
           this.clientService.getDistributionStatus(storeState.sessionId).subscribe((status) => {
             switch(status){
               case 'Succeeded':{
-                this.store$.dispatch(statusActions.PollDistributionSuccess());
+                this.hangersStatusFacade.dispatchPollDistributionSuccess();
                 break;
               }
-              case 'InProgress':{
-                setTimeout(() => this.store$.dispatch(statusActions.PollDistributionStatus()), 500);
-                break;
-              }
+              case 'InProgress':
               case 'Created':{
-                setTimeout(() => this.store$.dispatch(statusActions.PollDistributionStatus()), 500);
+                this.hangersStatusFacade.delayPollDistributionStatus(500);
                 break;
               }
               case 'Failed':{
-                this.store$.dispatch(statusActions.PollDistributionCanceled());
+                this.hangersStatusFacade.dispatchPollDistributionCanceled();
                 break;
               }
             }
             return statusActions.PollDistributionFinished();
           });
         } else {
-          setTimeout(() => this.store$.dispatch(statusActions.PollDistributionStatus()), 500);
+          this.hangersStatusFacade.delayPollDistributionStatus(500);
         }
 
         return statusActions.PollDistributionFinished();
@@ -61,7 +59,7 @@ export class HangersStatusEffects {
       ofType(statusActions.PollDistributionSuccess),
       withLatestFrom(this.store$.select((store) => store.hangers)),
       map(() => {
-        this.store$.dispatch(applyModelActions.StartApplyModel());
+        this.hangersStatusFacade.dispatchStartApplyModel();
 
         return statusActions.PollDistributionFinished();
       })

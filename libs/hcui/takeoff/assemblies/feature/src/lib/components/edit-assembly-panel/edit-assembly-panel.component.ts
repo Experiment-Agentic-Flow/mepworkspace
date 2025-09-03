@@ -1,23 +1,31 @@
-import { Component, effect, inject, Input, OnChanges, OnDestroy, Signal, SimpleChanges, ViewChild } from '@angular/core';
+import {
+  Component,
+  effect,
+  inject,
+  Input,
+  OnChanges,
+  OnDestroy,
+  Signal,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { Subject } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../assemblies-flags';
-import { SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
-import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 @Component({
   selector: 'mep-edit-assembly-panel',
   templateUrl: './edit-assembly-panel.component.html',
   styleUrls: ['./edit-assembly-panel.component.scss'],
   providers: [AssemblyFacade],
-  standalone: false
+  standalone: false,
 })
 export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
   @ViewChild(AssemblyTakeoffDetailComponent) detailComponent: AssemblyTakeoffDetailComponent;
@@ -36,12 +44,6 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
   private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
   private readonly takeoffWbsService = inject(TakeoffWbsBuilderService);
   private readonly hcuiWbsApi = inject(HcuiWbsApi);
-  private readonly featureFlagsApi = inject(FeatureFlagsApi);
-
-  readonly isTruEst_DEV_ImproveWBS_TakeoffPanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
-  );
-
 
   constructor(
     private estimatesApi: EstimatesApi,
@@ -49,15 +51,13 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
   ) {
     this.currency = this.estimatesApi.currency;
 
-    effect(
-      () => {
-        const selectedWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
-          this.selectedItemsSignalService.getSelectedItems(),
-          this.hcuiEstimatesApi.estimateWbsTreeList()
-        );
-        this.hcuiWbsApi.setSelectedTags(selectedWbsTags);
-      },
-    );
+    effect(() => {
+      const selectedWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
+        this.selectedItemsSignalService.getSelectedItems(),
+        this.hcuiEstimatesApi.estimateWbsTreeList()
+      );
+      this.hcuiWbsApi.setSelectedTags(selectedWbsTags);
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -76,7 +76,7 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
   }
 
   onTakeoffCommitted() {
-    this.assemblyFacade.takeoffEdited();
+    this.assemblyFacade.takeoffEdited(this.editItem.drawingId);
   }
 
   onAddAssemblyItemClicked() {

@@ -8,7 +8,7 @@ import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-
 import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { firstValueFrom, of } from 'rxjs';
-import { catchError, filter, take, withLatestFrom } from 'rxjs/operators';
+import { catchError, debounceTime, filter, take, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../app.constants';
 
 @Component({
@@ -33,7 +33,7 @@ export class SetJobComponent {
       }
     });
 
-    this.activatedRoute.paramMap.pipe(takeUntilDestroyed()).subscribe(async (params) => {
+    this.activatedRoute.paramMap.pipe(takeUntilDestroyed(), debounceTime(100)).subscribe(async (params) => {
       const jobId = params.get('id');
       if (!jobId) {
         // the user was redirected here from CustomerSelectionGuard to wait

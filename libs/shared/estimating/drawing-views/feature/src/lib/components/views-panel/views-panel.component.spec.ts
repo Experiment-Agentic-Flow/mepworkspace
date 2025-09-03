@@ -6,15 +6,15 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { hot } from 'jest-marbles';
 import { MockDirectives, MockService } from 'ng-mocks';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import { ExtendedView } from '../../models/extended-view';
 import { ViewsPanelComponent } from './views-panel.component';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('ViewsPanelComponent', () => {
   let component: ViewsPanelComponent;
@@ -24,145 +24,131 @@ describe('ViewsPanelComponent', () => {
   let toastService: MepToastService;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
-  const allDrawingsMockData = <Drawing[]>[
+  const allDrawingsMockData: Drawing[] = [
     {
       id: 'id1',
       name: 'DrawingName1',
-    },
+    } as Drawing,
     {
       id: 'id2',
       name: 'DrawingName2',
-    },
+    } as Drawing,
     {
       id: 'id3',
       name: 'DrawingName3',
-    },
+    } as Drawing,
   ];
 
-  const allViewsMockData = <any>[
+  const allViewsMockData: ExtendedView[] = [
     {
       id: '4910c67d-2d5c-467b-b72d-d7b0fad8df01',
       viewport: {
         a: 0.7257346393588602,
-        b: 0,
-        c: 0,
-        d: 0.7257346393588602,
         tx: 502.139804096171,
         ty: 353.06990204808548,
       },
-      creationDate: '2022-04-19T09:13:29.424Z',
+      creationDate: new Date('2022-04-19T09:13:29.424Z'),
       name: 'name 1',
       userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
       userName: 'protract or1',
-      linkedViewId: null,
       annotationGroupId: null,
       drawingId: 'id1',
+      estimateJobId: 'estimate-job-id',
+      drawingName: 'DrawingName1',
     },
     {
       id: '12032acd-5261-4957-b5cc-2ec2b2cce42a',
       viewport: {
         a: 0.7257346393588602,
-        b: 0,
-        c: 0,
-        d: 0.7257346393588602,
         tx: 502.139804096171,
         ty: 353.06990204808548,
       },
-      creationDate: '2022-04-19T09:13:37.788Z',
+      creationDate: new Date('2022-04-19T09:13:37.788Z'),
       name: 'name 2',
       userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
       userName: 'protract or1',
-      linkedViewId: null,
       annotationGroupId: null,
       drawingId: 'id1',
+      estimateJobId: 'estimate-job-id',
+      drawingName: 'DrawingName1',
     },
     {
       id: '6f431d06-a79a-4ca7-b252-60763e15580b',
       viewport: {
         a: 0.7257346393588602,
-        b: 0,
-        c: 0,
-        d: 0.7257346393588602,
         tx: 502.139804096171,
         ty: 353.06990204808548,
       },
-      creationDate: '2022-04-19T09:13:40.846Z',
+      creationDate: new Date('2022-04-19T09:13:40.846Z'),
       name: 'NAME 3',
       userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
       userName: 'protract or1',
-      linkedViewId: null,
       annotationGroupId: null,
       drawingId: 'id1',
+      estimateJobId: 'estimate-job-id',
+      drawingName: 'DrawingName1',
     },
     {
       id: '1',
       viewport: {
         a: 0.7257346393588602,
-        b: 0,
-        c: 0,
-        d: 0.7257346393588602,
         tx: 502.139804096171,
         ty: 353.06990204808548,
       },
-      creationDate: '2022-04-19T09:13:40.846Z',
+      creationDate: new Date('2022-04-19T09:13:40.846Z'),
       name: '@Name',
       userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
       userName: 'protract or1',
-      linkedViewId: null,
       annotationGroupId: null,
       drawingId: 'id2',
+      estimateJobId: 'estimate-job-id',
+      drawingName: 'DrawingName2',
     },
     {
       id: '2',
       viewport: {
         a: 0.7257346393588602,
-        b: 0,
-        c: 0,
-        d: 0.7257346393588602,
         tx: 502.139804096171,
         ty: 353.06990204808548,
       },
-      creationDate: '2022-04-19T09:13:40.846Z',
+      creationDate: new Date('2022-04-19T09:13:40.846Z'),
       name: '4Name',
       userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
       userName: 'protract or1',
-      linkedViewId: null,
       annotationGroupId: null,
       drawingId: 'id2',
+      estimateJobId: 'estimate-job-id',
+      drawingName: 'DrawingName2',
     },
     {
       id: 'linked 1',
       viewport: {
         a: 0.7257346393588602,
-        b: 0,
-        c: 0,
-        d: 0.7257346393588602,
         tx: 502.139804096171,
         ty: 353.06990204808548,
       },
-      creationDate: '2022-04-19T09:13:40.846Z',
+      creationDate: new Date('2022-04-19T09:13:40.846Z'),
       userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
       userName: 'protract or1',
-      linkedViewId: 'linked 2',
       annotationGroupId: null,
       drawingId: 'id3',
+      estimateJobId: 'estimate-job-id',
+      drawingName: 'DrawingName3',
     },
     {
       id: 'linked 2',
       viewport: {
         a: 0.7257346393588602,
-        b: 0,
-        c: 0,
-        d: 0.7257346393588602,
         tx: 502.139804096171,
         ty: 353.06990204808548,
       },
-      creationDate: '2022-04-19T09:13:40.846Z',
+      creationDate: new Date('2022-04-19T09:13:40.846Z'),
       userId: 'a2aa299d-796d-4aed-904e-eb1266fcb55f',
       userName: 'protract or1',
-      linkedViewId: 'linked 1',
       annotationGroupId: null,
       drawingId: 'id3',
+      estimateJobId: 'estimate-job-id',
+      drawingName: 'DrawingName3',
     },
   ];
 
@@ -277,6 +263,30 @@ describe('ViewsPanelComponent', () => {
 
         expect(resetSpy).not.toHaveBeenCalled();
         expect(component.allViews.length).toBe(2);
+      });
+    });
+
+    it('should map views to include drawingName from drawings', () => {
+      const viewsFacade = TestBed.inject(ViewsFacade);
+      const drawingsApi = TestBed.inject(DrawingsApi);
+
+      viewsFacade.allViews$ = of(<any>[
+        { id: 'view1', name: 'View1', drawingId: 'drawing1' },
+        { id: 'view2', name: 'View2', drawingId: 'non-existent' },
+      ]);
+      drawingsApi.allActiveDrawings$ = of(<any>[{ id: 'drawing1', name: 'First Drawing' }]);
+
+      fixture = TestBed.createComponent(ViewsPanelComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      const expected = [
+        { id: 'view1', name: 'View1', drawingId: 'drawing1', drawingName: 'First Drawing' },
+        { id: 'view2', name: 'View2', drawingId: 'non-existent', drawingName: '' },
+      ] as ExtendedView[];
+
+      component.extendedViews$.subscribe((result) => {
+        expect(result).toEqual(expected);
       });
     });
   });
@@ -472,21 +482,16 @@ describe('ViewsPanelComponent', () => {
       expect(result[0].name).toBe('name 1');
     });
 
-    it('should return multiple results on inspecific filter query', () => {
+    it('should return multiple results on unspecific filter query (case insensitive)', () => {
       component.filterViews('name');
 
       const result = component.filteredViews;
-      expect(result.length).toEqual(2);
-      expect(result[0].name).toBe('name 1');
-      expect(result[1].name).toBe('name 2');
-    });
-
-    it('should return case-specific results', () => {
-      component.filterViews('NAME');
-
-      const result = component.filteredViews;
-      expect(result.length).toEqual(1);
-      expect(result[0].name).toBe('NAME 3');
+      expect(result.length).toEqual(5);
+      expect(result[0].name).toBe('@Name');
+      expect(result[1].name).toBe('4Name');
+      expect(result[2].name).toBe('name 1');
+      expect(result[3].name).toBe('name 2');
+      expect(result[4].name).toBe('NAME 3');
     });
 
     it('should return no views if filter query yields no results', () => {
@@ -540,8 +545,9 @@ describe('ViewsPanelComponent', () => {
       const viewsService = TestBed.inject(ViewsService);
 
       try {
-        // jest.spyOn(viewsService, 'getViewNameExists').mockReturnValue(throwError('test error'));
-        jest.spyOn(viewsService, 'getViewNameExists').mockImplementation(()=> {throw new Error("test error")});
+        jest.spyOn(viewsService, 'getViewNameExists').mockImplementation(() => {
+          throw new Error('test error');
+        });
         component.saveViewForm.get('name').setValue('test123');
 
         const buttonElement = fixture.debugElement.query(By.css('#btnSaveView'));

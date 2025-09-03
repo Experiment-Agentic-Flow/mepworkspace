@@ -105,6 +105,7 @@ export class SharedGraphicalTakeoffFacade {
   pointText = toSignal(this.pointText$);
 
   selectionRectangle$ = this.store.select(SharedGraphicalTakeoffSelectors.getSelectionRectangle);
+  selectionRectangle = this.store.selectSignal(SharedGraphicalTakeoffSelectors.getSelectionRectangle);
 
   loadedAnnotations = toSignal(this.store.select(SharedGraphicalTakeoffSelectors.getLoadedAnnotations));
 
@@ -394,8 +395,8 @@ export class SharedGraphicalTakeoffFacade {
     }
   }
 
-  saveSelectionRectangle(rectangleToSave: FabricSelectionRectangle) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.saveSelectionRectangle({ rectangleToSave: { groupId: rectangleToSave.groupId } }));
+  saveSelectionRectangle(rectCoords, patternCoords) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.saveSelectionRectangle({ rectangleToSave: { rectCoords: rectCoords, patternCoords: patternCoords } }));
   }
 
   cancelSelectionRectangle() {

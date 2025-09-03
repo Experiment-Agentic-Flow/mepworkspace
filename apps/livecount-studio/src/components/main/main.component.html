@@ -15,6 +15,21 @@
   </label>
   <button (click)="createJob()">Create job</button>
 
+  <dialog #jsonLegacyDrawingsDialog>
+    <button type="button" (click)="jsonLegacyDrawingsDialog.close()">X</button>
+    @if (getLegacyDrawingsRequest(); as req) {
+      @if (req.status === 'success') {
+        <lcs-json-table [json]="req.data" />
+      } @else if (req.status === 'error') {
+        <h3>Failed to get drawings.</h3>
+        <pre>{{ req.message }}</pre>
+      } @else {
+        <h3>Getting drawings...</h3>
+      }
+    }
+  </dialog>
+  <button (click)="getLegacyDrawings()">Get drawings</button>
+
   <hr />
 
   <h4>LiveCount SignalR API</h4>
@@ -25,21 +40,24 @@
       }
     </select>
   </label>
-  <input type="text" [(ngModel)]="jobId" name="jobId" autocomplete="on" />
+  <div style="display: flex">
+    <input style="flex: 1" type="text" [(ngModel)]="jobId" placeholder="Job ID" name="jobId" autocomplete="on" />
+    <button style="font-size: 12px" (click)="clearJob()">clear</button>
+  </div>
   <button [disabled]="!signalrApi.ready()" (click)="setJobActive()">Set active job</button>
 
   <hr />
 
-  <h4 style="margin-bottom: 0">LiveCount Internal API</h4>
-
-  <h5>Jobs</h5>
+  <h4>LiveCount Internal API</h4>
   <label>
-    <select [(ngModel)]="lcInternalJobsApiUrl">
-      @for (url of lcInternalJobsApiUrls; track url) {
+    <select [(ngModel)]="lcInternalApiUrl">
+      @for (url of lcInternalApiUrls; track url) {
         <option [value]="url">{{ url }}</option>
       }
     </select>
   </label>
+
+  <h5>Jobs</h5>
   <button (click)="showJobsDialog()">Get jobs</button>
 
   <dialog #jsonJobsDialog>
@@ -47,14 +65,15 @@
     <lcs-paginated-request [initialRequest]="jobsInitialRequest"></lcs-paginated-request>
   </dialog>
 
+  <h5>Models</h5>
+  <button (click)="showModelsDialog()">Get Models</button>
+
+  <dialog #jsonModelsDialog>
+    <button type="button" (click)="jsonModelsDialog.close()">X</button>
+    <lcs-paginated-request [initialRequest]="modelsInitialRequest"></lcs-paginated-request>
+  </dialog>
+
   <h5>Measurements</h5>
-  <label>
-    <select [(ngModel)]="lcInternalMeasurementsApiUrl">
-      @for (url of lcInternalMeasurementsApiUrls; track url) {
-        <option [value]="url">{{ url }}</option>
-      }
-    </select>
-  </label>
   <button (click)="getMeasurements()" [disabled]="getMeasurementsRequest().status === 'pending'">
     Get Measurements for selected JobId
   </button>
@@ -71,6 +90,15 @@
         <h3>Getting measurements...</h3>
       }
     }
+  </dialog>
+
+  <h5>Takeoff Items</h5>
+  <input type="text" [(ngModel)]="modelId" placeholder="Model ID" name="modelId" autocomplete="on" />
+  <button (click)="showTakeoffItemsDialog()">Get Takeoff Items</button>
+
+  <dialog #jsonTakeoffItemsDialog>
+    <button type="button" (click)="jsonTakeoffItemsDialog.close()">X</button>
+    <lcs-paginated-request [initialRequest]="takeoffItemsInitialRequest"></lcs-paginated-request>
   </dialog>
 
   <hr />

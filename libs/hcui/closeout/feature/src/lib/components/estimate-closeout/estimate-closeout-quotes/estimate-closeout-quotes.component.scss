@@ -3,6 +3,18 @@
 
 #estimateQuotesContainer{
     height: 100%;
+
+    .contacts-panel-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 1501;
+        background-color: rgba(0,0,0, .33);
+        pointer-events: all;
+        user-select: none;
+    }
 }
 
 :host ::ng-deep #estimateQuotesGrid {
@@ -39,6 +51,11 @@
         > .dx-template-wrapper {
             background-color: $col_trimble_gray_light;
         }
+    }
+    
+    // Supplier dropdown
+    .dx-datagrid-rowsview .dx-datagrid-content .dx-datagrid-table .dx-row > td[aria-colindex="2"] {
+        padding: 0;
     }
 }
     

@@ -359,6 +359,7 @@ export interface NeutralSizeConductorOptions {
   reducedNeutral: SelectionOptions<ReducedNeutral>;
   reducedNeutralSizeId: SelectionOptions<number>;
   showReducedNeutralSizeSettings: boolean;
+  calculatedNeutralSize?: number | null;
 }
 
 export interface ParallelCablesSettingsOptions {
@@ -442,11 +443,16 @@ export interface SeparateCpcConductorOptions extends GenericCpcConductorOptions 
   unInteractableReason: string;
   isAuto: BooleanOptions;
   sizeId: SelectionOptions<number>;
+  cpcSizeCalculationResults?: CpcSizeCalculationResults;
 }
 
 export interface SeparateCpcConductor extends GenericCpcConductor {
   isAuto: boolean;
   sizeId: number;
+}
+
+export interface CpcSizeCalculationResults {
+  actualSize: number;
 }
 
 export interface Cpc {

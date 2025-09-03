@@ -35,6 +35,7 @@ import {
   AutocountContext,
   AutocountContextType,
   PatternSearchArea,
+  SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingCompareSetupContainerComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { NOT_SET_SCALE_ID, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -152,6 +153,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       toggleLeftCanvasPanel: jest.fn(),
       setRightCanvasPanel: jest.fn(),
       closeRightCanvasPanel: jest.fn(),
+      cancelRun: jest.fn(),
       canvasTool: signal<CanvasTool>(undefined),
       get splitMode() {
         return signal(undefined);
@@ -1571,11 +1573,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(drawingCanvasSnackbarService.toggleMultiPageRunNoScale).toHaveBeenCalledWith(false);
     });
 
-    it(`onMultiPageRunCancelled should cancel run`, () => {
-      createComponent().onMultiPageRunCancelled();
-      expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
-    });
-
     it('should toggle the drawing tab when multi-page run and drawing panel is not open', () => {
       const multiPageRunInfo$ = new Subject<MultiPageRunInfo>();
       jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(multiPageRunInfo$);
@@ -1653,6 +1650,14 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.onManageSymbolPointsCancelled();
 
       expect(symbolPointsApi.activeContext()).toEqual({ type: SymbolPointContextType.none });
+    });
+  });
+
+  describe('cancelRun', () => {
+    it('should cancel the run', () => {
+      createComponent().cancelRun();
+
+      expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(false);
     });
   });
 

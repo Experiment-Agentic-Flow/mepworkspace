@@ -71,7 +71,7 @@ describe('ConsumeAnnotationCommandsEffects', () => {
   describe('broadcastedLinkAnnotationSuccess$', () => {
     it('should show link success toast message on broadcastedLinkAnnotationSuccess action', () => {
       const successMessage = 'link success message';
-      const args = 'sharedAnnotationsDataAccess.linkAnnotation.successLink';
+      const args = 'sharedAnnotationsDataAccess.linkItemToAnnotation.successLink';
       const translateSpy = jest.spyOn(translocoServiceStub, 'translate').mockReturnValue(successMessage);
 
       actions$ = hot('a', {
@@ -92,7 +92,7 @@ describe('ConsumeAnnotationCommandsEffects', () => {
   describe('broadcastedUnlinkAnnotationSuccess$', () => {
     it('should show unlink annotation success toast message on AnnotationCommands.syncUnlinkedAnnotationGroup action', () => {
       const successMessage = 'unlink annotation success message';
-      const args = 'sharedAnnotationsDataAccess.unlinkAnnotation.successUnlink';
+      const args = 'sharedAnnotationsDataAccess.unlinkItemFromAnnotation.successUnlink';
       const translateSpy = jest.spyOn(translocoServiceStub, 'translate').mockReturnValue(successMessage);
       const unlinkTakeoffIds: UnlinkTakeoffId[] = [
         { takeoffId: 'takeoff_Id1', groupId: 'group_Id1' },
@@ -109,8 +109,8 @@ describe('ConsumeAnnotationCommandsEffects', () => {
     });
   });
 
-  describe('saveAnnotationGroups$', () => {
-    it('should dispatch saveAnnotationGroups action from AnnotationCommands', () => {
+  describe('syncSaveAnnotationGroupsSuccess$', () => {
+    it('should dispatch saveAnnotationGroupsSuccess action from AnnotationCommands', () => {
       const annotationGroupSaveObject = [
         {
           annotationGroup: { user: { id: '', name: '' } },
@@ -123,14 +123,14 @@ describe('ConsumeAnnotationCommandsEffects', () => {
       ] as AnnotationGroupSaveObject[];
 
       actions$ = hot('a', {
-        a: AnnotationCommands.saveAnnotationGroups(annotationGroupSaveObject),
+        a: AnnotationCommands.syncSaveAnnotationGroupsSuccess(annotationGroupSaveObject),
       });
 
       const expected = hot('a', {
-        a: AnnotationActions.saveAnnotationGroups(annotationGroupSaveObject),
+        a: AnnotationActions.saveAnnotationGroupsSuccess(annotationGroupSaveObject),
       });
 
-      expect(effects.saveAnnotationGroups$).toBeObservable(expected);
+      expect(effects.syncSaveAnnotationGroupsSuccess$).toBeObservable(expected);
     });
   });
 
@@ -193,6 +193,22 @@ describe('ConsumeAnnotationCommandsEffects', () => {
       });
 
       expect(effects.reloadAnnotationGroups$).toBeObservable(expected);
+    });
+
+    describe('loadAnnotationGroupsForDrawing$', () => {
+      it('should dispatch loadDrawingAnnotations action with the drawing ID from the action', () => {
+        const drawingId = 'drawing-456';
+
+        actions$ = hot('a', {
+          a: AnnotationCommands.loadAnnotationGroupsForDrawing(drawingId),
+        });
+
+        const expected = hot('a', {
+          a: AnnotationActions.loadDrawingAnnotations(drawingId),
+        });
+
+        expect(effects.loadAnnotationGroupsForDrawing$).toBeObservable(expected);
+      });
     });
   });
 });

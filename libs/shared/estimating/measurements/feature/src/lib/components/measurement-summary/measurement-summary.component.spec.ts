@@ -147,6 +147,7 @@ describe('MeasurementSummaryComponent', () => {
             isLinked: true,
             drawingIds: ['drawing-id'],
             userName: 'user-name',
+            workspaceNames: ['The Workspace'],
           } as Measurement,
         ])
       );
@@ -191,6 +192,7 @@ describe('MeasurementSummaryComponent', () => {
           isLinked: true,
           drawingIds: ['drawing-id'],
           userName: 'user-name',
+          workspaceNames: ['The Workspace'],
         } as Measurement,
       ]);
 
@@ -228,6 +230,7 @@ describe('MeasurementSummaryComponent', () => {
                 isLinked,
                 drawingIds: ['drawing-id'],
                 userName: 'user-name',
+                workspaceNames: ['The Workspace'],
               } as Measurement,
             ])
           );
@@ -251,6 +254,7 @@ describe('MeasurementSummaryComponent', () => {
               drawingName: 'drawing-name',
               userName: 'user-name',
               drawingId: 'drawing-id',
+              workspaceName: 'The Workspace',
             } as MeasurementRowData,
           ]);
         });
@@ -273,6 +277,7 @@ describe('MeasurementSummaryComponent', () => {
               isLinked: true,
               drawingIds: ['drawing-id'],
               userName: 'user-name',
+              workspaceNames: ['The Workspace'],
             } as Measurement,
             {
               id: 'test-measurement-id-2',
@@ -286,6 +291,7 @@ describe('MeasurementSummaryComponent', () => {
               isLinked: true,
               drawingIds: ['other-drawing-id'],
               userName: 'user-name',
+              workspaceNames: ['The Workspace'],
             } as Measurement,
           ])
         );
@@ -314,6 +320,7 @@ describe('MeasurementSummaryComponent', () => {
             drawingName: 'drawing-name',
             userName: 'user-name',
             drawingId: 'drawing-id',
+            workspaceName: 'The Workspace',
           } as MeasurementRowData,
         ]);
       });
@@ -335,6 +342,7 @@ describe('MeasurementSummaryComponent', () => {
               isLinked: true,
               drawingIds: ['drawing-id-active'],
               userName: 'user-name',
+              workspaceNames: ['The Workspace 1'],
             } as Measurement,
             {
               id: 'test-measurement-id-2',
@@ -348,6 +356,7 @@ describe('MeasurementSummaryComponent', () => {
               isLinked: true,
               drawingIds: ['drawing-id-inactive'],
               userName: 'user-name',
+              workspaceNames: ['The Workspace 2'],
             } as Measurement,
           ])
         );
@@ -371,6 +380,7 @@ describe('MeasurementSummaryComponent', () => {
             type: 'measurements.summary.length',
             uom: 'measurements.summary.meter',
             userName: 'user-name',
+            workspaceName: 'The Workspace 1',
           },
         ]);
       });
@@ -413,6 +423,7 @@ describe('MeasurementSummaryComponent', () => {
               isLinked: true,
               drawingIds: ['draw1', 'draw2', 'draw3'], // Multiple drawing IDs
               userName: 'user1',
+              workspaceNames: ['The Workspace'],
             } as Measurement,
           ])
         );
@@ -444,12 +455,14 @@ describe('MeasurementSummaryComponent', () => {
               layerId: 'layer-id',
               groupType: AnnotationGroupType.lengthTakeoff,
               drawingIds: ['draw1'],
+              workspaceNames: ['The Workspace'],
             } as Measurement,
             {
               id: 'measurement2',
               layerId: 'layer-id',
               groupType: AnnotationGroupType.areaTakeoff,
               drawingIds: ['draw2'],
+              workspaceNames: ['The Workspace'],
             } as Measurement,
           ])
         );
@@ -625,6 +638,7 @@ describe('MeasurementSummaryComponent', () => {
               isLinked: false,
               drawingIds: ['drawing-id'],
               userName: 'user-name',
+              workspaceNames: ['The Workspace'],
             } as Measurement,
           ])
         );
@@ -668,6 +682,7 @@ describe('MeasurementSummaryComponent', () => {
               isLinked: false,
               drawingIds: ['drawing-id'],
               userName: 'user-name',
+              workspaceNames: ['The Workspace'],
             } as Measurement,
           ])
         );
@@ -745,6 +760,7 @@ describe('MeasurementSummaryComponent', () => {
             isLinked: true,
             drawingIds: ['drawing-id'],
             userName: 'user-name',
+            workspaceNames: ['The Workspace'],
           } as Measurement,
         ])
       );
@@ -879,6 +895,7 @@ describe('MeasurementSummaryComponent', () => {
             id: 'm1',
             drawingIds: ['draw1'],
             groupType: AnnotationGroupType.lengthTakeoff,
+            workspaceNames: ['The Workspace'],
           } as Measurement,
         ])
       );
@@ -895,6 +912,7 @@ describe('MeasurementSummaryComponent', () => {
             id: 'm1',
             drawingIds: ['draw2'],
             groupType: AnnotationGroupType.lengthTakeoff,
+            workspaceNames: ['The Workspace'],
           } as Measurement,
         ])
       );
@@ -924,17 +942,40 @@ describe('MeasurementSummaryComponent', () => {
         measurementSystem: MeasurementSystem.MetricScale,
       } as Estimate);
 
-      jest
-        .spyOn(measurementsFacade, 'selectedEstimateMeasurements')
-        .mockImplementation(
-          signal([
-            { id: 'm1', groupType: AnnotationGroupType.lengthTakeoff, drawingIds: ['draw1'] } as Measurement,
-            { id: 'm2', groupType: AnnotationGroupType.lengthTakeoff, drawingIds: ['draw2'] } as Measurement,
-            { id: 'm3', groupType: AnnotationGroupType.lengthTakeoff, drawingIds: ['draw3'] } as Measurement,
-            { id: 'm4', groupType: AnnotationGroupType.lengthTakeoff, drawingIds: ['draw4'] } as Measurement,
-            { id: 'm5', groupType: AnnotationGroupType.lengthTakeoff, drawingIds: ['draw5'] } as Measurement,
-          ])
-        );
+      jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(
+        signal([
+          {
+            id: 'm1',
+            groupType: AnnotationGroupType.lengthTakeoff,
+            drawingIds: ['draw1'],
+            workspaceNames: ['The Workspace'],
+          } as Measurement,
+          {
+            id: 'm2',
+            groupType: AnnotationGroupType.lengthTakeoff,
+            drawingIds: ['draw2'],
+            workspaceNames: ['The Workspace'],
+          } as Measurement,
+          {
+            id: 'm3',
+            groupType: AnnotationGroupType.lengthTakeoff,
+            drawingIds: ['draw3'],
+            workspaceNames: ['The Workspace'],
+          } as Measurement,
+          {
+            id: 'm4',
+            groupType: AnnotationGroupType.lengthTakeoff,
+            drawingIds: ['draw4'],
+            workspaceNames: ['The Workspace'],
+          } as Measurement,
+          {
+            id: 'm5',
+            groupType: AnnotationGroupType.lengthTakeoff,
+            drawingIds: ['draw5'],
+            workspaceNames: ['The Workspace'],
+          } as Measurement,
+        ])
+      );
 
       createComponent();
       const data = await loadGridDataSource();
@@ -976,6 +1017,7 @@ describe('MeasurementSummaryComponent', () => {
             isLinked: true,
             drawingIds: ['draw1'],
             userName: 'user1',
+            workspaceNames: ['The Workspace'],
           } as Measurement,
           {
             id: 'measurement2',
@@ -989,6 +1031,7 @@ describe('MeasurementSummaryComponent', () => {
             isLinked: true,
             drawingIds: ['draw2'],
             userName: 'user2',
+            workspaceNames: ['The Workspace'],
           } as Measurement,
         ])
       );
@@ -1026,6 +1069,7 @@ describe('MeasurementSummaryComponent', () => {
         isLinked: true,
         drawingIds: ['drawing1'],
         userName: 'test-user',
+        workspaceNames: ['The Workspace'],
       } as Measurement;
 
       jest.spyOn(measurementsFacade, 'selectedEstimateMeasurements').mockImplementation(signal([testMeasurement]));

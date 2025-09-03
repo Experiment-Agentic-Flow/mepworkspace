@@ -4,12 +4,10 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import {
   WbsAuditTrailExtendedCellTemplateComponent,
-  WbsExtendedEditCellTemplateComponent,
   WbsTagSelectCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
   createColumnOptions,
   createCustomRule,
@@ -19,7 +17,6 @@ import {
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService } from '@jsverse/transloco';
-import { FeatureFlags } from '../../../../../../takeoff-flags';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
@@ -35,16 +32,11 @@ export class TakeoffAuditTrailGridColumnDefinition {
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private readonly drawingsApi = inject(DrawingsApi);
 
-  readonly isTruEst_DEV_ImproveWBS_TakeoffPanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
-  );
-
   drawings: Drawing[];
   selectedEstimatePhysicalDrawings: PhysicalDrawing[] = this.hcuiEstimatesApi.selectedEstimatePhysicalDrawings();
 
   constructor(
-    private translocoService: TranslocoService,
-    private featureFlagsApi: FeatureFlagsApi
+    private translocoService: TranslocoService
   ) {
     this.workBreakdownExtendedColumns = computed(() => {
       const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
@@ -58,15 +50,10 @@ export class TakeoffAuditTrailGridColumnDefinition {
               templateName: 'wbsAuditTrailExtendedCellTemplate',
               component: WbsAuditTrailExtendedCellTemplateComponent,
             },
-            customEditCellTemplate: this.isTruEst_DEV_ImproveWBS_TakeoffPanel()
-              ? {
-                  templateName: 'wbsTagSelectCellTemplate',
-                  component: WbsTagSelectCellTemplateComponent,
-                }
-              : {
-                  templateName: 'wbsExtendedEditCellTemplate',
-                  component: WbsExtendedEditCellTemplateComponent,
-                },
+            customEditCellTemplate: {
+              templateName: 'wbsTagSelectCellTemplate',
+              component: WbsTagSelectCellTemplateComponent,
+            },
             allowEditing: true,
             minWidth: 100,
             allowFiltering: true,
@@ -337,12 +324,11 @@ export class TakeoffAuditTrailGridColumnDefinition {
     allowSorting: false,
     allowFiltering: true,
   });
-  
   createdDate = createColumnOptions({
     caption: 'Created Date',
     dataField: 'metadata.createdDate',
     allowSorting: true,
-    visible: false,  
+    visible: false,
     sortOrder: 'desc',
     sortIndex: 0,
   });

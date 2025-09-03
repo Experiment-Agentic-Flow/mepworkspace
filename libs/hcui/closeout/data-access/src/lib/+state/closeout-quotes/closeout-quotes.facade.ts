@@ -1,0 +1,121 @@
+import { Injectable } from "@angular/core";
+import { Actions, ofType } from "@ngrx/effects";
+import * as CloseoutQuotesActions from './closeout-quotes.actions';
+import { map } from "rxjs";
+import { CloseoutPartialState } from "../closeout.reducer";
+import { Store } from "@ngrx/store";
+import { CloseoutQuote } from "../../models";
+
+@Injectable({
+  providedIn: 'root',
+})
+export class CloseoutQuotesFacade {
+  constructor(
+    private actions$: Actions,
+    private store: Store<CloseoutPartialState>,
+  ) {}
+
+  // Quote related selectors for UI
+  quoteCreatedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.quoteCreatedSuccess),
+    map((action) => action.quote)
+  );
+
+  quoteCreatedFailure$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.quoteCreatedFailure),
+    map((action) => action.quote)
+  );
+
+  quoteLoadedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.loadQuotesSuccess),
+    map((action) => action.quotes)
+  );
+
+  quoteLoadedFailure$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.loadQuotesFailure),
+    map((action) => action.error)
+  );
+
+  quoteCostUpdatedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.updateQuoteCostSuccess), // Add other update successes here once added to trigger update on the UI
+    map((action) => {
+      return {
+        quoteId: action.quoteId,
+        cost: action.cost,
+        costAdjPercent: action.costAdjPercent,
+        costAdjAmount: action.costAdjAmount,
+        netCost: action.netCost,
+        quoteTotal: action.quoteTotal
+      };
+    })
+  );
+
+  quoteCostAdjustmentUpdatedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.updateQuoteCostAdjustmentSuccess), // Add other update successes here once added to trigger update on the UI
+    map((action) => {
+      return {
+        quoteId: action.quoteId,
+        costAdjPercent: action.costAdjPercent,
+        costAdjAmount: action.costAdjAmount,
+        netCost: action.netCost,
+        quoteTotal: action.quoteTotal
+      };
+    })
+  );
+
+  quoteTaxUpdatedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.updateQuoteTaxSuccess),
+    map((action) => {
+      return {
+        quoteId: action.quoteId,
+        tax: action.tax,
+        netCost: action.netCost,
+        quoteTotal: action.quoteTotal
+      };
+    })
+  );
+
+  quoteMarkupUpdatedSuccess$ = this.actions$.pipe(
+    ofType(CloseoutQuotesActions.updateQuoteMarkupSuccess), // Add other update successes here once added to trigger update on the UI
+    map((action) => {
+      return {
+        quoteId: action.quoteId,
+        markup: action.markup,
+        netCost: action.netCost,
+        quoteTotal: action.quoteTotal
+      };
+    })
+  );
+
+  startQuotesSignalR(estimateId: string) {
+    this.store.dispatch(CloseoutQuotesActions.createQuotesSignalR({ estimateId }));
+  }
+
+  loadQuotes(estimateId: string) {
+    this.store.dispatch(CloseoutQuotesActions.loadQuotes({ estimateId: estimateId }));
+  }
+
+  quoteCreated(quote: CloseoutQuote) {
+    this.store.dispatch(CloseoutQuotesActions.quoteCreated({ quote: quote }));
+  }
+
+  updateQuoteCost(estimateId: string, quoteId: string, cost: number) {
+    this.store.dispatch(CloseoutQuotesActions.updateQuoteCost({ estimateId, quoteId, cost }));
+  }
+
+  updateQuoteCostAdjustment(estimateId: string, quoteId: string, costAdjPercent?: number, costAdjAmount?: number) {
+    this.store.dispatch(CloseoutQuotesActions.updateQuoteCostAdjustment({ estimateId, quoteId, costAdjPercent, costAdjAmount }));
+  }
+
+  updateQuoteTax(estimateId: string, quoteId: string, tax: number) {
+    this.store.dispatch(CloseoutQuotesActions.updateQuoteTax({ estimateId, quoteId, tax }));
+  }
+
+  updateQuoteMarkup(estimateId: string, quoteId: string, markup: number) {
+    this.store.dispatch(CloseoutQuotesActions.updateQuoteMarkup({ estimateId, quoteId, markup }));
+  }
+  
+  disconnectQuotesSignalR(estimateId: string) {
+    this.store.dispatch(CloseoutQuotesActions.disconnectQuotesSignalR({ estimateId }));
+  }
+}

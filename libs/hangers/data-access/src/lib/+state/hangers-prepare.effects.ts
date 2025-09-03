@@ -19,6 +19,7 @@ import * as prepareActions from './hangers-prepare.actions';
 import * as startActions from './hangers-start.actions';
 import { IssueTypes } from '../models/issue-types.model';
 import { of, timer } from 'rxjs';
+import { HangersPrepareModelFacade } from './hangers-prepare-model.facade';
 
 @Injectable()
 export class HangersPrepareEffects {
@@ -28,7 +29,8 @@ export class HangersPrepareEffects {
     protected propertiesClient: HangersPropertiesClientService,
     private modelChecksService: HangersModelChecksService,
     private uiClient: HangersUiClientService,
-    private controller: ClientController
+    private controller: ClientController,
+    private hangersPrepareModelFacade: HangersPrepareModelFacade
   ) {}
 
   loadUserPreferences = createEffect(() =>
@@ -66,7 +68,7 @@ export class HangersPrepareEffects {
         if (!this.controller.isAvailable()) {
           return of(prepareActions.PollUploadModelStatusSuccess());
         }
-  
+
         return this.controller.getTransferStatus().pipe(
           mergeMap((transferStatus) => {
             if (transferStatus.returnCode === ReturnCodes.Failed) {
@@ -89,20 +91,17 @@ export class HangersPrepareEffects {
               ];
               return of(prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }));
             }
-  
+
             if (transferStatus.returnCode === ReturnCodes.Canceled) {
               return of(prepareActions.PrepareDistributionIgnore());
             }
-  
+
             if (transferStatus.returnCode === ReturnCodes.Succeeded) {
               return of(prepareActions.PollUploadModelStatusSuccess());
             }
-  
-            // Re-poll after 500ms (use timer for delayed dispatch)
-            timer(500).subscribe(() => {
-              this.store$.dispatch(prepareActions.PollUploadModelStatus());
-            });
-  
+
+            this.hangersPrepareModelFacade.delayPollUploadModelStatus(500);
+
             return of(prepareActions.PollUploadModelStatusProgress({ status: transferStatus.status }));
           })
         );
@@ -182,9 +181,7 @@ export class HangersPrepareEffects {
             return;
           }
 
-          setTimeout(() => {
-            this.store$.dispatch(prepareActions.PollCheckStatus());
-          }, 500);
+          this.hangersPrepareModelFacade.delayPollCheckStatus(500);
 
           this.store$.dispatch(prepareActions.PollUploadModelStatusProgress({ status }));
         });

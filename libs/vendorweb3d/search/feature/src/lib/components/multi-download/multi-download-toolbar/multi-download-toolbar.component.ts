@@ -102,9 +102,14 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   addToDownloads(event: DownloadOptions): void {
     this.downloadOption = event.downloadOption;
     this.applicationVersion = event.applicationVersion;
+    let previousDownloadsListLength:number = 0;
+    this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadsList) => {
+      previousDownloadsListLength = downloadsList.items.length;
+    });
     this.downloadFilesFacade.addDownloads(
       this.populateSelectedFilesList(this.selectedProducts, event.downloadOption, event.applicationVersion),
-      DownloadScreenType.ProductView
+      DownloadScreenType.ProductView,
+      previousDownloadsListLength,
     );
     this.isAddDownloadsExpanded = false;
     this.searchFacade.clearSelectedProductsWithFiles();

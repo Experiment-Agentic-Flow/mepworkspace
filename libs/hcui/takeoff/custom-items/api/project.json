@@ -1,0 +1,8 @@
+{
+  "name": "hcui-takeoff-custom-items-api",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/hcui/takeoff/custom-items/api/src",
+  "prefix": "mep",
+  "tags": ["scope:hcui", "type:api"],
+  "projectType": "library"
+}

@@ -15,7 +15,7 @@ import { ExtendedView } from '../../models/extended-view';
   selector: 'mep-views-panel',
   templateUrl: './views-panel.component.html',
   styleUrls: ['./views-panel.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked {
   @Input() drawingId: string;
@@ -24,12 +24,12 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
 
   unsubscribe = new Subject<void>();
   saveViewForm: FormGroup;
-  allViews: View[] = [];
-  filteredViews: View[];
+  allViews: ExtendedView[] = [];
+  filteredViews: ExtendedView[];
   filterValue: string;
   viewsLoaded = false;
   viewsCountCheck: number;
-  selectedPinnedView: View;
+  selectedPinnedView: ExtendedView;
   formSubmitted$ = new Subject<boolean>();
   extendedViews$: Observable<ExtendedView[]>;
 
@@ -49,9 +49,10 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.extendedViews$ = combineLatest([this.viewsFacade.allViews$, this.drawingsApi.allActiveDrawings$]).pipe(
       map(([views, drawings]) => {
         return views.map((view) => {
+          const drawing = drawings.find((drawing) => drawing.id === view.drawingId);
           return {
             ...view,
-            drawingName: drawings.find((drawing) => drawing.id === view.drawingId).name,
+            drawingName: drawing ? drawing.name : '',
           };
         });
       })
@@ -69,7 +70,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     });
 
     this.viewsFacade.loadViewsForEstimate(this.estimateJobId);
-    this.viewsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((x) => (this.viewsLoaded = x));
+    this.viewsFacade.loaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded) => (this.viewsLoaded = loaded));
   }
 
   ngAfterViewChecked() {
@@ -148,7 +149,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     if (!value) {
       this.filteredViews = [...this.allViews];
     } else {
-      this.filteredViews = [...this.allViews.filter((view) => view.name.indexOf(value) !== -1)];
+      this.filteredViews = [...this.allViews.filter((view) => view.name.toLowerCase().includes(value.toLowerCase()))];
     }
     //sort alphabetically: symbols > numbers > letters(not case sensitive)
     this.filteredViews.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
@@ -175,7 +176,7 @@ export class ViewsPanelComponent implements OnInit, OnDestroy, AfterViewChecked 
     this.toastService.success(message);
   }
 
-  selectPinnedView(view: View) {
+  selectPinnedView(view: ExtendedView) {
     this.selectedPinnedView = view;
     this.sharedGraphicalTakeoffApi.setNextDrawingViewport({
       drawingId: view.drawingId,
