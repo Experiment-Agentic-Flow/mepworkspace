@@ -16,6 +16,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { TakeoffContainerType, TakeoffLayoutMode } from '@hcworkspace/takeoff/estimate/model';
@@ -70,6 +71,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
   private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
   private mepAuthenticationApi = inject(AuthenticateApi);
   private destroyRef = inject(DestroyRef);
+  private gridRefreshService = inject(GridRefreshService);
 
   activeTakeoffLayoutMode: TakeoffLayoutMode = TakeoffLayoutMode.Standard;
   activeSearchToolbarItem: ToolbarOptions = ToolbarOptions.Favorites;
@@ -94,15 +96,6 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
       size: DEFAULT_AREA_SIZE,
     };
     this.splitConfig.set(splitConfig);
-
-    effect(() => {
-      if (
-        this.activeContainer() === TakeoffContainerType.AuditTrail &&
-        this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail
-      ) {
-        queueMicrotask(() => this.refreshAuditTrail());
-      }
-    });
 
     effect(() => {
       // This will run only when isSplitAuditTrailMode() changes
@@ -191,7 +184,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
     }
   }
 
-  refreshAuditTrail(): void {
+  private refreshAuditTrail(): void {
     if (this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail && this.splitViewAuditTrail) {
       this.splitViewAuditTrail.refreshAuditTrail();
     }
@@ -210,7 +203,7 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
       ...current,
       isContainerVisible: false,
     }));
-    this.refreshAuditTrail();
+    this.refreshGridWithoutDataReload();
   }
 
   expandTakeoffArea(): void {
@@ -226,5 +219,12 @@ export class AdaptiveLayoutTakeoffContainerComponent implements OnInit, AfterVie
       size: (e.sizes[0] as number) || DEFAULT_AREA_SIZE,
     }));
     this.localStorageService.set(this.takeoffContainersStorageKey, this.splitConfig());
+    this.refreshGridWithoutDataReload();
+  }
+
+  private refreshGridWithoutDataReload(): void {
+    if (this.activeTakeoffLayoutMode === TakeoffLayoutMode.SplitAuditTrail) {
+      this.gridRefreshService.triggerGridRefreshWithoutDataReload();
+    }
   }
 }

@@ -570,28 +570,6 @@
     "ductwork": "Ductwork",
     "recommendedItems": "Recommended Items (Beta)"
   },
-  "sharedAnnotationsDataAccess": {
-    "split": {
-      "success": "Annotation was successfully split",
-      "failure": "Annotation was not successfully split"
-    },
-    "merge": {
-      "success": "Annotations were successfully merged",
-      "failure": "Annotations were not successfully merged"
-    },
-    "failedSoftDeleteAnnotations": "Failed to delete the annotation(s)",
-    "failedToSaveAnnotations": "Failed to save the annotations",
-    "drawingCompare": {
-      "drawingCompareFailed": "The drawing compare process was not successful. Please try again."
-    },
-    
-    "linkAnnotation": {
-      "successLink": "Successfully linked item to annotation"
-    },
-    "unlinkAnnotation": {
-      "successUnlink": "Successfully unlinked item from annotation"
-    }
-  },
   "graphicalTakeoff": {
     "takeoff": {
       "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change"

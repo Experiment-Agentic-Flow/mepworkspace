@@ -42,7 +42,11 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
 
     estimatesApi = MockService(EstimatesApi);
     estimatesApi.currency$ = NEVER;
-    estimatesApi.selectedEstimate$ = NEVER;
+    const mockSignal = () => '12345';
+    Object.defineProperty(estimatesApi, 'selectedEstimateId', {
+      value: mockSignal,
+      writable: true, // Allow tests to replace it
+    });
 
     aptrinsicStub = MockService(AptrinsicService);
     aptrinsicStub.aptrinsicTrack = jest.fn();
@@ -65,36 +69,15 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should load general expenses', () => {
-    const fixture = TestBed.createComponent(EstimateCloseoutGeneralExpensesComponent);
-
-    fixture.detectChanges();
-
-    expect(closeoutFacadeStub.loadGeneralExpense).toHaveBeenCalled();
-  });
-
-  it('should set general expenses model with what is coming from the state', () => {
+  it('constructor should subscribe to generalExpense$ and set updatedGeneralExpensePayload and expenseState', () => {
     closeoutFacadeStub.generalExpense$ = of(generalExpenseModelMock);
     closeoutFacadeStub.loadedGeneralExpense$ = of(true);
+
     const fixture = TestBed.createComponent(EstimateCloseoutGeneralExpensesComponent);
     const component = fixture.componentInstance;
-
-    component.expenseState = null;
-    fixture.detectChanges();
 
     expect(component.updatedGeneralExpensePayload).toEqual(cloneDeep(generalExpenseModelMock));
     expect(component.expenseState).toEqual(generalExpenseModelMock);
-  });
-
-  it('should not set general expenses model with what is coming from the state when loadedGeneralExpense is false', () => {
-    const fixture = TestBed.createComponent(EstimateCloseoutGeneralExpensesComponent);
-    const component = fixture.componentInstance;
-
-    closeoutFacadeStub.loadedGeneralExpense$ = of(false);
-    fixture.detectChanges();
-
-    expect(component.updatedGeneralExpensePayload).toBeUndefined();
-    expect(component.expenseState).toBeUndefined();
   });
 
   it('should set currency symbol with what is coming from the state', () => {
@@ -112,25 +95,13 @@ describe('EstimateCloseoutGeneralExpensesComponent', () => {
     const fixture = TestBed.createComponent(EstimateCloseoutGeneralExpensesComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
-    const estimateId = '123';
-    component.estimateId = estimateId;
 
     component.onSaveGeneralExpense(generalExpenseModelMock);
 
     expect(closeoutFacadeStub.saveGeneralExpenseUsingLineItemData).toHaveBeenCalledWith(
       generalExpenseModelMock,
-      estimateId
+      component.selectedEstimateId
     );
-  });
-
-  it('ngOnDestroy() should set alive to false', () => {
-    const fixture = TestBed.createComponent(EstimateCloseoutGeneralExpensesComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    component.ngOnDestroy();
-
-    expect(component.alive).toEqual(false);
   });
 
   it('ngOnDestroy() should call unloadGeneralExpense', () => {

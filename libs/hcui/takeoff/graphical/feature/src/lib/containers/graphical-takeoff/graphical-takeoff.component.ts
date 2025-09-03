@@ -15,7 +15,10 @@ import { NavigationStart, Router } from '@angular/router';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
+import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/hcui/takeoff/orchestrator/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -44,14 +47,12 @@ import { EstimateLineItem, TakeoffContainerType } from '@hcworkspace/takeoff/est
 import { TakeoffContainersStorage, ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graphical/data-access';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 export const GRAPHICAL_CONTAINERS_STORAGE_KEY = 'graphical-takeoff-containers-user-state';
 
@@ -92,6 +93,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   public drawingSnackbarService = inject(DrawingCanvasSnackbarService);
   public stateService = inject(StateService);
   private mepAuthenticationApi = inject(AuthenticateApi);
+  private gridRefreshService = inject(GridRefreshService);
 
   readonly DEFAULT_CANVAS_SIZE = 60;
   readonly DEFAULT_BOTTOM_PANEL_SIZE = 40;
@@ -356,7 +358,10 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
         window.name = 'PrimaryApplicationWindow';
         const primaryDrawingWindow = window.open(url, '_blank');
-        primaryDrawingWindow['stateOptions'] = { isPrimaryDrawingDetached: true };
+        primaryDrawingWindow['stateOptions'] = {
+          isPrimaryDrawingDetached: true,
+          selectedDrawingId: this.drawingsApi.selectedDrawing()?.id,
+        };
 
         this.router.navigate(['split-window-takeoff']);
       });
@@ -661,6 +666,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   onAnnotationLinkCancelled(): void {
     this.canvasManager.setAllObjectsSelectionBehavior();
+    this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
     this.drawingSnackbarService.toggleAnnotationLink(false);
 
     this.openAndEnableBottomPanel();
@@ -744,6 +750,13 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   onDragEnd(e: { sizes: number[] }) {
     this.bottomContainerConfig.size = e.sizes[1];
     this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
+    this.refreshGridWithoutDataReload();
+  }
+
+  private refreshGridWithoutDataReload(): void {
+    if (this.activeContainer === TakeoffContainerType.AuditTrail) {
+      this.gridRefreshService.triggerGridRefreshWithoutDataReload();
+    }
   }
 
   private setTakeoffTool(estimateLineItemId: string, measureType: ItemMeasureType, itemDescription: string) {

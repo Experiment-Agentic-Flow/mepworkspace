@@ -18,6 +18,7 @@
     "deleteButtonDisabledTooltip": "Sélectionner un assemblage à supprimer",
     "deleteDesignationButtonTooltip": "Supprimer une désignation",
     "deleteDesignationButtonDisabledTooltip": "Sélectionnez une désignation à supprimer",
+    "deleteDesignationButtonInUseTooltip": "Impossible de supprimer une désignation qui a été supprimée",
     "successDelete": "L'assemblage a été supprimé",
     "failureDelete": "L'assemblage n'a pas été supprimé",
     "successDeleteDesignation": "La désignation a été supprimée avec succès",
@@ -125,7 +126,8 @@
     "createDesignationsFromListDescription": "Naviguez dans les dessins précédemment sélectionnés et mettez en évidence les nomenclatures à utiliser pour la création des désignations.",
     "selectDrawingMessage": "Aucun dessin sélectionné",
     "selectDrawingDescription": "Sélectionnez un dessin avec des nomenclatures pour créer automatiquement des désignations à partir de",
-    "listPreview": "Aperçu de la liste"
+    "listPreview": "Aperçu de la liste",
+    "description": "Description"
   },
   "noDataText": "Il n'y a pas d'articles à afficher.",
   "deleteConfirmButtonText": "Supprimer",

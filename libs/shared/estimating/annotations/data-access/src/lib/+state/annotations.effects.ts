@@ -337,9 +337,12 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       concatMap((action) => {
         return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
           retryRequestWithIncrementalDelay(5, 500),
-          map((_) => {
+          mergeMap((_) => {
             this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
+            return [
+              AnnotationActions.saveAnnotationGroupsSuccess(action.payload),
+              AnnotationEvents.saveAnnotationGroupsSuccess(action.payload),
+            ];
           }),
           catchError((_) => {
             return of(AnnotationActions.saveAnnotationGroupsError());
@@ -609,14 +612,29 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           annotation.takeoffId = action.takeoffId;
         });
 
-        return of(
-          AnnotationActions.updateAnnotationGroups([
-            {
-              annotationGroup: group,
-              crudOperation: CrudOperation.save,
-              actionType: null,
-            },
-          ])
+        const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+          {
+            annotationGroup: group,
+            crudOperation: CrudOperation.save,
+            actionType: null,
+          },
+        ];
+        return this.annotationsService.saveAnnotationGroups(annotationGroupSaveObjects).pipe(
+          map((_) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+            this.toastService.success(
+              this.translocoService.translate('sharedAnnotationsDataAccess.successfullyLinkedAnnotation'),
+              'success'
+            );
+            return AnnotationActions.updateAnnotationGroupsSuccess(annotationGroupSaveObjects);
+          }),
+          catchError((_) => {
+            this.toastService.error(
+              this.translocoService.translate('sharedAnnotationsDataAccess.failedToLinkAnnotation'),
+              'error'
+            );
+            return of(AnnotationActions.annotationsError());
+          })
         );
       })
     )

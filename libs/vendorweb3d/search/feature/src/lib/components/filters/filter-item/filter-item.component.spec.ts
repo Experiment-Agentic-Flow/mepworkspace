@@ -169,18 +169,175 @@ describe('FilterItemComponent', () => {
     expect(component.activeValue).toBe(DEFAULT_FILTER_VALUE);
   });
 
-  it('should return the value when item is valid', () => {
-    const result = component.getDisplayExpr({
-      key: '1',
-      field: 'Valves',
-      value: 'Manufacturers: Valves',
-    });
+  it('should blur the search input only if event is present (user interaction)', () => {
+    jest.useFakeTimers();
+    const mockEvent = {
+      event: { stopPropagation: jest.fn() },
+      value: 'newValue',
+    } as unknown as DxSelectBoxTypes.ValueChangedEvent;
+    const blurSpy = jest.fn();
+    const mockInput = { blur: blurSpy };
+    const mockElement = { querySelector: jest.fn().mockReturnValue(mockInput) };
+    component.selectBox = { element: { nativeElement: mockElement } };
+    component.activeValue = 'oldValue';
+    component.isManufProductLineActive = false;
 
-    expect(result).toBe('Manufacturers: Valves');
+    component.onValueChanged(mockEvent);
+
+    jest.runAllTimers();
+
+    expect(mockElement.querySelector).toHaveBeenCalledWith('input.dx-texteditor-input');
+    expect(blurSpy).toHaveBeenCalled();
+    jest.useRealTimers();
   });
 
-  it('should return undefined when item is null', () => {
-    const result = component.getDisplayExpr(null);
-    expect(result).toBeUndefined();
+  it('should not throw if input is not found and event is present', () => {
+    jest.useFakeTimers();
+    const mockEvent = {
+      event: { stopPropagation: jest.fn() },
+      value: 'newValue',
+    } as unknown as DxSelectBoxTypes.ValueChangedEvent;
+    const mockElement = { querySelector: jest.fn().mockReturnValue(null) };
+    component.selectBox = { element: { nativeElement: mockElement } };
+    component.activeValue = 'oldValue';
+    component.isManufProductLineActive = false;
+
+    expect(() => component.onValueChanged(mockEvent)).not.toThrow();
+
+    jest.runAllTimers();
+
+    expect(mockElement.querySelector).toHaveBeenCalledWith('input.dx-texteditor-input');
+    jest.useRealTimers();
+  });
+
+  it('should set noDataText with the user input value', () => {
+    const mockEvent = {
+      event: { target: { value: 'test123' } },
+    };
+    component.onSearch(mockEvent as unknown as { event: Event });
+    expect(component.noDataText).toBe('No results found for test123');
+  });
+
+  it('should set noDataText to default when input is empty', () => {
+    const mockEvent = {
+      event: { target: { value: '' } },
+    };
+    component.onSearch(mockEvent as unknown as { event: Event });
+    expect(component.noDataText).toBe('No results found');
+  });
+
+  it('should revert to previous value if filter is opened and closed without selection (click outside or esc)', () => {
+    component.activeValue = 'val1';
+    component.previousValue = 'val1';
+
+    component.onClosed();
+    expect(component.activeValue).toBe('val1');
+  });
+
+  it('should not revert to previous value if value was changed while open', () => {
+    component.activeValue = 'val2';
+    component.previousValue = 'val1';
+
+    component.onClosed();
+    expect(component.activeValue).toBe('val2');
+  });
+
+  it('should clear noDataText and DevExtreme search value on close', () => {
+    jest.useFakeTimers();
+    const optionSpy = jest.fn();
+    const mockElement = { querySelector: jest.fn().mockReturnValue(null), click: jest.fn() };
+    component.selectBox = { instance: { option: optionSpy }, element: { nativeElement: mockElement } };
+    component.noDataText = 'No results found for test';
+    component.previousValue = 'previous-key';
+    component.activeValue = null;
+
+    component.onClosed();
+    jest.runAllTimers();
+
+    expect(optionSpy).toHaveBeenCalledWith('searchValue', '');
+    expect(optionSpy).toHaveBeenCalledWith('dataSource', component.filters);
+    expect(component.noDataText).toBe('');
+    expect(component.activeValue).toBe('previous-key');
+    jest.useRealTimers();
+  });
+
+  it('should reset dataSource on close, allowing dropdown to open on first click', () => {
+    jest.useFakeTimers();
+    const optionSpy = jest.fn();
+    component.selectBox = {
+      instance: { option: optionSpy }
+    };
+    component.filters = [{ key: '1', field: 'A', value: 'A' }];
+    component.activeValue = null;
+    component.previousValue = '1';
+
+    component.onClosed();
+    jest.runAllTimers();
+
+    expect(optionSpy).toHaveBeenCalledWith('searchValue', '');
+    expect(optionSpy).toHaveBeenCalledWith('dataSource', component.filters);
+    expect(component.noDataText).toBe('');
+    expect(component.activeValue).toBe('1');
+    jest.useRealTimers();
+  });
+
+  it('displayExprFn should return item.value if item is present', () => {
+    const item = { key: '1', field: 'A', value: 'Test Value' };
+    expect(component.displayExprFn(item)).toBe('Test Value');
+  });
+
+  it('displayExprFn should return fallback value if previousValue matches a filter', () => {
+    component.filters = [
+      { key: '1', field: 'A', value: 'Test Value' },
+      { key: '2', field: 'B', value: 'Other Value' }
+    ];
+    component.previousValue = '2';
+    expect(component.displayExprFn(null)).toBe('Other Value');
+  });
+
+  it('displayExprFn should return previousValue if no filter matches', () => {
+    component.filters = [
+      { key: '1', field: 'A', value: 'Test Value' }
+    ];
+    component.previousValue = 'notfound';
+    expect(component.displayExprFn(null)).toBe('notfound');
+  });
+
+  it('displayExprFn should return undefined if no item and no previousValue', () => {
+    component.filters = [
+      { key: '1', field: 'A', value: 'Test Value' }
+    ];
+    component.previousValue = undefined;
+    expect(component.displayExprFn(null)).toBeUndefined();
+  });
+
+  it('onOpened should set width if element is present', () => {
+    const mockElement = { offsetWidth: 123 };
+    component.selectBox = { element: { nativeElement: mockElement } };
+    component.activeValue = 'foo';
+    component.width = undefined;
+    component.isExpanded = false;
+    component.previousValue = undefined;
+
+    component.onOpened();
+
+    expect(component.width).toBe(123);
+    expect(component.isExpanded).toBe(true);
+    expect(component.previousValue).toBe('foo');
+    expect(component.activeValue).toBeNull();
+  });
+
+  it('onOpened should not throw and not set width if element is missing', () => {
+    component.selectBox = { element: { nativeElement: undefined } };
+    component.activeValue = 'bar';
+    component.width = 42;
+    component.isExpanded = false;
+    component.previousValue = undefined;
+
+    expect(() => component.onOpened()).not.toThrow();
+    expect(component.width).toBe(42);
+    expect(component.isExpanded).toBe(true);
+    expect(component.previousValue).toBe('bar');
+    expect(component.activeValue).toBeNull();
   });
 });

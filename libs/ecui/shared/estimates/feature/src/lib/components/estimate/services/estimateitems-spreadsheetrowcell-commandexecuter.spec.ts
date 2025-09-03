@@ -752,5 +752,11 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
             subject.addNewFailed(estimateItem.id, error);
             expect(spy).toHaveBeenCalled();
         });  
-    });  
+    }); 
+    
+    it("should query and execute the minimal ModifyCells", () => {
+        let state = new CommandState(true);
+        expect(subject.queryModifyCells(state)).toBe(true);
+        expect(subject.executeModifyCells()).toBe(true);
+      });
 });

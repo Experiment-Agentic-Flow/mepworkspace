@@ -13,6 +13,7 @@ export class Vendorweb3dDownloadFilesFacade {
   downloadFiles$ = this.store.select(downloadFilesQuery.getDownloadFiles);
   downloadFilesFailure$ = this.actions$.pipe(ofType(DownloadFilesActions.downloadFilesFailure));
   downloadCSV$ = this.store.select(downloadFilesQuery.getDownloadCSV);
+  downloadCSVFailure$ = this.actions$.pipe(ofType(DownloadFilesActions.downloadCSVFailure));
   routePopupDoNotShow$ = this.store.select(downloadFilesQuery.getRoutePopupDoNotShow);
   applicationVersion$ = this.store.select(downloadFilesQuery.getApplicationVersion);
 
@@ -21,9 +22,9 @@ export class Vendorweb3dDownloadFilesFacade {
     protected actions$: Actions
   ) {}
 
-  addDownloads(productFiles: ProductDetailsFile[], screenType: string): void {
+  addDownloads(productFiles: ProductDetailsFile[], screenType: string, previousDownloadsListLength?: number): void {
     this.store.dispatch(
-      DownloadFilesActions.addDownloads({ productFiles, screenType, addedItemsCount: productFiles.length })
+      DownloadFilesActions.addDownloads({ productFiles, screenType, addedItemsCount: productFiles.length, previousDownloadsListLength })
     );
   }
 

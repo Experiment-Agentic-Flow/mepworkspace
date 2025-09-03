@@ -145,9 +145,9 @@ export const broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess = createAct
 
 export const broadcastTakeoffFailure = createAction('[Split Window Drawing Broadcast] Takeoff Commit Failure');
 
-export const broadcastSaveAnnotationGroups = createAction(
-  '[Split Window Drawing Broadcast] Save Annotation Groups',
-  (payload: AnnotationGroupSaveObject[]) => ({ payload })
+export const broadcastSaveAnnotationGroupsSuccess = createAction(
+  '[Split Window Drawing Broadcast] Save Annotation Groups Success',
+  props<{ annotationGroups: AnnotationGroupSaveObject[] }>()
 );
 
 export const broadcastSetIsWindowDrawingDisabled = createAction(
@@ -235,7 +235,7 @@ export const SplitWindowBroadcastActions = {
   broadcastTakeoffThroughSagaSuccess,
   broadcastTakeoffThroughSagaWithAutomaticFittingsSuccess,
   broadcastTakeoffFailure,
-  broadcastSaveAnnotationGroups,
+  broadcastSaveAnnotationGroupsSuccess,
   broadcastSetIsWindowDrawingDisabled,
   broadcastSetIsWindowDrawingLoaded,
   broadcastTakeoffCreated,

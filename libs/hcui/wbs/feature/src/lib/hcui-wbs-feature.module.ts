@@ -14,7 +14,6 @@ import { WbsExtendedCellTemplateComponent } from './components/templates/wbs-ext
 import { ManageExtendedGroupingCellTemplateComponent } from './components/templates/manage-extended-grouping-cell-template/manage-extended-grouping-cell-template.component';
 import { HcuiWbsUiModule } from '@hcworkspace/hcui/wbs/ui';
 import { WbsAuditTrailExtendedCellTemplateComponent } from './components/templates/wbs-audit-trail-extended-cell-template/wbs-audit-trail-extended-cell-template.component';
-import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs-extended-edit-cell-template/wbs-extended-edit-cell-template.component';
 import { ManageExtendedWbsCellTemplateComponent } from './components/templates/manage-extended-wbs-cell-template/manage-extended-wbs-cell-template.component';
 import { FormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -159,7 +158,6 @@ export const estimateWbsRoutes: Route[] = [
     WbsExtendedCellTemplateComponent,
     ManageExtendedGroupingCellTemplateComponent,
     WbsAuditTrailExtendedCellTemplateComponent,
-    WbsExtendedEditCellTemplateComponent,
     ManageExtendedWbsCellTemplateComponent,
   ],
   exports: [
@@ -167,7 +165,6 @@ export const estimateWbsRoutes: Route[] = [
     ManageExtendedWbsComponent,
     WbsExtendedCellTemplateComponent,
     WbsAuditTrailExtendedCellTemplateComponent,
-    WbsExtendedEditCellTemplateComponent,
   ],
   providers: [
     {

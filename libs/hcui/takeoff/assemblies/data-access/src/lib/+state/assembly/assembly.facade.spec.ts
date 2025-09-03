@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
 import * as AssemblyAction from './assembly.actions';
 import { AssemblyFacade } from './assembly.facade';
-import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
-import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('AssemblyFacade', () => {
   beforeEach(() => {
@@ -106,14 +106,25 @@ describe('AssemblyFacade', () => {
   });
 
   describe('takeoffEdited', () => {
-    it('should dispatch the takeoff save changes action', () => {
+    it('should dispatch the takeoff save changes action with drawingId', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+      const testDrawingId = 'test-drawing-id';
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.takeoffEdited(testDrawingId);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffEdited({ drawingId: testDrawingId }));
+    });
+
+    it('should dispatch the takeoff save changes action without drawingId', () => {
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyFacade);
-      subject.takeoffEdited();
+      subject.takeoffEdited(undefined);
 
-      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffEdited());
+      expect(dispatchSpy).toHaveBeenCalledWith(AssemblyAction.takeoffEdited({ drawingId: undefined }));
     });
   });
 });

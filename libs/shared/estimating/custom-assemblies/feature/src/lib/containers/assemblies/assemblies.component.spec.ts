@@ -52,6 +52,7 @@ describe('AssembliesComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi);
+    sharedGraphicalTakeoffApi.cancelSelectionRectangle = jest.fn();
 
     aiDesignationsFacade = MockService(AiDesignationsFacade);
 
@@ -358,9 +359,6 @@ describe('AssembliesComponent', () => {
       jest.spyOn(aiDesignationsFacade, 'aiDrawingSelected');
       initComponent();
       component.showDesignationsAutoCreate = true;
-
-      // Store original method to restore later
-      const originalMethod = component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle;
       
       // Replace with a test double
       component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle = jest.fn();
@@ -370,9 +368,6 @@ describe('AssembliesComponent', () => {
       expect(component.showDesignationsAutoCreate).toEqual(false);
       expect(aiDesignationsFacade.aiDrawingSelected).toHaveBeenCalledWith(null);
       expect(component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle).toHaveBeenCalled();
-      
-      // Restore original method to avoid affecting other tests
-      component['sharedGraphicalTakeoffApi'].cancelSelectionRectangle = originalMethod;
     });
   });
 });
