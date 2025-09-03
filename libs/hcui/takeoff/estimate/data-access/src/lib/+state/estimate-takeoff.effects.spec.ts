@@ -710,7 +710,7 @@ describe('EstimateTakeoffEffects', () => {
       ];
       const annotationGroupIds = ['annotationGroup1'];
       const selectedItems = [{ id: '485', itemDescription: 'item2', estimateId: '1' }];
-      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds }));
+      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds, estimateId: '1' }));
 
       const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
       selectedItemsSignalService.getSelectedItems = jest.fn().mockReturnValue(selectedItems);
@@ -735,7 +735,8 @@ describe('EstimateTakeoffEffects', () => {
 
     it('should dispatch estimateTakeoffError action and show error message on getItemsByAnnotationGroupIds when there is an error thrown by estimateItemService.getItemsByAnnotationGroupIds()', () => {
       const annotationGroupIds = ['annotationGroup1'];
-      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds }));
+      const estimateId = 'estimate-id-1';
+      actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds, estimateId }));
 
       const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
       selectedItemsSignalService.getSelectedItems = jest.fn().mockReturnValue([]);
@@ -808,7 +809,7 @@ describe('EstimateTakeoffEffects', () => {
         <any>{ id: '12345', itemDescription: 'item1', estimateId: '1' },
       ]);
       expect(emits[0]).toEqual(
-        EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: ['annotationGroup1'] })
+        EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: ['annotationGroup1'], estimateId: '1' })
       );
     });
   });
