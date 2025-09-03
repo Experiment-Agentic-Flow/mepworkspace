@@ -20,11 +20,11 @@ export class SelectionRectangleButtonsComponent {
   buttonsList: { id: string; label: string; action: string }[] = [];
   isLoading: boolean = false;
   isDesignationCreated: boolean = false;
-  scheduleTitle: string = '';
 
  @Output() onSubmit = new EventEmitter<{drawingSnapshotUrl: string}>();
  @Input() drawingPngPath: string = "";
  @Input() getAiSchedulesSuccess: boolean = false;
+ @Input() aiScheduleTitle: string = '';
 
   constructor(
     private selectionRectangleService: SelectionRectangleService,
@@ -50,7 +50,6 @@ export class SelectionRectangleButtonsComponent {
       this.isLoading = false;
       this.selectionRectangleService.updateSelectionRectangleStyle(StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE);
       this.isDesignationCreated = true;
-      this.scheduleTitle = 'Interior Luminaire Schedule'; // Mock until real data is available
     }
   }
 
@@ -74,7 +73,6 @@ export class SelectionRectangleButtonsComponent {
 
   onCancelButtonClicked(event: MouseEvent): void {
     this.isDesignationCreated = false;
-    this.scheduleTitle = '';
     this.selectionRectangleService.cancelSelectionRectangle();
   }
 
@@ -99,7 +97,6 @@ export class SelectionRectangleButtonsComponent {
   hidePanel(): void {
     this.displayButtonPanel = false;
     this.isDesignationCreated = false;
-    this.scheduleTitle = '';
   }
   
   resetSelectionRectangleColor(): void {

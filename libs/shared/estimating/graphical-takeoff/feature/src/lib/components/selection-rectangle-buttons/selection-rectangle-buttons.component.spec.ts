@@ -94,7 +94,6 @@ describe('SelectionRectangleButtonsComponent', () => {
 
       expect(selectionRectangleService.cancelSelectionRectangle).toHaveBeenCalled();
       expect(component.isDesignationCreated).toBe(false);
-      expect(component.scheduleTitle).toBe('');
     });
 
   });
@@ -189,7 +188,7 @@ describe('SelectionRectangleButtonsComponent', () => {
   });
 
   describe('hidePanel', () => {
-    it('should set displayButtonPanel to false, set isDesignationCreated to false, and reset scheduleTitle', () => {
+    it('should set displayButtonPanel to false, and set isDesignationCreated to false', () => {
       initComponent();
       component.displayButtonPanel = true;
 
@@ -197,7 +196,6 @@ describe('SelectionRectangleButtonsComponent', () => {
 
       expect(component.displayButtonPanel).toBe(false);
       expect(component.isDesignationCreated).toBe(false);
-      expect(component.scheduleTitle).toBe('');
     });
   });
 
@@ -235,7 +233,6 @@ describe('SelectionRectangleButtonsComponent', () => {
       expect(component.isLoading).toBe(false);
       expect(selectionRectangleService.updateSelectionRectangleStyle).toHaveBeenCalledWith(StyleConstants.SELECTION_RECTANGLE_SUCCESS_STYLE);
       expect(component.isDesignationCreated).toBe(true);
-      expect(component.scheduleTitle).toBe('Interior Luminaire Schedule');
     });
     
     it('should not update component state when getAiSchedulesSuccess is true but isLoading is false', () => {
@@ -259,7 +256,6 @@ describe('SelectionRectangleButtonsComponent', () => {
       // Assert
       expect(selectionRectangleService.updateSelectionRectangleStyle).not.toHaveBeenCalled();
       expect(component.isDesignationCreated).toBe(false);
-      expect(component.scheduleTitle).toBe('');
     });
     
     it('should not update component state when getAiSchedulesSuccess is false', () => {
@@ -284,7 +280,6 @@ describe('SelectionRectangleButtonsComponent', () => {
       expect(component.isLoading).toBe(true);
       expect(selectionRectangleService.updateSelectionRectangleStyle).not.toHaveBeenCalled();
       expect(component.isDesignationCreated).toBe(false);
-      expect(component.scheduleTitle).toBe('');
     });
 
     it('should not update component state when changes do not include getAiSchedulesSuccess', () => {
@@ -309,7 +304,6 @@ describe('SelectionRectangleButtonsComponent', () => {
       expect(component.isLoading).toBe(true);
       expect(selectionRectangleService.updateSelectionRectangleStyle).not.toHaveBeenCalled();
       expect(component.isDesignationCreated).toBe(false);
-      expect(component.scheduleTitle).toBe('');
     });
   });
 });
