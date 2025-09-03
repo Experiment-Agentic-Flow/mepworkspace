@@ -55,7 +55,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
               component: WbsTagSelectCellTemplateComponent,
             },
             allowEditing: true,
-            minWidth: 100,
+            width: 100,
             allowFiltering: true,
             allowSorting: false,
             lookup: {
@@ -79,6 +79,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
         dataField: 'drawingId',
         calculateDisplayValue: this.drawingCalculateDisplayValue.bind(this),
         caption: this.translocoService.translate('estimateTakeoffFeature.grid.drawing'),
+        width: 75,
         allowSorting: false,
         allowFiltering: true,
         lookup: {
@@ -99,6 +100,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
       templateName: 'sourceTemplate',
       component: SourceCellTemplateComponent,
     },
+    width: 100,
     allowSorting: false,
     allowFiltering: true,
     calculateFilterExpression: this.catalogFilterExpression,
@@ -107,6 +109,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.catalogueNumber'),
+    width: 100,
     allowSorting: false,
     allowFiltering: true,
   });
@@ -122,6 +125,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   size = createColumnOptions({
     dataField: 'sizeString',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.size'),
+    width: 50,
     allowSorting: false,
     allowFiltering: true,
   });
@@ -129,6 +133,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   installationType = createColumnOptions({
     dataField: 'componentProperties.installationType',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.installationType'),
+    width: 100,
     allowSorting: false,
     allowFiltering: true,
   });
@@ -136,6 +141,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   material = createColumnOptions({
     dataField: 'componentProperties.material',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.material'),
+    width: 75,
     allowSorting: false,
     allowFiltering: true,
   });
@@ -143,6 +149,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   color = createColumnOptions({
     dataField: 'componentProperties.color',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.color'),
+    width: 75,
     allowSorting: false,
     allowFiltering: true,
   });
@@ -150,6 +157,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   finish = createColumnOptions({
     dataField: 'componentProperties.finish',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.finish'),
+    width: 75,
     allowSorting: false,
     allowFiltering: true,
   });
@@ -157,6 +165,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   manufacturer = createColumnOptions({
     dataField: 'manufacturer',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.manufacturer'),
+    width: 100,
     allowSorting: false,
     allowFiltering: true,
   });
@@ -252,6 +261,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.price'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
+    width: 50,
     allowSorting: false,
   });
 
@@ -263,6 +273,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
       templateName: 'discountMultiplierTemplate',
       component: DiscountMultiplierCellTemplateComponent,
     },
+    width: 75,
     allowFiltering: true,
     allowSorting: false,
   });
@@ -273,6 +284,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.netPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
+    width: 50,
     allowSorting: false,
     allowFiltering: true,
   });
@@ -284,6 +296,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
       'estimateTakeoffFeature.grid.hrs'
     )})`,
     cellTemplate: 'precisionThreeCell',
+    width: 50,
     allowSorting: false,
     allowFiltering: true,
   });
@@ -292,6 +305,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     dataField: 'priceQuantity',
     alignment: 'right',
     allowEditing: false,
+    width: 50,
     allowSorting: false,
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.priceQuantity'),
   });
@@ -300,6 +314,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     dataField: 'laborQuantity',
     alignment: 'right',
     allowEditing: false,
+    width: 50,
     allowSorting: false,
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.laborQuantity'),
   });
@@ -310,6 +325,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.totalPrice'),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
+    width: 50,
     allowSorting: false,
     allowFiltering: true,
   });
@@ -321,12 +337,14 @@ export class TakeoffAuditTrailGridColumnDefinition {
       'estimateTakeoffFeature.grid.hrs'
     )})`,
     cellTemplate: 'precisionThreeCell',
+    width: 50,
     allowSorting: false,
     allowFiltering: true,
   });
   createdDate = createColumnOptions({
     caption: 'Created Date',
     dataField: 'metadata.createdDate',
+    width: 50,
     allowSorting: true,
     visible: false,
     sortOrder: 'desc',
@@ -336,6 +354,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   origin = createColumnOptions({
     dataField: 'origin',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.origin'),
+    width: 75,
     allowSorting: false,
     allowFiltering: true,
     calculateFilterExpression: this.originFilterExpression,
