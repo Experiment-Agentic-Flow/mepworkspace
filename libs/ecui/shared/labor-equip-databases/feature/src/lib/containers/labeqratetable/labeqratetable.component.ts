@@ -383,7 +383,8 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
       this.undoRedoStack,
       this.snackbarService,
       this.translation,
-      this.modalAdapters
+      this.modalAdapters,
+      this.userAppSettingManager
     );
 
     // assume EstimateItems to start with

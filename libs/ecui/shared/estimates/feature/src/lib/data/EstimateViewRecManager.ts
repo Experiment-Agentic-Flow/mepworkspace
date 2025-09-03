@@ -64,7 +64,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   public viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;
   public batchChangeEnd: (type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void) => void;
-  public viewGroupRecTotalsComplete: (dataItem: object) => void;
+  public viewGroupRecTotalsComplete: (dataItem: object, row: ViewRow) => void;
   public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;  
   public viewRowCreate: (record: object, index: number, allRecords: object[]) => ViewRow;
 
@@ -141,6 +141,55 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
       return style;
   }
 
+  // we don't display all fields for combined total items
+  private isCombineTotalItemDisplayedFieldNames(fieldName: string, dataType:DataType) {
+    let isDisplayed = false;
+    if (dataType === DataType.Number) {
+      const costItemFields: string[] = [
+        CostItem.nameof("conversionUnit"), 
+        CostItem.nameof("conversionByUnit"), 
+        CostItem.nameof("conversion"), 
+        CostItem.nameof("conversionAdjusted"), 
+        CostItem.nameof("rate"), 
+        CostItem.nameof("unitCost"), 
+        CostItem.nameof("unitCostAdjusted")];
+      for (let costItemField of costItemFields) {
+        if (EstimateItem.isCostItemFieldName(fieldName, costItemField)) {
+          isDisplayed = true;
+          break;
+        }
+      }
+
+      if (!isDisplayed) {
+        isDisplayed = this.totalingFieldNames.includes(fieldName);
+
+        if (!isDisplayed)
+          isDisplayed = fieldName === EstimateItem.nameof("totalUnitCost")
+      }
+    }
+    else if (dataType === DataType.String) {
+      if (fieldName === EstimateItem.nameof("takeoffUnit") || 
+        fieldName === EstimateItem.nameof("partNumber") || 
+        fieldName === EstimateItem.nameof("description") || 
+        fieldName === EstimateItem.nameof("code")) {
+        isDisplayed = true;
+      } else {
+        const costItemFields: string[] = [
+          CostItem.nameof("conversionUnit"),
+          CostItem.nameof("code"),
+        ];
+        for (let costItemField of costItemFields) {
+          if (EstimateItem.isCostItemFieldName(fieldName, costItemField)) {
+            isDisplayed = true;
+            break;
+          }
+        }
+      }
+    }
+
+    return isDisplayed;
+  }
+
   private formatFieldValue(
     dataItem: object,
     value: any,
@@ -175,31 +224,43 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
       } else if (EstimateItem.isWbsMappableFieldName(fieldName)) {
         // let this pass unmolested
       } else if (dataType === DataType.Boolean) {
-        text = "";
+        if (dataItem.isCombinedTotalItem) {
+           if (!this.isCombineTotalItemDisplayedFieldNames(fieldName, dataType)) 
+            text = "";
+        } else {
+          text = "";
+        }
       } else if (dataType === DataType.String) {
-        const conversionUnitName = CostItem.nameof("conversionUnit");
-        if (EstimateItem.isCostItemFieldName(fieldName, conversionUnitName)) {
-          const cifn = dataItem.getCostItemAndFieldName(fieldName);
-          if (
-            value != undefined &&
-            cifn &&
-            cifn.costItem &&
-            cifn.costItem.costType.hasHours &&
-            cifn.costItem.conversion
-          )
-            text = cifn.costItem.conversionUnitText(
-              value,
-              dataItem.takeoffUnit,
-              this.prodUnitHourText,
-              this.prodUnitUnitText
-            );
-          else 
+        if (dataItem.isCombinedTotalItem && !this.isCombineTotalItemDisplayedFieldNames(fieldName, dataType)) {
             text = "";
-        } else if (fieldName !== EstimateItem.nameof("takeoffUnit")) {
-            text = "";
+        } else {
+          const conversionUnitName = CostItem.nameof("conversionUnit");
+          if (EstimateItem.isCostItemFieldName(fieldName, conversionUnitName)) {
+            const cifn = dataItem.getCostItemAndFieldName(fieldName);
+            if (
+              value != undefined &&
+              cifn &&
+              cifn.costItem &&
+              cifn.costItem.costType?.hasHours &&
+              cifn.costItem.conversion
+            )
+              text = cifn.costItem.conversionUnitText(
+                value,
+                dataItem.takeoffUnit,
+                this.prodUnitHourText,
+                this.prodUnitUnitText
+              );
+            else 
+              text = "";
+          } else if (fieldName !== EstimateItem.nameof("takeoffUnit")) {
+              text = "";
+          }
         }
       } else if (dataType === DataType.Number) {
-        if (dataItem.groupType !== ViewRecGroupType.GrandTotal) {
+        if (dataItem.isCombinedTotalItem) {
+          if (!this.isCombineTotalItemDisplayedFieldNames(fieldName, dataType)) 
+              text = "";
+        } else if (dataItem.groupType !== ViewRecGroupType.GrandTotal) {
           if (this.totalingFieldNames.indexOf(fieldName) < 0) 
               text = "";
         }

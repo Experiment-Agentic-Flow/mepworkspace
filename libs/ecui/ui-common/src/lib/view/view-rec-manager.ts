@@ -71,7 +71,7 @@ export interface ViewRecManager {
     orderFieldName: string;
     descriptionOrNameFieldName: string;
     viewGroupRecFactoryParams: any;
-    viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec, viewRecGroupType?: ViewRecGroupType) => ViewGroupRec;
+    viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec, viewRecGroupData?: object, viewRecGroupType?: ViewRecGroupType) => ViewGroupRec;
     //refreshRows: (viewRecTypeId: string) => Promise<Array<ViewRow>>;
     fieldWasChanged: (viewRec: ViewRec, fieldName: string, value: any, changeMethod: ChangeMethod) => boolean;
     fieldWasChangedTrackableChange: (viewRec: ViewRec, trackableChange: TrackableChange, uiContext?: object) => boolean;
@@ -96,7 +96,7 @@ export interface ViewRecManager {
     orderOverride: (dataItem: object, fieldName: string, dataType: DataType, value: any) => number;
     batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;    
     batchChangeEnd: (type: ChangeType, method: ChangeMethod, completed?: (count: number) => void) => void;  
-    viewGroupRecTotalsComplete: (record: object) => void;
+    viewGroupRecTotalsComplete: (record: object, row: ViewRow) => void;
     viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;
     viewRowCreate: (record: object, index: number, records: object[]) => ViewRow;
     getViewRecs(): ViewRec[];

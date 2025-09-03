@@ -1,7 +1,7 @@
 import { TranslocoService } from '@jsverse/transloco';
 import { LabEqRateTableMemberRow, LabEqRateTable, LabEqRateTableViewRecManager } from "./labeqratetable-viewrec-manager";
 import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { SpreadsheetClipboard, SpreadsheetClipboardCell } from '@hcworkspace/ecui/ui-common';
+import { SpreadsheetClipboard, SpreadsheetClipboardCell, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { CommandState, ModalAdapter, SnackbarService, ViewRow, ViewState, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
 import { FormatParse, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
@@ -21,6 +21,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     snackbarService: SnackbarService,
     translation: TranslocoService,
     modalAdapters: ModalAdapter[],
+    userAppSettingManager: UserAppSettingManager
   ) {
     super(
       "labEqRateTableMemberRowCell",
@@ -29,7 +30,8 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
       clipboard,
       undoRedoStack,
       snackbarService,
-      translation
+      translation,
+      userAppSettingManager
     );
     this.viewState = viewState;
     this.clipboard = clipboard;

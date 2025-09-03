@@ -377,6 +377,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return this.takeoffCalculatorEstimateItem != undefined && (this.takeoffCalculatorEstimateItem.isAssemblyHeader || this.takeoffCalculatorEstimateItem.isAssemblyMember);
   }
 
+  get isCombinedTotalEstimateItem(): boolean {
+    return this.takeoffCalculatorEstimateItem ? this.takeoffCalculatorEstimateItem.isCombinedTotalItem : false;
+  }
+
   get disableFormulaSelect(): boolean {
     const passType = this.passTable?.currentPass?.type;
 
@@ -387,7 +391,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
   get noCalculatorFormulaLoaded(): boolean {
-    return ! (this.takeoffCalculatorEstimateItem || this.formula) && !this.isLoading;
+    if (this.isLoading)
+      return false;
+    
+    if (!(this.formula || this.takeoffCalculatorEstimateItem))
+      return true;
+
+    return this.isCombinedTotalEstimateItem;
   }
 
   constructor(

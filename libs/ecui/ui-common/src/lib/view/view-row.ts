@@ -15,6 +15,8 @@ export class ViewGroupRow extends wjGroupRow {
         this.isCollapsed = false;
     }
 
+    combinedLikeItems: ViewRow[];
+        
     get isGroupRow(): boolean {
         return true;
     }
@@ -43,6 +45,8 @@ export class ViewGroupEndRow extends wjGroupRow {
         this.level = 0;
     }
 
+    combinedLikeItems: ViewRow[];
+
     get isGroupRow(): boolean {
         return true;
     }
@@ -68,6 +72,8 @@ export class ViewRow extends wjRow {
     private static _emptyBottomRowData = { id: "emptyBottomRowData" };
     // For Alternate
     deactivated?: boolean = false;
+    
+    combinedLikeItems: ViewRow[];
 
     constructor(dataItem?: any) {
         super(dataItem);

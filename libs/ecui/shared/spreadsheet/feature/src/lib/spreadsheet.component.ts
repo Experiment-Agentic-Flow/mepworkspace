@@ -833,7 +833,13 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
           menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.ModifyCells),
           buttonLabel: "",//this.translation.translate('commands.labels.fillDown'),
           tooltip: "",//this.translation.translate('commands.labels.fillDown')
-        },        
+        },
+        {
+          commandName: SpreadsheetRowCellCommandNames.CombineLikeItems,
+          menuLabel: this.translation.translate("commands.labels." + SpreadsheetRowCellCommandNames.CombineLikeItems),
+          buttonLabel: "",
+          tooltip: "",
+        },                
         {
           commandName: EstimateItemCommandNames.EstimateItemExplorer,
           menuLabel: this.translation.translate("commands.labels." + EstimateItemCommandNames.EstimateItemExplorer),

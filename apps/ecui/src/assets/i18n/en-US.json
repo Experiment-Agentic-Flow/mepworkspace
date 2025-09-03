@@ -1885,6 +1885,7 @@
       "spreadsheetRowCell.Delete": "Delete",
       "spreadsheetRowCell.Filldown": "Fill Down",
       "spreadsheetRowCell.ModifyCells": "Modify Cells...",
+      "spreadsheetRowCell.CombineLikeItems": "Combine Like Items",
       "spreadsheetRowCell.Refresh": "Refresh",
       "spreadsheetRowCell.ExportView": "Export View",
       "spreadsheetRowCell.PrintView": "Print View...",

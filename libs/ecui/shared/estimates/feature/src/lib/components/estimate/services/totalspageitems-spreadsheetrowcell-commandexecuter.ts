@@ -1,5 +1,5 @@
 
-import { ConfirmModalData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, ViewState } from "@hcworkspace/ecui/ui-common";
+import { ConfirmModalData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, UserAppSettingManager, ViewState } from "@hcworkspace/ecui/ui-common";
 import { ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
 import { FieldPath, FormatParse, RepositoryById, TrackableChangeAddRecord, UndoRedoStack  } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod, ChangeType, ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
@@ -23,8 +23,8 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
     private readonly _modalAdapters: ModalAdapter[];
 
     constructor(
-      viewState: ViewState, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack, snackbarService: SnackbarService, translation: TranslocoService, modalAdapters: ModalAdapter[]) {
-        super("spreadsheetRowCell", SpreadsheetRowCellCommandNames, viewState, clipboard, undoRedoStack, snackbarService, translation);
+      viewState: ViewState, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack, snackbarService: SnackbarService, translation: TranslocoService, modalAdapters: ModalAdapter[], userAppSettingManager: UserAppSettingManager) {
+        super("spreadsheetRowCell", SpreadsheetRowCellCommandNames, viewState, clipboard, undoRedoStack, snackbarService, translation, userAppSettingManager);
         this.viewState = viewState;
         this._modalAdapters = modalAdapters;
         this.clipboard = clipboard;
