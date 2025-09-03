@@ -294,16 +294,16 @@ describe('AssembliesService', () => {
     expect(emits[0]).toBeTruthy();
   });
 
-  describe('getDesignationUsageCount', () => {
-    it('should get designation usage count', () => {
+  describe('isDesignationInUse', () => {
+    it('should check if designation is in use', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
       const result = [];
-      assembliesService.getDesignationUsageCount('designationId').subscribe((res) => result.push(res));
+      assembliesService.isDesignationInUse('designationId').subscribe((res) => result.push(res));
 
       const request = httpTestingController.expectOne(
-        'http://assemblies.service/designations/usage-count/designationId'
+        'http://assemblies.service/designations/designation-in-use?designationId=designationId'
       );
       request.flush('');
       expect(request.request.method).toEqual('GET');
@@ -311,15 +311,15 @@ describe('AssembliesService', () => {
     });
   });
 
-  describe('hasDesignationsInUse', () => {
-    it('should check if specified lists have designations in use', () => {
+  describe('isDesignationInUse', () => {
+    it('should check if specified lists have at least one designation in use', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
 
       const result = [];
-      assembliesService.hasDesignationsInUse(['listId1', 'listId2']).subscribe((res) => result.push(res));
+      assembliesService.isDesignationInUse(null, ['listId1', 'listId2']).subscribe((res) => result.push(res));
 
-      const request = httpTestingController.expectOne('http://assemblies.service/designations/designations-in-use?listIds=listId1&listIds=listId2');
+      const request = httpTestingController.expectOne('http://assemblies.service/designations/designation-in-use?listIds=listId1&listIds=listId2');
       request.flush(true);
       expect(request.request.method).toEqual('GET');
       expect(result).toBeTruthy();

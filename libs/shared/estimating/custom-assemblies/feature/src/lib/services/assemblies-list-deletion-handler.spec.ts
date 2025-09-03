@@ -25,8 +25,8 @@ describe('AssembliesListDeletionHandler', () => {
     expect(assembliesListDeletionHandler).toBeTruthy();
   });
 
-  it('canDelete should call hasDesignationsInUse from assemblies service', (done) => {
-    jest.spyOn(assembliesService, 'hasDesignationsInUse').mockReturnValue(of(false));
+  it('canDelete should call isDesignationInUse from assemblies service', (done) => {
+    jest.spyOn(assembliesService, 'isDesignationInUse').mockReturnValue(of(false));
 
     assembliesListDeletionHandler.canDelete(['id']).pipe(take(1)).subscribe((value) => {
       expect(value).toBe(true);

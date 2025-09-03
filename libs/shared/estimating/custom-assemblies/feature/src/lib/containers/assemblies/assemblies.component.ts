@@ -1,4 +1,4 @@
-import { Component, effect, Inject, Input, Signal } from '@angular/core';
+import { Component, effect, Inject, Input, signal, Signal } from '@angular/core';
 import { AngularSplitModule } from 'angular-split';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
@@ -97,6 +97,7 @@ export class AssembliesComponent {
      effect(() => {
       if (this.listDeletionHandler.deletionRejected()) {
         this.toastService.error(this.translocoService.translate(`${featureScopeName}.listDeletionRejected`), '', 6000);
+        this.listDeletionHandler.deletionRejected = signal(false);
       }
     });
   }

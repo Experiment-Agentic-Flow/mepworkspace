@@ -170,6 +170,13 @@ describe('AssembliesComponent', () => {
       expect(toastService.error).not.toHaveBeenCalled();
     });
 
+    it('should set listDeletionHandler deletionRejected to false when deletion is rejected', () => {
+      assembliesListDeletionHandler.deletionRejected = signal(true);
+      initComponent();
+
+      expect(assembliesListDeletionHandler.deletionRejected()).toBe(false);
+    });
+
     it('should pass customAddActions to the content tree list if designations Auto Create is Enabled and is a designation', () => {
       featureFlagsApi.getFlagStatus = (flag) => {
         return signal(flag === 'TruEst_Designations_AutoCreate');
