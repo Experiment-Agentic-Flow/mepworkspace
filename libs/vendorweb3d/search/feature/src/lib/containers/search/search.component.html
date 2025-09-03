@@ -113,7 +113,11 @@
 
       <ng-container *ngIf="items.length">
         <ng-container *ngIf="productsViewType === productsViewTypes.GridView">
-          <div class="search-results-wrapper" #productContainer>
+          <div
+            class="search-results-wrapper"
+            [ngClass]="{ 'popup-visible': (isProductPopupVisible$ | async)  || (isDownloadsPopupVisible$ | async ) }"
+            #productContainer
+          >
             <div
               *ngIf="!areProductsLoading"
               class="search-results-grid"
@@ -137,7 +141,11 @@
         </ng-container>
 
         <ng-container *ngIf="productsViewType === productsViewTypes.ListView">
-          <div class="search-results-wrapper" #productContainer>
+          <div
+            class="search-results-wrapper"
+            [ngClass]="{ 'popup-visible': (isProductPopupVisible$| async ) || (isDownloadsPopupVisible$ | async ) }"
+            #productContainer
+          >
             <div *ngIf="!areProductsLoading" class="search-results-list">
               <div
                 *ngFor="let item of items; let last = last; trackBy: trackProducts; let i = index"
