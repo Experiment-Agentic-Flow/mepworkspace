@@ -22,6 +22,7 @@ import { AiDesignationsFacade } from './ai-designations.facade';
 import { AiDesignationsService } from '../../services/ai-designations.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { AiDesignationsOrchestrationRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { TranslocoService } from '@jsverse/transloco';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -45,6 +46,7 @@ export class AiDesignationsOrchestratorEffects {
     private toastService: MepToastService,
     private aiDesignationsService: AiDesignationsService,
     private estimatesApi: EstimatesApi,
+    private translocoService: TranslocoService,
     @Inject(AI_DESIGNATIONS_SAGA_HUB_HOST_URI_BASE) private aiDesignationsSagaHub
   ) {}
 
@@ -103,6 +105,9 @@ export class AiDesignationsOrchestratorEffects {
           }>('GetAIDesignationsSuccess')
           .pipe(
               map((result) => {
+                this.toastService.success(
+                  this.translocoService.translate('assemblies.designationsAutoCreate.getAiDesignationsSuccess')
+                );
                 return AiDesignationsActions.getAiDesignationsSuccess({
                   aiSchedules: result.schedules
               })
