@@ -756,7 +756,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should only react to changes when isDrawingEquivalent returns false', () => {
       //Arrange
-      let drawingSubject = new Subject<Drawing>();
+      const drawingSubject = new Subject<Drawing>();
       drawingsApi.selectedDrawing$ = drawingSubject.asObservable();
       createComponent();
 
@@ -956,7 +956,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should not affect panels when multiPageRunInfo is not null', () => {
       // Arrange
-      let drawingSubject = new Subject<Drawing>();
+      const drawingSubject = new Subject<Drawing>();
       drawingsApi.selectedDrawing$ = drawingSubject.asObservable();
       jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(
         of({
