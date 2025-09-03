@@ -1,4 +1,4 @@
-import { Component, Inject, Input, Signal } from '@angular/core';
+import { Component, effect, Inject, Input, Signal } from '@angular/core';
 import { AngularSplitModule } from 'angular-split';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
@@ -20,6 +20,7 @@ import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolb
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { AssembliesListDeletionHandler } from '../../services/assemblies-list-deletion-handler';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-assemblies',
@@ -70,6 +71,7 @@ export class AssembliesComponent {
     private aiDesignationsFacade: AiDesignationsFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private assembliesListDeletionHandler: AssembliesListDeletionHandler,
+     private toastService: MepToastService,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
     this.listDeletionHandler = this.assembliesListDeletionHandler;
@@ -91,6 +93,12 @@ export class AssembliesComponent {
     });
 
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
+
+     effect(() => {
+      if (this.listDeletionHandler.deletionRejected()) {
+        this.toastService.error(this.translocoService.translate(`${featureScopeName}.listDeletionRejected`), '', 6000);
+      }
+    });
   }
 
   ngOnInit() {
