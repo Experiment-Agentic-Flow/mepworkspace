@@ -99,12 +99,9 @@ export class AppComponent implements OnInit, OnDestroy {
       });
 
     this.renderer.listen('window', 'storage', (event) => {
-      // This can be kept in my opinion
       if (event.key.startsWith('ngxmw_w')) {
         return; // Ignore multi-window events to prevent pollution of the redux dev tools action log
       }
-
-      console.log(`[${new Date().toISOString()}] HCUI Storage event detected:`, event);
       
       // This if is a workaround for the issue where the windows storage event is triggered to sync the WBS_FEATURE state
       // of the primary drawing tab with WBS_FEATURE state of the split window tab that result with the deleting of the activeNodes
