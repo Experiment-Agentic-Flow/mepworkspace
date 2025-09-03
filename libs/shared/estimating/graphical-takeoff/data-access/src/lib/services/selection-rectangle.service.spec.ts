@@ -143,7 +143,9 @@ describe('SelectionRectangleService', () => {
       } as unknown as FabricSelectionRectangle;
       
       service['selectionRectangleAnnotation'] = mockRectangle;
-      
+
+      const repositionSelectionSpy = jest.spyOn(service, 'repositionSelectionRectangleButtons');
+
       const styles = { fill: 'blue', stroke: 'red', opacity: 0.5, strokeDashArray: null, strokeWidth: 1 };
       
       // Act
@@ -152,10 +154,7 @@ describe('SelectionRectangleService', () => {
       // Assert
       expect(mockRectangle.set).toHaveBeenCalledWith(styles);
       expect(mockRectangle.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(mockSharedGraphicalTakeoffFacade.saveSelectionRectangle).toHaveBeenCalledWith(
-        mockRectangle.oCoords, 
-        mockRectangle.aCoords
-      );
+      expect(repositionSelectionSpy).toHaveBeenCalled();
     });
 
     it('should not attempt to update styles if no selection rectangle exists', () => {
