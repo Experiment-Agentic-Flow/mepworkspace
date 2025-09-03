@@ -3,7 +3,7 @@ import * as fromRouter from '@ngrx/router-store';
 import { localStorageSync, rehydrateApplicationState } from 'ngrx-store-localstorage';
 import { MEP_AUTHENTICATE_FEATURE_KEY, MepAuthenticateActionTypes } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { ESTIMATEITEMS_FEATURE_KEY, ESTIMATES_FEATURE_KEY, EstimatesState } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { ESTIMATES_FEATURE_KEY, EstimatesState } from '@hcworkspace/ecui/shared/estimates/data-access';
 import {
   DRAWINGS_FEATURE_KEY,
   DRAWINGS_LOCAL_STORAGE_SYNC_KEYS,
@@ -14,9 +14,6 @@ import { STYLES_FEATURE_KEY } from '@hcworkspace/shared/estimating/annotation-st
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { USER_SETTINGS_FEATURE_KEY } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { UNITS_FEATURE_KEY } from '@hcworkspace/ecui/shared/units/data-access';
-import { LABEQDBS_FEATURE_KEY } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { COSTLIBRARIES_FEATURE_KEY } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
 import { COMPANY_SETUP_FEATURE_KEY } from '../+state/company-setup/company-setup.reducer';
 
@@ -109,12 +106,11 @@ export function localStorageSyncReducer(reducer: ActionReducer<any>): ActionRedu
 
 export function clearState(reducer) {
   return function (state, action) {
-    // This was never called with the previous implementation, could explain the logout issues.
     if (action.type === MepAuthenticateActionTypes.CLEAR_TOKEN) {
-      featureKeys.forEach((key) => (state[key] = undefined));
-    };
+      state = undefined;
+    }
     return reducer(state, action);
-  }
+  };
 }
 
 export const metaReducers: Array<MetaReducer<any, any>> = [localStorageSyncReducer, clearState];

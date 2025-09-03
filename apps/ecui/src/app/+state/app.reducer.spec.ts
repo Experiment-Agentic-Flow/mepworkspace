@@ -1,8 +1,7 @@
-import { Logout } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { busyReducer, clearState, localStorageSyncReducer, Storage, ClearToken } from './app.reducer';
+import { ClearToken, Logout } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { clearState, localStorageSyncReducer, Storage } from './app.reducer';
 import * as localStorage from 'ngrx-store-localstorage';
 import { Action } from '@ngrx/store';
-import { AppBusy } from './app.actions';
 
 describe('App Reducer', () => {
   class Recompute implements Action {
@@ -16,8 +15,6 @@ describe('App Reducer', () => {
   }
 
   let token = new ClearToken();
-
-  busyReducer(false, new AppBusy(true));
 
   describe('clearState', () => {
     it('should set the state to undefined if the actionType is CLEAR_TOKEN', () => {
