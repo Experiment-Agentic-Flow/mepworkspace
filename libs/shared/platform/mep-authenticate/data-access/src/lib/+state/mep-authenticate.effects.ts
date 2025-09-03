@@ -31,18 +31,15 @@ import {
 import { MepAuthenticateFacade } from './mep-authenticate.facade';
 import { SessionToken } from '../models/session-token.model';
 
-const MIN_TO_MS = 60 * 1000; // 1 minute in milliseconds
-const TOKEN_EXPIRY_THRESHOLD_MS = 5 * MIN_TO_MS; // Refresh token 5 minutes before it expires //TODOSS - revert back to 5 minutes
-const TOKEN_REFRESH_RETRY_COUNT = 4; // Total attempts = 1 initial + 4 retries
-const BECOME_FOLLOWER : string = 'BECOME_FOLLOWER'; // Sentinel value for follower logic
-
-// Define a type-safe sentinel to avoid comparing a string with a Promise
-type LockResult = TokenRefreshSuccess | TokenRefreshFailed | TokenRefreshDelegated;
-
 @Injectable({
   providedIn: 'root',
 })
 export class MepAuthenticateEffects {
+  private readonly TOKEN_REFRESH_RETRY_COUNT = 4; // Total attempts = 1 initial + 4 retries
+  private readonly TOKEN_EXPIRY_THRESHOLD_MS = 5 * 60 * 1000; // Refresh token 5 minutes before it expires //TODOSS - revert back to 5 minutes
+  private readonly TOKEN_REFRESH_RETRY_INTERVAL_MS = 1 * 60 * 1000; // Refresh token every 30 minutes
+  private readonly TOKEN_POLLING_RETRY_INTERVAL_MS = 1 * 60 * 1000; // Polling interval to pick up the new token from state after another tab refreshed it
+
   constructor(
     private actions$: Actions,
     private router: Router,
@@ -193,13 +190,14 @@ export class MepAuthenticateEffects {
         // Schedule a token refresh to occur 5 minutes before the token would expire
         // or immediately if there are fewer than 5 minutes remaining at this point
         const tokenExpiryTimeMs = new Date(sessionToken.expires).getTime() - new Date().getTime();
-        const refreshTokenDelayMs = Math.max(0, tokenExpiryTimeMs - TOKEN_EXPIRY_THRESHOLD_MS);
+        const refreshTokenDelayMs = Math.max(0, tokenExpiryTimeMs - this.TOKEN_EXPIRY_THRESHOLD_MS);
         console.log(`[${new Date().toISOString()}] The token expiration time is:`, new Date(sessionToken.expires).toISOString());
         return of(sessionToken).pipe(delay(refreshTokenDelayMs));
       }),
       withLatestFrom(this.mepAuthenticateFacade.sessionToken$),
       switchMap(([expiringToken, currentTokenInStore]) => {
         console.log(`[${new Date().toISOString()}] Attempting to refresh token. Expiring token is:`, expiringToken);
+        console.log(`[${new Date().toISOString()}] Current token in store is:`, currentTokenInStore);
 
         if (currentTokenInStore && new Date(currentTokenInStore.expires) > new Date(expiringToken.expires)) {
           // This rarely happens since all tabs will try to refresh the token at the same time.
@@ -212,17 +210,15 @@ export class MepAuthenticateEffects {
         const releasePromise = this.handleTokenRefreshLock(expiringToken);
 
         console.log('releasePromise is:', releasePromise);
-
-        //const releasePromise : Promise<string> = null;
-
+        
         // `from` converts the Promise from navigator.locks.request into an Observable.
         return from(releasePromise).pipe(
           switchMap(result => {
-            console.log('result is:', result);
+            console.log('switchMap result is:', result);
 
             // If the lock logic decided this tab is a follower, start the polling observable.
             if (result.type === MepAuthenticateActionTypes.TokenRefreshDelegated) {
-              return this.createFollowerPollingObservable(expiringToken);
+              return this.createFollowerPollingObservable(result.expiringToken);
             }
             // Otherwise, the result is already the action from the leader's API call (TokenRefreshSuccess or TokenRefreshFailed).
             return of(result);
@@ -256,11 +252,13 @@ export class MepAuthenticateEffects {
 
       return await lastValueFrom( // Convert the Observable to a Promise to match the lock API
         this.mepCredentialService.refreshToken(expiringToken.accessToken).pipe(
+          tap((refreshedToken) => console.log(`[${new Date().toISOString()}] Token refresh initiated.`, refreshedToken)),
           retry({
-              count: TOKEN_REFRESH_RETRY_COUNT, // Total attempts = 1 initial + 4 retries
+              count: this.TOKEN_REFRESH_RETRY_COUNT, // Total attempts = 1 initial + 4 retries
               delay: (error, retryCount) => {
-                console.warn(`[${new Date().toISOString()}] Token refresh attempt ${retryCount} failed. Retrying in 1 minute...`, error);
-                return timer(MIN_TO_MS); // Wait for 1 minute before retrying
+                //console.warn(`[${new Date().toISOString()}] Token refresh attempt ${retryCount} failed. Retrying in 1 minute...`, error);
+                console.log(`[${new Date().toISOString()}] Token refresh attempt ${retryCount} failed. Retrying in 1 minute...`, error);
+                return timer(this.TOKEN_REFRESH_RETRY_INTERVAL_MS); // Wait for 1 minute before retrying
               }
             }),
           map(
@@ -284,16 +282,18 @@ export class MepAuthenticateEffects {
 
   // Helper function for the follower/polling logic.
   // This is needed to ensure that followers will still register for an automatic token refresh, since the previous leader tab can be closed.
-  private createFollowerPollingObservable(expiringToken: SessionToken): Observable<TokenRefreshDelegatedSuccess | TokenRefreshFailed> {
+  public createFollowerPollingObservable(expiringToken: SessionToken): Observable<TokenRefreshDelegatedSuccess | TokenRefreshFailed> {
     console.log(`[${new Date().toISOString()}] Starting follower polling for token expiring at:`, new Date(expiringToken.expires).toISOString());
 
     // The poller runs immediately, then every minute, up to the max retry count. Note that the new token will be available in the store
     // right away after the leader tab refreshes it and can be used for API calls. This one minute interval represents the time until
     // this tab will register itself for the next token refresh.
-    return timer(0, MIN_TO_MS).pipe(
-      take(1 + TOKEN_REFRESH_RETRY_COUNT), // 1 initial check + retries
+    return timer(0, this.TOKEN_POLLING_RETRY_INTERVAL_MS).pipe(
+      tap(() => console.log(`[${new Date().toISOString()}] Follower polling tick`)),
+      take(1 + this.TOKEN_REFRESH_RETRY_COUNT), // 1 initial check + retries
       concatMap((attemptIndex) =>
         this.mepAuthenticateFacade.sessionToken$.pipe( // For each try, get the current token from the store
+          tap((currentTokenInStore) => console.log(`[${new Date().toISOString()}] Tap follower current token in store: `, currentTokenInStore)),
           take(1),
           map((currentTokenInStore) => {
             if (currentTokenInStore && new Date(currentTokenInStore.expires) > new Date(expiringToken.expires)) {
@@ -303,7 +303,7 @@ export class MepAuthenticateEffects {
             }
 
             // All attempts are exhausted, the token refresh was probably not successful in the leader tab or it was not synchronized in the store.
-            if (attemptIndex >= TOKEN_REFRESH_RETRY_COUNT) {
+            if (attemptIndex >= this.TOKEN_REFRESH_RETRY_COUNT) {
               console.error(`[${new Date().toISOString()}] Delegated poll FAILED. Token was not refreshed after all attempts.`);
               return new TokenRefreshFailed(expiringToken);
             }

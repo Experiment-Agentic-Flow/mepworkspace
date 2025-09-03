@@ -1,13 +1,12 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { fakeAsync, flush, flushMicrotasks, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { cold, getTestScheduler, hot } from 'jasmine-marbles';
-import { Observable, of, ReplaySubject, Subscription, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { defer, Observable, of, ReplaySubject, Subscription, throwError } from 'rxjs';
 import { SessionResponse } from '../models/session-response.model';
 import { SessionToken } from '../models/session-token.model';
 import { MepCredentialService } from '../services/mep-credential.service';
@@ -66,35 +65,25 @@ describe('MepAuthenticateEffects', () => {
     getSession: () => {},
     logout: () => {},
     deleteSession: () => {},
+    refreshToken: () => {},
   };
 
   let tokenParserService: Partial<TokenParserService>;
-  let mockLocksRequest: jest.Mock;
-  let mockLocksRequestReleasedPromise : Promise<any>;
+  let sessionTokenSubject: ReplaySubject<SessionToken>;
 
   beforeEach(() => {
     tokenParserService = {
       buildSessionToken: jest.fn(),
     };
 
-    mockLocksRequest = jest.fn();
-
-    // Define the navigator object on the global scope if it doesn't exist.
-    // Object.defineProperty is a robust way to do this.
-    Object.defineProperty(window, 'navigator', {
-      value: {
-        locks: {
-          request: mockLocksRequest,
-        },
-      },
-      writable: true, // Allows us to change the mock implementation in different tests
-    });
+    sessionTokenSubject = new ReplaySubject<SessionToken>(1);   
 
     const mepAuthenticateFacadeStub: MepAuthenticateFacade = {
       validAuthentication$: of(),
       setToken: () => {},
-      sessionToken$: of({}),
+      sessionToken$: sessionTokenSubject.asObservable(),
     } as any;
+    sessionTokenSubject.next({} as SessionToken);
 
     TestBed.configureTestingModule({
       imports: [
@@ -117,18 +106,6 @@ describe('MepAuthenticateEffects', () => {
         { provide: MepAuthenticateFacade, useFactory: () => mepAuthenticateFacadeStub },
         provideMockActions(() => actions$),
       ],
-    });
-
-    // Mock for a SUCCESSFUL lock acquisition
-    mockLocksRequest.mockImplementation((lockName, options, callback) => {
-      console.log('mockLocksRequest called');
-
-      const mockLock = { name: lockName, mode: 'exclusive' };
-      mockLocksRequestReleasedPromise = callback(mockLock);
-
-      console.log('callbackResult', mockLocksRequestReleasedPromise);
-
-      return mockLocksRequestReleasedPromise;
     });
   });
 
@@ -394,249 +371,147 @@ describe('MepAuthenticateEffects', () => {
     });
   });
 
-  describe('automaticTokenRefresh$', () => {
-    it('should ONLY refresh the access token when the time to expiry falls below the threshold of 5 minutes', (done) => {
-      jest.useFakeTimers();
-      const credentialsService = TestBed.inject(MepCredentialService);
-      credentialsService.refreshToken = jest.fn().mockReturnValue(of({ idToken: 'refreshed-token' } as SessionToken));
+  describe('automaticTokenRefresh$', () => {    
+    const mockExpiringToken = {
+      idToken: 'expiring-id-token',
+      accessToken: 'expiring-access-token',
+      expires: new Date(Date.now() + 10 * 60 * 1000).toISOString(), // Expires in 10 mins
+    } as SessionToken;
 
-      const expiryAboveThreshold = new Date();
-      expiryAboveThreshold.setMinutes(expiryAboveThreshold.getMinutes() + 15);
-      actions$ = of(
-        new MepAuthenticateActionTypes.SetToken({
-          idToken: 'token',
-          expires: expiryAboveThreshold.toISOString(),
-        } as any)
-      );
+    const mockRefreshedToken = {
+      idToken: 'new-id-token',
+      accessToken: 'new-access-token',
+      expires: new Date(Date.now() + 60 * 60 * 1000).toISOString(), // Expires in 60 mins
+    } as SessionToken;
 
-      const subject = TestBed.inject(MepAuthenticateEffects);
-      const results = [];
+    const actionsSubject = new ReplaySubject<any>(1);
 
-      subject.automaticTokenRefresh$.subscribe({
-        next(action) {
-          results.push(action);
-        },
-        complete() {
-          expect(results.length).toEqual(1);
-          expect(results[0]).toEqual(
-            new MepAuthenticateActionTypes.TokenRefreshSuccess({
-              refreshedToken: { idToken: 'refreshed-token' },
-              expiredToken: { idToken: 'token', expires: expiryAboveThreshold.toISOString() },
-            } as any)
-          );
-          done();
-        },
-      });
-
-      jest.advanceTimersByTime(20 * 60 * 1000);
+    const tokenRefreshSuccessAction = new MepAuthenticateActionTypes.TokenRefreshSuccess({
+      refreshedToken: mockRefreshedToken,
+      expiredToken: mockExpiringToken,
     });
 
-    it('should continue to monitor tokens for expiry after a token refresh occurs', fakeAsync(() => {
-      const actionsSubject = new ReplaySubject<any>(1);
-      actions$ = actionsSubject.asObservable();
+    const tokenRefreshDelegatedSuccessAction = new MepAuthenticateActionTypes.TokenRefreshDelegatedSuccess({
+      refreshedToken: mockRefreshedToken,
+      expiredToken: mockExpiringToken,
+    });
 
-      const credentialsService = TestBed.inject(MepCredentialService);
-      jest.spyOn(credentialsService, 'refreshToken').mockReturnValue(
-        of({} as SessionToken)
-      );
-
-      const subject = TestBed.inject(MepAuthenticateEffects);
-      subject.automaticTokenRefresh$.subscribe();
-
-      const expiryBelowThreshold = new Date();
-      expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4); // 4 minutes from current time will fall below the 5 minute threshold
-      actionsSubject.next(
-        new MepAuthenticateActionTypes.SetToken({
-          idToken: 'inital-token',
-          expires: expiryBelowThreshold.toISOString(),
-        } as any)
-      ); // inital token at bootstrap
-      tick(1);
-      actionsSubject.next(
-        new MepAuthenticateActionTypes.TokenRefreshSuccess({
-          refreshedToken: { idToken: 'refreshed-token', expires: expiryBelowThreshold.toISOString() },
-        } as any)
-      );
-      tick(1);
-
-      expect(credentialsService.refreshToken).toHaveBeenCalledTimes(3);
-    }));
-
-    it('should retry the token refresh on failure for up to 5 times with a delay between attempts', fakeAsync(() => {
-      const actionsSubject = new ReplaySubject<any>(1);
-      actions$ = actionsSubject.asObservable();
-
-      let refreshAttempts = 0;
-      const credentialsService = TestBed.inject(MepCredentialService);
-      credentialsService.refreshToken = jest.fn(() =>
-        throwError('token-refresh-failed').pipe(
-          catchError((err) => {
-            refreshAttempts++;
-            return throwError(err);
-          })
-        )
-      );
-
-      const subject = TestBed.inject(MepAuthenticateEffects);
-      subject.automaticTokenRefresh$.subscribe();
-
-      const expiryBelowThreshold = new Date();
-      expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4);
-      actionsSubject.next(
-        new MepAuthenticateActionTypes.SetToken({
-          idToken: 'token-a',
-          expires: expiryBelowThreshold.toISOString(),
-        } as any)
-      );
-      const oneMin = 1 * 60 * 1000;
-      tick(oneMin);
-      expect(refreshAttempts).toEqual(2);
-      tick(oneMin);
-      expect(refreshAttempts).toEqual(3);
-      tick(oneMin);
-      expect(refreshAttempts).toEqual(4);
-      tick(oneMin);
-      expect(refreshAttempts).toEqual(5);
-      tick(oneMin);
-      expect(refreshAttempts).toEqual(5);
-    }));
-
-    it('should dispatch a token refresh failure action', fakeAsync(() => {
-      const actionsSubject = new ReplaySubject<any>(1);
-      actions$ = actionsSubject.asObservable();
-
-      const credentialsService = TestBed.inject(MepCredentialService);
-      credentialsService.refreshToken = jest.fn(() => throwError('token-refresh-failed'));
-
-      const results = [];
-      const subject = TestBed.inject(MepAuthenticateEffects);
-      subject.automaticTokenRefresh$.subscribe((action) => results.push(action));
-
-      const expiryBelowThreshold = new Date();
-      expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4);
-      actionsSubject.next(
-        new MepAuthenticateActionTypes.SetToken({
-          idToken: 'token-a',
-          expires: expiryBelowThreshold.toISOString(),
-        } as any)
-      );
-      tick(6 * 60 * 1000);
-
-      expect(results[0]).toEqual(
-        new MepAuthenticateActionTypes.TokenRefreshFailed({
-          idToken: 'token-a',
-          expires: expiryBelowThreshold.toISOString(),
-        } as any)
-      );
-    }));
-
-    it('should dispatch a token refresh success action containing both the refreshed and expired token', fakeAsync(() => {
-      const actionsSubject = new ReplaySubject<any>(1);
-      actions$ = actionsSubject.asObservable();
-
-      const credentialsService = TestBed.inject(MepCredentialService);
-      credentialsService.refreshToken = jest.fn().mockReturnValue(of({ idToken: 'refreshed-token', expires: 'expiry-date' }));
-
-      const results = [];
-      const subject = TestBed.inject(MepAuthenticateEffects);
-      subject.automaticTokenRefresh$.subscribe((action) => {
-        console.log('action received:', action);
-        results.push(action)
-      });
-
-      const expiryBelowThreshold = new Date();
-      expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4);
-      actionsSubject.next(
-        new MepAuthenticateActionTypes.SetToken({
-          idToken: 'expiring-token',
-          expires: expiryBelowThreshold.toISOString(),
-        } as any)
-      );
-      tick(6 * 60 * 1000);
-      
-      console.log('results:', results);
-
-      Promise.resolve(); 
-
-      expect(results[0]).toEqual(
-        new MepAuthenticateActionTypes.TokenRefreshSuccess({
-          refreshedToken: { idToken: 'refreshed-token', expires: 'expiry-date' },
-          expiredToken: { idToken: 'expiring-token', expires: expiryBelowThreshold.toISOString() },
-        } as any)
-      );
-    }));
-
-    it('should NOT refresh the access token when it has been generated externally', fakeAsync(() => {
-      const actionsSubject = new ReplaySubject<any>(1);
-      actions$ = actionsSubject.asObservable();
-
-      const credentialsService = TestBed.inject(MepCredentialService);
-      credentialsService.refreshToken = jest.fn().mockReturnValue(() => of({}));
-
-      const subject = TestBed.inject(MepAuthenticateEffects);
-      subject.automaticTokenRefresh$.subscribe();
-
-      const expiryBelowThreshold = new Date();
-      expiryBelowThreshold.setMinutes(expiryBelowThreshold.getMinutes() + 4);
-      const externalToken = { expires: expiryBelowThreshold.toISOString() } as any; // token without idToken property indicates external.
-      actionsSubject.next(new MepAuthenticateActionTypes.SetToken(externalToken));
-      tick(1);
-
-      expect(credentialsService.refreshToken).not.toHaveBeenCalled();
-    }));
+    const tokenRefreshFailedAction = new MepAuthenticateActionTypes.TokenRefreshFailed(mockExpiringToken);
     
-    describe('automaticTokenRefresh$ after refactoring', () => {
-      const mockExpiringToken = {
-        idToken: 'expiring-id-token',
-        accessToken: 'expiring-access-token',
-        expires: new Date(Date.now() + 10 * 60 * 1000).toISOString(), // Expires in 10 mins
-      } as SessionToken;
+    let mockLocksRequest: jest.Mock = jest.fn();
+    let mockLocksRequestReleasedPromise : Promise<any>;
+    let credentialsService: MepCredentialService;
+    let effects : MepAuthenticateEffects;
+    let automaticTokenRefreshSubscription : Subscription;
+    let sessionTokenSubscription : Subscription;
+    let mepAuthenticateFacade : MepAuthenticateFacade;
+    let sessionTokenPipeSpy : jest.SpyInstance;
+    let actualCredentialsServiceRefreshCallCount : number;
 
-      const mockRefreshedToken = {
-        idToken: 'new-id-token',
-        accessToken: 'new-access-token',
-        expires: new Date(Date.now() + 60 * 60 * 1000).toISOString(), // Expires in 60 mins
-      } as SessionToken;
+    // Define the navigator object on the global scope if it doesn't exist.
+    // Object.defineProperty is a robust way to do this.
+    Object.defineProperty(window, 'navigator', {
+      value: {
+        locks: {
+          request: mockLocksRequest,
+        },
+      },
+      writable: true, // Allows us to change the mock implementation in different tests
+    });
 
-      const actionsSubject = new ReplaySubject<any>(1);
+    beforeEach(() => {
       actions$ = actionsSubject.asObservable();
-
-      const tokenRefreshSuccessAction = new MepAuthenticateActionTypes.TokenRefreshSuccess({
-        refreshedToken: mockRefreshedToken,
-        expiredToken: mockExpiringToken,
-      });
-
-      const tokenRefreshFailedAction = new MepAuthenticateActionTypes.TokenRefreshFailed(mockExpiringToken);
-
-      let credentialsServiceTokenRefreshCallCount = 0;
-
-      let effects : MepAuthenticateEffects;
-      let subscription : Subscription;
-
-      beforeEach(() => {
-        credentialsServiceTokenRefreshCallCount = 0;
-        effects = TestBed.inject(MepAuthenticateEffects);
-      });
-
-      afterEach(() => {
-        subscription.unsubscribe();
-      });
-
-      it('should acquire the lock and dispatch TokenRefreshSuccess on successful refresh', (done) => {
-        jest.useFakeTimers(); // Set up fake timers so the access token expiration time can be controlled
-
-        const credentialsService = TestBed.inject(MepCredentialService);
-        credentialsService.refreshToken = jest.fn().mockReturnValue(of(mockRefreshedToken));       
+      effects = TestBed.inject(MepAuthenticateEffects);
+      credentialsService = TestBed.inject(MepCredentialService);
+      actualCredentialsServiceRefreshCallCount = 0;
+      jest.spyOn(credentialsService, 'refreshToken').mockImplementation(() => {
+        console.log('credentialsService.refreshToken called');
         
-        // Create the action that will trigger the effect
-        const action = new AuthenticatedLogin(mockExpiringToken);
-          
-        setupExpectedActionCheck(effects, tokenRefreshSuccessAction, done);
+        actualCredentialsServiceRefreshCallCount++;
+        return of(mockRefreshedToken);
+      });
       
-        // Dispatch the action to trigger the effect
-        actionsSubject.next(action);
+      mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      sessionTokenSubject.next(mockExpiringToken);
+      sessionTokenPipeSpy = jest.spyOn(mepAuthenticateFacade.sessionToken$, 'pipe');
+
+      // Mock for a SUCCESSFUL lock acquisition
+      mockLocksRequest.mockImplementation((lockName, options, callback) => {
+        console.log('mockLocksRequest called');
+
+        const mockLock = { name: lockName, mode: 'exclusive' };
+        mockLocksRequestReleasedPromise = callback(mockLock);
+
+        console.log('callbackResult', mockLocksRequestReleasedPromise);
+
+        return mockLocksRequestReleasedPromise;
+      });
+    });
+
+    afterEach(() => {
+      automaticTokenRefreshSubscription.unsubscribe();
+      sessionTokenSubscription?.unsubscribe();
+      jest.useRealTimers();
+    });
+
+    /// TODOSS - docs
+    function setupExpectedActionCheck(
+      effects: MepAuthenticateEffects, 
+      expectedAction: Action, 
+      done: jest.DoneCallback,
+      expectedCredentialsServiceRefreshCallCount?: number,
+      expectedTokenPollingCount?: number
+    ) {
+      automaticTokenRefreshSubscription = effects.automaticTokenRefresh$.subscribe({
+        next(action) {
+          console.log('setupExpectedActionCheck actual:', action);
+          console.log('setupExpectedActionCheck expected:', expectedAction);
+
+          try {
+            expect(action).toEqual(expectedAction);
+            if (expectedCredentialsServiceRefreshCallCount) {
+              expect(actualCredentialsServiceRefreshCallCount).toBe(expectedCredentialsServiceRefreshCallCount);
+            }
+            if (expectedTokenPollingCount) {
+              expect(sessionTokenPipeSpy).toHaveBeenCalledTimes(expectedTokenPollingCount);
+            }
+
+            done();
+          } catch (error) {
+            done(error);
+          }
+        },
+        error(error) {
+          done(error);
+        },
+      });
+    }
+
+    function setupTimeoutsAndRetryCountsForRealTimerTests(effects: MepAuthenticateEffects)
+    {
+      // Reduce the actual timeouts for the retries to speed up the tests when using real timers
+      mockExpiringToken.expires = new Date(Date.now() + 1000).toISOString();
       
-        jest.advanceTimersByTime(6 * 60 * 1000); // Wait for at least 5 minutes until the token refresh is scheduled
+      (effects as any)['TOKEN_REFRESH_RETRY_COUNT'] = 2;
+      (effects as any)['TOKEN_EXPIRY_THRESHOLD_MS'] = 500;
+      (effects as any)['TOKEN_REFRESH_RETRY_INTERVAL_MS'] = 200;
+      (effects as any)['TOKEN_POLLING_RETRY_INTERVAL_MS'] = 200;  
+    }
+
+    [
+      { triggerAction: new MepAuthenticateActionTypes.SetToken(mockExpiringToken) },
+      { triggerAction: new MepAuthenticateActionTypes.AuthenticatedLogin(mockExpiringToken) },
+      { triggerAction: new MepAuthenticateActionTypes.TokenRefreshSuccess({refreshedToken: mockExpiringToken, expiredToken: mockExpiringToken}) },
+      { triggerAction: new MepAuthenticateActionTypes.TokenRefreshDelegatedSuccess({refreshedToken: mockExpiringToken, expiredToken: mockExpiringToken}) },
+    ].forEach(testParams => {
+      it('should acquire the lock and dispatch TokenRefreshSuccess on successful refresh', (done) => {
+        jest.useFakeTimers(); // Set up fake timers to speed up the tests
+                    
+        setupExpectedActionCheck(effects, tokenRefreshSuccessAction, done, 1, 0);
+
+        actionsSubject.next(testParams.triggerAction);
+      
+        jest.advanceTimersByTime(10 * 60 * 1000); // Wait for at least 5 minutes until the token refresh is scheduled
 
         console.log('Timers advanced...');
 
@@ -645,56 +520,168 @@ describe('MepAuthenticateEffects', () => {
             console.log('Promise executed:', value);
           });
         }
-      }, 1000); // Set a lower timeout than the default 5000 since the timers are advanced manually
+      });
+    });
 
-      it('should acquire the lock and fail on a failed credential check', (done) => {
-        jest.useFakeTimers(); // Set up fake timers so the access token expiration time can be controlled
+    it('should acquire the lock and fail on a failed credential check', (done) => {
+      jest.useFakeTimers(); // Set up fake timers so the access token expiration time can be controlled
 
-        const credentialsService = TestBed.inject(MepCredentialService);
-        credentialsService.refreshToken = jest.fn().mockReturnValue(throwError(() => {
-          credentialsServiceTokenRefreshCallCount++;
-          return new Error('Failed to refresh token');
-        }));
+      credentialsService.refreshToken = jest.fn().mockReturnValue(
+        defer(() => {
+          actualCredentialsServiceRefreshCallCount++;
+          return throwError(() => {
+            return new Error('Failed to refresh token');
+          });
+        })
+      );
+        
+      setupExpectedActionCheck(effects, tokenRefreshFailedAction, done, 5, 0);
+    
+      // Dispatch the action to trigger the effect
+      const action = new MepAuthenticateActionTypes.TokenRefreshSuccess({refreshedToken: mockExpiringToken, expiredToken: mockExpiringToken});
+      actionsSubject.next(action);
+    
+      jest.advanceTimersByTime(10 * 60 * 1000); // Wait for the 4 retries as well
+    });
+    
+    it('should become a follower when the lock is not available and poll for a refreshed token. The token will be retrieved from state successfully from the first attempt.', (done) => {       
+      // Setup mock to simulate lock not available (returning null for lock)
+      mockLocksRequest.mockImplementation((lockName, options, callback) => {
+        sessionTokenSubject.next(mockRefreshedToken); // Simulate the token being refreshed in another tab
 
-        const effects = TestBed.inject(MepAuthenticateEffects);
-      
-        // Create the action that will trigger the effect
-        const action = new AuthenticatedLogin(mockExpiringToken);
-          
-        setupExpectedActionCheck(effects, tokenRefreshFailedAction, done, 5);
-      
-        // Dispatch the action to trigger the effect
-        actionsSubject.next(action);
-      
-        jest.advanceTimersByTime(10 * 60 * 1000); // Wait for the 4 retries as well
-      }, 1000);
+        // Return null for the lock to simulate another tab having the lock
+        return callback(null);
+      });
 
-      function setupExpectedActionCheck(
-        effects: MepAuthenticateEffects, 
-        expectedAction: Action, 
-        done: jest.DoneCallback,
-        expectedRetryCount?: number) 
-      {
-        subscription = effects.automaticTokenRefresh$.subscribe({
-          next(action) {
-            console.log('Emitted Actions in subscription:', action);
+      setupTimeoutsAndRetryCountsForRealTimerTests(effects);
+      setupExpectedActionCheck(effects, tokenRefreshDelegatedSuccessAction, done, 0, 1);
 
-            try {
-              expect(action).toEqual(expectedAction);
-              if (expectedRetryCount) {
-                expect(credentialsServiceTokenRefreshCallCount).toBe(expectedRetryCount);
-              }
+      const action = new AuthenticatedLogin(mockExpiringToken);
+      actionsSubject.next(action);
+    });
 
-              done();
-            } catch (error) {
-              done(error);
-            }
-          },
-          error(error) {
-            done(error);
-          },
+    [
+      { count: 2, delay: 650 },
+      { count: 3, delay: 850 }
+    ].forEach(attemptConfig => {
+        it(`should become a follower when the lock is not available and poll for a refreshed token. The token will be retrieved from state successfully at attempt number ${attemptConfig.count} .`, (done) => {
+          // Setup mock to simulate lock not available (returning null for lock)
+        mockLocksRequest.mockImplementation((lockName, options, callback) => {
+          // Return null for the lock to simulate another tab having the lock
+          return callback(null);
         });
-      }
+
+        setTimeout(() => {
+          sessionTokenSubject.next(mockRefreshedToken);
+        }, attemptConfig.delay);
+
+        setupTimeoutsAndRetryCountsForRealTimerTests(effects);
+        setupExpectedActionCheck(effects, tokenRefreshDelegatedSuccessAction, done, 0, attemptConfig.count);
+
+        const action = new AuthenticatedLogin(mockExpiringToken);
+        actionsSubject.next(action);
+      });
+    });
+
+    it('should become a follower when the lock is not available and poll for a refreshed token. The token will not be refreshed.', (done) => {       
+      // Setup mock to simulate lock not available (returning null for lock)
+      mockLocksRequest.mockImplementation((lockName, options, callback) => {
+        // Return null for the lock to simulate another tab having the lock
+        return callback(null);
+      });
+
+      setupTimeoutsAndRetryCountsForRealTimerTests(effects);
+      setupExpectedActionCheck(effects, tokenRefreshFailedAction, done, 0, 3);
+
+      const action = new TokenRefreshSuccess({
+        refreshedToken: mockExpiringToken,
+        expiredToken: mockExpiringToken
+      });
+      actionsSubject.next(action);
+    });
+    
+    
+    // Test for handling immediate token refresh when token is about to expire
+    it('should immediately refresh token if it is already near expiration', (done) => { 
+      jest.useFakeTimers();
+
+      // Create a token that is almost expired (less than 5 minutes remaining)
+      const almostExpiredToken = {
+        ...mockExpiringToken,
+        expires: new Date(Date.now() + 2 * 60 * 1000).toISOString() // Only 2 minutes left
+      } as SessionToken;
+      sessionTokenSubject.next(almostExpiredToken);
+      
+      const action = new AuthenticatedLogin(almostExpiredToken);
+
+      const expectedSuccessAction = new MepAuthenticateActionTypes.TokenRefreshSuccess({
+        refreshedToken: mockRefreshedToken,
+        expiredToken: almostExpiredToken,
+      });
+      
+      setupExpectedActionCheck(effects, expectedSuccessAction, done, 0, 0);
+      
+      // Dispatch the action to trigger the effect
+      actionsSubject.next(action);
+      
+      // We should see immediate refresh (no need to advance timers by much)
+      jest.advanceTimersByTime(100); // Just a small advance to process the async code
+    });
+    
+    // Test error handling when navigator.locks API fails
+    it('should handle errors when lock API throws an exception', (done) => {
+      jest.useFakeTimers();
+      
+      // Mock the locks.request to throw an error
+      mockLocksRequest.mockImplementation(() => {
+        throw new Error('Lock API not available');
+      });                
+      
+      setupExpectedActionCheck(effects, tokenRefreshFailedAction, done, 0, 0);
+
+      // Dispatch the action to trigger the effect
+      const action = new AuthenticatedLogin(mockExpiringToken);
+      actionsSubject.next(action);
+
+      jest.advanceTimersByTime(5 * 60 * 1000);
+    });
+    
+    // Test for newer token already in store
+    it('should not refresh token if a newer token already exists in store', (done) => {
+      jest.useFakeTimers();
+              
+      // Set up an existing newer token in the store with a future expiry date
+      sessionTokenSubject.next(mockRefreshedToken);
+
+      const action = new AuthenticatedLogin(mockExpiringToken);
+      actionsSubject.next(action);
+
+      setupExpectedActionCheck(effects, tokenRefreshDelegatedSuccessAction, done, 0, 0);
+
+      // Advance time to trigger the token refresh
+      jest.advanceTimersByTime(5 * 60 * 1000);
+    });
+
+    // Test for handling retries when token refresh fails initially but succeeds on retry
+    it('should retry token refresh when refresh fails temporarily', (done) => {          
+      // First call fails, second succeeds. mockImplementationOnce will not work because the observable returned with throwError will be "cold"
+      credentialsService.refreshToken = jest.fn().mockImplementation(() => {
+        return defer(() => {
+          if (actualCredentialsServiceRefreshCallCount === 0) {
+              actualCredentialsServiceRefreshCallCount++;
+              return throwError(() => new Error('Temporary failure'));
+          } else {
+              actualCredentialsServiceRefreshCallCount++;
+              return of(mockRefreshedToken);
+          }
+        });
+      });
+
+      setupTimeoutsAndRetryCountsForRealTimerTests(effects);
+      setupExpectedActionCheck(effects, tokenRefreshSuccessAction, done, 2, 0);
+
+      const action = new AuthenticatedLogin(mockExpiringToken);
+      actionsSubject.next(action);
     });
   });
 });
