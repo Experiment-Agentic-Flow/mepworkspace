@@ -1758,7 +1758,7 @@ describe('EstimateComponent', () => {
   it('should queryCommand', () => {
     const spy = spyOn(component.estimateCommands, 'queryCommand');
     component.queryCommand(SpreadsheetRowCellCommandNames.Refresh);
-    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.Refresh);
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.Refresh, false);
   });
 
   it('should showChooseWbsItemDialog', () => {

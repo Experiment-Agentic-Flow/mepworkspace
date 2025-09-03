@@ -1,5 +1,5 @@
 import { TestBed } from "@angular/core/testing";
-import { CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewRow, ViewState } from "@hcworkspace/ecui/ui-common";
+import { CommandState, ModalAdapter, SnackbarService, UserAppSettingManager, ViewColumnInfo, ViewRow, ViewState } from "@hcworkspace/ecui/ui-common";
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService, TranslocoTestingModule } from "@jsverse/transloco";
@@ -21,7 +21,16 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
     let undoRedoStack: UndoRedoStack;
     let snackbarService: SnackbarService;
     let spreadsheetClipboard: SpreadsheetClipboard;
+    let userAppSettingManager: UserAppSettingManager;
 
+    const userAppSettingManagerStub = <any>{
+      getSettingByKeys(key1, key2) {
+        return of(false);
+      },
+
+      setSettingByKeys(value, key1, key2) {},
+    };
+        
     beforeEach(async() => {
       await TestBed.configureTestingModule({
             imports: [
@@ -34,6 +43,9 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
               }),
               TranslocoLocaleModule
             ],
+            providers: [
+              { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
+            ]             
         }).compileComponents();
     });
 
@@ -47,8 +59,9 @@ describe(LabEqRateTableMemberSpreadsheetRowCellCommandExecuter.name, () => {
         undoRedoStack = new UndoRedoStack();
         snackbarService = TestBed.inject(SnackbarService);
         translation = TestBed.inject(TranslocoService);
+        userAppSettingManager = TestBed.inject(UserAppSettingManager);
         spreadsheetClipboard = new SpreadsheetClipboard();
-        subject = new LabEqRateTableMemberSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, adapter);
+        subject = new LabEqRateTableMemberSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, adapter, userAppSettingManager);
     });
 
     it("should query and execute Filldown", () => {

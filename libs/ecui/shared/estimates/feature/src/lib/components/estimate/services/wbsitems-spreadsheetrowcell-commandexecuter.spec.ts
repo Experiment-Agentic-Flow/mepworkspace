@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
-import { CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
+import { CommandState, ModalAdapter, SnackbarService, UserAppSettingManager, ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SpreadsheetClipboard, SpreadsheetClipboardRow } from '@hcworkspace/ecui/ui-common';
-import { throwError } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { WbsItemsSpreadsheetRowCellCommandExecuter } from "./wbsitems-spreadsheetrowcell-commandexecuter";
 import { WbsItem } from "../../../data/wbs-hierarchy-type-item";
 import { Estimate } from "../../../data/Estimate";
@@ -20,7 +20,8 @@ describe(WbsItemsSpreadsheetRowCellCommandExecuter.name, () => {
     let undoRedoStack: UndoRedoStack;
     let snackbarService: SnackbarService;
     let spreadsheetClipboard: SpreadsheetClipboard;
-
+    let userAppSettingManager: UserAppSettingManager;
+    
     const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
     function createUnitDto(code: string, name: string, unitTypeId?: string) {
@@ -30,6 +31,14 @@ describe(WbsItemsSpreadsheetRowCellCommandExecuter.name, () => {
         dto.unitTypeId = unitTypeId;
         return dto;
     }
+
+    const userAppSettingManagerStub = <any>{
+      getSettingByKeys(key1, key2) {
+        return of(false);
+      },
+
+      setSettingByKeys(value, key1, key2) {},
+    };
 
     beforeEach(() => {
         TestBed.configureTestingModule({
@@ -43,6 +52,9 @@ describe(WbsItemsSpreadsheetRowCellCommandExecuter.name, () => {
               }),
               TranslocoLocaleModule
             ],
+            providers: [
+              { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
+            ] 
         }).compileComponents();
     });
 
@@ -56,8 +68,9 @@ describe(WbsItemsSpreadsheetRowCellCommandExecuter.name, () => {
         undoRedoStack = new UndoRedoStack();
         snackbarService = TestBed.inject(SnackbarService);
         translation = TestBed.inject(TranslocoService);
+        userAppSettingManager = TestBed.inject(UserAppSettingManager);
         spreadsheetClipboard = new SpreadsheetClipboard();
-        subject = new WbsItemsSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, adapter);
+        subject = new WbsItemsSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, adapter, userAppSettingManager);
     });
 
     it("should query and execute Filldown", () => {
