@@ -15,7 +15,6 @@ import { toObservable } from '@angular/core/rxjs-interop';
  */
 @Injectable({ providedIn: 'root' })
 export class ContentListManagementApiService implements ContentListManagementApi {
-
   selectedList$: Observable<ContentList>;
   lists$: Observable<ContentList[]>;
 
