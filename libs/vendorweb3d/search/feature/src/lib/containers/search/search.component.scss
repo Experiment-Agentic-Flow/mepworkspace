@@ -198,6 +198,9 @@ $paginationControlMarginTop: 24px;
   overflow-y: auto;
   margin-top: 20px;
   scrollbar-width: thin;
+  &.popup-visible {
+    overflow-y: hidden;
+  }
 }
 
 .search-results-grid {
