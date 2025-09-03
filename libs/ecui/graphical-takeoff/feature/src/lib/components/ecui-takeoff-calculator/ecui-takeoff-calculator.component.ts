@@ -68,12 +68,11 @@ export class EcuiTakeoffCalculatorComponent implements OnInit, OnDestroy {
   keepAnnotationSelected: boolean;
 
   public autoLinkEnabled = false;
-  public noItemSelectedMessage = "";
-  public addItemOrAssemblyButtonLabel = "";
-  public itemCalculatorLabel = "";
-  public itemCalculatorPassPrefix = "";
-  public addItemButtonLabel = "";
-  public linkedItemsButtonLabel = "";
+  public noItemSelectedMessage = '';
+  public itemCalculatorLabel = '';
+  public itemCalculatorPassPrefix = '';
+  public addItemButtonLabel = '';
+  public linkedItemsButtonLabel = '';
   public showingPassReview = false;
 
   private noAnnotationSelectedLabel: string;
