@@ -217,6 +217,30 @@ describe('TakeoffOrchestrator Actions', () => {
     );
   });
 
+  it('should return addPoint action', () => {
+    expect(
+      TakeoffOrchestratorActions.addPoint({
+        updateTakeoffInformation: {
+          estimateId: 'estimateId',
+          estimateLineItemQuantityUpdates: [
+            {
+              estimateLineItemId: 'lineItemId',
+              length: 10,
+              count: 2,
+            },
+          ],
+          annotationGroups: [],
+        },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Add Point');
+  });
+
+  it('should return addPointFailed action', () => {
+    expect(TakeoffOrchestratorActions.addPointFailed({ errorMessage: 'error' }).type).toBe(
+      '[TakeoffOrchestrator] Add Point Failed'
+    );
+  });
+
   it('should return deleteAnnotations action', () => {
     expect(
       TakeoffOrchestratorActions.deleteAnnotations({

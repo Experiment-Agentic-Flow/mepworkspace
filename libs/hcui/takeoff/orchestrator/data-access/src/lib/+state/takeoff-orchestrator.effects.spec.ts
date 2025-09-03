@@ -879,11 +879,13 @@ describe('TakeoffOrchestratorEffects', () => {
   describe('createAssemblyLineItemAnnotations$', () => {
     it('should trigger the saga orchestration workflow by performing a request using createAssemblyLineItemAnnotations() method', () => {
       const lineItem = { id: '1' } as EstimateLineItem;
-      const annotations: AnnotationGroup[] = [{
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        annotations: [],
-      } as AnnotationGroup];
+      const annotations: AnnotationGroup[] = [
+        {
+          drawingId: 'drawingId',
+          estimateId: 'estimateId',
+          annotations: [],
+        } as AnnotationGroup,
+      ];
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.createAssemblyLineItemAnnotations({
@@ -905,11 +907,13 @@ describe('TakeoffOrchestratorEffects', () => {
 
     it('should dispatch takeoffError when there is an error thrown by takeoffOrchestratorService.createAssemblyLineItemAnnotations()', () => {
       const lineItem = { id: '1' } as EstimateLineItem;
-      const annotations: AnnotationGroup[] = [{
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        annotations: [],
-      } as AnnotationGroup];
+      const annotations: AnnotationGroup[] = [
+        {
+          drawingId: 'drawingId',
+          estimateId: 'estimateId',
+          annotations: [],
+        } as AnnotationGroup,
+      ];
 
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.createAssemblyLineItemAnnotations({
@@ -1303,6 +1307,40 @@ describe('TakeoffOrchestratorEffects', () => {
       );
     });
 
+    it('should dispatch addPoint when there the ActionType is addPoint', () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+
+      const actionType = ActionType.addPoint;
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType }),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.updateTakeoff$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.addPoint({ updateTakeoffInformation }),
+        })
+      );
+    });
+
     it('should dispatch deleteAnnotations when there the ActionType is deleteAnnotations', () => {
       const updateTakeoffInformation = {
         estimateId: 'estimateId',
@@ -1523,6 +1561,96 @@ describe('TakeoffOrchestratorEffects', () => {
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.addToRunFailed$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
+        })
+      );
+    });
+  });
+
+  describe('addPoint$', () => {
+    it('should trigger the saga orchestration workflow by performing a request using addPoint() method', () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+      const transactionId = 'transactionId';
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.addPoint({ updateTakeoffInformation }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const takeoffOrchastratorApi = TestBed.inject(TakeoffOrchestratorApi);
+      jest.spyOn(takeoffOrchastratorApi, 'transactionIdSignal').mockReturnValue(transactionId);
+      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'addPoint').mockReturnValue(of(<any>{}));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.addPoint$).toBeObservable(cold(''));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledWith(updateTakeoffInformation, transactionId);
+    });
+
+    it('should dispatch addPointFailed when there is an error thrown by takeoffOrchestratorService.addPoint()', () => {
+      const updateTakeoffInformation = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.addPoint({ updateTakeoffInformation }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const error = 'Server error';
+      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'addPoint').mockReturnValue(throwError(error));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.addPoint$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.addPointFailed({ errorMessage: error }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch updateTakeoffFailed on addPointFailed action', () => {
+      const error = { errorMessage: 'Server error' };
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.addPointFailed(error),
+      });
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.addPointFailed$).toBeObservable(
         hot('a', {
           a: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
         })
