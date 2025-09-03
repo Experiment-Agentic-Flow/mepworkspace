@@ -37,7 +37,7 @@ import {
 import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@jsverse/transloco';
-import { EmptyStateData } from "@hcworkspace/ecui/ui-common";
+import { EmptyStateData, UserAppSettingManager } from "@hcworkspace/ecui/ui-common";
 import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
   WbsTypeClients,
@@ -105,6 +105,7 @@ import {
   CommandRouter,
   KeyboardEventKey,
   PanelToolbarHelper,
+  CombineLikeItemsInfo,
   ViewConditionInfo,
   ViewInfo,
   ViewInfoKeys,
@@ -387,6 +388,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     new ToolbarItem('copy', 'content_copy', SpreadsheetRowCellCommandNames.ClipboardCopy),
     new ToolbarItem('paste', 'content_paste', SpreadsheetRowCellCommandNames.ClipboardPaste),
     new ToolbarItem('modifyCells', 'modify_cells.svg', SpreadsheetRowCellCommandNames.ModifyCells, true),
+    new ToolbarItem('combineLikeItems', 'items_equal.svg', SpreadsheetRowCellCommandNames.CombineLikeItems, true, true),
     new ToolbarItem('reprice', 'reprice.svg', EstimateItemCommandNames.RepriceEstimateItem, true),
     new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
     new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
@@ -466,6 +468,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     private readonly estimateItemFacade: EstimateItemsFacade,
     public takeoffCalculatorService: TakeoffCalculatorService,
     private unitsFacade: UnitsFacade,
+    private userAppSettingManager: UserAppSettingManager,
     private featureFlagsApi: FeatureFlagsApi
   ) {
     this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagLoaded) => {
@@ -661,7 +664,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.undoRedoStack,
       this.snackbarService,
       this.translation,
-      this.modalAdapters
+      this.modalAdapters,
+      this.userAppSettingManager
     );
 
     this.tpiSpreadCmdExecuter = new TotalsPageItemsSpreadsheetRowCellCommandExecuter(
@@ -670,7 +674,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.undoRedoStack,
       this.snackbarService,
       this.translation,
-      this.modalAdapters
+      this.modalAdapters,
+      this.userAppSettingManager
     );
 
     this.wbsSpreadCmdExecuter = new WbsItemsSpreadsheetRowCellCommandExecuter(
@@ -679,7 +684,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.undoRedoStack,
       this.snackbarService,
       this.translation,
-      this.modalAdapters
+      this.modalAdapters,
+      this.userAppSettingManager
     );
     // assume EstimateItems to start with
     this.commandRouter.addCommandExecuter(this.eiSpreadCmdExecuter);
@@ -1025,8 +1031,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.estimateCommands.executeCommand(cmdName);
   }
 
-  queryCommand(cmdName: string): boolean {
-    return this.estimateCommands.queryCommand(cmdName);
+  queryCommand(cmdName: string, reloadCommandState = false) {
+    return this.estimateCommands.queryCommand(cmdName, reloadCommandState);
   }
 
   onToolbarButton(buttonId: string) {
@@ -2170,6 +2176,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.doChangeView(synchronous);
     this.viewToChangeToId = undefined;
 
+    this.queryCommand(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
+    
     const row = this.viewState.getActiveRow();
     this.spreadSheetSelectedItemChanged(row);
     this.changeHistorySelectionChanged();
@@ -2326,6 +2334,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this.selectedEstimateViewId !== viewToChangeToId) {
       this.viewState.setSelectionToCell(0, 0);
     }
+
     //On selecting the active view option, the chips are getting removed so added the below condition
     if (
       viewToChangeToId === this.viewInfoLoader.getDefaultViewId() ||

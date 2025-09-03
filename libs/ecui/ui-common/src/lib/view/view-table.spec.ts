@@ -328,7 +328,7 @@ describe('ViewTable', () => {
   it('totalizeViewRecs', () => {
     viewTable.totalizeViewRecs(undefined);
 
-    viewTable.objectTotalsCompleteNotify = (record: object) => {};
+    viewTable.objectTotalsCompleteNotify = (record: object, row: ViewRow) => {};
 
     viewTable.totalizeViewRecs({
       id: 'dummy',

@@ -349,7 +349,7 @@ export class LabEqRateTableViewRecManager implements UndoableViewRecManager {
   public viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
   public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void;
   public batchChangeEnd: (type: ChangeType, method: ChangeMethod, completed?: (count: number, changeType: ChangeType) => void) => void;
-  public viewGroupRecTotalsComplete: (dataItem: object) => void;
+  public viewGroupRecTotalsComplete: (dataItem: object, row: ViewRow) => void;
   public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;  
   public viewRowCreate: (record: object, index: number, allRecords: object[]) => ViewRow;
 

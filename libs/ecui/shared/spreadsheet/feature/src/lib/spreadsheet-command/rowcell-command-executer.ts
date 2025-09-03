@@ -1,6 +1,6 @@
 import { CommandState } from "libs/ecui/ui-common/src/lib/components/ui-commands/services/command-router";
 import { SpreadsheetRowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-import { SpreadsheetClipboard, UndoableViewRecManager } from '@hcworkspace/ecui/ui-common';
+import { SpreadsheetClipboard, UndoableViewRecManager, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { ViewState, ViewTableRowsChangedReason, ViewRow, SnackbarService, ViewGroupRow, GroupMode, ViewInfoKeys } from "@hcworkspace/ecui/ui-common";
 import { UndoableChange } from '@hcworkspace/ecui/utils-common-model';
 import { UndoRedoStack, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord } from "@hcworkspace/ecui/utils-common";
@@ -9,7 +9,7 @@ import { TranslocoService } from "@jsverse/transloco";
 
 export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandExecuter {
     constructor(commandPrefix: string, commandNames: Object, public viewState: ViewState, public clipboard: SpreadsheetClipboard, public undoRedoStack: UndoRedoStack,
-        public snackbarService: SnackbarService, public translation: TranslocoService) {
+        public snackbarService: SnackbarService, public translation: TranslocoService, public userAppSettingManager: UserAppSettingManager) {
         super(commandPrefix, commandNames);
     }
 
@@ -258,6 +258,19 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
     }
 
     public executeModifyCells(arg?: any): boolean {
+        return false;
+    }
+
+    public queryCombineLikeItems(state: CommandState | undefined, arg?: any): boolean {
+      if (state) {
+        state.isDisabled = true;
+        state.isHidden = true;
+      }
+
+      return false;
+    }
+
+    public executeCombineLikeItems(arg?: any): boolean {
         return false;
     }
   }

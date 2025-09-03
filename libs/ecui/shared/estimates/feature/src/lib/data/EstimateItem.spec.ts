@@ -602,6 +602,21 @@ describe('EstimateItem', () => {
         expect(found.wbsItem).toBeFalsy();
     });
 
+    it('delete CostItem', () => {
+        const recs = estimate.estimateItems.getAll();
+        const item = recs[0];
+    
+        const costItem = item.getCostItemsAsArray()[0];
+    
+        item.deleteCostItem(costItem);
+        expect(item.getCostItemsAsArray().findIndex(x=> x.id === costItem.id)).toEqual(0);
+        // else path
+        costItem.costType.code = undefined;
+        item.deleteCostItem(costItem);
+        costItem.costType = undefined;
+        item.deleteCostItem(costItem);
+      });
+
     it('forceTakeoffQuantityToOne', () => {
 
         const recs = estimate.estimateItems.getAll();

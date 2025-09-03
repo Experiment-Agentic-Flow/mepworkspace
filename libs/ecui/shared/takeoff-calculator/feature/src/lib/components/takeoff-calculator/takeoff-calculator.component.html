@@ -1,5 +1,5 @@
 <div *transloco="let tl" class="hidescrollbar takeoff-calculator-container" [style.height]="componentHeight">
-    <div *ngIf="variablesList && ! (isLoading || ! (takeoffCalculatorEstimateItem || formula)); else noCalculator">
+    <div *ngIf="variablesList && ! (isLoading || noCalculatorFormulaLoaded); else noCalculator">
       <div *ngIf="itemTitleVisible" class="row">
         <div class="col-4">
           <span class="item-details">{{takeoffCalculatorEstimateItem.code}}</span>
@@ -380,8 +380,8 @@
           iconWidth="154px"
           [isHorizontal]="false"
           maxTextWidth="320px"
-          [title]="tl('takeoffCalculator.emptyStateNoItemTitle')"
-          [innerText]="tl('takeoffCalculator.emptyStateNoItemInnerText')"
+          [title]="tl(isCombinedTotalEstimateItem ? 'takeoffCalculator.emptyStateCombinedTotalItemTitle' : 'takeoffCalculator.emptyStateNoItemTitle')"
+          [innerText]="tl(isCombinedTotalEstimateItem ? 'takeoffCalculator.emptyStateCombinedTotalItemInnerText' : 'takeoffCalculator.emptyStateNoItemInnerText')"
           [backgroundColor]="transparent">
         </twineworkspace-empty-state>
         <twineworkspace-empty-state 

@@ -19,7 +19,7 @@ export class DefaultViewRecManager implements ViewRecManager {
     public viewGroupRecFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec) => ViewGroupRec;
     public batchChangeBegin: (type: ChangeType, method: ChangeMethod) => void = (type, method) => { this.doBatchChangeBegin(type, method) };
     public batchChangeEnd: (type: ChangeType, method: ChangeMethod) => void = (type, method) => { this.doBatchChangeEnd(type, method); };
-    public viewGroupRecTotalsComplete: (record: object) => void;
+    public viewGroupRecTotalsComplete: (dataItem: object, row: ViewRow) => void;
     public viewGroupRecAddSubtractZero: (toRecord: object, fromRecord: object, mode: AddSubtractZero) => void;    
     public viewRowCreate: (record: object, index: number, records: object[]) => ViewRow;
 
