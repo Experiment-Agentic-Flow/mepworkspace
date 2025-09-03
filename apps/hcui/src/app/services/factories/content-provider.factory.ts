@@ -4,9 +4,7 @@ import {
   DiscoveryHvacRectangularProvider,
   DiscoveryHvacRoundProvider,
   RecommendedItemsContentProvider,
-  TrimbleLibraryAssembliesContentProvider,
   TrimbleLibraryContentProvider,
-  TrimbleLibraryWorkbenchAssembliesContentProvider
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
@@ -25,7 +23,6 @@ export class ContentProviderFactory {
   contentProviders$: Observable<ContentProvider[]>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
   hvacContentProviders$: Observable<ContentProvider[]>;
-  assembliesContentProviders$: Observable<ContentProvider[]>;
   libraryContentProviders$: Observable<ContentProvider[]>;
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   libraryTakeoffProviders$: Observable<ContentProvider[]>;
@@ -38,8 +35,6 @@ export class ContentProviderFactory {
     private hvacRectangularProvider: DiscoveryHvacRectangularProvider,
     private hvacRoundProvider: DiscoveryHvacRoundProvider,
     private recommendedItemsContentProvider: RecommendedItemsContentProvider,
-    private trimbleLibraryAssembliesContentProvider: TrimbleLibraryAssembliesContentProvider,
-    private trimbleLibraryWorkbenchAssembliesContentProvider: TrimbleLibraryWorkbenchAssembliesContentProvider,
     private trimbleLibraryContentProvider: TrimbleLibraryContentProvider,
     private featureFlagsApi: FeatureFlagsApi
   ) {
@@ -54,7 +49,6 @@ export class ContentProviderFactory {
         return this.getLibraryContentProviders();
       })
     );
-    this.assembliesContentProviders$ = of(this.getAssembliesContentProviders());
 
     this.libraryContentProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
       filter((estimate) => !!estimate),
@@ -77,16 +71,6 @@ export class ContentProviderFactory {
     const contentProviders: ContentProvider[] = [];
     contentProviders.push(this.trimbleLibraryContentProvider);
     contentProviders.push(this.itemLibraryProvider);
-    return contentProviders;
-  }
-
-  private getAssembliesContentProviders() {
-    const contentProviders: ContentProvider[] = [];
-
-    contentProviders.push(this.trimbleLibraryAssembliesContentProvider);
-
-    contentProviders.push(this.trimbleLibraryWorkbenchAssembliesContentProvider);
-
     return contentProviders;
   }
 
