@@ -118,7 +118,7 @@ export class ContentListEffects {
         race(
           this.existingCategoryEffectsCancelled$,
           action.listDeletionHandler
-          ? this.contentListManagementService.getDescendantsLists(action.listId).pipe(
+          ? this.contentListManagementService.getDescendantsListIds(action.listId).pipe(
               switchMap(descendantListIds =>
                 action.listDeletionHandler.canDelete([action.listId, ...descendantListIds]).pipe(
                   switchMap(canDelete => {

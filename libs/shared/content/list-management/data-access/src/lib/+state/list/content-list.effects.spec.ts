@@ -577,7 +577,7 @@ describe('ContentListEffects', () => {
       } as ListDeletionHandler;
 
       jest.spyOn(serviceStub, 'deleteList').mockReturnValue(of(true));
-      jest.spyOn(serviceStub, 'getDescendantsLists').mockReturnValue(of([]));
+      jest.spyOn(serviceStub, 'getDescendantsListIds').mockReturnValue(of([]));
 
       actions$ = hot('-a', {
         a: ContentListActions.listDeleted({
@@ -591,7 +591,7 @@ describe('ContentListEffects', () => {
           a: ContentListActions.listDeletedSuccess({ listId: '1234' }),
         })
       );
-      expect(serviceStub.getDescendantsLists).toHaveBeenCalledWith('1234');
+      expect(serviceStub.getDescendantsListIds).toHaveBeenCalledWith('1234');
       expect(deletionHandlerMock.canDelete).toHaveBeenCalledWith(['1234']);
       expect(serviceStub.deleteList).toHaveBeenCalled();
     });
@@ -604,7 +604,7 @@ describe('ContentListEffects', () => {
         deletionRejected: signal(false),
       } as ListDeletionHandler;
 
-      jest.spyOn(serviceStub, 'getDescendantsLists').mockReturnValue(of([]));
+      jest.spyOn(serviceStub, 'getDescendantsListIds').mockReturnValue(of([]));
 
       actions$ = hot('-a', {
         a: ContentListActions.listDeleted({
@@ -614,7 +614,7 @@ describe('ContentListEffects', () => {
       }) as any;
 
       expect(subject.listDeleted$).toBeObservable(hot('-a', { a: ContentListActions.listDeletedFailure() }));
-      expect(serviceStub.getDescendantsLists).toHaveBeenCalledWith('1234');
+      expect(serviceStub.getDescendantsListIds).toHaveBeenCalledWith('1234');
       expect(deletionHandlerMock.canDelete).toHaveBeenCalledWith(['1234']);
     });
 
@@ -626,7 +626,7 @@ describe('ContentListEffects', () => {
         deletionRejected: signal(false),
       } as ListDeletionHandler;
 
-      jest.spyOn(serviceStub, 'getDescendantsLists').mockReturnValue(of([]));
+      jest.spyOn(serviceStub, 'getDescendantsListIds').mockReturnValue(of([]));
 
       actions$ = hot('-a', {
         a: ContentListActions.listDeleted({
@@ -636,7 +636,7 @@ describe('ContentListEffects', () => {
       }) as any;
 
       expect(subject.listDeleted$).toBeObservable(hot('-a', { a: ContentListActions.listDeletedFailure() }));
-      expect(serviceStub.getDescendantsLists).toHaveBeenCalledWith('1234');
+      expect(serviceStub.getDescendantsListIds).toHaveBeenCalledWith('1234');
       expect(deletionHandlerMock.canDelete).toHaveBeenCalledWith(['1234']);
       expect(deletionHandlerMock.deletionRejected()).toBe(true);
     });
