@@ -126,7 +126,7 @@ export class ContentListEffects {
                       return this.deleteList(action.listId);
                     } else {
                       action.listDeletionHandler.deletionRejected.set(true);
-                      return of(ContentListActions.listDeletedFailure());
+                      return of(ContentListActions.listDeletedRejected());
                     }
                   })
                 )
