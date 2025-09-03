@@ -283,7 +283,7 @@ describe('QuantityTakeoffService', () => {
     });
   });
 
-  describe('addManualTakeoffData', () => {
+  describe('addManualTakeoffEntries', () => {
     let httpTestingController: HttpTestingController;
     let quantityTakeoffURI: string;
     let mockTakeoffData: ConnectFileItem[];
@@ -321,12 +321,12 @@ describe('QuantityTakeoffService', () => {
 
       // Act
       let actualResponse: boolean | undefined;
-      service.addManualTakeoffData(mockTakeoffData).subscribe((response) => {
+      service.addManualTakeoffEntries(mockTakeoffData).subscribe((response) => {
         actualResponse = response;
       });
 
       // Assert
-      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoffRecord/addManualTakeoffData`);
+      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff`);
       expect(req.request.method).toBe('POST');
       expect(req.request.body).toEqual(mockTakeoffData);
 
@@ -343,7 +343,7 @@ describe('QuantityTakeoffService', () => {
 
       // Act
       let actualError: any;
-      service.addManualTakeoffData(mockTakeoffData).subscribe({
+      service.addManualTakeoffEntries(mockTakeoffData).subscribe({
         next: () => fail('Expected error but got success response'),
         error: (error) => {
           actualError = error;
@@ -351,7 +351,7 @@ describe('QuantityTakeoffService', () => {
       });
 
       // Assert
-      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoffRecord/addManualTakeoffData`);
+      const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff`);
       expect(req.request.method).toBe('POST');
 
       // Simulate error response
@@ -400,12 +400,12 @@ describe('QuantityTakeoffService', () => {
   it('should retrieve manual takeoff data for the specified estimate', () => {
     // Act
     let result: ConnectFileItem[] | undefined;
-    service.getManualTakeoffData(estimateId).subscribe(data => {
+    service.getManualTakeoffEntries(estimateId).subscribe(data => {
       result = data;
     });
 
     // Assert
-    const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoffRecord/${estimateId}`);
+    const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff/${estimateId}`);
     expect(req.request.method).toBe('GET');
     
     // Complete the request with mock response
@@ -421,7 +421,7 @@ describe('QuantityTakeoffService', () => {
 
     // Act
     let actualError: any;
-    service.getManualTakeoffData(estimateId).subscribe({
+    service.getManualTakeoffEntries(estimateId).subscribe({
       next: () => fail('Expected error but got success response'),
       error: error => {
         actualError = error;
@@ -429,7 +429,7 @@ describe('QuantityTakeoffService', () => {
     });
 
     // Assert
-    const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoffRecord/${estimateId}`);
+    const req = httpTestingController.expectOne(`${quantityTakeoffURI}/ManualTakeoff/${estimateId}`);
     expect(req.request.method).toBe('GET');
     
     // Simulate error response

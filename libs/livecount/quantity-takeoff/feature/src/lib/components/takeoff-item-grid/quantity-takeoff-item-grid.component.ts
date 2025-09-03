@@ -119,6 +119,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   excelExporter: excelExporterType = { exportDataGrid };
   private isAddNewTakeoffItemRowVisibleSubject = new BehaviorSubject<boolean>(false);
   isAddNewTakeoffItemRowVisible$ = this.isAddNewTakeoffItemRowVisibleSubject.asObservable();
+  private isAddRowInvalidSubject = new BehaviorSubject<boolean>(true);
+  isAddRowInvalid$ = this.isAddRowInvalidSubject.asObservable();
 
   @Output() addTakeoff: EventEmitter<{ isTakeoffElementButtonClick?: boolean }> = new EventEmitter();
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
@@ -411,9 +413,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
             );
           });
         } else {
-          this.toastService.error(
-            this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffEntryFailureMessage')
-          );
+          this.handleAddTakeoffEntryFailure();
         }
         this.endCustomLoading();
       });
@@ -600,6 +600,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       e.data.itemType = 'other';
       e.data.origin = OriginType.manual;
     };
+    this.gridOptions.onFocusedCellChanging = (e) => {
+      if (this.isAddNewTakeoffItemRowVisibleSubject.getValue()) {
+        this.validateAddRow();
+      }
+    };
+
     this.setUpToolbarOptions();
   }
 
@@ -816,6 +822,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         ...defaultCreateToolbarItem,
         id: 'commitAddTakeoffButton',
         text: this.translocoService.translate(featureScopeName + '.addTakeoff.commit'),
+        disableItem$: combineLatest([this.isAddNewTakeoffItemRowVisible$, this.isAddRowInvalid$]).pipe(
+          map(([isVisible, isInvalid]) => isVisible && isInvalid)
+        ),
         itemClicked: (_) => this.onAddTakeoffItemCommit(),
         hideItem$: this.isAddNewTakeoffItemRowVisible$.pipe(map((visible) => !visible)),
       },
@@ -929,6 +938,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       gridInstance.addRow();
       gridInstance.refresh();
+      this.validateAddRow();
     }, 100);
   }
 
@@ -940,11 +950,16 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   onAddTakeoffItemCommit() {
     // Save the editing state in the grid
-    if (this.mepGrid && this.mepGrid.dxGrid && this.mepGrid.dxGrid.instance) {
+    if (this.hasValidGridInstance()) {
       this.beginCustomLoading();
       // Get the grid instance
-      const newRowData = this.extractInsertedRowData();
-      const manualTakeoffData = this.buildTakeoffItemWithElements(newRowData);
+      const insertedRow = this.extractInsertedRowData();
+      if (!insertedRow) {
+        this.handleAddTakeoffEntryFailure();
+        this.endCustomLoading();
+        return;
+      }
+      const manualTakeoffData = this.buildTakeoffItemWithElements(insertedRow);
       this.quantityTakeoffManagerFacade.addTakeoffEntry(manualTakeoffData);
     }
   }
@@ -958,37 +973,26 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private getInsertedRow(): DataChange<any, any> {
-    if (!this.hasValidGridInstance()) return null;
     // Find the inserted row (DevExtreme keeps inserted rows in editData)
     const editingChanges = this.mepGrid.dxGrid.instance.option('editing')?.changes;
-    const insertedRow = editingChanges.find((e) => e.type === 'insert');
+    const insertedRow = editingChanges?.find((e) => e.type === 'insert');
     return insertedRow;
   }
 
-  // Returns true if the add row has any validation errors
-  private isAddRowInvalid(): boolean {
-    const insertedRow = this.getInsertedRow();
-    if (!insertedRow) return true;
-
-    console.log('Inserted Row:', insertedRow);
-
-    // Check for validation errors on the inserted row
-    // DevExtreme sets a 'isValid' property on the row if validation has run
-    if ('isValid' in insertedRow && (insertedRow as any).isValid === false) {
-      return true;
-    }
-
-    // Optionally, you can trigger validation manually:
-    // const result = gridInstance.validate();
-    // return !result.isValid;
-
-    return false;
+  handleAddTakeoffEntryFailure() {
+    this.toastService.error(
+      this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffEntryFailureMessage')
+    );
   }
-  private buildTakeoffItemWithElements(rowData: any): ConnectFileItem[] {
-    if (!rowData) {
-      return null;
-    }
 
+  // Call this method whenever the add row data changes
+  private validateAddRow() {
+    const data = this.extractInsertedRowData();
+    const hasError = !data || !data.itemDescription || data.itemDescription.trim() === '' || false;
+    this.isAddRowInvalidSubject.next(hasError);
+  }
+
+  private buildTakeoffItemWithElements(rowData: any): ConnectFileItem[] {
     // Create the item with only necessary properties
     const takeoffItem: ConnectFileItem = {
       // Preserve specific properties from rowData
