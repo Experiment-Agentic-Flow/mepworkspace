@@ -15,10 +15,11 @@ import { URLProvider } from '../services/url.provider';
 import { StoreModule } from '@ngrx/store';
 import { HangersUiClientService } from '../services/hangers-ui-client.service';
 import { ClientController } from '../services/client-controller';
+import { HangersStatusFacade } from './hangers-status.facade';
 
 describe('Hangers Distribution Status Effects Tests', () => {
   let actions: Observable<any>;
-  
+
   beforeEach(() => {
     jest.clearAllTimers();
     jest.useFakeTimers({ legacyFakeTimers: true });
@@ -52,7 +53,15 @@ describe('Hangers Distribution Status Effects Tests', () => {
       getSessionId() {},
       isAvailable() {},
     }
-  
+
+    const hangersStatusFacade: HangersStatusFacade = <any>{
+      dispatchPollDistributionSuccess() {},
+      dispatchPollDistributionStatus() {},
+      dispatchPollDistributionCanceled() {},
+      dispatchStartApplyModel() {},
+      delayPollDistributionStatus() {}
+    }
+
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule, StoreModule.forRoot({})],
       providers: [
@@ -61,6 +70,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
         provideMockStore({ initialState }),
         { provide: ClientController, useFactory: () => clientController  },
         { provide: HangersUiClientService, useFactory: () => hangersUIClientService },
+        { provide: HangersStatusFacade, useFactory: () => hangersStatusFacade },
         URLProvider,
       ],
     });
@@ -74,6 +84,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     // Arrange
     const effects = TestBed.inject<HangersStatusEffects>(HangersStatusEffects);
     const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
+    const facade = TestBed.inject<HangersStatusFacade>(HangersStatusFacade);
     const status = 'Succeeded';
 
     const store = TestBed.inject<MockStore>(MockStore);
@@ -84,8 +95,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     });
 
     jest.spyOn(service, 'getDistributionStatus').mockImplementation(() => of(status));
-
-    const spyDispatch = jest.spyOn(store, 'dispatch');
+    const spyFacade = jest.spyOn(facade, 'dispatchPollDistributionSuccess');
 
     const action = statusActions.PollDistributionStatus();
 
@@ -100,7 +110,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     );
 
     effects.pollDistribution.subscribe(() =>
-      expect(spyDispatch).toHaveBeenCalledWith(statusActions.PollDistributionSuccess())
+      expect(spyFacade).toHaveBeenCalled()
     );
   });
 
@@ -108,6 +118,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     // Arrange
     const effects = TestBed.inject<HangersStatusEffects>(HangersStatusEffects);
     const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
+    const facade = TestBed.inject<HangersStatusFacade>(HangersStatusFacade);
     const status = 'Failed';
 
     const store = TestBed.inject<MockStore>(MockStore);
@@ -118,8 +129,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     });
 
     jest.spyOn(service, 'getDistributionStatus').mockImplementation(() => of(status));
-
-    const spyDispatch = jest.spyOn(store, 'dispatch');
+    const spyFacade = jest.spyOn(facade, 'dispatchPollDistributionCanceled');
 
     const action = statusActions.PollDistributionStatus();
 
@@ -134,7 +144,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     );
 
     effects.pollDistribution.subscribe(() =>
-      expect(spyDispatch).toHaveBeenCalledWith(statusActions.PollDistributionCanceled())
+      expect(spyFacade).toHaveBeenCalled()
     );
   });
 
@@ -142,6 +152,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     // Arrange
     const effects = TestBed.inject<HangersStatusEffects>(HangersStatusEffects);
     const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
+    const facade = TestBed.inject<HangersStatusFacade>(HangersStatusFacade);
     const status = 'InProgress';
 
     const store = TestBed.inject<MockStore>(MockStore);
@@ -152,8 +163,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     });
 
     jest.spyOn(service, 'getDistributionStatus').mockImplementation(() => of(status));
-
-    const spyDispatch = jest.spyOn(store, 'dispatch');
+    const spyFacade = jest.spyOn(facade, 'delayPollDistributionStatus');
 
     const action = statusActions.PollDistributionStatus();
 
@@ -169,7 +179,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
 
     jest.advanceTimersByTime(500);
     effects.pollDistribution.subscribe(() =>
-      expect(spyDispatch).toHaveBeenCalledWith(statusActions.PollDistributionStatus())
+      expect(spyFacade).toHaveBeenCalledWith(500)
     );
   });
 
@@ -177,6 +187,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     // Arrange
     const effects = TestBed.inject<HangersStatusEffects>(HangersStatusEffects);
     const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
+    const facade = TestBed.inject<HangersStatusFacade>(HangersStatusFacade);
     const status = 'Created';
 
     const store = TestBed.inject<MockStore>(MockStore);
@@ -187,8 +198,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
     });
 
     jest.spyOn(service, 'getDistributionStatus').mockImplementation(() => of(status));
-
-    const spyDispatch = jest.spyOn(store, 'dispatch');
+    const spyFacade = jest.spyOn(facade, 'delayPollDistributionStatus');
 
     const action = statusActions.PollDistributionStatus();
 
@@ -204,7 +214,7 @@ describe('Hangers Distribution Status Effects Tests', () => {
 
     jest.advanceTimersByTime(500);
     effects.pollDistribution.subscribe(() =>
-      expect(spyDispatch).toHaveBeenCalledWith(statusActions.PollDistributionStatus())
+      expect(spyFacade).toHaveBeenCalledWith(500)
     );
   });
 
@@ -212,14 +222,14 @@ describe('Hangers Distribution Status Effects Tests', () => {
     // Arrange
     const effects = TestBed.inject<HangersStatusEffects>(HangersStatusEffects);
     const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
+    const facade = TestBed.inject<HangersStatusFacade>(HangersStatusFacade);
 
     const store = TestBed.inject<MockStore>(MockStore);
 
     const status = '';
 
     jest.spyOn(service, 'getDistributionStatus').mockImplementation(() => of(status));
-
-    const spyDispatch = jest.spyOn(store, 'dispatch');
+    const spyFacade = jest.spyOn(facade, 'delayPollDistributionStatus');
 
     const action = statusActions.PollDistributionStatus();
 
@@ -235,21 +245,23 @@ describe('Hangers Distribution Status Effects Tests', () => {
 
     jest.advanceTimersByTime(500);
     effects.pollDistribution.subscribe(() =>
-      expect(spyDispatch).toHaveBeenCalledWith(statusActions.PollDistributionStatus())
+      expect(spyFacade).toHaveBeenCalledWith(500)
     );
   });
 
   it('PollDistributionStatusSuccess should dispatch PollDistributionFinished', () => {
     // Arrange
     const effects = TestBed.inject<HangersStatusEffects>(HangersStatusEffects);
+    const facade = TestBed.inject<HangersStatusFacade>(HangersStatusFacade);
 
     const store = TestBed.inject<MockStore>(MockStore);
-    const spyDispatch = jest.spyOn(store, 'dispatch');
     store.setState({
       hangers: {
         progressStatus: 'Success',
       },
     });
+
+    const spyFacade = jest.spyOn(facade, 'dispatchStartApplyModel');
     const action = statusActions.PollDistributionSuccess();
 
     // Act
@@ -261,8 +273,9 @@ describe('Hangers Distribution Status Effects Tests', () => {
         b: statusActions.PollDistributionFinished(),
       })
     );
-    effects.pollDistribution.subscribe(() =>
-      expect(spyDispatch).toHaveBeenCalledWith(statusActions.PollDistributionFinished())
+
+    effects.pollDistributionSuccess.subscribe(() =>
+      expect(spyFacade).toHaveBeenCalled()
     );
   });
 });
