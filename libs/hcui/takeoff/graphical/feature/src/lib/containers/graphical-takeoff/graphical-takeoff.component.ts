@@ -666,6 +666,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   onAnnotationLinkCancelled(): void {
     this.canvasManager.setAllObjectsSelectionBehavior();
+    this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
     this.drawingSnackbarService.toggleAnnotationLink(false);
 
     this.openAndEnableBottomPanel();
