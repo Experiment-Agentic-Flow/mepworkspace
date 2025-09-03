@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal, WritableSignal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { ListDeletionHandler } from '@hcworkspace/shared/content/list-management/model';
@@ -14,6 +14,8 @@ export class AssembliesListDeletionHandler implements ListDeletionHandler {
   constructor(
     private assembliesService: AssembliesService,
   ) {}
+
+  deletionRejected: WritableSignal<boolean> = signal(false);
 
   /**
    * Checks if a list can be deleted by verifying if any designations in the list or its descendants

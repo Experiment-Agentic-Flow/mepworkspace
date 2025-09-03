@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ListDeletionHandler } from '@hcworkspace/shared/content/list-management/model';
 import { Store } from '@ngrx/store';
 import { Actions, ofType } from '@ngrx/effects';
 import * as ContentListSelectors from './content-list.selectors';
@@ -46,8 +46,8 @@ export class ContentListFacade {
     this.store.dispatch(ContentListActions.listAdded({ categories, list }));
   }
 
-  listDeleted(listId: string) {
-    this.store.dispatch(ContentListActions.listDeleted({ listId }));
+  listDeleted(listId: string, listDeletionHandler?: ListDeletionHandler) {
+    this.store.dispatch(ContentListActions.listDeleted({ listId, listDeletionHandler }));
   }
 
   listMoved(sourceListId: string, lowerBoundId?: string, upperBoundId?: string, destinationListId?: string) {

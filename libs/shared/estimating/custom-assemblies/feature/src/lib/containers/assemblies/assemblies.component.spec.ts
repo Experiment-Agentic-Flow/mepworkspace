@@ -20,6 +20,7 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { DesignationsAutoCreateComponent } from '../designations-auto-create/designations-auto-create.component';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { AssembliesListDeletionHandler } from '../../services/assemblies-list-deletion-handler';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -31,6 +32,7 @@ describe('AssembliesComponent', () => {
   let aiDesignationsFacade: AiDesignationsFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let assembliesListDeletionHandler: AssembliesListDeletionHandler;
+  let toastService: MepToastService;
 
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -74,7 +76,7 @@ describe('AssembliesComponent', () => {
       ],
     };
 
-     const translocoServiceStub: TranslocoService = <any>{
+    const translocoServiceStub: TranslocoService = <any>{
       selectTranslate(key) {
         return of(key);
       },
@@ -89,20 +91,19 @@ describe('AssembliesComponent', () => {
       langChanges$: of(),
     };
 
-
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
     assembliesFacade.setSelectedCategories = jest.fn();
     assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
 
-    assembliesListDeletionHandler = MockService(AssembliesListDeletionHandler);
+    assembliesListDeletionHandler = MockService(AssembliesListDeletionHandler, {
+      deletionRejected: signal(false)
+    });
+    toastService = MockService(MepToastService);
 
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [
-        AssembliesComponent,
-        MockComponent(DesignationsAutoCreateComponent)
-      ],
+      imports: [AssembliesComponent, MockComponent(DesignationsAutoCreateComponent)],
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: ContentListManagementApiService, useValue: contentListManagementApiMock },
@@ -112,20 +113,7 @@ describe('AssembliesComponent', () => {
         { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: AssembliesListDeletionHandler, useValue: assembliesListDeletionHandler },
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: featureScopeName,
-          },
-          multi: true,
-        },
-        {
-          provide: TRANSLOCO_SCOPE,
-          useValue: {
-            scope: featureScopeName,
-          },
-          multi: true,
-        },
+        { provide: MepToastService, useValue: toastService },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -157,16 +145,39 @@ describe('AssembliesComponent', () => {
   });
 
   describe('ngOnInit', () => {
+    it('should show error toast when list deletion is rejected', () => {
+      const toastService = TestBed.inject(MepToastService);
+      jest.spyOn(toastService, 'error');
+      const translocoServiceStub: TranslocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoServiceStub, 'translate');
+      assembliesListDeletionHandler.deletionRejected = signal(true);
+
+      initComponent();
+
+      expect(toastService.error).toHaveBeenCalled();
+
+      expect(translocoServiceStub.translate).toHaveBeenCalledWith(
+        `${featureScopeName}.listDeletionRejected`
+      );
+    });
+
+    it('should not show error toast when list deletion is not rejected', () => {
+      const toastService = TestBed.inject(MepToastService);
+      jest.spyOn(toastService, 'error');
+
+      initComponent();
+
+      expect(toastService.error).not.toHaveBeenCalled();
+    });
+
     it('should pass customAddActions to the content tree list if designations Auto Create is Enabled and is a designation', () => {
       featureFlagsApi.getFlagStatus = (flag) => {
-          return signal(
-            flag === 'TruEst_Designations_AutoCreate'
-          );
-        };
+        return signal(flag === 'TruEst_Designations_AutoCreate');
+      };
       initComponent();
       component.assemblyCategory = AssemblyCategory.Designation;
 
-       component.ngOnInit();
+      component.ngOnInit();
 
       expect(component.customAddActions).toEqual([
         {
@@ -178,24 +189,20 @@ describe('AssembliesComponent', () => {
 
     it('should not pass customAddActions to the content tree list if designations Auto Create is Enabled but not a designation', () => {
       featureFlagsApi.getFlagStatus = (flag) => {
-          return signal(
-            flag === 'TruEst_Designations_AutoCreate'
-          );
-        };
+        return signal(flag === 'TruEst_Designations_AutoCreate');
+      };
       initComponent();
       component.assemblyCategory = AssemblyCategory.Assembly;
 
-       component.ngOnInit();
+      component.ngOnInit();
 
       expect(component.customAddActions).toEqual([]);
     });
 
     it('should not pass customAddActions to the content tree list if designations Auto Create is not Enabled ', () => {
       featureFlagsApi.getFlagStatus = (flag) => {
-          return signal(
-            flag !== 'TruEst_Designations_AutoCreate'
-          );
-        };
+        return signal(flag !== 'TruEst_Designations_AutoCreate');
+      };
       initComponent();
 
       expect(component.customAddActions).toEqual([]);
@@ -313,7 +320,12 @@ describe('AssembliesComponent', () => {
       initComponent();
       component.onDropElementToList(e);
 
-      expect(assembliesFacade.moveAssembly).toHaveBeenCalledWith(e.event.itemData.id, undefined, undefined, e.destinationList.id);
+      expect(assembliesFacade.moveAssembly).toHaveBeenCalledWith(
+        e.event.itemData.id,
+        undefined,
+        undefined,
+        e.destinationList.id
+      );
     });
 
     it('should not call moveAssembly from assemblies facade', () => {

@@ -19,7 +19,6 @@ import {
   ContentListFacade,
   ContentListItemFacade,
   ContextFacade,
-  ContentListManagementService,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import {
   ContentList,
@@ -96,7 +95,6 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     private contentListFacade: ContentListFacade,
     private contentListItemFacade: ContentListItemFacade,
     private contextFacade: ContextFacade,
-    private contentListManagementService: ContentListManagementService
   ) {
     this.onAdd = this.onAdd.bind(this);
 
@@ -479,44 +477,19 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   private deleteList() {
     const deleteListTitle = `${featureScopeName}.contentListsTree.deleteListDialogTitle`;
     const deleteListDescription = `${featureScopeName}.contentListsTree.deleteListDialogDescription`;
-    const selectedListId = this.selectedList()?.id;
 
-    const deleteListWithConfirmation = () => {
-      const dialogOptions = createDialogOptions({
-        title: this.translocoService.translate(deleteListTitle),
-        message: this.translocoService.translate(deleteListDescription),
-        primaryButtonText: this.translocoService.translate('yesDelete'),
-        secondaryButtonText: this.translocoService.translate('cancelButton'),
-      });
+    const dialogOptions = createDialogOptions({
+      title: this.translocoService.translate(deleteListTitle),
+      message: this.translocoService.translate(deleteListDescription),
+      primaryButtonText: this.translocoService.translate('yesDelete'),
+      secondaryButtonText: this.translocoService.translate('cancelButton'),
+    });
 
-      const result = this.dialogService.customDialog(dialogOptions);
-      result.afterClosed$.subscribe((deleteConfirmed) => {
-        if (deleteConfirmed) {
-          this.contentListFacade.listDeleted(selectedListId);
-        }
-      });
-    };
-
-    // If there is no listDeletionHandler set, proceed with standard delete process
-    if (!this.listDeletionHandler) {
-      deleteListWithConfirmation();
-      return;
-    }
-
-    // First get all descendant list IDs
-    this.contentListManagementService.getDescendantsLists(selectedListId).subscribe((descendantListIds) => {
-      // Call the deletion handler to check if deletion is allowed
-      this.listDeletionHandler.canDelete([selectedListId, ...descendantListIds]).subscribe((canDelete) => {
-        if (canDelete) {
-          deleteListWithConfirmation();
-        } else {
-          this.toastService.error(
-            this.translocoService.translate(`${featureScopeName}.contentListsTree.listDeletionNotAllowed`), '', 5000
-          );
-          // Remove focus from the delete button
-          document.getElementById('deleteListButton')?.blur();
-        }
-      });
+    const result = this.dialogService.customDialog(dialogOptions);
+    result.afterClosed$.subscribe((deleteConfirmed) => {
+      if (deleteConfirmed) {
+        this.contentListFacade.listDeleted(this.selectedList()?.id, this.listDeletionHandler);
+      }
     });
   }
 }

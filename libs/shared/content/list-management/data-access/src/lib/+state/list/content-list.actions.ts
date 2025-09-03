@@ -1,4 +1,4 @@
-import { ContentList } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ListDeletionHandler } from '@hcworkspace/shared/content/list-management/model';
 import { createAction, props } from '@ngrx/store';
 
 export const loadLists = createAction(
@@ -47,7 +47,7 @@ export const listAddedDuplicateNameFailure = createAction(
 
 export const listAddedFailure = createAction('[Content List Management] List Added Failure');
 
-export const listDeleted = createAction('[Content List Management] List Deleted', props<{ listId: string }>());
+export const listDeleted = createAction('[Content List Management] List Deleted', props<{ listId: string, listDeletionHandler?: ListDeletionHandler }>());
 
 export const listDeletedSuccess = createAction(
   '[Content List Management] List Deleted Success',
