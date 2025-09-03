@@ -216,12 +216,29 @@ function processAllModels(
     if (!items?.length) return;
 
     const filteredItems = connectFileProcessor.filterItemsByType(items, selectedItemTypes);
+    
+    // Process each item to replace keys containing commas with new keys that include modelId
+    const processedItems = filteredItems.map(item => {
+      const processedItem = { ...item };
+      // Find keys with commas and replace them with new keys that include the modelId
+      Object.keys(item).forEach(key => {
+        if (key.includes(',')) {
+          // Create new key with modelId appended
+          const newKey = `${key}_${modelId}`;
+          // Copy the value to the new key
+          processedItem[newKey] = item[key];
+          // Remove the old key
+          delete processedItem[key];
+        }
+      });
+      return processedItem;
+    });
 
     // Determine grouping fields
     const groupByFields = groupingDefinition.length > 0 ? groupingDefinition : [DEFAULT_PRODUCT_NAME_FIELD];
 
     const processingRequest: ConnectFileProcessingRequest = {
-      Items: filteredItems,
+      Items: processedItems, // Use the processed items with model ID appended to property keys
       groupBy: groupByFields,
       modelId,
       isMetricJob: request.isMetricJob,

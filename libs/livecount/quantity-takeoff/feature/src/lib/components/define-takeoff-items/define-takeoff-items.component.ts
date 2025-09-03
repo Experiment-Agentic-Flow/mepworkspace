@@ -32,10 +32,11 @@ export class DefineTakeoffItemsComponent {
           groupingPropertyIds: [...groupingDefinition],
           activeProperties: activeProperties.map((prop) => ({
             ...prop,
-            id: `${prop.propertyName},${prop.pSetName}`,
+            id: `${prop.propertyName},${prop.pSetName}_${model.id}`,
           })),
           initialGroupingPropertyIds: [...groupingDefinition],
         });
+        console.log(this.modelPropertyStructureMap)
       });
     });
   }
