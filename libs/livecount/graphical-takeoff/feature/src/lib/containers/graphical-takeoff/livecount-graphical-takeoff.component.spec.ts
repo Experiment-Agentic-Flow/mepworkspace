@@ -195,7 +195,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
   });
 
   describe('takeoff in progress', () => {
-    it('should display setDrawAndLinkNewAnnotation snackbar', () => {
+    it('should display setDrawNewAnnotationAndCommit snackbar', () => {
       jest.spyOn(graphicalTakeoffApi, 'takeoffInProgress$', 'get').mockReturnValue(
         of({
           takeoffId: 'takeoffId',
@@ -207,7 +207,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(drawingCanvasSnackbarService.setDrawAndLinkNewAnnotation).toHaveBeenCalledWith(true);
+      expect(drawingCanvasSnackbarService.setDrawNewAnnotationAndCommit).toHaveBeenCalledWith(true);
     });
 
     it('should display linkToEstimating snackbar', () => {
@@ -232,7 +232,7 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
       component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(drawingCanvasSnackbarService.setDrawAndLinkNewAnnotation).toHaveBeenCalledWith(false);
+      expect(drawingCanvasSnackbarService.setDrawNewAnnotationAndCommit).toHaveBeenCalledWith(false);
       expect(drawingCanvasSnackbarService.setLinkToEstimating).toHaveBeenCalledWith(false);
     });
   });

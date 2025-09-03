@@ -48,10 +48,10 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
         if (takeoffInProgress.isLinkToEstimatingStep) {
           this.snackbarService.setLinkToEstimating(true);
         } else {
-          this.snackbarService.setDrawAndLinkNewAnnotation(true);
+          this.snackbarService.setDrawNewAnnotationAndCommit(true);
         }
       } else {
-        this.snackbarService.setDrawAndLinkNewAnnotation(false);
+        this.snackbarService.setDrawNewAnnotationAndCommit(false);
         this.snackbarService.setLinkToEstimating(false);
       }
     });
