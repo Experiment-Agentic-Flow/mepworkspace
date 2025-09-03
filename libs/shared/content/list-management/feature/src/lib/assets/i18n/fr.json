@@ -15,6 +15,7 @@
     },
     "deleteListDialogTitle": "Supprimer la liste?",
     "deleteListDialogDescription": "Cela supprimera définitivement cette liste et toutes les listes enfants.",
+    "listDeletionNotAllowed": "La liste (ou sous-liste) sélectionnée contient des désignations et ne peut donc pas être supprimée",
     "listCreatedSuccess": "La nouvelle liste a été créée avec succès",
     "listCreatedFailure": "Failed to create the list",
     "listDeletedSuccess": "La liste a été supprimée avec succès",

@@ -4,13 +4,14 @@
     <as-split-area [size]="config.columns[0].size" [minSize]="config.columns[0].minSize">
       <as-split direction="vertical">
         <as-split-area>
-          <mep-content-list-tree 
-            class="content-list-tree" 
-            [categories]="categories" 
+          <mep-content-list-tree
+            class="content-list-tree"
+            [categories]="categories"
             [customDataTestField]="'list-description'"
             (dropElementToList)="onDropElementToList($event)"
             [customAddActions]="customAddActions"
             (customAddActionClicked)="onCustomAddActionClicked($event)"
+            [listDeletionHandler]="listDeletionHandler"
           ></mep-content-list-tree>
         </as-split-area>
       </as-split>
@@ -42,17 +43,17 @@
           {{ t('designationsAutoCreate.createDesignationsFromListDescription')}}
         </div>
       </div>
-      
+
       <div>
         <button id="closeEstimatePopup" type="button" class="btn close-icon-holder" (click)="closePopUp()">
           <i class="ticons ticons-content_close"></i>
         </button>
       </div>
     </div>
-    
+
     <div *dxTemplate="let data of 'content'">
       <mep-designations-auto-create
-        (cancelButtonClicked)="closePopUp()"      
+        (cancelButtonClicked)="closePopUp()"
       ></mep-designations-auto-create>
     </div>
   </dx-popup>
