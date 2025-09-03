@@ -47,7 +47,7 @@ export class AccessGuard  {
     );
   }
 
-  buildTree(url: string): Observable<UrlTree> {
+  private buildTree(url: string): Observable<UrlTree> {
     const tree: UrlTree = this.router.parseUrl(url);
     return of(tree);
   }
