@@ -1502,7 +1502,7 @@ describe('ContentListTreeComponent', () => {
 
       component.toolbarItems[2].itemClicked();
 
-      expect(contentListFacade.listDeleted).toHaveBeenCalledWith('1234');
+      expect(contentListFacade.listDeleted).toHaveBeenCalledWith('1234', undefined);
     });
 
     it('should show success toast when a list has been deleted with success', () => {

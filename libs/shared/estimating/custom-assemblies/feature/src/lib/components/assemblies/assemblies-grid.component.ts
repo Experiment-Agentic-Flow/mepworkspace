@@ -240,13 +240,13 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       {
         ...defaultDeleteToolbarItem,
         id: 'deleteAssemblyButton',
-        disableItem$: this.assembliesFacade.selectedDesignationUsageCount$.pipe(
+        disableItem$: this.assembliesFacade.selectedDesignationInUse$.pipe(
           withLatestFrom(this.assembliesFacade.selectedAssembly$),
-          map(([count, assembly]) => count > 0 || !Boolean(assembly))
+          map(([inUse, assembly]) => inUse || !Boolean(assembly))
         ),
-        tooltipText$: this.assembliesFacade.selectedDesignationUsageCount$.pipe(
+        tooltipText$: this.assembliesFacade.selectedDesignationInUse$.pipe(
           withLatestFrom(this.assembliesFacade.selectedAssembly$),
-          map(([count, assembly]) => this.getDeleteAssemblyButtonTooltipText(Boolean(assembly), count))
+          map(([inUse, assembly]) => this.getDeleteAssemblyButtonTooltipText(Boolean(assembly), inUse))
         ),
         itemClicked: (action: MEPToolbarItem) => {
           this.deleteSelectedAssembly(this.selectedAssembly.id);
@@ -307,12 +307,12 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
     }
   }
 
-  private getDeleteAssemblyButtonTooltipText(assemblySelected: boolean, itemTakeOffCount: number): string {
+  private getDeleteAssemblyButtonTooltipText(assemblySelected: boolean, itemInUse: boolean): string {
     if (this.assemblyCategory === AssemblyCategory.Designation) {
       if (assemblySelected) {
-        return itemTakeOffCount <= 0
-          ? this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonTooltip')
-          : this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonInUseTooltip');
+        return itemInUse
+          ? this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonInUseTooltip')
+          : this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonTooltip');
       }
       return this.translocoService.translate('assemblies.assembliesGrid.deleteDesignationButtonDisabledTooltip');
     }

@@ -1,9 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { map, mergeMap } from 'rxjs/operators';
 import { Observable, forkJoin, of } from 'rxjs';
 import {
-  AISchedule,
   AssemblyItemUi,
   AssemblyResponse,
   CreateAssemblyRequest,
@@ -15,7 +14,6 @@ import {
   ReplaceAssemblyResponse,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
-import { Guid } from 'guid-typescript';
 import { UpdateAssemblyRequest } from '../models/update-assembly-request';
 import { CreateAssemblyAndItemsRequest } from '../models/create-assembly-and-items-request';
 
@@ -23,10 +21,17 @@ import { CreateAssemblyAndItemsRequest } from '../models/create-assembly-and-ite
   providedIn: 'root',
 })
 export class AssembliesService {
+  constructor(
+    @Inject(ASSEMBLY_BASE_URI) private assemblyBaseURI,
+    private httpClient: HttpClient
+  ) {}
 
-  constructor(@Inject(ASSEMBLY_BASE_URI) private assemblyBaseURI, private httpClient: HttpClient) { }
-
-  private getAssemblies(listId: string, pageNumber: number, pageSize: number = 100, orderBy?: string): Observable<PageResponse<AssemblyResponse>> {
+  private getAssemblies(
+    listId: string,
+    pageNumber: number,
+    pageSize: number = 100,
+    orderBy?: string
+  ): Observable<PageResponse<AssemblyResponse>> {
     let uri = `${this.assemblyBaseURI}/assemblies?listId=${listId}&pageNumber=${pageNumber}&pageSize=${pageSize}`;
     if (!!orderBy) {
       uri = uri.concat(`&orderBy=${orderBy}`);
@@ -39,7 +44,6 @@ export class AssembliesService {
     // call getassemblies for first page to get the total pages number
     return this.getAssemblies(listId, pageNumber, undefined, orderBy).pipe(
       mergeMap((firstAssembliesPage) => {
-
         if (!firstAssembliesPage || firstAssembliesPage.totalItems == 0) {
           return of([]);
         }
@@ -65,15 +69,21 @@ export class AssembliesService {
       map((pageResponses: PageResponse<AssemblyResponse>[]) => {
         const duplicateValidationMethod = (assembly1: AssemblyResponse, assembly2: AssemblyResponse) => {
           return assembly1.id === assembly2.id;
-        }
+        };
 
-        return this.extractItemsFromPages(pageResponses, duplicateValidationMethod)
+        return this.extractItemsFromPages(pageResponses, duplicateValidationMethod);
       })
     );
   }
 
-  private getItems(assemblyId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<AssemblyItemUi>> {
-    return this.httpClient.get<PageResponse<AssemblyItemUi>>(`${this.assemblyBaseURI}/items?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  private getItems(
+    assemblyId: string,
+    pageNumber: number,
+    pageSize: number = 100
+  ): Observable<PageResponse<AssemblyItemUi>> {
+    return this.httpClient.get<PageResponse<AssemblyItemUi>>(
+      `${this.assemblyBaseURI}/items?assemblyId=${assemblyId}&pageNumber=${pageNumber}&pageSize=${pageSize}`
+    );
   }
 
   orchestrateUpdateAssembly(request: UpdateAssemblyRequest) {
@@ -89,7 +99,6 @@ export class AssembliesService {
     // call getItems for first page to get the total pages number
     return this.getItems(assemblyId, pageNumber).pipe(
       mergeMap((firstItemsPage) => {
-
         if (!firstItemsPage || firstItemsPage.totalItems == 0) {
           return of([]);
         }
@@ -106,7 +115,7 @@ export class AssembliesService {
         }
 
         //combine all requests together, including the first page result
-        return forkJoin([of(firstItemsPage), ...itemsRequests])
+        return forkJoin([of(firstItemsPage), ...itemsRequests]);
       }),
 
       // extractItemsFromPages method checks if are duplicates in responses
@@ -115,26 +124,28 @@ export class AssembliesService {
       map((pageResponses: PageResponse<AssemblyItemUi>[]) => {
         const duplicateValidationMethod = (item1: AssemblyItemUi, item2: AssemblyItemUi) => {
           return item1.id === item2.id;
-        }
+        };
 
-        return this.extractItemsFromPages(pageResponses, duplicateValidationMethod)
+        return this.extractItemsFromPages(pageResponses, duplicateValidationMethod);
       })
     );
   }
 
-  private extractItemsFromPages<T extends AssemblyResponse | AssemblyItemUi>(pageResponses: PageResponse<T>[], duplicateValidation: (item1: T, item2: T) => boolean): T[] {
+  private extractItemsFromPages<T extends AssemblyResponse | AssemblyItemUi>(
+    pageResponses: PageResponse<T>[],
+    duplicateValidation: (item1: T, item2: T) => boolean
+  ): T[] {
     let itemsList: T[] = [];
     pageResponses.forEach((itemsPage: PageResponse<T>) => {
       if (itemsPage.items && itemsPage.itemCount > 0) {
         itemsPage.items.forEach((currentItem: T) => {
-          let duplicateIndex = itemsList.findIndex(item =>
-            duplicateValidation(item, currentItem))
+          let duplicateIndex = itemsList.findIndex((item) => duplicateValidation(item, currentItem));
           if (duplicateIndex != -1) {
             itemsList[duplicateIndex] = currentItem;
           } else {
             itemsList.push(currentItem);
           }
-        })
+        });
       }
     });
     return itemsList;
@@ -156,7 +167,12 @@ export class AssembliesService {
     return this.httpClient.post<ItemsResponse>(`${this.assemblyBaseURI}/items/`, request);
   }
 
-  moveAssembly(assemblyHeaderId: string, lowerBoundId?: string, upperBoundId?: string, destinationListId?: string): Observable<void> {
+  moveAssembly(
+    assemblyHeaderId: string,
+    lowerBoundId?: string,
+    upperBoundId?: string,
+    destinationListId?: string
+  ): Observable<void> {
     const body = {
       lowerBoundId,
       upperBoundId,
@@ -166,13 +182,19 @@ export class AssembliesService {
     return this.httpClient.post<void>(`${this.assemblyBaseURI}/assemblies/${assemblyHeaderId}/move`, body);
   }
 
-  getDesignationUsageCount(designationId: string): Observable<number> {
-    return this.httpClient.get<number>(
-      `${this.assemblyBaseURI}/designations/usage-count/${designationId}`
-    );
-  }
+  isDesignationInUse(designationId?: string, listIds?: string[]): Observable<boolean> {
+    let params = new HttpParams();
+    // Only add parameters that are not null/undefined
+    if (designationId) {
+      params = params.append('designationId', designationId);
+    }
 
-  hasDesignationsInUse(listIds: string[]): Observable<boolean> {
-    return this.httpClient.get<boolean>(`${this.assemblyBaseURI}/designations/designations-in-use`, { params: { listIds } });
+    if (listIds && listIds.length > 0) {
+      listIds.forEach((id) => {
+        params = params.append('listIds', id);
+      });
+    }
+
+    return this.httpClient.get<boolean>(`${this.assemblyBaseURI}/designations/designation-in-use`, { params });
   }
 }

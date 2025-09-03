@@ -37,7 +37,7 @@ describe('Assemblies Reducer', () => {
       showAISchedulesPreviewPanel: false,
       aiSchedules: [],
       aiSelectedDrawing: null,
-      selectedDesignationUsageCount: undefined,
+      selectedDesignationInUse: undefined,
     };
   });
 
@@ -624,14 +624,14 @@ describe('Assemblies Reducer', () => {
         modified: new Date('01.02.2024'),
       } as Assembly;
       initialState.selectedAssembly = {} as Assembly;
-      initialState.selectedDesignationUsageCount = 1;
+      initialState.selectedDesignationInUse = false;
       const state = Object.freeze({ ...initialState });
       const selectAssemblyAction = AssembliesActions.selectAssembly({
         assembly: selectedAssembly,
       });
 
       const newState = reducer(state, selectAssemblyAction);
-      expect(newState).toEqual({ ...state, selectedAssembly: selectedAssembly, selectedDesignationUsageCount: 1 });
+      expect(newState).toEqual({ ...state, selectedAssembly: selectedAssembly, selectedDesignationInUse: false });
     });
   });
 
@@ -1365,14 +1365,14 @@ describe('Assemblies Reducer', () => {
       });
     });
 
-    describe('getDesignationUsageCountSuccess', () => {
-      it('should set selected designation usage count', () => {
-        const state = Object.freeze({ ...initialState, selectedDesignationUsageCount: 0 });
+    describe('isDesignationInUseSuccess', () => {
+      it('should set selected designation in use', () => {
+        const state = Object.freeze({ ...initialState, selectedDesignationInUse: false });
 
-        const newState = reducer(state, AssembliesActions.getDesignationUsageCountSuccess({ usageCount: 5 }));
+        const newState = reducer(state, AssembliesActions.isDesignationInUseSuccess({ inUse: true }));
         expect(newState).toEqual({
           ...state,
-          selectedDesignationUsageCount: 5,
+          selectedDesignationInUse: true,
         });
       });
     });

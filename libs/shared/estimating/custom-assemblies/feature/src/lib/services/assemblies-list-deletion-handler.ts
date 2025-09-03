@@ -25,7 +25,7 @@ export class AssembliesListDeletionHandler implements ListDeletionHandler {
    */
   canDelete(listIds: string[]): Observable<boolean> {
     // Check if any of the lists has designations in use
-    return this.assembliesService.hasDesignationsInUse(listIds).pipe(
+    return this.assembliesService.isDesignationInUse(null, listIds).pipe(
       map(hasDesignationsInUse => !hasDesignationsInUse) // Invert the result since we want to know if we CAN delete
     );
   }
