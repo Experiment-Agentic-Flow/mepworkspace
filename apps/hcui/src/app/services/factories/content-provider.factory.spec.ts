@@ -10,9 +10,7 @@ import {
   TrimbleLibraryWorkbenchAssembliesContentProvider,
 } from '@hcworkspace/hcui/content-providers/feature';
 import { ItemLibraryContentProvider } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
-import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Industry } from '@hcworkspace/shared/estimating/industries/model';
@@ -83,37 +81,6 @@ describe('ContentProviderFactory ', () => {
 
       expect(recommendedItemsProviders).toEqual([recommenedItemsContentProvider]);
     });
-  });
-
-  describe('assembliesContentProviders$', () => {
-    it(`should return single assemblies provider for any region: TrimbleLibraryAssembliesContentProvider type`, () => {
-      trimbleLibraryAssembliesContentProvider.providerKey = TOPAZ_ASSEMBLIES_PROVIDER_KEY;
-      trimbleLibraryWorkbenchAssembliesContentProvider.providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
-      const estimatesFacade = TestBed.inject(EstimatesFacade);
-      estimatesFacade.selectedEstimate$ = of({ industry: Industry.Electrical } as Estimate);
-
-      const subject = TestBed.inject(ContentProviderFactory);
-      let assembliesProviders;
-      subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
-
-      expect(assembliesProviders[0]).toEqual(trimbleLibraryAssembliesContentProvider);
-      expect(assembliesProviders[1]).toEqual(trimbleLibraryWorkbenchAssembliesContentProvider);
-    });
-  });
-
-  it(`should return single workbench assemblies provider for supported region: TrimbleLibraryWorkbenchAssembliesContentProvider type`, () => {
-    trimbleLibraryWorkbenchAssembliesContentProvider.providerKey = WORKBENCH_ASSEMBLIES_PROVIDER_KEY;
-    const estimatesFacade = TestBed.inject(EstimatesFacade);
-    estimatesFacade.selectedEstimate$ = of({ industry: Industry.Electrical } as Estimate);
-
-    const subject = TestBed.inject(ContentProviderFactory);
-    let assembliesProviders;
-    subject.assembliesContentProviders$.subscribe((providers) => (assembliesProviders = providers));
-
-    expect(assembliesProviders).toEqual([
-      trimbleLibraryAssembliesContentProvider,
-      trimbleLibraryWorkbenchAssembliesContentProvider,
-    ]);
   });
 
   describe('hvacContentProviders$', () => {

@@ -9,7 +9,9 @@ TrimbleLibraryWorkbenchAssembliesContentProvider
 import { EstimatesApi } from "@hcworkspace/shared/estimating/estimates/api";
 import { ItemLibraryContentProvider } from "@hcworkspace/shared/estimating/content-provider/item-library/feature";
 
-@Injectable()
+@Injectable({
+  providedIn: 'root',
+})
 export class AssembliesContentProviderFactory {
     readonly unsubscribe$ = new Subject<void>();
 
