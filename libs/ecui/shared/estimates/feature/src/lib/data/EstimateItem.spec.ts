@@ -864,6 +864,7 @@ describe(EstimateItemGroupRow.name, () => {
       wbsItem.unit = "ft";
       
       const estimateItem = new EstimateItem(record.estimate, "abc");
+
       estimateItem.takeoffQuantity = 3;
       estimateItem.takeoffQuantityAdjusted = 3;
       estimateItem.takeoffQuantityMultiplier = 1;
@@ -884,6 +885,7 @@ describe(EstimateItemGroupRow.name, () => {
       EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
       expect(record.takeoffQuantity).toBe(0);
 
+      record.groupType = ViewRecGroupType.HeadTotal;
       estimateItem.keyQuantityType = "hello";
       record.keyQuantityType = "hello";
       EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);

@@ -1047,7 +1047,6 @@ describe(SpreadsheetComponent.name, () => {
       SpreadsheetRowCellCommandNames.ClipboardPasteInsert,
       SpreadsheetRowCellCommandNames.Filldown,
       SpreadsheetRowCellCommandNames.ModifyCells,
-      SpreadsheetRowCellCommandNames.CombineLikeItems,
       EstimateItemCommandNames.EstimateItemExplorer,
       EstimateItemCommandNames.RepriceEstimateItem,
       EstimateItemCommandNames.RepriceCostLibraryItem,
