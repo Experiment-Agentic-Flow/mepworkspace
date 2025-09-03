@@ -21,7 +21,6 @@ export function mepAuthenticateReducer(
 ): MepAuthenticateState {
   switch (action.type) {
     case MepAuthenticateActions.MepAuthenticateActionTypes.SetToken: {
-      console.log('mep-authenticate.reducer', 'Setting token, updating authentication state', action.payload);
       const result = {
         ...state,
         token: action.payload,
@@ -31,7 +30,6 @@ export function mepAuthenticateReducer(
     }
 
     case MepAuthenticateActions.MepAuthenticateActionTypes.TokenRefreshSuccess: {
-      console.log('mep-authenticate.reducer', 'Token refresh successful, updating state with new token');
       const result = {
         ...state,
         token: action.payload.refreshedToken,
@@ -42,19 +40,16 @@ export function mepAuthenticateReducer(
     case MepAuthenticateActions.MepAuthenticateActionTypes.SessionDeleted:
     case MepAuthenticateActions.MepAuthenticateActionTypes.DeleteSessionError:
     case MepAuthenticateActions.MepAuthenticateActionTypes.TokenRefreshFailed: {
-      console.log('mep-authenticate.reducer', 'Session deleted or token refresh failed, resetting authentication state');
       return {
         ...state,
         authenticated: false,
       };
     }
     case MepAuthenticateActions.MepAuthenticateActionTypes.CLEAR_TOKEN: {
-      console.log('mep-authenticate.reducer', 'Clearing token, resetting authentication state');
       return mepAuthenticateInitialState;
     }
 
     case MepAuthenticateActions.MepAuthenticateActionTypes.SessionAcquired: {
-      console.log('mep-authenticate.reducer', 'Session acquired, updating session state');
       return {
         ...state,
         sessionAcquired: true,
@@ -62,7 +57,6 @@ export function mepAuthenticateReducer(
     }
 
     case MepAuthenticateActions.MepAuthenticateActionTypes.ClearSession: {
-      console.log('mep-authenticate.reducer', 'Clearing session, resetting session state');
       return {
         ...state,
         sessionAcquired: false,

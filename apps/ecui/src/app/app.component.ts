@@ -413,7 +413,6 @@ export class AppComponent implements OnInit, OnDestroy {
         // Ignore multi-window events to prevent pollution of the redux dev tools action log
         return;
       }
-      console.log(`[${new Date().toISOString()}] ECUI Storage event detected:`, event);
       this.store.dispatch(new Storage(event.key));
     });
 
