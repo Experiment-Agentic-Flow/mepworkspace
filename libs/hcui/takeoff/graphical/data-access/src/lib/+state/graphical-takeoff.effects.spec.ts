@@ -212,12 +212,10 @@ describe('GraphicalTakeoffEffects', () => {
         {
           annotationGroup: annotationGroup1,
           crudOperation: CrudOperation.save,
-          actionType: ActionType.updateWorkspaceScale,
         },
         {
           annotationGroup: annotationGroup2,
           crudOperation: CrudOperation.save,
-          actionType: ActionType.updateWorkspaceScale,
         },
       ]);
     });
