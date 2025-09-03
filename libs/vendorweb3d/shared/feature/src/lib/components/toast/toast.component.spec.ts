@@ -18,12 +18,12 @@ describe('ToastComponent', () => {
   describe('ngOnInit', () => {
     jest.useFakeTimers();
 
-    it('should emit showToastNotificationChange(false) after 6 seconds', () => {
+    it('should emit showToastNotificationChange(false) after 8 seconds', () => {
       const spy = jest.spyOn(component.showToastNotificationChange, 'emit');
 
       component.ngOnInit();
 
-      jest.advanceTimersByTime(6000);
+      jest.advanceTimersByTime(8000);
 
       expect(spy).toHaveBeenCalledWith(false);
     });
