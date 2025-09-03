@@ -182,7 +182,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
 
   private setupSummaryTotals() {
     return {
-      totalsLabelText: this.translocoService.translate('newSummary.grid.totals'),
+      totalsLabelText: this.translocoService.translate('closeoutFeature.quotesGrid.quoteGridTotal'),
       totalItems: [
         {
           column: this.columnDefinitions.total.dataField,
