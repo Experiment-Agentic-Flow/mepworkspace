@@ -571,27 +571,6 @@
     "ductwork": "Conduits",
     "recommendedItems": "Articles recommandés (Bêta)"
   },
-  "sharedAnnotationsDataAccess": {
-    "split": {
-      "success": "L'annotation a été divisée avec succès",
-      "failure": "L'annotation n'a pas été divisée avec succès"
-    },
-    "merge": {
-      "success": "Les annotations été fusionnées avec succès",
-      "failure": "Les annotations n'ont pas été fusionnées avec succès"
-    },
-    "failedSoftDeleteAnnotations": "[Failed to delete the annotation(s)]",
-    "failedToSaveAnnotations": "Erreur lors de l’enregistrement des annotations",
-    "drawingCompare": {
-      "drawingCompareFailed": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
-    },
-    "linkAnnotation": {
-      "successLink": "L'article a bien été associé à l'annotation"
-    },
-    "unlinkAnnotation": {
-      "successUnlink": "Article dissocié de l'annotation avec succès"
-    }
-  },
   "graphicalTakeoff": {
     "takeoff": {
       "failedScaleChangeLengthUpdateOnAnnotations": "Failed to update annotation lengths after scale change"
