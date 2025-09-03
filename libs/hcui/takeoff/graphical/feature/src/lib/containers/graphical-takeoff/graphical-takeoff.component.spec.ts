@@ -754,6 +754,32 @@ describe('GraphicalTakeoffComponent', () => {
       expect(component.activeDrawing).toEqual(drawing);
     });
 
+    it('should only react to changes when isDrawingEquivalent returns false', () => {
+      //Arrange
+      let drawingSubject = new Subject<Drawing>();
+      drawingsApi.selectedDrawing$ = drawingSubject.asObservable();
+      createComponent();
+
+      const drawing1 = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+      const drawing2 = { id: 'drawing1', scaleId: 'scale1' } as Drawing; // Same drawing
+      const drawing3 = { id: 'drawing2', scaleId: 'scale1' } as Drawing; // Different drawing
+
+      let callCount = 0;
+      jest.spyOn(component as any, 'openAndEnableBottomPanel').mockImplementation(() => {
+        callCount++;
+      });
+
+      // Act & Assert
+      drawingSubject.next(drawing1);
+      expect(callCount).toBe(1);
+
+      drawingSubject.next(drawing2);
+      expect(callCount).toBe(1);
+
+      drawingSubject.next(drawing3);
+      expect(callCount).toBe(2);
+    });
+
     it('should set isScaleSet on true if the drawing has a scale', () => {
       const drawing = {
         id: 'id',
@@ -925,6 +951,32 @@ describe('GraphicalTakeoffComponent', () => {
       createComponent();
       component.isBottomPanelOpen = true;
 
+      expect(takeoffPanelFacade.takeoffPanelCancelled).not.toHaveBeenCalled();
+    });
+
+    it('should not affect panels when multiPageRunInfo is not null', () => {
+      // Arrange
+      let drawingSubject = new Subject<Drawing>();
+      drawingsApi.selectedDrawing$ = drawingSubject.asObservable();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(
+        of({
+          multiPageId: 'multiPageId',
+        } as MultiPageRunInfo)
+      );
+      jest.spyOn(takeoffPanelFacade, 'takeoffPanelCancelled');
+
+      createComponent();
+
+      jest.spyOn(component as any, 'closeAndDisableBottomPanel');
+      jest.spyOn(component as any, 'openAndEnableBottomPanel');
+      const drawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+
+      // Act
+      drawingSubject.next(drawing);
+
+      // Assert
+      expect(component['openAndEnableBottomPanel']).not.toHaveBeenCalled();
+      expect(component['closeAndDisableBottomPanel']).not.toHaveBeenCalled();
       expect(takeoffPanelFacade.takeoffPanelCancelled).not.toHaveBeenCalled();
     });
   });
