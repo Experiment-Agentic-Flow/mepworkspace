@@ -43,8 +43,8 @@ describe('ConnectFileProcessor', () => {
         referenceId: 'ref1',
         origin: OriginType.model3D,
         count: { value: 1 },
-        'Product Name,Product': 'M_RPC Beetle',
-        'Family Name,Trimble Connect Identity Data': 'M_RPC Beetle',
+        'Product Name,Product_model-1': 'M_RPC Beetle',
+        'Family Name,Trimble Connect Identity Data_model-1': 'M_RPC Beetle',
       },
       {
         id: '2',
@@ -52,8 +52,8 @@ describe('ConnectFileProcessor', () => {
         referenceId: 'ref2',
         origin: OriginType.model3D,
         count: { value: 1 },
-        'Product Name,Product': 'M_RPC Beetle',
-        'Family Name,Trimble Connect Identity Data': 'M_RPC Beetle',
+        'Product Name,Product_model-1': 'M_RPC Beetle',
+        'Family Name,Trimble Connect Identity Data_model-1': 'M_RPC Beetle',
       },
       {
         id: '3',
@@ -61,8 +61,8 @@ describe('ConnectFileProcessor', () => {
         referenceId: 'ref3',
         origin: OriginType.model3D,
         count: { value: 1 },
-        'Product Name,Product': 'YinYin',
-        'Family Name,Trimble Connect Identity Data': 'RPC Female',
+        'Product Name,Product_model-1': 'YinYin',
+        'Family Name,Trimble Connect Identity Data_model-1': 'RPC Female',
       },
     ];
 
@@ -93,7 +93,7 @@ describe('ConnectFileProcessor', () => {
     it('should return empty array for empty input', () => {
       const processingRequest: ConnectFileProcessingRequest = {
         Items: [],
-        groupBy: ['Product Name,Product'],
+        groupBy: ['Product Name,Product_model-1'],
         modelId: 'model-1',
         isMetricJob: true,
         psetDefinitions: [],
@@ -106,7 +106,7 @@ describe('ConnectFileProcessor', () => {
     it('should return empty array for null input', () => {
       const processingRequest: ConnectFileProcessingRequest = {
         Items: null,
-        groupBy: ['Product Name,Product'],
+        groupBy: ['Product Name,Product_model-1'],
         modelId: 'model-1',
         isMetricJob: true,
         psetDefinitions: [],
@@ -119,7 +119,7 @@ describe('ConnectFileProcessor', () => {
     it('should group items by "Product Name,Product" property field', () => {
       const processingRequest: ConnectFileProcessingRequest = {
         Items: mockConnectFileItems,
-        groupBy: ['Product Name,Product'],
+        groupBy: ['Product Name,Product_model-1'],
         modelId: 'model-1',
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
@@ -158,7 +158,7 @@ describe('ConnectFileProcessor', () => {
     it('should group items by "Family Name,Trimble Connect Identity Data" property field', () => {
       const processingRequest: ConnectFileProcessingRequest = {
         Items: mockConnectFileItems,
-        groupBy: ['Family Name,Trimble Connect Identity Data'],
+        groupBy: ['Family Name,Trimble Connect Identity Data_model-1'],
         modelId: 'model-1',
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
@@ -200,12 +200,12 @@ describe('ConnectFileProcessor', () => {
         referenceId: 'ref4',
         origin: OriginType.model3D,
         count: { value: 1 },
-        'Product Name,Product': 'M_RPC Beetle',
-        'Family Name,Trimble Connect Identity Data': 'Floor',
+        'Product Name,Product_model-1': 'M_RPC Beetle',
+        'Family Name,Trimble Connect Identity Data_model-1': 'Floor',
       });
       const processingRequest: ConnectFileProcessingRequest = {
         Items: mockConnectFileItems,
-        groupBy: ['Product Name,Product', 'Family Name,Trimble Connect Identity Data'],
+        groupBy: ['Product Name,Product_model-1', 'Family Name,Trimble Connect Identity Data_model-1'],
         modelId: 'model-1',
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
@@ -259,7 +259,7 @@ describe('ConnectFileProcessor', () => {
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: '10' as any }, // String value
-          'Product Name,Product': 'M_RPC Beetle',
+          'Product Name,Product_model-1': 'M_RPC Beetle',
         },
         {
           id: '2',
@@ -267,12 +267,12 @@ describe('ConnectFileProcessor', () => {
           referenceId: 'ref2',
           origin: OriginType.model3D,
           count: { value: '20.5' as any }, // String value with decimal
-          'Product Name,Product': 'M_RPC Beetle',
+          'Product Name,Product_model-1': 'M_RPC Beetle',
         },
       ];
       const processingRequest: ConnectFileProcessingRequest = {
         Items: itemsWithStringCounts,
-        groupBy: ['Product Name,Product'],
+        groupBy: ['Product Name,Product_model-1'],
         modelId: 'model-1',
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
@@ -303,13 +303,13 @@ describe('ConnectFileProcessor', () => {
           referenceId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 20 },
-          'Product Name,Product': 'M_RPC Beetle',
+          'Product Name,Product_model-1': 'M_RPC Beetle',
         },
       ];
 
       const processingRequest: ConnectFileProcessingRequest = {
         Items: itemsWithMissingProps,
-        groupBy: ['Product Name,Product'],
+        groupBy: ['Product Name,Product_model-1'],
         modelId: 'model-1',
         isMetricJob: true,
         psetDefinitions: mockPsetDefinitions,
@@ -340,7 +340,7 @@ describe('ConnectFileProcessor', () => {
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
-          'Product Name,Product': 'TestProduct',
+          'Product Name,Product': 'TestProduct', // No model ID when modelId is falsy
         },
         {
           id: '2',
@@ -348,7 +348,7 @@ describe('ConnectFileProcessor', () => {
           referenceId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 10 },
-          'Product Name,Product': 'TestProduct',
+          'Product Name,Product': 'TestProduct', // No model ID when modelId is falsy
         },
       ];
       const processingRequest: ConnectFileProcessingRequest = {
@@ -415,7 +415,7 @@ describe('ConnectFileProcessor', () => {
           referenceId: 'ref1',
           origin: OriginType.model3D,
           count: { value: 5 },
-          'Product Name,Product': 'TestProduct',
+          'Product Name,Product_model-1': 'TestProduct', // With model ID since modelId is provided
         },
         {
           id: '2',
@@ -423,13 +423,13 @@ describe('ConnectFileProcessor', () => {
           referenceId: 'ref2',
           origin: OriginType.model3D,
           count: { value: 10 },
-          'Product Name,Product': 'TestProduct',
+          'Product Name,Product_model-1': 'TestProduct', // With model ID since modelId is provided
         },
       ];
 
       const processingRequest: ConnectFileProcessingRequest = {
         Items: items,
-        groupBy: ['Product Name,Product'],
+        groupBy: ['Product Name,Product_model-1'],
         modelId: 'model-1',
         isMetricJob: false,
         psetDefinitions: mockPsetDefinitions,
@@ -443,7 +443,7 @@ describe('ConnectFileProcessor', () => {
 
       const children = result.filter((item) => item.parentId === 'model-1_TestProduct');
       expect(children.length).toBe(2);
-      expect(children[0]['Product Name,Product']).toEqual({
+      expect(children[0]['Product Name,Product_model-1']).toEqual({
         quantityTakeoffId: null,
         value: 'TestProduct',
         propertyType: 5,
@@ -453,7 +453,7 @@ describe('ConnectFileProcessor', () => {
         isManuallyEdited: false,
         unit: '',
       });
-      expect(children[1]['Product Name,Product']).toEqual({
+      expect(children[1]['Product Name,Product_model-1']).toEqual({
         quantityTakeoffId: null,
         value: 'TestProduct',
         propertyType: 5,
