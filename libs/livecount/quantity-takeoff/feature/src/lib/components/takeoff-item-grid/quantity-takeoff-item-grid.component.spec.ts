@@ -1692,19 +1692,7 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         describe('onFocusedCellChanging ', () => {
-          it('if commit button is visible, should validate whether the Add Row is valid or Not and accordingly should disable the commit button', fakeAsync(() => {
-            component['setUpGridOptions']();
-            component['isAddRowInvalidSubject'] = new BehaviorSubject<boolean>(false);
-            jest.spyOn(component['isAddRowInvalidSubject'], 'next');
-
-            let buttonIsDisabled = false;
-            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'commitAddTakeoffButton');
-            item.disableItem$.pipe().subscribe((disabled) => (buttonIsDisabled = disabled));
-
-            component['isAddNewTakeoffItemRowVisibleSubject'] = new BehaviorSubject<boolean>(true);
-            component['isAddRowInvalidSubject'].next(true); // Initially button is disabled
-            tick();
-
+          beforeEach(() => {
             const mockEditingChanges = [
               {
                 type: 'insert',
@@ -1730,7 +1718,25 @@ describe(TakeoffItemGridComponent.name, () => {
                 },
               },
             } as any;
-            component.gridOptions.onFocusedCellChanging({} as any);
+          });
+          it('if commit button is visible, should validate whether the Add Row is valid or Not and accordingly should disable the commit button', fakeAsync(() => {
+            component['setUpGridOptions']();
+            component['isAddRowInvalidSubject'] = new BehaviorSubject<boolean>(false);
+            jest.spyOn(component['isAddRowInvalidSubject'], 'next');
+
+            let buttonIsDisabled = false;
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'commitAddTakeoffButton');
+            item.disableItem$.pipe().subscribe((disabled) => (buttonIsDisabled = disabled));
+
+            component['isAddNewTakeoffItemRowVisibleSubject'] = new BehaviorSubject<boolean>(true);
+            component['isAddRowInvalidSubject'].next(true); // Initially button is disabled
+
+            component.gridOptions.onFocusedCellChanging({
+              prevColumnIndex: 0,
+              columns: [{ dataField: 'itemDescription' }],
+            } as any);
+            tick(100);
+
             expect(component['isAddRowInvalidSubject'].next).toHaveBeenCalledWith(false);
             expect(buttonIsDisabled).toBeFalsy();
           }));
@@ -1741,6 +1747,27 @@ describe(TakeoffItemGridComponent.name, () => {
             jest.spyOn(component['isAddRowInvalidSubject'], 'next');
 
             component.gridOptions.onFocusedCellChanging({} as any);
+            expect(component['isAddRowInvalidSubject'].next).not.toHaveBeenCalledWith(false);
+          });
+
+          it('should not validate whether the Add Row is valid or Not, on focusing out from column other than item description', () => {
+            component['setUpGridOptions']();
+            component['isAddNewTakeoffItemRowVisibleSubject'] = new BehaviorSubject<boolean>(true);
+            jest.spyOn(component['isAddRowInvalidSubject'], 'next');
+
+            component.gridOptions.onFocusedCellChanging({
+              prevColumnIndex: 0,
+              columns: [{ dataField: 'itemtype' }],
+            } as any);
+            expect(component['isAddRowInvalidSubject'].next).not.toHaveBeenCalledWith(false);
+          });
+
+          it('should not validate whether the Add Row is valid or Not, if event is not valid', () => {
+            component['setUpGridOptions']();
+            component['isAddNewTakeoffItemRowVisibleSubject'] = new BehaviorSubject<boolean>(true);
+            jest.spyOn(component['isAddRowInvalidSubject'], 'next');
+
+            component.gridOptions.onFocusedCellChanging(null as any);
             expect(component['isAddRowInvalidSubject'].next).not.toHaveBeenCalledWith(false);
           });
         });
@@ -3729,6 +3756,7 @@ describe(TakeoffItemGridComponent.name, () => {
               }
               return undefined;
             }),
+            cancelEditData: jest.fn(),
           },
         },
       } as any;
@@ -4046,7 +4074,7 @@ describe(TakeoffItemGridComponent.name, () => {
       expect(addRowSpy).toHaveBeenCalledTimes(1);
       expect(refreshSpy).toHaveBeenCalledTimes(1);
       expect(component['isAddNewTakeoffItemRowVisibleSubject'].next).toHaveBeenCalledWith(true);
-      expect(component['isAddRowInvalidSubject'].next).toHaveBeenCalledWith(false);
+      expect(component['isAddRowInvalidSubject'].next).toHaveBeenCalledWith(true);
     }));
 
     it('should handle case when scrollable is not available', fakeAsync(() => {
