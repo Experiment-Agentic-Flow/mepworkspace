@@ -1,6 +1,5 @@
 {
   "linkTakeoff": {
-    "cancel": "[Cancel]",
     "drawNewAnnotation": "[Draw new]",
     "selectExistingAnnotation": "[Select existing]"
   }

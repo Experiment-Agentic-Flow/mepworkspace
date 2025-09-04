@@ -133,21 +133,6 @@ describe('LinkTakeoffComponent', () => {
     });
   });
 
-  describe('cancel()', () => {
-    it('should cancel canvas run ', () => {
-      const takeoffInProgress = {
-        isLinkToEstimatingStep: false,
-        takeoffId: 'test-takeoffId',
-      } as TakeoffInProgress;
-      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress').mockImplementation(signal(takeoffInProgress));
-
-      createComponent().cancel();
-
-      expect(canvasManager.cancelRun).toHaveBeenCalledWith(false);
-      expect(canvasManager.cancelLinkToEstimatingStep).not.toHaveBeenCalled();
-    });
-  });
-
   describe('setIsLinkToEstimatingStep()', () => {
     [true, false].forEach((value) => {
       it(`should set isLinkToEstimatingStep to ${value}`, () => {
