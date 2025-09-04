@@ -1,28 +1,28 @@
 <div *transloco="let tl" class="hidescrollbar takeoff-calculator-container" [style.height]="componentHeight">
-    <div *ngIf="variablesList && ! (isLoading || ! (takeoffCalculatorEstimateItem || formula)); else noCalculator">
-      
+    @if (variablesList && ! (isLoading || noCalculatorFormulaLoaded))
+    {
       @if (showAutoLinkSwitch)
       {
-      <div class="row align-items-center" style="cursor:pointer" >
-        <div class="col-auto">
-          <div id="autoLinkSwitch" class="toggle-button"  tabindex="0" click-on-enter-or-space
-            (click)="onAutoLinkClicked()">
-            @if (autoLinkEnabled)
-            {
-            <i class="ticons ticons-toggle_on toggle-button-on"></i>
-            }
-            @else 
-            {
-            <i class="ticons ticons-toggle_off toggle-button-off"></i>
-            }
-          </div>          
-        </div>
-        <div class="col-auto ml-1 mt-1" (click)="onAutoLinkClicked()">          
-          <span id="autoLinkSwitch-label">
-            {{ tl('takeoffCalculator.autoLinkCheckboxLabel') }}
-          </span>          
-        </div>
-      </div>           
+        <div class="row align-items-center" style="cursor:pointer" >
+          <div class="col-auto">
+            <div id="autoLinkSwitch" class="toggle-button"  tabindex="0" click-on-enter-or-space
+              (click)="onAutoLinkClicked()">
+              @if (autoLinkEnabled)
+              {
+              <i class="ticons ticons-toggle_on toggle-button-on"></i>
+              }
+              @else 
+              {
+              <i class="ticons ticons-toggle_off toggle-button-off"></i>
+              }
+            </div>          
+          </div>
+          <div class="col-auto ml-1 mt-1" (click)="onAutoLinkClicked()">          
+            <span id="autoLinkSwitch-label">
+              {{ tl('takeoffCalculator.autoLinkCheckboxLabel') }}
+            </span>          
+          </div>
+        </div>           
       }
       <div *ngIf="itemTitleVisible" class="row">
         <div class="col-4">
@@ -408,8 +408,9 @@
             </primary-button>
           </div>
         </div>
-    </div>
-    <ng-template #noCalculator>
+    }
+    @else 
+    {
       <div class="mt-5">
         <twineworkspace-empty-state 
           *ngIf="noCalculatorFormulaLoaded"
@@ -442,7 +443,7 @@
       </div> 
       -->
 
-    </ng-template>
+    }
 
     <ng-template #takeoff2DButton>
 <!--     
