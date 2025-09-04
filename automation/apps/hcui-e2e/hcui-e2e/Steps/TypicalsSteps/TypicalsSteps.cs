@@ -254,7 +254,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator deletes a typical")]
     public void WhenTheEstimatorDeletesATypical()
     {
-      _auditTrailHelper.ClickAuditTrailAndWait();
       _auditTrailHelper.DeleteItemsFromAuditTrail(1);
     }
 
@@ -373,7 +372,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator creates a typical with count only length only assembly items")]
     public void WhenTheEstimatorCreatesATypicalWithCountOnlyLengthOnlyAssemblyItems()
     {
-      _auditTrailHelper.NavigateToAuditTrailAndWait();
       _typicalsHelper.CreateTypical(index, typicalsDataList[5], wbsAreaTag);
     }
 
@@ -411,8 +409,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
 
     [When(@"the estimator creates a typical with length only lnc assembly items")]
     public void WhenTheEstimatorCreatesATypicalWithLengthOnlyLncAssemblyItems()
-    {
-      _auditTrailHelper.NavigateToAuditTrailAndWait();
+    { 
       _typicalsHelper.CreateTypical(index, typicalsDataList[7], wbsAreaTag);
     }
 
@@ -543,7 +540,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void ThenThePriceInAuditTrailShouldBeUpdatedAfterChangingTheValuesInSummaryPage()
     {
       _navigationmenupage.ClickTakeoffLink();
-      _auditTrailPage.WaitForAuditTrailToBeVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[22], 0);
     }
 
@@ -646,7 +642,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Then("the typicals estimate item values should be updated in Typical dialog")]
     public void ThenTheTypicalsEstimateItemValuesShouldBeUpdatedInTypicalDialog()
     {
-      _auditTrailPage.ClickAuditTrailLink();
       _auditTrailPage.ClickOnLineItem(0);
       _typicalsPage.WaitUntilEditTypicalIconIsVisible();
       _typicalsPage.ClickEditTypicalIcon();
