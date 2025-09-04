@@ -27,6 +27,7 @@ export const broadcastLinkLineItemAnnotation = createAction(
       length: number;
       itemDescription: string;
       annotationSourceName: string;
+      drawingId: string;
     };
   }) => ({ payload })
 );

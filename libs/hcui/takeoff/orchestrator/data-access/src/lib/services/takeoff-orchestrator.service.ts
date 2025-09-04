@@ -46,7 +46,10 @@ export class TakeoffOrchestratorService {
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/component-line-items`, request);
   }
 
-  unlinkLineItemAnnotation(unlinkItem: { estimateLineItemId: string; estimateId: string }, transactionId: string) {
+  unlinkLineItemAnnotation(
+    unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId?: string },
+    transactionId: string
+  ) {
     const request = {
       ...unlinkItem,
       correlationId: Guid.create().toString(),
@@ -64,6 +67,7 @@ export class TakeoffOrchestratorService {
       length: number;
       itemDescription: string;
       annotationSourceName: string;
+      drawingId: string;
     },
     transactionId: string
   ) {

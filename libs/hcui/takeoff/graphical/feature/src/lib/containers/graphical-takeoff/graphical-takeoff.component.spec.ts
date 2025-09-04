@@ -1817,6 +1817,7 @@ describe('GraphicalTakeoffComponent', () => {
       } as AnnotationGroup;
       const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
       const component = fixture.componentInstance;
+      component.activeDrawing = { id: 'drawing-1' } as any;
       component.selectedLineItemId = 'estimateLineItemId';
       component.itemDescription = 'itemDescription';
       stateService.selectedAnnotationGroup$ = of(selectedAnnotationGroup);
@@ -1834,6 +1835,7 @@ describe('GraphicalTakeoffComponent', () => {
         length: groupQuantities.countedLength,
         itemDescription: 'itemDescription',
         annotationSourceName: 'recepticle',
+        drawingId: 'drawing-1',
       });
     });
   });

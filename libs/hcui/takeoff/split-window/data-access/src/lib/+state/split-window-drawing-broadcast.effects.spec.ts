@@ -85,6 +85,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         length: 0,
         itemDescription: 'itemDescription',
         annotationSourceName: 'recepticle',
+        drawingId: 'drawingId',
       };
       const action = SplitWindowDrawingActions.linkLineItemAnnotation({ linkItem });
 
