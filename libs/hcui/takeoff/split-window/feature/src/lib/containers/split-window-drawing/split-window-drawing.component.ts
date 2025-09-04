@@ -309,7 +309,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       length: groupQuantities.countedLength,
       itemDescription: this.selectedLineItemDescription,
       annotationSourceName: this.selectedAnnotationGroup.sourceName,
-      drawingId: this.activeDrawing?.id,
+      drawingId: this.selectedAnnotationGroup.drawingId,
     });
   }
 
@@ -317,7 +317,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     this.sharedGraphicalTakeoffApi.clearTakeoffInProgress();
     this.drawingSnackbarService.toggleAnnotationLink(false);
     this.splitWindowDrawingFacade.cancelLinkAnnotation();
-  }
+}
 
   private updateLineItemsAnnotationGroups(
     updateLineItemsAnnotationGroupsBatch: {

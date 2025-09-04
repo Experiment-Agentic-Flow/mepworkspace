@@ -128,7 +128,6 @@ export const linkLineItemAnnotationSuccess = createAction(
       estimateLineItemId: string;
       annotationGroupId: string;
       itemDescription: string;
-      drawingId?: string;
     };
   }>()
 );

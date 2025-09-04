@@ -47,7 +47,7 @@ export class TakeoffOrchestratorService {
   }
 
   unlinkLineItemAnnotation(
-    unlinkItem: { estimateLineItemId: string; estimateId: string; annotationGroupId?: string },
+    unlinkItem: { estimateLineItemId: string; estimateId: string },
     transactionId: string
   ) {
     const request = {
