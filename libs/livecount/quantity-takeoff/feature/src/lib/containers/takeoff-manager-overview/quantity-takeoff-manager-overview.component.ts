@@ -8,12 +8,13 @@ import { Observable } from 'rxjs';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 
 @Component({
   selector: 'mep-quantity-takeoff-manager-overview',
   templateUrl: './quantity-takeoff-manager-overview.component.html',
   styleUrls: ['./quantity-takeoff-manager-overview.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffManagerOverviewComponent implements OnInit {
   @ViewChild(TakeoffItemGridComponent, { static: false }) takeoffItemGrid: TakeoffItemGridComponent;
@@ -30,10 +31,11 @@ export class TakeoffManagerOverviewComponent implements OnInit {
   constructor(
     public quantityTakeoffFacade: QuantityTakeoffFacade,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private mepGridViewsApiService: MepGridViewsApi
   ) {
     this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
-    this.stateService.checkApplicationSettingsGroupExists();
+    this.mepGridViewsApiService.checkApplicationSettingsGroupExists();
   }
 
   ngOnInit(): void {
@@ -43,7 +45,7 @@ export class TakeoffManagerOverviewComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.resizedGridHeight) {
-       this.takeoffItemGrid.mepGrid.dxGrid.instance.updateDimensions();
+      this.takeoffItemGrid.mepGrid.dxGrid.instance.updateDimensions();
     }
   }
 

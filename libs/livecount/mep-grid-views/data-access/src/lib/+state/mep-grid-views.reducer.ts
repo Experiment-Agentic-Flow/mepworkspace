@@ -40,7 +40,7 @@ const reducer = createReducer(
     ...state,
     views: action.views,
   })),
-  on(MepGridViewsActions.saveMepGridViewSuccess, (state , action) => ({
+  on(MepGridViewsActions.saveMepGridViewSuccess, (state, action) => ({
     ...state,
     views: [...state.views, action.view],
     selectedViewId: action.view.id,
@@ -72,22 +72,29 @@ const reducer = createReducer(
   on(MepGridViewsActions.checkIsApplicationSettingsGroupExistsSuccess, (state, action) => ({
     ...state,
     isApplicationSettingsGroupExists: action.isExists,
+    // If the application settings group does not exist for the current context
+    // we must clear any previously loaded views to avoid showing stale data
+    ...(action.isExists
+      ? {}
+      : {
+          views: [],
+        }),
   })),
   on(MepGridViewsActions.setIsGridUpdated, (state, action) => ({
     ...state,
     gridViewUpdated: action.isUpdated,
   })),
   on(MepGridViewsActions.deleteMepGridViewSuccess, (state, action) => {
-    const views: View[] = cloneDeep(state.views).filter(view => view.id !== action.deletedView.id);
+    const views: View[] = cloneDeep(state.views).filter((view) => view.id !== action.deletedView.id);
     return {
       ...state,
       views,
-      selectedViewId: state.defaultView?.id ?? views[0]?.id
+      selectedViewId: state.defaultView?.id ?? views[0]?.id,
     };
   }),
-  on(MepGridViewsActions.setDefaultView, (state, { defaultView } ) => ({
+  on(MepGridViewsActions.setDefaultView, (state, { defaultView }) => ({
     ...state,
-    defaultView
+    defaultView,
   }))
 );
 
