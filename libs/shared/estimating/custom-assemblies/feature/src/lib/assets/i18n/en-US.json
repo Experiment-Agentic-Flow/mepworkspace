@@ -128,7 +128,7 @@
     "selectDrawingDescription": "Select a drawing with schedules to automatically create designations from",
     "listPreview": "List Preview",
     "description": "Description",
-    "getAiDesignationsSuccess": "Successfully retrieved AI designations"
+    "getAiDesignationsSuccess": "Designation entries successfully recognised."
   },
   "noDataText": "There are no items to display.",
   "deleteConfirmButtonText": "Delete",
