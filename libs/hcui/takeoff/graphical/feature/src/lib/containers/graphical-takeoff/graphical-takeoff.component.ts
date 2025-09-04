@@ -661,7 +661,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       length: groupQuantities.countedLength,
       itemDescription: this.itemDescription,
       annotationSourceName: this.selectedAnnotationGroup.sourceName,
-      drawingId: this.activeDrawing?.id,
+      drawingId: this.selectedAnnotationGroup.drawingId
     });
   }
 
