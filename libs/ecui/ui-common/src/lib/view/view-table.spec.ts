@@ -118,6 +118,7 @@ describe('ViewTable', () => {
       [sortName, sortQuantity],
       [],
       [],
+      undefined,
       grandInfo
     );
 
@@ -132,6 +133,7 @@ describe('ViewTable', () => {
       [sortName, sortQuantity],
       [],
       [],
+      undefined,
       grandInfo
     );
 
@@ -232,12 +234,12 @@ describe('ViewTable', () => {
       let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
 
       viewTable.totalingFieldNames = ["quantity"];
-      viewTable.combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
       
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
-      let rows = viewTable.createSortedAndGroupedRows([], [], []);
+      let rows = viewTable.createSortedAndGroupedRows([], [], [], combineLikeItemsInfo);
       
-      expect(viewTable.combineLikeItemsInfo.fieldInfos.length).toEqual(1);
+      expect(combineLikeItemsInfo.fieldInfos.length).toEqual(1);
       
       expect(rows.length).toEqual(6);
       expect(rows[0].dataItem.name).toEqual('(x 3) hello4');
@@ -269,12 +271,12 @@ describe('ViewTable', () => {
       );      
 
       viewTable.totalingFieldNames = ["quantity"];
-      viewTable.combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
       
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
-      let rows = viewTable.createSortedAndGroupedRows([sort], [], []);
+      let rows = viewTable.createSortedAndGroupedRows([sort], [], [], combineLikeItemsInfo);
       
-      expect(viewTable.combineLikeItemsInfo.fieldInfos.length).toEqual(1);
+      expect(combineLikeItemsInfo.fieldInfos.length).toEqual(1);
       
       expect(rows.length).toEqual(5);
       expect(rows[0].dataItem.name).toEqual('(x 2) hello1');
@@ -304,12 +306,12 @@ describe('ViewTable', () => {
       );      
 
       viewTable.totalingFieldNames = ["quantity"];
-      viewTable.combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
+      let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
       
       viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
-      let rows = viewTable.createSortedAndGroupedRows([sort], [], []);
+      let rows = viewTable.createSortedAndGroupedRows([sort], [], [], combineLikeItemsInfo);
       
-      expect(viewTable.combineLikeItemsInfo.fieldInfos.length).toEqual(1);
+      expect(combineLikeItemsInfo.fieldInfos.length).toEqual(1);
       
       expect(rows.length).toEqual(10);
       expect(rows[1].dataItem.name).toEqual('(x 2) hello1');
