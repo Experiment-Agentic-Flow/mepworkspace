@@ -14,6 +14,7 @@
                     [useCase]="useCase"
                     [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
                     [isInputEnabledValue]= "isInputEnabledSignal()"
+                    [calculatedNominalRating]="deviceCombinationEntity?.options?.ocpd?.calculatedNominalRating"
                     (addDevice)="onAddDevice($event)" 
                     (removeDevice)="onRemoveDevice($event)">
                 </mep-electricaldomain-device>
