@@ -83,6 +83,7 @@ describe('EstimateCommands', () => {
       {  buttonId: "delete", command: SpreadsheetRowCellCommandNames.Delete },
       {  buttonId: "filldown", command: SpreadsheetRowCellCommandNames.Filldown },
       {  buttonId: "modifyCells", command: SpreadsheetRowCellCommandNames.ModifyCells },
+      {  buttonId: "combineLikeItems", command: SpreadsheetRowCellCommandNames.CombineLikeItems },
       {  buttonId: "undo", command: SpreadsheetRowCellCommandNames.Undo },
       {  buttonId: "redo", command: SpreadsheetRowCellCommandNames.Redo },
       {  buttonId: "reprice", command: EstimateItemCommandNames.RepriceEstimateItem },

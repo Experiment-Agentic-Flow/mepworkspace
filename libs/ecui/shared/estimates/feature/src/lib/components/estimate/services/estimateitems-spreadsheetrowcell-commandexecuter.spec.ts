@@ -111,7 +111,7 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         translation = TestBed.inject(TranslocoService);
         spreadsheetClipboard = new SpreadsheetClipboard();
         userAppSettingManager = TestBed.inject(UserAppSettingManager);
-        subject = new EstimateItemsSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, adapter, userAppSettingManager);
+        subject = new EstimateItemsSpreadsheetRowCellCommandExecuter(viewState, spreadsheetClipboard, undoRedoStack, snackbarService, translation, modalAdapters, userAppSettingManager);
     });
 
     it("should query and execute Filldown", () => {

@@ -757,7 +757,7 @@ describe('EstimateItem', () => {
     });
 });
 
-fdescribe(EstimateItemGroupRow.name, () => {
+describe(EstimateItemGroupRow.name, () => {
     let estimate: Estimate;
     let record: EstimateItemGroupRow;
     const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
@@ -899,7 +899,7 @@ fdescribe(EstimateItemGroupRow.name, () => {
       expect(record.takeoffQuantity).toBe(0);
     });
 
-    fit('should addSubtractZeroTakeoffQuantity for CombinedTotalItems',() => {
+    it('should addSubtractZeroTakeoffQuantity for CombinedTotalItems',() => {
         const combinedTotalItem = new EstimateItemGroupRow(estimate, "abc");
         combinedTotalItem.groupType = ViewRecGroupType.CombinedTotal;
 
