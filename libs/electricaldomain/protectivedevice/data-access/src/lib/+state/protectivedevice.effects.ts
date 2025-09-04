@@ -1,6 +1,14 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, of, switchMap, withLatestFrom } from 'rxjs';
+import { of } from 'rxjs';
+import { map, switchMap, filter, withLatestFrom, catchError } from 'rxjs/operators';
+
+import { Store } from '@ngrx/store';
+import { ROUTER_NAVIGATION, RouterNavigationAction } from '@ngrx/router-store';
+
+import { Router, NavigationStart } from '@angular/router'; // Import Angular Router classes
+
+
 import { ApplyResponse, CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceCombinationEntityByLocationId, ProtectiveDevice } from '../../../../../common/data-access/src/lib/common.models';
 import { WebViewService } from '../../../../../common/data-access/src/lib/web-view-service';
 import { ProtectivedeviceService } from '../services/protectivedevice.services';
@@ -11,9 +19,11 @@ import { DeviceData, GetFilteredResponse } from './protectivedevice.models';
 @Injectable()
 export class ProtectivedeviceEffects {
   private actions$ = inject(Actions);
+  private store = inject(Store);
   private protectivedeviceService$ = inject(ProtectivedeviceService);
   private facade$ = inject(ProtectivedeviceFacade);
   private webViewService = inject(WebViewService);
+  private router = inject(Router);
 
   getFiltered$ = createEffect(() =>
     this.actions$.pipe(
@@ -279,6 +289,45 @@ export class ProtectivedeviceEffects {
             return of(ProtectivedeviceActions.getBulkCombinationOptionsFailure({ error }));
           })
         );
+      })
+    )
+  );
+
+  // // Selector to get the current router URL from the store
+  // private selectRouterUrl = (state: any) => state.router?.state?.url ?? '';
+
+  // This effect will be triggered on every route change
+  clearOrderStateOnNavigation$ = createEffect(() =>
+    this.router.events.pipe(
+      filter((event): event is NavigationStart => event instanceof NavigationStart),
+
+      // You need to get the previous URL and navigation action from the store, so use withLatestFrom
+      withLatestFrom(
+        this.store.select(state => state.router?.state?.url ?? ''),
+        this.actions$.pipe(ofType(ROUTER_NAVIGATION))
+      ),
+      filter(([event, previousUrl, routerNavigationAction]: [NavigationStart, string, RouterNavigationAction]) => {
+
+        console.log('%cevent: %o', 'background: darkblue; color: lightblue', event);
+        console.log('%cpreviousUrl: %o', 'background: darkblue; color: lightblue', previousUrl);
+        console.log('%crouterNavigationAction: %o', 'background: darkblue; color: lightblue', routerNavigationAction);
+
+        // Condition 1: Navigation was triggered by the browser back/forward buttons
+        const isPopState = 'navigationTrigger' in event && event.navigationTrigger === 'popstate';
+
+        // Condition 2: The user was previously on the order confirmation page
+        const wasOnConfirmationPage = previousUrl.includes('/order/confirmation');
+
+        console.log('%cwasOnConfirmationPage: %o', 'background: darkblue; color: lightblue', wasOnConfirmationPage);
+
+        // Return true only if BOTH conditions are met
+        return isPopState && wasOnConfirmationPage;
+      }),
+
+      // If the filter passes, dispatch our action to clear the state
+      map(() => {
+        console.log('Navigated away from confirmation page via back button. Clearing order state.');
+        return ProtectivedeviceActions.clearOrderConfirmation();
       })
     )
   );

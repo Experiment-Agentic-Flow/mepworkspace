@@ -41,6 +41,7 @@ import { WebViewService } from '../../../../libs/electricaldomain/common/data-ac
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { AppEndpointModule } from './app-endpoint.module';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
+import { StoreRouterConnectingModule, routerReducer } from '@ngrx/router-store';
 
 @NgModule({
   declarations: [AppComponent],
@@ -56,19 +57,27 @@ import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/
     ElectricaldomainSinglelinediagramDataAccessModule.forRoot(singlelinediagramConfig),
     ElectricaldomainDistributionBoardDataAccessModule.forRoot(dbConfig),
     ElectricaldomainProtectivedeviceDataAccessModule.forRoot(protectivedeviceConfig),
-    StoreModule.forRoot(reducers, {
-      metaReducers,
-      runtimeChecks: {
-        strictStateImmutability: false,
-        strictActionImmutability: false,
-        strictStateSerializability: false,
-        strictActionSerializability: false,
+    StoreModule.forRoot(
+      {
+        ...reducers,
+        // Add the router state to the root store under the 'router' key.
+        router: routerReducer,
       },
-    }),
+      {
+        metaReducers,
+        runtimeChecks: {
+          strictStateImmutability: false,
+          strictActionImmutability: false,
+          strictStateSerializability: false,
+          strictActionSerializability: false,
+        },
+      }
+    ),
+    // Connect the Angular Router to the NgRx store.
+    StoreRouterConnectingModule.forRoot(),
     EffectsModule.forRoot([OrchestrationEffects, LoginOrchestrationEffects, MepAuthenticateEffects]),
     StoreModule.forFeature(fromOrchestration.ORCHESTRATION_FEATURE_KEY, fromOrchestration.reducer),
     !env.environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],
-
     SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
     HttpClientModule,
     TranslocoRootModule,
