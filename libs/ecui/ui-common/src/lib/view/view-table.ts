@@ -110,7 +110,7 @@ export class ViewTable {
     private _viewRecTypeId: string;
     private _viewRecs: ViewRec[]; // the viewRecs to build a set of rows from
     private _rows: ViewRow[] = []; // the rows built from the viewRecs based on a viewInfo
-    private _groupRowFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec, viewRecGroupData?: object, viewRecGroupType?: ViewRecGroupType) => ViewGroupRec;  // need something like this to make things record-agnostic
+    private _groupRowFactory: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => ViewGroupRec;  // need something like this to make things record-agnostic
     private _groupRowFactoryParams: any;
     //private _viewTableOps: ViewTableOps;
     private _viewRecTotals: ViewGroupRec; // if this exists, keep the total of all recs here (setViewRecs() sends in a record to put here for the grid footer row)
@@ -129,9 +129,7 @@ export class ViewTable {
     private _viewRowCreate: (toRec: object, index: number, allRecs: object[]) => ViewRow;
     // Moved to condition-utils.ts: private _conditionSetOfValues: ViewConditionInfo;
 
-    public combineLikeItemsInfo: CombineLikeItemsInfo;
-
-    constructor(viewRecTypeId?: string, items?: ViewRec[], factory?: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec, viewGroupRecData?: object, viewRecGroupType?: ViewRecGroupType) => ViewGroupRec, groupRowFactoryParams?: any) {
+    constructor(viewRecTypeId?: string, items?: ViewRec[], factory?: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec, viewRecGroupType?: ViewRecGroupType, viewGroupRecData?: object) => ViewGroupRec, groupRowFactoryParams?: any) {
 
         this._viewRecs = items ? items : new Array<ViewRec>();
         this._viewRecTypeId = viewRecTypeId ? viewRecTypeId : "";
@@ -268,7 +266,7 @@ export class ViewTable {
         return -1;
     }
 
-    public setViewRecs(viewRecTypeId: string, viewRecs: ViewRec[], factory?: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec, viewRecGroupData?: object, viewRecGroupType?: ViewRecGroupType) => ViewGroupRec, factoryParams?: any): void {
+    public setViewRecs(viewRecTypeId: string, viewRecs: ViewRec[], factory?: (forTotalize: boolean, params: any, optTemplateRec?: ViewRec, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => ViewGroupRec, factoryParams?: any): void {
         this._viewRecTypeId = viewRecTypeId;
         this._groupRowFactory = factory;
         this._groupRowFactoryParams = factoryParams;
@@ -359,7 +357,7 @@ export class ViewTable {
             const rows = this._rows;
             const numberOfRecs = rows.length;
             const templateItem: ViewRec = numberOfRecs <= 0 ? undefined: rows[0].dataItem;
-            const grandWorkingRec = this._groupRowFactory(true, this._groupRowFactoryParams, templateItem, {}, ViewRecGroupType.GrandTotal);//this._groupRowFactory(this._groupRowFactoryParams, templateItem);
+            const grandWorkingRec = this._groupRowFactory(true, this._groupRowFactoryParams, templateItem, ViewRecGroupType.GrandTotal);//this._groupRowFactory(this._groupRowFactoryParams, templateItem);
             const workingHeadTotalRecs: ViewGroupRec[] = [];
             const workingRecs: ViewGroupRec[] = [];
             const workingAssemblyHeaderRecs: ViewGroupRec[] = [];
@@ -370,7 +368,7 @@ export class ViewTable {
             for (let ix = 0; ix < sorts.length; ++ix) {
                 // create places to hold total for tailtoals records, but not headtoatals cuz we work from top to bottom
                 if (sorts[ix].grouping === GroupMode.HeadingsAndTailTotals || sorts[ix].grouping === GroupMode.TailTotals) {
-                    workingRecs[ix] = this._groupRowFactory(false, this._groupRowFactoryParams, templateItem, {}, ViewRecGroupType.TailTotal);//this._groupRowFactory(this._groupRowFactoryParams, templateItem);
+                    workingRecs[ix] = this._groupRowFactory(false, this._groupRowFactoryParams, templateItem, ViewRecGroupType.TailTotal);//this._groupRowFactory(this._groupRowFactoryParams, templateItem);
                     workingRecs[ix].groupType = ViewRecGroupType.TailTotal;
                     workingRecs[ix].level = ix;
                     workingRecs[ix].sorts = sorts;
@@ -639,7 +637,7 @@ export class ViewTable {
     }
 
     private createCombinedItemRow(viewRecCopyFrom: ViewRec, combineLikeItemsInfo: CombineLikeItemsInfo): ViewRow {
-        const viewRec = this._groupRowFactory(false, this._groupRowFactoryParams, viewRecCopyFrom, combineLikeItemsInfo, ViewRecGroupType.CombinedTotal);
+        const viewRec = this._groupRowFactory(false, this._groupRowFactoryParams, viewRecCopyFrom, ViewRecGroupType.CombinedTotal, combineLikeItemsInfo);
         viewRec.groupType = ViewRecGroupType.CombinedTotal;
         const combinedItemRow = new ViewRow();
 
@@ -844,23 +842,25 @@ export class ViewTable {
     // to create a condition set via UI, but also internal conditions that are created in code to solve a particular
     // case where including or excluding items is required
 
-    public createSortedAndGroupedRows(sorts: ViewSortInfo[], conditions1: ViewConditionInfo[], conditions2: ViewConditionInfo[], grandTotalRowInfo?: GrandTotalRowInfo): ViewRow[] {
+    public createSortedAndGroupedRows(sorts: ViewSortInfo[], conditions1: ViewConditionInfo[], conditions2: ViewConditionInfo[], combineLikeItemsInfo?: CombineLikeItemsInfo, grandTotalRowInfo?: GrandTotalRowInfo): ViewRow[] {
         let timeStart = Date.now();
         const viewRecs = this._viewRecs;
         const viewRecTypeId = this._viewRecTypeId;
         const noSorts = sorts === undefined || sorts.length === 0;
         const noConditions = (conditions1 === undefined || conditions1.length === 0) && (conditions2 === undefined || conditions2.length === 0);
 
-        //console.log(`VT.createSortedAndGroupedRows run: ${viewRecs.length} rows`);
         if (viewRecs.length === 0) 
             return [];
 
         const addOrderField = this._orderFieldName;
 
         if (noSorts && grandTotalRowInfo === undefined && noConditions && ! addOrderField) {
-            const createdRows = this.createRows();
-            const timeEnd = Date.now();
-            //console.log("VT.createSortedAndGroupedRows (no sorts) end: " + ((timeEnd - timeStart) / 1000) + " secs");
+            let createdRows = this.createRows();
+
+            if (combineLikeItemsInfo?.fieldInfos.length && createdRows.length) {
+                createdRows = this.combineLikeItems(createdRows, combineLikeItemsInfo);
+            }
+
             return createdRows;
         }
 
@@ -1035,8 +1035,8 @@ export class ViewTable {
             TwineException.logException(error);
         }
 
-        if (this.combineLikeItemsInfo?.fieldInfos?.length && newRows?.length) {
-            newRows = this.combineLikeItems(newRows, this.combineLikeItemsInfo);
+        if (combineLikeItemsInfo?.fieldInfos?.length && newRows?.length) {
+            newRows = this.combineLikeItems(newRows, combineLikeItemsInfo);
         }
 
         this._rows = newRows;
@@ -1075,7 +1075,7 @@ export class ViewTable {
                 continue;
             }
 
-            viewRecCurrent = lastNewRow.dataItem;
+            viewRecCurrent = lastNewRow.combinedLikeItems?.length ? lastNewRow.combinedLikeItems[0].dataItem : lastNewRow.dataItem;
             viewRecNext = rowNext.dataItem;
 
             let canCombine = true;

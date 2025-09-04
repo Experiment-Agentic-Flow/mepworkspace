@@ -708,6 +708,22 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
     });
 
+    describe('CombineLikeItems command', () => {
+        it("should query CombineLikeItems", () => {
+            const state = new CommandState(false);
+            viewState.viewRecTypeId = EstimateItem.typeId;
+            expect(subject.queryCombineLikeItems(state)).toBe(true);
+        });
+
+        it("should execute CombineLikeItems", () => {
+            viewState.viewRecTypeId = EstimateItem.typeId;
+            expect(subject.viewState.combineLikeItemsInfo).toBeUndefined();
+            subject.executeCombineLikeItems();
+            expect(subject.viewState.combineLikeItemsInfo).toBeDefined();
+        });        
+    }); 
+
+
     describe('AddNew command', () => {
         it("should query AddNew", () => {
             const state = new CommandState(false);
@@ -773,4 +789,5 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         expect(subject.queryModifyCells(state)).toBe(true);
         expect(subject.executeModifyCells()).toBe(true);
       });
+      
 });

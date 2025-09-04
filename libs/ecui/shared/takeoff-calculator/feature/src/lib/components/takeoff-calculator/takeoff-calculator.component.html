@@ -1,5 +1,6 @@
 <div *transloco="let tl" class="hidescrollbar takeoff-calculator-container" [style.height]="componentHeight">
-    <div *ngIf="variablesList && ! (isLoading || noCalculatorFormulaLoaded); else noCalculator">
+    <div *ngIf="variablesList && ! (isLoading || ! (takeoffCalculatorEstimateItem || formula)); else noCalculator">
+      
       <div *ngIf="itemTitleVisible" class="row">
         <div class="col-4">
           <span class="item-details">{{takeoffCalculatorEstimateItem.code}}</span>

@@ -21,13 +21,14 @@ import { CostItem } from '../../../data/CostItem';
 import { CostCategory,  } from "@hcworkspace/ecui/shared/cost-library/data-access";
 
 export class CombineLikeItemsCommand  {
+    combineLikeItemIsEnabled = false;
     constructor (
       public viewState: ViewState,
       public userAppSettingManager: UserAppSettingManager) {
 
       this.userAppSettingManager.getSettingByKeys(FieldPath.nameof<UserDataModelValue>("views"), FieldPath.nameof<UserAppSettingsViews>("combineLikeItems")).subscribe((cli) => {
-        const enable = !!cli;
-        this.setCombineLikeItemsInfo(enable);
+        this.combineLikeItemIsEnabled = !!cli;
+        this.setCombineLikeItemsInfo();
       });        
     }
 
@@ -37,10 +38,10 @@ export class CombineLikeItemsCommand  {
       }
   
       // this command is a toggle
-      const enable = !this.viewState.combineLikeItemsInfo;
+      this.combineLikeItemIsEnabled = !this.combineLikeItemIsEnabled;
   
-      this.userAppSettingManager.setSettingByKeys(enable, FieldPath.nameof<UserDataModelValue>("views"), FieldPath.nameof<UserAppSettingsViews>("combineLikeItems"));
-      this.setCombineLikeItemsInfo(enable);
+      this.userAppSettingManager.setSettingByKeys(this.combineLikeItemIsEnabled, FieldPath.nameof<UserDataModelValue>("views"), FieldPath.nameof<UserAppSettingsViews>("combineLikeItems"));
+      this.setCombineLikeItemsInfo();
   
       return true;
     }
@@ -48,15 +49,15 @@ export class CombineLikeItemsCommand  {
     public queryCommand(state: CommandState, arg?: any): boolean {
       const allow = this.viewState.viewRecTypeId === EstimateItem.typeId;
       if (state) {
-        state.isChecked = this.viewState.combineLikeItemsInfo != undefined;
+        state.isChecked = this.combineLikeItemIsEnabled;
         state.isDisabled = !allow;
       }
   
       return allow;
     }
   
-    private setCombineLikeItemsInfo(enable: boolean) {
-      if ( ! enable) {
+    private setCombineLikeItemsInfo() {
+      if ( ! this.combineLikeItemIsEnabled) {
         this.viewState.combineLikeItemsInfo = undefined;
       } else {
         const combinedTotalPrefixTemplate: string = "[2x]";

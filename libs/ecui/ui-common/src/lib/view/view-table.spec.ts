@@ -6,9 +6,10 @@ import {
   ViewColumnInfo,
   GroupOverrideDescripOrName,
   GroupMode,
-  GrandTotalRowInfo
+  GrandTotalRowInfo,
+  CombineLikeItemsInfo
 } from './view-info';
-import { DataType, SortCompare, ConditionCriteria } from '@hcworkspace/ecui/utils-common-model';
+import { DataType, SortCompare, ConditionCriteria, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view-row';
 import { ConditionUtils,  } from '@hcworkspace/ecui/utils-common';
 import { TestBed } from '@angular/core/testing';
@@ -21,10 +22,11 @@ class SimpleGroupRec implements ViewGroupRec {
   groupType: ViewRecGroupType;
   sorts: ViewSortInfo[]; // can be used by the record to display group rows the way it wants
 
-  static factory(forTotalize: boolean, params: any, template: object): SimpleGroupRec {
+  static factory(forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType, ): SimpleGroupRec {
     // TODO: this is temp code
     const rand = Guid.create().toString();
     const dataItem = new SimpleGroupRec('@' + rand, '', 0);
+    dataItem.groupType = viewRecGroupType;
 
     return dataItem;
   }
@@ -202,6 +204,127 @@ describe('ViewTable', () => {
     rows = viewTable.createSortedAndGroupedRows([], [condHello1, condHasCost], []);
     expect(rows.length).toEqual(1);
   });
+
+  describe ("combine like items", () => {
+    let recsList = [];
+    recsList.push({ id: '0', name: 'hello4', quantity: 0, hasCost: false });
+    recsList.push({ id: '1', name: 'hello4', quantity: 1, hasCost: false });
+    recsList.push({ id: '2', name: 'hello4', quantity: 2, hasCost: false });
+
+    recsList.push({ id: '3', name: 'hello1', quantity: 3, hasCost: true });
+    
+    recsList.push({ id: '4', name: 'hello3', quantity: 4, hasCost: false });
+
+    recsList.push({ id: '5', name: 'hello1', quantity: 5, hasCost: true });
+
+    recsList.push({ id: '6', name: 'hello5', quantity: 6, hasCost: true });
+    recsList.push({ id: '7', name: 'hello5', quantity: 7, hasCost: true });
+
+    recsList.push({ id: '8', name: 'hello2', quantity: 8, hasCost: true });
+    recsList.push({ id: '9', name: 'hello2', quantity: 9, hasCost: true });
+
+    beforeEach(() => {
+      recs = [...recsList];
+    });
+  
+
+    it('should work with unsorted data', () => {
+      let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
+
+      viewTable.totalingFieldNames = ["quantity"];
+      viewTable.combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
+      
+      viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
+      let rows = viewTable.createSortedAndGroupedRows([], [], []);
+      
+      expect(viewTable.combineLikeItemsInfo.fieldInfos.length).toEqual(1);
+      
+      expect(rows.length).toEqual(6);
+      expect(rows[0].dataItem.name).toEqual('(x 3) hello4');
+      expect(rows[0].dataItem.quantity).toEqual(3);
+      expect(rows[1].dataItem.name).toEqual('hello1');
+      expect(rows[1].dataItem.quantity).toEqual(3);
+      expect(rows[2].dataItem.name).toEqual('hello3');
+      expect(rows[2].dataItem.quantity).toEqual(4);
+      expect(rows[3].dataItem.name).toEqual('hello1');
+      expect(rows[3].dataItem.quantity).toEqual(5);
+      expect(rows[4].dataItem.name).toEqual('(x 2) hello5');
+      expect(rows[4].dataItem.quantity).toEqual(13);
+      expect(rows[5].dataItem.name).toEqual('(x 2) hello2');
+      expect(rows[5].dataItem.quantity).toEqual(17);
+    });
+
+    it('should work with sorted data', () => {
+      let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
+      const sort = new ViewSortInfo(
+        'dummy',
+        "name",
+        "Name",
+        DataType.String,
+        GroupMode.None,
+        null,
+        null,
+        null,
+        null
+      );      
+
+      viewTable.totalingFieldNames = ["quantity"];
+      viewTable.combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
+      
+      viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
+      let rows = viewTable.createSortedAndGroupedRows([sort], [], []);
+      
+      expect(viewTable.combineLikeItemsInfo.fieldInfos.length).toEqual(1);
+      
+      expect(rows.length).toEqual(5);
+      expect(rows[0].dataItem.name).toEqual('(x 2) hello1');
+      expect(rows[0].dataItem.quantity).toEqual(8);
+      expect(rows[1].dataItem.name).toEqual('(x 2) hello2');
+      expect(rows[1].dataItem.quantity).toEqual(17);
+      expect(rows[2].dataItem.name).toEqual('hello3');
+      expect(rows[2].dataItem.quantity).toEqual(4);
+      expect(rows[3].dataItem.name).toEqual('(x 3) hello4');      
+      expect(rows[3].dataItem.quantity).toEqual(3);
+      expect(rows[4].dataItem.name).toEqual('(x 2) hello5');
+      expect(rows[4].dataItem.quantity).toEqual(13);
+    });
+
+    it('should work with sorted data with headers', () => {
+      let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
+      const sort = new ViewSortInfo(
+        'dummy',
+        "name",
+        "Name",
+        DataType.String,
+        GroupMode.HeadTotals,
+        null,
+        null,
+        null,
+        null
+      );      
+
+      viewTable.totalingFieldNames = ["quantity"];
+      viewTable.combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "(x 2)", "name");
+      
+      viewTable.setViewRecs('dummy', recs, SimpleGroupRec.factory, '');    
+      let rows = viewTable.createSortedAndGroupedRows([sort], [], []);
+      
+      expect(viewTable.combineLikeItemsInfo.fieldInfos.length).toEqual(1);
+      
+      expect(rows.length).toEqual(10);
+      expect(rows[1].dataItem.name).toEqual('(x 2) hello1');
+      expect(rows[1].dataItem.quantity).toEqual(8);
+      expect(rows[3].dataItem.name).toEqual('(x 2) hello2');
+      expect(rows[3].dataItem.quantity).toEqual(17);
+      expect(rows[5].dataItem.name).toEqual('hello3');
+      expect(rows[5].dataItem.quantity).toEqual(4);
+      expect(rows[7].dataItem.name).toEqual('(x 3) hello4');      
+      expect(rows[7].dataItem.quantity).toEqual(3);
+      expect(rows[9].dataItem.name).toEqual('(x 2) hello5');
+      expect(rows[9].dataItem.quantity).toEqual(13);
+    });
+  });
+
 
   // For UT coverage
   it('matchBoolean', () => {

@@ -78,7 +78,7 @@ export class Transition {
         this.undoRedoStack = new UndoRedoStack();
 
         this.estimateViewRecManager = new EstimateViewRecManager(this.viewState, EstimateItem.typeId, translation, this.takeoffCalculatorService, this.undoRedoStack);
-        this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupData?: object, viewRecGroupType?: ViewRecGroupType) => EstimateItemGroupRow.factory(forTotalize, params, template, viewRecGroupData, viewRecGroupType);
+        this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => EstimateItemGroupRow.factory(forTotalize, params, template, viewRecGroupType, viewRecGroupData);
         this.estimateViewRecManager.orderOverride = (dataItem: object, fieldName: string, dataType: DataType, value: any) => EstimateItem.orderOverride(dataItem as EstimateItem, fieldName, dataType, value);
         this.estimateViewRecManager.viewGroupRecTotalsComplete = (dataItem: object, row: ViewRow) => EstimateItemGroupRow.totalsComplete(dataItem as EstimateItemGroupRow, row);
         this.estimateViewRecManager.viewGroupRecAddSubtractZero = (toRec: object, fromRec: object, mode: AddSubtractZero) => this.addSubtractZeroTotals(toRec as EstimatingEntity, fromRec as EstimatingEntity, mode);
@@ -458,7 +458,7 @@ export class Transition {
     public setUpViewManagerForEstimate(estimate: Estimate, typeId: TypeId) {
         if (typeId === TypeId.EstimateItem) {
             this.estimateViewRecManager.viewRecTypeId = EstimateItem.typeId;
-            this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupData?: object, viewRecGroupType?: ViewRecGroupType) => EstimateItemGroupRow.factory(forTotalize, params, template, viewRecGroupData, viewRecGroupType);
+            this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => EstimateItemGroupRow.factory(forTotalize, params, template, viewRecGroupType, viewRecGroupData);
             this.estimateViewRecManager.orderOverride = (dataItem: object, fieldName: string, dataType: DataType, value: any) => EstimateItem.orderOverride(dataItem as EstimateItem, fieldName, dataType, value);
             this.estimateViewRecManager.viewGroupRecTotalsComplete = (dataItem: object, row: ViewRow) => EstimateItemGroupRow.totalsComplete(dataItem as EstimateItemGroupRow, row);
             this.estimateViewRecManager.viewRowCreate = (entity: object, index: number, allRecs: object[]) => EstimateItem.viewRowCreate(entity as EstimatingEntity, index, allRecs as EstimatingEntity[]);
@@ -473,7 +473,7 @@ export class Transition {
             this.setupFooterText(this.estimate, typeId);
         } else if (typeId === TypeId.TotalsPageRowItem) {
             this.estimateViewRecManager.viewRecTypeId = TypeId.TotalsPageRowItem;
-            this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupData?: object, viewRecGroupType?: ViewRecGroupType) => TotalsPageRowItemGroupRow.factory(forTotalize, params, template);
+            this.estimateViewRecManager.viewGroupRecFactory = (forTotalize: boolean, params: any, template: object, viewRecGroupType?: ViewRecGroupType, viewRecGroupData?: object) => TotalsPageRowItemGroupRow.factory(forTotalize, params, template);
             this.estimateViewRecManager.orderOverride = undefined;
             this.estimateViewRecManager.viewGroupRecTotalsComplete = undefined;
             this.estimateViewRecManager.viewRowCreate = undefined;

@@ -40,6 +40,7 @@ import { EstimateInfoComponent } from '../components/estimate/estimate-info/esti
 import { Pass } from '../data/pass';
 import { PassesChange, TakeoffCalculatorService, TakeoffCalculatorMessageKey } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 import { HttpErrorResponse } from '@angular/common/http';
+import { AnyARecord } from 'dns';
 
 export class EstimateViewRecManager implements UndoableViewRecManager {
   public fieldValueGetter: (dataItem: object, fieldName: string) => any;
@@ -190,6 +191,28 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
     return isDisplayed;
   }
 
+  private getConversionUnitText(dataItem: EstimateItem, value: string, fieldName: string): string {
+    let text = "";
+    const cifn = dataItem.getCostItemAndFieldName(fieldName);
+    if (
+      value != undefined &&
+      cifn &&
+      cifn.costItem &&
+      cifn.costItem.costType?.hasHours &&
+      cifn.costItem.conversion
+    )
+      text = cifn.costItem.conversionUnitText(
+        value,
+        dataItem.takeoffUnit,
+        this.prodUnitHourText,
+        this.prodUnitUnitText
+      );
+    else 
+      text = "";
+
+    return text;
+  }
+
   private formatFieldValue(
     dataItem: object,
     value: any,
@@ -231,35 +254,24 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
           text = "";
         }
       } else if (dataType === DataType.String) {
-        if (dataItem.isCombinedTotalItem && !this.isCombineTotalItemDisplayedFieldNames(fieldName, dataType)) {
+        if (dataItem.isCombinedTotalItem) {
+          if (!this.isCombineTotalItemDisplayedFieldNames(fieldName, dataType))
             text = "";
+          else if (EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("conversionUnit"))) {
+            text = this.getConversionUnitText(dataItem, value, fieldName);
+          }
         } else {
-          const conversionUnitName = CostItem.nameof("conversionUnit");
-          if (EstimateItem.isCostItemFieldName(fieldName, conversionUnitName)) {
-            const cifn = dataItem.getCostItemAndFieldName(fieldName);
-            if (
-              value != undefined &&
-              cifn &&
-              cifn.costItem &&
-              cifn.costItem.costType?.hasHours &&
-              cifn.costItem.conversion
-            )
-              text = cifn.costItem.conversionUnitText(
-                value,
-                dataItem.takeoffUnit,
-                this.prodUnitHourText,
-                this.prodUnitUnitText
-              );
-            else 
-              text = "";
+          if (EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("conversionUnit"))) {
+            text = this.getConversionUnitText(dataItem, value, fieldName);
           } else if (fieldName !== EstimateItem.nameof("takeoffUnit")) {
-              text = "";
+            text = "";
           }
         }
       } else if (dataType === DataType.Number) {
         if (dataItem.isCombinedTotalItem) {
-          if (!this.isCombineTotalItemDisplayedFieldNames(fieldName, dataType)) 
-              text = "";
+          if (!this.isCombineTotalItemDisplayedFieldNames(fieldName, dataType)) {
+            text = "";
+          }
         } else if (dataItem.groupType !== ViewRecGroupType.GrandTotal) {
           if (this.totalingFieldNames.indexOf(fieldName) < 0) 
               text = "";
@@ -330,8 +342,9 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
         }
     }
 
-    if (text === undefined) 
+    if (text === undefined) {
         text = FormatValue.format(dataItem, value, fieldName, dataType, formatString);
+    }
 
     return text;
   }
