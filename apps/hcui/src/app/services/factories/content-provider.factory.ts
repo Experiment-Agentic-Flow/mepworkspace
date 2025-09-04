@@ -23,7 +23,6 @@ export class ContentProviderFactory {
   contentProviders$: Observable<ContentProvider[]>;
   favoritesContentProviders$: Observable<ContentProvider[]>;
   hvacContentProviders$: Observable<ContentProvider[]>;
-  libraryContentProviders$: Observable<ContentProvider[]>;
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
   libraryTakeoffProviders$: Observable<ContentProvider[]>;
   recommendedItemsContentProviders$: Observable<ContentProvider[]>;
@@ -43,14 +42,6 @@ export class ContentProviderFactory {
     this.hvacContentProviders$ = of(this.isHvacFeatureEnabled() ? [this.hvacRectangularProvider, this.hvacRoundProvider] : []);
 
     this.libraryTakeoffProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
-      filter((estimate) => !!estimate),
-      takeUntil(this.unsubscribe$),
-      map((_) => {
-        return this.getLibraryContentProviders();
-      })
-    );
-
-    this.libraryContentProviders$ = this.estimatesFacade.selectedEstimate$.pipe(
       filter((estimate) => !!estimate),
       takeUntil(this.unsubscribe$),
       map((_) => {
