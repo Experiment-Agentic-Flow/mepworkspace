@@ -14,10 +14,11 @@ import { ReturnCodes } from '../models/transfer-status.model';
 import { HangersState } from './hangers.reducer';
 import { Store } from '@ngrx/store';
 import { hot } from 'jest-marbles';
+import { HangersApplyModelFacade } from './hangers-apply-model.facade';
 
 describe('Apply Model Effects Test', () => {
   let actions: Observable<any>;
- 
+
   beforeEach(() => {
     jest.clearAllTimers();
     jest.useFakeTimers({ legacyFakeTimers: true });
@@ -45,11 +46,20 @@ describe('Apply Model Effects Test', () => {
       applyModel() {}
     }
 
+    const hangersApplyModelFacade: HangersApplyModelFacade = <any>{
+      dispatchPollApplyModel() {},
+      dispatchApplyModelSuccess() {},
+      dispatchApplyModelFailed() {},
+      dispatchApplyModelFinished() {},
+      delayPollApplyModel() {}
+    }
+
     TestBed.configureTestingModule({
       imports: [],
       providers: [
         provideMockActions(() => actions),
         { provide: ClientController, useFactory: () => clientController },
+        { provide: HangersApplyModelFacade, useFactory: () => hangersApplyModelFacade },
         HangersApplyModelEffects,
         provideMockStore({ initialState }),
       ],
@@ -84,10 +94,10 @@ describe('Apply Model Effects Test', () => {
     const effects = TestBed.inject<HangersApplyModelEffects>(HangersApplyModelEffects);
     const action = applyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true });
     const controller = TestBed.inject<ClientController>(ClientController);
-  
+
     jest.spyOn(controller, 'isAvailable').mockImplementation(() => true);
     jest.spyOn(controller, 'getTransferStatus').mockReturnValue(of({ returnCode: ReturnCodes.Succeeded, status: 'dummy' }));
-  
+
     // Act
     actions = hot('-a', { a: action });
 
@@ -130,12 +140,11 @@ describe('Apply Model Effects Test', () => {
     const effects = TestBed.inject<HangersApplyModelEffects>(HangersApplyModelEffects);
     const action = applyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true });
     const controller = TestBed.inject<ClientController>(ClientController);
-
-    const store = TestBed.inject<Store<HangersState>>(Store);
-    const spyDispatch = jest.spyOn(store, 'dispatch');
+    const facade = TestBed.inject<HangersApplyModelFacade>(HangersApplyModelFacade);
 
     jest.spyOn(controller, 'isAvailable').mockImplementation(() => true);
     jest.spyOn(controller, 'getTransferStatus').mockReturnValue(of({ returnCode: ReturnCodes.InProgress, status: 'dummy' }));
+    const spyFacade = jest.spyOn(facade, 'delayPollApplyModel');
 
     // Act
     actions = hot('-a', { a: action });
@@ -149,8 +158,10 @@ describe('Apply Model Effects Test', () => {
 
     jest.advanceTimersByTime(500);
     effects.pollApplyModel.subscribe(() =>
-      expect(spyDispatch).toHaveBeenCalledWith(
-        applyModelActions.PollApplyModel({ spinnerLabel: 'footer.updatingModel', spinnerVisible: true })
+      expect(spyFacade).toHaveBeenCalledWith(
+        'footer.updatingModel',
+        true,
+        500
       )
     );
 
@@ -170,7 +181,7 @@ describe('Apply Model Effects Test', () => {
     // Act
     actions = hot('-a', { a: action });
     jest.advanceTimersByTime(500);
-    
+
     // Assert
     expect(effects.pollApplyModel).toBeObservable(
       hot('-a', {

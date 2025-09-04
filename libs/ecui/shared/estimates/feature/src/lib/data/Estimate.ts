@@ -256,7 +256,7 @@ export class Estimate extends EstimateBase implements ViewRecParent {
     get unitCost(): number {
         let value = 0;
         const projectSize = this.estimateInfo.sections.jobEstimate.jobSize;
-        if (projectSize != undefined) {
+        if (projectSize) {
             value = this.total/projectSize;
         }
         return value;

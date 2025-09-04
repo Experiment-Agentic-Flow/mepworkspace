@@ -18,20 +18,14 @@ import { BasePopupComponent } from '../base-popup/base-popup.component';
 import { DownloadsFilesComponent } from './downloads-files/downloads-files.component';
 import { DownloadsPopupActionsComponent } from './downloads-popup-actions/downloads-popup-actions.component';
 import { DownloadsPopupTitleComponent } from './downloads-popup-title/downloads-popup-title.component';
-import {
-  DxButtonModule,
-  DxDataGridModule,
-  DxPopupModule,
-  DxTabsModule,
-  DxToastModule
-} from 'devextreme-angular';
+import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTabsModule, DxToastModule } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
 import {
   DownloadService,
   Vendorweb3dDownloadFilesFacade,
-  Vendorweb3dFittingIssuesFacade
+  Vendorweb3dFittingIssuesFacade,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tab_panel';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -80,7 +74,7 @@ describe('DownloadsPopupComponent', () => {
       openHistoryTab: new Subject<boolean>(),
       cancelDownload: jest.fn(),
       clearFilesSelection: new BehaviorSubject<boolean>(false),
-      saveCSV: jest.fn()
+      saveCSV: jest.fn(),
     };
 
     const searchFacadeStub = {
@@ -94,7 +88,7 @@ describe('DownloadsPopupComponent', () => {
     };
 
     const downloadFilesFacadeStub = {
-      downloadsList$: downloadsListSubject.asObservable(),
+      downloadsList$: new BehaviorSubject({ items: [] }),
       downloadCSV$: downloadCSVSubject.asObservable(),
       downloadCSVFailure$: downloadCSVFailureSubject.asObservable(),
       downloadHistoryList$: downloadHistoryListSubject.asObservable(),
@@ -210,14 +204,37 @@ describe('DownloadsPopupComponent', () => {
   });
 
   it('should add files to download list', () => {
+    const mockDownloadsList: Partial<{
+      items: Partial<{
+        fileType: string;
+        fileName: string;
+        id: string;
+        productId: number;
+        image: string;
+        applicationVersion: any;
+      }>[];
+    }> = {
+      items: [
+        {
+          fileType: 'itm',
+          fileName: 'file1',
+          id: '3itm',
+          productId: 1,
+          image: '',
+          applicationVersion: null,
+        },
+      ],
+    };
+    (downloadFilesFacade.downloadsList$ as BehaviorSubject<any>).next(mockDownloadsList);
+
     component.historyFiles = [
       {
         id: '1itm',
         fileName: 'file1',
-        fileType: 'itm',
+        fileType: '',
         applicationVersion: null,
         image: '',
-        productId: 2,
+        productId: 1,
         downloadedAt: '',
         isUpdateAvailable: true,
       },
@@ -232,14 +249,26 @@ describe('DownloadsPopupComponent', () => {
         isUpdateAvailable: true,
       },
     ];
+    jest.spyOn(downloadFilesFacade, 'addDownloads').mockImplementation((filesToAdd) => {
+      mockDownloadsList.items.push(...filesToAdd);
+
+      (downloadFilesFacade.downloadsList$ as BehaviorSubject<any>).next(mockDownloadsList);
+    });
 
     component.addFilesToDownloadList('1itm');
-    expect(component.selectedFileId).toBe('1itm');
+    expect(component.selectedFileId).toBe(null);
     expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
       [component.historyFiles[0]],
       DownloadScreenType.DownloadPopup
     );
-    expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(ActionType.AddToDownload, 1, '720px', true);
+    expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
+      ActionType.AddToDownload,
+      1,
+      '720px',
+      true,
+      1,
+      2
+    );
     expect(component.showToastNotification).toBe(true);
   });
 
@@ -308,9 +337,38 @@ describe('DownloadsPopupComponent', () => {
 
     component.selectedFiles = mockFiles;
 
+    const mockDownloadsList: Partial<{
+      items: Partial<{
+        fileType: string;
+        fileName: string;
+        id: string;
+        productId: number;
+        image: string;
+        applicationVersion: any;
+      }>[];
+    }> = {
+      items: [
+        {
+          fileType: 'itm',
+          fileName: 'File 3',
+          id: 'file3',
+          productId: 1,
+          image: '',
+          applicationVersion: null,
+        },
+      ],
+    };
+    (downloadFilesFacade.downloadsList$ as BehaviorSubject<any>).next(mockDownloadsList);
+
+    jest.spyOn(downloadFilesFacade, 'addDownloads').mockImplementation((filesToAdd) => {
+      mockDownloadsList.items.push(...filesToAdd);
+
+      (downloadFilesFacade.downloadsList$ as BehaviorSubject<any>).next(mockDownloadsList);
+    });
+
     component.addSelectedFilesToDownloadList();
 
-    expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(ActionType.AddToDownload, 2, '720px', true);
+    expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(ActionType.AddToDownload, 2, '720px', true, 1, 3);
     expect(component.addedFiles).toEqual(mockFiles);
     expect(component.toastFilesCount).toBe(mockFiles.length);
     expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(mockFiles, DownloadScreenType.DownloadPopup);
@@ -377,7 +435,11 @@ describe('DownloadsPopupComponent', () => {
         screenType: DownloadScreenType.DownloadPopup,
         filesIds: failedProductIds,
       });
-      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(failedProductIds.length, undefined, '720px');
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(
+        failedProductIds.length,
+        undefined,
+        '720px'
+      );
       expect(component.toastConfig).toEqual({});
       expect(component.showToastNotification).toBe(true);
     });
@@ -392,8 +454,11 @@ describe('DownloadsPopupComponent', () => {
 
     it('should display toast notification if downloadFilesFailed with message', () => {
       component.ngOnInit();
-      downloadFilesService.downloadFilesFailed.next(
-        { screenType: DownloadScreenType.DownloadPopup, message: 'Test message', filesIds: [] });
+      downloadFilesService.downloadFilesFailed.next({
+        screenType: DownloadScreenType.DownloadPopup,
+        message: 'Test message',
+        filesIds: [],
+      });
       expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(0, 'Test message', '720px');
       expect(component.toastConfig).toEqual({});
       expect(component.showToastNotification).toBe(true);

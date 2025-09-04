@@ -20,13 +20,14 @@ import { WbsHierarchy, WbsItem, WbsType } from '../../../data/wbs-hierarchy-type
 import { WbsItemFlags } from '../../../data/WbsItemFlags';
 import { EstimateItemsSpreadsheetRowCellCommandExecuter } from './estimateitems-spreadsheetrowcell-commandexecuter';
 import { EstimateChangeNotifier, EstimateDataAccess } from '../../../services/EstimateDataAccess';
+import { ModalAdapterIds } from '../modal-adapter-ids';
 
 describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
 
     let subject: EstimateItemsSpreadsheetRowCellCommandExecuter;
     let translation: TranslocoService;
     let viewState: ViewState;
-    let adapter: ModalAdapter[];
+    let modalAdapters: ModalAdapter[];
     let undoRedoStack: UndoRedoStack;
     let snackbarService: SnackbarService;
     let spreadsheetClipboard: SpreadsheetClipboard;
@@ -103,7 +104,8 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         viewState.columns[0].hidden = true;
         viewState.columns[1] = new ViewColumnInfo('', '', DataType.Boolean);
 
-        adapter = [];
+        modalAdapters = [];
+
         undoRedoStack = new UndoRedoStack();
         snackbarService = TestBed.inject(SnackbarService);
         translation = TestBed.inject(TranslocoService);
@@ -784,10 +786,31 @@ describe('EstimateItemsSpreadsheetRowCellCommandExecuter', () => {
         });  
     }); 
     
-    it("should query and execute the minimal ModifyCells", () => {
+    it("should query ModifyCells", () => {
         let state = new CommandState(true);
         expect(subject.queryModifyCells(state)).toBe(true);
+    });
+
+    it("should execute  ModifyCells", () => {
+        let estimate = new Estimate("1", "1");
+        const ei = new EstimateItem('eid', '1');
+        let modal = { show: () => {}, hide: () => {}, init: (data: any) => {} };
+        let modal2 = { show: () => {}, hide: () => {}, init: (data: any) => {} };
+        let modifyCellsModalAdapter = new ModalAdapter(ModalAdapterIds.ModifyCells, modal);
+        let errorMessageModalAdapter = new ModalAdapter(ModalAdapterIds.SimpleModal, modal2);
+
+        modalAdapters.push(modifyCellsModalAdapter);
+        modalAdapters.push(errorMessageModalAdapter);
+        
+        subject.undoRedoStack = new UndoRedoStack();
+        ei.code = 'code';
+        ei.takeoffUnit = 'sqft';
+        estimate.estimateItems.add(ei);
+
+        let estimateViewRecManager = new EstimateViewRecManager(subject.viewState, EstimateItem.typeId, translation, undefined, subject.undoRedoStack);
+        estimateViewRecManager.viewRecParent = estimate;
+        estimateViewRecManager.estimate = estimate;
+        subject.viewState.viewRecManager = estimateViewRecManager;
         expect(subject.executeModifyCells()).toBe(true);
-      });
-      
+    });
 });
