@@ -7,21 +7,17 @@ import { cold, hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { ReplaySubject, Subject, delay, of } from 'rxjs';
 import { ContentListManagementService } from '../../services/content-list-management.service';
-import { ListItemResolverProvider } from '../../services/list-item-resolver-provider.service';
+import { ListDeletionHandlerProvider } from '../../services/list-deletion-handler-provider.service';
 import * as ContentListActions from './content-list.actions';
 import * as ContentListSelectors from './content-list.selectors';
 import * as ContextSelectors from '../context/context.selectors';
 import { ContentListEffects } from './content-list.effects';
-import { signal } from '@angular/core';
 
 describe('ContentListEffects', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
-    const resolverProviderMock = MockService(ListItemResolverProvider, {
-      getCurrentResolver: () => ({ scope: '', resolveSearchItem: () => of() }),
-    });
 
     TestBed.configureTestingModule({
       providers: [
@@ -29,7 +25,7 @@ describe('ContentListEffects', () => {
         provideMockActions(() => actions$),
         provideMockStore(),
         { provide: ContentListManagementService, useFactory: () => MockService(ContentListManagementService) },
-        { provide: ListItemResolverProvider, useFactory: () => resolverProviderMock },
+        { provide: ListDeletionHandlerProvider, useFactory: () => MockService(ListDeletionHandlerProvider) },
       ],
     });
   });
@@ -571,18 +567,20 @@ describe('ContentListEffects', () => {
     it('should dispatch an action to listDeletedSuccess when there is a deletionHandler set and deleting content list is allowed', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListEffects);
-       const deletionHandlerMock = {
-        canDelete: jest.fn().mockReturnValue(of(true)),
-        deletionRejected: signal(false),
-      } as ListDeletionHandler;
 
       jest.spyOn(serviceStub, 'deleteList').mockReturnValue(of(true));
       jest.spyOn(serviceStub, 'getDescendantsListIds').mockReturnValue(of([]));
 
+      const deletionHandlerMock = {
+        scope: 'test',
+        canDelete: jest.fn().mockReturnValue(of(true)),
+      } as ListDeletionHandler;
+      const listDeletionHandlerProvider = TestBed.inject(ListDeletionHandlerProvider);
+      jest.spyOn(listDeletionHandlerProvider, 'getCurrentHandler').mockReturnValue(deletionHandlerMock);
+
       actions$ = hot('-a', {
         a: ContentListActions.listDeleted({
           listId: '1234',
-          listDeletionHandler: deletionHandlerMock,
         }),
       }) as any;
 
@@ -592,53 +590,34 @@ describe('ContentListEffects', () => {
         })
       );
       expect(serviceStub.getDescendantsListIds).toHaveBeenCalledWith('1234');
-      expect(deletionHandlerMock.canDelete).toHaveBeenCalledWith(['1234']);
+      expect(listDeletionHandlerProvider.getCurrentHandler).toHaveBeenCalled();
+      expect(listDeletionHandlerProvider.getCurrentHandler().canDelete).toHaveBeenCalledWith(['1234']);
       expect(serviceStub.deleteList).toHaveBeenCalled();
     });
 
     it('should dispatch an action to listDeletedRejected when there is a deletionHandler set and deleting content list is not allowed', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListEffects);
+
       const deletionHandlerMock = {
+        scope: 'test',
         canDelete: jest.fn().mockReturnValue(of(false)),
-        deletionRejected: signal(false),
       } as ListDeletionHandler;
+      const listDeletionHandlerProvider = TestBed.inject(ListDeletionHandlerProvider);
+      jest.spyOn(listDeletionHandlerProvider, 'getCurrentHandler').mockReturnValue(deletionHandlerMock);
 
       jest.spyOn(serviceStub, 'getDescendantsListIds').mockReturnValue(of([]));
 
       actions$ = hot('-a', {
         a: ContentListActions.listDeleted({
           listId: '1234',
-          listDeletionHandler: deletionHandlerMock,
         }),
       }) as any;
 
       expect(subject.listDeleted$).toBeObservable(hot('-a', { a: ContentListActions.listDeletedRejected() }));
       expect(serviceStub.getDescendantsListIds).toHaveBeenCalledWith('1234');
-      expect(deletionHandlerMock.canDelete).toHaveBeenCalledWith(['1234']);
-    });
-
-    it('should set deletionRejected on listDeletionHandler to true when there is a deletionHandler set and deleting content list is not allowed', () => {
-      const serviceStub = TestBed.inject(ContentListManagementService);
-      const subject = TestBed.inject(ContentListEffects);
-      const deletionHandlerMock = {
-        canDelete: jest.fn().mockReturnValue(of(false)),
-        deletionRejected: signal(false),
-      } as ListDeletionHandler;
-
-      jest.spyOn(serviceStub, 'getDescendantsListIds').mockReturnValue(of([]));
-
-      actions$ = hot('-a', {
-        a: ContentListActions.listDeleted({
-          listId: '1234',
-          listDeletionHandler: deletionHandlerMock,
-        }),
-      }) as any;
-
-      expect(subject.listDeleted$).toBeObservable(hot('-a', { a: ContentListActions.listDeletedRejected() }));
-      expect(serviceStub.getDescendantsListIds).toHaveBeenCalledWith('1234');
-      expect(deletionHandlerMock.canDelete).toHaveBeenCalledWith(['1234']);
-      expect(deletionHandlerMock.deletionRejected()).toBe(true);
+      expect(listDeletionHandlerProvider.getCurrentHandler).toHaveBeenCalled();
+      expect(listDeletionHandlerProvider.getCurrentHandler().canDelete).toHaveBeenCalledWith(['1234']);
     });
   });
 

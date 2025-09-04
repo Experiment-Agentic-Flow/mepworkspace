@@ -1,5 +1,7 @@
-import { WritableSignal } from '@angular/core';
+import { InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
+
+export const LIST_DELETION_HANDLER = new InjectionToken<ListDeletionHandler>('LIST_DELETION_HANDLER');
 
 /**
  * Interface for handling list deletion with additional validation
@@ -7,11 +9,8 @@ import { Observable } from 'rxjs';
  * before list deletion occurs
  */
 export interface ListDeletionHandler {
-    /**
-   * Signal that emits when deletion is rejected
-   * Consumer components can subscribe to this signal to show custom error messages
-   */
-  deletionRejected: WritableSignal<boolean>;
+  /** Feature level identifier. This scope value should match that configured as part of the feature options */
+  scope: string;
 
   /**
    * Validates if a list can be deleted

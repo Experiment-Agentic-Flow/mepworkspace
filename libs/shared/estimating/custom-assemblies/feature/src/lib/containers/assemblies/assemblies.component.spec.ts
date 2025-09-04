@@ -20,7 +20,6 @@ import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { DesignationsAutoCreateComponent } from '../designations-auto-create/designations-auto-create.component';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { AssembliesListDeletionHandler } from '../../services/assemblies-list-deletion-handler';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -32,7 +31,6 @@ describe('AssembliesComponent', () => {
   let aiDesignationsFacade: AiDesignationsFacade;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let assembliesListDeletionHandler: AssembliesListDeletionHandler;
-  let toastService: MepToastService;
 
   beforeEach(() => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -99,7 +97,6 @@ describe('AssembliesComponent', () => {
     assembliesListDeletionHandler = MockService(AssembliesListDeletionHandler, {
       deletionRejected: signal(false)
     });
-    toastService = MockService(MepToastService);
 
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -113,7 +110,6 @@ describe('AssembliesComponent', () => {
         { provide: AiDesignationsFacade, useValue: aiDesignationsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: AssembliesListDeletionHandler, useValue: assembliesListDeletionHandler },
-        { provide: MepToastService, useValue: toastService },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -145,38 +141,6 @@ describe('AssembliesComponent', () => {
   });
 
   describe('ngOnInit', () => {
-    it('should show error toast when list deletion is rejected', () => {
-      const toastService = TestBed.inject(MepToastService);
-      jest.spyOn(toastService, 'error');
-      const translocoServiceStub: TranslocoService = TestBed.inject(TranslocoService);
-      jest.spyOn(translocoServiceStub, 'translate');
-      assembliesListDeletionHandler.deletionRejected = signal(true);
-
-      initComponent();
-
-      expect(toastService.error).toHaveBeenCalled();
-
-      expect(translocoServiceStub.translate).toHaveBeenCalledWith(
-        `${featureScopeName}.listDeletionRejected`
-      );
-    });
-
-    it('should not show error toast when list deletion is not rejected', () => {
-      const toastService = TestBed.inject(MepToastService);
-      jest.spyOn(toastService, 'error');
-
-      initComponent();
-
-      expect(toastService.error).not.toHaveBeenCalled();
-    });
-
-    it('should set listDeletionHandler deletionRejected to false when deletion is rejected', () => {
-      assembliesListDeletionHandler.deletionRejected = signal(true);
-      initComponent();
-
-      expect(assembliesListDeletionHandler.deletionRejected()).toBe(false);
-    });
-
     it('should pass customAddActions to the content tree list if designations Auto Create is Enabled and is a designation', () => {
       featureFlagsApi.getFlagStatus = (flag) => {
         return signal(flag === 'TruEst_Designations_AutoCreate');

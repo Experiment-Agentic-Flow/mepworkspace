@@ -19,10 +19,10 @@ import {
   ContentListFacade,
   ContentListItemFacade,
   ContextFacade,
+  ScopeService,
 } from '@hcworkspace/shared/content/list-management/data-access';
 import {
   ContentList,
-  ListDeletionHandler,
   listAddedEvent,
   listEditedEvent,
 } from '@hcworkspace/shared/content/list-management/model';
@@ -56,7 +56,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() isListManagementDisabled: boolean = false;
   @Input() isSelectionChangeDisabled: boolean = false;
   @Input() customAddActions: DropDownButtonItem[] = [];
-  @Input() listDeletionHandler: ListDeletionHandler | undefined;
+  @Input() scope: string;
 
   // This input was added to avoid duplicated data field attributes for multiple components in E2E tests.
   // For example, the content list tree and the mep grid have the same data field 'description', which causes issues in E2E tests.
@@ -95,6 +95,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     private contentListFacade: ContentListFacade,
     private contentListItemFacade: ContentListItemFacade,
     private contextFacade: ContextFacade,
+    private scopeService: ScopeService
   ) {
     this.onAdd = this.onAdd.bind(this);
 
@@ -163,6 +164,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   }
 
   ngOnInit(): void {
+    this.scopeService.setScope(this.scope);
     this.setupToolbarItems();
   }
 
@@ -488,7 +490,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     const result = this.dialogService.customDialog(dialogOptions);
     result.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.contentListFacade.listDeleted(this.selectedList()?.id, this.listDeletionHandler);
+        this.contentListFacade.listDeleted(this.selectedList()?.id);
       }
     });
   }
