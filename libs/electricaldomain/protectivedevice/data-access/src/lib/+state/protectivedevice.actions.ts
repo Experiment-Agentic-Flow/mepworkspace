@@ -41,3 +41,6 @@ export const getCombinationOptionsForConductorFailure = createAction('[Protectiv
 export const getBulkCombinationOptions = createAction('[Protective Device Get Bulk Combination Options]', props<{ projectId: string, ownerId: string }>());
 export const getBulkCombinationOptionsSuccess = createAction('[Protective Device Get Bulk Combination Options] Success', props<{ getBulkCombinationOptionsResponse: DeviceCombinationEntityByLocationId }>());
 export const getBulkCombinationOptionsFailure = createAction('[Protective Device Get Bulk Combination Options] Failure', props<{ error: any }>());
+
+// This action is dispatched to clear the temporary order details
+export const clearOrderConfirmation = createAction('[Order] Clear Order Confirmation');

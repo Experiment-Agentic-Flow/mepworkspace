@@ -117,8 +117,10 @@ const reducer = createReducer(
     loaded: true,
     getBulkCombinationOptionsResponse: getBulkCombinationOptionsResponse
   })),
-  on(ProtectivedeviceActions.getBulkCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true }))
+  on(ProtectivedeviceActions.getBulkCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
+  // When the clear action is dispatched, we reset this slice to its initial state
+  on(ProtectivedeviceActions.clearOrderConfirmation, () => initialProtectivedeviceState)  
 );
 
 export function protectivedeviceReducer(state: ProtectivedeviceState | undefined, action: Action) {
