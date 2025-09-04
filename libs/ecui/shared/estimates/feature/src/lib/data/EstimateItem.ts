@@ -2292,8 +2292,8 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     forTotalize: boolean,
     params: any,
     template: object,
-    viewRecGroupData: object,
-    viewRecGroupType?: ViewRecGroupType
+    viewRecGroupType?: ViewRecGroupType,
+    viewRecGroupData?: object
   ): EstimateItemGroupRow | ViewGroupRec {
     if (forTotalize) {
       return new TotalizeGroupRec('');
@@ -2303,6 +2303,9 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
     const rand = Guid.create().toString();
 
     const dataItem = new EstimateItemGroupRow(estimate, '@' + rand);
+    if (viewRecGroupType !== undefined) {
+      dataItem.groupType = viewRecGroupType;
+    }
 
     if (viewRecGroupType === ViewRecGroupType.CombinedTotal) {
       const templateEstimateItem = template as EstimateItem;
@@ -2355,17 +2358,6 @@ export class EstimateItemGroupRow extends EstimateItem implements EstimatingGrou
         // if the takeoff units are the same, we can totalize the takeoff quantities.  
         if (estimateItem.takeoffUnit === groupItem.takeoffUnit) {
           totalizeTakeoffQtys = true;
-        } else {
-            // catch cases where, for example, the unit code is not identical text but references the same unit
-            const groupUnit = estimate.units.getByKey(groupItem.takeoffUnit);
-            const estimateItemUnit = estimate.units.getByKey(estimateItem.takeoffUnit);
-            if (groupUnit === estimateItemUnit) {
-              // allow for "ft" to be considered the same as "FT" (via unit aliases)
-              totalizeTakeoffQtys = true;
-            } else {
-              // allow for "ft" to be considered the "lnft" (via type and conversion values matching)
-              totalizeTakeoffQtys = UnitWithCode.areSame(groupUnit, estimateItemUnit);
-            }
         }
       }
     } else if (groupItem.groupType === ViewRecGroupType.HeadTotal || groupItem.groupType === ViewRecGroupType.TailTotal) { 

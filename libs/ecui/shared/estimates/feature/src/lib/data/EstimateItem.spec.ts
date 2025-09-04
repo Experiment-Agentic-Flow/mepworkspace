@@ -1,11 +1,12 @@
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentHeader, EstimateItemParentFooter } from './EstimateItem';
 import { Estimate } from "./Estimate"
-import { CostItem, CostItemBase } from "./CostItem"
-import { WbsItem } from "./WbsItem"
+import { CostItem, CostItemBase, CostItemFlags } from "./CostItem";
+import { CostType } from "./CostType";
+import { WbsItem } from "./WbsItem";
 import { EstimateDataSource } from './EstimateDataSource';
 import { EstimatingEntity } from './TwineRec';
 import { FieldPath, RepositoryById } from '@hcworkspace/ecui/utils-common';
-import { ChangeMethod, DataType } from '@hcworkspace/ecui/utils-common-model';
+import { ChangeMethod, DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoTestingModule } from "@jsverse/transloco";
 import { TestBed } from "@angular/core/testing";
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
@@ -13,13 +14,14 @@ import { of } from 'rxjs';
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Formula, FormulaDto} from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulasModule } from "@hcworkspace/ecui/shared/formulas/feature";
-import { AddSubtractZero, ViewGroupEndRow, ViewGroupRow, ViewRecGroupType, ViewSortInfo } from '@hcworkspace/ecui/ui-common';
+import { AddSubtractZero, CombineLikeItemsInfo, ViewGroupEndRow, ViewGroupRow, ViewRecGroupType, ViewSortInfo } from '@hcworkspace/ecui/ui-common';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { WbsType } from './WbsType';
 import { WbsHierarchy } from './WbsHierarchy';
 import { TypeId } from './TypeId';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
+import { CostCategory, CostTypeFlags } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 describe('EstimateItem', () => {
     let estimate: Estimate;
@@ -755,7 +757,7 @@ describe('EstimateItem', () => {
     });
 });
 
-describe(EstimateItemGroupRow.name, () => {
+fdescribe(EstimateItemGroupRow.name, () => {
     let estimate: Estimate;
     let record: EstimateItemGroupRow;
     const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
@@ -853,7 +855,7 @@ describe(EstimateItemGroupRow.name, () => {
 
     });
 
-    it('addSubtractZeroTakeoffQuantity',()=>{
+    it('should addSubtractZeroTakeoffQuantity for normal items',()=>{
       const keyQuantityType = new KeyQuantityType();
       keyQuantityType.id = "123";
       keyQuantityType.name = "hello";
@@ -895,10 +897,35 @@ describe(EstimateItemGroupRow.name, () => {
       estimate.keyQuantityTypes.removeById(keyQuantityType.id);
       EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, record, estimateItem, AddSubtractZero.Add);
       expect(record.takeoffQuantity).toBe(0);
-
     });
 
+    fit('should addSubtractZeroTakeoffQuantity for CombinedTotalItems',() => {
+        const combinedTotalItem = new EstimateItemGroupRow(estimate, "abc");
+        combinedTotalItem.groupType = ViewRecGroupType.CombinedTotal;
 
+        combinedTotalItem.takeoffQuantity = 0;
+        combinedTotalItem.takeoffQuantityAdjusted = 0;
+        combinedTotalItem.takeoffQuantityMultiplier = 1;
+        combinedTotalItem.takeoffUnit = "ft";
+
+        EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, undefined, AddSubtractZero.Zero);
+        expect(combinedTotalItem.takeoffQuantity).toBe(0);
+
+        const normalItem = new EstimateItem(estimate, "abc");
+        normalItem.takeoffQuantity = 10;
+        normalItem.takeoffQuantityAdjusted = 10;
+        normalItem.takeoffQuantityMultiplier = 1;
+        normalItem.takeoffUnit = "ft";
+
+        EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, normalItem, AddSubtractZero.Add);
+        expect(combinedTotalItem.takeoffQuantity).toBe(10);  
+
+        // don't add when the unit is different
+        normalItem.takeoffUnit = "yd";
+        EstimateItemGroupRow.addSubtractZeroTakeoffQuantity(estimate, combinedTotalItem, normalItem, AddSubtractZero.Add);
+        expect(combinedTotalItem.takeoffQuantity).toBe(10);          
+    });
+  
     it('set and get items',()=>{
       record.groupType = ViewRecGroupType.TailTotal;
       record.takeoffUnit = '15';
@@ -914,8 +941,41 @@ describe(EstimateItemGroupRow.name, () => {
       expect(record.takeoffUnit).toBeFalsy();
       record.estimate.estimateInfo.sections.jobEstimate.jobSize = undefined;
       expect(record.takeoffQuantity).toEqual(10);
-  });
+    });
 
+    it('should check isCombinedTotalItem', () => {
+      record.groupType = ViewRecGroupType.CombinedTotal;
+
+      expect(record.isCombinedTotalItem).toBeTrue();
+      expect(record.hasTakeoffQuantity).toBe(true);
+    });
+
+    it('should call factory for CombinedTotalItem', () => {
+        let template = new EstimateItem(estimate, "1");
+        let costItem = new CostItem(estimate, "1");
+        let costType = new CostType(estimate, "3", "Labor", "Labor", CostTypeFlags.HasRate);
+        costType.costCategory = CostCategory.Labor;
+        costItem.costType = costType;
+        costItem.conversion = 1;
+        costItem.costCategory = CostCategory.Labor;
+        costItem.flags = CostItemFlags.showConversionInverted;
+        template.description = "test descr";
+        template.takeoffQuantity = 10;
+        template.costItemsByCode["Labor"] = costItem;
+
+        let fieldInfos = [new FieldInfo("description", "Description", DataType.String)]
+        let combineLikeItemsInfo = new CombineLikeItemsInfo(fieldInfos, "[2x]", "description");
+        let result = EstimateItemGroupRow.factory(
+            false,
+            estimate,
+            template,
+            ViewRecGroupType.CombinedTotal,
+            combineLikeItemsInfo
+        ) as EstimateItemGroupRow;
+
+        expect(result.isCombinedTotalItem).toBeTrue();
+        expect(result.hasTakeoffQuantity).toBe(true);
+    });
   });
 
 describe(EstimateItemParentHeader.name, () => {

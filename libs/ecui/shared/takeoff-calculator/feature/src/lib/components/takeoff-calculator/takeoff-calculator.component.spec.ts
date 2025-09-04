@@ -7,12 +7,12 @@ import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/da
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { SnackbarService, SuggestionSelection, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { SnackbarService, SuggestionSelection, TextInputLogic, UiCommonModule, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
 import { RepositoryById, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule } from '@ngrx/store';
-import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
+import { EstimateItem, EstimateItemGroupRow } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
 import { Pass, PassType, PassValue, PassTable } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
 import { AssemblyFormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas/data-access-testing';
 import { MockService } from 'ng-mocks';
@@ -351,6 +351,42 @@ describe('TakeoffCalculatorComponent', () => {
     });
   });
 
+  it('should noCalculatorFormulaLoaded', () => {
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
+    expect(component.noCalculatorFormulaLoaded).toBe(false);
+
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+    component.formula = undefined;
+    component.takeoffCalculatorEstimateItem = undefined;
+    expect(component.noCalculatorFormulaLoaded).toBe(true);
+    component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");
+    expect(component.noCalculatorFormulaLoaded).toBe(false);
+
+    const group = new EstimateItemGroupRow("1", "2");
+    component.takeoffCalculatorEstimateItem = group;
+    expect(component.noCalculatorFormulaLoaded).toBe(false);
+    group.groupType = ViewRecGroupType.CombinedTotal;
+    expect(component.noCalculatorFormulaLoaded).toBe(true);
+  });
+
+  it('should noCalculatorFormulaLoaded', () => {
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
+    expect(component.noCalculatorFormulaLoaded).toBe(false);
+
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+    component.formula = undefined;
+    component.takeoffCalculatorEstimateItem = undefined;
+    expect(component.noCalculatorFormulaLoaded).toBe(true);
+    component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");
+    expect(component.noCalculatorFormulaLoaded).toBe(false);
+
+    const group = new EstimateItemGroupRow("1", "2");
+    component.takeoffCalculatorEstimateItem = group;
+    expect(component.noCalculatorFormulaLoaded).toBe(false);
+    group.groupType = ViewRecGroupType.CombinedTotal;
+    expect(component.noCalculatorFormulaLoaded).toBe(true);
+  });
+ 
   it('should disableFormulaSelect', () => {
     component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");
     component.passTable = new PassTable();

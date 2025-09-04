@@ -1005,6 +1005,12 @@ describe('EstimateComponent', () => {
     });
   });
 
+  it('should refresh combineLikeItems toolbar button on changeView', () => {
+    const spy = spyOn(component.estimateCommands, "queryCommand");
+    component.changeView(ViewInfoKeys.TotalsPage);
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
+  });
+
   xit('should double click row header/cell and F2', () => {
     setupGrid(component);
     setupRows(1, component);

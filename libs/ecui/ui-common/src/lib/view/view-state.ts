@@ -4,7 +4,7 @@ import { FindState } from '../components/find/find-state';
 import { ViewTable } from "./view-table";
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FormatValue } from "@hcworkspace/ecui/utils-common";
-import { GroupMode, ViewConditionInfo, ViewInfo, ViewSortInfo, GrandTotalRowInfo, ViewInfoKeys, CombineLikeItemsInfo } from "./view-info";
+import { GroupMode, ViewConditionInfo, ViewInfo, ViewSortInfo, GrandTotalRowInfo, CombineLikeItemsInfo } from "./view-info";
 import { ColumnInfo, ChangeMethod, ChangeType, ValueToText, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { ViewRec, ViewGroupRec, ViewRecGroupType,  } from './view-rec'
 import { CssStyleOverride, ViewRecManager } from "./view-rec-manager";
@@ -600,7 +600,7 @@ export class ViewState {
     private createFooterRowDataItem() {
         const template = this.viewRecManager.createBlankItem(this.viewRecManager.viewRecTypeId, true);
         if (this.viewRecManager.viewGroupRecFactory) {
-            this._viewRecTotals = this.viewRecManager.viewGroupRecFactory(false, this.viewRecManager.viewGroupRecFactoryParams, template, {}, ViewRecGroupType.GrandTotal);
+            this._viewRecTotals = this.viewRecManager.viewGroupRecFactory(false, this.viewRecManager.viewGroupRecFactoryParams, template, ViewRecGroupType.GrandTotal);
             this._viewRecTotals.groupType = ViewRecGroupType.GrandTotal;
             if (this.descriptionOrNameFieldName)
                 this._viewRecTotals[this.descriptionOrNameFieldName] = this._footerDescriptionOrName;
@@ -749,14 +749,13 @@ export class ViewState {
     }
     
     public viewTableRowsChanged(reason: ViewTableRowsChangedReason): Promise<Array<ViewRow>> {
-        this._viewTable.combineLikeItemsInfo = this.combineLikeItemsInfo;
-
         return new Promise((resolve, reject) => {
             try {
                 const rows =
                     this._viewTable.createSortedAndGroupedRows(this.sorts,
                         this.nonViewInfoConditions,
                         this.conditions,
+                        this.combineLikeItemsInfo,
                         this.grandTotalRowInfo);
 
                 this.updateRows(rows);
@@ -777,13 +776,13 @@ export class ViewState {
     }
 
     public viewTableRowsChangedSync(reason: ViewTableRowsChangedReason): Array<ViewRow> {
-        this._viewTable.combineLikeItemsInfo = this.combineLikeItemsInfo;
         let rows: ViewRow[] = []
         try {
             rows =
                 this._viewTable.createSortedAndGroupedRows(this.sorts,
                     this.nonViewInfoConditions,
                     this.conditions,
+                    this.combineLikeItemsInfo,                    
                     this.grandTotalRowInfo);
 
             this.updateRows(rows);
