@@ -7,7 +7,7 @@ import { CellRange, SelectionMode, CellRangeEventArgs, CellEditEndingEventArgs, 
 import { WjMenu, WjContextMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate } from '@mescius/wijmo.angular2.grid';
 import { of } from 'rxjs';
-import { SelectionCellRange, StateService, UserAppSettingManager, ViewSelection } from '@hcworkspace/ecui/ui-common';
+import { FindCommandNames, SelectionCellRange, StateService, UserAppSettingManager, ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { SpreadsheetComponent } from './spreadsheet.component';
 import { InsertColumnComponent } from './insert-column/insert-column.component';
 import { UnitCustomEditor, UnitEditorComponent } from './unit-editor/unit-editor.component';
@@ -1031,7 +1031,7 @@ describe(SpreadsheetComponent.name, () => {
   });     
 
   describe('menu commands', () => {
-    const commands = [
+    const menuCommands = [
       SpreadsheetColumnCommandNames.EditColumnFormat, 
       SpreadsheetColumnCommandNames.EditColumnLabel,
       SpreadsheetColumnCommandNames.InsertColumnLeft,
@@ -1056,13 +1056,31 @@ describe(SpreadsheetComponent.name, () => {
       SpreadsheetRowCellCommandNames.CollapseRow,
     ];
 
-    commands.forEach((command) => {
+    const nonMenuCommands = [
+      EstimateItemCommandNames.ChooseBox,
+      EstimateItemCommandNames.ChooseCrew,
+      EstimateItemCommandNames.ChooseWbsItem,
+      FindCommandNames.ToggleFind,
+      FindCommandNames.FindNext,
+      FindCommandNames.FindPrevious,
+      FindCommandNames.MatchCase,
+      FindCommandNames.MatchWholeWord,               
+    ];
+
+    menuCommands.forEach((command) => {
       it('should check menu: ' + command, ()=> {
         let item = component.menu.menuItems.find((item) => item.name === command);
         expect(item).toBeDefined();
         expect(item.caption).toBeDefined();
       });
     });
+    
+    nonMenuCommands.forEach((command) => {
+      it('should check menu for things not one: ' + command, ()=> {
+        let item = component.menu.menuItems.find((item) => item.name === command);
+        expect(item).not.toBeDefined();
+      });
+    });    
   });
 
   afterAll(() => {
