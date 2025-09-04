@@ -2,8 +2,7 @@ import { NgModel, ValidationErrors } from '@angular/forms';
 import { TranslocoService, isNumber } from "@jsverse/transloco";
 import { Observable, throwError } from "rxjs";
 import { DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, ProviderUiConfig, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
-import { supportedClientCfgs, UICONFIG_TOKEN } from './common.constants';
-import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { UICONFIG_TOKEN } from './common.constants';
 
 /**
 * Determines the Phase count of the ConnectionType
@@ -431,7 +430,7 @@ export const getSelectionOptionValue = <T>(selectionOptions: Array<SelectionOpti
  * @param auto The string that represents that the device has an auto rating.
  * @returns Returns the name of the device.
  */
-export const getDeviceName = (device: ProtectiveDevice | null, auto: string): string => {
+export const getDeviceName = (device: ProtectiveDevice | null,auto: string,calculatedNominalRating?: number): string => {
   if (device == null) {
     return "";
   }
@@ -477,11 +476,17 @@ export const getDeviceName = (device: ProtectiveDevice | null, auto: string): st
   }
 
   if (!namesAreFalsy && !ratingIsFalsy) {
-    pdName += device.isAutoRating
-      ? auto
-      : (device.rating.toLocaleString(undefined, { useGrouping: true }) + " A");
+    const AMPERE_UNIT = 'A';
+    if (device.isAutoRating) {
+      if (calculatedNominalRating !== undefined && calculatedNominalRating !== null) {
+        pdName += `${auto} [${calculatedNominalRating.toLocaleString(undefined, { useGrouping: true })} ${AMPERE_UNIT}]`;
+      } else {
+        pdName += auto;
+      }
+    } else {
+      pdName += device.rating.toLocaleString(undefined, { useGrouping: true }) + ` ${AMPERE_UNIT}`;
+    }
   }
-
   return pdName;
 }
 

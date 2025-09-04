@@ -5,6 +5,7 @@
         [isInputEnabledValue]="isInputEnabledValue"
         [device]=deviceCombinationEntity.currentState.ocpd [useCase]="lvOcpdUseCase"
         [regulation]="deviceCombinationEntity.options.regulation"
+        [calculatedNominalRating]="deviceCombinationEntity.options?.ocpd?.calculatedNominalRating"
         (addDevice)="onAddDevice($event)" (removeDevice)="onRemoveDevice($event)">
     </mep-electricaldomain-device>
     <mep-electricaldomain-device header="{{t('common.protection.residualCurrentDevice')}}"
@@ -13,14 +14,17 @@
         [ocpdHasRcd]=deviceCombinationEntity.options.ocpd.hasRcd
         [regulation]="deviceCombinationEntity.options.regulation"
         [isInputEnabledValue]="isInputEnabledValue"
+        [calculatedNominalRating]="deviceCombinationEntity.options?.rcdOptions?.calculatedNominalRating"
         (addDevice)="onAddDevice($event)" (removeDevice)="onRemoveDevice($event)">
     </mep-electricaldomain-device>
     <mep-electricaldomain-device header="{{t('common.protection.arcFaultDetectionDevice')}}"
         [deviceType]=CircuitProtectionDeviceType.AddOnAfdd [isDeviceMandatory]=false
         [device]=deviceCombinationEntity.currentState.afdd [useCase]="lvAfddUseCase"
+        
         [ocpdHasAfdd]=deviceCombinationEntity.options.ocpd.hasAfdd
         [regulation]="deviceCombinationEntity.options.regulation"
         [isInputEnabledValue]="isInputEnabledValue"
+        [calculatedNominalRating]="deviceCombinationEntity.options?.afddOptions?.calculatedNominalRating"
         (addDevice)="onAddDevice($event)" (removeDevice)="onRemoveDevice($event)">
     </mep-electricaldomain-device>
 </ng-container>
