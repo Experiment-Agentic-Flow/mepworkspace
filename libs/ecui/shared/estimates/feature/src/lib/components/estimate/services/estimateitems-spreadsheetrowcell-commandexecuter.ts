@@ -46,7 +46,6 @@ import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access"
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ModifyCellsCommand } from './modify-cells-command';
 import { CombineLikeItemsCommand } from './combine-like-items-command';
-import { ModalAdapterIds } from '../../estimate/modal-adapter-ids';
 
 export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
   private readonly _modalAdapters: ModalAdapter[];
@@ -69,9 +68,9 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       viewState,
       clipboard,
       undoRedoStack,
-      userAppSettingManager,
       snackbarService,
-      translation
+      translation,
+      userAppSettingManager
     );
     this.viewState = viewState;
     this.clipboard = clipboard;
