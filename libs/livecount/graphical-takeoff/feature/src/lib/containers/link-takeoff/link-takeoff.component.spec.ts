@@ -74,6 +74,21 @@ describe('LinkTakeoffComponent', () => {
     expect(createComponent().takeoffInProgress()).toBe(sharedGraphicalTakeoffApi.takeoffInProgress());
   });
 
+  describe('isLinkedToEstimatingStep', () => {
+    it('should be undefined if userSettings is undefined', () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(signal(undefined));
+      expect(createComponent().isLinkedToEstimatingStep()).toBeUndefined();
+    });
+    it('should be undefined if userSettings does not have isLinkToEstimatingStep key', () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(signal({ someOtherKey: true }));
+      expect(createComponent().isLinkedToEstimatingStep()).toBeUndefined();
+    });
+    it('should be the value of isLinkToEstimatingStep in userSettings', () => {
+      jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(signal({ isLinkToEstimatingStep: true }));
+      expect(createComponent().isLinkedToEstimatingStep()).toBeTrue();
+    });
+  });
+
   describe('effects', () => {
     describe('takeoffInProgress effect', () => {
       it('should do nothing if takeoffInProgress is undefined', () => {
@@ -107,22 +122,13 @@ describe('LinkTakeoffComponent', () => {
 
         createComponent();
 
+        expect(component.isLinkedToEstimatingStep()).toBeTrue();
         expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith('isLinkToEstimatingStep', true);
         expect(canvasManager.cancelRun).toHaveBeenCalledWith(true);
         expect(sharedGraphicalTakeoffApi.startTakeoff).toHaveBeenCalledWith({
           ...takeoffInProgress,
           isLinkToEstimatingStep: true,
         });
-      });
-    });
-
-    describe('userSettings effect', () => {
-      it('should update local userSettings when userSettingsApi.userSettings change', () => {
-        const userSettings = { ['isLinkToEstimatingStep']: true };
-        jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(signal(userSettings));
-
-        const component = createComponent();
-        expect(component.userSettings).toEqual(userSettings);
       });
     });
   });

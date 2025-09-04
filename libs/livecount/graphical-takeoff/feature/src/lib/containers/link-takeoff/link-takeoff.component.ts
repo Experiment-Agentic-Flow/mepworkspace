@@ -1,4 +1,4 @@
-import { Component, effect } from '@angular/core';
+import { Component, effect, linkedSignal } from '@angular/core';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
@@ -14,11 +14,9 @@ export class LinkTakeoffComponent {
 
   readonly takeoffInProgress = this.sharedGraphicalTakeoffApi.takeoffInProgress;
 
-  // create a local clone of user settings to avoid waiting for saving user settings on server
-  // when call setIsLinkToEstimatingStep function
-  // also, when call setIsLinkToEstimatingStep function the takeoffInProgress effect is trigger but
-  // with old value of user settings - call to server to update user settings is not done yet
-  userSettings: Record<string, any> | undefined = undefined;
+  isLinkedToEstimatingStep = linkedSignal(
+    () => this.userSettingsApi.userSettings()?.[this.IS_LINK_TO_ESTIMATE_STEP_KEY]
+  );
 
   constructor(
     private canvasManager: CanvasManager,
@@ -26,22 +24,16 @@ export class LinkTakeoffComponent {
     private userSettingsApi: UserSettingsApi
   ) {
     effect(() => {
-      this.userSettings = { ...this.userSettingsApi.userSettings() };
-    });
-
-    effect(() => {
       const takeoffInProgress = this.takeoffInProgress();
       if (!takeoffInProgress) {
         return;
       }
 
-      const isLinkedToEstimatingStep = this.userSettings?.[this.IS_LINK_TO_ESTIMATE_STEP_KEY];
-
       if (
-        isLinkedToEstimatingStep !== undefined &&
-        isLinkedToEstimatingStep !== takeoffInProgress.isLinkToEstimatingStep
+        this.isLinkedToEstimatingStep() !== undefined &&
+        this.isLinkedToEstimatingStep() !== takeoffInProgress.isLinkToEstimatingStep
       ) {
-        this.setIsLinkToEstimatingStep(isLinkedToEstimatingStep);
+        this.setIsLinkToEstimatingStep(this.isLinkedToEstimatingStep());
       }
     });
   }
@@ -54,7 +46,7 @@ export class LinkTakeoffComponent {
     const takeoffInProgress = { ...this.sharedGraphicalTakeoffApi.takeoffInProgress() };
     takeoffInProgress.isLinkToEstimatingStep = value;
 
-    this.userSettings[this.IS_LINK_TO_ESTIMATE_STEP_KEY] = value;
+    this.isLinkedToEstimatingStep.set(value);
     this.userSettingsApi.updateUserSettings(this.IS_LINK_TO_ESTIMATE_STEP_KEY, value);
 
     this.canvasManager.cancelRun(true);
