@@ -8,13 +8,15 @@ import { Observable, forkJoin, of, race } from 'rxjs';
 import { ContentListManagementService } from '../../services/content-list-management.service';
 import { Store } from '@ngrx/store';
 import { ErrorMessage } from '@hcworkspace/shared/content/list-management/model';
+import { ListDeletionHandlerProvider } from '../../services/list-deletion-handler-provider.service';
 
 @Injectable()
 export class ContentListEffects {
   constructor(
     private readonly actions$: Actions,
     private store: Store,
-    private contentListManagementService: ContentListManagementService
+    private contentListManagementService: ContentListManagementService,
+    private listDeletionHandlerProvider: ListDeletionHandlerProvider
   ) {}
 
   loadLists$ = createEffect(() =>
@@ -117,22 +119,24 @@ export class ContentListEffects {
       switchMap((action) =>
         race(
           this.existingCategoryEffectsCancelled$,
-          action.listDeletionHandler
-          ? this.contentListManagementService.getDescendantsListIds(action.listId).pipe(
-              switchMap(descendantListIds =>
-                action.listDeletionHandler.canDelete([action.listId, ...descendantListIds]).pipe(
-                  switchMap(canDelete => {
-                    if (canDelete) {
-                      return this.deleteList(action.listId);
-                    } else {
-                      action.listDeletionHandler.deletionRejected.set(true);
-                      return of(ContentListActions.listDeletedRejected());
-                    }
-                  })
+          this.listDeletionHandlerProvider.getCurrentHandler()
+            ? this.contentListManagementService.getDescendantsListIds(action.listId).pipe(
+                switchMap((descendantListIds) =>
+                  this.listDeletionHandlerProvider
+                    .getCurrentHandler()
+                    .canDelete([action.listId, ...descendantListIds])
+                    .pipe(
+                      switchMap((canDelete) => {
+                        if (canDelete) {
+                          return this.deleteList(action.listId);
+                        } else {
+                          return of(ContentListActions.listDeletedRejected());
+                        }
+                      })
+                    )
                 )
               )
-            )
-          : this.deleteList(action.listId)
+            : this.deleteList(action.listId)
         )
       )
     )

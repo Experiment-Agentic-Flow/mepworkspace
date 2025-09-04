@@ -10,3 +10,4 @@ export * from './lib/services/scope.service';
 export * from './lib/services/list-item-resolver-provider.service';
 export * from './lib/adapters/list-management-search-adapter.factory';
 export * from './lib/adapters/list-management-search.adapter';
+export * from './lib/services/list-deletion-handler-provider.service';

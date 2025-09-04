@@ -1,4 +1,4 @@
-import { Component, effect, Inject, Input, signal, Signal } from '@angular/core';
+import { Component, Inject, Input, Signal } from '@angular/core';
 import { AngularSplitModule } from 'angular-split';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { cloneDeep } from 'lodash';
@@ -19,8 +19,6 @@ import { DxPopupModule } from 'devextreme-angular';
 import { DropDownButtonItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { AssembliesListDeletionHandler } from '../../services/assemblies-list-deletion-handler';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Component({
   selector: 'mep-assemblies',
@@ -40,7 +38,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
       multi: true,
-    }
+    },
   ],
 })
 export class AssembliesComponent {
@@ -53,8 +51,7 @@ export class AssembliesComponent {
   categories = ['Estimating:Assemblies'];
   customAddActions: DropDownButtonItem[] = [];
   showDesignationsAutoCreate: boolean = false;
-  private translationScope: ProviderScope | undefined;
-  listDeletionHandler: AssembliesListDeletionHandler;
+  translationScope: ProviderScope | undefined;
 
   @Input() assemblyCategory: string;
 
@@ -70,11 +67,8 @@ export class AssembliesComponent {
     private translocoService: TranslocoService,
     private aiDesignationsFacade: AiDesignationsFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private assembliesListDeletionHandler: AssembliesListDeletionHandler,
-     private toastService: MepToastService,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]
   ) {
-    this.listDeletionHandler = this.assembliesListDeletionHandler;
     this.contentListManagementApi.showOrderedContent();
     this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
@@ -93,13 +87,6 @@ export class AssembliesComponent {
     });
 
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
-
-     effect(() => {
-      if (this.listDeletionHandler.deletionRejected()) {
-        this.toastService.error(this.translocoService.translate(`${featureScopeName}.listDeletionRejected`), '', 6000);
-        this.listDeletionHandler.deletionRejected = signal(false);
-      }
-    });
   }
 
   ngOnInit() {
