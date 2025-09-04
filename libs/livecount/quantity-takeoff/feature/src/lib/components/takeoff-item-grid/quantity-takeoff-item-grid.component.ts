@@ -286,14 +286,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         this.endCustomLoading();
       });
 
-    this.stateService.isApplicationSettingsGroupExists$
+    this.mepGridViewsApiService.isApplicationSettingsGroupExists$
       .pipe(
         filter((exists) => exists !== undefined),
         take(1)
       )
       .subscribe((exists) => {
         if (exists) {
-          this.stateService.getAllMepGridViews();
+          this.mepGridViewsApiService.getAllMepGridViews();
         } else {
           this.stateService.setSelectedView(this.defaultView);
         }
@@ -944,7 +944,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   saveCurrentGridState() {
-    this.stateService.updateMepGridView(this.selectedView.id, 'Value', {
+    this.mepGridViewsApiService.updateMepGridView(this.selectedView.id, 'Value', {
       gridConfig: this.currentGridStateInfo,
       inactiveColumnsInfo: this.inactiveColumnsList?.map((col) => col.id),
     });

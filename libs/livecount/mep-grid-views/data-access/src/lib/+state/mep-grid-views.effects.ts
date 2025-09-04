@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { createEffect, Actions, ofType } from '@ngrx/effects';
 import { of } from 'rxjs';
 import { switchMap, catchError, filter, withLatestFrom, map, mergeMap, take } from 'rxjs/operators';
@@ -9,22 +9,46 @@ import {
   ApplicationSettingsGroupService,
 } from '@hcworkspace/shared/platform/application-settings-group/data-access';
 import { USER_SELECTED_VIEW, View } from '@hcworkspace/livecount/mep-grid-views/model';
-import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { Store } from '@ngrx/store';
+import { ENVIRONMENT_APPLICATION_ID } from '@hcworkspace/shared/platform/tokens';
+import { LicenseApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { MEP_GRID_VIEWS_FEATURE_KEY } from './mep-grid-views.reducer';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
+
 @Injectable()
 export class MepGridViewsEffects {
+  viewSettingsGroupKey: string;
   constructor(
     private actions$: Actions,
     private applicationSettingsGroupService: ApplicationSettingsGroupService,
+    @Inject(ENVIRONMENT_APPLICATION_ID) private applicationId: string,
+    private readonly licenseApi: LicenseApi,
+    private readonly authenticateApi: AuthenticateApi,
+    private readonly estimateApi: EstimatesApi,
     private sessionStorage: SessionStorageService,
     private readonly store: Store
-  ) {}
+  ) {
+    this.estimateApi.selectedEstimateId$
+      .pipe(
+        withLatestFrom(this.authenticateApi.userId$, this.licenseApi.licenseAccountId$),
+        map(([estimateId, userId, customerId, ,]) => {
+          if (customerId && userId && estimateId) {
+            return `${customerId}.${this.applicationId}.${userId}.${estimateId}.${MEP_GRID_VIEWS_FEATURE_KEY}`;
+          }
+        })
+      )
+      .subscribe((viewSettingsGroupKey) => {
+        this.viewSettingsGroupKey = viewSettingsGroupKey;
+      });
+  }
 
   getAllMepGridViews$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepGridViewsActions.getAllMepGridViews),
       switchMap((action) => {
-        return this.applicationSettingsGroupService.getAllApplicationSettingsGroups(action.groupKey).pipe(
+        return this.applicationSettingsGroupService.getAllApplicationSettingsGroups(this.viewSettingsGroupKey).pipe(
           map((data) => data.map((group) => this.settingsGroupToView(group)).filter((view) => !view.isDefaultView)),
           switchMap((views) => of(MepGridViewsActions.getAllMepGridViewsSuccess({ views }))),
           catchError((error) => of(MepGridViewsActions.getAllMepGridViewsFailure({ error })))
@@ -52,10 +76,10 @@ export class MepGridViewsEffects {
   saveMepGridView$ = createEffect(() =>
     this.actions$.pipe(
       ofType(MepGridViewsActions.saveMepGridView),
-      filter(action => !action.view?.isDefaultView),
+      filter((action) => !action.view?.isDefaultView),
       switchMap((action) => {
         return this.applicationSettingsGroupService
-          .saveApplicationSettingsGroup(action.groupKey, this.viewToSettingsGroup(action.view))
+          .saveApplicationSettingsGroup(this.viewSettingsGroupKey, this.viewToSettingsGroup(action.view))
           .pipe(
             switchMap((data: any) => {
               return of(MepGridViewsActions.saveMepGridViewSuccess({ view: this.settingsGroupToView(data) }));
@@ -72,14 +96,16 @@ export class MepGridViewsEffects {
     this.actions$.pipe(
       ofType(MepGridViewsActions.getMepGridViewById),
       switchMap((action) => {
-        return this.applicationSettingsGroupService.getApplicationSettingById(action.groupKey, action.id).pipe(
-          switchMap((data) => {
-            return of(MepGridViewsActions.getMepGridViewByIdSuccess({ view: this.settingsGroupToView(data) }));
-          }),
-          catchError((error) => {
-            return of(MepGridViewsActions.getMepGridViewByIdFailure({ error }));
-          })
-        );
+        return this.applicationSettingsGroupService
+          .getApplicationSettingById(this.viewSettingsGroupKey, action.id)
+          .pipe(
+            switchMap((data) => {
+              return of(MepGridViewsActions.getMepGridViewByIdSuccess({ view: this.settingsGroupToView(data) }));
+            }),
+            catchError((error) => {
+              return of(MepGridViewsActions.getMepGridViewByIdFailure({ error }));
+            })
+          );
       })
     )
   );
@@ -89,7 +115,7 @@ export class MepGridViewsEffects {
       ofType(MepGridViewsActions.updateMepGridView),
       switchMap((action) => {
         return this.applicationSettingsGroupService
-          .updateApplicationSettingById(action.groupKey, action.id, action.propertyPath, action.value)
+          .updateApplicationSettingById(this.viewSettingsGroupKey, action.id, action.propertyPath, action.value)
           .pipe(
             switchMap((data) => {
               return of(MepGridViewsActions.updateMepGridViewSuccess({ view: this.settingsGroupToView(data) }));
@@ -106,15 +132,17 @@ export class MepGridViewsEffects {
     this.actions$.pipe(
       ofType(MepGridViewsActions.deleteMepGridView),
       switchMap((action) => {
-        return this.applicationSettingsGroupService.deleteApplicationSettingById(action.groupKey, action.id).pipe(
-          withLatestFrom(this.store.select(MepGridViewsSelectors.getViewById(action.id))),
-          switchMap(([_, deletedView]) => {
-            return of(MepGridViewsActions.deleteMepGridViewSuccess({ deletedView }));
-          }),
-          catchError((error) => {
-            return of(MepGridViewsActions.deleteMepGridViewFailure({ error }));
-          })
-        );
+        return this.applicationSettingsGroupService
+          .deleteApplicationSettingById(this.viewSettingsGroupKey, action.id)
+          .pipe(
+            withLatestFrom(this.store.select(MepGridViewsSelectors.getViewById(action.id))),
+            switchMap(([_, deletedView]) => {
+              return of(MepGridViewsActions.deleteMepGridViewSuccess({ deletedView }));
+            }),
+            catchError((error) => {
+              return of(MepGridViewsActions.deleteMepGridViewFailure({ error }));
+            })
+          );
       })
     )
   );
@@ -123,7 +151,7 @@ export class MepGridViewsEffects {
     this.actions$.pipe(
       ofType(MepGridViewsActions.checkIsApplicationSettingsGroupExists),
       switchMap((action) => {
-        return this.applicationSettingsGroupService.isApplicationSettingsGroupExists(action.groupKey).pipe(
+        return this.applicationSettingsGroupService.isApplicationSettingsGroupExists(this.viewSettingsGroupKey).pipe(
           switchMap((data) => {
             return of(MepGridViewsActions.checkIsApplicationSettingsGroupExistsSuccess({ isExists: data }));
           }),
@@ -142,7 +170,7 @@ export class MepGridViewsEffects {
       name: settingsGroup.settingName,
       gridConfig: settingsGroup.value.gridConfig,
       isDefaultView: settingsGroup.value.isDefaultView,
-      inactiveColumnsInfo: settingsGroup.value.inactiveColumnsInfo || [], 
+      inactiveColumnsInfo: settingsGroup.value.inactiveColumnsInfo || [],
     };
   }
 

@@ -6,9 +6,8 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { MEP_GRID_VIEWS_FEATURE_KEY, MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
-import { map, withLatestFrom } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
+import { MepGridViewsFacade } from '@hcworkspace/livecount/mep-grid-views/data-access';
+
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { CustomerFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
@@ -24,7 +23,6 @@ export class QuantityTakeoffFeatureStateService extends StateService {
   isAnnotationGroupDeleted$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupDeleted$;
   isAnnotationGroupDeletionFailed$: Observable<boolean> = this.annotationsFacade.isAnnotationGroupError$;
   annotationsSaved$ = this.annotationsFacade.annotationsSaved$;
-  viewSettingsGroupKey: string;
   views$: Observable<View[]> = this.mepGridViewsFacade.views$;
   selectedView$: Observable<View> = this.mepGridViewsFacade.selectedView$;
   isGridViewUpdated$: Observable<boolean> = this.mepGridViewsFacade.isGridViewUpdated$;
@@ -43,24 +41,10 @@ export class QuantityTakeoffFeatureStateService extends StateService {
     private estimatesFacade: EstimatesFacade,
     private drawingsFacade: DrawingsFacade,
     private mepGridViewsFacade: MepGridViewsFacade,
-    private customerFacade: CustomerFacade,
     private modelsFacade: ModelsFacade
   ) {
     super();
     this.userId$ = this.mepAuthenticateFacade.userId$;
-
-    this.customerFacade.selectedCustomerId$
-      .pipe(
-        withLatestFrom(this.mepAuthenticateFacade.userId$),
-        map(([customerId, userId]) => {
-          if (customerId && userId) {
-            return `${customerId}.${environment.applicationId}.${userId}.${MEP_GRID_VIEWS_FEATURE_KEY}`;
-          }
-        })
-      )
-      .subscribe((viewSettingsGroupKey) => {
-        this.viewSettingsGroupKey = viewSettingsGroupKey;
-      });
 
     combineLatest([this.drawingsFacade.allActiveDrawings$, this.modelsFacade.models$]).subscribe(
       ([drawings, models]) => {
@@ -82,25 +66,10 @@ export class QuantityTakeoffFeatureStateService extends StateService {
     this.annotationsFacade.deleteAnnotationGroupsByItemIds(quantityTakeoffIds);
   }
 
-  getAllMepGridViews() {
-    this.mepGridViewsFacade.getAllMepGridViews(this.viewSettingsGroupKey);
-  }
-
-  saveMepGridView(view: View) {
-    this.mepGridViewsFacade.saveMepGridView(this.viewSettingsGroupKey, view);
-  }
-
-  updateMepGridView(id: string, propertyPath: string, value: any) {
-    this.mepGridViewsFacade.updateMepGridView(this.viewSettingsGroupKey, id, propertyPath, value);
-  }
-
   setSelectedView(view: View) {
     this.mepGridViewsFacade.setSelectedView(view);
   }
 
-  checkApplicationSettingsGroupExists() {
-    this.mepGridViewsFacade.checkApplicationSettingsGroupExists(this.viewSettingsGroupKey);
-  }
   getAllDocumentNames() {
     return this.allDocumentNames;
   }

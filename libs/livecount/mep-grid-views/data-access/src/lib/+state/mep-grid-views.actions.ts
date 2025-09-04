@@ -1,15 +1,9 @@
 import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { createAction, props } from '@ngrx/store';
 
-export const showCreateViewDialog = createAction(
-  '[MepGridViews] Show Create View Dialog',
-  props<{ show: boolean }>()
-);
+export const showCreateViewDialog = createAction('[MepGridViews] Show Create View Dialog', props<{ show: boolean }>());
 
-export const saveMepGridView = createAction(
-  '[MepGridViews] Save Mep Grid View',
-  props<{ groupKey: string; view: View }>()
-);
+export const saveMepGridView = createAction('[MepGridViews] Save Mep Grid View', props<{ view: View }>());
 
 export const saveMepGridViewSuccess = createAction(
   '[MepGridViews] Save Mep Grid View Success',
@@ -33,10 +27,7 @@ export const getAllMepGridViewsFailure = createAction(
   props<{ error: any }>()
 );
 
-export const getMepGridViewById = createAction(
-  '[MepGridViews] Get Mep Grid View By Id',
-  props<{ groupKey: string; id: string }>()
-);
+export const getMepGridViewById = createAction('[MepGridViews] Get Mep Grid View By Id', props<{ id: string }>());
 
 export const getMepGridViewByIdSuccess = createAction(
   '[MepGridViews] Get Mep Grid View By Id Success',
@@ -50,7 +41,7 @@ export const getMepGridViewByIdFailure = createAction(
 
 export const updateMepGridView = createAction(
   '[MepGridViews] Update Mep Grid View',
-  props<{ groupKey: string; id: string; propertyPath: string; value: any }>()
+  props<{ id: string; propertyPath: string; value: any }>()
 );
 
 export const updateMepGridViewSuccess = createAction(
@@ -63,10 +54,7 @@ export const updateMepGridViewFailure = createAction(
   props<{ error: any }>()
 );
 
-export const deleteMepGridView = createAction(
-  '[MepGridViews] Delete Mep Grid View',
-  props<{ groupKey: string; id: string }>()
-);
+export const deleteMepGridView = createAction('[MepGridViews] Delete Mep Grid View', props<{ id: string }>());
 
 export const deleteMepGridViewSuccess = createAction(
   '[MepGridViews] Delete Mep Grid View Success',
@@ -78,32 +66,21 @@ export const deleteMepGridViewFailure = createAction(
   props<{ error: any }>()
 );
 
-export const setSelectedView = createAction(
-  '[MepGridViews] Set Selected View',
-  props<{ view: View }>()
-);
+export const setSelectedView = createAction('[MepGridViews] Set Selected View', props<{ view: View }>());
 
 export const checkIsApplicationSettingsGroupExists = createAction(
-  '[MepGridViews] Check Is Application Settings Group Exists',
-  props<{ groupKey: string }>()
+  '[MepGridViews] Check Is Application Settings Group Exists'
 );
 
 export const checkIsApplicationSettingsGroupExistsSuccess = createAction(
   '[MepGridViews] Check Is Application Settings Group Exists Success',
   props<{ isExists: boolean }>()
 );
-
 export const checkIsApplicationSettingsGroupExistsFailure = createAction(
   '[MepGridViews] Check Is Application Settings Group Exists Failure',
   props<{ error: any }>()
 );
 
-export const setIsGridUpdated = createAction(
-  '[MepGridViews] Set IsGridUpdated',
-  props<{ isUpdated: boolean }>()
-);
+export const setIsGridUpdated = createAction('[MepGridViews] Set IsGridUpdated', props<{ isUpdated: boolean }>());
 
-export const setDefaultView = createAction(
-  '[MepGridViews] Set Default View',
-  props<{ defaultView: View }>()
-);
+export const setDefaultView = createAction('[MepGridViews] Set Default View', props<{ defaultView: View }>());

@@ -41,28 +41,28 @@ export class MepGridViewsFacade {
     this.store.dispatch(MepGridViewsActions.getAllMepGridViews({ groupKey }));
   }
 
-  saveMepGridView(groupKey: string, view: View) {
-    this.store.dispatch(MepGridViewsActions.saveMepGridView({ groupKey, view }));
+  saveMepGridView(view: View) {
+    this.store.dispatch(MepGridViewsActions.saveMepGridView({ view }));
   }
 
-  getMepGridViewById(groupKey: string, id: string) {
-    this.store.dispatch(MepGridViewsActions.getMepGridViewById({ groupKey, id }));
+  getMepGridViewById(id: string) {
+    this.store.dispatch(MepGridViewsActions.getMepGridViewById({ id }));
   }
 
-  updateMepGridView(groupKey: string, id: string, propertyPath: string, value: any) {
-    this.store.dispatch(MepGridViewsActions.updateMepGridView({ groupKey, id, propertyPath, value }));
+  updateMepGridView(id: string, propertyPath: string, value: any) {
+    this.store.dispatch(MepGridViewsActions.updateMepGridView({ id, propertyPath, value }));
   }
 
-  deleteMepGridView(groupKey: string, id: string) {
-    this.store.dispatch(MepGridViewsActions.deleteMepGridView({ groupKey, id }));
+  deleteMepGridView(id: string) {
+    this.store.dispatch(MepGridViewsActions.deleteMepGridView({ id }));
   }
 
   setSelectedView(view: View) {
     this.store.dispatch(MepGridViewsActions.setSelectedView({ view }));
   }
 
-  checkApplicationSettingsGroupExists(groupKey: string) {
-    this.store.dispatch(MepGridViewsActions.checkIsApplicationSettingsGroupExists({ groupKey }));
+  checkApplicationSettingsGroupExists() {
+    this.store.dispatch(MepGridViewsActions.checkIsApplicationSettingsGroupExists());
   }
 
   setIsGridUpdated(isUpdated: boolean){

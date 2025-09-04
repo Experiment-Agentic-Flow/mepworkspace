@@ -10,7 +10,7 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
   selector: 'mep-create-view',
   templateUrl: './create-view.component.html',
   styleUrls: ['./create-view.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CreateViewComponent implements OnInit {
   @Input() gridState: any;
@@ -18,7 +18,6 @@ export class CreateViewComponent implements OnInit {
 
   createViewForm: FormGroup;
   views: View[] = [];
-  viewSettingsGroupKey: string;
   private unsubscribe$ = new Subject<void>();
 
   constructor(
@@ -41,14 +40,6 @@ export class CreateViewComponent implements OnInit {
         this.views = views;
       });
 
-    this.stateService.viewSettingsGroupKey$
-      .pipe(
-        takeUntil(this.unsubscribe$),
-        filter((viewSettingsGroupKey) => !!viewSettingsGroupKey)
-      )
-      .subscribe((viewSettingsGroupKey) => {
-        this.viewSettingsGroupKey = viewSettingsGroupKey;
-      });
   }
 
   ngOnDestroy() {
@@ -72,10 +63,10 @@ export class CreateViewComponent implements OnInit {
       id: null,
       name: this.createViewForm.value.name,
       gridConfig: this.gridState,
-      inactiveColumnsInfo: this.inactiveColumnsInfo
+      inactiveColumnsInfo: this.inactiveColumnsInfo,
     };
 
-    this.mepGridViewsFacade.saveMepGridView(this.viewSettingsGroupKey, view);
+    this.mepGridViewsFacade.saveMepGridView(view);
     this.mepGridViewsFacade.showCreateViewDialog(false);
     this.stateService.setGridEdited(false);
   }

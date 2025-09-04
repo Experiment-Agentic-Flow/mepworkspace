@@ -22,7 +22,6 @@ export abstract class StateService {
   abstract views$: Observable<View[]>;
   abstract selectedView$: Observable<View>;
   abstract isGridViewUpdated$: Observable<boolean>;
-  abstract isApplicationSettingsGroupExists$: Observable<boolean>;
   abstract activeDrawing$: Observable<Drawing>;
   abstract loadAnnotationsForDrawing(drawingId: string);
   abstract saveAnnotationGroups(annotationGroups: AnnotationGroupSaveObject[]);
@@ -30,11 +29,7 @@ export abstract class StateService {
 
   abstract loadSelectedViewGridConfig;
   abstract showCreateViewDialog(show: boolean);
-  abstract getAllMepGridViews();
-  abstract saveMepGridView(view: View);
-  abstract updateMepGridView(id: string, propertyPath: string, value: any);
   abstract setSelectedView(view: View);
-  abstract checkApplicationSettingsGroupExists();
   abstract setIsGridUpdated(isUpdated: boolean);
   abstract getAllDocumentNames();
 }
