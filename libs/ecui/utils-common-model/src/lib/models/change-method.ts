@@ -7,6 +7,7 @@ export enum ChangeMethod {
   CellFillUp = "CellFillUp",
   CellDelete = "CellDelete",
   CellCut = "CellCut",
+  CellModify = "CellModify",
   Initialize = "Initialize",
   RowCut = "RowCut",
   RowPaste = "RowPaste",
