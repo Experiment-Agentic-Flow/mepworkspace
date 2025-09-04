@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output} from '@angular/core';
+import { Component, effect, EventEmitter, Output} from '@angular/core';
 import { DxListModule } from 'devextreme-angular';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CommonModule } from '@angular/common';
@@ -39,22 +39,33 @@ export class DesignationsAutoCreateComponent {
   readonly activeAnnotations$ = of([]);
   readonly showPreviewPanel = this.aiDesignationsFacade.showAISchedulesPreviewPanel;
   readonly selectedDrawing = this.aiDesignationsFacade.aiSelectedDrawing;
-
+  
   userId: string = null;
   userName: string = null;
   defaultUserSettings = {
     userId: this.authenticateApi.userId(),
     userName: this.authenticateApi.userName(),
   }
-
-  createDesignationsButtonDisabled = true;
+  
+  aiScheduleTitle: string = '';
+  createDesignationsButtonDisabled: boolean = true;
+  getAiSchedulesSuccess: boolean = false;
 
   constructor(
     private aiDesignationsFacade: AiDesignationsFacade,
     private authenticateApi: AuthenticateApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private estimatesApi: EstimatesApi,
-  ) { }
+  ) {
+    effect(() => {
+      const aiSchedules = this.aiDesignationsFacade.aiSchedules();
+      const success = aiSchedules && aiSchedules.length > 0;
+
+      this.aiScheduleTitle = success ? aiSchedules[0].name : '';
+      this.getAiSchedulesSuccess = success;
+      this.createDesignationsButtonDisabled = !success;
+    });
+  }
 
   onSelectedDrawingChanged(drawing: Drawing | null) {
     this.aiDesignationsFacade.aiDrawingSelected(drawing);
@@ -70,6 +81,7 @@ export class DesignationsAutoCreateComponent {
   }
 
   onSelectionRectangleSubmit(e) {
+    this.getAiSchedulesSuccess = false;
     console.log('snapshotUrl', e.drawingSnapshotUrl);
 
     this.aiDesignationsFacade.onScheduleSelected({

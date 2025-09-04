@@ -13,6 +13,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { AiDesignationsPreviewPanelComponent } from '../../components/ai-designations-preview-panel/ai-designations-preview-panel.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AISchedule } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('DesignationsAutoCreateComponent ', () => {
   let component: DesignationsAutoCreateComponent;
@@ -36,6 +37,7 @@ describe('DesignationsAutoCreateComponent ', () => {
     aiDesignationsFacade = MockService(AiDesignationsFacade, {
       showAISchedulesPreviewPanel: signal(false),
       aiSelectedDrawing: signal(null),
+      aiSchedules: signal([]),
     });
 
      estimatesApi = MockService(EstimatesApi, {
@@ -100,6 +102,46 @@ describe('DesignationsAutoCreateComponent ', () => {
       initComponent();
       expect(component.defaultUserSettings.userId).toBe('test-user-id');
       expect(component.defaultUserSettings.userName).toBe('Test User');
+    });
+  });
+
+  describe('Constructor effect', () => {
+    it('should update getAiSchedulesSuccess and createDesignationsButtonDisabled when aiSchedules changes', () => {
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      const fixture = TestBed.createComponent(DesignationsAutoCreateComponent);
+      const component = fixture.componentInstance;
+
+      const aiSchedules: AISchedule[] = [{id: 'test', drawingId: 'drawing1', designations: [], name: 'Schedule 1'}];
+
+      expect(component.getAiSchedulesSuccess).toBe(false);
+      expect(component.createDesignationsButtonDisabled).toBe(true);
+
+      jest.spyOn(aiDesignationsFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+
+      fixture.detectChanges();
+
+      expect(component.aiScheduleTitle).toBe('Schedule 1');
+      expect(component.getAiSchedulesSuccess).toBe(true);
+      expect(component.createDesignationsButtonDisabled).toBe(false);
+    });
+
+    it('should update aiScheduleTitle to empty string when aiSchedules is empty', () => {
+      const aiDesignationsFacade = TestBed.inject(AiDesignationsFacade);
+      const fixture = TestBed.createComponent(DesignationsAutoCreateComponent);
+      const component = fixture.componentInstance;
+
+      const aiSchedules: AISchedule[] = [];
+
+      expect(component.getAiSchedulesSuccess).toBe(false);
+      expect(component.createDesignationsButtonDisabled).toBe(true);
+
+      jest.spyOn(aiDesignationsFacade, 'aiSchedules').mockReturnValue(aiSchedules);
+
+      fixture.detectChanges();
+
+      expect(component.aiScheduleTitle).toBe('');
+      expect(component.getAiSchedulesSuccess).toBe(false);
+      expect(component.createDesignationsButtonDisabled).toBe(true);
     });
   });
 
@@ -244,6 +286,7 @@ describe('DesignationsAutoCreateComponent ', () => {
           estimateId: '456'
         });
         expect(consoleSpy).toHaveBeenCalledWith('snapshotUrl', 'mock-drawing-snapshot-url');
+        expect(component.getAiSchedulesSuccess).toBe(false);
 
          // Clean up
         consoleSpy.mockRestore();

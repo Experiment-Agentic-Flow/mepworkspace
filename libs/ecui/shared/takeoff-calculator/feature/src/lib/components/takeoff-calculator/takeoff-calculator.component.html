@@ -1,6 +1,29 @@
 <div *transloco="let tl" class="hidescrollbar takeoff-calculator-container" [style.height]="componentHeight">
     <div *ngIf="variablesList && ! (isLoading || ! (takeoffCalculatorEstimateItem || formula)); else noCalculator">
       
+      @if (showAutoLinkSwitch)
+      {
+      <div class="row align-items-center" style="cursor:pointer" >
+        <div class="col-auto">
+          <div id="autoLinkSwitch" class="toggle-button"  tabindex="0" click-on-enter-or-space
+            (click)="onAutoLinkClicked()">
+            @if (autoLinkEnabled)
+            {
+            <i class="ticons ticons-toggle_on toggle-button-on"></i>
+            }
+            @else 
+            {
+            <i class="ticons ticons-toggle_off toggle-button-off"></i>
+            }
+          </div>          
+        </div>
+        <div class="col-auto ml-1 mt-1" (click)="onAutoLinkClicked()">          
+          <span id="autoLinkSwitch-label">
+            {{ tl('takeoffCalculator.autoLinkCheckboxLabel') }}
+          </span>          
+        </div>
+      </div>           
+      }
       <div *ngIf="itemTitleVisible" class="row">
         <div class="col-4">
           <span class="item-details">{{takeoffCalculatorEstimateItem.code}}</span>
@@ -74,64 +97,73 @@
       }
       <div #variableField id="variableField" class="col" style="overflow: auto; align-items: flex-start;" [style.height]="heightOfVariablesList()">
         <div *ngFor="let item of variablesList; let ix = index" style="padding-top: 10px; height: auto">
-          <div *ngIf=" ! hideVariables" class="row">
-            <div [ngClass]="showLinkButtons ? 'col-9' : 'col-12'" style="margin-bottom: 6px">
-              <text-input
-                [id]="item.id"
-                [textInput]="item.textInputLogic"
-                [includeMagicLabel]="true"
-                [label]="item.variable.name"
-                [alwaysShowLabel]="true"
-                placeHolder=""
-                [maxLength]=""
-                [title]="item.toolTip"
-                [isBubbleErrorToolTip]="true"
-                [leftIcon]="item.linked ? item.linkedIcon : ''"
-                [leftIconFontSize]="20" 
-                [rightLabel]="true"
-                [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : missingUnitPlaceholderText"
-                [isRightLabelReadOnly]="true"
-                [rightTextTitle]="item.variable.unit"
-                rightTextSize="12px"
-                [isCssMedium]="true"
-                [restoreFocusOnError]="false"
-                [isReadOnly]="item.linked"
-                (focus)="onFocusVariable(item)"
-                (inputTextChanged)="onEnteringVariableValue($event, item)"
-                (editingComplete)="onChangeVariableValue(item)"
-              >
-              </text-input>
+          @if (!hideVariables)
+          {
+            <div class="row justify-content-between align-items-end mb-1">
+              <div [ngClass]="(showLinkButtons || showShowLinkedButtons) ? 'col-9' : 'col-12'">
+                <text-input
+                  [id]="item.id"
+                  [textInput]="item.textInputLogic"
+                  [includeMagicLabel]="true"
+                  [label]="item.variable.name"
+                  [alwaysShowLabel]="true"
+                  [placeHolder]="getVariablePlaceholder(item)"
+                  [isReadOnly]="getVariableIsReadonly(item)"
+                  [maxLength]=""
+                  [title]="item.toolTip"
+                  [isBubbleErrorToolTip]="true"
+                  [leftIcon]="getVariableAutoLinkIcon(item)"
+                  [leftIconFontSize]="20" 
+                  [rightLabel]="true"
+                  [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : missingUnitPlaceholderText"
+                  [isRightLabelReadOnly]="true"
+                  [rightTextTitle]="item.variable.unit"
+                  rightTextSize="12px"
+                  [isCssMedium]="true"
+                  [restoreFocusOnError]="false"
+                  [isReadOnly]="item.linked"
+                  (focus)="onFocusVariable(item)"
+                  (inputTextChanged)="onEnteringVariableValue($event, item)"
+                  (editingComplete)="onChangeVariableValue(item)"
+                >
+                </text-input>
+              </div>
+              @if (showVariableLinkButton(item))
+              {
+                <div class="col ml-1">
+                  <icon-button [id]="item.id + 'link-button'"
+                    [icon]="item.linked ? 'link_remove' : 'link_add'" 
+                    title="{{tl(item.linked ? 'takeoffCalculator.clickToUnlink' : 'takeoffCalculator.clickToLink')}}" 
+                    [disabled]="item.linked ? false : (autoLinkEnabled && !selectedAnnotationGroup)"
+                    (onButton)="item.linked ? onUnlinkButtonClick(item) : onLinkButtonClick(item)">
+                  </icon-button>
+                </div>
+              }
+              @if (item.isLinkable && showShowLinkedButtons)
+              {
+                <div class="col">
+                  <icon-button [id]="item.id + 'showlink-button'"
+                    icon="eye_visibility" 
+                    title="{{tl('takeoffCalculator.showLink')}}"
+                    [disabled]="!item.linked"
+                    (onButton)="onShowLinkButtonClick(item)">
+                  </icon-button>
+                </div>
+              }
+              <div
+                *ngIf="
+                  variablesList.length < 5 &&
+                  variablesList.length - 1 == ix &&
+                  ((item.textInputLogic.hasError && item.textInputLogic.focused) || item.textInputLogic.hoverErrorIcon)
+                "
+                style="height: 80px"
+              ></div>
+              <div
+                *ngIf="variablesList.length >= 5 && variablesList.length - 1 == ix && item.textInputLogic.hasError"
+                style="height: 80px"
+              ></div>
             </div>
-          <div *ngIf="item.isLinkable && showLinkButtons" class="col-1" style="padding-top: 25px">
-            <icon-button [id]="item.id + 'link-button'"
-              [icon]="item.linked ? 'link_remove' : 'link_add'" 
-              title="{{tl(item.linked ? 'takeoffCalculator.clickToUnlink' : 'takeoffCalculator.clickToLink')}}" 
-              [disabled]="!canLinkVariables"
-              [disabledColor]="!canLinkVariables ? '#006638' : undefined" 
-              (onButton)="item.linked ? onUnlinkButtonClick(item) : onLinkButtonClick(item)">
-            </icon-button>
-          </div>
-          <div *ngIf="item.isLinkable && showLinkButtons" class="col-1" style="padding-top: 25px">
-            <icon-button [id]="item.id + 'showlink-button'"
-              icon="eye_visibility" 
-              title="{{tl('takeoffCalculator.showLink')}}"
-              [disabled]="!canLinkVariables || !item.linked"
-              (onButton)="onShowLinkButtonClick(item)">
-            </icon-button>
-          </div>
-          <div
-            *ngIf="
-              variablesList.length < 5 &&
-              variablesList.length - 1 == ix &&
-              ((item.textInputLogic.hasError && item.textInputLogic.focused) || item.textInputLogic.hoverErrorIcon)
-            "
-            style="height: 80px"
-          ></div>
-          <div
-            *ngIf="variablesList.length >= 5 && variablesList.length - 1 == ix && item.textInputLogic.hasError"
-            style="height: 80px"
-          ></div>
-        </div>
+          }
         </div>
       </div>
   
@@ -169,6 +201,8 @@
             </div>
           </div>
         </div>
+      </div>
+      <div class="row">
         <div class="col">
           <div *ngIf="takeoffCalculatorState.errorMessage" class="row justify-content-between" style="margin-top: 10px; font-size: 15px">
             <div class="col">
@@ -202,24 +236,27 @@
               </div>
             </div>
           </div>
-          <div *ngIf="showPassRemark" class="row" style="padding-top: 10px"  #passRemark id="remark">
-            <div class="col-12">
-              <text-input
-                id="passRemark"
-                [textInput]="passRemarkLogic"
-                [includeMagicLabel]="true"
-                [label]="tl('takeoffCalculator.passRemark')"
-                [alwaysShowLabel]="true"
-                [placeHolder]="tl('optionalPlaceholder')"
-                [maxLength]=""
-                [isCssMedium]="true"
-                [restoreFocusOnError]="false"
-                (editingComplete)="onChangeRemark()"                  
-              >
-              </text-input>
-            </div>
-          </div>
-
+        </div>
+      </div>
+      <div *ngIf="showPassRemark" class="row" style="padding-top: 10px"  #passRemark id="remark">
+        <div class="col-12">
+          <text-input
+            id="passRemark"
+            [textInput]="passRemarkLogic"
+            [includeMagicLabel]="true"
+            [label]="tl('takeoffCalculator.passRemark')"
+            [alwaysShowLabel]="true"
+            [placeHolder]="tl('optionalPlaceholder')"
+            [maxLength]=""
+            [isCssMedium]="true"
+            [restoreFocusOnError]="false"
+            (editingComplete)="onChangeRemark()"                  
+          >
+          </text-input>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
           <div *ngIf="showAddSubButtons && (!takeoffCalculatorState.formulaNotFound || takeoffCalculatorState.isAssemblyHeader)"
             class="row"
             #addSubtractButton

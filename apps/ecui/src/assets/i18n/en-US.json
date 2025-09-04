@@ -899,6 +899,7 @@
     "cellFillUp": "by filling up",
     "cellDelete": "by deleting",
     "cellCut": "by cutting",
+    "cellModify": "by modifying",
     "rowPaste": "by pasting",
     "rowPasteInsert": "by paste inserting",
     "rowAdd": "by adding",
@@ -953,6 +954,13 @@
     "clickToLink": "Click to link",
     "clickToUnlink": "Click to unlink",
     "showLink": "Show linked Annotation",
+    "autoLinkCountVariablePlaceholder": "Auto-Link Count... ",
+    "autoLinkLengthVariablePlaceholder": "Auto-Link Length... ",
+    "autoLinkAreaVariablePlaceholder": "Auto-Link Area... ",
+    "autoLinkVariableMismatchToolPlaceholder": "Choose other Tool... ",
+    "autoLinkVariableNoToolPlaceholder": "Choose a Tool... ",
+    "autoLinkCheckboxLabel": "Auto-Link",
+    "selectedAnnotationTurnsOffAutoLink": "Note: Selecting an annotation turned Auto-Link off",
     "linked": "Linked",
     "emptyStateNoItemTitle": "No Estimate Item is selected",
     "emptyStateNoItemInnerText": "The Takeoff Calculator has nothing to display",
@@ -1923,6 +1931,35 @@
   },
 
   "spreadsheet": {
+    "modifyCells": {
+      "title": "Modify Selected Cells",
+      "skipZeroCells": "Do not modify zero cells",
+      "skipBlankCells": "Do not modify blank cells",
+      "valueLabel": "Value",
+      "operationsLabel": "Modify Method",
+      "operations": {
+        "replace": "Replace",
+        "addValue": "Add Amount",
+        "addPercentage": "Add Percentage",
+        "multiplyBy": "Multiply By Amount",
+        "prefixText": "Insert text at start",
+        "postfixText": "Append text at end"
+      },
+      "messages": {
+        "notAllowedTitle": "Modify cells is not allowed",
+        "notAllowedForSelectedCells": "Modify cells is not allowed for the currently selected cells.",
+        "disallowedCell": "The '{{fieldName}}' cell on row {{rowNumber}} is not changeable by Modify Cells.",
+        "mixedDataTypes1": "All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is text and the '{{fieldName2}}' cell on row {{rowNumber2}} is a number",
+        "mixedDataTypes2": "All selected cells must be of the same data type (text or number).  The '{{fieldName}}' cell on row {{rowNumber}} is a number and the '{{fieldName2}}' cell on row {{rowNumber2}} is text",
+        "readonlyCell": "The '{{fieldName}}' cell on row {{rowNumber}} is read-only.",
+        "nonEditableCell": "The '{{fieldName}}' cell on row {{rowNumber}} is not directly editable.",
+        "lockedColumn": "The '{{fieldName}}' cell on row {{rowNumber}} is in a locked column.",
+        "textIsTooLong": "The '{{fieldName}}' cell on row {{rowNumber}} will become longer than is allowed if this modification is applied.",
+        "isNanResult": "The '{{fieldName}}' cell on row {{rowNumber}} would become an invalid number if the specified change were applied.  Enter a new Value.",
+        "greaterThanMaxResult": "The '{{fieldName}}' cell on row {{rowNumber}} would become too large (greater than {{limitValue}}) if the specified change were applied.  Enter a new Value.",
+        "lessThanMinResult": "The '{{fieldName}}' cell on row {{rowNumber}} would become too small (less than {{limitValue}}) if the specified change were applied.  Enter a new Value."
+      }
+    },
     "columnPopup": {
       "formatDateType": "Date Format",
       "formatTimeType": "Time Format",
@@ -2299,7 +2336,11 @@
     "noAddedItemIsInViewTitle": "Cannot show any of the Estimate Items just added",
     "noAddedItemIsInViewDescription": "None of the Estimate Items just added are included in the current Estimate Item View.  You might want to switch to a Takeoff View to be sure all items are visible.",
     "noItemSelectedMessage": "No Estimate Item is selected in the Estimate spreadsheet",
-    "addItemOrAssemblyButton": "Add an Item or Assembly",
+    "addItemButton": "Add Item",
+    "linkedItemsButton": "Show Linked Items",
+    "noAnnotationSelected": "You must select an annotation first.",
+    "annotationNotLinked": "The annotation is not linked to any Estimate Item.",
+    "noLinkedItemsInView": "None of the linked Estimate Items are included in the current Estimate Item View.",
     "cantLinkAnnotationTitle": "Cannot link an annotation",
     "cantLinkAnnotationDescription": "The selected annotation cannot be linked to the selected variable.",
     "cantLinkAnnotationDescriptionUnitMismatch": "The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\"."
