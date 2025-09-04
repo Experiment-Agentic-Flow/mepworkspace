@@ -464,14 +464,11 @@ export class QuantityTakeoffOPFSService implements OnDestroy {
     if (!takeoffData?.length) {
       return of(false);
     }
-
-    const estimateId = this.estimatesApi.selectedEstimateId();
-
     // Process each item based on whether it's a parent item or element
     const createOperations = takeoffData.map((item) => {
       return item.parentId
-        ? this.opfsService.addTakeoffElement(estimateId, item)
-        : this.opfsService.addTakeoffItem(estimateId, item);
+        ? this.opfsService.addTakeoffElement(this.estimateId, item)
+        : this.opfsService.addTakeoffItem(this.estimateId, item);
     });
 
     // Execute all operations and return true only if all succeed

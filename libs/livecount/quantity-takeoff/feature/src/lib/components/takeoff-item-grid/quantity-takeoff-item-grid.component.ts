@@ -964,19 +964,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  private extractInsertedRowData(): any {
-    const insertedRow = this.getInsertedRow();
-    if (insertedRow && insertedRow.data) {
-      return insertedRow.data;
-    }
-    return null;
-  }
-
-  private getInsertedRow(): DataChange<any, any> {
+  private extractInsertedRowData(): Partial<ConnectFileItem> | null {
     // Find the inserted row (DevExtreme keeps inserted rows in editData)
     const editingChanges = this.mepGrid.dxGrid.instance.option('editing')?.changes;
     const insertedRow = editingChanges?.find((e) => e.type === 'insert');
-    return insertedRow;
+    return insertedRow?.data ? insertedRow.data : null;;
   }
 
   handleAddTakeoffEntryFailure() {
@@ -988,7 +980,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   // Call this method whenever the add row data changes
   private validateAddRow() {
     const data = this.extractInsertedRowData();
-    const hasError = !data || !data.itemDescription || data.itemDescription.trim() === '' || false;
+    const hasError = !data || !data.itemDescription || data.itemDescription.trim() === '';
     this.isAddRowInvalidSubject.next(hasError);
   }
 
