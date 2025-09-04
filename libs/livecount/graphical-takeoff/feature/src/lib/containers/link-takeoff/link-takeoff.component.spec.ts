@@ -97,7 +97,7 @@ describe('LinkTakeoffComponent', () => {
         expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
       });
 
-      it('should do nothing if isLinkToEstimatingStep is the same as in local storage', () => {
+      it('should do nothing if isLinkToEstimatingStep is the same as in user settings', () => {
         const takeoffInProgress = {
           isLinkToEstimatingStep: true,
         } as TakeoffInProgress;
@@ -110,7 +110,7 @@ describe('LinkTakeoffComponent', () => {
         expect(sharedGraphicalTakeoffApi.startTakeoff).not.toHaveBeenCalled();
       });
 
-      it('should update isLinkToEstimatingStep if different from local storage', () => {
+      it('should update isLinkToEstimatingStep if different from user settings', () => {
         const takeoffInProgress = {
           isLinkToEstimatingStep: false,
           takeoffId: 'test-takeoffId',
