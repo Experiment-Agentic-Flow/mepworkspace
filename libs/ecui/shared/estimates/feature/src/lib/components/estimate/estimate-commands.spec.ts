@@ -1,25 +1,21 @@
 import { TranslocoService } from '@jsverse/transloco';
-
 import {
   CommandRouter,
   KeyboardEventKey,
   ViewColumnInfo,
   ViewState
   } from '@hcworkspace/ecui/ui-common';
-
 import {
   FindCommandNames,
   SpreadsheetClipboard
 } from '@hcworkspace/ecui/ui-common';
-
-import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { EstimateItemCommandNames, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { ToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { EstimateCommands } from './estimate-commands';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
-
-  
+ 
 describe('EstimateCommands', () => {
   let subject: EstimateCommands;
   let translation = { translate: (key) => { return key; } } as TranslocoService;
@@ -30,7 +26,6 @@ describe('EstimateCommands', () => {
   let undoRedoStack: UndoRedoStack;
   
   beforeEach(() => {
-
     clipboard = new SpreadsheetClipboard();
     undoRedoStack = new UndoRedoStack();
 
@@ -45,7 +40,6 @@ describe('EstimateCommands', () => {
   it("should create", () => {
     expect(subject).toBeDefined();
   });
-
 
   it('should gridCommandKeyPressed ', () => {
     let all: {keyboardkey: string, shiftKey: boolean, command: string}[] = [
@@ -62,7 +56,8 @@ describe('EstimateCommands', () => {
     ];
 
     let spy = spyOn(subject.commandRouter, "execute");
-    let spyQ =  spyOn(subject.commandRouter, "query").and.returnValue(true);
+    
+    spyOn(subject.commandRouter, "query").and.returnValue(true);
     all.forEach((spydataEntry) => {
       let event = { key: spydataEntry.keyboardkey, shiftKey: spydataEntry.shiftKey, preventDefault: () => {} } as KeyboardEvent;
       subject.gridCommandKeyPressed(event);
@@ -71,7 +66,6 @@ describe('EstimateCommands', () => {
     })
 
   });
-
 
   it('should onToolbarButton ', () => {
     let all: {buttonId: string, command: string}[] = [
@@ -93,13 +87,16 @@ describe('EstimateCommands', () => {
       {  buttonId: "collapseRow", command: SpreadsheetRowCellCommandNames.CollapseRow },
     ];
 
+    spyOnProperty(subject.toolbarHelper, "items").and.returnValue([new ToolbarItem("combineLikeItems", "icon", SpreadsheetRowCellCommandNames.CombineLikeItems, false, true)]);
+    
     let spy = spyOn(subject.commandRouter, "execute");
-    let spyQ =  spyOn(subject.commandRouter, "query").and.returnValue(true);
+    let spyQ =  spyOn(subject, "queryCommand").and.returnValue(true);
     all.forEach((spydataEntry) => {
       subject.onToolbarButton(spydataEntry.buttonId);
       expect(spy).toHaveBeenCalledWith(spydataEntry.command);
       spy.calls.reset();
     })
 
+    expect(spyQ).toHaveBeenCalledOnceWith(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
   });
 });

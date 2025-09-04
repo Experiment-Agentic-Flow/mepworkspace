@@ -86,10 +86,10 @@ describe('ModifyCellsCommand', () => {
 
       beforeEach(() => {      
         spyOn(viewState, "getViewInfo").and.returnValue(viewInfo);
-        state = new CommandState();
       });
 
       it ("should allow disallow rows", () => {
+        state = new CommandState();
         selection.ranges = [SelectionCellRange.createRowSelection(1, 1)];
         spyOn(viewState, "getSelection").and.returnValue(selection);
         expect(subject.queryCommand(state)).toBeFalse();
@@ -98,6 +98,7 @@ describe('ModifyCellsCommand', () => {
       });
 
       it ("should allow allow cells", () => {
+        state = new CommandState();
         selection.ranges = [SelectionCellRange.createCellSelection(1, 1)];
         spyOn(viewState, "getSelection").and.returnValue(selection);
         expect(subject.queryCommand(state)).toBeTrue();
@@ -106,6 +107,7 @@ describe('ModifyCellsCommand', () => {
       });
 
       it ("should disallow totals page", () => {
+        state = new CommandState();
         state.isDisabled = false;
         viewInfo.key = ViewInfoKeys.TotalsPage;
         spyOn(viewState, "getSelection").and.returnValue(selection);

@@ -194,7 +194,7 @@ export class EstimateCommands {
     this.commandRouter.execute(command);
 
     const item = this.toolbarHelper.items.find((item) => item.cmdName === command);
-    // call query to set th icon state correctly
+    // call query to set the icon state correctly
     if (item?.isCheckable) {
       this.queryCommand(command, true);
     }
