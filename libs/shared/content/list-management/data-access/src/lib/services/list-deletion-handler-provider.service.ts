@@ -12,13 +12,6 @@ export class ListDeletionHandlerProvider {
   ) {}
 
   getCurrentHandler(): ListDeletionHandler {
-    const listDeletionHandler = this.listDeletionHandlers.find((handler) => handler.scope === this.scopeService.scope);
-    if (!listDeletionHandler) {
-      throw new Error(
-        `List deletion handler for current scope '${this.scopeService.scope}' was not found.
-            Check a handler has been registered using the token: LIST_DELETION_HANDLER`
-      );
-    }
-    return listDeletionHandler;
+    return this.listDeletionHandlers.find((handler) => handler.scope === this.scopeService.scope);
   }
 }
