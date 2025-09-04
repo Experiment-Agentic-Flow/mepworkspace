@@ -317,6 +317,25 @@ describe('AnnotationObjectStyler', () => {
           })
         );
       });
+      
+      it(`should apply selection rectangle styling when groupType = ${MiscFabricGroupType.selectionRectangle}`, () => {
+        const obj = {
+          groupType: MiscFabricGroupType.selectionRectangle,
+          set: jest.fn().mockName('set'),
+        };
+
+        annotationObjectStyler.setSpecialStyle(obj);
+        
+        // First call is for 'shadow', null
+        expect(obj.set).toHaveBeenNthCalledWith(1, 'shadow', null);
+        
+        // Second call should set stroke, fill, and strokeDashArray
+        expect(obj.set).toHaveBeenNthCalledWith(2, {
+          stroke: StyleConstants.SELECTION_RECTANGLE_STYLE.stroke,
+          fill: StyleConstants.SELECTION_RECTANGLE_STYLE.fill,
+          strokeDashArray: StyleConstants.SELECTION_RECTANGLE_STYLE.strokeDashArray
+        });
+      });
     });
 
     describe('readObjectStyles', () => {
