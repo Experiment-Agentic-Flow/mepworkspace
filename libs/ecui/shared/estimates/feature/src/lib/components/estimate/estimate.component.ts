@@ -30,7 +30,7 @@ import {
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
-import { FindCommandExecuter, SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { FindCommandExecuter, ModifyCellsComponent, SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
   GridOptionsPopupComponent, ContextMenu
 } from '@hcworkspace/ecui/shared/spreadsheet/feature';
@@ -210,6 +210,7 @@ import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 import { EstimateWbsItemsChange } from './estimate-wbsitems-change';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ModalAdapterIds } from './modal-adapter-ids';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -255,6 +256,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   wbsCreateCaller: string;
 
   modalAdapters: ModalAdapter[] = [];
+  modifyCellsModalAdapter: ModalAdapter;
   costLibraries: CostLibraryDto[] = [];
   userAppData: UserAppDataViewModel = new UserAppDataViewModel();
   selectedFields: string[];
@@ -315,6 +317,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild("estimateAddItem") estimateAddItem: AddEstimateItemComponent;
   @ViewChild("chooseWbsItemDialog") chooseWbsItemDialog: BsComponentModalComponent;
   @ViewChild("chooseWbsItemComponent") chooseWbsItemComponent: ChooseWbsItemComponent;
+  @ViewChild("modifyCellsModal") modifyCellsModal: BsComponentModalComponent;
+  @ViewChild("modifyCellsComponent") modifyCellsComponent: ModifyCellsComponent;
   @ViewChild("sidePanel") sidePanel: SidePanelComponent;
   @ViewChild("sidePanelContainer", { static: false }) sidePanelContainer: ElementRef;
   @ViewChild("viewModal") viewModal: BsComponentModalComponent;
@@ -995,6 +999,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   updateToolbarButtonTooltips(selection: ViewSelection) {
     this.toolbarHelper.updateTooltips(selection, this.clipboard, this.undoRedoStack); //, this.clipboard.entryOnBrowser);
+  }
+
+  get modifyCellsModalStyle(): { [key: string]: string } {
+    return this.modifyCellsModalAdapter?.cssStyle ?? {};
   }
 
   get gridOptionsModalStyle(): { [key: string]: string } {
@@ -1854,11 +1862,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngAfterViewInit(): void {
+    this.modifyCellsModalAdapter = new ModalAdapter(ModalAdapterIds.ModifyCells, this.modifyCellsModal, this.modifyCellsComponent);
+
     this.modalAdapters.push(new ModalAdapter("totalsPage", this.totalsPageConfirmModal));
     this.modalAdapters.push(new ModalAdapter("repriceModal", this.repriceDialog, this.repriceComponent));
     this.modalAdapters.push(
       new ModalAdapter("estimateItemExplorer", this.itemExplorerDialog, this.itemExplorerComponent)
     );
+    this.modalAdapters.push(this.modifyCellsModalAdapter); 
     this.modalAdapters.push(new ModalAdapter("chooseWbsItem", this.chooseWbsItemDialog, this.chooseWbsItemComponent));    
     this.modalAdapters.push(new ModalAdapter("chooseBox", this.chooseBoxDialog, this.chooseBoxComponent));    
     this.modalAdapters.push(new ModalAdapter("chooseCrew", this.chooseCrewDialog, this.chooseCrewComponent)
@@ -1866,14 +1877,14 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.modalAdapters.push(new ModalAdapter("selectModal", this.selectModal, this.selectDialogComponent));
     this.modalAdapters.push(new ModalAdapter("tableModal", this.tableModal, this.tablePopup));
-    this.modalAdapters.push(new ModalAdapter("simpleModal", this.simpleModal));
+    this.modalAdapters.push(new ModalAdapter(ModalAdapterIds.SimpleModal, this.simpleModal));
 
     if (this.spreadsheet)
       this.viewState.showInsertColumnModal = this.spreadsheet.showInsertColumnModal.bind(this.spreadsheet);
   }
 
   simplePopupOk() {
-    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == "simpleModal");
+    const modalAdapter = this.modalAdapters.firstOrDefault((mw) => mw.id == ModalAdapterIds.SimpleModal);
     if (modalAdapter) {
       modalAdapter.confirmClicked();
     }

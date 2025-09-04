@@ -1532,7 +1532,6 @@ namespace hcui_e2e.Helpers.Common
     {
       _tradeServiceHelper.SearchForContent(_countBasedTradeServiceContent.Source, _countBasedTradeServiceContent.CatalogNumber);
       Takeoff(_countBasedTradeServiceContent, quantity, true);
-      _contentSearchPage.ClickAuditTrailLink();
       _tradeServiceHelper.SearchForContent(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
       Takeoff(_lengthBasedTradeService, quantity, true);
     }

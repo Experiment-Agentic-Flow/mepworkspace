@@ -7,17 +7,22 @@
   padding: 4px;
   background: white;
   border-radius: 4px;
-  width: 56px;
+  width: auto;
+  min-width: 56px;
   height: 32px;
   z-index: 1000;
-  border-radius: 4px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  
+  &.success {
+    background-color: #ebf5ec; /* Equivalent to #349C44 with 0.1 opacity on white */
+    border: 1px solid $col_green;
+  }
 }
 
 .check-icon {
   font-size: $font-size-18;
   color: $col_green;
-  margin-left: 4px;
+  margin-right: 4px;
   cursor: pointer;
   
   &:hover {
@@ -32,8 +37,7 @@
 
 .delete-icon {
   font-size: $font-size-16;  
-  margin-left: 4px;
-  margin-top: 1px;
+  margin: 1px 4px 0;
   cursor: pointer;
   
   &:hover {
@@ -46,3 +50,31 @@
   }
 }
 
+.spinner-container {
+  width: 16px;
+  height: 16px;
+  margin-right: 4px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  .mep-spinner {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .mep-spinner div {
+    border-width: 3px !important;
+  }
+}
+
+.schedule-title {
+  font-size: $font-size-12;
+  font-weight: bold;
+  color: $col_green;
+  margin: 0 4px;
+  white-space: nowrap;
+  display: inline-block;
+  vertical-align: middle;
+}
