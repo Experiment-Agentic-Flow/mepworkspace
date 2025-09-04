@@ -115,7 +115,12 @@
         <ng-container *ngIf="productsViewType === productsViewTypes.GridView">
           <div
             class="search-results-wrapper"
-            [ngClass]="{ 'popup-visible': (isProductPopupVisible$ | async)  || (isDownloadsPopupVisible$ | async ) }"
+            [ngClass]="{
+              'popup-visible':
+                (isProductPopupVisible$ | async) ||
+                (isDownloadsPopupVisible$ | async) ||
+                (isRequestStatusPopupVisible$ | async),
+            }"
             #productContainer
           >
             <div
@@ -143,7 +148,12 @@
         <ng-container *ngIf="productsViewType === productsViewTypes.ListView">
           <div
             class="search-results-wrapper"
-            [ngClass]="{ 'popup-visible': (isProductPopupVisible$| async ) || (isDownloadsPopupVisible$ | async ) }"
+            [ngClass]="{
+              'popup-visible':
+                (isProductPopupVisible$ | async) ||
+                (isDownloadsPopupVisible$ | async) ||
+                (isRequestStatusPopupVisible$ | async),
+            }"
             #productContainer
           >
             <div *ngIf="!areProductsLoading" class="search-results-list">

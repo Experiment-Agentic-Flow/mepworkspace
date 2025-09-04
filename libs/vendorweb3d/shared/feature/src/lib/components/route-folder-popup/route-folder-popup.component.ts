@@ -24,6 +24,7 @@ export class RouteFolderPopupComponent implements OnInit, OnDestroy {
     },
     titleClass: 'route-folder-less-padding',
     contentClass: 'route-folder-less-padding',
+    enableBodyScroll: false,
   };
 
   private readonly unsubscribe$ = new Subject<void>();

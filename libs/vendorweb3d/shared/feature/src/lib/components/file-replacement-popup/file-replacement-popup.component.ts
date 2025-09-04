@@ -20,6 +20,7 @@ export class FileReplacementPopupComponent implements OnInit, OnDestroy {
       at: 'center',
       offset: '0',
     },
+    enableBodyScroll: false,
   };
   description: string;
   isDownloadingSingleFile: boolean;
