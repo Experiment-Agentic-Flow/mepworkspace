@@ -39,9 +39,6 @@ export class DeviceComponent implements OnInit {
   @Input({ required: false }) ocpdHasAfdd: boolean | undefined;
   @Input({ required: false }) regulation: Regulation | undefined;
   @Input() isInputEnabledValue: boolean | undefined;
-  /**
-   * If defined, this value will be shown in brackets after the 'Auto' string in the device name.
-   */
   @Input() calculatedNominalRating?: number;
 
   @Output() addDevice: EventEmitter<CircuitProtectionDeviceType> = new EventEmitter<CircuitProtectionDeviceType>();

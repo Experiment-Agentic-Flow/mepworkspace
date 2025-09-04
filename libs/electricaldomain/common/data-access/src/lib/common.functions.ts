@@ -430,7 +430,7 @@ export const getSelectionOptionValue = <T>(selectionOptions: Array<SelectionOpti
  * @param auto The string that represents that the device has an auto rating.
  * @returns Returns the name of the device.
  */
-export const getDeviceName = (device: ProtectiveDevice | null,auto: string,calculatedNominalRating?: number): string => {
+export const getDeviceName = (device: ProtectiveDevice | null, auto: string, calculatedNominalRating?: number): string => {
   if (device == null) {
     return "";
   }
@@ -451,7 +451,6 @@ export const getDeviceName = (device: ProtectiveDevice | null,auto: string,calcu
     if (!manufacturerIsFalsy) {
       pdName += " ";
     }
-
     pdName += device.family;
   }
 
@@ -459,7 +458,6 @@ export const getDeviceName = (device: ProtectiveDevice | null,auto: string,calcu
     if (!familyIsFalsy) {
       pdName += " ";
     }
-
     pdName += device.type;
   }
 
@@ -467,7 +465,6 @@ export const getDeviceName = (device: ProtectiveDevice | null,auto: string,calcu
     if (!typeIsFalsy) {
       pdName += " ";
     }
-
     pdName += device.protection;
   }
 
@@ -476,18 +473,22 @@ export const getDeviceName = (device: ProtectiveDevice | null,auto: string,calcu
   }
 
   if (!namesAreFalsy && !ratingIsFalsy) {
-    const AMPERE_UNIT = 'A';
-    if (device.isAutoRating) {
-      if (calculatedNominalRating !== undefined && calculatedNominalRating !== null) {
-        pdName += `${auto} [${calculatedNominalRating.toLocaleString(undefined, { useGrouping: true })} ${AMPERE_UNIT}]`;
-      } else {
-        pdName += auto;
-      }
-    } else {
-      pdName += device.rating.toLocaleString(undefined, { useGrouping: true }) + ` ${AMPERE_UNIT}`;
-    }
+    pdName += formatDeviceRating(device, auto, calculatedNominalRating);
   }
   return pdName;
+}
+
+function formatDeviceRating(device: ProtectiveDevice, auto: string, calculatedNominalRating?: number): string {
+  const AMPERE_UNIT = 'A';
+  if (device.isAutoRating) {
+    if (calculatedNominalRating !== undefined && calculatedNominalRating !== null) {
+      return `${auto} [${calculatedNominalRating.toLocaleString(undefined, { useGrouping: true })} ${AMPERE_UNIT}]`;
+    } else {
+      return auto;
+    }
+  } else {
+    return device.rating.toLocaleString(undefined, { useGrouping: true }) + ` ${AMPERE_UNIT}`;
+  }
 }
 
 //Temporary solution
