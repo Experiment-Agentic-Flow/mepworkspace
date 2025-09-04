@@ -38,10 +38,6 @@ export class LinkTakeoffComponent {
     });
   }
 
-  cancel() {
-    this.canvasManager.cancelRun(false);
-  }
-
   setIsLinkToEstimatingStep(value: boolean) {
     const takeoffInProgress = { ...this.sharedGraphicalTakeoffApi.takeoffInProgress() };
     takeoffInProgress.isLinkToEstimatingStep = value;

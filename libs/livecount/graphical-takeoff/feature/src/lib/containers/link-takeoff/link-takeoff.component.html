@@ -1,17 +1,12 @@
 <ng-container *transloco="let t; read: 'livecountGraphical.linkTakeoff'">
   @if (takeoffInProgress()) {
-    <div class="button-container">
-      <div id="toggle-draw-new-annotation" class="centered-buttons">
+    <div class="buttons-container">
+      <div id="toggle-draw-new-annotation">
         <button [disabled]="!takeoffInProgress().isLinkToEstimatingStep" (click)="setIsLinkToEstimatingStep(false)">
           {{ t('drawNewAnnotation') }}
         </button>
         <button [disabled]="takeoffInProgress().isLinkToEstimatingStep" (click)="setIsLinkToEstimatingStep(true)">
           {{ t('selectExistingAnnotation') }}
-        </button>
-      </div>
-      <div class="right-aligned-buttons">
-        <button class="theme-button-outline" (click)="cancel()">
-          {{ t('cancel') }}
         </button>
       </div>
     </div>
