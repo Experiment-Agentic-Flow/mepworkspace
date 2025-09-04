@@ -89,7 +89,9 @@ export class DownloadNotificationsService {
             ActionType.AddToDownload,
             files.addedItemsCount,
             '560px',
-            isUserAuthenticated
+            isUserAuthenticated,
+            files.previousDownloadsListLength,
+            files.items.length
           );
         })
       )

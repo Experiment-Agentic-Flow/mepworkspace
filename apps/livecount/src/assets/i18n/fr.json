@@ -119,21 +119,6 @@
     "selectSubJob": "Sélectionnez Sub Job",
     "continueWithMasterJob": "Continuez avec Master Job"
   },
-  "sharedAnnotationsDataAccess": {
-    "split": {
-      "success": "L'annotation a été divisée avec succès",
-      "failure": "L'annotation n'a pas été divisée avec succès"
-    },
-    "merge": {
-      "success": "Les annotations ont été fusionnées avec succès",
-      "failure": "Les annotations n'ont pas été fusionnées avec succès"
-    },
-    "failedSoftDeleteAnnotations": "Échec de la suppression de l'annotation",
-    "failedToSaveAnnotations": "Échec de la sauvegarde des annotations",
-    "drawingCompare": {
-      "drawingCompareFailed": "Le processus de comparaison du dessin a échoué. Veuillez réessayer."
-    }
-  },
   "cannotDeleteTakeoffToast": "L'annotation du décollage est liée à un élément d'estimation. Veuillez élaborer d'abord ou supprimer l'élément de l'estimation",
   "invalidLicense": {
     "title": "Uh-oh. Aucune licence n'a été trouvée.",

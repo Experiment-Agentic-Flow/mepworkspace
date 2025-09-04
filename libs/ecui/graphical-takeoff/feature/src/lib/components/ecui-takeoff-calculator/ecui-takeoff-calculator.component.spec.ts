@@ -18,7 +18,7 @@ import {
   TakeoffVariable,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
-import { BsComponentModalComponent, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -36,6 +36,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   let stateService: StateService;
   let sharedTakeoffCalulatorFeatureStateService: SharedTakeoffCalulatorFeatureStateService;
   let messageSubject : Subject<Message>;
+  let snackbarService: jasmine.SpyObj<SnackbarService>;
 
   const unitTypeDto1 = new UnitTypeDto('1', 'Length', 1);
   const unitTypeDto2 = new UnitTypeDto('2', 'Area', 2);
@@ -104,6 +105,8 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       selectAnnotationsByTakeoffIds: jasmine.createSpy('selectAnnotationsByTakeoffIds'),
     });
 
+    snackbarService = jasmine.createSpyObj('SnackbarService', ['show']);
+
     const formulaRepositoryStub = <any>{
       getById() {
         return of([]);
@@ -139,6 +142,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
+        { provide: SnackbarService, useValue: snackbarService },
       ],
     }).compileComponents();
 
@@ -218,6 +222,22 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
         expect(component.keepAnnotationSelected).toBeTruthy();
         expect(graphicalTakeoffApi.selectAnnotationsByGroupIds).toHaveBeenCalledWith([ 'ag-123' ], true);
+      });
+
+      it('should show warning message when receiving showLinkedItemsMessage event', () => {
+        component.ngOnInit();
+
+        messageSubject.next({ 
+          event: 'showLinkedItemsMessage', 
+          data: { messageKey: 'warning_message_key' } 
+        } as Message);
+
+        expect(snackbarService.show).toHaveBeenCalledWith(
+          'ecui-takeoff-calculator',
+          SnackbarEntryMessageType.Warning,
+          'canvasSidePanel.warning_message_key',
+          SnackbarEntryActionType.None
+        );
       });
     });
   });
@@ -425,5 +445,43 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     expect(component.itemCalculatorHeader).toBe(component.itemCalculatorLabel);
     component.onShowPassReview({ type: "add", passNumber: 1});
     expect(component.itemCalculatorHeader.startsWith(component.itemCalculatorPassPrefix)).toBeTruthy();
+  });
+
+  describe('showLinkedItems', () => {
+    it('should send message to parent when annotation group is selected', () => {
+      const multiWindowManager = TestBed.inject(MultiWindowManager);
+      const mockAnnotationGroup = { id: 'test-annotation-id' } as AnnotationGroup;
+      
+      component.selectedAnnotationGroup = mockAnnotationGroup;
+      
+      component.showLinkedItems();
+      
+      expect(multiWindowManager.sendMessageToParent).toHaveBeenCalledWith(
+        'showLinkedItems', 
+        { annotationId: 'test-annotation-id' }
+      );
+    });
+
+    it('should show warning when no annotation group is selected', () => {
+      component.selectedAnnotationGroup = null;
+      
+      // Spy on the TranslocoService to return a known value for the translation
+      const translocoService = TestBed.inject(TranslocoService);
+      spyOn(translocoService, 'translate').and.callFake((key: any) => {
+        if (key === 'canvasSidePanel.noAnnotationSelected') {
+          return 'No annotation selected';
+        }
+        return key;
+      });
+      
+      component.showLinkedItems();
+      
+      expect(snackbarService.show).toHaveBeenCalledWith(
+        'ecui-takeoff-calculator', 
+        SnackbarEntryMessageType.Warning,
+        'canvasSidePanel.noAnnotationSelected', 
+        SnackbarEntryActionType.None
+      );
+    });
   });
 });
