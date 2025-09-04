@@ -75,7 +75,7 @@ export class CombineLikeItemsCommand  {
           combineLikeItemFieldInfos.push(fieldInfo);
         }
   
-        this.viewState.combineLikeItemsInfo = new CombineLikeItemsInfo(combineLikeItemFieldInfos, combinedTotalPrefixTemplate, this.viewState.descriptionOrNameFieldName);
+        this.viewState.combineLikeItemsInfo = new CombineLikeItemsInfo(combineLikeItemFieldInfos, combinedTotalPrefixTemplate, EstimateItem.nameof("description"));
       }
     }
   }
