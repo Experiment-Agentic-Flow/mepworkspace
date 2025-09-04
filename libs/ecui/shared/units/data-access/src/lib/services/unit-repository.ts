@@ -173,16 +173,9 @@ export class UnitRepository {
       const unitWithCodeFrom = this._repositoryByKey.getByKey(fromUnit);
       const unitWithCodeTo = this._repositoryByKey.getByKey(toUnit);
 
-      console.log(`Converting ${value} from ${fromUnit} to ${toUnit}`);
-      console.log(`From unit:`, unitWithCodeFrom);
-      console.log(`To unit:`, unitWithCodeTo);
-
       if (UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo)) {
-        console.log(`Units are convertible.`);
         result = UnitWithCode.convertTo(value, unitWithCodeFrom, unitWithCodeTo);
       } else {
-        console.warn(`Units are not convertible: ${fromUnit} to ${toUnit}`);
-        // TODO: display an error to the user
         result = undefined;
       }
     }
