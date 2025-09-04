@@ -488,7 +488,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       });
   }
 
-    private isDrawingEquivalent(prev: Drawing, curr: Drawing): boolean {
+  private isDrawingEquivalent(prev: Drawing, curr: Drawing): boolean {
     if (prev?.id !== curr?.id) {
       return false;
     }
@@ -569,7 +569,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   setActiveContainer(container: TakeoffContainerType) {
-    if (!this.isBottomPanelOpen) {
+    if (!this.isBottomPanelOpen || !this.bottomContainerConfig.isContainerVisible) {
       this.isBottomPanelVisible.set(true);
       this.activeContainer = container;
       return;
@@ -759,10 +759,35 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       : this.DEFAULT_BOTTOM_PANEL_SIZE;
   }
 
+  /**
+   * Handles the end of a drag operation on the split panel
+   * Updates the bottom panel visibility and size based on the new dimensions
+   * Persists user preferences to local storage
+   * @param e Split drag event containing the new sizes
+   */
   onDragEnd(e: { sizes: number[] }) {
-    this.bottomContainerConfig.size = e.sizes[1];
+    const bottomPanelSize = e.sizes[1];
+    const isMinimized = bottomPanelSize === this.BOTTOM_PANEL_MIN_SIZE;
+    
+    // Update configuration
+    this.bottomContainerConfig.isContainerVisible = !isMinimized;
+    
+    // Only update size if not minimized
+    if (!isMinimized) {
+      this.bottomContainerConfig.size = bottomPanelSize;
+    }
+    
+    // Persist to local storage
     this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
-    this.refreshGridWithoutDataReload();
+    
+    // Update signal to trigger UI changes
+    this.isBottomPanelVisible.set(this.bottomContainerConfig.isContainerVisible);
+    
+    // Only refresh grid for intermediate sizes
+    if (!isMinimized && bottomPanelSize !== this.BOTTOM_PANEL_MAX_SIZE && 
+        this.activeContainer === TakeoffContainerType.AuditTrail) {
+      this.refreshGridWithoutDataReload();
+    }
   }
 
   private refreshGridWithoutDataReload(): void {
