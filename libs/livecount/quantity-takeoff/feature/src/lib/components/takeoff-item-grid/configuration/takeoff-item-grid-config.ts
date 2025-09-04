@@ -162,7 +162,6 @@ export class TakeoffItemGridConfig {
         return (cell.value as string)?.replace(invisibleUnicodeText, this.itemDescriptionForUnassigned);
       default:
         if (cell.column.dataField.includes(',')) {
-          // Handle varies value first
           if (cell.value && cell.value === this.varies) {
             return this.translocoService.translate(`quantityTakeoffFeature.varies`);
           }

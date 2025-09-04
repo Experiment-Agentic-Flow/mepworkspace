@@ -36,7 +36,10 @@ export class ConnectFileProcessor {
 
     // Prepare psetDefinitions for lookup with modelId to distinguish properties from different models
     const psetDefMap = new Map(
-      processingRequest.psetDefinitions.map((pset) => [`${pset.propertyName},${pset.pSetName}_${processingRequest.modelId}`, pset])
+      processingRequest.psetDefinitions.map((pset) => [
+        `${pset.propertyName},${pset.pSetName}${processingRequest.modelId ? `_${processingRequest.modelId}` : ''}`,
+        pset,
+      ])
     );
 
     // Group items by composite key
