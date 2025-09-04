@@ -1136,7 +1136,6 @@ export class ViewTable {
         return newRows;
     }
 
-
     // build an array of wijmo rows that are not sorted or grouped
     public createRows(): ViewRow[] {
         const rows = new Array<ViewRow>();

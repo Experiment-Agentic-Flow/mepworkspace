@@ -69,7 +69,6 @@ describe(CombineLikeItemsCommand.name, () => {
       // try to turn on but will fail because of wrong viewRecTypeId
       expect(subject.executeCommand()).toBe(false);
 
-
       viewState.viewRecTypeId = EstimateItem.typeId;
       expect(subject.viewState.combineLikeItemsInfo).toBeUndefined();
       
@@ -88,7 +87,6 @@ describe(CombineLikeItemsCommand.name, () => {
       subject.executeCommand();
       expect(spySettings).toHaveBeenCalledWith(false, "views", "combineLikeItems");
       expect(subject.viewState.combineLikeItemsInfo).toBeUndefined();
-
 
       // turn on but with a material cost type defined
       let estimate = new Estimate("1", "1");

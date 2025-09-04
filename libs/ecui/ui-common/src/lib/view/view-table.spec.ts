@@ -229,7 +229,6 @@ describe('ViewTable', () => {
       recs = [...recsList];
     });
   
-
     it('should work with unsorted data', () => {
       let fieldInfos = [new FieldInfo("name", "Name", DataType.String)];
 
@@ -326,7 +325,6 @@ describe('ViewTable', () => {
       expect(rows[9].dataItem.quantity).toEqual(13);
     });
   });
-
 
   // For UT coverage
   it('matchBoolean', () => {
