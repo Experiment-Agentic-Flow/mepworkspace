@@ -6,6 +6,7 @@ export interface ToastConfig {
   width: string;
   linkMessage?: LinkMessage;
   filesCount?: number;
+  itemLengthDiff?: number;
   icon?: string;
   altText?: string;
 }
