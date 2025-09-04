@@ -36,7 +36,6 @@ export class DefineTakeoffItemsComponent {
           })),
           initialGroupingPropertyIds: [...groupingDefinition],
         });
-        console.log(this.modelPropertyStructureMap)
       });
     });
   }
