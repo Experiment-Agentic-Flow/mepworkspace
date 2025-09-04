@@ -42,7 +42,7 @@ import DataSource from 'devextreme/data/data_source';
 import $ from 'jquery';
 import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { CellClickEvent, DataChange } from 'devextreme/ui/data_grid';
+import { CellClickEvent, DataChange, FocusedCellChangingEvent } from 'devextreme/ui/data_grid';
 import { USER_SELECTED_VIEW, View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { formatDate } from '@angular/common';
 import { Workbook } from 'exceljs';
@@ -602,7 +602,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     };
     this.gridOptions.onFocusedCellChanging = (e) => {
       if (this.isAddNewTakeoffItemRowVisibleSubject.getValue()) {
-        this.validateAddRow();
+        this.validateAddRow(e);
       }
     };
 
@@ -938,7 +938,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       gridInstance.addRow();
       gridInstance.refresh();
-      this.validateAddRow();
+      this.isAddRowInvalidSubject.next(true);
     }, 100);
   }
 
@@ -968,20 +968,27 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     // Find the inserted row (DevExtreme keeps inserted rows in editData)
     const editingChanges = this.mepGrid.dxGrid.instance.option('editing')?.changes;
     const insertedRow = editingChanges?.find((e) => e.type === 'insert');
-    return insertedRow?.data ? insertedRow.data : null;;
+    return insertedRow?.data ? insertedRow.data : null;
   }
 
   handleAddTakeoffEntryFailure() {
+    this.mepGrid?.dxGrid?.instance?.cancelEditData();
     this.toastService.error(
       this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffEntryFailureMessage')
     );
   }
 
-  // Call this method whenever the add row data changes
-  private validateAddRow() {
-    const data = this.extractInsertedRowData();
-    const hasError = !data || !data.itemDescription || data.itemDescription.trim() === '';
-    this.isAddRowInvalidSubject.next(hasError);
+  private validateAddRow(event: FocusedCellChangingEvent<any, any>) {
+    if (!event) return;
+    const focusedOutColumn = event.columns[event.prevColumnIndex] as any;
+    const isItemDescriptionCell = focusedOutColumn.dataField === 'itemDescription';
+    if (isItemDescriptionCell) {
+      setTimeout(() => {
+        const data = this.extractInsertedRowData();
+        const hasError = !data || !data.itemDescription || data.itemDescription.trim() === '';
+        this.isAddRowInvalidSubject.next(hasError);
+      }, 100);
+    }
   }
 
   private buildTakeoffItemWithElements(rowData: any): ConnectFileItem[] {
