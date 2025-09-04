@@ -53,6 +53,18 @@ export class SelectionRectangleService {
     }
   }
 
+  updateSelectionRectangleStyle(
+    styles: Partial<{ fill: string, stroke: string, opacity: number, strokeDashArray: number[], strokeWidth: number }>
+  ): void {
+    if (this.selectionRectangleAnnotation) {
+      this.selectionRectangleAnnotation.set(styles);
+      if (this.selectionRectangleAnnotation.canvas) {
+        this.selectionRectangleAnnotation.canvas.requestRenderAll();
+      }
+      this.repositionSelectionRectangleButtons();
+    }
+  }
+
    async getSelectionAsImageUrl(pngPath: string) {
     const { patternHeight, patternWidth, patternX, patternY } = this.calculatePatternArea(this.selectionRectangleAnnotation);
 
