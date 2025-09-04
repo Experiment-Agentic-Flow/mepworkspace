@@ -109,4 +109,17 @@ describe('getDeviceName', () => {
             expect(deviceName).toBe("M1 F1 T1 P1 4.002,5 A");
         });
     });
+    it('should include calculatedNominalRating in the name when provided and isAutoRating is true', () => {
+        const auto = "Auto";
+        const device = {
+            manufacturer: "M1",
+            family: "F1",
+            type: "T1",
+            protection: "P1",
+            rating: 42,
+            isAutoRating: true
+        } as ProtectiveDevice;
+        const deviceName = getDeviceName(device, auto, 123.45);
+        expect(deviceName).toBe("M1 F1 T1 P1 Auto [123.45 A]");
+    });
 });
