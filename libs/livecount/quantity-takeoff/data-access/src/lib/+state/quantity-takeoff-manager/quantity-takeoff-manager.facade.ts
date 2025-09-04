@@ -114,8 +114,8 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.setFieldsToProject({ value }));
   }
 
-  addTakeoffEntry(manualTakeoffData: ConnectFileItem[]) {
-    this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffData }));
+  addTakeoffEntry(manualTakeoffEntries: ConnectFileItem[]) {
+    this.store.dispatch(quantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries }));
   }
 
   ngOnDestroy() {

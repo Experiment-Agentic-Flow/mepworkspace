@@ -12,7 +12,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jasmine-marbles';
 import { cloneDeep } from 'lodash';
 import { MockService } from 'ng-mocks';
-import { ReplaySubject, of, throwError } from 'rxjs';
+import { ReplaySubject, of, take, throwError } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 import { QUANTITY_TAKEOFF_FEATURE_KEY } from '../quantity-takeoff.reducer';
 import * as QuantityTakeoffAction from './quantity-takeoff-manager.actions';
@@ -616,7 +616,7 @@ describe('QuantityTakeoffManagerEffects', () => {
 
   it('should return addTakeoffEntrySuccess when both services succeed', (done) => {
     // Arrange
-    const manualTakeoffData = [
+    const manualTakeoffEntries = [
       {
         id: 'mock-guid-123',
         itemDescription: 'Test Item',
@@ -638,30 +638,29 @@ describe('QuantityTakeoffManagerEffects', () => {
       }
     ];
 
-    const createdItem = true;
-    const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffData });
+    const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffEntries });
     
     // Mock service calls using jest.spyOn
     jest.spyOn(quantityTakeoffService, 'addManualTakeoffEntries').mockReturnValue(of(true));
-    jest.spyOn(quantityTakeoffOPFSService, 'addTakeoffEntries').mockReturnValue(of(createdItem));
+    jest.spyOn(quantityTakeoffOPFSService, 'addTakeoffEntries').mockReturnValue(of(true));
 
     // Act
     actions$.next(action);
 
     // Assert
-    effects.createTakeoffItem$.subscribe(resultAction => {
+    effects.addTakeoffEntries$.pipe(take(1)).subscribe(resultAction => {
       expect(resultAction).toEqual(
-        QuantityTakeoffAction.addTakeoffEntrySuccess({ result: createdItem })
+        QuantityTakeoffAction.addTakeoffEntrySuccess({ result: true })
       );
-      expect(quantityTakeoffService.addManualTakeoffEntries).toHaveBeenCalledWith(manualTakeoffData);
-      expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenCalledWith(manualTakeoffData);
+      expect(quantityTakeoffService.addManualTakeoffEntries).toHaveBeenCalledWith(manualTakeoffEntries);
+      expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenCalledWith(manualTakeoffEntries);
       done();
     });
   });
 
   it('should return addTakeoffEntryFailure when first service fails', (done) => {
     // Arrange
-    const manualTakeoffData = [
+    const manualTakeoffEntries = [
       {
         id: 'mock-guid-123',
         itemDescription: 'Test Item',
@@ -671,7 +670,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       }
     ];
     
-    const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffData });
+    const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffEntries });
     
     // Mock first service call to return false using jest.spyOn
     jest.spyOn(quantityTakeoffService, 'addManualTakeoffEntries').mockReturnValue(of(false));
@@ -681,13 +680,13 @@ describe('QuantityTakeoffManagerEffects', () => {
     actions$.next(action);
 
     // Assert
-    effects.createTakeoffItem$.subscribe(resultAction => {
+    effects.addTakeoffEntries$.pipe(take(1)).subscribe(resultAction => {
       expect(resultAction).toEqual(
         QuantityTakeoffAction.addTakeoffEntryFailure({
-          error: new Error('Failed to create takeoff item')
+          error: new Error('Failed to add takeoff Entries')
         })
       );
-      expect(quantityTakeoffService.addManualTakeoffEntries).toHaveBeenCalledWith(manualTakeoffData);
+      expect(quantityTakeoffService.addManualTakeoffEntries).toHaveBeenCalledWith(manualTakeoffEntries);
       expect(quantityTakeoffOPFSService.addTakeoffEntries).not.toHaveBeenCalled();
       done();
     });
@@ -695,7 +694,7 @@ describe('QuantityTakeoffManagerEffects', () => {
 
   it('should return addTakeoffEntryFailure when OPFS service fails', (done) => {
     // Arrange
-    const manualTakeoffData = [
+    const manualTakeoffEntries = [
       {
         id: 'mock-guid-123',
         itemDescription: 'Test Item',
@@ -706,7 +705,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     ];
     
     const error = new Error('OPFS service error');
-    const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffData });
+    const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffEntries });
     
     // Mock service calls using jest.spyOn
     jest.spyOn(quantityTakeoffService, 'addManualTakeoffEntries').mockReturnValue(of(true));
@@ -716,19 +715,19 @@ describe('QuantityTakeoffManagerEffects', () => {
     actions$.next(action);
 
     // Assert
-    effects.createTakeoffItem$.subscribe(resultAction => {
+    effects.addTakeoffEntries$.subscribe(resultAction => {
       expect(resultAction).toEqual(
         QuantityTakeoffAction.addTakeoffEntryFailure({ error })
       );
-      expect(quantityTakeoffService.addManualTakeoffEntries).toHaveBeenCalledWith(manualTakeoffData);
-      expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenCalledWith(manualTakeoffData);
+      expect(quantityTakeoffService.addManualTakeoffEntries).toHaveBeenCalledWith(manualTakeoffEntries);
+      expect(quantityTakeoffOPFSService.addTakeoffEntries).toHaveBeenCalledWith(manualTakeoffEntries);
       done();
     });
   });
 
   it('should return addTakeoffEntryFailure when first service throws error', (done) => {
     // Arrange
-    const manualTakeoffData = [
+    const manualTakeoffEntries = [
       {
         id: 'mock-guid-123',
         itemDescription: 'Test Item',
@@ -739,7 +738,7 @@ describe('QuantityTakeoffManagerEffects', () => {
     ];
     
     const error = new Error('Service error');
-    const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffData });
+    const action = QuantityTakeoffAction.addTakeoffEntry({ manualTakeoffEntries });
     
     // Mock first service to throw error using jest.spyOn
     jest.spyOn(quantityTakeoffService, 'addManualTakeoffEntries').mockReturnValue(throwError(() => error));
@@ -749,11 +748,11 @@ describe('QuantityTakeoffManagerEffects', () => {
     actions$.next(action);
 
     // Assert
-    effects.createTakeoffItem$.subscribe(resultAction => {
+    effects.addTakeoffEntries$.pipe(take(1)).subscribe(resultAction => {
       expect(resultAction).toEqual(
         QuantityTakeoffAction.addTakeoffEntryFailure({ error })
       );
-      expect(quantityTakeoffService.addManualTakeoffEntries).toHaveBeenCalledWith(manualTakeoffData);
+      expect(quantityTakeoffService.addManualTakeoffEntries).toHaveBeenCalledWith(manualTakeoffEntries);
       expect(quantityTakeoffOPFSService.addTakeoffEntries).not.toHaveBeenCalled();
       done();
     });

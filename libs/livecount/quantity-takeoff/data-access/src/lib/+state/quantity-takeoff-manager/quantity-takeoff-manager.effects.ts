@@ -142,22 +142,22 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 
-  createTakeoffItem$ = createEffect(() =>
+  addTakeoffEntries$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.addTakeoffEntry),
-      switchMap(({ manualTakeoffData }) =>
-        this.quantityTakeoffService.addManualTakeoffEntries(manualTakeoffData).pipe(
+      switchMap(({ manualTakeoffEntries }) =>
+        this.quantityTakeoffService.addManualTakeoffEntries(manualTakeoffEntries).pipe(
           switchMap((result) => {
             if (!result) {
               return of(
                 QuantityTakeoffManagerAction.addTakeoffEntryFailure({
-                  error: new Error('Failed to create takeoff item'),
+                  error: new Error('Failed to add takeoff Entries'),
                 })
               );
             }
             // Chain the OPFS service call and map to success/failure actions
-            return this.quantityTakeoffOPFSService.addTakeoffEntries(manualTakeoffData).pipe(
-              map((createdItem) => QuantityTakeoffManagerAction.addTakeoffEntrySuccess({ result: createdItem })),
+            return this.quantityTakeoffOPFSService.addTakeoffEntries(manualTakeoffEntries).pipe(
+              map((result) => QuantityTakeoffManagerAction.addTakeoffEntrySuccess({ result })),
               catchError((error) => of(QuantityTakeoffManagerAction.addTakeoffEntryFailure({ error })))
             );
           }),

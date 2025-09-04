@@ -307,7 +307,7 @@ describe('QuantityTakeoffManagerFacade', () => {
       // Arrange
       const storeMock = TestBed.inject(MockStore);
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const manualTakeoffData = [
+      const manualTakeoffEntries = [
         {
           id: 'mock-guid-123',
           itemDescription: 'Test Item',
@@ -330,11 +330,11 @@ describe('QuantityTakeoffManagerFacade', () => {
       const facade = TestBed.inject(QuantityTakeoffManagerFacade);
 
       // Act
-      facade.addTakeoffEntry(manualTakeoffData);
+      facade.addTakeoffEntry(manualTakeoffEntries);
 
       // Assert
       expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffData })
+        QuantityTakeoffManagerAction.addTakeoffEntry({ manualTakeoffEntries })
       );
     });
   });
