@@ -7,7 +7,7 @@
 .action-bar {
   position: absolute;
   width: 100%;
-  z-index: 1;
+  z-index: 1002; // in front of .canvas-alert-container
 
   background-color: $col_white;
   box-shadow: 0px 4px 4px rgba(3, 2, 2, 0.15);

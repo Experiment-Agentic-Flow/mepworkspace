@@ -1,7 +1,7 @@
 {
   "linkTakeoff": {
     "cancel": "Annuleren",
-    "linkExistingTakeoffAnnotation": "Link bestaande hoeveelheid-annotatie",
-    "linkToEstimating": "Link aan calculatie"
+    "drawNewAnnotation": "Teken nieuw",
+    "selectExistingAnnotation": "Selecteer bestaande"
   }
 }
