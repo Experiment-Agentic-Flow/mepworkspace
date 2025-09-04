@@ -13,7 +13,7 @@ import {
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { combineLatest, filter, Subject, takeUntil } from 'rxjs';
+import { combineLatest, filter, first, Subject, takeUntil } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
@@ -43,6 +43,8 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   downloadProgressPercent: number;
   isDownloadingSingleFile: boolean;
   hideRoutePopup: boolean;
+  previousDownloadsListLength: number;
+  currentDownloadListLength: number;
 
   popupConfig = {
     class: 'popup',
@@ -90,9 +92,20 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       return;
     }
     this.selectedDownloadOptions = event;
+
+    this.downloadFilesFacade.downloadsList$.pipe(first()).subscribe((downloadsList) => {
+      this.previousDownloadsListLength = downloadsList.items.length;
+    });
+    this.downloadFilesFacade.addDownloads(
+      this.getFilesToDownload(),
+      DownloadScreenType.ProductPopup,
+    );
+    this.downloadFilesFacade.downloadsList$.pipe(first()).subscribe((downloadsList) => {
+      this.currentDownloadListLength = downloadsList.items.length;
+    });
+
     this.setupToastConfig(ActionType.AddToDownload);
     this.displayToastNotification();
-    this.downloadFilesFacade.addDownloads(this.getFilesToDownload(), DownloadScreenType.ProductPopup);
   }
 
   initiateFileDownload(event: { downloadOptions: DownloadOptions; fileId?: number }): void {
@@ -197,7 +210,9 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       actionType,
       downloadCount,
       '560px',
-      this.hasExtendedAccess
+      this.hasExtendedAccess,
+      this.previousDownloadsListLength,
+      this.currentDownloadListLength,
     );
   }
 
@@ -314,7 +329,10 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       )
       .subscribe((downloadFilesData: DownloadFilesData) => {
         this.toastConfig = this.toastControlService.getFailedToastConfig(
-          downloadFilesData.filesIds.length, downloadFilesData.message, '560px');
+          downloadFilesData.filesIds.length,
+          downloadFilesData.message,
+          '560px'
+        );
         this.displayToastNotification();
       });
   }

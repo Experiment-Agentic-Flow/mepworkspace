@@ -23,6 +23,12 @@ export class FormatParse {
     private _booleanTextMap = [
         this._booleanTextFallback
     ];
+    // these are general EstCon limits.  If you go up one more digit, the IEEE Double can no longer guarantee to store sequential integers.
+    public static maxNumber = 1_000_000_000_000_000;    
+    public static minNumber = -1_000_000_000_000_000;
+    
+    // This is based on maxNumber above with some room for currency symbol, negation, etc.  This can be used it textInputs as a length limit.
+    public static maxLengthNumberText = 30;
     
     constructor() {
         this._currencies = {};

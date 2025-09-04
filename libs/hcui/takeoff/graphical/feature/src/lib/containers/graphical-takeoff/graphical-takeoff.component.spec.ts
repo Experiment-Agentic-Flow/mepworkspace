@@ -235,6 +235,7 @@ describe('GraphicalTakeoffComponent', () => {
     drawingsApi = MockService(DrawingsApi, {
       isChangeScaleInProgress$: of(false),
       showSpinnerDuringScaleChange: true,
+      selectedDrawing$: of({} as Drawing),
     });
     spyOnAllFunctions(drawingsApi);
 
@@ -745,12 +746,38 @@ describe('GraphicalTakeoffComponent', () => {
         isDigitalDrawing: false,
         name: 'name',
       } as Drawing;
-      stateService.selectedDrawing$ = of(drawing);
+      drawingsApi.selectedDrawing$ = of(drawing);
       jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
 
       expect(component.activeDrawing).toEqual(drawing);
+    });
+
+    it('should only react to changes when isDrawingEquivalent returns false', () => {
+      //Arrange
+      const drawingSubject = new Subject<Drawing>();
+      drawingsApi.selectedDrawing$ = drawingSubject.asObservable();
+      createComponent();
+
+      const drawing1 = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+      const drawing2 = { id: 'drawing1', scaleId: 'scale1' } as Drawing; // Same drawing
+      const drawing3 = { id: 'drawing2', scaleId: 'scale1' } as Drawing; // Different drawing
+
+      let callCount = 0;
+      jest.spyOn(component as any, 'openAndEnableBottomPanel').mockImplementation(() => {
+        callCount++;
+      });
+
+      // Act & Assert
+      drawingSubject.next(drawing1);
+      expect(callCount).toBe(1);
+
+      drawingSubject.next(drawing2);
+      expect(callCount).toBe(1);
+
+      drawingSubject.next(drawing3);
+      expect(callCount).toBe(2);
     });
 
     it('should set isScaleSet on true if the drawing has a scale', () => {
@@ -760,7 +787,7 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
         scaleId: 'scaleId',
       } as Drawing;
-      stateService.selectedDrawing$ = of(drawing);
+      drawingsApi.selectedDrawing$ = of(drawing);
       jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
@@ -774,7 +801,7 @@ describe('GraphicalTakeoffComponent', () => {
           scaleId: 'scaleId',
           isDigitalDrawing: true,
         } as Drawing);
-        stateService.selectedDrawing$ = selectedDrawingSubject;
+        drawingsApi.selectedDrawing$ = selectedDrawingSubject;
         jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
         createComponent();
@@ -801,7 +828,7 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
         scaleId: 'scaleId',
       } as Drawing;
-      stateService.selectedDrawing$ = of(drawing);
+      drawingsApi.selectedDrawing$ = of(drawing);
       jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
@@ -817,7 +844,7 @@ describe('GraphicalTakeoffComponent', () => {
         name: 'name',
         scaleId: 'scaleId',
       } as Drawing;
-      stateService.selectedDrawing$ = of(drawing);
+      drawingsApi.selectedDrawing$ = of(drawing);
 
       createComponent();
 
@@ -826,7 +853,7 @@ describe('GraphicalTakeoffComponent', () => {
 
     it('should close the bottom panel for drawing without scale', () => {
       const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
-      stateService.selectedDrawing$ = selectedDrawingSubject;
+      drawingsApi.selectedDrawing$ = selectedDrawingSubject;
       jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(LinkedViewStep.notStarted));
 
       createComponent();
@@ -888,7 +915,7 @@ describe('GraphicalTakeoffComponent', () => {
       it(`should ${testCase.expectedResult ? 'open and enable' : 'close and disable'} the bottom panel when is scale is set is ${!!testCase.scaleId}
         and is digital drawing is ${testCase.isDigitalDrawing} and linkingProgress is ${testCase.linkingProgress}`, () => {
         const selectedDrawingSubject = new BehaviorSubject<Drawing>({} as Drawing);
-        stateService.selectedDrawing$ = selectedDrawingSubject;
+        drawingsApi.selectedDrawing$ = selectedDrawingSubject;
         jest.spyOn(linkedViewService, 'linkingProgress$', 'get').mockReturnValue(of(testCase.linkingProgress));
 
         createComponent();
@@ -924,6 +951,32 @@ describe('GraphicalTakeoffComponent', () => {
       createComponent();
       component.isBottomPanelOpen = true;
 
+      expect(takeoffPanelFacade.takeoffPanelCancelled).not.toHaveBeenCalled();
+    });
+
+    it('should not affect panels when multiPageRunInfo is not null', () => {
+      // Arrange
+      const drawingSubject = new Subject<Drawing>();
+      drawingsApi.selectedDrawing$ = drawingSubject.asObservable();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(
+        of({
+          multiPageId: 'multiPageId',
+        } as MultiPageRunInfo)
+      );
+      jest.spyOn(takeoffPanelFacade, 'takeoffPanelCancelled');
+
+      createComponent();
+
+      jest.spyOn(component as any, 'closeAndDisableBottomPanel');
+      jest.spyOn(component as any, 'openAndEnableBottomPanel');
+      const drawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+
+      // Act
+      drawingSubject.next(drawing);
+
+      // Assert
+      expect(component['openAndEnableBottomPanel']).not.toHaveBeenCalled();
+      expect(component['closeAndDisableBottomPanel']).not.toHaveBeenCalled();
       expect(takeoffPanelFacade.takeoffPanelCancelled).not.toHaveBeenCalled();
     });
   });
@@ -1858,6 +1911,16 @@ describe('GraphicalTakeoffComponent', () => {
 
       expect(canvasManager.setAllObjectsSelectionBehavior).toHaveBeenCalledTimes(1);
     });
+
+    it('should call clear takeoffInProgress API', () => {
+      const fixture = TestBed.createComponent(GraphicalTakeoffComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      component.onAnnotationLinkCancelled();
+
+      expect(sharedGraphicalTakeoffApi.clearTakeoffInProgress).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe('mep-snackbar', () => {
@@ -2394,6 +2457,75 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.activeContainer).toBe(testCase);
         expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
       });
+    });
+  });
+
+  describe('isDrawingEquivalent', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
+    it('should return false when drawing IDs are different', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+      const currDrawing = { id: 'drawing2', scaleId: 'scale1' } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return true when drawings are identical', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+      const currDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false when scale status changes from not set to set', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: NOT_SET_SCALE_ID } as Drawing;
+      const currDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when scale status changes from set to not set', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+      const currDrawing = { id: 'drawing1', scaleId: NOT_SET_SCALE_ID } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false when scale is removed', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+      const currDrawing = { id: 'drawing1', scaleId: null } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return true when both drawings have no scale', () => {
+      const prevDrawing = { id: 'drawing1', scaleId: null } as Drawing;
+      const currDrawing = { id: 'drawing1', scaleId: null } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(true);
+    });
+
+    it('should handle undefined drawings gracefully', () => {
+      const prevDrawing = undefined;
+      const currDrawing = { id: 'drawing1', scaleId: 'scale1' } as Drawing;
+
+      const result = component['isDrawingEquivalent'](prevDrawing, currDrawing);
+
+      expect(result).toBe(false);
     });
   });
 

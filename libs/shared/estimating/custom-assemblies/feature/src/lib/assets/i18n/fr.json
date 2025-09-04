@@ -127,7 +127,8 @@
     "selectDrawingMessage": "Aucun dessin sélectionné",
     "selectDrawingDescription": "Sélectionnez un dessin avec des nomenclatures pour créer automatiquement des désignations à partir de",
     "listPreview": "Aperçu de la liste",
-    "description": "Description"
+    "description": "Description",
+    "getAiDesignationsSuccess": "Désignations reconnues avec succès."
   },
   "noDataText": "Il n'y a pas d'articles à afficher.",
   "deleteConfirmButtonText": "Supprimer",

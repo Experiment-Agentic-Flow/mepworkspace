@@ -11,7 +11,7 @@ import { Vendorweb3dDownloadFilesState } from './download-files.reducer';
 
 export const addDownloads = createAction(
   '[Downloads] Add Download',
-  props<{ productFiles: ProductDetailsFile[]; screenType: string; addedItemsCount: number }>()
+  props<{ productFiles: ProductDetailsFile[]; screenType: string; addedItemsCount: number, previousDownloadsListLength: number}>()
 );
 export const removeDownload = createAction('[Downloads] Remove Download', props<{ productFileId: string }>());
 export const clearDownloadsList = createAction('[Downloads] Clear Downloads List');

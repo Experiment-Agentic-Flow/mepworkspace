@@ -12,7 +12,7 @@ import {
   effect,
   untracked,
   input,
-  Signal
+  Signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -86,7 +86,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   @ContentChild('actionBarTemplate') actionBarTemplate: TemplateRef<any>;
 
-  readonly customAnnotationPropertiesPanel = input<{ template: TemplateRef<unknown>; title: Signal<string> } | undefined>(undefined);
+  readonly customAnnotationPropertiesPanel = input<
+    { template: TemplateRef<unknown>; title: Signal<string> } | undefined
+  >(undefined);
   @Input() hasBottomPanel: boolean;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
 
@@ -333,7 +335,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stylesFacade: StylesFacade,
     private symbolPointsApi: SymbolPointsApi,
     private translocoService: TranslocoService,
-    public snackbarService: DrawingCanvasSnackbarService,
+    public snackbarService: DrawingCanvasSnackbarService
   ) {
     effect(() => {
       const context = this.symbolPointsApi.activeContext();
@@ -367,27 +369,25 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       }
     });
 
-    effect(
-      () => {
-        const annotationLayersNavId = 'annotationLayers';
+    effect(() => {
+      const annotationLayersNavId = 'annotationLayers';
 
-        const manageLayersVisible = this.isManageLayersVisible();
-        if (manageLayersVisible) {
-          this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
-            id: annotationLayersNavId,
-            title: this.translocoService.translate('layersFeature.layerSection.manageLayer'),
-            templateRef: this.manageLayersPanelTemplate,
-            onClose: () => {
-              if (this.isManageLayersVisible()) {
-                this.annotationLayersApi.toggleManageLayers();
-              }
-            },
-          });
-        } else {
-          this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(annotationLayersNavId);
-        }
-      },
-    );
+      const manageLayersVisible = this.isManageLayersVisible();
+      if (manageLayersVisible) {
+        this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
+          id: annotationLayersNavId,
+          title: this.translocoService.translate('layersFeature.layerSection.manageLayer'),
+          templateRef: this.manageLayersPanelTemplate,
+          onClose: () => {
+            if (this.isManageLayersVisible()) {
+              this.annotationLayersApi.toggleManageLayers();
+            }
+          },
+        });
+      } else {
+        this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(annotationLayersNavId);
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -455,8 +455,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         const drawingChanged = previousDrawing?.id !== this.activeDrawing.id;
 
         let shouldCancelRun = false;
-
-        if (!this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress()) {
+        if (
+          !this.sharedGraphicalTakeoffApi.isMultiPageRunInProgress() &&
+          !this.linkedViewService.isLinkingInProgress()
+        ) {
           if (drawingChanged) {
             shouldCancelRun = true;
           } else if (previousDrawing) {
@@ -469,7 +471,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         }
 
         if (shouldCancelRun) {
-          this.cancelRun();
+          this.canvasManager.cancelRun(null);
         }
 
         if (drawingChanged) {
@@ -631,9 +633,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
       this.scaleMultiplier = scaleMultiplier;
     }
-    
+
     this.drawingsApi.scaleChange(scaleData.newScale, this.activeDrawing, scaleMultiplier);
-    
 
     this.isScaleSet = true;
   };
@@ -681,8 +682,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.sharedGraphicalTakeoffApi.closeRightCanvasPanel();
   }
 
-  onMultiPageRunCancelled(): void {
-    this.canvasManager.cancelRun(false);
+  cancelRun() {
+    this.sharedGraphicalTakeoffApi.cancelRun(false);
   }
 
   onMergeModeCancelled(): void {
@@ -691,12 +692,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   onSplitModeCancelled(): void {
     this.sharedGraphicalTakeoffApi.setSplitMode(false);
-  }
-
-  private cancelRun(): void {
-    if (!this.linkedViewService.isLinkingInProgress()) {
-      this.canvasManager.cancelRun(null);
-    }
   }
 
   onCreateStyleCanceled() {

@@ -10,14 +10,16 @@ import { Store } from '@ngrx/store';
 import { map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { ClientController } from '../services/client-controller';
 import { ReturnCodes } from '../models/transfer-status.model';
-import { of, timer } from 'rxjs';
+import { of } from 'rxjs';
+import { HangersApplyModelFacade } from './hangers-apply-model.facade';
 
 @Injectable()
 export class HangersApplyModelEffects {
   constructor(
     private readonly action$: Actions,
     private readonly store$: Store<any>,
-    protected clientController: ClientController
+    protected clientController: ClientController,
+    protected hangersApplyModelFacade: HangersApplyModelFacade
   ) {}
 
   private interval = 500;
@@ -47,13 +49,10 @@ export class HangersApplyModelEffects {
                 return of(HangersApplyModelActions.ApplyModelFailed());
               case ReturnCodes.InProgress:
               default:
-                timer(this.interval).subscribe(() =>
-                  this.store$.dispatch(
-                    HangersApplyModelActions.PollApplyModel({
-                      spinnerLabel: 'footer.updatingModel',
-                      spinnerVisible: true,
-                    })
-                  )
+                this.hangersApplyModelFacade.delayPollApplyModel(
+                  'footer.updatingModel',
+                  true,
+                  this.interval
                 );
                 return of(HangersApplyModelActions.ApplyModelIgnore());
             }

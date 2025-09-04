@@ -106,8 +106,6 @@ export class ViewState {
 
     initialize(grid: FlexGridUpdatableWrapper) {
         this._grid = grid;
-
-  
     }
 
     get grid(): FlexGridUpdatableWrapper {
@@ -210,6 +208,11 @@ export class ViewState {
     public setSelectionToRows(rowIndex: number, rowIndex2: number) {
       if (this._grid)
         this._grid.setSelectionToRows(rowIndex, rowIndex2);
+    }
+
+    public setSelectionToRowsByIndexes(rowIndexes: number[]) {
+      if (this._grid)
+        this._grid.setSelectionToRowsByIndexes(rowIndexes);
     }
 
     public getSelection(): ViewSelection {

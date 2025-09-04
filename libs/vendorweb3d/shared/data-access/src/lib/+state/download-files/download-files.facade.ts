@@ -22,9 +22,9 @@ export class Vendorweb3dDownloadFilesFacade {
     protected actions$: Actions
   ) {}
 
-  addDownloads(productFiles: ProductDetailsFile[], screenType: string): void {
+  addDownloads(productFiles: ProductDetailsFile[], screenType: string, previousDownloadsListLength?: number): void {
     this.store.dispatch(
-      DownloadFilesActions.addDownloads({ productFiles, screenType, addedItemsCount: productFiles.length })
+      DownloadFilesActions.addDownloads({ productFiles, screenType, addedItemsCount: productFiles.length, previousDownloadsListLength })
     );
   }
 
