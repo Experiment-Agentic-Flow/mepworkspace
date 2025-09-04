@@ -51,6 +51,7 @@ export class TakeoffOrchestratorFacade {
     estimateId: string;
     itemDescription: string;
     annotationSourceName: string;
+    drawingId: string;
   }) {
     this.store.dispatch(TakeoffOrchestratorActions.linkLineItemAnnotation({ linkItem }));
   }

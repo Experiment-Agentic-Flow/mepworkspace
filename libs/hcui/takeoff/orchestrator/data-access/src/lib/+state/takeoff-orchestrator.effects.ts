@@ -103,6 +103,7 @@ export class TakeoffOrchestratorEffects {
             estimateLineItemId: string;
             annotationGroupId: string;
             itemDescription: string;
+            drawingId?: string;
           }>('LinkLineItemAnnotationCompleted')
           .pipe(
             map((linkResultInformation) => {

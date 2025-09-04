@@ -51,6 +51,7 @@ export abstract class StateService {
     length: number;
     itemDescription: string;
     annotationSourceName: string;
+    drawingId: string;
   });
   abstract updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds);
 }

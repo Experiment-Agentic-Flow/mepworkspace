@@ -9,6 +9,7 @@ export abstract class TakeoffOrchestratorApi {
     estimateLineItemId: string;
     annotationGroupId: string;
     itemDescription: string;
+    drawingId?: string;
   }>;
   abstract isDeleteTakeoffSuccessfully$: Observable<boolean>;
   abstract deleteErrorInformation$: Observable<{ errorMessage?: string }>;

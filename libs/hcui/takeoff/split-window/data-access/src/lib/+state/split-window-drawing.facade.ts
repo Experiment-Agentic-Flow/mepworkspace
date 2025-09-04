@@ -108,6 +108,7 @@ export class SplitWindowDrawingFacade {
     length: number;
     itemDescription: string;
     annotationSourceName: string;
+    drawingId: string;
   }) {
     this.store.dispatch(SplitWindowActions.linkLineItemAnnotation({ linkItem }));
   }

@@ -309,6 +309,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       length: groupQuantities.countedLength,
       itemDescription: this.selectedLineItemDescription,
       annotationSourceName: this.selectedAnnotationGroup.sourceName,
+      drawingId: this.activeDrawing?.id,
     });
   }
 

@@ -23,6 +23,7 @@ export const linkLineItemAnnotation = createAction(
       length: number;
       itemDescription: string;
       annotationSourceName: string;
+      drawingId: string;
     };
   }) => ({ payload })
 );

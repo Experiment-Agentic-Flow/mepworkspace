@@ -185,6 +185,7 @@ describe('WindowDrawingFacade', () => {
       length: 0,
       itemDescription: 'itemDescription',
       annotationSourceName: 'Recepticle',
+      drawingId: 'drawingId',
     };
 
     facade.linkLineItemAnnotation(linkItem);

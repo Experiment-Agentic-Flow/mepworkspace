@@ -51,6 +51,7 @@ describe('SplitWindowTakeoffLinkUnlinkOrchestratorEffects', () => {
         length: 0,
         itemDescription: 'itemDescription',
         annotationSourceName: 'recepticle',
+        drawingId: 'drawingId',
       };
 
       actions$ = hot('a', {

@@ -115,6 +115,7 @@ export const linkLineItemAnnotation = createAction(
       length: number;
       itemDescription: string;
       annotationSourceName: string;
+      drawingId: string;
     };
   }>()
 );
@@ -127,6 +128,7 @@ export const linkLineItemAnnotationSuccess = createAction(
       estimateLineItemId: string;
       annotationGroupId: string;
       itemDescription: string;
+      drawingId?: string;
     };
   }>()
 );
