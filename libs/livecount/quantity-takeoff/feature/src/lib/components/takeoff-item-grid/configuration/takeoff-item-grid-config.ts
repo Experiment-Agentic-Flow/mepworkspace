@@ -166,21 +166,6 @@ export class TakeoffItemGridConfig {
           if (cell.value && cell.value === this.varies) {
             return this.translocoService.translate(`quantityTakeoffFeature.varies`);
           }
-          
-          // Check if the property ID in the column name (not dataField) matches the current row's model ID
-          // Note: The column name contains the model ID, but dataField has .value appended
-          const columnName = cell.column.name; // Use name instead of dataField for ID check
-          const modelId = cell.data?.jobModelId;
-          
-          // If column name includes underscore, we need to check model ID match
-          if (columnName && columnName.includes('_')) {
-            const parts = columnName.split('_');
-            const propertyPart = parts[0]; // Property part (before _)
-            const idPart = parts[1]; // Model ID part (after _)
-            
-            // Return value only if model ID matches, otherwise empty string
-            return idPart === modelId ? cell.value : '';
-          }
         }
         return cell.value;
     }
