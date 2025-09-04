@@ -97,7 +97,8 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   readonly DEFAULT_CANVAS_SIZE = 60;
   readonly DEFAULT_BOTTOM_PANEL_SIZE = 40;
-  readonly DEFAULT_COLLAPSED_BOTTOM_PANEL_PIXEL_SIZE = 46;
+  readonly BOTTOM_PANEL_MIN_SIZE = 5.5;
+  readonly BOTTOM_PANEL_MAX_SIZE = 92;
 
   activeContainer: TakeoffContainerType;
   activeDrawing: any = {}; //Needed here
@@ -199,10 +200,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
         return;
       }
 
-      const isVisible = this.isBottomPanelVisible();
-      this.isBottomPanelOpen = isVisible;
-
-      if (isVisible) {
+      if (this.isBottomPanelVisible()) {
         this.expandBottomPanel();
       } else {
         this.collapseBottomPanel();
@@ -682,6 +680,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
     this.disableBottomPanel$.next(false);
     this.isBottomPanelOpen = true;
+    this.isSplitDisabled = false;
     this.expandBottomPanel();
 
     if (this.takeoffContainer) {
@@ -711,6 +710,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
   closeAndDisableBottomPanel() {
     this.disableBottomPanel$.next(true);
     this.isBottomPanelOpen = false;
+    this.isSplitDisabled = true;
     this.collapseBottomPanel();
     if (this.takeoffContainer) {
       this.takeoffContainer.activeToolbarItem = undefined;
@@ -719,9 +719,8 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   private collapseBottomPanel() {
     if (this.splitArea && this.splitComponent) {
-      this.splitComponent.unit = 'pixel';
-      this.bottomPanelSplitSize = this.DEFAULT_COLLAPSED_BOTTOM_PANEL_PIXEL_SIZE;
-      this.isSplitDisabled = true;
+      this.canvasSplitSize = 100 - this.BOTTOM_PANEL_MIN_SIZE;
+      this.bottomPanelSplitSize = this.BOTTOM_PANEL_MIN_SIZE;
       this.bottomContainerConfig.isContainerVisible = false;
       this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
     }
@@ -729,9 +728,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
 
   private expandBottomPanel() {
     if (this.splitArea && this.splitComponent) {
-      this.splitComponent.unit = 'percent';
       this.applyLatestSplitSize();
-      this.isSplitDisabled = false;
       this.bottomContainerConfig.isContainerVisible = true;
       this.localStorageService.set(this.splitSizeStorageKey, this.bottomContainerConfig);
     }
