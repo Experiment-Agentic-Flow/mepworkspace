@@ -31,6 +31,7 @@ describe('MultiDownloadToolbarComponent', () => {
     const mockDownloadFilesFacade = {
       addDownloads: jest.fn(),
       routePopupDoNotShow$: of(false),
+      downloadsList$: new BehaviorSubject({ items: [] }),
     };
 
     const mockSearchFacade = {
@@ -113,7 +114,7 @@ describe('MultiDownloadToolbarComponent', () => {
             image: 'image1',
             fileType: ProductFileTypeEnum.ITM,
             applicationVersion: null,
-          }
+          },
         ],
       },
     ];
@@ -148,7 +149,7 @@ describe('MultiDownloadToolbarComponent', () => {
             image: 'image1',
             fileType: ProductFileTypeEnum.RFA,
             applicationVersion: null,
-          }
+          },
         ],
       },
     ];
@@ -183,7 +184,7 @@ describe('MultiDownloadToolbarComponent', () => {
             image: 'image1',
             fileType: ProductFileTypeEnum.RFA,
             applicationVersion: null,
-          }
+          },
         ],
       },
       {
@@ -205,7 +206,7 @@ describe('MultiDownloadToolbarComponent', () => {
             image: 'image1',
             fileType: ProductFileTypeEnum.ITM,
             applicationVersion: null,
-          }
+          },
         ],
       },
     ];
@@ -238,6 +239,9 @@ describe('MultiDownloadToolbarComponent', () => {
   });
 
   it('should add files to download list', () => {
+    const mockDownloadsList = { items: [{ id: '1itm' }, { id: '2itm' }] };
+    (downloadFilesFacade.downloadsList$ as BehaviorSubject<any>).next(mockDownloadsList);
+
     component.addToDownloads({ downloadOption: MultiDownloadOptions.ITM, applicationVersion: null });
     const productFiles = [
       {
@@ -246,7 +250,7 @@ describe('MultiDownloadToolbarComponent', () => {
         fileType: 'itm',
         applicationVersion: null,
         fileName: 'Test product',
-        image: 'image1'
+        image: 'image1',
       },
       {
         productId: 1,
@@ -254,10 +258,11 @@ describe('MultiDownloadToolbarComponent', () => {
         fileType: 'itm',
         applicationVersion: null,
         fileName: 'Test product',
-        image: 'image1'
-      }
+        image: 'image1',
+      },
     ];
-    expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(productFiles, DownloadScreenType.ProductView);
+
+    expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(productFiles, DownloadScreenType.ProductView, mockDownloadsList.items.length);
   });
 
   it('should call initDownloadFiles when downloadFilesInit emits true', () => {
@@ -267,24 +272,25 @@ describe('MultiDownloadToolbarComponent', () => {
     component.ngOnInit();
     downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
 
-    expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(      [
-      {
-        productId: 1,
-        id: '1itm',
-        fileType: 'itm',
-        applicationVersion: null,
-        fileName: 'Test product',
-        image: 'image1'
-      },
-      {
-        productId: 1,
-        id: '1itm',
-        fileType: 'itm',
-        applicationVersion: null,
-        fileName: 'Test product',
-        image: 'image1'
-      }
-    ],
+    expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
+      [
+        {
+          productId: 1,
+          id: '1itm',
+          fileType: 'itm',
+          applicationVersion: null,
+          fileName: 'Test product',
+          image: 'image1',
+        },
+        {
+          productId: 1,
+          id: '1itm',
+          fileType: 'itm',
+          applicationVersion: null,
+          fileName: 'Test product',
+          image: 'image1',
+        },
+      ],
       DownloadScreenType.ProductView,
       false
     );
@@ -358,7 +364,7 @@ describe('MultiDownloadToolbarComponent', () => {
               image: 'image1',
               fileType: 'rfa',
               applicationVersion: null,
-            }
+            },
           ],
         },
         {
@@ -380,7 +386,7 @@ describe('MultiDownloadToolbarComponent', () => {
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
         {
@@ -402,7 +408,7 @@ describe('MultiDownloadToolbarComponent', () => {
               image: 'image1',
               fileType: 'itm',
               applicationVersion: null,
-            }
+            },
           ],
         },
       ];
@@ -471,7 +477,7 @@ describe('MultiDownloadToolbarComponent', () => {
               applicationVersion: null,
               id: '1itm',
               productId: 1,
-            }
+            },
           ],
         },
         {
@@ -495,7 +501,7 @@ describe('MultiDownloadToolbarComponent', () => {
               applicationVersion: null,
               productId: 2,
               id: '2rfa2024',
-            }
+            },
           ],
         },
       ];
@@ -530,7 +536,7 @@ describe('MultiDownloadToolbarComponent', () => {
               applicationVersion: null,
               id: '1itm',
               productId: 1,
-            }
+            },
           ],
         },
         {
@@ -588,7 +594,7 @@ describe('MultiDownloadToolbarComponent', () => {
               applicationVersion: null,
               id: '1rfa2024',
               productId: 1,
-            }
+            },
           ],
         },
         {
@@ -612,7 +618,7 @@ describe('MultiDownloadToolbarComponent', () => {
               applicationVersion: null,
               id: '2rfa2024',
               productId: 2,
-            }
+            },
           ],
         },
       ];

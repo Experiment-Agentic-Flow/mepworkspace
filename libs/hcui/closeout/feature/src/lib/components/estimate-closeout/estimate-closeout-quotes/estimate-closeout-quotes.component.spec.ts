@@ -11,10 +11,12 @@ import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from 
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { signal } from '@angular/core';
 import CustomStore from 'devextreme/data/custom_store';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
+import DataSource from 'devextreme/data/data_source';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -30,6 +32,8 @@ class MockContactsPanelComponent {
   
   reset = jest.fn();
 }
+
+var pushMock;
 
 describe('EstimateCloseoutQuotesComponent', () => {
 
@@ -55,11 +59,12 @@ describe('EstimateCloseoutQuotesComponent', () => {
       },
     } as any);
 
+
+    const storeMock = new CustomStore();
+    pushMock = jest.fn();
+    storeMock.push = pushMock;
     const customStoreProviderService = MockService(CustomStoreProviderService, {
-      createCustomStore: jest.fn().mockReturnValue({
-        key: 'id',
-        push: jest.fn(),
-      }),
+      createCustomStore: jest.fn().mockReturnValue(storeMock),
     });
 
     const estimateApi = MockService(EstimatesApi, {
@@ -69,33 +74,10 @@ describe('EstimateCloseoutQuotesComponent', () => {
     const facadeStub = MockService(CloseoutQuotesFacade, {
       quoteCreated: jest.fn(),
       quoteCreatedSuccess$: of(null),
-      quoteCostUpdatedSuccess$: of({
-        quoteId: 'quoteId',
-        cost: 100,
-        costAdjPercent: 10,
-        costAdjAmount: 10,
-        netCost: 110,
-        quoteTotal: 110,
-      }),
-      quoteCostAdjustmentUpdatedSuccess$: of({
-        quoteId: 'quoteId',
-        costAdjPercent: 7,
-        costAdjAmount: 15,
-        netCost: 115,
-        quoteTotal: 130
-      }),
-      quoteTaxUpdatedSuccess$: of({
-        quoteId: 'quoteId',
-        tax: 10,
-        netCost: 100,
-        quoteTotal: 110,
-      }),
-      quoteMarkupUpdatedSuccess$: of({
-        quoteId: 'quoteId',
-        markup: 20,
-        netCost: 100,
-        quoteTotal: 120,
-      })
+      quoteCostUpdatedSuccess$: new Subject<{quoteId: string; cost: number; netCost: number; quoteTotal: number; }>(),
+      quoteMarkupUpdatedSuccess$: new Subject<{quoteId: string; markup:number; netCost: number; quoteTotal: number; }>(),
+      quoteCostAdjustmentUpdatedSuccess$: new Subject<{quoteId: string; costAdjPercent:number; costAdjAmount:number; netCost: number; quoteTotal: number; }>(),
+      quoteTaxUpdatedSuccess$: new Subject<{quoteId: string; tax:number; netCost: number; quoteTotal: number; }>(),
     });
 
     const contactsApi = MockService(ContactsApi, {
@@ -127,7 +109,13 @@ describe('EstimateCloseoutQuotesComponent', () => {
         { provide: CustomStoreProviderService, useFactory: () => customStoreProviderService },
         { provide: EstimatesApi, useFactory: () => estimateApi },
         { provide: CloseoutQuotesFacade, useValue: facadeStub },
-        { provide: ContactsApi, useValue: contactsApi },
+        { provide: ContactsApi, useValue: contactsApi },{ 
+          provide: TranslocoLocaleService, 
+          useValue: {
+            getLocale() { return 'en-US' },
+            setLocale() {},
+          }
+        },
       ],
     })
     .overrideComponent(EstimateCloseoutQuotesComponent, {
@@ -160,16 +148,20 @@ describe('EstimateCloseoutQuotesComponent', () => {
   describe('constructor', () => {
     it('should subscribe to closeoutQuotesFacade.quoteCostUpdatedSuccess$ and push updates to the grid', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
-      const component = fixture.componentInstance;
-      const pushSpy = jest.spyOn(component.gridOptions.dataSource as CustomStore, 'push');
+      const facade = TestBed.inject(CloseoutQuotesFacade);
 
-      expect(pushSpy).toHaveBeenCalledWith(<any>[{
+      (facade.quoteCostUpdatedSuccess$ as Subject<{quoteId: string; cost: number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        cost: 100,
+        netCost: 110,
+        quoteTotal: 110,
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
         type: 'update',
         key: 'quoteId',
         data: {
           cost: 100,
-          costAdjPercent: 10,
-          costAdjAmount: 10,
           netCost: 110,
           total: 110
         }
@@ -178,27 +170,40 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
     it('should subscribe to closeoutQuotesFacade.quoteCostAdjustmentUpdatedSuccess$ and push updates to the grid', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
-      const component = fixture.componentInstance;
-      const pushSpy = jest.spyOn(component.gridOptions.dataSource as CustomStore, 'push');
+      const facade = TestBed.inject(CloseoutQuotesFacade);
 
-      expect(pushSpy).toHaveBeenCalledWith(<any>[{
+      (facade.quoteCostAdjustmentUpdatedSuccess$ as Subject<{quoteId: string; costAdjPercent:number; costAdjAmount:number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        costAdjPercent: 10,
+        costAdjAmount: 20,
+        netCost: 120,
+        quoteTotal: 120
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
         type: 'update',
         key: 'quoteId',
         data: {
-          costAdjPercent: 7,
-          costAdjAmount: 15,
-          netCost: 115,
-          total: 130
+          costAdjPercent: 10,
+          costAdjAmount: 20,
+          netCost: 120,
+          total: 120
         }
       }]);
     });
 
      it('should subscribe to closeoutQuotesFacade.quoteTaxUpdatedSuccess$ and push updates to the grid', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
-      const component = fixture.componentInstance;
-      const pushSpy = jest.spyOn(component.gridOptions.dataSource as CustomStore, 'push');
+      const facade = TestBed.inject(CloseoutQuotesFacade);
 
-      expect(pushSpy).toHaveBeenCalledWith(<any>[{
+      (facade.quoteTaxUpdatedSuccess$ as Subject<{quoteId: string; tax:number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        tax: 10,
+        netCost: 100,
+        quoteTotal: 110
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
         type: 'update',
         key: 'quoteId',
         data: {
@@ -211,10 +216,16 @@ describe('EstimateCloseoutQuotesComponent', () => {
     
     it('should subscribe to closeoutQuotesFacade.quoteMarkupUpdatedSuccess$ and push updates to the grid', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
-      const component = fixture.componentInstance;
-      const pushSpy = jest.spyOn(component.gridOptions.dataSource as CustomStore, 'push');
+      const facade = TestBed.inject(CloseoutQuotesFacade);
 
-      expect(pushSpy).toHaveBeenCalledWith(<any>[{
+      (facade.quoteMarkupUpdatedSuccess$ as Subject<{quoteId: string; markup:number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        markup: 20,
+        netCost: 100,
+        quoteTotal: 120
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
         type: 'update',
         key: 'quoteId',
         data: {
@@ -240,7 +251,7 @@ describe('EstimateCloseoutQuotesComponent', () => {
 
       expect(customStoreProviderService.createCustomStore).toHaveBeenCalled();
       expect(capturedEstimateIdValue).toEqual('estimateId');
-      expect(component.gridOptions.dataSource).toBeInstanceOf(CustomStore);
+      expect(component.gridOptions.dataSource).toBeInstanceOf(DataSource);
     });
   });
 

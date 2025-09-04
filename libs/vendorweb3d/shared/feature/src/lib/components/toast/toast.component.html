@@ -7,14 +7,30 @@
   }"
   [ngStyle]="{ width: toastConfig.width }"
 >
-  <div>
-    <img src="{{ toastConfig.icon }}" alt="{{ toastConfig.altText }}" />
-    <span>
-      <strong *ngIf="toastConfig.filesCount">{{ toastConfig.filesCount }}</strong>
-      {{ toastConfig.message }}
-    </span>
+  <div class="icon-and-message-container">
+    <div class="icon-container">
+      <img src="{{ toastConfig.icon }}" alt="{{ toastConfig.altText }}" />
+    </div>
+
+    <div class="message-container">
+      <span *ngIf="toastConfig.itemLengthDiff; else defaultTemplate">
+        <strong>{{ toastConfig.itemLengthDiff }}</strong>
+        {{ toastConfig.message.split('|')[0] }}
+        <br />
+        <strong>{{ toastConfig.filesCount - toastConfig.itemLengthDiff }}</strong>
+        {{ toastConfig.message.split('|')[1] }}
+      </span>
+
+      <ng-template #defaultTemplate>
+        <span>
+          <strong *ngIf="toastConfig.filesCount">{{ toastConfig.filesCount }}</strong>
+          {{ toastConfig.message }}
+        </span>
+      </ng-template>
+    </div>
   </div>
-  <div>
+  
+  <div class="link-container">
     <span
       *ngIf="toastConfig.linkMessage === toastLinkMessage.ReviewDownloadList"
       class="review-link"

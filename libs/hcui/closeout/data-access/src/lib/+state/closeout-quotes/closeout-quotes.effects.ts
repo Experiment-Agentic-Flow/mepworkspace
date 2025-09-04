@@ -2,7 +2,7 @@ import { Inject, Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import { CLOSEOUT_HUB_HOST_URI_BASE } from "@hcworkspace/hcui/closeout/tokens";
 import { merge, of } from "rxjs";
-import { catchError, filter, map, switchMap } from "rxjs/operators";
+import { catchError, filter, map, mergeMap, switchMap } from "rxjs/operators";
 import { CloseoutQuote } from "../../models";
 import * as CloseoutActions from './closeout-quotes.actions';
 import {
@@ -198,7 +198,7 @@ export class CloseoutQuotesEffects {
             quoteTotal: number;
           }>('QuoteCostUpdated')
           .pipe(
-            map((payload) =>
+            map((payload) => 
               CloseoutActions.updateQuoteCostSuccess({
                 quoteId: payload.quoteId,
                 cost: payload.cost,
@@ -226,7 +226,7 @@ export class CloseoutQuotesEffects {
                 costAdjAmount: payload.costAdjAmount,
                 netCost: payload.netCost,
                 quoteTotal: payload.quoteTotal,
-              })
+              }),
             )
           );
 

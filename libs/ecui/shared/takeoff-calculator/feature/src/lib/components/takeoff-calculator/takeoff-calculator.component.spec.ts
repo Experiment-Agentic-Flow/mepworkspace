@@ -6,8 +6,8 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Formula, FormulaResult, Variable, VariableValue } from '@hcworkspace/ecui/shared/formulas/model';
-import { UnitDto, UnitRepository, UnitTypeDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { SnackbarService, SuggestionSelection, TextInputLogic, UiCommonModule, ViewRecGroupType } from '@hcworkspace/ecui/ui-common';
+import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
+import { SnackbarService, SuggestionSelection, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { RepositoryById, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule } from '@jsverse/transloco';
@@ -18,6 +18,7 @@ import { AssemblyFormulaRepositoryStub } from '@hcworkspace/ecui/shared/formulas
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
+import { CancelRunData, SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
 import { TakeoffCalculatorState } from './takeoff-calculator-state';
 import {
@@ -30,15 +31,24 @@ import {
 import { TakeoffVariable } from './takeoffVariable';
 import { FormulaSearchType } from '@hcworkspace/ecui/shared/components';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
+import { CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('TakeoffCalculatorComponent', () => {
   let component: TakeoffCalculatorComponent;
   let fixture: ComponentFixture<TakeoffCalculatorComponent>;
   let stateService: StateService;
+  let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let takeoffCalculatorService: TakeoffCalculatorService;
   const unitWithCodeNumber = UnitWithCode.createBasic('', 'Number', 'Number', '');
-
   const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
+
+
+  function setCurrentAutoLinkVariable(takeoffVariable: TakeoffVariable) {
+    component.variablesList.forEach(tv => tv.isCurrentAutoLink = false);
+    if (takeoffVariable) {
+      takeoffVariable.isCurrentAutoLink = true;
+    }
+  }
 
   function createUnitDto(code: string, name: string, unitTypeId?: string) {
     const dto = new UnitDto();
@@ -53,6 +63,27 @@ describe('TakeoffCalculatorComponent', () => {
     [unitTypeDto],
     'Number'
   );
+
+  const unitWithCodeLength = UnitWithCode.createBasic('ft', 'Feet', 'Length', '');
+  const unitWithCodeArea = UnitWithCode.createBasic('sqft', 'Square Feet', 'Area', '');
+  const unitWithCodeVolume = UnitWithCode.createBasic('cuft', 'cubic Feet', 'Volume', '');
+  const unitWithCodeTime = UnitWithCode.createBasic('day', 'Day', 'Time', '');
+  const unitWithCodeWeight = UnitWithCode.createBasic('kg', 'kilogram', 'Weight', '');
+  const unitWithCodeMoney = UnitWithCode.createBasic('lsum', 'lump sum', 'Money', '');
+  unitWithCodeLength.unitBase.dimensionLength = 1;
+  unitWithCodeArea.unitBase.dimensionLength = 2;
+  unitWithCodeVolume.unitBase.dimensionLength = 3;
+  unitWithCodeTime.unitBase.dimensionTime = 1;
+  unitWithCodeWeight.unitBase.dimensionWeight = 1;
+  unitWithCodeMoney.unitBase.dimensionMoney = 1;
+
+  // these are useful when you need a specific kind of takeoffVariable (autolink tests use these)
+  let takeoffVariableCount: TakeoffVariable;
+  let takeoffVariableLength: TakeoffVariable;
+  let takeoffVariableArea: TakeoffVariable;
+  let takeoffVariableVolume: TakeoffVariable;
+  let takeoffVariableTime: TakeoffVariable;
+
 
   beforeEach(async () => {
     const formulaRepositoryStub = <any>{
@@ -103,6 +134,13 @@ describe('TakeoffCalculatorComponent', () => {
       },
     };
 
+    graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      canvasTool$: EMPTY,
+      cancelRunSuccess$: EMPTY,
+      setCanvasTool: jasmine.createSpy('setCanvasTool'),
+      selectAnnotationsByTakeoffIds: jasmine.createSpy('selectAnnotationsByTakeoffIds'),
+    });
+
     stateService = MockService(StateService);
     //stateService.annotationLength$ = EMPTY;
     //stateService.annotationCount$ = EMPTY;
@@ -117,6 +155,8 @@ describe('TakeoffCalculatorComponent', () => {
     };
     stateService.annotationsSaved$ = EMPTY;
     stateService.annotationGroups$ = EMPTY;
+    stateService.currentAnnotation$ = EMPTY;
+
     stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup');
     stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
 
@@ -146,6 +186,7 @@ describe('TakeoffCalculatorComponent', () => {
         { provide: FormulaEngineService, useFactory: () => formulaEngineServiceStub },
         { provide: TakeoffCalculatorService, useFactory: () => takeoffCalculatorService },
         { provide: StateService, useFactory: () => stateService },
+        { provide: SharedGraphicalTakeoffApi, useFactory: () => graphicalTakeoffApi },
         { provide: SnackbarService, useFactory: () => snackBarServiceStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         AssemblyFormulaRepositoryStub.provide(),
@@ -165,10 +206,17 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.variable = variable;
     component.variablesList = [];
     component.variablesList.push(takeoffVariable);
-    component.allUnits = [unitWithCodeNumber];
+    component.allUnits = [unitWithCodeNumber, unitWithCodeLength, unitWithCodeArea, unitWithCodeVolume, unitWithCodeTime, unitWithCodeWeight, unitWithCodeMoney ];
 
     const repositoryByKey = new RepositoryByKey<UnitWithCode>('code');
     component.setUnitByCodeRepository = repositoryByKey;
+
+    // recreate these every time since tests may tweak them
+    takeoffVariableCount = new TakeoffVariable(new Variable("idcount", "Number of Slabs", "each"));
+    takeoffVariableLength = new TakeoffVariable(new Variable("idlength", "Length of Slab", "ft"));
+    takeoffVariableArea = new TakeoffVariable(new Variable("idarea", "Slab Area", "sqft"));
+    takeoffVariableVolume = new TakeoffVariable(new Variable("idvolume", "Volume of Slab", "cuft"));
+    takeoffVariableTime = new TakeoffVariable(new Variable("idtime", "How Many Days", "day"));
 
     const estimateItem = new EstimateItem('12', '1');
     (estimateItem.code = '1001'),
@@ -413,7 +461,7 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.variableField.nativeElement.scrollTop).toEqual(5);
   });
 
-  it('should updateCalculatorValueChange', () => {
+   it('should updateCalculatorValueChange', () => {
     let values: VariableValue[] = [];
     let variables: Variable[] = [new Variable('id1', 'Wall length', 'ft'), new Variable('id2', 'Wall height', 'ft')];
 
@@ -851,9 +899,6 @@ describe('TakeoffCalculatorComponent', () => {
     component.selectedAnnotationGroup.annotations = [{ length: annotationLength } as Annotation] as Annotation[];
     component.takeoffCalculatorEstimateItem = { id: 'next-takeoffId' } as EstimateItem;
 
-    const unitWithCode = UnitWithCode.createBasic('sqft', 'Square Feet', 'Length', '');
-    component.allUnits = [unitWithCode, unitWithCodeNumber];
-
     //component.annotationLength = undefined;
     //component.annotationCount = undefined;
 
@@ -1241,6 +1286,315 @@ describe('TakeoffCalculatorComponent', () => {
       expect(component.formulasForSelect[0].id).toBe(formula3.id);
 
     });
+  });
+
+  it('should manage changes to variable state when onFocusVariable when autoLinkEnabled is true', () => {
+    const tvArea2 = new TakeoffVariable(new Variable("idarea2", "Wall Area", "sqft"));
+    component.variablesList = [takeoffVariableTime, takeoffVariableArea, tvArea2];
+    component.autoLinkEnabled = true;
+    component.selectedAnnotationGroup = undefined;
+
+    takeoffVariableArea.isCurrentAutoLink = true;
+    component.onFocusVariable(tvArea2);
+    expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
+    expect(tvArea2.isCurrentAutoLink).toBeTrue();
+
+    takeoffVariableArea.isCurrentAutoLink = true;
+    component.currentCanvasTool = { name: AnnotationGroupType.lengthTakeoff };
+    component.onFocusVariable(takeoffVariableTime);
+    expect(takeoffVariableTime.isCurrentAutoLink).toBeFalse();
+    expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
+    expect(tvArea2.isCurrentAutoLink).toBeFalse();
+
+    // check the case where the user switches variables in middle of creating an annotation 
+    component.currentAnnotationGroupInProgress = { id: 'group-id-123' } as AnnotationGroup;
+    takeoffVariableArea.isCurrentAutoLink = true;
+    takeoffVariableArea.autoLinkInProgressAnnotationId = 'group-id-123';
+    component.onFocusVariable(tvArea2);
+    expect(takeoffVariableArea.isCurrentAutoLink).toBeFalse();
+    expect(takeoffVariableArea.autoLinkInProgressAnnotationId).toBeFalsy(); 
+    expect(tvArea2.isCurrentAutoLink).toBeTrue(); 
+    expect(tvArea2.autoLinkInProgressAnnotationId).toBe('group-id-123'); 
+  });
+
+
+  it('should proceess onUnlinkButtonClick when autoLinkEnabled is true', () => {
+    component.autoLinkEnabled = true;
+    component.canLinkVariables = true;
+    takeoffVariableLength.isCurrentAutoLink = false;
+    component.onUnlinkButtonClick(takeoffVariableLength);
+    expect(takeoffVariableLength.isCurrentAutoLink).toBeTrue(); 
+
+    takeoffVariableTime.isCurrentAutoLink = false;
+    component.onUnlinkButtonClick(takeoffVariableTime);
+    expect(takeoffVariableTime.isCurrentAutoLink).toBeFalse(); 
+  });
+
+  it('should clear autolink settings on variables stuff when initializeTakeoffVariables called when autoLinkEnabled is true', () => {
+    takeoffVariableLength.autoLinkInProgressAnnotationId = "id";
+    takeoffVariableLength.isCurrentAutoLink = true;
+
+    component.initializeTakeoffVariables([takeoffVariableLength]);
+    expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBeUndefined(); 
+    expect(takeoffVariableLength.isCurrentAutoLink).toBeFalse(); 
+  });
+
+  it('should process ngOnChanges for autoLinkEnabled', () => {
+    component.autoLinkEnabled = false;
+    component.ngOnChanges({ autoLinkEnabled: new SimpleChange(undefined, true, true) });
+    expect(component.autoLinkEnabled).toEqual(true);
+  });
+
+
+  it('should manage changes to variable state when onEnteringVariableValue when autoLinkEnabled is true', () => {
+    const variable = new Variable();
+    const takeoffVariable = new TakeoffVariable(variable);
+    const event = {} as KeyboardEvent;
+
+    takeoffVariable.isCurrentAutoLink = true;
+    takeoffVariable.autoLinkInProgressAnnotationId = "123";
+    takeoffVariable.textInputLogic.isPendingNumber = true;
+    component.autoLinkEnabled = false;
+    component.onEnteringVariableValue(event, takeoffVariable);
+    expect(takeoffVariable.isCurrentAutoLink).toBe(true);
+    expect(takeoffVariable.autoLinkInProgressAnnotationId).toBe("123");
+    expect(takeoffVariable.textInputLogic.isPendingNumber).toBe(true);
+
+    component.autoLinkEnabled = true;
+    component.onEnteringVariableValue(event, takeoffVariable);
+    expect(takeoffVariable.isCurrentAutoLink).toBe(false);
+    expect(takeoffVariable.autoLinkInProgressAnnotationId).toBeFalsy();
+    expect(takeoffVariable.textInputLogic.isPendingNumber).toBe(false);
+  });
+
+
+  it('should getVariableAutoLinkIcon when autoLinkEnabled is true', () => {
+    const takeoffVariable = new TakeoffVariable(new Variable("idlength", "Length of Slab", "ft"));
+    takeoffVariable.annotationId = "123";
+    takeoffVariable.isCurrentAutoLink = true;
+
+    expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe(takeoffVariable.linkedIcon);
+    
+    takeoffVariable.annotationId = undefined; // not linked
+    expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe('');
+
+    component.selectedAnnotationGroup = undefined;
+    component.currentCanvasTool = undefined;
+    expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe('');
+
+    component.selectedAnnotationGroup = undefined;
+    component.currentCanvasTool = { name: AnnotationGroupType.manualCountTakeoff};
+    expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe(TakeoffVariable.autoLinkIcon);
+
+    component.selectedAnnotationGroup = undefined;
+    component.currentCanvasTool = { name: AnnotationGroupType.manualCountTakeoff};
+
+    takeoffVariable.autoLinkCanvasToolMismatch = true;
+    expect(component.getVariableAutoLinkIcon(takeoffVariable)).toBe(TakeoffVariable.linkBrokenIcon);
+  });
+
+  it('should check different variables against canVariableUseCanvasTool', () => {
+    let canvasTool = { name: AnnotationGroupType.polygonWorkspace } as CanvasTool;
+    expect(component.canVariableUseCanvasTool(takeoffVariableArea, canvasTool)).toBe(false);
+
+    canvasTool.name = AnnotationGroupType.lengthTakeoff;
+    expect(component.canVariableUseCanvasTool(takeoffVariableArea, canvasTool)).toBe(false);
+
+    canvasTool.name = AnnotationGroupType.manualCountTakeoff;
+    expect(component.canVariableUseCanvasTool(takeoffVariableArea, canvasTool)).toBe(false);
+
+    canvasTool.name = AnnotationGroupType.autoCountTakeoff;
+    expect(component.canVariableUseCanvasTool(takeoffVariableArea, canvasTool)).toBe(false);
+
+    canvasTool.name = AnnotationGroupType.areaTakeoff;
+    expect(component.canVariableUseCanvasTool(takeoffVariableArea, canvasTool)).toBe(true);
+
+    expect(component.canVariableUseCanvasTool(takeoffVariableTime, canvasTool)).toBe(false);
+  });
+
+  it('should should check different variables against takeoffVariableIsAutoLinkable', () => {
+    const tvNotRealUnit = new TakeoffVariable(new Variable("4", "4", "not a real unit"));
+
+    expect(component.takeoffVariableIsAutoLinkable(takeoffVariableLength)).toBe(true);
+    expect(component.takeoffVariableIsAutoLinkable(takeoffVariableTime)).toBe(false);
+    expect(component.takeoffVariableIsAutoLinkable(takeoffVariableVolume)).toBe(false);
+    expect(component.takeoffVariableIsAutoLinkable(tvNotRealUnit)).toBe(false);
+    expect(component.takeoffVariableIsAutoLinkable(takeoffVariableArea)).toBe(true);
+
+    takeoffVariableArea.annotationId ="123";
+    expect(component.takeoffVariableIsAutoLinkable(takeoffVariableArea)).toBe(false);
+  });
+
+  it('should update current variable when annotationWasCommitted', () => {
+    const annotationValue = { value: 1, unit: "ft", annotationUnitTypeName: UnitTypeTypeName.Length  };
+    spyOn(component, "getAnnotationValueByUnit").and.returnValue(annotationValue);
+
+    component.variablesList = [takeoffVariableLength];
+
+    let annotationGroup = { id: 'group-id-123' } as AnnotationGroup;
+    let annotation = { annotationGroupIds: ["group-id-123"], correlationId: "1" };
+
+    component.canLinkVariables  = true;
+    component.autoLinkEnabled = true;
+    takeoffVariableLength.isCurrentAutoLink = true;
+
+    component.annotationGroups = [];
+    component.annotationWasCommitted(annotation);
+    expect(takeoffVariableLength.annotationId).toBeFalsy();
+
+    component.annotationGroups = [annotationGroup];
+    component.annotationWasCommitted(annotation);
+    expect(takeoffVariableLength.annotationId).toBe('group-id-123');
+  });
+
+  it('should generate autoLinkPlaceholderKey from canvasTool', () => {
+    let canvasTool = { name: AnnotationGroupType.polygonWorkspace } as CanvasTool;
+    expect(component.autoLinkPlaceholderKey(canvasTool)).toBe("");
+
+    canvasTool.name = AnnotationGroupType.areaTakeoff;
+    expect(component.autoLinkPlaceholderKey(canvasTool)).toContain("autoLinkAreaVariablePlaceholder");
+
+    canvasTool.name = AnnotationGroupType.lengthTakeoff;
+    expect(component.autoLinkPlaceholderKey(canvasTool)).toContain("autoLinkLengthVariablePlaceholder");
+
+    canvasTool.name = AnnotationGroupType.manualCountTakeoff;
+    expect(component.autoLinkPlaceholderKey(canvasTool)).toContain("autoLinkCountVariablePlaceholder");
+
+    canvasTool.name = AnnotationGroupType.autoCountTakeoff;
+    expect(component.autoLinkPlaceholderKey(canvasTool)).toContain("autoLinkCountVariablePlaceholder");
+  });
+
+  it('should setup the current correct variable state currentAnnotationChanging when autoLinkEnabled is true', () => {
+    component.variablesList = [takeoffVariableLength, takeoffVariableArea, takeoffVariableTime];
+
+    const result: { value: number, unit: string, annotationUnitTypeName: string } = { value: 1, unit: "ft", annotationUnitTypeName: UnitTypeTypeName.Length  };
+    const currentAnnotation = { id: 'group-id-123' } as AnnotationGroup;
+    let spy = spyOn(component, "getAnnotationValueByUnit").and.returnValue(result);
+
+    // no autolink variables
+    component.currentAnnotationGroupChanging(currentAnnotation);
+    expect(spy).toHaveBeenCalledTimes(0);
+
+    setCurrentAutoLinkVariable(takeoffVariableLength);
+
+    component.currentAnnotationGroupChanging(currentAnnotation);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBe(currentAnnotation.id);
+    expect(takeoffVariableLength.textInputLogic.isPendingNumber).toBeFalsy();
+
+    setCurrentAutoLinkVariable(takeoffVariableArea);
+
+    result.value = undefined;
+    result.unit = "sqft";
+    result.annotationUnitTypeName = UnitTypeTypeName.Area;
+    component.currentCanvasTool = { name: AnnotationGroupType.areaTakeoff };
+    component.currentAnnotationGroupChanging(currentAnnotation);
+    expect(spy).toHaveBeenCalledTimes(2);
+    expect(takeoffVariableArea.textInputLogic.isPendingNumber).toBe(true);
+    expect(takeoffVariableArea.autoLinkInProgressAnnotationId).toBe(currentAnnotation.id);
+
+    setCurrentAutoLinkVariable(takeoffVariableTime);
+
+    result.value = undefined;
+    result.unit = "day";
+    result.annotationUnitTypeName = UnitTypeTypeName.Time;
+    component.currentAnnotationGroupChanging(currentAnnotation);
+    expect(spy).toHaveBeenCalledTimes(3);
+    expect(takeoffVariableTime.textInputLogic.isPendingNumber).toBeFalsy();
+    expect(takeoffVariableTime.autoLinkInProgressAnnotationId).toBeFalsy();
+  });
+
+
+  it('should setup the state of the current variable when canvasToolChanged', () => {
+    component.variablesList = [takeoffVariableLength, takeoffVariableArea, takeoffVariableTime];
+
+    let canvasTool = { name: AnnotationGroupType.areaTakeoff } as CanvasTool;
+
+    setCurrentAutoLinkVariable(takeoffVariableLength);
+
+    component.canvasToolChanged(undefined);
+    expect(takeoffVariableLength.autoLinkPlaceholderKey).toContain("autoLinkVariableNoToolPlaceholder");
+
+    component.canvasToolChanged(canvasTool);
+    expect(takeoffVariableLength.autoLinkPlaceholderKey).toContain("autoLinkAreaVariablePlaceholder");
+    expect(takeoffVariableLength.autoLinkCanvasToolMismatch).toBeFalsy();    
+
+    setCurrentAutoLinkVariable(takeoffVariableArea);
+
+    canvasTool.name = AnnotationGroupType.lengthTakeoff;
+    component.canvasToolChanged(canvasTool);
+    expect(takeoffVariableArea.autoLinkCanvasToolMismatch).toBeTruthy();        
+  });
+
+  it('should restore takeoffVariable state when annotationRunWasCancelled', () => {
+    component.variablesList = [takeoffVariableLength];
+
+    let cancelRunData = { groupId: "123456" } as CancelRunData;
+    
+    takeoffVariableLength.isCurrentAutoLink = true;
+    takeoffVariableLength.autoLinkInProgressAnnotationId = "123456";
+    component.annotationRunWasCancelled(cancelRunData);
+    expect(takeoffVariableLength.autoLinkInProgressAnnotationId).toBeFalsy();
+  });
+
+
+  it('should make the first autolinkable variable the current one when onAutoLinkClicked to turn on autolink', () => {
+    const spy = spyOn(component.autoLinkEnabledChanged, "emit");
+
+    component.variablesList = [takeoffVariableTime, takeoffVariableLength];
+
+    component.autoLinkEnabled = false;
+    component.onAutoLinkClicked();
+    expect(takeoffVariableTime.isCurrentAutoLink).toBeFalse();
+    expect(takeoffVariableLength.isCurrentAutoLink).toBeTrue();
+    expect(component.autoLinkEnabled).toBeTrue();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should make the current autolink variable not current when onAutoLinkClicked to turn off autolink', () => {
+    const spy = spyOn(component.autoLinkEnabledChanged, "emit");
+
+    component.variablesList = [takeoffVariableTime, takeoffVariableLength];
+    component.autoLinkEnabled = true;
+    takeoffVariableLength.isCurrentAutoLink = true;
+
+    component.onAutoLinkClicked();
+    expect(takeoffVariableLength.isCurrentAutoLink).toBeFalse();
+    expect(component.autoLinkEnabled).toBeFalse();
+    expect(spy).toHaveBeenCalled();
+  });
+
+  it('should return true from getVariableIsReadonly when the autolink variable is in progress ', () => {
+    takeoffVariableLength.isCurrentAutoLink = true;
+    takeoffVariableLength.autoLinkInProgressAnnotationId = "abc";
+    expect(component.getVariableIsReadonly(takeoffVariableLength)).toBeTrue();
+    takeoffVariableLength.autoLinkInProgressAnnotationId = "";
+    expect(component.getVariableIsReadonly(takeoffVariableLength)).toBeFalse();
+  });
+
+  it('should return blank or a placeholder from getVariablePlaceholder depending on if the variable is the current autolink variable or not', () => {
+    takeoffVariableLength.isCurrentAutoLink = false;
+    expect(component.getVariablePlaceholder(takeoffVariableLength)).toBe('');
+    takeoffVariableLength.isCurrentAutoLink = true;
+    expect(component.getVariablePlaceholder(takeoffVariableLength)).toBe(takeoffVariableLength.autoLinkPlaceholderKey);
+  });
+
+  it('should showVariableLinkButton depending on if the variable is the current autolink variable or not', () => {
+    takeoffVariableLength.isLinkable = false;
+    component.showLinkButtons = false;
+    expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(false);
+
+    takeoffVariableLength.isLinkable = false;
+    component.showLinkButtons = true;
+    expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(false);
+
+    takeoffVariableLength.isLinkable = true;
+    component.showLinkButtons = true;
+    takeoffVariableLength.annotationId = "abc";
+    expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(true);
+
+    takeoffVariableLength.annotationId = "";
+    expect(component.showVariableLinkButton(takeoffVariableLength)).toBe(!component.autoLinkEnabled);
   });
 
   it('should coverage', () => {

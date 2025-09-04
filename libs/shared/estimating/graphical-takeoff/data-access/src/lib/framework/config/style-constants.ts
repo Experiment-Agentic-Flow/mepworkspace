@@ -47,4 +47,35 @@ export class StyleConstants {
     fillOpacity: 10 / 100,
     penOpacity: 100 / 100,
   };
+
+  /**
+   * Default state when the selection rectangle is first drawn
+   */
+  static readonly SELECTION_RECTANGLE_STYLE = {
+    fill: 'rgba(33, 124, 187, 0.15)',
+    stroke: '#217CBB',
+    strokeDashArray: null,
+  };
+
+  /**
+   * Processing state when selection is being analyzed
+   */
+  static readonly SELECTION_RECTANGLE_PROCESSING_STYLE = {
+    fill: 'rgba(33, 124, 187, 0.5)',
+    stroke: '#217CBB',
+    opacity: 1,
+    strokeDashArray: null,
+    strokeWidth: 2,
+  };
+
+  /**
+   * Success state when operation completes successfully
+   */
+  static readonly SELECTION_RECTANGLE_SUCCESS_STYLE = {
+    fill: 'rgba(52, 156, 68, 0.1)',
+    stroke: '#1E8A44',
+    opacity: 1,
+    strokeDashArray: null,
+    strokeWidth: 2,
+  };
 }
