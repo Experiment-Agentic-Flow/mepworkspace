@@ -9,6 +9,7 @@ export const fetchedProjectId = createSelector(getLoadState, (state: LoadState) 
 export const fetchedLoadId = createSelector(getLoadState, (state: LoadState) => state.loadId);
 export const isApplying = createSelector(getLoadState, (state: LoadState) => state.isApplying);
 export const isLoaded = createSelector(getLoadState, (state: LoadState) => state.loaded);
+export const isCalculationInExecution = createSelector(getLoadState, (state: LoadState) => state.isCalculationInExecution);
 export const fetchedLoad = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState);
 export const fetchedRegulation = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.regulation);
 export const fetchedLoadTypeOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.loadType);

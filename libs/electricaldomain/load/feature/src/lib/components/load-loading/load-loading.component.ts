@@ -9,6 +9,7 @@ import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@js
 import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort, numberValidationErrorShortWithIntegerCheck } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { loader } from '../../transloco.scope';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 @Component({
     selector: 'mep-load-loading',
@@ -37,7 +38,7 @@ export class LoadLoadingComponent implements OnInit {
   readonly powerFactorInputName: string = 'powerFactor';
   readonly thirdHarmonicInputName: string = 'thirdHarmonic';
 
-   isInputEnabledSignal: Signal<boolean>;
+  isInputEnabledSignal: Signal<boolean>;
 
   isValidDesignCurrent: boolean;
   isValidPowerFactor: boolean;
@@ -54,7 +55,11 @@ export class LoadLoadingComponent implements OnInit {
   formatDesignCurrent!: boolean;
   formatCalculatedTruePower!: boolean;
 
-  constructor(private readonly loadFacade: LoadFacade, private translocoService: TranslocoService) {
+  constructor(
+    private readonly loadFacade: LoadFacade,
+    private translocoService: TranslocoService,
+    private applyService: ApplyStateService) 
+    {
     this.isValidDesignCurrent = true;
     this.isValidPowerFactor = true;
     this.isValidThirdHarmonic = true;
@@ -236,6 +241,10 @@ export class LoadLoadingComponent implements OnInit {
     if (!this.loadingOptions?.current) { return; }
 
     this.isValidDesignCurrent = isNumberValid(designCurrent, this.loadingOptions.current);
+    
+    if(this.applyService.mouseOverApplyState()) {
+      this.applyService.applyAfterChangeState.set(true);
+    }
 
     if (this.isValidDesignCurrent) {
       this.formatDesignCurrent = false;

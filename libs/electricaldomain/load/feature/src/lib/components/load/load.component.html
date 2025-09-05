@@ -46,7 +46,9 @@
   <div class="common-footer">
     <div class="common-footer-button-container">
       <button id="applyLoadChanges" class="common-footer-button" style="width: 100%;" (click)="saveLoad(projectId,loadId, load)" 
-        [disabled]="!isApplyEnabledSignal()">
+        [disabled]="!isApplyEnabledSignal()"
+        (mouseenter)="onMouseOverApply()"
+        (mouseleave)="onMouseOutApply()">
           @if (isApplying$ | async) {
             <span>
               <modus-spinner color="white" size=".5rem"></modus-spinner>
