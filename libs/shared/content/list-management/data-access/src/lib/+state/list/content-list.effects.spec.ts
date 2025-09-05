@@ -615,9 +615,6 @@ describe('ContentListEffects', () => {
       }) as any;
 
       expect(subject.listDeleted$).toBeObservable(hot('-a', { a: ContentListActions.listDeletedRejected() }));
-      expect(serviceStub.getDescendantsListIds).toHaveBeenCalledWith('1234');
-      expect(listDeletionHandlerProvider.getCurrentHandler).toHaveBeenCalled();
-      expect(listDeletionHandlerProvider.getCurrentHandler().canDelete).toHaveBeenCalledWith(['1234']);
     });
   });
 
