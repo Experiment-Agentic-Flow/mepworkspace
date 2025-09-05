@@ -16,7 +16,6 @@ export class ToolbarItem {
     public cmdName: string, 
     public isSvgIcon = false,
     public isCheckable = false) {
-    // constructor
   }
 }
 

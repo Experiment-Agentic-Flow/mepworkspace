@@ -345,15 +345,17 @@ export class ViewTable {
     // retotalling of just a range of items.  We may want to add that down the road if needed, especially
     // if we come up with a ViewRec whose totaling methods (addToTotals, zeroTotals, etc.) is very
     // costly to execute for some reason.
-    public totalizeTable(sorts: ViewSortInfo[]) {
+    public totalizeTable(sorts: ViewSortInfo[], totalingFieldNames?: string[]) {
         let rowIndex = 0;
         let rowIndexStopAt = -1;
+
+        if ( ! totalingFieldNames)
+            totalingFieldNames = this.totalingFieldNames;
 
         if (!this._groupRowFactory)
             return;
 
         try {
-            const timeStart = Date.now();
             const rows = this._rows;
             const numberOfRecs = rows.length;
             const templateItem: ViewRec = numberOfRecs <= 0 ? undefined: rows[0].dataItem;
@@ -392,30 +394,30 @@ export class ViewTable {
                 if (groupType === ViewRecGroupType.None) {
                     for (let ixWork = 0; ixWork < numberOfGroupLevels; ++ixWork) {
                         if (workingRecs[ixWork]) {
-                            this.addToTotals(workingRecs[ixWork], item);
+                            this.addToTotals(workingRecs[ixWork], item, totalingFieldNames);
                         }
                     }
 
                     for (let ixWork = 0; ixWork < workingAssemblyHeaderRecs.length; ++ixWork) {
                         if (workingAssemblyHeaderRecs[ixWork]) {
-                            this.addToTotals(workingAssemblyHeaderRecs[ixWork], item);
+                            this.addToTotals(workingAssemblyHeaderRecs[ixWork], item, totalingFieldNames);
                         }
                     }
 
                     if (grandWorkingRec) {
-                        this.addToTotals(grandWorkingRec, item);
+                        this.addToTotals(grandWorkingRec, item, totalingFieldNames);
                     }
 
                 } else if (groupType === ViewRecGroupType.Heading) {
-                    this.zeroOutTotals(item);
+                    this.zeroOutTotals(item, totalingFieldNames);
                 } else if (item.groupType === ViewRecGroupType.HeadTotal) {
                     const itemLevel = item.level;
                     if (workingRecs[itemLevel] && workingHeadTotalRecs[itemLevel]) {
-                        this.copyTotals(workingHeadTotalRecs[itemLevel], workingRecs[itemLevel]);
+                        this.copyTotals(workingHeadTotalRecs[itemLevel], workingRecs[itemLevel], totalingFieldNames);
                         this.totalsComplete(workingHeadTotalRecs[itemLevel]);
                     }
 
-                    this.zeroOutTotals(item);
+                    this.zeroOutTotals(item, totalingFieldNames);
                     workingHeadTotalRecs[itemLevel] = item;
            
                     workingRecs[itemLevel] = this._groupRowFactory(false, this._groupRowFactoryParams, item);
@@ -425,7 +427,7 @@ export class ViewTable {
                 } else if (item.groupType === ViewRecGroupType.ParentHeader) {
                     const itemLevel = 0;//item.level;
 
-                    this.zeroOutTotals(item);
+                    this.zeroOutTotals(item, totalingFieldNames);
                     workingAssemblyHeaderRecs[itemLevel] = item;
                 } else if (item.groupType === ViewRecGroupType.ParentFooter) {
                     const itemLevel = 0;//item.level;
@@ -436,9 +438,9 @@ export class ViewTable {
                 } else if (item.groupType === ViewRecGroupType.TailTotal) {
                     const itemLevel = item.level;
 
-                    this.copyTotals(item, workingRecs[itemLevel]);
+                    this.copyTotals(item, workingRecs[itemLevel], totalingFieldNames);
                     this.totalsComplete(item);
-                    this.zeroOutTotals(workingRecs[itemLevel]);
+                    this.zeroOutTotals(workingRecs[itemLevel], totalingFieldNames);
                 } else if (item.groupType === ViewRecGroupType.GrandTotal) {
                     grandTotalRow = item;
                 }
@@ -449,24 +451,21 @@ export class ViewTable {
                     this.totalsComplete(workingRecs[ix]);
 
                 if (workingRecs[ix] && workingHeadTotalRecs[ix]) {
-                  this.copyTotals(workingHeadTotalRecs[ix], workingRecs[ix]);
+                  this.copyTotals(workingHeadTotalRecs[ix], workingRecs[ix], totalingFieldNames);
                   this.totalsComplete(workingHeadTotalRecs[ix]);
                 }
                 
             }
 
-
             if (grandWorkingRec && grandTotalRow) {
-                this.copyTotals(grandTotalRow, grandWorkingRec);
+                this.copyTotals(grandTotalRow, grandWorkingRec, totalingFieldNames);
                 this.totalsComplete(grandTotalRow);
             }
 
             if (this.viewRecTotals) {
-                this.copyTotals(this.viewRecTotals, grandWorkingRec);
+                this.copyTotals(this.viewRecTotals, grandWorkingRec, totalingFieldNames);
                 this.totalsComplete(this.viewRecTotals);
             }
-
-            //console.log("VT.totalizeTable end: " + ((Date.now() - timeStart) / 1000) + " secs");
         }
         catch (error)
         {
@@ -477,7 +476,7 @@ export class ViewTable {
     }
 
     // This may be used by the status bar to aquire a record with all the totals
-    public totalizeViewRecs(totalsOut: ViewGroupRec): boolean {
+    public totalizeViewRecs(totalsOut: ViewGroupRec, viewRecs?: ViewRec[], totalingFieldNames?: string[]): boolean {
         
         if (!this._groupRowFactory)
             return false;
@@ -485,29 +484,30 @@ export class ViewTable {
         if (!totalsOut)
             return false;
 
+        if ( ! totalingFieldNames)
+            totalingFieldNames = this.totalingFieldNames;
+
         let success = true;
 
-        const timeStart = Date.now();
-        const dataRows = this._rows.filter(row => ! (row instanceof ViewGroupRow));
-        const viewRecs = dataRows.map(row => row.dataItem);
-        //const totalsFields = this._totalsFields;
+        if ( ! viewRecs) {
+            const dataRows = this._rows.filter(row => ! (row instanceof ViewGroupRow));
+            viewRecs = dataRows.map(row => row.dataItem);
+        }
+
         const numberOfRecs = viewRecs.length;
         const temp = this._groupRowFactory(false, this._groupRowFactoryParams, numberOfRecs? viewRecs[0] : undefined);
 
         temp.groupType = ViewRecGroupType.TailTotal;
         this.clone(temp, totalsOut);
-        this.zeroOutTotals(temp);
+        this.zeroOutTotals(temp, totalingFieldNames);
 
         for (let ix = 0; ix < numberOfRecs; ++ix) {
             const item: ViewRec = viewRecs[ix];
-            this.addToTotals(temp, item);
+            this.addToTotals(temp, item, totalingFieldNames);
         }
 
-        this.copyTotals(totalsOut, temp);
+        this.copyTotals(totalsOut, temp, totalingFieldNames);
         this.totalsComplete(totalsOut);
-        const timeEnd = Date.now();
-
-        //console.log("VT.totalizeViewRecs end: " + ((timeEnd - timeStart) / 1000) + " secs");
 
         return success;
     }
@@ -1046,13 +1046,16 @@ export class ViewTable {
     }
 
     // copy the input sortedRows element one by one into a new array and combine like items as we go
-    combineLikeItems(sortedRows: ViewRow[], combineLikeItemsInfo: CombineLikeItemsInfo): ViewRow[] {
+    combineLikeItems(sortedRows: ViewRow[], combineLikeItemsInfo: CombineLikeItemsInfo, totalingFieldNames?: string[]): ViewRow[] {
         const fieldInfos = combineLikeItemsInfo.fieldInfos;
         const newRows: ViewRow[] = [];
         
         if (sortedRows.length === 0)
             return newRows;
-        
+
+        if ( ! totalingFieldNames)
+            totalingFieldNames = this.totalingFieldNames;        
+
         let sortedRowsIndex = 0;
 
         let lastNewRow = sortedRows[sortedRowsIndex]
@@ -1092,15 +1095,15 @@ export class ViewTable {
 
             if (canCombine) {
                 if (lastNewRow.dataItem?.groupType === ViewRecGroupType.CombinedTotal) {
-                    this.addToTotals(lastNewRow.dataItem, rowNext.dataItem);
+                    this.addToTotals(lastNewRow.dataItem, rowNext.dataItem, totalingFieldNames);
                     lastNewRow.combinedLikeItems.push(rowNext);
                 } else {
                     const combinedItemRow = this.createCombinedItemRow(lastNewRow.dataItem, combineLikeItemsInfo);
                     combinedItemRow.combinedLikeItems.push(lastNewRow);
                     combinedItemRow.combinedLikeItems.push(rowNext);
 
-                    this.addToTotals(combinedItemRow.dataItem, lastNewRow.dataItem);
-                    this.addToTotals(combinedItemRow.dataItem, rowNext.dataItem);
+                    this.addToTotals(combinedItemRow.dataItem, lastNewRow.dataItem, totalingFieldNames);
+                    this.addToTotals(combinedItemRow.dataItem, rowNext.dataItem, totalingFieldNames);
 
                     newRows.pop();
                     newRows.push(combinedItemRow);
@@ -1201,26 +1204,34 @@ export class ViewTable {
         });
     }
 
-    private addToTotals(toRec: object, fromRec: object): void {
+    private addToTotals(toRec: object, fromRec: object, totalingFieldNames: string[]): void {
+        if ( ! totalingFieldNames)
+            totalingFieldNames = this.totalingFieldNames;
+
         if (this._objectTotalsAddSubtractZero)
             this._objectTotalsAddSubtractZero(toRec, fromRec, AddSubtractZero.Add);
 
-        if (this.totalingFieldNames)
-            this.addSubtractZeroTotals(this.totalingFieldNames, toRec, fromRec, AddSubtractZero.Add);
+        if (totalingFieldNames)
+            this.addSubtractZeroTotals(totalingFieldNames, toRec, fromRec, AddSubtractZero.Add);
     }
 
-    private zeroOutTotals(toRec: object): void {
+    private zeroOutTotals(toRec: object, totalingFieldNames: string[]): void {
+        if ( ! totalingFieldNames)
+            totalingFieldNames = this.totalingFieldNames;
 
         if (this._objectTotalsAddSubtractZero)
             this._objectTotalsAddSubtractZero(toRec, undefined, AddSubtractZero.Zero);
         
-        if (this.totalingFieldNames)
+        if (totalingFieldNames)
             this.addSubtractZeroTotals(this.totalingFieldNames, toRec, undefined, AddSubtractZero.Zero);
     }
 
-    private copyTotals(toRec: object, fromRec: object): void {
-        this.zeroOutTotals(toRec);
-        this.addToTotals(toRec, fromRec);
+    private copyTotals(toRec: object, fromRec: object, totalingFieldNames: string[]): void {
+        if ( ! totalingFieldNames)
+            totalingFieldNames = this.totalingFieldNames;
+                
+        this.zeroOutTotals(toRec, totalingFieldNames);
+        this.addToTotals(toRec, fromRec, totalingFieldNames);
     }
 
     private totalsComplete(rec: object, viewRow?: ViewRow): void {
@@ -1229,7 +1240,6 @@ export class ViewTable {
     }
 
     private addSubtractZeroTotals(totalingFieldNames: string[], toRec: object, fromRec: object, mode: AddSubtractZero): void {
-
         if (totalingFieldNames) {
             totalingFieldNames.forEach(fieldName => {
                 this.addSubtractZeroField(toRec, fromRec, mode, fieldName);

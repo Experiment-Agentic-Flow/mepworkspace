@@ -50,7 +50,7 @@ import {
   WbsLoadSaveServiceStub,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { SnackbarEntryMessageType, TestHelper } from '@hcworkspace/ecui/ui-common';
+import { SnackbarEntryMessageType, TestHelper, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
 import { CostType, EstimateChangeNotifier, EstimateInfo, ItemExplorerComponent, SharedEstimatesFeatureModule, TypeId } from '@hcworkspace/ecui/shared/estimates/feature';
@@ -1373,6 +1373,16 @@ describe('EstimateComponent', () => {
 
     expect(estimateItemsFacade.selectEstimateItem).not.toHaveBeenCalled();
     expect(multiWindowManager.sendMessageToChild).not.toHaveBeenCalled();
+  });
+
+  it('should query combined like items on viewTableCriteriaChanged', () => {
+    const spy = spyOn(component.estimateCommands, 'queryCommand');
+
+    component.viewTableCriteriaChanged(ViewTableRowsChangedReason.sorts);
+    expect(spy).not.toHaveBeenCalled();
+
+    component.viewTableCriteriaChanged(ViewTableRowsChangedReason.combinedLikeItems);
+    expect(spy).toHaveBeenCalledWith(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
   });
 
   describe('setupTakeoffCalculatorOnEstimateItem', () => {

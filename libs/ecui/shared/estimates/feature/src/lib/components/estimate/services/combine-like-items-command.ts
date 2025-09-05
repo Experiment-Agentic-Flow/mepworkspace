@@ -2,7 +2,8 @@ import {
   ViewState,
   CommandState,
   UserAppSettingManager,
-  CombineLikeItemsInfo  
+  CombineLikeItemsInfo,  
+  ViewTableRowsChangedReason
 } from '@hcworkspace/ecui/ui-common';
 import { UserAppSettingsViews, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import {
@@ -57,7 +58,7 @@ export class CombineLikeItemsCommand  {
     }
   
     private setCombineLikeItemsInfo() {
-      if ( ! this.combineLikeItemIsEnabled) {
+      if (!this.combineLikeItemIsEnabled) {
         this.viewState.combineLikeItemsInfo = undefined;
       } else {
         const combinedTotalPrefixTemplate: string = "[2x]";
@@ -77,5 +78,7 @@ export class CombineLikeItemsCommand  {
   
         this.viewState.combineLikeItemsInfo = new CombineLikeItemsInfo(combineLikeItemFieldInfos, combinedTotalPrefixTemplate, EstimateItem.nameof("description"));
       }
+
+      this.viewState.viewTableCriteriaChangedSubject.next(ViewTableRowsChangedReason.combinedLikeItems);
     }
   }

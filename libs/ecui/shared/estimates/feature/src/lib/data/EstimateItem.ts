@@ -776,13 +776,9 @@ export class EstimateItem extends EstimateItemBase {
       return false;
     }
 
-    if (this.isCombinedTotalItem) {
-      return true;
-    }    
-
     if (this instanceof EstimateItemGroupRow) {
       // the spreadsheet grandtotal footer row does have a takeoffQuantity - by convention, it is the project size
-      if (this.groupType !== ViewRecGroupType.GrandTotal) {
+      if (this.groupType !== ViewRecGroupType.GrandTotal && this.groupType !== ViewRecGroupType.CombinedTotal) {
         return false;
       }
     }
