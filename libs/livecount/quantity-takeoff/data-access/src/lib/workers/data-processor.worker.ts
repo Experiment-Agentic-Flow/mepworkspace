@@ -111,7 +111,7 @@ self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage
       case DataProcessorMessageType.RecomputeItemProperties: {
         // This is used to recompute properties for items based on their child elements
         const request = payload as RecomputeItemPropertiesRequest;
-        
+
         // Use the specialized method to recompute property values from elements
         const recomputedValues = connectFileProcessor.recomputeItemPropertiesFromElements(request.elements);
 
@@ -119,7 +119,7 @@ self.addEventListener('message', async (event: MessageEvent<DataProcessorMessage
         sendResponse<RecomputeItemPropertiesResponse>(
           DataProcessorMessageType.Success,
           {
-            recomputedValues
+            recomputedValues,
           },
           requestId
         );
@@ -161,9 +161,7 @@ function applyFieldProjection(items: ConnectFileItem[], projectFields: (keyof Co
  * @param request - The request containing connect file data and model configurations
  * @returns Segregated connect file items (parent items and child items by parent ID)
  */
-function processConnectFileDataForModels(
-  request: ProcessConnectFileDataRequest
-): SegregatedConnectFileItems {
+function processConnectFileDataForModels(request: ProcessConnectFileDataRequest): SegregatedConnectFileItems {
   // Create a model processing configuration map
   const modelProcessingConfigMap = createModelProcessingConfigMap(request.modelsList);
 
@@ -210,29 +208,15 @@ function processAllModels(
     const { connectFileId, groupingDefinition, selectedItemTypes } = modelProcessingConfigMap[modelId];
     const items = request.connectFilesData[connectFileId];
     const psetDefinitions =
-      request.psetDefinitionsForConnectFileIds.find((def) => def.connectFileId === connectFileId)
-        ?.pSetDefinitions || [];
+      request.psetDefinitionsForConnectFileIds.find((def) => def.connectFileId === connectFileId)?.pSetDefinitions ||
+      [];
 
     if (!items?.length) return;
 
     const filteredItems = connectFileProcessor.filterItemsByType(items, selectedItemTypes);
-    
+
     // Process each item to replace keys containing commas with new keys that include modelId
-    const processedItems = filteredItems.map(item => {
-      const processedItem = { ...item };
-      // Find keys with commas and replace them with new keys that include the modelId
-      Object.keys(item).forEach(key => {
-        if (key.includes(',')) {
-          // Create new key with modelId appended
-          const newKey = `${key}_${modelId}`;
-          // Copy the value to the new key
-          processedItem[newKey] = item[key];
-          // Remove the old key
-          delete processedItem[key];
-        }
-      });
-      return processedItem;
-    });
+    const processedItems = processItemKeys(filteredItems, modelId);
 
     // Determine grouping fields
     const groupByFields = groupingDefinition.length > 0 ? groupingDefinition : [DEFAULT_PRODUCT_NAME_FIELD];
@@ -253,4 +237,37 @@ function processAllModels(
   });
 
   return allItems;
+}
+
+/**
+ * Processes items by transforming keys containing commas to include modelId
+ * @param items - The items to process
+ * @param modelId - The model ID to append to transformed keys
+ * @returns Array of processed items with transformed keys
+ */
+function processItemKeys(items: ConnectFileItem[], modelId: string): ConnectFileItem[] {
+  return items.map((item) => {
+    // Find keys with commas
+    const commaKeys = Object.keys(item).filter((key) => key.includes(','));
+
+    // If no comma keys, return the original item (optimization)
+    if (commaKeys.length === 0) {
+      return item;
+    }
+
+    // Only create a copy if we need to modify the item
+    const processedItem = { ...item };
+
+    // Process each comma key
+    for (const key of commaKeys) {
+      // Create new key with modelId appended
+      const newKey = `${key}_${modelId}`;
+      // Copy the value to the new key
+      processedItem[newKey] = item[key];
+      // Remove the old key
+      delete processedItem[key];
+    }
+
+    return processedItem;
+  });
 }
