@@ -70,6 +70,9 @@ export class ViewState {
     public itemFieldChangedSubject = new Subject<{id: string; fieldName: string; method: ChangeMethod}>();
     public itemFieldChanged$ = this.itemFieldChangedSubject.asObservable();
 
+    public viewTableCriteriaChangedSubject = new Subject<ViewTableRowsChangedReason>();
+    public viewTableCriteria$ = this.viewTableCriteriaChangedSubject.asObservable();
+
     public showInsertColumnModal = (): void => { };
     public showColumnLabelModal = (columnIndex: number): void => { };
     public showColumnFormatModal = (columnIndex: number): void => { };
@@ -457,6 +460,7 @@ export class ViewState {
         this._viewInfo.changedByUser = true;
         this.resetDetailItemLevel();
         this.refreshGrid(ViewTableRowsChangedReason.sorts);
+        this.viewTableCriteriaChangedSubject.next(ViewTableRowsChangedReason.sorts);
     }
 
     get nonViewInfoConditions(): ViewConditionInfo[] {
@@ -479,12 +483,14 @@ export class ViewState {
         this._viewInfo.changedByUser = true;
         this.resetDetailItemLevel();
         this.refreshGrid(ViewTableRowsChangedReason.conditions);
+        this.viewTableCriteriaChangedSubject.next(ViewTableRowsChangedReason.conditions);        
     }
 
     conditionUpdated() {
         this._viewInfo.changedByUser = true;
         this.resetDetailItemLevel();
         this.refreshGrid(ViewTableRowsChangedReason.condition);
+        this.viewTableCriteriaChangedSubject.next(ViewTableRowsChangedReason.condition);        
     }
 
     filterChanged(data: {fieldName: string, changeType: FilterChangeTypes, changedByUser?: boolean}) {
@@ -824,17 +830,13 @@ export class ViewState {
     }
 
     public totalizeTable(totalingFieldNames?: string[]) {
-        let save: string[] = undefined;
-        if (totalingFieldNames) {
-            save = this._viewTable.totalingFieldNames;
-            this._viewTable.totalingFieldNames = totalingFieldNames;
-        }
-        
-        this._viewTable.totalizeTable(this.sorts);
-        if (save)
-            this._viewTable.totalingFieldNames = save;
+        this._viewTable.totalizeTable(this.sorts, totalingFieldNames);
     }
 
+    public totalizeViewRecs(viewRecOut: ViewGroupRec, viewRecs: ViewRec[], totalingFieldNames?: string[]) {
+        this._viewTable.totalizeViewRecs(viewRecOut, viewRecs, totalingFieldNames);
+    }
+    
 
     /* TODO: Uncomment if needed
     private dumpRowStatsToConsole(rows: ViewRow[]) {

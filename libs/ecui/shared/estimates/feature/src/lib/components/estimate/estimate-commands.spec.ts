@@ -90,13 +90,10 @@ describe('EstimateCommands', () => {
     spyOnProperty(subject.toolbarHelper, "items").and.returnValue([new ToolbarItem("combineLikeItems", "icon", SpreadsheetRowCellCommandNames.CombineLikeItems, false, true)]);
     
     let spy = spyOn(subject.commandRouter, "execute");
-    let spyQ =  spyOn(subject, "queryCommand").and.returnValue(true);
     all.forEach((spydataEntry) => {
       subject.onToolbarButton(spydataEntry.buttonId);
       expect(spy).toHaveBeenCalledWith(spydataEntry.command);
       spy.calls.reset();
     })
-
-    expect(spyQ).toHaveBeenCalledOnceWith(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
   });
 });

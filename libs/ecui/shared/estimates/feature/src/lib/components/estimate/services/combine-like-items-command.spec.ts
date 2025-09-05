@@ -48,11 +48,11 @@ describe(CombineLikeItemsCommand.name, () => {
       subject = new CombineLikeItemsCommand(viewState, userAppSettingManager);
     });    
 
-    it ("should initialize", () => {
+    it ('should initialize', () => {
       expect(subject.combineLikeItemIsEnabled).toBe(false);
     });    
 
-    it("should query", () => {
+    it('should query', () => {
       const state = new CommandState(false);
       viewState.viewRecTypeId = EstimateItem.typeId;
       expect(subject.queryCommand(state)).toBe(true);
@@ -61,7 +61,7 @@ describe(CombineLikeItemsCommand.name, () => {
       expect(subject.queryCommand(state)).toBe(false);
     });
 
-    it("should execute", () => {
+    it('should execute', () => {
       const spySettings = spyOn(subject.userAppSettingManager, "setSettingByKeys");
 
       viewState.viewRecTypeId = Estimate.typeId;

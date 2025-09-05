@@ -192,12 +192,6 @@ export class EstimateCommands {
   
   if (command) {
     this.commandRouter.execute(command);
-
-    const item = this.toolbarHelper.items.find((item) => item.cmdName === command);
-    // call query to set the icon state correctly
-    if (item?.isCheckable) {
-      this.queryCommand(command, true);
-    }
   } else
     console.log("onToolbarButton - id not handled: " + buttonId);
   } 

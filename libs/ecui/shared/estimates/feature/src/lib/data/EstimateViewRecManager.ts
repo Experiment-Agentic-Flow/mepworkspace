@@ -39,8 +39,7 @@ import { SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/featu
 import { EstimateInfoComponent } from '../components/estimate/estimate-info/estimate-info.component';
 import { Pass } from '../data/pass';
 import { PassesChange, TakeoffCalculatorService, TakeoffCalculatorMessageKey } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
-import { HttpErrorResponse } from '@angular/common/http';
-import { AnyARecord } from 'dns';
+
 
 export class EstimateViewRecManager implements UndoableViewRecManager {
   public fieldValueGetter: (dataItem: object, fieldName: string) => any;
@@ -80,6 +79,28 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
   public viewRecParent: ViewRecParent | undefined;
   private totalsPageEngine: TotalsPageEngine;
   private totalsPageEngineSub: Subscription;
+
+  combinedTotalItemStringCostItemFields: string[] = [
+    CostItem.nameof("conversionUnit"),
+    CostItem.nameof("code"),
+  ];  
+
+  combinedTotalItemStringItemFields: string[] = [
+    EstimateItem.nameof("takeoffUnit"),
+    EstimateItem.nameof("partNumber"),
+    EstimateItem.nameof("description"),
+    EstimateItem.nameof("code"),
+  ];
+
+  combinedTotalItemNumberCostItemFields: string[] = [
+    CostItem.nameof("conversionUnit"), 
+    CostItem.nameof("conversionByUnit"), 
+    CostItem.nameof("conversion"), 
+    CostItem.nameof("conversionAdjusted"), 
+    CostItem.nameof("rate"), 
+    CostItem.nameof("unitCost"), 
+    CostItem.nameof("unitCostAdjusted")
+  ];
 
   // some Component with access a TranslococService needs to fill these in
   public prodUnitTimeOverQuantity: string;
@@ -145,53 +166,40 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
       return style;
   }
 
-  // we don't display all fields for combined total items
-  private isCombineTotalItemDisplayedFieldNames(fieldName: string, dataType:DataType) {
-    let isDisplayed = false;
-    if (dataType === DataType.Number) {
-      const costItemFields: string[] = [
-        CostItem.nameof("conversionUnit"), 
-        CostItem.nameof("conversionByUnit"), 
-        CostItem.nameof("conversion"), 
-        CostItem.nameof("conversionAdjusted"), 
-        CostItem.nameof("rate"), 
-        CostItem.nameof("unitCost"), 
-        CostItem.nameof("unitCostAdjusted")];
-      for (let costItemField of costItemFields) {
-        if (EstimateItem.isCostItemFieldName(fieldName, costItemField)) {
-          isDisplayed = true;
-          break;
-        }
-      }
+  // we only display certain boolean fields for combined total items
+  private isCombinedTotalItemDisplayedBoolean(fieldName: string) {
+    // actually, nothing for now
+    return false;
+  }
 
-      if (!isDisplayed) {
-        isDisplayed = this.totalingFieldNames.includes(fieldName);
-
-        if (!isDisplayed)
-          isDisplayed = fieldName === EstimateItem.nameof("totalUnitCost")
-      }
-    }
-    else if (dataType === DataType.String) {
-      if (fieldName === EstimateItem.nameof("takeoffUnit") || 
-        fieldName === EstimateItem.nameof("partNumber") || 
-        fieldName === EstimateItem.nameof("description") || 
-        fieldName === EstimateItem.nameof("code")) {
-        isDisplayed = true;
-      } else {
-        const costItemFields: string[] = [
-          CostItem.nameof("conversionUnit"),
-          CostItem.nameof("code"),
-        ];
-        for (let costItemField of costItemFields) {
-          if (EstimateItem.isCostItemFieldName(fieldName, costItemField)) {
-            isDisplayed = true;
-            break;
-          }
-        }
-      }
+  // we only display certain string fields for combined total items
+  private isCombinedTotalItemDisplayedString(fieldName: string) {
+    if (this.combinedTotalItemStringCostItemFields.any((cifn) => EstimateItem.isCostItemFieldName(fieldName, cifn))) {
+      return true;
     }
 
-    return isDisplayed;
+    if (this.combinedTotalItemStringItemFields.includes(fieldName)) {
+      return true;
+    }
+
+    return false;
+  }
+
+  // we only display certain number fields for combined total items
+  private isCombinedTotalItemDisplayedNumber(fieldName: string): boolean {
+    if (this.combinedTotalItemNumberCostItemFields.any((cifn) => EstimateItem.isCostItemFieldName(fieldName, cifn))) {
+        return true;
+    }
+
+    if (this.totalingFieldNames.includes(fieldName)) {
+      return true;
+    }
+
+    if (fieldName === EstimateItem.nameof("totalUnitCost")) {
+      return true;
+    }
+
+    return false;
   }
 
   private getConversionUnitText(dataItem: EstimateItem, value: string, fieldName: string): string {
@@ -251,16 +259,17 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
         // let this pass unmolested
       } else if (dataType === DataType.Boolean) {
         if (dataItem.isCombinedTotalItem) {
-           if (!this.isCombineTotalItemDisplayedFieldNames(fieldName, dataType)) 
+          if (!this.isCombinedTotalItemDisplayedBoolean(fieldName)) {
             text = "";
+          }
         } else {
           text = "";
         }
       } else if (dataType === DataType.String) {
         if (dataItem.isCombinedTotalItem) {
-          if (!this.isCombineTotalItemDisplayedFieldNames(fieldName, dataType))
+          if (!this.isCombinedTotalItemDisplayedString(fieldName)) {
             text = "";
-          else if (EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("conversionUnit"))) {
+          } else if (EstimateItem.isCostItemFieldName(fieldName, CostItem.nameof("conversionUnit"))) {
             text = this.getConversionUnitText(dataItem, value, fieldName);
           }
         } else {
@@ -272,7 +281,7 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
         }
       } else if (dataType === DataType.Number) {
         if (dataItem.isCombinedTotalItem) {
-          if (!this.isCombineTotalItemDisplayedFieldNames(fieldName, dataType)) {
+          if (!this.isCombinedTotalItemDisplayedNumber(fieldName)) {
             text = "";
           }
         } else if (dataItem.groupType !== ViewRecGroupType.GrandTotal) {
@@ -433,6 +442,16 @@ export class EstimateViewRecManager implements UndoableViewRecManager {
           const grossFieldNames = this.totalingFieldNames.filter(
             (entry) => entry.endsWith("." + CostItem.nameof("grossTotal")) || entry == EstimateItem.nameof("grossTotal")
           );
+
+          // go through any combinedTotal items and sum up the grossTotals fields of the child items
+          for (let ix = 0; ix < this.viewState.viewStateRows.rowCount; ++ix) {
+            const row = this.viewState.getRowAtIndex(ix);
+            if (row.dataItem instanceof EstimateItemGroupRow && row.dataItem.isCombinedTotalItem) {
+              const childItems = row.combinedLikeItems.map((cli) => cli.dataItem);
+              this.viewState.totalizeViewRecs(row.dataItem, childItems, grossFieldNames);
+            }
+          }
+
           this.viewState.totalizeTable(grossFieldNames);
         }
       });

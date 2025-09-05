@@ -236,6 +236,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   private _selectionChangedSubscription: Subscription;
   private _selectedItemChangedSubscription: Subscription;
   private _itemFieldChangedSubscription: Subscription;
+  private _viewTableCriteriaChangedSubscription: Subscription;
   private changeSubject: Subscription;
   private sidePanelHeight = signal(800);
 
@@ -706,6 +707,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.itemFieldChanged(change.id, change.fieldName, change.method)
     );
 
+    this._viewTableCriteriaChangedSubscription = this.viewState.viewTableCriteria$.subscribe((reason) => {
+      this.viewTableCriteriaChanged(reason);
+    });
+
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
     this.estimateStatusBar = new EstimateStatusBar(this.viewState);
@@ -976,6 +981,12 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
 
     return estimateItemJson;
+  }
+
+  viewTableCriteriaChanged(reason: ViewTableRowsChangedReason) {
+    if (reason === ViewTableRowsChangedReason.combinedLikeItems) {
+      this.queryCommand(SpreadsheetRowCellCommandNames.CombineLikeItems, true);
+    }
   }
 
   itemFieldChanged(id: string, fieldName: string, method: ChangeMethod) {
@@ -1852,6 +1863,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (this._itemFieldChangedSubscription) {
       this._itemFieldChangedSubscription.unsubscribe();
       this._itemFieldChangedSubscription = undefined;
+    }
+
+    if (this._viewTableCriteriaChangedSubscription) {
+      this._viewTableCriteriaChangedSubscription.unsubscribe();
+      this._viewTableCriteriaChangedSubscription = undefined;
     }
 
     if (this.changeSubject) {
