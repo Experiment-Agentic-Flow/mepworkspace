@@ -143,7 +143,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the estimator opens the edit takeoff assembly slider")]
     public void WhenTheEstimatorOpensTheEditTakeoffAssemblySlider()
     {
-      _assembliesHelper.OpenAssemblyInSlider(0);
+      _assembliesHelper.OpenAssemblyInSlider(0, true);
     }
   }
 }
