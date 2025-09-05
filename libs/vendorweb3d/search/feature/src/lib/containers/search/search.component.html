@@ -116,10 +116,7 @@
           <div
             class="search-results-wrapper"
             [ngClass]="{
-              'popup-visible':
-                (isProductPopupVisible$ | async) ||
-                (isDownloadsPopupVisible$ | async) ||
-                (isRequestStatusPopupVisible$ | async),
+              'popup-visible': isPopupVisible() | async,
             }"
             #productContainer
           >
@@ -149,10 +146,7 @@
           <div
             class="search-results-wrapper"
             [ngClass]="{
-              'popup-visible':
-                (isProductPopupVisible$ | async) ||
-                (isDownloadsPopupVisible$ | async) ||
-                (isRequestStatusPopupVisible$ | async),
+              'popup-visible': isPopupVisible() | async,
             }"
             #productContainer
           >

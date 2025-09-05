@@ -9,7 +9,7 @@ import {
   DownloadFilesService,
 } from '@hcworkspace/vendorweb3d/shared/feature';
 import { ActivatedRoute } from '@angular/router';
-import { BehaviorSubject, of, Subject } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, of, skip, Subject } from 'rxjs';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import {
   ProductsViewTypes,
@@ -416,13 +416,13 @@ describe('SearchComponent', () => {
     component.toggleProductsView(ProductsViewTypes.GridView);
     (searchFacade.productViewType$ as BehaviorSubject<string>).next(ProductsViewTypes.GridView);
     searchFacade.productViewType$.subscribe((viewType) => {
-    expect(viewType).toEqual(ProductsViewTypes.GridView);
+      expect(viewType).toEqual(ProductsViewTypes.GridView);
     });
 
     component.toggleProductsView(ProductsViewTypes.ListView);
     (searchFacade.productViewType$ as BehaviorSubject<string>).next(ProductsViewTypes.ListView);
     searchFacade.productViewType$.subscribe((viewType) => {
-    expect(viewType).toEqual(ProductsViewTypes.ListView);
+      expect(viewType).toEqual(ProductsViewTypes.ListView);
     });
   });
 
@@ -1021,13 +1021,13 @@ describe('SearchComponent', () => {
       selectionService.selectedProductsPerPage = {
         1: new Set([1, 2]),
       };
-      
+
       jest.spyOn(selectionService, 'getProductsPageSelectionState').mockImplementation((products, pageNumber) => {
         const size = selectionService.selectedProductsPerPage[pageNumber]?.size;
 
         return !size ? false : size < products.length ? null : true;
       });
-      
+
       component.subscribeToProductSelection();
 
       expect(component.productsGlobalSelectionState).toBe(true);
@@ -1036,11 +1036,11 @@ describe('SearchComponent', () => {
     it('should set productsGlobalSelectionState to null if there are items still selected on pages', () => {
       jest.spyOn(selectionService, 'getProductsPageSelectionState').mockReturnValue(null);
       jest.spyOn(component, 'areTherePagesWithItems');
-      
+
       component.previousSelectedIndex = {
         1: 2,
-      }
-      
+      };
+
       component.subscribeToProductSelection();
       expect(component.areTherePagesWithItems).toHaveBeenCalled();
       expect(component.productsGlobalSelectionState);
@@ -1049,14 +1049,14 @@ describe('SearchComponent', () => {
     it('should set productsGlobalSelectionState to false if there are no items selected on any page', () => {
       jest.spyOn(selectionService, 'getProductsPageSelectionState').mockReturnValue(false);
       jest.spyOn(component, 'areTherePagesWithItems');
-      
+
       component.previousSelectedIndex = {};
 
       component.subscribeToProductSelection();
-      
-      expect(component.areTherePagesWithItems).toHaveBeenCalled()
+
+      expect(component.areTherePagesWithItems).toHaveBeenCalled();
       expect(component.productsGlobalSelectionState).toBe(false);
-    }); 
+    });
 
     // it('should call showWarningSelectionTost when max selection reached', () => {
     //   const selectedProducts = Array.from({ length: 50000 }, (_, i) => ({
@@ -1116,6 +1116,74 @@ describe('SearchComponent', () => {
       component.selectedProducts = [{ id: 1 } as any, { id: 2 } as any];
       component.totalResultCount = 2;
       expect(component.itemsCountText).toBe('2 of 2 selected');
+    });
+  });
+
+  describe('isPopupVisible', () => {
+    it('isPopupVisible emits true when at a productPopup is visible', async () => {
+      const productPopup$ = new BehaviorSubject<boolean>(false);
+      const downloadsPopup$ = new BehaviorSubject<boolean>(false);
+      const requestStatusPopup$ = new BehaviorSubject<boolean>(false);
+
+      (TestBed.inject(PopupControlService) as any).showProductPopup = productPopup$.asObservable();
+      (TestBed.inject(PopupControlService) as any).showDownloadsPopup = downloadsPopup$.asObservable();
+      (TestBed.inject(PopupControlService) as any).showRequestStatusPopup = requestStatusPopup$.asObservable();
+
+      component.ngOnInit();
+
+      productPopup$.next(true);
+
+      const value = await firstValueFrom(component.isPopupVisible().pipe(skip(0)));
+      expect(value).toBe(true);
+    });
+
+    it('isPopupVisible emits true when at a downloadsPopup is visible', async () => {
+      const productPopup$ = new BehaviorSubject<boolean>(false);
+      const downloadsPopup$ = new BehaviorSubject<boolean>(false);
+      const requestStatusPopup$ = new BehaviorSubject<boolean>(false);
+
+      (TestBed.inject(PopupControlService) as any).showProductPopup = productPopup$.asObservable();
+      (TestBed.inject(PopupControlService) as any).showDownloadsPopup = downloadsPopup$.asObservable();
+      (TestBed.inject(PopupControlService) as any).showRequestStatusPopup = requestStatusPopup$.asObservable();
+
+      component.ngOnInit();
+
+      downloadsPopup$.next(true);
+
+      const value = await firstValueFrom(component.isPopupVisible().pipe(skip(0)));
+      expect(value).toBe(true);
+    });
+
+    it('isPopupVisible emits true when at a requestStatusPopup is visible', async () => {
+      const productPopup$ = new BehaviorSubject<boolean>(false);
+      const downloadsPopup$ = new BehaviorSubject<boolean>(false);
+      const requestStatusPopup$ = new BehaviorSubject<boolean>(false);
+
+      (TestBed.inject(PopupControlService) as any).showProductPopup = productPopup$.asObservable();
+      (TestBed.inject(PopupControlService) as any).showDownloadsPopup = downloadsPopup$.asObservable();
+      (TestBed.inject(PopupControlService) as any).showRequestStatusPopup = requestStatusPopup$.asObservable();
+
+      component.ngOnInit();
+
+      requestStatusPopup$.next(true);
+
+      const value = await firstValueFrom(component.isPopupVisible().pipe(skip(0)));
+      expect(value).toBe(true);
+    });
+
+    it('isPopupVisible emits false when no popups are visible', async () => {
+      const productPopup$ = new BehaviorSubject<boolean>(false);
+      const downloadsPopup$ = new BehaviorSubject<boolean>(false);
+      const requestStatusPopup$ = new BehaviorSubject<boolean>(false);
+
+      (TestBed.inject(PopupControlService) as any).showProductPopup = productPopup$.asObservable();
+      (TestBed.inject(PopupControlService) as any).showDownloadsPopup = downloadsPopup$.asObservable();
+      (TestBed.inject(PopupControlService) as any).showRequestStatusPopup = requestStatusPopup$.asObservable();
+
+      component.ngOnInit();
+
+      const value = await firstValueFrom(component.isPopupVisible().pipe(skip(0)));
+      expect(value).toBe(false);
     });
   });
 });
