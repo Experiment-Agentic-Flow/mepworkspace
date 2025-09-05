@@ -1,7 +1,7 @@
 import { Injectable, Signal } from '@angular/core';
 import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { ActionType, AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupSaveObject, CrudOperation } from '@hcworkspace/shared/estimating/annotations/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';

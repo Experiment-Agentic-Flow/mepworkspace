@@ -1262,7 +1262,7 @@ describe('TakeoffOrchestratorEffects', () => {
         })
       );
     });
-    
+
     // This test scenario is for the combination of AddToRun + MultiPageRun operations
     it('should dispatch addToRun when there the ActionType is createGroup', () => {
       const updateTakeoffInformation = {
