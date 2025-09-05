@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductPopupActionsComponent } from './product-popup-actions.component';
-import { DxButtonModule } from 'devextreme-angular';
+import { DxButtonModule, DxDropDownBoxModule, DxTextBoxModule } from 'devextreme-angular';
+import { DownloadOptions } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('ProductPopupActionsComponent', () => {
   let component: ProductPopupActionsComponent;
@@ -9,7 +10,7 @@ describe('ProductPopupActionsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [ProductPopupActionsComponent],
-      imports: [DxButtonModule],
+      imports: [DxButtonModule, DxDropDownBoxModule, DxTextBoxModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductPopupActionsComponent);
@@ -24,30 +25,44 @@ describe('ProductPopupActionsComponent', () => {
   it('should emit add event', () => {
     jest.spyOn(component.add, 'emit');
 
-    component.addToDownloadList();
+    component.addToDownloadList({} as DownloadOptions)
 
+    expect(component.isAddDownloadsExpanded).toBe(false);
     expect(component.add.emit).toHaveBeenCalled();
   });
 
   it('should emit download event', () => {
     jest.spyOn(component.download, 'emit');
 
-    component.downloadFiles();
+    component.downloadFiles({} as DownloadOptions);
 
+    expect(component.isDownloadExpanded).toBe(false);
     expect(component.download.emit).toHaveBeenCalled();
   });
 
-  it('should set the correct icon when hasExtendedAccess is true', () => {
-    component.hasExtendedAccess = true;
-    component.ngOnInit();
+  describe('downloadStatusMessage', () => {
+    it('should return "Downloading File..." when isDownloadingSingleFile is true', () => {
+      component.isDownloadingSingleFile = true;
+      component.downloadProgressPercent = 0;
+      expect(component.downloadStatusMessage).toBe('Downloading File...');
+    });
 
-    expect(component.icon).toBe('/assets/images/icons/list-alt-add-24.svg');
-  });
+    it('should return progress percent with two decimals when multiple files and downloadProgressPercent > 0', () => {
+      component.isDownloadingSingleFile = false;
+      component.downloadProgressPercent = 42.2;
+      expect(component.downloadStatusMessage).toBe('Downloading Files... (42.20%)');
+    });
 
-  it('should set the correct icon when hasExtendedAccess is false', () => {
-    component.hasExtendedAccess = false;
-    component.ngOnInit();
+    it('should return progress percent with two decimals when multiple files and downloadProgressPercent has more decimals', () => {
+      component.isDownloadingSingleFile = false;
+      component.downloadProgressPercent = 42.1234;
+      expect(component.downloadStatusMessage).toBe('Downloading Files... (42.12%)');
+    });
 
-    expect(component.icon).toBe('/assets/images/icons/icon-need-sing-in.svg');
+    it('should return "Downloading Files..." when multiple files and downloadProgressPercent is 0', () => {
+      component.isDownloadingSingleFile = false;
+      component.downloadProgressPercent = 0;
+      expect(component.downloadStatusMessage).toBe('Downloading Files...');
+    });
   });
 });

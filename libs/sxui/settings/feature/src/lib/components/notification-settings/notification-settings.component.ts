@@ -4,7 +4,7 @@ import DataSource from 'devextreme/data/data_source';
 import mockData from './../../assets/json/mockdata.json';
 import { CorrespondenceGrid, ForceOption, ProcessingOption } from '@hcworkspace/sxui/settings/model';
 import { DxTreeViewComponent } from 'devextreme-angular';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { take } from 'rxjs/operators';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';

@@ -40,6 +40,7 @@ export class AboutDialogComponent implements OnInit, OnDestroy {
   public showCloseButton = false;
   public userEmail: string = '';
   public version: string = '';
+  public supportContact = "my.trimble.com/contactsupport";
 
   constructor(@Inject(ABOUT_DIALOG_FACADE_TOKEN) private aboutDialogFacade: IAboutDialogFacade, private acrylicSurfaceService: AcrylicSurfaceService) {}
   

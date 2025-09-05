@@ -1,7 +1,7 @@
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Injectable } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Workbook } from 'exceljs';
 import { combineLatest, from, Observable, Subject } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
@@ -42,9 +42,9 @@ export class EstimateExportService {
     bomList: Bom[]
   ): Observable<any> {
 
-    this.closeoutApi.loadSubcontractors();
-    this.closeoutApi.loadEquipment();
-    this.closeoutApi.loadGeneralExpense();
+    this.closeoutApi.loadSubcontractors(estimate.id);
+    this.closeoutApi.loadEquipment(estimate.id);
+    this.closeoutApi.loadGeneralExpense(estimate.id);
     return combineLatest([this.closeoutApi.closeoutState$, this.closeoutApi.loadedSub$, this.closeoutApi.loadedEquipment$, this.closeoutApi.loadedGeneralExpense$])
     .pipe(
       filter(([closeoutStateReloaded, loadedSubcontractors,loadedEquipment, loadedGeneralExpense ]) => loadedSubcontractors && loadedEquipment && loadedGeneralExpense),

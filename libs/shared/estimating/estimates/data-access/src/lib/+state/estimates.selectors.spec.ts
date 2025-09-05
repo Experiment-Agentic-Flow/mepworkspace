@@ -1,4 +1,4 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import {
   DRAFT,
   Estimate,
@@ -24,7 +24,7 @@ describe('Estimates Selectors', () => {
         id,
         name: name || `name-${id}`,
         status: DRAFT,
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
       }) as EstimateInfo;
 
     storeState = {
@@ -34,11 +34,9 @@ describe('Estimates Selectors', () => {
         error: ERROR_MSG,
         loaded: true,
         selectedEstimateLoaded: true,
-        selectedPhysicalDrawingId: 'drawing2',
         isSpinnerVisible: false,
         isActionResultSuccessfull: false,
         selectedSubJob: { id: '1' },
-        nextEstimate: { id: '2' },
       } as EstimatesState,
     };
   });
@@ -56,34 +54,6 @@ describe('Estimates Selectors', () => {
       storeState.estimates.loaded = false;
       const results = estimatesQuery.getEstimatesInfo(storeState);
       expect(results).toEqual([]);
-    });
-
-    it('getSelectedPhysicalDrawing() should return the selected physical drawing', () => {
-      storeState.estimates.selectedEstimate = {
-        id: 'PRODUCT-BBB',
-        name: 'name',
-        physicalDrawings: [{ id: 'drawing2', name: 'name-drawing2' }],
-      } as Estimate;
-
-      storeState.estimates.selectedPhysicalDrawingId = 'drawing2';
-      const result = estimatesQuery.getSelectedPhysicalDrawing(storeState);
-      expect(result).toEqual(<PhysicalDrawing>{ id: 'drawing2', name: 'name-drawing2' });
-    });
-
-    it('getSelectedPhysicalDrawing() should return undefined if selectedPhysicalDrawingId is not present in physicalDrawings', () => {
-      storeState.estimates.selectedEstimate = {
-        id: 'PRODUCT-BBB',
-        name: 'name',
-        physicalDrawings: [{ id: 'drawing2', name: 'name-drawing2' }],
-      } as Estimate;
-      storeState.estimates.selectedPhysicalDrawingId = 'drawing3';
-      const result = estimatesQuery.getSelectedPhysicalDrawing(storeState);
-      expect(result).toBeUndefined();
-    });
-
-    it('getSelectedPhysicalDrawingId() should return the selected physical drawing id', () => {
-      const result = estimatesQuery.getSelectedPhysicalDrawingId(storeState);
-      expect(result).toEqual('drawing2');
     });
 
     it('getSelectedEstimate() should return the selected estimate', () => {
@@ -447,18 +417,6 @@ describe('Estimates Selectors', () => {
       const result = estimatesQuery.getSelectedSubJob(storeState);
 
       expect(result).toEqual(storeState.estimates.selectedSubJob);
-    });
-
-    it('getPendingUpdate() should return pending update', () => {
-      const result = estimatesQuery.getPendingUpdate(storeState);
-
-      expect(result).toEqual(storeState.estimates.pendingUpdate);
-    });
-
-    it('getNextSelectedEstimate() should return next selected estimate', () => {
-      const result = estimatesQuery.getNextEstimate(storeState);
-
-      expect(result).toEqual(storeState.estimates.nextEstimate);
     });
 
     it('getSelectedId should return id for selected estimate', () => {

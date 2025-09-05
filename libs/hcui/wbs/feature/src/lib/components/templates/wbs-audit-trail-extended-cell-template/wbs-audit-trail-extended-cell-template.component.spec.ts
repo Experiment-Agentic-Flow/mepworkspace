@@ -7,6 +7,7 @@ import { MockComponent } from 'ng-mocks';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 import { WbsAuditTrailExtendedCellTemplateComponent } from './wbs-audit-trail-extended-cell-template.component';
 import { validateDevExtremeLicense } from 'devextreme-validator';
+import { provideNgReflectAttributes } from '@angular/core';
 validateDevExtremeLicense();
 
 @Component({
@@ -34,6 +35,7 @@ describe('WbsAuditTrailExtendedCellTemplateComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DxDataGridModule, DxTemplateModule],
       declarations: [WbsAuditTrailExtendedCellTemplateComponent, WrapperComponent, MockComponent(ChipComponent)],
+      providers: [provideNgReflectAttributes()],
     }).compileComponents();
   });
 

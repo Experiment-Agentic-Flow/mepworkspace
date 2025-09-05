@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { AlternatesGroupingTemplateComponent } from './alternates-grouping-template.component';
 
 describe('AlternatesGroupingTemplateComponent', () => {

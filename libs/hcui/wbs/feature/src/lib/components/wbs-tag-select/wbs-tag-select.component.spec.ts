@@ -4,12 +4,13 @@ import { By } from '@angular/platform-browser';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoTestingModule } from '@jsverse/transloco';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, Subject, of } from 'rxjs';
 import { CreateWbsTagComponent } from '../create-wbs-tag/create-wbs-tag.component';
 import { WbsTagSelectComponent } from './wbs-tag-select.component';
+import { provideNgReflectAttributes } from '@angular/core';
 
 validateDevExtremeLicense();
 
@@ -65,6 +66,7 @@ describe('WbsTagSelectComponent', () => {
       providers: [
         { provide: TRANSLOCO_SCOPE, useValue: 'hcuiWbsFeature' },
         { provide: WbsFacade, useValue: wbsFacade },
+        provideNgReflectAttributes()
       ],
     })
       .overrideComponent(WbsTagSelectComponent, {

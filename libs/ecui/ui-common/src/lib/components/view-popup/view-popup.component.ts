@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { HashMap, TranslocoService } from '@ngneat/transloco';
+import { HashMap, TranslocoService } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 import { ViewInfo, ViewInfoType, ViewOperationData, ViewInfoOperations, ViewColumnInfo, ViewInfoKeys } from "../../view/view-info";
 import { TextInputLogic, TextInputValidator } from '../../components/textinput/logic/text-input-logic';

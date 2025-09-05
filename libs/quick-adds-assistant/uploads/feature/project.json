@@ -14,14 +14,16 @@
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": ["libs/quick-adds-assistant/uploads/feature/**/*.ts", "libs/quick-adds-assistant/uploads/feature/**/*.html"]
+        "lintFilePatterns": [
+          "libs/quick-adds-assistant/uploads/feature/**/*.ts",
+          "libs/quick-adds-assistant/uploads/feature/**/*.html"
+        ]
       }
     },
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/quick-adds-assistant/uploads/feature/jest.config.ts",
-        "tsConfig": "libs/quick-adds-assistant/uploads/feature/tsconfig.spec.json"
+        "jestConfig": "libs/quick-adds-assistant/uploads/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/quick-adds-assistant-uploads-feature"]
     }

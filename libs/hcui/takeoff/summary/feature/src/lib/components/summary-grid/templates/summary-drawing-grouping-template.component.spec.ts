@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { SummaryDrawingGroupingTemplateComponent } from './summary-drawing-grouping-template.component';
 
 describe('SummaryDrawingGroupingTemplateComponent', () => {

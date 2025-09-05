@@ -1,29 +1,22 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { combineLatest, of } from 'rxjs';
-import { switchMap } from 'rxjs/operators';
+import { LivecountJobsFacade } from '@hcworkspace/livecount/jobs/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { ROUTE_PATHS } from '../../app.constants';
 
 export const canActivateCustomerSelection: CanActivateFn = () => {
-  const estimatesFacade = inject(EstimatesFacade);
-  const mepAuthenticateFacade = inject(MepAuthenticateFacade);
+  const livecountJobsFacade = inject(LivecountJobsFacade);
+  const authenticateApi = inject(AuthenticateApi);
   const router = inject(Router);
 
-  return combineLatest([mepAuthenticateFacade.hasIdToken$, estimatesFacade.nextEstimate$]).pipe(
-    switchMap(([hasIdToken, nextEstimate]) => {
-      if (!hasIdToken && !nextEstimate) {
-        // If id token is not set, then user is from a desktop app
-        // and if next estimate is not set, they must await a "setJobActive" message to set the next estimate.
-        return buildTree(`${ROUTE_PATHS.SET_JOB}/`);
-      }
+  const hasIdToken = authenticateApi.hasIdToken();
+  const pendingJobToSelect = livecountJobsFacade.pendingJobToSelect();
 
-      return of(true);
-    })
-  );
-
-  function buildTree(url: string) {
-    return of(router.parseUrl(url));
+  if (!hasIdToken && !pendingJobToSelect) {
+    // If id token is not set, then user is from a desktop app
+    // and if there is no pending job to select, they must await a "setJobActive" message to set the pending job.
+    return router.parseUrl(`${ROUTE_PATHS.SET_JOB}/`);
   }
+
+  return true;
 };

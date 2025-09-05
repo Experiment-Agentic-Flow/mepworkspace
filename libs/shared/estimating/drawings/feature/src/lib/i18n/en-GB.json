@@ -27,9 +27,9 @@
     "conversionsFailed": "conversions failed",
     "drawingsFailedConversion": "drawings failed conversion.",
     "drawingsFailedConversionPopover": "These drawings failed converting",
-    "editDrawingNumberTextUpdateError": "Failed to update the drawing number to {{numberText}}",
     "editDrawingVersionTextUpdateError": "Failed to update the drawing version text to {{versionText}}",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "editDrawingNameAndNumberFailed": "Failed to update drawing number and/or name"
   },
   "takeoff": {
     "uploadNewDrawing": "Upload new drawing",
@@ -151,7 +151,7 @@
     "search": "Search",
     "drawingNameRequired": "Drawing name is required",
     "noScaleSelected": "No Scale Selected",
-    "uniqueNameValidation": "Please enter a unique drawing name",
+    "uniqueNameValidation": "Drawing number and name combination must be unique",
     "drawingStatus": {
       "none": "None",
       "inProgress": "In Progress",
@@ -215,11 +215,19 @@
     "selectFirstDrawing": "Select first the drawings on which you would like to run the AI processes",
     "runAIProcesses": "Run AI Processes",
     "chooseWhichAIProcesses": "Choose which AI processes to run on the selected drawing(s).",
-    "receptacleRecognition": "Outlets and Receptacles",
-    "switchRecognition": "Switches and Sensors",
     "automateTakeoffInProgress": "Automate Takeoff in progress",
     "automateTakeoffProcessCompleted": "Automate Takeoff process completed",
-    "beta": "Beta"
+    "beta": "Beta",
+    "categories": {
+      "outletsAndReceptacles": "Outlets and Receptacles",
+      "switchesAndSensors": "Switches and Sensors",
+      "communications": "Communications",
+      "fireAlarm": "Fire Alarm",
+      "lightingFixtures": "Lighting Fixtures",
+      "motorizedAndHVACEquipment": "Motorized and HVAC Equipment",
+      "motorsAndControls": "Motors and Controls",
+      "powerDistributionEquipment": "Power Distribution Equipment"
+    }
   },
   "drawingAiScale": {
     "scaleHeader": "Scale Detected",

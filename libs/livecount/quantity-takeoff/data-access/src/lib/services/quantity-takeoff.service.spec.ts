@@ -1,29 +1,25 @@
 import { TestBed } from '@angular/core/testing';
 import { QuantityTakeoffService } from './quantity-takeoff.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StateService } from '../application-services/state.service';
 import { BehaviorSubject, of } from 'rxjs';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { provideMockStore } from '@ngrx/store/testing';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
-import CustomStore from 'devextreme/data/custom_store';
-import * as AspNetData from 'devextreme-aspnet-data-nojquery';
-import { FilterOptions } from '../models/filter-options';
-import { RequestOptions } from '../models/request-options';
 import {
-  ApplyActivatedProperties,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
   RestoreTakeoffQuantity,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { Guid } from 'guid-typescript';
-import { loadTakeoffManager } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import DataSource from 'devextreme/data/data_source';
 import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { ConnectFileItem } from '../models/connect-file-data.interface';
+import { ChangeSetUpdateRequest } from '../models/change-set-details';
+
 describe('QuantityTakeoffService', () => {
   let service: QuantityTakeoffService;
   const accessTokenValue = 'accessToken';
@@ -65,147 +61,6 @@ describe('QuantityTakeoffService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('should validate that an estimate id has been specified', () => {
-    const quantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    const getStore = (options: any) => {
-      const store = new CustomStore(options);
-      store.load = async () => {
-        return setTimeout(() => {
-          Promise.resolve([{ id: 123, itemName: 'widget' }]);
-        });
-      };
-      return store;
-    };
-    const options: AspNetData.Options = {
-      key: 'id',
-      onBeforeSend: (method: any, options: any) => {},
-      loadUrl: `quantityTakeoffURI`,
-      errorHandler: (error) => {},
-    };
-
-    jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        estimateId: '',
-        parentId: 'testParentId',
-      },
-    };
-    expect(() => quantityTakeoffService.getDataSourceConfiguration(requestOptions)).toThrow();
-  });
-
-  it('getDataSourceConfiguration should check the value of the data source', async () => {
-    const getStore = (options: any) => {
-      const store = new CustomStore(options);
-      store.load = async () => {
-        return new Promise((resolve) => {
-          setTimeout(() => {
-            resolve([{ id: 123, itemName: 'widget' }]);
-          }, 100);
-        });
-      };
-      return store;
-    };
-
-    jest.spyOn(AspNetData, 'createStore').mockImplementation(getStore);
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        catalog: 'Custom',
-        estimateId: 'testEstimateId',
-        parentId: 'testParentId',
-      },
-    };
-
-    const result: DataSource = service.getDataSourceConfiguration(requestOptions);
-
-    const store = TestBed.inject(MockStore);
-    store.dispatch = jest.fn();
-
-    expect(result).toBeDefined();
-    expect(result.key()).toEqual('id');
-  });
-
-  describe('onBeforeSend', () => {
-    it('should dispatch the action loadTakeOffManager on store', async () => {
-      const store = TestBed.inject(MockStore);
-      store.dispatch = jest.fn();
-      const beforeSendOptions = { headers: <any>{} };
-
-      await service[`beforeSendFn`](undefined, beforeSendOptions);
-
-      expect(store.dispatch).toHaveBeenCalledWith(loadTakeoffManager());
-    });
-
-    it('should append token on header before making request', async () => {
-      const beforeSendOptions = { headers: <any>{} };
-
-      await service[`beforeSendFn`](undefined, beforeSendOptions);
-
-      expect(beforeSendOptions.headers.Authorization).toEqual(`Bearer ${accessTokenValue}`);
-    });
-
-    it('should not append estimate metric flag when method is not Update', async () => {
-      const mockedEstimatApi = TestBed.inject(EstimatesApi);
-      selectedEstimatedSubject.next(undefined);
-      const beforeSendOptions = { headers: <any>{}, data: undefined };
-
-      await service[`beforeSendFn`]('DoesNotMatter', beforeSendOptions);
-
-      expect(beforeSendOptions.data?.isMetricJob).not.toBeDefined();
-    });
-
-    it('should append estimate metric flag as false when method is update and selectedEstimate is undefined', async () => {
-      const mockedEstimatApi = TestBed.inject(EstimatesApi);
-      selectedEstimatedSubject.next(undefined);
-      const beforeSendOptions = { headers: <any>{}, data: undefined };
-
-      await service[`beforeSendFn`]('update', beforeSendOptions);
-
-      expect(beforeSendOptions.data.isMetricJob).toBeDefined();
-      expect(beforeSendOptions.data.isMetricJob).toBeFalse();
-    });
-
-    it('should append estimate metric flag as true when method is update and selectedEstimate is undefined', async () => {
-      selectedEstimatedSubject.next({ measurementSystem: MeasurementSystem.MetricScale } as any);
-      const beforeSendOptions = { headers: <any>{}, data: undefined };
-
-      await service[`beforeSendFn`]('update', beforeSendOptions);
-
-      expect(beforeSendOptions.data.isMetricJob).toBeDefined();
-      expect(beforeSendOptions.data.isMetricJob).toBeTrue();
-    });
-  });
-
-  it('should notify with a failed message for non-update request failures', () => {
-    const toastService = TestBed.inject(MepToastService);
-
-    jest.spyOn(toastService, 'error').mockImplementation(() => {});
-
-    const getMockStore = (options: any) => {
-      const store = new CustomStore(options);
-      return store;
-    };
-
-    let configuredOptions: AspNetData.Options;
-    jest.spyOn(AspNetData, 'createStore').mockImplementation((options) => {
-      configuredOptions = options;
-      return getMockStore(options);
-    });
-
-    const requestOptions: RequestOptions = {
-      filterOptions: <FilterOptions>{
-        estimateId: 'testEstimateId',
-        parentId: 'testParentId',
-      },
-    };
-    const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    service.getDataSourceConfiguration(requestOptions);
-
-    configuredOptions.onBeforeSend('load', {});
-    configuredOptions.errorHandler(<any>{ message: 'load error' });
-
-    expect(toastService.error).toHaveBeenCalledWith('load error');
-  });
-
   it('should return item types', () => {
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
     let result = service.getItemTypes();
@@ -232,6 +87,7 @@ describe('QuantityTakeoffService', () => {
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual(newTakeoffItem);
   });
+
   it('should make a service call to delete takeoff item', () => {
     const id = '1';
     const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
@@ -281,29 +137,67 @@ describe('QuantityTakeoffService', () => {
     expect(request.request.body).toEqual(restoreRequest);
   });
 
-  it('should make a service call to apply activated properties', () => {
-    const applyActivatedPropertiesPayload: ApplyActivatedProperties = {
-      estimateId: '123',
-      activatedProperties: [
-        {
-          propertyName: 'Family Name',
-          pSetName: 'Trimble Connect Identity Data',
-          propertyType: PropertyType.StringValue,
-        },
-      ],
-    };
+  describe('publishTakeoffData', () => {
+    it('should make a POST request to publishTakeoffData with correct body and params', () => {
+      const connectFileItems = [
+        { id: 'item1' } as ConnectFileItem,
+        { id: 'item2' } as ConnectFileItem
+      ];
+      // The EstimatesApi mock returns 'undefined' for selectedEstimateId by default, so override it for this test
+      const estimatesApi = TestBed.inject(EstimatesApi) as any;
+      estimatesApi.selectedEstimateId = jest.fn().mockReturnValue('est123');
+
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.publishTakeoffData(connectFileItems).subscribe();
+
+      const req = httpTestingController.expectOne(
+        r => r.url === `${quantityTakeoffURI}/takeoffItems/publishTakeoffData` && r.method === 'POST'
+      );
+      expect(req.request.body).toEqual(connectFileItems);
+      expect(req.request.params.get('jobId')).toBe('est123');
+      expect(req.request.method).toBe('POST');
+      req.flush(true);
+    });
+  });
+
+  it('should make a service call to insert/update takeoff item', () => {
+    const takeoffItemUpdateRequest = {
+      id: Guid.create().toString(),
+      estimateId: '1',
+      changeset: {
+        fieldName: 'count',
+        value: '3',
+      },
+    } as ChangeSetUpdateRequest;
 
     const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
     const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    service.applyActivatedProperties(applyActivatedPropertiesPayload).subscribe();
+    service.updateTakeoffItem(takeoffItemUpdateRequest).subscribe();
+
+    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/Changeset/UpsertChangeset`);
+    expect(request.request.method).toEqual('PUT');
+    expect(request.request.body).toEqual(takeoffItemUpdateRequest);
+  });
+
+  it('should make a service call to get ChangeSets For Estimate', () => {
+    const estimateId = '1';
+
+    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+
+    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+    const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
+    service.getChangeSetsForEstimate(estimateId).subscribe();
 
     const request = httpTestingController.expectOne(
-      `${quantityTakeoffURI}/QuantityTakeoffItem/ApplyActivatedProperties`
+      `${quantityTakeoffURI}/Changeset/${estimateId}`
     );
-    expect(request.request.method).toEqual('PUT');
-    expect(request.request.body).toEqual(applyActivatedPropertiesPayload);
+    expect(request.request.method).toEqual('GET');
   });
 
   describe('getPsetDefinitions', () => {
@@ -348,14 +242,14 @@ describe('QuantityTakeoffService', () => {
         activeProperties: {
           pSetName: 'Product',
           propertyName: 'Product Name',
-          propertyType: 5
-        }
+          propertyType: 5,
+        },
       };
       const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let actualResponse: any[];
-      service.getActiveProperties(mockEstimateId).subscribe(response => {
+      service.getActiveProperties(mockEstimateId).subscribe((response) => {
         actualResponse = response;
       });
 
@@ -375,7 +269,7 @@ describe('QuantityTakeoffService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       let actualResponse: any[];
-      service.getActiveProperties(mockEstimateId).subscribe(response => {
+      service.getActiveProperties(mockEstimateId).subscribe((response) => {
         actualResponse = response;
       });
 

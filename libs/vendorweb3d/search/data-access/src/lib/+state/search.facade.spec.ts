@@ -42,9 +42,14 @@ describe('SearchFacade', () => {
   });
 
   describe('Tree Data', () => {
-    it('should dispatch loadTreeData action', () => {
-      searchFacade.loadTreeData();
-      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData());
+    it('should dispatch loadTreeData with isBasicTreeStructure=true', () => {
+      searchFacade.loadTreeData(true);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicTreeStructure: true }));
+    });
+
+    it('should dispatch loadTreeData with isBasicTreeStructure=false', () => {
+      searchFacade.loadTreeData(false);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.loadTreeData({ isBasicTreeStructure: false }));
     });
 
     it('should dispatch toggleTreeView action', () => {
@@ -55,6 +60,22 @@ describe('SearchFacade', () => {
     it('should dispatch an action to refresh toggleTreeView from state', () => {
       searchFacade.resetToggleTreeView();
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.resetToggleTreeView());
+    });
+  });
+
+  describe('Tree View Structure Toggle', () => {
+    it('should dispatch toggleTreeViewStructureButton action with true', () => {
+      searchFacade.toggleTreeViewBasicStructure(true);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStructure: true })
+      );
+    });
+
+    it('should dispatch toggleTreeViewStructureButton action with false', () => {
+      searchFacade.toggleTreeViewBasicStructure(false);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStructure: false })
+      );
     });
   });
 
@@ -125,6 +146,14 @@ describe('SearchFacade', () => {
     it('should dispatch clearSelectedProductsWithFiles action', () => {
       searchFacade.clearSelectedProductsWithFiles();
       expect(store.dispatch).toHaveBeenCalledWith(SearchActions.clearSelectedProductsWithFiles());
+    });
+  });
+
+  describe('Product View Type', () => {
+    it('should dispatch setProductViewType action', () => {
+      const viewType = 'Grid View';
+      searchFacade.setProductViewType(viewType);
+      expect(store.dispatch).toHaveBeenCalledWith(SearchActions.setProductViewType({ viewType }));
     });
   });
 });

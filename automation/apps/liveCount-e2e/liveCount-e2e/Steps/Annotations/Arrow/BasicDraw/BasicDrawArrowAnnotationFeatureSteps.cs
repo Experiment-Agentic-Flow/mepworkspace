@@ -26,6 +26,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     private static CommonAnnotationData _customStyleData;
     private static CommonAnnotationData _defaultStyleData;
     private static CommonAnnotationData _expectedAnnotationType;
+    private static CommonAnnotationData _messageAnnotaionDetailsPanel;
     private static CommonAnnotationData _updatedStyleData;
     private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
     private ContextMenu contextMenuOption = JsonConvert.DeserializeObject<List<ContextMenu>>(File.ReadAllText(@"TestData/ContextMenu.json"))[0];
@@ -94,6 +95,7 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
       _customStyleData = common[16];
       _expectedAnnotationType = common[2];
       _updatedStyleData = common[21];
+      _messageAnnotaionDetailsPanel = common[24];
     }
 
     #endregion Constructor
@@ -171,7 +173,8 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
     [Then(@"the estimator copy and pastes the arrow on a different drawing")]
     public void ThenTheEstimatorCopyAndPastesTheArrowOnADifferentDrawing()
     {
-      PointCoords[] selectArrowCoords = { new(205, 220) };
+      PointCoords[] deSelectArrowCoords = { new(100, 100) };
+      PointCoords[] selectArrowCoords = { new(205, 215) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
@@ -180,6 +183,10 @@ namespace liveCount_e2e.Steps.Annotations.Arrow.BasicDraw
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(100, 100, "paste");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectArrowCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationDetailsToolbarButton();
+      _assertHelper.MessageAnnotaionDetailsPanelAssertHelper(_messageAnnotaionDetailsPanel);
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectArrowCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);

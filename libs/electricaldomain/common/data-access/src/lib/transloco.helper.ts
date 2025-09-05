@@ -1,4 +1,4 @@
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 
 export function setupTransloco(service: TranslocoService, lang: string, defaultLang: string = 'en' ) {
     service.setFallbackLangForMissingTranslation({fallbackLang: defaultLang});

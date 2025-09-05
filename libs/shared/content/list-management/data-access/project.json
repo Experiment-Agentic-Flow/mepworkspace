@@ -24,8 +24,7 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/shared-content-list-management-data-access"],
       "options": {
-        "jestConfig": "libs/shared/content/list-management/data-access/jest.config.ts",
-        "tsConfig": "libs/shared/content/list-management/data-access/tsconfig.spec.json"
+        "jestConfig": "libs/shared/content/list-management/data-access/jest.config.ts"
       }
     }
   }

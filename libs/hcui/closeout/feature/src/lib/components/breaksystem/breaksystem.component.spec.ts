@@ -4,8 +4,8 @@ import { BreaksystemComponent } from './breaksystem.component';
 import { CloseoutFacade, SignedDecimalPipe } from '@hcworkspace/hcui/closeout/data-access';
 import { BreakdownPayloadModel, Breakdown } from '@hcworkspace/hcui/closeout/data-access';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { MockService } from 'ng-mocks';
 
 describe('BreaksystemComponent', () => {

@@ -4,6 +4,7 @@ import { FabricLegend } from './misc/fabric.legend';
 import { FabricPolygonCircle, FabricPolygonWorkspaceCircle } from './misc/fabric.polygon-circle';
 import { FabricReviewCircle } from './misc/fabric.review-circle';
 import { FabricScaleCalibrationObject } from './misc/fabric.scale-calibration';
+import { FabricSelectionRectangle } from './misc/fabric.selection-rectangle';
 
 export type FabricObject =
   | FabricAnnotation
@@ -13,6 +14,7 @@ export type FabricObject =
   | FabricPolygonWorkspaceCircle
   | FabricReviewCircle
   | FabricScaleCalibrationObject
+  | FabricSelectionRectangle
   | fabric.AnnotationOutline
   | fabric.Image
   | fabric.LengthDecoration

@@ -9,8 +9,8 @@ import { HTTP_INTERCEPTORS, HttpClient, HttpClientModule } from '@angular/common
 import { StoreModule } from '@ngrx/store';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { provideTransloco } from '@ngneat/transloco';
-import { provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { provideTransloco } from '@jsverse/transloco';
+import { provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
 import { NavigationStateService } from './app/module-services/navigation-state.service';
 import { TermsStateService } from './app/module-services/terms-state.service';

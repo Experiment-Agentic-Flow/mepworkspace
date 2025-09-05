@@ -24,6 +24,8 @@ describe('Search Selectors', () => {
         filtersState: FILTER_INITIAL_STATE,
         filtersData: FILTERS_TEST_DATA_MOCK,
         selectedProductsWithFiles: MOCK_PRODUCTS,
+        isBasicTreeStructure: false,
+        productsViewType: null,
       },
     };
   });
@@ -38,6 +40,8 @@ describe('Search Selectors', () => {
         filtersState: FILTER_INITIAL_STATE,
         filtersData: FILTERS_TEST_DATA_MOCK,
         selectedProductsWithFiles: MOCK_PRODUCTS,
+        isBasicTreeStructure: false,
+        productsViewType: null,
       };
       const state = {
         [SEARCH_FEATURE_KEY]: mockSearchState,
@@ -75,6 +79,19 @@ describe('Search Selectors', () => {
       };
       const result = searchQuery.getTreeData(storeState);
       expect(result).toEqual(undefined);
+    });
+  });
+
+  describe('getIsBasicTreeViewStucture selector', () => {
+    it('should return true when isBasicTreeStructure is true', () => {
+      storeState.search.isBasicTreeStructure = true;
+      const result = searchQuery.getIsBasicTreeViewStructure(storeState);
+      expect(result).toBe(true);
+    });
+
+    it('should return false when isBasicTreeStructure is false', () => {
+      const result = searchQuery.getIsBasicTreeViewStructure(storeState);
+      expect(result).toBe(false);
     });
   });
 
@@ -183,6 +200,20 @@ describe('Search Selectors', () => {
     it('should return selected products', () => {
       const result = searchQuery.getSelectProductsWithFiles(storeState);
       expect(result).toEqual(MOCK_PRODUCTS);
+    });
+  });
+
+  describe('getProductViewType', () => {
+    it('should return the current product view type', () => {
+      storeState.search.productsViewType = 'Grid View';
+      const result = searchQuery.getProductViewType(storeState);
+      expect(result).toBe('Grid View');
+    });
+
+    it('should handle null product view type', () => {
+      storeState.search.productsViewType = null;
+      const result = searchQuery.getProductViewType(storeState);
+      expect(result).toBeNull();
     });
   });
 });

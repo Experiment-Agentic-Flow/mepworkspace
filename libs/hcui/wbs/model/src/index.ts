@@ -4,3 +4,6 @@ export * from './lib/models/workbreakdown-tree';
 export * from './lib/models/tier.model';
 export * from './lib/models/wbs-tree-filter.model';
 export * from './lib/models/wbs-node-extended';
+export * from './lib/models/wbs-field-update';
+export * from './lib/models/wbs-update';
+export * from './lib/models/wbs-update-action.model';

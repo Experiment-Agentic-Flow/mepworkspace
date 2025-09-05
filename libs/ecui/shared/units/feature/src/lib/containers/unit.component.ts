@@ -5,7 +5,7 @@ import { UnitSystem as UnitSystemVM } from '@hcworkspace/ecui/shared/units/data-
 import { UnitType as UnitTypeVM } from '@hcworkspace/ecui/shared/units/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   BsSimpleModalComponent,
   SnackbarService,

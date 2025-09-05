@@ -27,10 +27,11 @@ export class RequestStatusPopupComponent implements OnInit, OnDestroy {
     },
     titleClass: '',
     contentClass: '',
+    enableBodyScroll: false,
   };
 
   selectedTabIndex: number = 0;
-  selectedStatus: string;
+  selectedStatus: string = 'All';
 
   tabs = [
     {
@@ -50,7 +51,7 @@ export class RequestStatusPopupComponent implements OnInit, OnDestroy {
     },
     {
       id: 3,
-      text: 'Completed',
+      text: 'Complete',
       icon: '/assets/images/icons/check-circle-icon.svg',
     },
     {
@@ -70,7 +71,7 @@ export class RequestStatusPopupComponent implements OnInit, OnDestroy {
     this.reportIssuesLoading$ = this.store.select(getReportIssuesLoading);
     this.fittingIssuesFacade.loadReportIssues();
     this.fittingIssuesFacade.reportIssues$.pipe(takeUntil(this.unsubscribe$)).subscribe((reportIssues) => {
-      this.reportIssues = reportIssues.items;
+      this.reportIssues = reportIssues.items; 
     });
   }
 

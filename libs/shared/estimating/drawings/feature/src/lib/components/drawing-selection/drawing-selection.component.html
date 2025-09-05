@@ -60,7 +60,7 @@
       >
         <div class="drawing-option-namescale">
           <div class="drawing-option-name font-size-12">
-            {{ item | drawingFullName }}
+            {{ item.numberText | drawingFullName : item.name }}
           </div>
           <div class="drawing-option-scale font-size-12">
             {{ t('footer.scale') }}:
@@ -79,7 +79,7 @@
         id="drawingName"
         class="font-size-12"
         [ngClass]="{ 'italic-text': selectedDrawing()?.id === MULTIPLE_VALUES }"
-        >{{ item | drawingFullName }}</span
+        >{{ item.numberText | drawingFullName : item.name }}</span
       >
     </ng-template>
   </ng-select>

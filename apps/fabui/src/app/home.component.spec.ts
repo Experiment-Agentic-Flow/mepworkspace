@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HomeComponent } from './home.component';
-import { TranslocoConfig, TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoConfig, TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { of } from 'rxjs';
 
 // Create a translation loader that returns fixed translations for testing

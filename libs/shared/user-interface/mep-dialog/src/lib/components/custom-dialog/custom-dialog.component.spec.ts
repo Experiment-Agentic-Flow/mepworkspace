@@ -1,7 +1,7 @@
 import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DialogRef } from '@ngneat/dialog';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { CustomDialogComponent } from './custom-dialog.component';

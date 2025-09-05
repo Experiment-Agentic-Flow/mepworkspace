@@ -1,12 +1,15 @@
 <div class="estimate-takeoff hasBreadcrumbs" id="estimateTakeoffFeature">
   <div class="col-12 takeoff-container">
-    <mep-takeoff-container
+    <mep-adaptive-layout-takeoff-container
       [isAddTakeoffDisabled]="disableTakeoff"
-      (onTakeoffToolbarMenuClicked)="onTakeoffToolbarMenuClicked($event)"
+      [activeContainer]="activeContainer"
       [allowCombinePrimaryDrawing]="false"
-      [activePanel]="activeBottomPanel"
+      [isSplitAuditTrailMode]="isSplitAuditTrailMode$ | async"
+      [showExpandCollapseButton]="showExpandCollapseButton"
+      (takeoffToolbarMenuClicked)="onTakeoffToolbarMenuClicked($event)"
+      (selectItemIdFromAuditTrail)="onSelectItemIdFromAuditTrail($event)"
     >
-    </mep-takeoff-container>
+    </mep-adaptive-layout-takeoff-container>
   </div>
   <div>
     <mep-takeoff-replace-item (replacementSuccess)="onReplacementSuccess()"></mep-takeoff-replace-item>

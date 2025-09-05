@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Component } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ReplaceSizeCellTemplateComponent } from './replace-size-cell-template.component';

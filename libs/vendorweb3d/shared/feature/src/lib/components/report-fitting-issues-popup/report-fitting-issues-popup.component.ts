@@ -13,10 +13,11 @@ import { Subject, takeUntil } from 'rxjs';
 export class ReportFittingIssuesPopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   reportFittingIssueProductInfo: ReportFittingIssueProductInfo;
+  fileDetails: string = '';
   popupConfig = {
     class: '',
     width: '516px',
-    height: '475px',
+    height: '535px',
     popupPosition: {
       my: 'center',
       at: 'center',
@@ -34,6 +35,9 @@ export class ReportFittingIssuesPopupComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe((reportFittingIssueProductInfo) => {
         this.reportFittingIssueProductInfo = reportFittingIssueProductInfo;
+        this.fileDetails = reportFittingIssueProductInfo.applicationVersion
+          ? `${reportFittingIssueProductInfo.fileType.toUpperCase()}, ${reportFittingIssueProductInfo.applicationVersion}`
+          : `${reportFittingIssueProductInfo.fileType.toUpperCase()}`;
       });
   }
 

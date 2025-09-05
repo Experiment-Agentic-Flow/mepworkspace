@@ -1,0 +1,9 @@
+{
+  "name": "hcui-takeoff-split-window-drawing-api",
+  "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/estimating/drawings/api/src",
+  "prefix": "mep",
+  "tags": ["scope:hcui", "type:api"],
+  "projectType": "library"
+}
+

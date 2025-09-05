@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
-import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { Observable, combineLatest } from 'rxjs';
 import { filter, map, take } from 'rxjs/operators';
 import { featureScopeName } from '../transloco.scope';

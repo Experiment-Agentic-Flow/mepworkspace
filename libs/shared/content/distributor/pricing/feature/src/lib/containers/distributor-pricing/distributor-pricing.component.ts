@@ -2,7 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { filter, map, mapTo, switchMap, switchMapTo, take, takeUntil, tap, withLatestFrom } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { StateService } from '../../application-services/state.service';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';

@@ -2,8 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { MockService } from 'ng-mocks';
 import { OrderItemsCardGridConfig } from './order-items-card-grid.config';
 import { OrderItemsCardGridColumnDefinitions } from './order-items-card-grid-column-definition';
-import { TranslocoTestingModule } from "@ngneat/transloco";
-import { provideTranslocoLocale, TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { TranslocoTestingModule } from "@jsverse/transloco";
+import { provideTranslocoLocale, TranslocoLocaleModule } from "@jsverse/transloco-locale";
 
 describe('OrderItemsCardGridConfig', () => {
     beforeEach(() => {

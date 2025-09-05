@@ -4,8 +4,8 @@ import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angu
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxButtonModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';

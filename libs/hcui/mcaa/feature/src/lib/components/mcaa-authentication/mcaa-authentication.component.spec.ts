@@ -22,9 +22,10 @@ class DxButtonStubComponent {
 }
 
 @Component({
-  // eslint-disable-next-line @angular-eslint/component-selector
-  selector: 'dx-text-box',
-  template: ''
+    // eslint-disable-next-line @angular-eslint/component-selector
+    selector: 'dx-text-box',
+    template: '',
+    standalone: false
 })
 class DxTextBoxStubComponent {
   @Input() value: string;

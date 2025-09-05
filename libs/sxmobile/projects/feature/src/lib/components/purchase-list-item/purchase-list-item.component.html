@@ -5,35 +5,31 @@
   class="custom-card purchase-list-item"
   [isHeaderHidden]="true"
 >
-
   <ng-template #bodyTemplate>
     <div class="custom-card-body">
-      <div class="d-flex flex-row justify-content-between">
-        <div class="flex-column ">
-          <h5 class="item-name">{{ item.name }}</h5>
-          <div class="item-description-container flex-row flex-wrap d-flex">
-            <div class="item-description flex-row align-items-center font-weight-bold d-flex">
-              <span class="item-description-label">Items:</span>
-              <span class="item-description-value">{{ item.itemCount }}</span>
-              <span class="item-description-divider" *ngIf="item.updatedAt">|</span>
-            </div>
-            <div class="item-description flex-row align-items-center font-weight-bold d-flex" *ngIf="item.updatedAt">
-              <span class="item-description-label">Updated:</span>
-              <span class="item-description-value">{{ item.updatedAt | date: 'MM/dd/yyyy' }}</span>
-              <span class="item-description-divider">|</span>
-            </div>
-            <div class="item-description flex-row font-weight-bold d-flex" *ngIf="item.ownerName">
-              <span class="item-description-label">Owner:</span>
-              <span class="item-description-value">{{ item.ownerName }}</span>
-            </div>
+      <div class="card-main">
+        <div>
+          <ng-container *ngIf="type === PurchaseListItemType.Purchase">
+            <i class="icon icon-list-bulleted"></i>
+          </ng-container>
+          <ng-container *ngIf="type === PurchaseListItemType.Preset">
+            <i class="icon icon-trimble-logo"></i>
+          </ng-container>
+        </div>
+        <div class="card-info">
+          <div class="card-name">{{ item.name }} ({{item.itemCount}})</div>
+          <div class="card-detail">
+            <ng-container *ngIf="item.updatedAt">
+              Updated: {{ item.updatedAt | date: 'MM/dd/yyyy' }}
+            </ng-container>
+            <ng-container *ngIf="item.ownerName">
+              | Owner: {{item.ownerName}}
+            </ng-container>
           </div>
         </div>
-        <div class="flex-column justify-content-center d-flex card-link align-content-end" >
-          <i class="icon icon-chevron-right"></i>
-        </div>
       </div>
-      <div class="flex-col list-description" *ngIf="item?.description">
-        {{item.description}}
+      <div class="card-chevron-right">
+        <i class="icon icon-chevron-right"></i>
       </div>
     </div>
   </ng-template>

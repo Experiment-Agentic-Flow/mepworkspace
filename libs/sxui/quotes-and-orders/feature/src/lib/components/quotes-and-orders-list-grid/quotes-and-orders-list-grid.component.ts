@@ -4,7 +4,7 @@ import DataSource from 'devextreme/data/data_source';
 import mockData from './../../assets/json/mockdata.json';
 import { QuoteAndOrder } from '@hcworkspace/sxui/quotes-and-orders/model';
 import { Router } from '@angular/router';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MEPGridComponent, MEPGridOptions, defaultMEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { QuotesAndOrdersListGridConfig } from './configuration/quotes-and-orders-list-grid-config';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';

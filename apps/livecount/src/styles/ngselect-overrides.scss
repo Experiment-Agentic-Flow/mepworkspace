@@ -1,4 +1,4 @@
 /* NG-SELECT OVERRIDES*/
 
-@import '../../../../trimbleThemes/libraries/ngselect-overrides/ng-select-single.scss';
-@import '../../../../trimbleThemes/libraries/ngselect-overrides/ng-select-filterable.scss';
+@use 'trimbleThemes/libraries/ngselect-overrides/ng-select-single.scss' as *;
+@use 'trimbleThemes/libraries/ngselect-overrides/ng-select-filterable.scss' as *;

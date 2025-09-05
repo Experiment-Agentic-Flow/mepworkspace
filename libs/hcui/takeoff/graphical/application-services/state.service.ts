@@ -53,5 +53,4 @@ export abstract class StateService {
     annotationSourceName: string;
   });
   abstract updateDescriptionsByTakeoffIds(actionPayload: DescriptionByTakeoffIds);
-  abstract updateScale(drawingId, scaleMultiplier);
 }

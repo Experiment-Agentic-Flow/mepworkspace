@@ -1,0 +1,34 @@
+<div class="product-details-footer">
+  <div class="counter-container"
+       *ngIf="addedToQuickList">
+    <mep-counter-button class="w-100 d-flex"
+                        [config]="getCounterConfig(product)"
+                        (counterChange)="handleCounterChange($event, product)"
+    ></mep-counter-button>
+  </div>
+
+  <ng-container *ngIf="!addedToQuickList">
+  <dx-button
+    stylingMode="outlined"
+    class="mobile-btn-outlined quick-list-btn"
+    type="default"
+    (click)="addToQuickList()"
+  >
+    <img src="/assets/icons/icon-quick-list-add-white.svg" class="chevron-icon" alt="Add to Quick List Icon" />
+    Add to Quick List
+  </dx-button>
+  </ng-container>
+
+  <ng-container *ngIf="addedToQuickList">
+    <dx-button
+      id="binBtn"
+      stylingMode="outlined"
+      class="mobile-btn-outlined quick-list-btn"
+      type="default"
+      (click)="removeFromQuickList()"
+    >
+      <img src="/assets/icons/icon-bin-white.svg" class="chevron-icon" alt="Remove from Quick List Icon" />
+      Remove from Quick List
+    </dx-button>
+  </ng-container>
+</div>

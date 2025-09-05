@@ -9,7 +9,7 @@ import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { TestBed, fakeAsync, tick, flush } from '@angular/core/testing';
 import { waitForAsync } from '@angular/core/testing';
 import { Component } from '@angular/core';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, TRANSLOCO_TRANSPILER } from '@jsverse/transloco';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 

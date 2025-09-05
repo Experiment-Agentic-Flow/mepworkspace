@@ -32,7 +32,7 @@ export class DrawingsRenameReviewPopupFacade {
     this.store.dispatch(AutoRenameActions.renameDrawingsSelected({ selectedRenameDrawings }));
   }
 
-  drawingNameOverwritten(drawing: DrawingRename, newDrawingName: string) {
-    this.store.dispatch(AutoRenameActions.drawingNameOverwritten({ drawing, newDrawingName }));
+  drawingNameAndNumberOverwritten(drawing: DrawingRename, newDrawingName: string, newNumberText: string) {
+    this.store.dispatch(AutoRenameActions.drawingNameAndNumberOverwritten({ drawing, newDrawingName, newNumberText }));
   }
 }

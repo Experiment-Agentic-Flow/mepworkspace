@@ -2,7 +2,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MEPAppliedResultFilterComponent } from './components/applied-result-filter/mep-applied-result-filter.component';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { RouterModule } from '@angular/router';

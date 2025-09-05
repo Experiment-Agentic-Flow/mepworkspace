@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { DxButtonModule, DxFormModule, DxValidationSummaryModule } from 'devextreme-angular';
 import { DxiItemModule } from 'devextreme-angular/ui/nested';
 
@@ -13,7 +13,7 @@ import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-
 import { RouterModule, Routes } from '@angular/router';
 import { RegionSelectionComponent } from './region-selection/region-selection.component';
 import { featureScopeFactory } from './transloco.scope';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 const routes: Routes = [

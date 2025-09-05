@@ -1,28 +1,27 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
-  AltchaState,
   DownloadFilesData,
+  DownloadOptions,
   DownloadScreenType,
   DownloadState,
+  MultiDownloadOptions,
   PopupType,
   ProductDetails,
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { combineLatest, filter, map, Observable, Subject, takeUntil } from 'rxjs';
+import { combineLatest, filter, first, Subject, takeUntil } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import {
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
-  ChallengeService,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
-import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
 
 @Component({
   selector: 'mep-product-popup',
@@ -31,18 +30,21 @@ import { AltchaVerificationService } from '../../services/altcha-verification/al
   standalone: false,
 })
 export class ProductPopupComponent implements OnInit, OnDestroy {
-  @ViewChild('altchaWidget') altchaWidget: ElementRef;
+  @Input() isBasicTreeStructure: boolean;
   private readonly unsubscribe$ = new Subject<void>();
   productDetails: ProductDetails;
   productFilesList: ProductDetailsFile[] = [];
-  selectedFileId: string | undefined;
+  selectedFileId?: number;
+  selectedDownloadOptions: DownloadOptions;
   showToastNotification: boolean = false;
   hasExtendedAccess: boolean;
   toastConfig: ToastConfig;
-  downloading: boolean;
+  isDownloading: boolean;
+  downloadProgressPercent: number;
+  isDownloadingSingleFile: boolean;
   hideRoutePopup: boolean;
-  challengeUrl: string;
-  isAltchaStatusVisible$: Observable<boolean>;
+  previousDownloadsListLength: number;
+  currentDownloadListLength: number;
 
   popupConfig = {
     class: 'popup',
@@ -65,9 +67,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     private toastControlService: ToastControlService,
     private guestTermsFacade: Vendorweb3dGuestTermsFacade,
     private guestTermsService: GuestTermsService,
-    private licenseFacade: LicenseFacade,
-    private challengeService: ChallengeService,
-    private altchaVerificationService: AltchaVerificationService
+    private licenseFacade: LicenseFacade
   ) {}
 
   ngOnInit(): void {
@@ -77,11 +77,8 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.subscribeToHideRoutePopup();
     this.subscribeToGuestTerms();
     this.subscribeToDownloading();
-    this.challengeUrl = this.challengeService.getChallengeUrl();
-    this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
-      filter(altchaStatusVisibility => altchaStatusVisibility.screenType === DownloadScreenType.ProductPopup || !altchaStatusVisibility.screenType),
-      map(altchaStatusVisibility => altchaStatusVisibility.isVisible)
-    );
+    this.subscribeToRoutePopupDoNotShow();
+    this.fileDownloadService.checkDownloadingProgress(DownloadScreenType.ProductPopup);
   }
 
   closePopup(): void {
@@ -89,19 +86,36 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.popupService.setData(null);
   }
 
-  addFilesToDownloadList(selectedFileId: string | undefined = undefined): void {
+  addFilesToDownloadList(event: DownloadOptions): void {
     if (!this.hasExtendedAccess) {
       this.promptUserToAuthenticate();
       return;
     }
-    this.selectedFileId = selectedFileId;
+    this.selectedDownloadOptions = event;
+
+    this.downloadFilesFacade.downloadsList$.pipe(first()).subscribe((downloadsList) => {
+      this.previousDownloadsListLength = downloadsList.items.length;
+    });
+    this.downloadFilesFacade.addDownloads(
+      this.getFilesToDownload(),
+      DownloadScreenType.ProductPopup,
+    );
+    this.downloadFilesFacade.downloadsList$.pipe(first()).subscribe((downloadsList) => {
+      this.currentDownloadListLength = downloadsList.items.length;
+    });
+
     this.setupToastConfig(ActionType.AddToDownload);
     this.displayToastNotification();
-    this.downloadFilesFacade.addDownloads(this.getFilesToDownload(), DownloadScreenType.ProductPopup);
   }
 
-  initiateFileDownload(selectedFileId: string | undefined = undefined): void {
-    this.selectedFileId = selectedFileId;
+  initiateFileDownload(event: { downloadOptions: DownloadOptions; fileId?: number }): void {
+    if (this.fileDownloadService.isDownloadInProgress()) {
+      this.popupService.switchPopup(true, PopupType.DownloadInProgress);
+      return;
+    }
+
+    this.selectedDownloadOptions = event.downloadOptions;
+    this.selectedFileId = event.fileId;
     this.guestTermsFacade.acceptedGuestTerms$.pipe(takeUntil(this.unsubscribe$)).subscribe((acceptedGuestTerms) => {
       if (!acceptedGuestTerms && !this.hasExtendedAccess) {
         this.guestTermsService.setTermsPopupType(PopupType.Product);
@@ -133,19 +147,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.showToastNotification = showToastNotification;
   }
 
-  onAltchaComplete(event: CustomEvent): void {
-    this.altchaVerificationService.setStatus(event?.detail?.state);
-    const eventState = event?.detail?.state;
-    if (eventState=== AltchaState.VERIFIED) {
-      this.fileDownloadService.challenge.next(event.detail.payload);
-    }
-
-    if(eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
-      const element = this.altchaWidget.nativeElement;
-      element.reset();
-    }
-  }
-
   private checkUserAccess(): void {
     combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
       .pipe(takeUntil(this.unsubscribe$))
@@ -170,6 +171,14 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.popupService.hideRoutePopup.pipe(takeUntil(this.unsubscribe$)).subscribe((hideRoutePopup) => {
       this.hideRoutePopup = hideRoutePopup;
     });
+  }
+
+  private subscribeToRoutePopupDoNotShow(): void {
+    this.downloadFilesFacade.routePopupDoNotShow$
+      .pipe(takeUntil(this.unsubscribe$))
+      .subscribe((routePopupDoNotShow) => {
+        this.hideRoutePopup = routePopupDoNotShow;
+      });
   }
 
   private subscribeToGuestTerms(): void {
@@ -201,7 +210,9 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       actionType,
       downloadCount,
       '560px',
-      this.hasExtendedAccess
+      this.hasExtendedAccess,
+      this.previousDownloadsListLength,
+      this.currentDownloadListLength,
     );
   }
 
@@ -223,13 +234,43 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   private calculateDownloadFilesCount(): number {
-    return this.selectedFileId ? 1 : this.productFilesList.length;
+    return this.selectedFileId ? 1 : this.getFilesToDownload().length;
   }
 
   private getFilesToDownload(): ProductDetailsFile[] {
-    return this.selectedFileId
-      ? this.productFilesList.filter((file) => file.id === this.selectedFileId)
-      : this.productFilesList;
+    if (!this.selectedDownloadOptions) {
+      return this.productFilesList;
+    }
+
+    const { downloadOption, applicationVersion } = this.selectedDownloadOptions;
+
+    switch (downloadOption) {
+      case MultiDownloadOptions.ALL: {
+        return this.productFilesList.map((file) => {
+          if (file.fileType === MultiDownloadOptions.RFA) {
+            return {
+              ...file,
+              id: `${file.id}${applicationVersion ?? ''}`,
+              applicationVersion: applicationVersion ?? null,
+            };
+          }
+          return file;
+        });
+      }
+      case MultiDownloadOptions.ITM:
+        return this.productFilesList.filter((file) => file.fileType === MultiDownloadOptions.ITM);
+      case MultiDownloadOptions.RFA:
+        // RFA files do not have applicationVersion in productFilesList, so add it to the returned objects
+        return this.productFilesList
+          .filter((file) => file.fileType === MultiDownloadOptions.RFA)
+          .map((file) => ({
+            ...file,
+            id: `${file.id}${applicationVersion ?? ''}`,
+            applicationVersion: applicationVersion ?? null,
+          }));
+      default:
+        return [];
+    }
   }
 
   private displayToastNotification(): void {
@@ -251,7 +292,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
           this.fileDownloadService.initDownloadFiles(
             this.getFilesToDownload(),
             DownloadScreenType.ProductPopup,
-            this.altchaWidget
+            this.isBasicTreeStructure
           );
         }
       });
@@ -287,10 +328,12 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((downloadFilesData: DownloadFilesData) => {
-        if (downloadFilesData.filesIds.length) {
-          this.toastConfig = this.toastControlService.getFailedToastConfig(downloadFilesData.filesIds.length, '560px');
-          this.displayToastNotification();
-        }
+        this.toastConfig = this.toastControlService.getFailedToastConfig(
+          downloadFilesData.filesIds.length,
+          downloadFilesData.message,
+          '560px'
+        );
+        this.displayToastNotification();
       });
   }
 
@@ -313,7 +356,9 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((downloadState: DownloadState) => {
-        this.downloading = downloadState.isDownloading;
+        this.isDownloading = downloadState.isDownloading;
+        this.isDownloadingSingleFile = downloadState.isDownloadingSingleFile;
+        this.downloadProgressPercent = downloadState.progressPercent;
       });
   }
 

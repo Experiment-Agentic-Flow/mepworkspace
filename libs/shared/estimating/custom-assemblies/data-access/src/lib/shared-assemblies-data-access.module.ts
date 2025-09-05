@@ -14,6 +14,10 @@ import { TopazLibraryConverterService } from './services/topaz-library-converter
 import { TopazAssemblyItemConverterService } from './services/topaz-assembly-item-converter.service';
 import { AssembliesContentSearchProviders } from './services/assemblies-content-search-providers';
 import { WorkbenchAssemblyItemConverterService } from './services/workbbench-assembly-item-converter.service';
+import { AssembliesOrchestratorEffects } from './+state/assemblies-orchestrator.effects';
+import { SignalREffects } from 'ngrx-signalr-core';
+import { AiDesignationsFacade } from './+state/ai-designations/ai-designations.facade';
+import { AiDesignationsOrchestratorEffects } from './+state/ai-designations/ai-designations-orchestrator.effects';
 
 @NgModule({
   imports: [
@@ -21,18 +25,19 @@ import { WorkbenchAssemblyItemConverterService } from './services/workbbench-ass
     StoreModule.forFeature(fromAssemblies.ASSEMBLIES_FEATURE_KEY, fromAssemblies.reducer, {
       initialState: fromAssemblies.initialState,
     }),
-    EffectsModule.forFeature([AssembliesEffects]),
+    EffectsModule.forFeature([AssembliesEffects, AssembliesOrchestratorEffects, SignalREffects, AiDesignationsOrchestratorEffects]),
   ],
   providers: [
-    AssembliesService, 
+    AssembliesService,
     AssembliesFacade,
+    AiDesignationsFacade,
     ContentListManagerService,
     ItemConverterFactoryService,
     ItemLibraryConverterService,
     TopazLibraryConverterService,
     TopazAssemblyItemConverterService,
     WorkbenchAssemblyItemConverterService,
-    AssembliesContentSearchProviders
+    AssembliesContentSearchProviders,
   ],
 })
 export class SharedAssembliesDataAccessModule {}

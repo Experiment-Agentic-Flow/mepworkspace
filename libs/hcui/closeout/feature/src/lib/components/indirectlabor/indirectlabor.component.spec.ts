@@ -4,8 +4,8 @@ import { CloseoutFacade, IndirectLaborCrewItemModel, LaborPayloadModel } from '@
 import { NEVER, of, ReplaySubject } from 'rxjs';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { GridRowManagerService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { By } from '@angular/platform-browser';
 import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';

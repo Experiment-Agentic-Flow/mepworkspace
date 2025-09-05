@@ -11,7 +11,7 @@ export * from './lib/repeat-search-source.model';
 export * from './lib/repeat-search-target.model';
 export * from './lib/results-to-draw.model';
 export * from './lib/search-area.model';
-export * from './lib/search-patch-option.model';
+export * from './lib/search-patch.models';
 export * from './lib/search-result.model';
 export * from './lib/search-template.model';
 export * from './lib/secondary-search-area.model';

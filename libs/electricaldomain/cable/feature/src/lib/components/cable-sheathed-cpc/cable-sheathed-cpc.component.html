@@ -5,7 +5,8 @@
         <modus-switch id="sheathedCpcId" #sheathedCpcVar
             [label]="t('cable.cpc.sheathedConductor')"
             [checked]="shCpc.val.isUsed"
-            (switchClick)="updateSheathedCpc(shCpc.val, sheathedCpcVar.checked)">
+            (switchClick)="updateSheathedCpc(shCpc.val, sheathedCpcVar.checked)"
+            [disabled]="!isInputEnabledSignal()">
         </modus-switch>
     </div>
 }

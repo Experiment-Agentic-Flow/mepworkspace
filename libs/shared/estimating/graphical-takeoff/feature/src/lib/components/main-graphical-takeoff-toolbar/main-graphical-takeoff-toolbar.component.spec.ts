@@ -14,7 +14,7 @@ import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/gra
 import { CanvasTool, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';

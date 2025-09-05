@@ -8,7 +8,7 @@ import { HcuiEstimatesFacade } from './+state/estimates.facade';
 import { ESTIMATES_FEATURE_KEY, hcuiInitialState, reducer } from './+state/estimates.reducer';
 import { SignalREffects } from 'ngrx-signalr-core';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { HcuiEstimatesApiService } from './api-services/hcui-estimates-api';
+import { HcuiEstimatesApiService } from './api-services/hcui-estimates-api.service';
 
 @NgModule({
   imports: [

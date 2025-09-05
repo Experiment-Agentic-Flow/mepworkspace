@@ -236,7 +236,11 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         }, 500);
     }
 
-    onFocusOut() {
+    onMouseDownList(event: MouseEvent) {
+        this.dropdownFocused = true;
+    }
+
+    onFocusOut(event : FocusEvent) {
         //console.log(`autocomplete onFocusOut`);
 
         // Commented out since it interfers w/ clicking an item in the dropdown
@@ -244,7 +248,8 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             this.enterSuggestion();
         }*/
 
-        this.textInput.focused = false;
+        if (!this.dropdownFocused)
+            this.textInput.focused = false;
 
         if (!this.usedByFlexGrid) {
             //Due to 3063 made this changes...not emiting editingcomplete here
@@ -278,7 +283,7 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             }
         }
         else { //usedByFlexGrid 
-            if (!this.textInput.errorCode) {
+            if (!this.dropdownFocused && !this.textInput.errorCode) {
                 this.enterSuggestion();
             }
         }
@@ -370,8 +375,6 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
             this.textInput.errorCode = 'noMatchesFound';
           }
         }
-
-        //console.log("dropdown focusout");
     }
 
     onBlurTextInput() {
@@ -415,20 +418,34 @@ export class AutoCompleteComponent extends BaseComboComponent<ISearchType> imple
         }
 
         if (event.key === KeyboardEventKey.Tab) {
-            //MEPTW-2877 commenting this out.
             this.tabPressed = false;
             this.enterSuggestion();
             this.textInput.tabDown = false;
             this.clickOnEnter = true;
             return;
-        } else
-            this.tabPressed = true;
+        }
 
         if (event.key === KeyboardEventKey.Enter) {
             this.tabPressed = true;
             this.enterSuggestion();
             this.textInput.tabDown = false;
             this.clickOnEnter = true;
+            return;
+        }
+
+        if (event.key === KeyboardEventKey.ArrowDown) {
+            var element = document.getElementById(this.id + "Suggestion" + "0");
+            this.onFocusDropdown();
+
+            if (element) {
+                element.focus();
+                this.dropListSelectedIndex = 0;
+            }
+
+            event.preventDefault();
+            event.stopPropagation();
+            this.clickOnEnter = false;
+            this.textInput.tabDown = false;
             return;
         }
 

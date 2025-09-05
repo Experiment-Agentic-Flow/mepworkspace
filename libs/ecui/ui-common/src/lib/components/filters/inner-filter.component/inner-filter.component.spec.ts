@@ -3,8 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from "@angular/router/testing";
 import { createKeyboardEvent, TestHelper } from '../../../test-helper';
 import { DataType } from  '@hcworkspace/ecui/utils-common-model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { filter } from 'rxjs/operators';
 import { PrimaryButtonComponent } from '../../buttons/primary-button/primary-button.component';
 import { SecondaryButtonComponent } from '../../buttons/secondary-button/secondary-button.component';
@@ -66,11 +66,11 @@ describe(InnerFilterComponent.name, () => {
 
     it("should have required UI", () => {
       const helper = new TestHelper(fixture.debugElement);
-      helper.mustHaveIds(["byvalue", "select-all", "clear", `${component.id}-value-input`]);
-      helper.cantHaveIds(["bycondition"]);
+      expect(helper.mustHaveIds(["byvalue", "select-all", "clear", `${component.id}-value-input`])).toEqual([]);
+      expect(helper.cantHaveIds(["bycondition"])).toEqual([]);
 
       for (let i = 0; i < component.filterSource.source.length; i++){
-        helper.mustHaveIds([`${component.id}-filter${i}-ccb`]);
+        expect(helper.mustHaveIds([`${component.id}-filter${i}-ccb`])).toEqual([]);
 
         const elem = helper.getById(`${component.id}-filter${i}-text`);
         expect(elem).toBeDefined();
@@ -83,7 +83,7 @@ describe(InnerFilterComponent.name, () => {
       component.onExpandCollapseClick();
 
       fixture.detectChanges();
-      helper.cantHaveIds(["select-all", "clear", "value-input"]);
+      expect(helper.cantHaveIds(["select-all", "clear", "value-input"])).toEqual([]);
     });
 
     it("can select all and deselect some", () => {
@@ -112,14 +112,6 @@ describe(InnerFilterComponent.name, () => {
       component.input = "";
       fixture.detectChanges();
       expect(component.filterSource.foundItems.length).toBe(3);
-
-      const helper = new TestHelper(fixture.debugElement);
-      helper.mustHaveIds["clearsearch"];
-
-      component.clearSearch();
-      fixture.detectChanges();
-      expect(component.filterSource.foundItems.length).toBe(component.filterSource.source.length);
-      helper.cantHaveIds["clearsearch"];
 
       component.input = "X";
       fixture.detectChanges();

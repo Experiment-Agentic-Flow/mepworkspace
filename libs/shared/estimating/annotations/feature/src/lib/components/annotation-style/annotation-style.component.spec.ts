@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { AnnotationStyleComponent } from './annotation-style.component';

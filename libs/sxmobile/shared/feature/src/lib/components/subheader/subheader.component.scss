@@ -1,0 +1,112 @@
+@import 'trimbleThemes/theme.scss';
+
+.subheader-container {
+  padding: 16px;
+  background: $col_neutral_white;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-bottom: 1px solid #B7B9C3;
+
+  .info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    &.display-search-input {
+      gap: 32px;
+    }
+
+    .icon {
+      cursor: pointer;
+      display: block;
+      width: 24px;
+      height: 24px;
+      background-size: auto;
+    }
+
+    .info-name {
+      font-size: $font-size-14;
+      font-weight: $font-weight-bold;
+      color: $col_trimble_brand_neutral_gray;
+      line-height: 24px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .info-actions {
+      display: flex;
+      justify-content: end;
+      gap: 16px;
+
+      img {
+        width: 24px;
+        height: 24px;
+        cursor: pointer;
+      }
+    }
+  }
+
+  .search-box {
+    img {
+      position: absolute;
+      left: 12px;
+      top: 8px;
+    }
+
+    input {
+      width: 100%;
+      height: 40px;
+      padding: 8px 30px 8px 48px;
+      border: 1px solid $col_trimble_brand_neutral_gray;
+      border-radius: 4px;
+      font-size: $font-size-14;
+      font-weight: $font-weight-regular;
+
+      &::placeholder {
+        font-size: $font-size-12;
+        font-style: $font-style-italic;
+        font-weight: $font-weight-regular;
+        color: $col_neutral_gray_8;
+        line-height: 21px;
+      }
+
+      &:focus-within,
+      &:active,
+      &:focus {
+        outline: transparent none;
+        border-color: $col_blue;
+        accent-color: transparent;
+      }
+    }
+
+    .clear-btn {
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 13px;
+      height: 13px;
+      cursor: pointer;
+      background-image: url('/assets/icons/icon-cross.svg');
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      border: none;
+      transition: opacity 0.2s ease-in-out;
+
+      &:hover {
+        opacity: 0.7;
+      }
+    }
+
+    .cancel-button-container {
+      button {
+        color: $col_blue;
+        font-size: $font-size-12;
+        font-weight: $font-weight-bold;
+      }
+    }
+  }
+}

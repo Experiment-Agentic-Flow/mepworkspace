@@ -1,4 +1,10 @@
-import { AssemblyType, CalculationBaseType, Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import {
+  AssemblyCategory,
+  AssemblyType,
+  CalculationBaseType,
+  Catalog,
+  ItemMeasureType,
+} from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { Action } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
@@ -7,7 +13,6 @@ import { assemblyTakeoffReducer, AssemblyTakeoffState, initialState } from './as
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as AssemblyItemsAction from './assembly-items/assembly-items.actions';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssemblyTakeoffReducer ', () => {
   let state: AssemblyTakeoffState;
@@ -32,7 +37,12 @@ describe('AssemblyTakeoffReducer ', () => {
         const contentCatalog = 'catalog';
         const result = assemblyTakeoffReducer(
           state,
-          testCaseAction({ catalog: contentCatalog, itemId: '', assemblyName: '', assemblyCategory: AssemblyCategory.Assembly })
+          testCaseAction({
+            catalog: contentCatalog,
+            itemId: '',
+            assemblyName: '',
+            assemblyCategory: AssemblyCategory.Assembly,
+          })
         );
 
         expect(result.contentCatalog).toEqual(contentCatalog);
@@ -54,6 +64,23 @@ describe('AssemblyTakeoffReducer ', () => {
       );
       expect(result.assemblyType).toEqual(AssemblyType.LengthAndCount);
       expect(result.annotationGroupId).toEqual('123456');
+    });
+
+    [AssemblyCategory.Assembly, AssemblyCategory.Designation].forEach((assemblyCategory) => {
+      it(`should set assembly category as '${assemblyCategory}'  when assembly loaded`, () => {
+        const result = assemblyTakeoffReducer(
+          state,
+          AssemblyAction.assemblyLoaded({
+            assembly: {
+              assemblyType: AssemblyType.LengthAndCount,
+              items: <any>[],
+              annotationGroupId: '123456',
+              assemblyCategory,
+            } as Assembly,
+          })
+        );
+        expect(result.assemblyCategory).toEqual(assemblyCategory);
+      });
     });
 
     it('should hydrate the assembly items with default values for totalQuantity, priceQuantity, laborQuantity', () => {

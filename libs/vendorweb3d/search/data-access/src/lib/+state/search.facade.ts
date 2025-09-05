@@ -5,37 +5,43 @@ import * as SearchActions from './search.actions';
 import * as fromSearch from './search.reducer';
 import { searchQuery } from './search.selectors';
 import { FilterParam, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
-import { Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable()
 export class Vendorweb3dSearchFacade {
   treeData$ = this.store.select(searchQuery.getTreeData);
   toggleTreeView$ = this.store.select(searchQuery.getToggleTreeView);
+  toggleTreeViewBasicStructure$ = this.store.select(searchQuery.getIsBasicTreeViewStructure);
   selectSchedule$ = this.store.select(searchQuery.getSelectSchedule);
   allProducts$ = this.store.select(searchQuery.getAllProducts);
   filtersState$ = this.store.select(searchQuery.getFiltersState);
   filtersData$ = this.store.select(searchQuery.getFiltersData);
   selectProductsWithFiles$ = this.store.select(searchQuery.getSelectProductsWithFiles);
+  productViewType$ = this.store.select(searchQuery.getProductViewType);
 
   constructor(
     protected store: Store<fromSearch.SearchPartialState>,
     protected actions$: Actions
   ) {}
 
-  loadTreeData(): void {
-    this.store.dispatch(SearchActions.loadTreeData());
+  loadTreeData(isBasicTreeStructure: boolean): void {
+    this.store.dispatch(SearchActions.loadTreeData({ isBasicTreeStructure }));
   }
 
   toggleTreeView(toggleTreeView: boolean): void {
     this.store.dispatch(SearchActions.toggleTreeView({ toggleTreeView }));
   }
 
+  toggleTreeViewBasicStructure(isBasicTreeStructure: boolean): void {
+    this.store.dispatch(SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStructure }));
+  }
+
   resetToggleTreeView() {
     this.store.dispatch(SearchActions.resetToggleTreeView());
   }
 
-  selectSchedule(path: string, schedulePath: string): void {
-    this.store.dispatch(SearchActions.selectSchedule({ selectedSchedule: { path, schedulePath } }));
+  selectSchedule(path: string, schedulePath: string, manufProductLine: number): void {
+    this.store.dispatch(SearchActions.selectSchedule({ selectedSchedule: { path, schedulePath, manufProductLine } }));
   }
 
   clearSelectedSchedule(): void {
@@ -54,7 +60,7 @@ export class Vendorweb3dSearchFacade {
     this.store.dispatch(SearchActions.setFiltersState({ filtersState }));
   }
 
-  selectProductsWithFiles(productFiles: Product[]): void {
+  selectProductsWithFiles(productFiles: ProductDetails[]): void {
     this.store.dispatch(SearchActions.selectProductsWithFiles({ productFiles }));
   }
 
@@ -64,5 +70,9 @@ export class Vendorweb3dSearchFacade {
 
   removeSelectedProductsWithFiles(productIds: number[]): void {
     this.store.dispatch(SearchActions.removeSelectedProductsWithFiles({ productIds }));
+  }
+
+  setProductViewType(viewType: string): void {
+    this.store.dispatch(SearchActions.setProductViewType({ viewType }));
   }
 }

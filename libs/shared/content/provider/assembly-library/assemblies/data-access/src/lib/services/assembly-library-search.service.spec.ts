@@ -4,12 +4,11 @@ import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/top
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { AssemblyLibraryDataAccessConfig } from '../config/assembly-library-data-access.config';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { LengthCountAssemblyDetail } from '@hcworkspace/shared/content/provider/model';
 import { AssemblyLibraryFolderResponse } from '../models/assembly-library-folder-response';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { ASSEMBLY_BASE_URI, LIST_MANAGER_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { AssemblyLibrarySearchResponse } from '../models/assembly-library-search-response';
 import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail-response';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
@@ -30,7 +29,7 @@ describe('AssemblyLibrarySearchService', () => {
       providers: [
         AssemblyLibrarySearchService,
         { provide: LIST_MANAGER_BASE_URI, useFactory: () => 'http://contentlistmanager.service' },
-        { provide: AssemblyLibraryDataAccessConfig, useValue: {} },
+         { provide: ASSEMBLY_BASE_URI, useFactory: () => 'https://assemblyService.com' },
         { provide: DiscoverySearchService, useFactory: () => MockService(DiscoverySearchService) },
         { provide: ContentListManagementService, useFactory: () => MockService(ContentListManagementService) },
         { provide: FeatureFlagsApi, useValue: featureFlagApi },
@@ -45,8 +44,6 @@ describe('AssemblyLibrarySearchService', () => {
 
   describe('getAssembliesByKeywordSearch', () => {
     it('should make a request to the API endpoint and convert the results to a search response', () => {
-      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
-      config.assemblyServiceURI = 'https://assemblyService.com/assembly';
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
       const searchString = 'test string';
@@ -60,11 +57,13 @@ describe('AssemblyLibrarySearchService', () => {
             id: '1234',
             description: 'assembly 1',
             listId: 'listid',
+            assemblyType: 'C',
           },
           {
             id: '5678',
             description: 'assembly 2',
             listId: 'listid',
+            assemblyType: 'LnC',
           },
         ],
         totalItems: 53,
@@ -76,10 +75,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: '1234',
             name: 'assembly 1',
+            assemblyType: 'C',
           },
           {
             assemblyId: '5678',
             name: 'assembly 2',
+            assemblyType: 'LnC',
           },
         ],
       } as AssemblyLibrarySearchResponse;
@@ -88,7 +89,7 @@ describe('AssemblyLibrarySearchService', () => {
       subject.getAssembliesByKeywordSearch(pageNumber, size, searchString).subscribe((result) => results.push(result));
 
       const encodeSearch = encodeURIComponent(searchString);
-      const expectedUrl = `${config.assemblyServiceURI}/Assemblies/search`;
+      const expectedUrl = `https://assemblyService.com/Assemblies/search`;
       const expectedUrlWithParams = `${expectedUrl}?description=${encodeSearch}&pageNumber=${pageNumber}&pageSize=${size}`;
       const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
       testRequest.flush(serverResponse);
@@ -102,10 +103,7 @@ describe('AssemblyLibrarySearchService', () => {
     });
 
     it('should set the response to an empty array if the server response is null', () => {
-      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
-      config.assemblyServiceURI = 'https://assemblyService.com/assembly';
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
       const searchString = 'test string';
       const pageNumber = 1;
       const size = 100;
@@ -121,7 +119,7 @@ describe('AssemblyLibrarySearchService', () => {
       subject.getAssembliesByKeywordSearch(pageNumber, size, searchString).subscribe((result) => results.push(result));
 
       const encodeSearch = encodeURIComponent(searchString);
-      const expectedUrl = `${config.assemblyServiceURI}/Assemblies/search`;
+      const expectedUrl = `https://assemblyService.com/Assemblies/search`;
       const expectedUrlWithParams = `${expectedUrl}?description=${encodeSearch}&pageNumber=${pageNumber}&pageSize=${size}`;
       const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
       testRequest.flush(serverResponse);
@@ -331,8 +329,7 @@ describe('AssemblyLibrarySearchService', () => {
   describe('getAssemblies', () => {
     it('should get first page assemblies by list id', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
-      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
-      config.assemblyServiceURI = 'https://assembly.com';
+    
       const listId = 'list-id-1';
       const pageSize = 1;
       const pageNumber = 1;
@@ -342,10 +339,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             id: 'id-1',
             description: 'description-1',
+            assemblyType: 'C',
           },
           {
             id: 'id-2',
             description: 'description-2',
+            assemblyType: 'LnC',
           },
         ],
       };
@@ -354,7 +353,7 @@ describe('AssemblyLibrarySearchService', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getAssemblies(listId, pageNumber, pageSize).subscribe((response) => emits.push(response));
 
-      const expectedUrl = `${config.assemblyServiceURI}/assemblies?ListId=${listId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
+      const expectedUrl = `https://assemblyService.com/assemblies?ListId=${listId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush(assembliesResponse);
 
@@ -364,10 +363,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: 'id-1',
             name: 'description-1',
+            assemblyType: 'C'
           },
           {
             assemblyId: 'id-2',
             name: 'description-2',
+            assemblyType: 'LnC'
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -377,9 +378,7 @@ describe('AssemblyLibrarySearchService', () => {
     });
 
     it('should get second page assemblies by folder id', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
-      config.assemblyServiceURI = 'https://assembly.com';
+      const httpTestingController = TestBed.inject(HttpTestingController);     
       const listId = 'list-id-1';
       const pageSize = 1;
       const pageNumber = 2;
@@ -389,6 +388,7 @@ describe('AssemblyLibrarySearchService', () => {
           {
             id: 'id-2',
             description: 'description-2',
+            assemblyType: 'LnC',
           },
         ],
       };
@@ -397,7 +397,7 @@ describe('AssemblyLibrarySearchService', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getAssemblies(listId, pageNumber, pageSize).subscribe((response) => emits.push(response));
 
-      const expectedUrl = `${config.assemblyServiceURI}/assemblies?ListId=${listId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
+      const expectedUrl = `https://assemblyService.com/assemblies?ListId=${listId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush(assembliesResponse);
 
@@ -407,6 +407,7 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: 'id-2',
             name: 'description-2',
+            assemblyType: 'LnC'
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -416,9 +417,7 @@ describe('AssemblyLibrarySearchService', () => {
     });
 
     it('should return emptyResponse if no assembly is returned', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
-      config.assemblyServiceURI = 'https://assembly.com';
+      const httpTestingController = TestBed.inject(HttpTestingController);      
       const listId = 'list-id-1';
       const pageSize = 100;
       const pageNumber = 1;
@@ -431,7 +430,7 @@ describe('AssemblyLibrarySearchService', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getAssemblies(listId, pageNumber).subscribe((response) => emits.push(response));
 
-      const expectedUrl = `${config.assemblyServiceURI}/assemblies?ListId=${listId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
+      const expectedUrl = `https://assemblyService.com/assemblies?ListId=${listId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush(emptyResponse);
 
@@ -445,9 +444,7 @@ describe('AssemblyLibrarySearchService', () => {
     });
 
     it('should get assemblies by list id with orderBy', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
-      config.assemblyServiceURI = 'https://assembly.com';
+      const httpTestingController = TestBed.inject(HttpTestingController);      
       const listId = 'list-id-1';
       const pageSize = 1;
       const pageNumber = 1;
@@ -458,10 +455,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             id: 'id-1',
             description: 'description-1',
+            assemblyType: 'C',
           },
           {
             id: 'id-2',
             description: 'description-2',
+            assemblyType: 'LnC',
           },
         ],
       };
@@ -470,7 +469,7 @@ describe('AssemblyLibrarySearchService', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getAssemblies(listId, pageNumber, pageSize, orderBy).subscribe((response) => emits.push(response));
 
-      const expectedUrl = `${config.assemblyServiceURI}/assemblies?ListId=${listId}&PageNumber=${pageNumber}&PageSize=${pageSize}&OrderBy=${orderBy}`;
+      const expectedUrl = `https://assemblyService.com/assemblies?ListId=${listId}&PageNumber=${pageNumber}&PageSize=${pageSize}&OrderBy=${orderBy}`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush(assembliesResponse);
 
@@ -480,10 +479,12 @@ describe('AssemblyLibrarySearchService', () => {
           {
             assemblyId: 'id-1',
             name: 'description-1',
+            assemblyType: 'C'
           },
           {
             assemblyId: 'id-2',
             name: 'description-2',
+            assemblyType: 'LnC'
           },
         ] as LengthCountAssemblyDetail[],
       });
@@ -667,8 +668,8 @@ describe('AssemblyLibrarySearchService', () => {
       expect(emits[0]).toEqual({
         assemblyId: '12345',
         name: 'assembly 1',
-        totalItems: undefined,
-        totalPages: undefined,
+        totalItems: 0,
+        totalPages: 0,
         items: [
           {
             componentId: 'comp1',
@@ -799,9 +800,7 @@ describe('AssemblyLibrarySearchService', () => {
     });
 
     it('should return emptyResponse if no assembly items are returned', () => {
-      const httpTestingController = TestBed.inject(HttpTestingController);
-      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
-      config.assemblyServiceURI = 'https://assembly.com';
+      const httpTestingController = TestBed.inject(HttpTestingController);     
       const assemblyId = 'assembly-id';
       const pageSize = 100;
       const pageNumber = 1;
@@ -814,7 +813,7 @@ describe('AssemblyLibrarySearchService', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getAssemblyDetails(assemblyId).subscribe((results) => emits.push(results));
 
-      const assemblyDetailUrl = `${config.assemblyServiceURI}/assemblies/${assemblyId}`;
+      const assemblyDetailUrl = `https://assemblyService.com/assemblies/${assemblyId}`;
       const assemblyDetailRequest = httpTestingController.expectOne(assemblyDetailUrl);
       assemblyDetailRequest.flush({
         id: '12345',
@@ -824,16 +823,56 @@ describe('AssemblyLibrarySearchService', () => {
         modified: new Date(),
       } as AssemblyLibraryDetailResponse);
 
-      const expectedUrl = `${config.assemblyServiceURI}/items?AssemblyId=${assemblyId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
+      const expectedUrl = `https://assemblyService.com/items?AssemblyId=${assemblyId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush(emptyResponse);
 
       expect(emits[0]).toEqual({
         assemblyId: '12345',
+        name: 'assembly 1', 
+        assemblyCategory: undefined,
+        assemblyType: undefined,
+        items: [],
+        totalItems: 0,
+        totalPages: 0,
+      });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+    });
+
+     it('should return emptyResponse if assembly items are returned as null', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);     
+      const assemblyId = 'assembly-id';
+      const pageSize = 100;
+      const pageNumber = 1;
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getAssemblyDetails(assemblyId).subscribe((results) => emits.push(results));
+
+      const assemblyDetailUrl = `https://assemblyService.com/assemblies/${assemblyId}`;
+      const assemblyDetailRequest = httpTestingController.expectOne(assemblyDetailUrl);
+      assemblyDetailRequest.flush({
+        id: '12345',
+        description: 'assembly 1',
+        listId: 'listid',
+        created: new Date(),
+        modified: new Date(),
+      } as AssemblyLibraryDetailResponse);
+
+      const expectedUrl = `https://assemblyService.com/items?AssemblyId=${assemblyId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(null);
+
+      expect(emits[0]).toEqual({
+        assemblyId: '12345',
+        assemblyCategory: undefined,
+        assemblyType: undefined,
         name: 'assembly 1',
         items: [],
         totalItems: 0,
-        totalPages: undefined,
+        totalPages: 0,
       });
 
       expect(testRequest.request.method).toEqual('GET');
@@ -918,6 +957,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 1,
             frequency: 1,
             calculationBase: CalculationBaseType.Count,
+            isQuotedItem: false,
           } as any,
           {
             sourceId: '1',
@@ -925,6 +965,7 @@ describe('AssemblyLibrarySearchService', () => {
             quantity: 4,
             frequency: 1,
             calculationBase: CalculationBaseType.Count,
+            isQuotedItem: true,
           } as any,
         ],
       } as LengthCountAssemblyDetail;
@@ -961,6 +1002,7 @@ describe('AssemblyLibrarySearchService', () => {
               uomQuantity: 100,
               laborValues: { [LaborUnits.TrimbleLabor]: 5.1, [LaborUnits.Labor2]: 5.1 * 1.25, [LaborUnits.Labor3]: 5.1 * 1.5 },
             },
+            isQuotedItem: false,
           },
           {
             componentId: '1',
@@ -990,6 +1032,7 @@ describe('AssemblyLibrarySearchService', () => {
                 necaVeryDifficult: 6,
               },
             },
+            isQuotedItem: true,
           },
         ],
       });
@@ -1289,9 +1332,7 @@ describe('AssemblyLibrarySearchService', () => {
   });
 
   describe('getAssemblyItems', () => {
-    it('should return an assembly with component outlines', () => {
-      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
-      config.assemblyServiceURI = 'https://assembly.com';
+    it('should return an assembly with component outlines', () => {     
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const results = [];
       const assemblyId = 'Test_id';
@@ -1326,7 +1367,7 @@ describe('AssemblyLibrarySearchService', () => {
       const subject = TestBed.inject(AssemblyLibrarySearchService);
       subject.getAssemblyItems(assemblyId, pageNumber, pageSize).subscribe((result) => results.push(result));
 
-      const expectedUrl = `${config.assemblyServiceURI}/items?AssemblyId=${assemblyId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
+      const expectedUrl = `https://assemblyService.com/items?AssemblyId=${assemblyId}&PageNumber=${pageNumber}&PageSize=${pageSize}`;
       const testRequest = httpTestingController.expectOne(expectedUrl);
       testRequest.flush(serverResponse);
 

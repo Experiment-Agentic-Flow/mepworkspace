@@ -8,6 +8,7 @@ export interface ManufacturersData {
 }
 
 export interface Manufacturer {
+  id: number;
   name: string;
   image: string;
 }

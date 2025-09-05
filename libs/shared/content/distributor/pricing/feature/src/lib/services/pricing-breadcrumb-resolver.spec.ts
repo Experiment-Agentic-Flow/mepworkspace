@@ -4,7 +4,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { PricingBreadcrumbResolver } from './pricing-breadcrumb-resolver';
-import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { ActivatedRouteSnapshot } from '@angular/router';
 
 describe('EstimateNameBreadcrumbResolver', () => {

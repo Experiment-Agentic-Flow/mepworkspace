@@ -1,6 +1,6 @@
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { OrderListGridColumnDefinition } from './order-list-grid-column-definition';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TestBed } from '@angular/core/testing';
 
 describe('OrderListGridColumnDefinition', () => {

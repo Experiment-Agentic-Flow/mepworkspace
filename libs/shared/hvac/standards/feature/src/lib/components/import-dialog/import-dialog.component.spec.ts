@@ -3,7 +3,7 @@ import { ImportDialogComponent } from './import-dialog.component';
 import { DxDropDownBoxModule, DxTreeViewModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('ImportDialogComponent', () => {
   let component: ImportDialogComponent;

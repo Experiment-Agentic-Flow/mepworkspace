@@ -3,7 +3,7 @@ import { SimpleChange } from '@angular/core';
 import { TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TotalsPageEditItem } from '../manage-totalspageitem.component';
 import { EditSpacerComponent } from './edit-spacer.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 

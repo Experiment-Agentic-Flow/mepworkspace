@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { PressureClassesComponent } from './pressure-classes.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 

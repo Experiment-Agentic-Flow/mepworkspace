@@ -1,4 +1,5 @@
 import { Injectable, effect } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationGroup,
@@ -27,6 +28,7 @@ import {
 import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import {
   CanvasToolSource,
   ConnectableLine,
@@ -45,7 +47,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, map } from 'rxjs/operators';
@@ -131,9 +133,11 @@ export class CanvasManager {
     private patternUtils: PatternUtils,
     private requestUtils: RequestUtils,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil
+    private workspaceUtil: WorkspaceUtil,
+    private annotationsApi: AnnotationsApi
   ) {
     fabricExtensionsService.initialize();
 
@@ -148,15 +152,12 @@ export class CanvasManager {
       }
     });
 
-    effect(
-      () => {
-        const toolActive = Boolean(sharedGraphicalTakeoffFacade.canvasTool());
-        if (toolActive) {
-          this.clearSelection();
-        }
-      },
-      { allowSignalWrites: true /** may update annotation state to clear selected items */ }
-    );
+    effect(() => {
+      const toolActive = Boolean(sharedGraphicalTakeoffFacade.canvasTool());
+      if (toolActive) {
+        this.clearSelection();
+      }
+    });
 
     effect(() => {
       sharedGraphicalTakeoffFacade.canvasTool(); // value not used; reset selection on any tool change
@@ -165,7 +166,7 @@ export class CanvasManager {
     });
 
     effect(() => {
-      PolarUtils.polarMode = sharedGraphicalTakeoffFacade.polarMode();
+      PolarUtils.polarMode = this.sharedGraphicalTakeoffSettingsApi.canvasSettings().polarModeEnabled;
     });
 
     effect(() => {
@@ -452,6 +453,7 @@ export class CanvasManager {
   private tryContinueMultiPageRun(selectedDrawing: Drawing) {
     const multiPageRunInfo = this.sharedGraphicalTakeoffFacade.multiPageRunInfo();
     if (multiPageRunInfo && selectedDrawing.id !== multiPageRunInfo.revisionId) {
+      this.annotationsApi.resetCurrentAnnotationGroup();
       switch (multiPageRunInfo.groupType) {
         case AnnotationGroupType.manualCountTakeoff: {
           this.sharedGraphicalTakeoffFacade.setCanvasTool({ name: AnnotationGroupType.manualCountTakeoff }, false);
@@ -795,7 +797,7 @@ export class CanvasManager {
 
       const initialObj: FabricAnnotation = { ...obj } as FabricAnnotation;
 
-      const objectsToUpdate = [obj];
+      const objectsToUpdate: FabricAnnotation[] = [obj];
       if (properties.selectedAnnotationIds?.length > 1 && 'connections' in obj) {
         const connections = obj.connections as ObjectConnection<FabricAnnotation & ConnectableLine>[];
         const previousLine = connections?.find((connection) => connection.attach === 'end')?.line;
@@ -808,12 +810,11 @@ export class CanvasManager {
         Object.keys(properties).forEach((propKey) => {
           if (this.canUpdateProperty(objToUpdate, propKey, properties, initialObj)) {
             objToUpdate[propKey] = properties[propKey];
+            objToUpdate.dirty = true;
           }
         });
 
         this.utilities.setObjectSpecialStyle(objToUpdate);
-
-        objToUpdate.dirty = true;
       });
     });
 
@@ -842,8 +843,14 @@ export class CanvasManager {
       return !['circleStyle', 'radius', 'pointText'].includes(propKey);
     }
 
-    if (objToUpdate.groupType === AnnotationGroupType.lineHighlighter && objToUpdate.type === AnnotationType.circle) {
-      return false;
+    if (objToUpdate.groupType === AnnotationGroupType.lineHighlighter) {
+      if (objToUpdate.type === AnnotationType.circle) {
+        return false;
+      }
+
+      if (objToUpdate.type === AnnotationType.line && !objToUpdate.counted) {
+        return false;
+      }
     }
 
     if (
@@ -1382,6 +1389,10 @@ export class CanvasManager {
         this.utilities.setObjectSpecialStyle(newShape);
 
         ActiveCanvas.canvas.add(newShape);
+
+        const { workspaceId } = this.workspaceUtil.getDetailScale(newShape);
+        newShape.workspaceId = workspaceId;
+
         resultsToSave.push(newShape);
       }
     }

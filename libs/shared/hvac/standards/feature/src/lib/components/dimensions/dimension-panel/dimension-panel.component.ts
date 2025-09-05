@@ -4,7 +4,7 @@ import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-acc
 import { CreateDimensionRequest, Shape, Dimension } from '@hcworkspace/shared/hvac/standards/model';
 import { take } from 'rxjs/operators';
 import { MeasurementType, UnitConversionService } from '../../../services/unit-conversion.service';
-import { TranslocoService, TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoService, TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { featureScopeFactory, featureScopeName } from '../../../transloco.scope';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgClass, NgIf } from '@angular/common';

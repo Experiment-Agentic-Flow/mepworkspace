@@ -10,9 +10,9 @@ import {
   RelationshipStatusEnum,
   UpdateRelationshipDetailsRequest
 } from '@hcworkspace/sxui/manage-contractors/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { Paginated } from '@hcworkspace/shared/content/distributor/management/model';
 import { AddressResponse } from '../../../../../model/src/lib/models/address-response.model';

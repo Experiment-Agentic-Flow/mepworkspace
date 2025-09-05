@@ -8,7 +8,7 @@ import { NgSelectModule } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
-import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoTestingModule, TranslocoService } from '@jsverse/transloco';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { MockComponent, MockService } from 'ng-mocks';
 import { CrewrateComponent } from '../crewrate/crewrate.component';

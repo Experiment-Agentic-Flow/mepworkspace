@@ -7,6 +7,8 @@
     "count": "Nombre"
   },
   "itemTypes": {
+    "importItemTypesHeader": "Importer les types d'éléments",
+    "selectAllCheckbox": "Sélectionner tout",
     "other": "Autre",
     "beam": "Faisceau",
     "column": "Colonne",
@@ -31,6 +33,8 @@
   },
   "addTakeoff": {
     "addTakeoffButtonText": "Ajouter le décollage",
+    "cancel": "Annuler",
+    "commit": "Valider",
     "addTakeoffPanel": {
       "panelHeader": "Nouvel article de décollage",
       "itemDescription": "Description de l'article",
@@ -49,7 +53,8 @@
     "defineTakeoffItemsHeader": "Définir les éléments de métré",
     "description": "Grouper les éléments du modèle par leurs valeurs de propriétés communes. <b>Les propriétés doivent être activées</b> dans 'Gérer les propriétés et les colonnes' avant de pouvoir être utilisées pour définir les éléments de métré.",
     "cancel": "Annuler",
-    "applyChanges": "Appliquer les modifications"
+    "applyChanges": "Appliquer les modifications",
+    "warningMessage": "At least one property must be selected"
   },
   "deleteTakeoff": {
     "deleteItem": "Effacer l'article",
@@ -59,7 +64,7 @@
     "deleteTakeoffMessage": "Cette action supprimera l'élément de relevé ainsi que les éléments de relevé associés et toutes les annotations liées. Êtes-vous sur de vouloir continuer?",
     "delete": "Oui, supprimer",
     "deleteTakeoffElementMessage": "Cette action supprimera l'composante de relevé et toutes les annotations liées. Êtes-vous sur de vouloir continuer?",
-    "deleteOnlyRemainingElementMessage ": "La suppression du seul élément de relevé dans un élément de relevé supprimera également l'élément de relevé ainsi que toutes les annotations liées. Êtes-vous sur de vouloir continuer?"
+    "deleteOnlyRemainingElementMessage": "La suppression du seul élément de relevé dans un élément de relevé supprimera également l'élément de relevé ainsi que toutes les annotations liées. Êtes-vous sur de vouloir continuer?"
   },
   "takeoffManager": {
     "noDataClearFiltersText": "Il n'y a pas d'éléments à afficher. Effacer les filtres."
@@ -85,6 +90,11 @@
   "downloadTakeoffData": {
     "tooltip": "Télécharger les données de relevé de quantité",
     "label": "Takeoff Items"
+  },
+  "publishTakeoffData": {
+    "tooltip": "Synchroniser les données pour WinEst",
+    "successMessage": "Données synchronisées avec succès",
+    "failureMessage": "Échec de la synchronisation des données"
   },
   "varies": "Varie",
   "cancel": "Annuler"

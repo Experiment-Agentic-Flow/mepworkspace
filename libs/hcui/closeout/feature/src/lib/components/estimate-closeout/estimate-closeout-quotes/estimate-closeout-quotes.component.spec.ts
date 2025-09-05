@@ -1,11 +1,39 @@
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { EstimateCloseoutQuotesComponent } from './estimate-closeout-quotes.component';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EstimateCloseoutQuotesGridConfig } from './configuration/estimate-closeout-quotes-grid-config';
 import { MockComponent, MockService } from 'ng-mocks';
-import { MEPGridComponent, MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
-import { ViewContainerRef } from '@angular/core';
-import { fi } from 'date-fns/locale';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import dxDataGrid from 'devextreme/ui/data_grid';
+import { DxDataGridComponent } from 'devextreme-angular';
+import { By } from '@angular/platform-browser';
+import { CloseoutQuote, CloseoutQuotesFacade, CustomStoreProviderService } from '@hcworkspace/hcui/closeout/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { signal } from '@angular/core';
+import CustomStore from 'devextreme/data/custom_store';
+import { of, Subject } from 'rxjs';
+import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
+import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
+import DataSource from 'devextreme/data/data_source';
+
+@Component({
+  selector: 'mep-contacts-panel',
+  template: ''
+})
+class MockContactsPanelComponent {
+  @Input() width: number;
+  @Input() isPanelOpen: boolean;
+  @Input() isSpinnerVisible: boolean;
+  @Input() selectedContact: any;
+  @Output() closeContactsPanel = new EventEmitter<void>();
+  @Output() saveContact = new EventEmitter<any>();
+  
+  reset = jest.fn();
+}
+
+var pushMock;
 
 describe('EstimateCloseoutQuotesComponent', () => {
 
@@ -30,16 +58,41 @@ describe('EstimateCloseoutQuotesComponent', () => {
         }
       },
     } as any);
-   
 
-    const mepGridHelperService = MockService(MEPGridHelperService, {
-      replaceNoDataElement() {},
+
+    const storeMock = new CustomStore();
+    pushMock = jest.fn();
+    storeMock.push = pushMock;
+    const customStoreProviderService = MockService(CustomStoreProviderService, {
+      createCustomStore: jest.fn().mockReturnValue(storeMock),
     });
 
+    const estimateApi = MockService(EstimatesApi, {
+      selectedEstimateId: signal('estimateId'),
+    });
+
+    const facadeStub = MockService(CloseoutQuotesFacade, {
+      quoteCreated: jest.fn(),
+      quoteCreatedSuccess$: of(null),
+      quoteCostUpdatedSuccess$: new Subject<{quoteId: string; cost: number; netCost: number; quoteTotal: number; }>(),
+      quoteMarkupUpdatedSuccess$: new Subject<{quoteId: string; markup:number; netCost: number; quoteTotal: number; }>(),
+      quoteCostAdjustmentUpdatedSuccess$: new Subject<{quoteId: string; costAdjPercent:number; costAdjAmount:number; netCost: number; quoteTotal: number; }>(),
+      quoteTaxUpdatedSuccess$: new Subject<{quoteId: string; tax:number; netCost: number; quoteTotal: number; }>(),
+    });
+
+    const contactsApi = MockService(ContactsApi, {
+      isBusy$: of(false),
+      isPanelOpen$: of(false),
+      isPanelOpen: signal(false),
+      closePanel: jest.fn(),
+      saveContact: jest.fn(),
+    });
+   
     TestBed.configureTestingModule({
       declarations: [
         EstimateCloseoutQuotesComponent,
         MockComponent(MEPGridComponent),
+        MockContactsPanelComponent
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -53,16 +106,153 @@ describe('EstimateCloseoutQuotesComponent', () => {
       providers: [     
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimateCloseoutQuotesGridConfig, useValue: estimateCloseoutQuotesGridConfig },
-        { provide: MEPGridHelperService, useValue: mepGridHelperService },
+        { provide: CustomStoreProviderService, useFactory: () => customStoreProviderService },
+        { provide: EstimatesApi, useFactory: () => estimateApi },
+        { provide: CloseoutQuotesFacade, useValue: facadeStub },
+        { provide: ContactsApi, useValue: contactsApi },{ 
+          provide: TranslocoLocaleService, 
+          useValue: {
+            getLocale() { return 'en-US' },
+            setLocale() {},
+          }
+        },
       ],
+    })
+    .overrideComponent(EstimateCloseoutQuotesComponent, {
+      set: {
+        providers: [
+          {
+            provide: CustomStoreProviderService,
+            useFactory: () => customStoreProviderService,
+          },
+        ],
+      },
     }).compileComponents();
   });
+
+  function getMockDxDataGrid() {
+    return {
+      instance: MockService(dxDataGrid, {
+        addRow: jest.fn(),
+      }),
+    } as DxDataGridComponent;
+  }
 
   it('should create', () => {
     const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
     const component = fixture.componentInstance;
 
     expect(component).toBeTruthy();
+  });
+
+  describe('constructor', () => {
+    it('should subscribe to closeoutQuotesFacade.quoteCostUpdatedSuccess$ and push updates to the grid', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+
+      (facade.quoteCostUpdatedSuccess$ as Subject<{quoteId: string; cost: number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        cost: 100,
+        netCost: 110,
+        quoteTotal: 110,
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
+        type: 'update',
+        key: 'quoteId',
+        data: {
+          cost: 100,
+          netCost: 110,
+          total: 110
+        }
+      }]);
+    });
+
+    it('should subscribe to closeoutQuotesFacade.quoteCostAdjustmentUpdatedSuccess$ and push updates to the grid', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+
+      (facade.quoteCostAdjustmentUpdatedSuccess$ as Subject<{quoteId: string; costAdjPercent:number; costAdjAmount:number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        costAdjPercent: 10,
+        costAdjAmount: 20,
+        netCost: 120,
+        quoteTotal: 120
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
+        type: 'update',
+        key: 'quoteId',
+        data: {
+          costAdjPercent: 10,
+          costAdjAmount: 20,
+          netCost: 120,
+          total: 120
+        }
+      }]);
+    });
+
+     it('should subscribe to closeoutQuotesFacade.quoteTaxUpdatedSuccess$ and push updates to the grid', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+
+      (facade.quoteTaxUpdatedSuccess$ as Subject<{quoteId: string; tax:number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        tax: 10,
+        netCost: 100,
+        quoteTotal: 110
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
+        type: 'update',
+        key: 'quoteId',
+        data: {
+          tax: 10,
+          netCost: 100,
+          total: 110
+        }
+      }]);
+    });
+    
+    it('should subscribe to closeoutQuotesFacade.quoteMarkupUpdatedSuccess$ and push updates to the grid', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+
+      (facade.quoteMarkupUpdatedSuccess$ as Subject<{quoteId: string; markup:number; netCost: number; quoteTotal: number; }>).next({
+        quoteId: 'quoteId',
+        markup: 20,
+        netCost: 100,
+        quoteTotal: 120
+      });
+
+      expect(pushMock).toHaveBeenCalledWith(<any>[{
+        type: 'update',
+        key: 'quoteId',
+        data: {
+          markup: 20,
+          netCost: 100,
+          total: 120
+        }
+      }]);
+    });
+  });
+
+  describe('Grid datasource', () => {
+    it('should set the dataSource to a CustomStore configured with the current estimateId', () => {  
+      const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
+      let capturedEstimateIdValue: string;
+      jest.spyOn(customStoreProviderService, 'createCustomStore').mockImplementation((estimateId: string) => {
+        capturedEstimateIdValue = estimateId;
+        return new CustomStore();
+      });
+      
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+
+      expect(customStoreProviderService.createCustomStore).toHaveBeenCalled();
+      expect(capturedEstimateIdValue).toEqual('estimateId');
+      expect(component.gridOptions.dataSource).toBeInstanceOf(DataSource);
+    });
   });
 
   describe('ngOnInit', () => {
@@ -75,25 +265,201 @@ describe('EstimateCloseoutQuotesComponent', () => {
       expect(component.gridOptions.height).toEqual('100%');  
       expect(component.gridOptions.width).toEqual('100%');   
       expect(component.gridOptions.toolbarOptions.items[0].template).toEqual('deleteAction');       
-      expect(component.gridOptions.toolbarOptions.items[1].template).toEqual('createAction');       
+      expect(component.gridOptions.toolbarOptions.items[1].template).toEqual('createAction');      
+    });
+
+    it('should call facade to start signalR connection', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+      jest.spyOn(facade, 'startQuotesSignalR');
+      component.ngOnInit();
+      expect(facade.startQuotesSignalR).toHaveBeenCalledWith('estimateId');
+    });
+
+    it('should initialize contacts panel', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      const contactsApi = TestBed.inject(ContactsApi);
+      
+      component.ngOnInit();
+      
+      expect(component.isContactsPanelVisible$).toBe(contactsApi.isPanelOpen$);
+      expect(component.isContactsSpinnerVisible$).toBe(contactsApi.isBusy$);
+      expect(component.selectedContactForPanel).toBeDefined();
+      expect(component.selectedContactForPanel.id).toBe('');
     });
   });
 
-  describe('onContentReady', () => {
-    it('should show the no items place holder when there are no rows', () => {
-      const mepGridHelperService = TestBed.inject(MEPGridHelperService);
-      jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
+  describe('New row', () => {
+    it('should add a new row when the add quote button is clicked', () => {
       const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
-      const component = fixture.componentInstance;      
-      component.mepGrid = { dxGrid: { instance: {} } } as any;
+      const component = fixture.componentInstance;
 
-      component.onContentReady({} as any);
-     
-      expect(mepGridHelperService.replaceNoDataElement).toHaveBeenCalledWith(
-        component.mepGrid.dxGrid.instance,
-        expect.any(ViewContainerRef),
-        component.noDataTextTemplate
-      );
+      component.ngOnInit();
+
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      component.gridOptions.toolbarOptions.items.find((item) => item.id === 'createQuote').itemClicked({});
+
+      expect(component.mepGrid.dxGrid.instance.addRow).toHaveBeenCalled();
+    });
+
+    it('should populate the new row with default data', async () => {
+      const defaultNewRow = {
+        id: null,
+        estimateId: 'estimateId',
+        description: null,
+        supplier: null,
+        cost: null,
+        costAdjPercent: null,
+        costAdjAmount: null,
+        netCost: null,
+        tax: null,
+        overhead: null,
+        markup: null,
+        total: null
+      } as CloseoutQuote;
+
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+
+      component.ngOnInit();
+
+      const newRowArgs: { data: PromiseLike<any> } = { data: null };
+      component.gridOptions.onInitNewRow(newRowArgs as any);
+      const newRowData = await newRowArgs.data;
+
+      expect(newRowData).toEqual(defaultNewRow);
+    });
+  });
+
+  describe('No data infographic', () => {
+    it('should be configured within gridOptions', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+
+      setTimeout(() => {
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.imageSrc).toEqual(``);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual(`closeoutFeature.quotesGrid.noQuotesPlaceholderTitle`);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual(`closeoutFeature.quotesGrid.noQuotesPlaceholderMessage`);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
+      }, 0);
+    });
+  });
+
+  describe('Constructor effect', () => {
+    it('should update gridDisabled when contactsApi.isPanelOpen changes', () => {
+      const contactsApi = TestBed.inject(ContactsApi);
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      
+      // Initially set to false in the mock
+      expect(component.gridDisabled).toBeFalsy();
+
+      jest.spyOn(contactsApi, 'isPanelOpen').mockReturnValue(true);
+      
+      fixture.detectChanges();
+
+      expect(component.gridDisabled).toBeTruthy();
+    });
+  });
+
+  describe('onCloseContactsPanel', () => {
+    it('should call contactsApi.closePanel', () => {
+      const contactsApi = TestBed.inject(ContactsApi);
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      
+      component.onCloseContactsPanel();
+      
+      expect(contactsApi.closePanel).toHaveBeenCalled();
+    });
+  });
+
+  describe('initContactsPanel', () => {
+    it('should properly initialize contacts panel properties', () => {
+      const contactsApi = TestBed.inject(ContactsApi);
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+
+      const resetContactsPanel = {
+        id: '',
+        firstName: '',
+        lastName: '',
+        email: '',
+        phoneNumber: '',
+        company: '',
+        addressLine1: '',
+        addressLine2: '',
+        city: '',
+        stateProvince: '',
+        postalCode: '',
+        country: '',
+      };
+      
+      component.ngOnInit();
+      
+      expect(component.isContactsPanelVisible$).toBe(contactsApi.isPanelOpen$);
+      expect(component.isContactsSpinnerVisible$).toBe(contactsApi.isBusy$);
+      
+      expect(component.selectedContactForPanel).toBeDefined();
+      expect(component.selectedContactForPanel).toEqual(resetContactsPanel);
+    });
+  });
+
+  describe('onSaveContact', () => {
+    it('should call contactsApi.saveContact and reset the panel', () => {
+      const contactsApi = TestBed.inject(ContactsApi);
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      jest.useFakeTimers();
+
+      // Find the MockContactsPanelComponent instance
+      fixture.detectChanges();
+      const contactsPanelDebugEl = fixture.debugElement.query(By.directive(MockContactsPanelComponent));
+      const contactsPanelInstance = contactsPanelDebugEl ? contactsPanelDebugEl.componentInstance : null;
+      component.contactsPanel = contactsPanelInstance || { reset: jest.fn() } as any;
+      
+      const mockContact: Contact = {
+        id: 'testId',
+        firstName: 'Test',
+        lastName: 'User',
+        email: 'test@example.com',
+        phoneNumber: '123-456-7890',
+        company: 'Test Company',
+        addressLine1: '123 Test St',
+        addressLine2: '',
+        city: 'Test City',
+        stateProvince: 'Test State',
+        postalCode: '12345',
+        country: 'Test Country'
+      };
+      
+      component.onSaveContact(mockContact);
+      
+      expect(contactsApi.saveContact).toHaveBeenCalledWith(mockContact);
+      
+      jest.advanceTimersByTime(100);
+      
+      expect(component.contactsPanel.reset).toHaveBeenCalled();
+      expect(component.selectedContactForPanel.id).toBe('');
+      expect(component.selectedContactForPanel.firstName).toBe('');
+      
+      jest.useRealTimers();
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should call disconnectQuotesSignalR on the facade', () => {
+      const fixture = TestBed.createComponent(EstimateCloseoutQuotesComponent);
+      const component = fixture.componentInstance;
+      const facade = TestBed.inject(CloseoutQuotesFacade);
+      jest.spyOn(facade, 'disconnectQuotesSignalR');
+
+      component.ngOnDestroy();
+
+      expect(facade.disconnectQuotesSignalR).toHaveBeenCalledWith('estimateId');
     });
   });
 });
+

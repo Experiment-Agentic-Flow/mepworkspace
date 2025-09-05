@@ -11,11 +11,12 @@ import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.compone
   selector: 'mep-autocount-review-on-drawing-bottom-panel',
   templateUrl: './autocount-review-on-drawing-bottom-panel.component.html',
   styleUrls: ['./autocount-review-on-drawing-bottom-panel.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
   @ViewChild(AutocountDrawComponent) autoDrawComponent: AutocountDrawComponent;
-  selectedSearch: SearchResult;
+  primarySearchId: string;
+  readonly selectedSearch = this.autocountFacade.selectedSearch;
   remainingSelectionCount: number;
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -32,9 +33,7 @@ export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
   init(searchId: string, subSearchId: string, rotation: number) {
     this.autoDrawComponent.init(searchId, subSearchId, rotation);
 
-    this.autocountFacade.selectedSearch$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedSearch) => {
-      this.selectedSearch = selectedSearch;
-    });
+    this.primarySearchId = searchId;
 
     this.autocountFacade.remainingSelectionCount$
       .pipe(takeUntil(this.unsubscribe$))

@@ -5,7 +5,7 @@ import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/est
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, StoreModule } from '@ngrx/store';

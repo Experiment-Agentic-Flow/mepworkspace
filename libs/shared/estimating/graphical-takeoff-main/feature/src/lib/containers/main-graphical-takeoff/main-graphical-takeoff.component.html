@@ -117,13 +117,7 @@
     <mep-canvas-navigation-toolbar id="canvasNavigationToolbar"></mep-canvas-navigation-toolbar>
     <mep-canvas-workflow-toolbar id="canvasWorkflowToolbar"></mep-canvas-workflow-toolbar>
 
-    <mep-hover-panel
-      [display]="displayHoverPanel"
-      [position]="hoverPanelPosition"
-      [links]="hoverInfo"
-      (hoverPanelEvent)="onHoverPanelEvent($event)"
-    >
-    </mep-hover-panel>
+    <mep-hover-panel> </mep-hover-panel>
 
     <mep-autocount-container></mep-autocount-container>
 
@@ -144,7 +138,7 @@
     [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && enableAddersElevation()"
     [showPointText]="showPointText$ | async"
     [isIsometric]="isIsometric"
-    [customPanel]="customAnnotationPropertiesPanel"
+    [customPanel]="customAnnotationPropertiesPanel()"
   >
   </mep-annotation-properties>
 
@@ -164,19 +158,19 @@
 
   <mep-snackbar
     *ngIf="snackbarService.multiPageRunSelectConfig"
-    (snackbarCancel)="onMultiPageRunCancelled()"
+    (snackbarCancel)="cancelRun()"
     [config]="snackbarService.multiPageRunSelectConfig"
   ></mep-snackbar>
 
   <mep-snackbar
     *ngIf="snackbarService.multiPageRunInProgressConfig"
-    (snackbarCancel)="onMultiPageRunCancelled()"
+    (snackbarCancel)="cancelRun()"
     [config]="snackbarService.multiPageRunInProgressConfig"
   ></mep-snackbar>
 
   <mep-snackbar
     *ngIf="snackbarService.multiPageRunNoScaleConfig"
-    (snackbarCancel)="onMultiPageRunCancelled()"
+    (snackbarCancel)="cancelRun()"
     [config]="snackbarService.multiPageRunNoScaleConfig"
   ></mep-snackbar>
 
@@ -195,13 +189,15 @@
   <mep-iso-quantity-popup></mep-iso-quantity-popup>
 
   <mep-snackbar
-    *ngIf="snackbarService.linkExistingTakeoffConfig"
-    [config]="snackbarService.linkExistingTakeoffConfig"
+    *ngIf="snackbarService.drawNewAnnotationAndCommitConfig"
+    [config]="snackbarService.drawNewAnnotationAndCommitConfig"
+    (snackbarCancel)="cancelRun()"
   ></mep-snackbar>
 
   <mep-snackbar
     *ngIf="snackbarService.linkToEstimatingConfig"
     [config]="snackbarService.linkToEstimatingConfig"
+    (snackbarCancel)="cancelRun()"
   ></mep-snackbar>
 
   <dx-popup

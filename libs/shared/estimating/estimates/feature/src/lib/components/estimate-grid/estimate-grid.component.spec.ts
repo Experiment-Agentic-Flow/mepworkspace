@@ -6,7 +6,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { EstimateGridComponent } from './estimate-grid.component';
@@ -115,7 +115,7 @@ describe('EstimateGridComponent', () => {
       expect(component.gridOptions.toolbarOptions.items.length).toEqual(5);
       expect(component.gridOptions.toolbarOptions.items[0]).toEqual(
         expect.objectContaining({
-          id: 'copyEstimateTakeoff',
+          id: 'copyEstimateWithTakeoff',
           location: 'after',
           showPopupOnClick: false,
           template: 'customAction',
@@ -186,7 +186,7 @@ describe('EstimateGridComponent', () => {
       expect(component.hideEditEstimateButton$.getValue()).toBeFalsy();
     });
 
-    it('should set hideCopyEstimateTakeoffButton$', () => {
+    it('should set hideCopyEstimateWithTakeoffButton$', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_DEV_CopyEstimateWithTakeoff') {
@@ -196,14 +196,14 @@ describe('EstimateGridComponent', () => {
       });
 
       const simpleChanges: SimpleChanges = {
-        hideCopyEstimateTakeoffButton: new SimpleChange([], false, true),
+        hideCopyEstimateWithTakeoffButton: new SimpleChange([], false, true),
       };
       createComponent().ngOnChanges(simpleChanges);
 
-      expect(component.hideCopyEstimateTakeoffButton$.getValue()).toBeFalsy();
+      expect(component.hideCopyEstimateWithTakeoffButton$.getValue()).toBeFalsy();
     });
 
-    it('should not set hideCopyEstimateTakeoffButton$', () => {
+    it('should not set hideCopyEstimateWithTakeoffButton$', () => {
       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_DEV_CopyEstimateWithTakeoff') {
@@ -213,11 +213,11 @@ describe('EstimateGridComponent', () => {
       });
 
       const simpleChanges: SimpleChanges = {
-        hideCopyEstimateTakeoffButton: new SimpleChange([], false, true),
+        hideCopyEstimateWithTakeoffButton: new SimpleChange([], false, true),
       };
       createComponent().ngOnChanges(simpleChanges);
 
-      expect(component.hideCopyEstimateTakeoffButton$.getValue()).toBeTruthy();
+      expect(component.hideCopyEstimateWithTakeoffButton$.getValue()).toBeTruthy();
     });
 
     it('should set isCopyButtonEnabled$ on true when the feature flag is enabled', () => {
@@ -268,11 +268,11 @@ describe('EstimateGridComponent', () => {
     });
   });
 
-  describe('copyEstimateTakeoff', () => {
-    it('should call copyEstimateTakeoffEvent', () => {
+  describe('copyEstimateWithTakeoff', () => {
+    it('should call copyEstimateWithTakeoffEvent', () => {
       createComponent();
 
-      const copyEstimateTakeoffEventSpy = jest.spyOn(component.copyEstimateTakeoffEvent, 'emit');
+      const copyEstimateWithTakeoffEventSpy = jest.spyOn(component.copyEstimateWithTakeoffEvent, 'emit');
 
       component.gridOptions = { scrolling: {}, editing: {}, toolbarOptions: {}, paging: {} } as any;
       const simpleChanges: SimpleChanges = {
@@ -282,7 +282,7 @@ describe('EstimateGridComponent', () => {
 
       component.gridOptions.toolbarOptions.items[0].itemClicked({} as MEPToolbarItem);
 
-      expect(copyEstimateTakeoffEventSpy).toHaveBeenCalled();
+      expect(copyEstimateWithTakeoffEventSpy).toHaveBeenCalled();
     });
   });
 

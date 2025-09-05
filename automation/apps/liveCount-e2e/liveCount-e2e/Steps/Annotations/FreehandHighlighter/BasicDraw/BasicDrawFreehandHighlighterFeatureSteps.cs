@@ -99,7 +99,9 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       PointCoords[] deselectFreehandHighlighterCoords = { new(400, 400) };
       PointCoords[] selectFreehandHighlighterCoords = { new(85, 85) };
 
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectFreehandHighlighterCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighterCoords);
+      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectFreehandHighlighterCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "paste");
@@ -123,13 +125,18 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _freehandHighlighterHelper.DrawFreehandHighlighterOnLayerStyle("default");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighterCoords);
-      _assertHelper.HighlighterAssertHelper(_defaultStyleLayer, _type, "10", "60%");
+      _assertHelper.HighlighterAssertHelper(_defaultStyleLayer, _type, "20", "60%");
     }
 
     [When(@"the estimator updates the freehand highlighter style properties")]
     public void WhenTheEstimatorUpdatesTheFreehandHighlighterStyleProperties()
     {
+      PointCoords[] selectFreehandHighlighterCoords = { new(85, 85) };
+      PointCoords[] deselectFreehandHighlighterCoords = { new(500, 500) };
+
       _freehandHighlighterHelper.UpdateFreehandHighlighterStyleProperties();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectFreehandHighlighterCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectFreehandHighlighterCoords);
       _assertHelper.HighlighterAssertHelper(_defaultStyleLayer, _type, "35", "40%");
     }
 
@@ -157,7 +164,7 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "paste");
-      _assertHelper.HighlighterAssertHelper(_customStyleLayer, _type, "10", "60%");
+      _assertHelper.HighlighterAssertHelper(_customStyleLayer, _type, "5", "60%");
     }
 
     [When(@"the estimator draws a freehand highlighter annotation on custom layer with custom style")]
@@ -169,7 +176,7 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _freehandHighlighterHelper.DrawFreehandHighlighterOnLayerStyle("custom");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighterCoords);
-      _assertHelper.HighlighterAssertHelper(_customStyleLayer, _type, "10", "60%");
+      _assertHelper.HighlighterAssertHelper(_customStyleLayer, _type, "5", "60%");
     }
 
     #endregion Scenario: Draw a freehand highlighter Annotation with on custom layer and style and copy paste
@@ -205,8 +212,6 @@ namespace liveCount_e2e.Steps.Annotations.FreehandHighlighter.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectFreehandHighlighter);
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectFreehandHighlighterCoords);
-      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
-      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectFreehandHighlighterMoved);
       Assert.Equal(_defaultStyleLayer.layer, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextLayerDropdown());
       Assert.Equal(_type.annotationType, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());

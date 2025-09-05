@@ -15,8 +15,8 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxFileUploaderComponent, DxFileUploaderModule, DxTemplateModule } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';

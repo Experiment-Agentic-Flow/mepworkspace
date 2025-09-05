@@ -13,21 +13,15 @@ namespace ecui_e2e.Pages.SystemLevelTables
 
     private By _byExpandCollapseIcon = By.Id("grid-icon-button");
     private By _byWbsRows = By.CssSelector("div[class*='system-table-row']");
-    private By _byWorkBreakdownStructuresOption = By.Id("bsdropdown-noroute-item-Work Breakdown Structures (WBS)");
-    private By _byNewTablebutton => By.Id("system-new-tableButton");
 
     #endregion // By Locators
 
     #region // Methods
 
-    public void ClickNewTableButton() => ActionsHelper.Click(_byNewTablebutton);
-
     public void ClickWBSRecordByIndex(int index)
     {
       ActionsHelper.Click(_byWbsRows, index);
     }
-
-    public void ClickWorkBreakDownStructuresOption() => ActionsHelper.Click(_byWorkBreakdownStructuresOption);
 
     public void ExpandWBSMenu()
     {
@@ -41,12 +35,6 @@ namespace ecui_e2e.Pages.SystemLevelTables
     public int GetCountOfSystemWBSes()
     {
       return ActionsHelper.ReturnCount(_byWbsRows);
-    }
-
-    public void GoToWBSCreationWizardFromLibrariesPage()
-    {
-      ClickNewTableButton();
-      ClickWorkBreakDownStructuresOption();
     }
 
     #endregion // Methods

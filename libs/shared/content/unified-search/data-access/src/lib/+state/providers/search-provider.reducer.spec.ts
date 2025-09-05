@@ -11,14 +11,14 @@ describe('Search Provider Reducer', () => {
     expect(newState).toBe(initialSearchProviderState);
   });
 
-  describe('searchProviderAdded', () => {
+  describe('addSearchProvider', () => {
     it('should update the providers list to be a new list that contains both the existing providers and the one being added', () => {
       const initialState: SearchProviderState = {
         ...initialSearchProviderState,
         searchProviders: [{ id: '1', name: 'provider 1', key: 'provider-1-key' }],
       };
       const payload = { id: '2', name: 'provider 2', key: 'provider-2-key' };
-      const action = SearchProviderActions.searchProviderAdded({ provider: payload});
+      const action = SearchProviderActions.addSearchProvider({ provider: payload});
       const newState: SearchProviderState = searchProviderReducer(initialState, action);
 
       expect(newState.searchProviders).not.toBe(initialState.searchProviders);
@@ -34,24 +34,10 @@ describe('Search Provider Reducer', () => {
         searchProviders: [{ id: '1', name: 'provider 1', key: 'provider-1-key' }],
       };
       const payload = { id: '1', name: 'provider 1', key: 'provider-1-key' };
-      const action = SearchProviderActions.searchProviderAdded({ provider: payload });
+      const action = SearchProviderActions.addSearchProvider({ provider: payload });
       const newState: SearchProviderState = searchProviderReducer(initialState, action);
 
       expect(newState.searchProviders).toEqual([{ id: '1', name: 'provider 1', key: 'provider-1-key' }]);
-    });
-  });
-
-  [SearchActions.clearState(), SearchProviderActions.removeSearchProviders()].forEach((action) => {
-    describe(`${action.type}`, () => {
-      it('should re-initialize the provider state', () => {
-        const initialState: SearchProviderState = {
-          selectedProviderId: 'provider-id',
-          searchProviders: <any>[{ id: 'provider-id' }],
-        };
-        const newState = searchProviderReducer(initialState, action);
-
-        expect(newState).toEqual(initialSearchProviderState);
-      });
     });
   });
 

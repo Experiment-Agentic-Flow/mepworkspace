@@ -22,10 +22,6 @@
     "enterName": "Voer naam in",
     "nameRequired": "Naam is vereist",
     "industry": "Branch",
-    "electrical": "Elektrotechniek",
-    "mechanical": "Werktuigbouwkunde",
-    "hvac": "Luchtbehandeling",
-    "ict": "ICT",
     "industryRequired": "Branch is vereist",
     "pointStyle": "Puntstijl",
     "selectPointStyle": "Puntstijl selecteren",
@@ -87,7 +83,9 @@
     "pointAngle": "Puntrotatie",
     "pointAngleRequired": "Puntrotatie is vereist",
     "pointAngleValidation": "Puntrotatie moet een getal zijn tussen 0 en 359",
-    "multipleValues": "Meerdere waarden"
+    "multipleValues": "Meerdere waarden",
+    "annotationDescription": "Annotatie Beschrijving",
+    "enterAnnotationDescription": "Voer annotatiebeschrijving in"
   },
   "styleSelector": {
     "manageStyles": "Stijlen beheren",

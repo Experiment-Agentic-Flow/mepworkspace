@@ -4,7 +4,8 @@ import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.confi
 import { BaseRateColumn, LabEqRateTableDto, UserRateColumn } from '../models/dto/labeqratetabledto';
 import { LabEqRateTableMemberDto, MemberBaseRate, MemberUserRate } from '../models/dto/labeqratetablememberdto';
 
-import { RateTableService, RateTableServiceStub } from './ratetable.service';
+import { RateTableService } from './ratetable.service';
+import { RateTableServiceStub } from './ratetable.service.stub';
 
 describe('RateTableService', () => {
   let service: RateTableService;

@@ -3,9 +3,17 @@
     "name": "Nom de l'assemblage",
     "path": "Chemin d'accès d'un dossier"
   },
-  "designationColumns": {
-    "name": "Nom",
-    "path": "Chemin d'accès d'un dossier"
+  "designation": {
+    "columns": {
+      "name": "Nom",
+      "path": "Chemin d'accès d'un dossier",
+      "assemblyType": "Type de décollage"
+    },
+    "assemblyType": {
+      "count": "Compter",
+      "countAndLength": "Nombre et longueur",
+      "length": "Longueur"
+    }
   },
   "providerName": "Bibliothèque des assemblages",
   "designationProviderName": "Désignations",

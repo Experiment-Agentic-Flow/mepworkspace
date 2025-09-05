@@ -5,10 +5,9 @@ import { DistributionboardDemandthresholdComponent } from '../distributionboard-
 import { DistributionboardVoltagedropreserveComponent } from '../distributionboard-voltagedropreserve/distributionboard-voltagedropreserve.component';
 
 @Component({
-  selector: 'mep-distributionboard-loadingmethod',
-  standalone: true,
-  imports: [CommonModule, DistributionboardDiversityComponent, DistributionboardDemandthresholdComponent, DistributionboardVoltagedropreserveComponent],
-  templateUrl: './distributionboard-loadingmethod.component.html',
-  styleUrls: ['./distributionboard-loadingmethod.component.scss'],
+    selector: 'mep-distributionboard-loadingmethod',
+    imports: [CommonModule, DistributionboardDiversityComponent, DistributionboardDemandthresholdComponent, DistributionboardVoltagedropreserveComponent],
+    templateUrl: './distributionboard-loadingmethod.component.html',
+    styleUrls: ['./distributionboard-loadingmethod.component.scss']
 })
 export class DistributionBoardLoadingMethodComponent {}

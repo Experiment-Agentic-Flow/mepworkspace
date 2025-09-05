@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { HvacTakeoffToolbarComponent } from './hvac-takeoff-toolbar.component';

@@ -19,17 +19,17 @@
 }
 
 
-::ng-deep .dx-popup-normal {
+::ng-deep .result-grid-filter-popup .dx-popup-normal {
+
     padding: 0px;
     .dx-popup-title.dx-toolbar{
         padding: 5px 16px;
         .dx-item-content.dx-toolbar-item-content{
             font-size: $font-size-12;
             font-weight: $font-weight-bold;
-        }        
+        }
         .dx-item.dx-toolbar-item.dx-toolbar-label{
             max-width: 100% !important;
-            
         }
     }
     .dx-popup-content {
@@ -54,6 +54,4 @@
     .dx-popup-content.dx-popup-content-scrollable{
         overflow: hidden;
     }
-   
-    
 }

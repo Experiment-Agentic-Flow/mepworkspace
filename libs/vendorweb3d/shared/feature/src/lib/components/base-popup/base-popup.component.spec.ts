@@ -24,26 +24,6 @@ describe('BasePopupComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set body overflow to hidden when the popup is shown', () => {
-    component.onPopupShown();
-    expect(document.body.style.overflow).toBe('hidden');
-  });
-
-  it('should reset body overflow when the popup is hidden', () => {
-    component.onPopupShown();
-    expect(document.body.style.overflow).toBe('hidden');
-
-    component.onPopupHidden();
-    expect(document.body.style.overflow).toBe('');
-  });
-
-  it('should reset body overflow on component destroy', () => {
-    component.onPopupShown();
-    expect(document.body.style.overflow).toBe('hidden');
-
-    component.ngOnDestroy();
-    expect(document.body.style.overflow).toBe('');
-  });
 
   it('should initialize with default visible value', () => {
     expect(component.visible).toBe(false);
@@ -55,5 +35,23 @@ describe('BasePopupComponent', () => {
     component.onPopupHidden();
 
     expect(closePopupEmitSpy).toHaveBeenCalled();
+  });
+
+  it('should return true for enableBodyScrollCheck when popupConfig is undefined', () => {
+    component.popupConfig = undefined as any;
+    expect(component.enableBodyScrollCheck).toBe(true);
+  });
+
+  it('should return value of popupConfig.enableBodyScroll when popupConfig is defined', () => {
+    component.popupConfig = { enableBodyScroll: false } as any;
+    expect(component.enableBodyScrollCheck).toBe(false);
+
+    component.popupConfig = { enableBodyScroll: true } as any;
+    expect(component.enableBodyScrollCheck).toBe(true);
+  });
+
+  it('should return true for enableBodyScrollCheck when popupConfig.enableBodyScroll is undefined', () => {
+    component.popupConfig = {} as any;
+    expect(component.enableBodyScrollCheck).toBe(true);
   });
 });

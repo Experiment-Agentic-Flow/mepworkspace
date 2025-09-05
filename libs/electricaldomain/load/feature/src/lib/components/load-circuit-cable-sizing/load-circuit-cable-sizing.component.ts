@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
@@ -8,27 +8,28 @@ import { getSelectionOptionDisplayValue, getSelectionOptionValue } from 'libs/el
 import { setMaxCableSize } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.actions';
 import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
 import { CableSizing, CableSizingOptions, LoadEntity } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 
 @Component({
-  selector: 'mep-load-circuit-cable-sizing',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatInputModule,
-    MatSelectModule,
-    TranslocoDirective
-  ],
-  templateUrl: './load-circuit-cable-sizing.component.html',
-  styleUrls: ['./load-circuit-cable-sizing.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    selector: 'mep-load-circuit-cable-sizing',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [
+        CommonModule,
+        FormsModule,
+        MatInputModule,
+        MatSelectModule,
+        TranslocoDirective
+    ],
+    templateUrl: './load-circuit-cable-sizing.component.html',
+    styleUrls: ['./load-circuit-cable-sizing.component.scss', '../../../../../../common/styles/common.styles.scss']
 })
 export class LoadCircuitCableSizingComponent implements OnInit {
   cableSizing: CableSizing | undefined;
   cableSizingOptions: CableSizingOptions | undefined;
+  isInputEnabledSignal: Signal<boolean>;
 
-  constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
+  constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) { 
+    this.isInputEnabledSignal = loadFacade.inputEnabledSignal; 
     this.initialize();
   }
 

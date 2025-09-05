@@ -1,11 +1,13 @@
 import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   Annotation,
   AnnotationGroup,
   AnnotationGroupType,
+  AnnotationPropertiesToUpdate,
   AnnotationType,
   CalibrationKnownLength,
   CircleStyle,
@@ -24,12 +26,15 @@ import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimatin
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
   CanvasToolSource,
   DecorationSpecialTypes,
   FABRIC_LEGEND_ID,
+  FabricAutoCountTakeoffAnnotation,
   FabricFreehandHighlighterAnnotation,
   FabricLegend,
   FabricLengthTakeoffCircleAnnotation,
@@ -46,7 +51,7 @@ import {
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { IEvent } from 'fabric/fabric-impl';
 import { MockService } from 'ng-mocks';
@@ -110,14 +115,20 @@ describe('CanvasManager', () => {
   let panZoomEventsHandler: PanZoomEventsHandler;
   let patternUtils: PatternUtils;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
   let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
+  let annotationsApi: AnnotationsApi;
 
   let spyResults;
   let spies;
 
   beforeEach(() => {
+    annotationsApi = MockService(AnnotationsApi, {
+      resetCurrentAnnotationGroup: jest.fn().mockName('resetCurrentAnnotationGroup'),
+    });
+
     annotationMergeProcessor = MockService(AnnotationMergeProcessor);
     spyOnAllFunctions(annotationMergeProcessor);
 
@@ -211,9 +222,6 @@ describe('CanvasManager', () => {
       get multiPageRunInfo() {
         return signal(undefined);
       },
-      get polarMode() {
-        return signal(false);
-      },
       get pointText() {
         return signal(false);
       },
@@ -241,6 +249,13 @@ describe('CanvasManager', () => {
 
     annotationObjectLoader = MockService(AnnotationObjectLoader);
     spyOnAllFunctions(annotationObjectLoader);
+
+    sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+      get canvasSettings() {
+        return signal({ polarModeEnabled: false } as CanvasSettings);
+      },
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
 
     fabric.MepCanvas ||= function () {} as any;
     jest.spyOn(fabric, 'MepCanvas').mockImplementation(function () {
@@ -338,10 +353,12 @@ describe('CanvasManager', () => {
         { provide: ObjectFactory, useValue: objectFactory },
         { provide: PanZoomEventsHandler, useValue: panZoomEventsHandler },
         { provide: PatternUtils, useValue: patternUtils },
+        { provide: SharedGraphicalTakeoffSettingsApi, useValue: sharedGraphicalTakeoffSettingsApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: TranslocoService, useValue: translocoService },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         // using actual implementation of RequestUtils
 
         // injected by tool classes (which are not mocked) with injector
@@ -448,12 +465,16 @@ describe('CanvasManager', () => {
     });
 
     it('should set polar mode', async () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'polarMode').mockReturnValue(false);
+      jest.spyOn(sharedGraphicalTakeoffSettingsApi, 'canvasSettings').mockImplementation(
+        signal({
+          polarModeEnabled: true,
+        } as CanvasSettings)
+      );
 
       TestBed.inject(CanvasManager);
 
       await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
-      expect(PolarUtils.polarMode).toEqual(false);
+      expect(PolarUtils.polarMode).toEqual(true);
     });
 
     it('should set point text', async () => {
@@ -1539,10 +1560,12 @@ describe('CanvasManager', () => {
 
       const canvasManager = TestBed.inject(CanvasManager);
       jest.spyOn(canvasManager, 'setView');
+      const resetCurrentAnnotationGroupSpy = jest.spyOn(annotationsApi, 'resetCurrentAnnotationGroup');
 
       await canvasManager.loadDrawing(drawing);
 
       const setCanvasToolSpy = jest.spyOn(sharedGraphicalTakeoffFacade, 'setCanvasTool');
+      expect(sharedGraphicalTakeoffFacade.setLoadedDrawing).toHaveBeenCalledBefore(resetCurrentAnnotationGroupSpy);
       expect(sharedGraphicalTakeoffFacade.setLoadedDrawing).toHaveBeenCalledBefore(setCanvasToolSpy);
     });
 
@@ -1557,6 +1580,7 @@ describe('CanvasManager', () => {
           const canvasManager = TestBed.inject(CanvasManager);
           await canvasManager.loadDrawing({ id: 'different-drawing-id' } as Drawing);
 
+          expect(annotationsApi.resetCurrentAnnotationGroup).toHaveBeenCalled();
           expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
             { name: tool.groupType } as CanvasTool,
             false
@@ -1569,6 +1593,7 @@ describe('CanvasManager', () => {
           const canvasManager = TestBed.inject(CanvasManager);
           await canvasManager.loadDrawing({ id: 'drawing-id' } as Drawing);
 
+          expect(annotationsApi.resetCurrentAnnotationGroup).not.toHaveBeenCalled();
           expect(sharedGraphicalTakeoffFacade.setCanvasTool).not.toHaveBeenCalled();
         });
 
@@ -1580,6 +1605,7 @@ describe('CanvasManager', () => {
           const canvasManager = TestBed.inject(CanvasManager);
           await canvasManager.loadDrawing({ id: 'drawing-id' } as Drawing);
 
+          expect(annotationsApi.resetCurrentAnnotationGroup).not.toHaveBeenCalled();
           expect(sharedGraphicalTakeoffFacade.setCanvasTool).not.toHaveBeenCalled();
         });
       }
@@ -2304,9 +2330,11 @@ describe('CanvasManager', () => {
     it(`should update properties of lines and not circles for ${AnnotationGroupType.lineHighlighter}`, () => {
       const line = {
         id: 'id_2',
+        groupType: AnnotationGroupType.lineHighlighter,
         type: AnnotationType.line,
         strokeWidth: 3,
         dirty: false,
+        counted: true,
       } as FabricLineHighlighterLineAnnotation;
 
       const connections1: ObjectConnection[] = [{ attach: 'start', line: line }];
@@ -2347,7 +2375,7 @@ describe('CanvasManager', () => {
         type: AnnotationType.circle,
         strokeWidth: 3,
         connections: connections1,
-        dirty: true,
+        dirty: false,
       });
       expect(circle2).toEqual({
         id: 'id_3',
@@ -2355,11 +2383,65 @@ describe('CanvasManager', () => {
         type: AnnotationType.circle,
         strokeWidth: 3,
         connections: connections2,
-        dirty: true,
+        dirty: false,
       });
 
       expect(line.strokeWidth).toEqual(5);
       expect(line.dirty).toEqual(true);
+    });
+
+    it(`should not update properties for un-counted ${AnnotationGroupType.lineHighlighter}`, () => {
+      const line = {
+        id: 'id_2',
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.line,
+        strokeWidth: 3,
+        dirty: false,
+        counted: false,
+        opacity: 0,
+      } as FabricLineHighlighterLineAnnotation;
+
+      const connections1: ObjectConnection[] = [{ attach: 'start', line: line }];
+      const connections2: ObjectConnection[] = [{ attach: 'end', line: line }];
+
+      const circle1 = {
+        id: 'id_1',
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.circle,
+        strokeWidth: 3,
+        connections: connections1,
+        dirty: false,
+      };
+      const circle2 = {
+        id: 'id_3',
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.circle,
+        strokeWidth: 3,
+        connections: connections2,
+        dirty: false,
+      };
+
+      spyResults.Selector.getObjectGroup = [circle1, line, circle2];
+
+      const properties: AnnotationPropertiesToUpdate = {
+        groupId: 'test-group-id',
+        radius: 7,
+        strokeWidth: 5,
+        opacity: 0.8,
+        selectedAnnotationIds: [line.id],
+      };
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.updateAnnotationProperties(properties);
+
+      expect(line).toEqual({
+        id: 'id_2',
+        groupType: AnnotationGroupType.lineHighlighter,
+        type: AnnotationType.line,
+        strokeWidth: 3,
+        dirty: false,
+        counted: false,
+        opacity: 0,
+      });
     });
 
     it(`should not update pointText property if style is changed and circle is uncounted for
@@ -2706,6 +2788,8 @@ describe('CanvasManager', () => {
           opacity: 1,
           symbolPointId: 'id1',
         });
+
+        jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({ workspaceId: '' });
       });
 
       it('should draw search results for the given matches', () => {
@@ -2881,6 +2965,16 @@ describe('CanvasManager', () => {
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
         expect(sharedGraphicalTakeoffFacade.takeoffInProgress).toHaveBeenCalled();
+      });
+
+      it('should set workspaceId', () => {
+        (workspaceUtil.getDetailScale as jest.Mock).mockReturnValue({ workspaceId: 'workspaceId' });
+
+        TestBed.inject(CanvasManager).drawSearchResults(resultsToDraw);
+
+        const addedCircle = jest.spyOn(ActiveCanvas.canvas, 'add').mock.calls[0][0] as FabricAutoCountTakeoffAnnotation;
+
+        expect(addedCircle.workspaceId).toEqual('workspaceId');
       });
     });
 

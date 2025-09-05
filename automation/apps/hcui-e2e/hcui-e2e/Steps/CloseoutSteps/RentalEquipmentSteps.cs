@@ -125,6 +125,7 @@ namespace hcui_e2e.Steps.CloseoutSteps
     }
 
     [When(@"the estimator adds a new Rental Equipment")]
+    [Given(@"the estimator adds rental equipment")]
     public void WhenTheEstimatorAddsANewRentalEquipment()
     {
       _commonHelper.CommonStepsToNavigateToCloseout();

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({
   selector: 'mep-empty-page',
@@ -6,4 +6,6 @@ import { Component } from '@angular/core';
   styleUrl: './empty-page.component.scss',
   standalone: false,
 })
-export class EmptyPageComponent {}
+export class EmptyPageComponent {
+  @Input() isCsvUploading: boolean;
+}

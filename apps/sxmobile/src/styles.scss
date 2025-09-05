@@ -40,6 +40,35 @@ body {
     width: 16px !important;
     height: 16px !important;
   }
+
+  &-medium {
+    width: 29px !important;
+    height: 29px !important;
+  }
+}
+
+.icon-collapse {
+  background-image: url('./assets/icons/sxmobile-icon-collapse.svg');
+}
+
+.icon-expand {
+  background-image: url('./assets/icons/sxmobile-icon-expand.svg');
+}
+
+.icon-chevron-left {
+  background-image: url('./assets/icons/chevron-left.svg');
+}
+
+.icon-list-bulleted {
+  background-image: url('./assets/icons/list-bulleted.svg');
+}
+
+.icon-list-bulleted-white {
+  background-image: url('./assets/icons/list-bulleted-white.svg');
+}
+
+.icon-trimble-logo {
+  background-image: url('./assets/icons/trimble-logo.svg');
 }
 
 .icon-chevron-right {
@@ -58,6 +87,41 @@ body {
   background-image: url('assets/icons/icon-folder-outline-white.svg');
 }
 
+.icon-folder-outline-black {
+  background-image: url('assets/icons/icon-folder-outline-black.svg');
+}
+
+.icon-folder-cube-outline {
+  background-image: url('./assets/icons/icon-folder-cube-outline.svg');
+}
+
+.icon-plus-white {
+  background-image: url('./assets/icons/icon-plus-white.svg');
+}
+
+.icon-navbar-folder {
+  background-image: url('./assets/icons/icon-navbar-folder.svg');
+}
+
+.icon-navbar-folder-active {
+  background-image: url('./assets/icons/icon-navbar-folder-active.svg');
+}
+
+.icon-navbar-quick-list {
+  background-image: url('./assets/icons/icon-navbar-quick-list.svg');
+}
+
+.icon-navbar-quick-list-active {
+  background-image: url('./assets/icons/icon-navbar-quick-list-active.svg');
+}
+
+.icon-navbar-clipboard {
+  background-image: url('./assets/icons/icon-navbar-clipboard.svg');
+}
+
+.icon-navbar-clipboard-active {
+  background-image: url('./assets/icons/icon-navbar-clipboard-active.svg');
+}
 .icon-close {
   background-image: url('assets/icons/icon-close.svg');
 }
@@ -70,8 +134,20 @@ body {
   background-image: url('assets/icons/icon-comment-empty.svg');
 }
 
+.icon-clipboard-black {
+  background-image: url('assets/icons/icon-clipboard-black.svg');
+}
+
+.icon-clipboard-outline {
+  background-image: url('assets/icons/icon-clipboard-outline.svg');
+}
+
 .icon-trash-bin {
   background-image: url('assets/icons/icon-trash-bin.svg');
+}
+
+.icon-trash-outline {
+  background-image: url('assets/icons/icon-delete-outline.svg');
 }
 
 .icon-quick-list {
@@ -88,6 +164,10 @@ body {
 
 .icon-calendar-outline {
   background-image: url('assets/icons/icon-calendar-outline.svg');
+}
+
+.icon-cancel-circle-outline{
+  background-image: url('assets/icons/icon-cancel-circle-outline.svg');
 }
 
 .icon-checkbox-checked {
@@ -134,80 +214,28 @@ body {
   background-image: url('assets/icons/icon-chevron-down-black.svg');
 }
 
-.mobile-btn-outlined {
-  padding: 0 10px;
-  width: fit-content;
-  height: 48px;
-  font-family: 'Open Sans', Arial, sans-serif;
-  font-size: 12px;
-  color: $col_black !important;
-  border: 1px solid $col_black !important;
-  border-radius: 4px;
-  font-weight: 700;
-  display: inline-flex;
-  cursor: pointer;
-  text-align: center;
-  vertical-align: middle;
-  max-width: 100%;
-
-  &-text {
-    width: max-content;
-    padding: 0 10px;
-  }
-
-  .button-content {
-    flex: 1 1 auto;
-    height: 100%;
-    max-height: 100%;
-    display: inherit;
-    align-items: center;
-    vertical-align: middle;
-    line-height: 1.35715;
-    padding: 0 !important;
-    justify-content: space-between;
-  }
+.icon-chevron-up-white {
+  background-image: url('assets/icons/icon-chevron-up-white.svg');
 }
 
-//custom card styles, to be applied through the app
-.mep-card {
-  width: 100% !important;
-  border-radius: 8px !important;
-  height: initial !important;
-  background: #fff;
-  box-shadow: 0 0 2px 0 rgba(54, 53, 69, 0.3);
+.icon-chevron-up-black {
+  background-image: url('assets/icons/icon-chevron-up-black.svg');
 }
 
-.non-body {
-  height: initial !important;
+.icon-search {
+  background-image: url('assets/icons/icon-search.svg');
 }
 
-.custom-card-body {
-  padding: 16px 8px 16px 16px;
-
-  .item-name {
-    word-break: break-word;
-  }
+.icon-filter-black {
+  background-image: url('assets/icons/icon-filter-black.svg');
 }
 
-.custom-card-footer {
-  border-top: 1px solid #e0e1e9;
-  padding: 12px 16px;
+.icon-filter-white {
+  background-image: url('assets/icons/icon-filter-white.svg');
 }
 
-.item-description {
-  font-size: 14px;
-  line-height: 24px;
-  color: #6a6e79;
-
-  &-value {
-    padding-left: 5px;
-  }
-
-  &-divider {
-    font-weight: 500;
-    font-size: 18px;
-    padding: 0 10px;
-  }
+.icon-checkmark-black {
+  background-image: url('assets/icons/icon-checkmark-black.svg');
 }
 
 ng-select#deliverTo {
@@ -232,8 +260,8 @@ ng-select#deliverTo {
 }
 
 button#userSettings {
-  width: 48px !important;
-  height: 48px !important;
+  width: auto !important;
+  height: auto !important;
   margin-top: 0 !important;
   color: $col_trimble_gray;
   font-size: 12px !important;
@@ -247,23 +275,53 @@ button#userSettings {
   }
 }
 
+.left-side-navigation {
+  gap: 16px;
+
+  .navigation-hamburger-wrapper {
+    width: auto !important;
+    height: auto !important;
+  }
+}
+
+#topNavigation {
+  padding: 3.5px 16px !important;
+}
+
 #topNavigationHamburger {
-  width: 48px !important;
-  height: 48px !important;
+  width: auto !important;
+  height: auto !important;
   margin-top: 0 !important;
   margin-left: 0 !important;
   font-size: initial !important;
+  padding: 0 !important;
 
   &:before {
     display: flex;
-    font-size: 28px;
-    justify-content: end;
+    font-size: 25px;
     color: #000;
+    width: 24px;
+    height: 24px;
   }
 }
 
 #logo {
-  margin-left: 20px !important;
+  min-width: 24px !important;
+  height: 24px !important;
+  margin: 0 !important;
+}
+
+.nav-settings {
+  height: auto !important;
+}
+
+#userSettings {
+  padding: 0 !important;
+}
+
+.user-settings-wrapper {
+  width: auto !important;
+  height: auto !important;
 }
 
 #userSettingsPopover {
@@ -276,8 +334,7 @@ button#userSettings {
 
 @media screen and (max-width: 1024px) {
   #mainContent mep-terms-renderer .col-8 {
-        max-width: 100%;
-        flex: none;
-    }
- }
-
+    max-width: 100%;
+    flex: none;
+  }
+}

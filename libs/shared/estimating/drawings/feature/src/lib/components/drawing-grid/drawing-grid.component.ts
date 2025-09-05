@@ -1,6 +1,7 @@
-import { AfterViewInit, Component, Inject, OnDestroy, OnInit, Signal, ViewChild } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AfterViewInit, Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -14,9 +15,15 @@ import {
   VersionDrawingRequest,
   VersionDrawingRequestStatus,
 } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -27,25 +34,17 @@ import {
   defaultCustomHtmlToolbarItem,
   defaultDeleteToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { RowUpdatedEvent, RowUpdatingEvent } from 'devextreme/ui/data_grid';
 import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
+import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
-import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
-import { Guid } from 'guid-typescript';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../drawings-flags';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 
 export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 
@@ -126,12 +125,21 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   noDigitalDrawingsSelected$ = new BehaviorSubject(true);
 
   private isExportInProgress$ = new BehaviorSubject(false);
-  isBusy$ = combineLatest([this.drawingsFacade.busy$, this.isExportInProgress$]).pipe(
-    map(([drawingsBusy, isExportInProgress]) => drawingsBusy || isExportInProgress)
+  isBusy$ = combineLatest([
+    this.drawingsFacade.busy$,
+    this.isExportInProgress$,
+    this.drawingsFacade.isScaleChangeInProgress$,
+  ]).pipe(
+    map(
+      ([drawingsBusy, isExportInProgress, isChangeScaleInProgress]) =>
+        drawingsBusy ||
+        isExportInProgress ||
+        (isChangeScaleInProgress && this.drawingsFacade.showSpinnerDuringScaleChange)
+    )
   );
 
   isDialogVisible = false;
-  currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' } = undefined;
+  currentOrDefaultSortOrder: { sortBy: string; sortOrder: 'asc' | 'desc' }[] = [];
   isAddDrawingsModalVisible = false;
   isVersionDrawingsModalVisible = false;
   isVersionDrawingsLinkModalVisible = false;
@@ -146,10 +154,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   isRunAIForSelectedDrawingsShowPopup = false;
   private reloadAIDetectionsTimeoutId = -1;
 
-  enableAutomateTakeoff: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoff
-  );
-
   constructor(
     private autocountApi: AutocountApi,
     private drawingsFacade: DrawingsFacade,
@@ -162,10 +166,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private router: Router,
     private versionDrawingsFacade: VersionDrawingsFacade,
     private authenticateApi: AuthenticateApi,
-    private featureFlagsApi: FeatureFlagsApi,
     private readonly projectsApi: ProjectsApi,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
+    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config
   ) {
     this.estimatesApi.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
       this.estimateHasProjectId = estimate?.projectId && estimate?.projectId !== NO_PROJECT ? true : false;
@@ -191,34 +195,32 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     this.drawingsFacade.activeSort$
       .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
       .subscribe((activeSort) => {
-        if (!activeSort || this.currentOrDefaultSortOrder === activeSort) {
+        if (!activeSort || !Array.isArray(activeSort) || this.currentOrDefaultSortOrder === activeSort) {
           return;
         }
-        this.currentOrDefaultSortOrder = activeSort;
+        this.currentOrDefaultSortOrder = activeSort || [];
 
         const { columns } = this.gridOptions;
+
         columns.forEach((c) => {
           delete c.sortOrder;
+          delete c.sortIndex; // needs to be deleted as sorting can now contain multiple columns
         });
-        const newCol = columns.find((c) => c.dataField === activeSort.sortBy);
-        newCol.sortOrder = activeSort.sortOrder as any;
-        setTimeout(() => {
-          if (this.currentOrDefaultSortOrder.sortBy !== 'name') {
-            this.mepGrid.dxGrid?.instance?.columnOption(this.currentOrDefaultSortOrder.sortBy, 'sortIndex', 0);
-            this.mepGrid.dxGrid?.instance?.columnOption(
-              this.currentOrDefaultSortOrder.sortBy,
-              'sortOrder',
-              this.currentOrDefaultSortOrder.sortOrder
-            );
 
-            this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortIndex', 1);
-            this.mepGrid.dxGrid?.instance?.columnOption('name', 'sortOrder', this.currentOrDefaultSortOrder.sortOrder);
+        activeSort.forEach((sortOption, index) => {
+          const col = columns.find((c) => c.dataField === sortOption.sortBy);
+          if (col) {
+            col.sortOrder = sortOption.sortOrder;
+            col.sortIndex = index;
+
+            this.mepGrid.dxGrid?.instance?.columnOption(sortOption.sortBy, 'sortIndex', index);
+            this.mepGrid.dxGrid?.instance?.columnOption(sortOption.sortBy, 'sortOrder', sortOption.sortOrder);
           }
-        }, 0);
+        });
 
         this.gridOptions = {
           ...this.gridOptions,
-          columns: [...columns, newCol],
+          columns: [...columns],
         };
         this.configureGridOptions();
       });
@@ -356,6 +358,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         }
         this.showConvertedDrawingsProgress = totalDrawingsToConvert > 0;
       });
+
+    this.drawingsFacade.drawingsPageInitialized(this.selectedEstimateId);
   }
 
   get selectedDrawingIds(): string[] {
@@ -508,7 +512,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       htmlTemplateRef: this.drawingConversionSummary,
     });
 
-    if (this.enableAutomateTakeoff()) {
+    if (this.sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles()) {
       this.gridOptions.toolbarOptions.items.splice(
         this.gridOptions.toolbarOptions.items.filter((x) => x.location !== 'before').length - 1,
         0,
@@ -559,16 +563,30 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   }
   setSortingOrderInState(component) {
     const state = component.state();
-    const col = state.columns.find((c) => c.sortOrder);
-    const { sortBy, sortOrder } = this.currentOrDefaultSortOrder;
-    if (sortBy !== col.name || sortOrder !== col.sortOrder) {
-      this.currentOrDefaultSortOrder = {
-        sortBy: col.name,
-        sortOrder: col.sortOrder,
-      };
-      if (col.sortIndex === 0) {
-        this.drawingsFacade.sortDrawings(col.name, col.sortOrder);
+    const sortedColumns = state.columns
+      .filter((c) => c.sortOrder)
+      .sort((a, b) => (a.sortIndex || 0) - (b.sortIndex || 0));
+
+    if (!sortedColumns.length) {
+      return;
+    }
+
+    const newSortOptions: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' }[] = [];
+
+    sortedColumns.forEach((col) => {
+      if (col.name) {
+        newSortOptions.push({
+          sortBy: col.name as keyof Drawing,
+          sortOrder: col.sortOrder,
+        });
       }
+    });
+
+    const hasChanged = JSON.stringify(this.currentOrDefaultSortOrder) !== JSON.stringify(newSortOptions);
+
+    if (hasChanged) {
+      this.currentOrDefaultSortOrder = newSortOptions;
+      this.drawingsFacade.sortDrawings(newSortOptions);
     }
   }
 
@@ -585,9 +603,19 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     if (updatePropertyName === 'name') {
       this.newDrawingName = event.newData[updatePropertyName];
       this.oldDrawingName = event.oldData[updatePropertyName];
+
+      if (!this.newDrawingNumberText) {
+        this.newDrawingNumberText = event.oldData.numberText;
+        this.oldDrawingNumberText = event.oldData.numberText;
+      }
     } else if (updatePropertyName === 'numberText') {
       this.newDrawingNumberText = event.newData[updatePropertyName];
       this.oldDrawingNumberText = event.oldData[updatePropertyName];
+
+      if (!this.newDrawingName) {
+        this.newDrawingName = event.oldData.name;
+        this.oldDrawingName = event.oldData.name;
+      }
     } else if (updatePropertyName === 'versionText') {
       this.newDrawingVersionText = event.newData[updatePropertyName];
       this.oldDrawingVersionText = event.oldData[updatePropertyName];
@@ -595,12 +623,16 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   };
 
   onRowUpdated = (event: RowUpdatedEvent<Drawing, string>) => {
-    if (this.newDrawingName) {
-      this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
+    if (this.newDrawingName !== this.oldDrawingName || this.newDrawingNumberText != this.oldDrawingNumberText) {
+      this.drawingsFacade.editDrawingNameAndNumber(
+        event.data.id,
+        this.newDrawingName,
+        this.oldDrawingName,
+        this.newDrawingNumberText,
+        this.oldDrawingNumberText
+      );
       this.newDrawingName = undefined;
       this.oldDrawingName = undefined;
-    } else if (this.newDrawingNumberText != this.oldDrawingNumberText) {
-      this.drawingsFacade.editDrawingNumberText(event.data.id, this.newDrawingNumberText, this.oldDrawingNumberText);
       this.newDrawingNumberText = undefined;
       this.oldDrawingNumberText = undefined;
     } else if (this.newDrawingVersionText != this.oldDrawingVersionText) {
@@ -791,6 +823,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
+    this.drawingsFacade.drawingsPageDestroyed(this.selectedEstimateId);
     this.drawingsFacade.resetTotalDrawingsToConvert();
   }
 

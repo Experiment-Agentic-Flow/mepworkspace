@@ -193,7 +193,8 @@
         "prod": {
           "buildTarget": "sxmobile:build:prod"
         }
-      }
+      },
+      "continuous": true
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
@@ -205,7 +206,6 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "apps/sxmobile/jest.config.ts",
-        "tsConfig": "apps/sxmobile/tsconfig.app.json",
         "assets": ["apps/sxmobile/src/favicon.ico", "apps/sxmobile/src/assets"]
       },
       "outputs": ["{workspaceRoot}/testreports/sxmobile"]

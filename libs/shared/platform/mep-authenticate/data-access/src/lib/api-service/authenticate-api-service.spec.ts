@@ -51,8 +51,8 @@ describe('AuthenticateApiService', () => {
     });
   });
 
-  describe('accessToken$', () => {
-    it('should provide the accessToken', () => {
+  describe('accessToken', () => {
+    it('should provide the accessToken as observable', () => {
       let expectedToken = 'expectedToken';
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(mepAuthenticateQuery.getAccessToken, expectedToken);
@@ -62,6 +62,39 @@ describe('AuthenticateApiService', () => {
       subject.accessToken$.subscribe((userId) => (accessTokenResult = userId));
 
       expect(accessTokenResult).toEqual(expectedToken);
+    });
+
+    it('should provide the accessToken as signal', () => {
+      let expectedToken = 'expectedToken';
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(mepAuthenticateQuery.getAccessToken, expectedToken);
+
+      const subject = TestBed.inject(AuthenticateApiService);
+
+      expect(subject.accessToken()).toEqual(expectedToken);
+    });
+  });
+
+   describe('userName ', () => {
+    it('should provide the userName', () => {
+      let expectedUserName = 'expectedUserName';
+      const storeMock = TestBed.inject(MockStore);
+      
+      storeMock.overrideSelector(mepAuthenticateQuery.getUserName, expectedUserName);
+
+      const subject = TestBed.inject(AuthenticateApiService);
+
+      expect(subject.userName()).toEqual(expectedUserName);
+    });
+
+    it('should provide the accessToken as signal', () => {
+      let expectedToken = 'expectedToken';
+      const storeMock = TestBed.inject(MockStore);
+      storeMock.overrideSelector(mepAuthenticateQuery.getAccessToken, expectedToken);
+
+      const subject = TestBed.inject(AuthenticateApiService);
+
+      expect(subject.accessToken()).toEqual(expectedToken);
     });
   });
 

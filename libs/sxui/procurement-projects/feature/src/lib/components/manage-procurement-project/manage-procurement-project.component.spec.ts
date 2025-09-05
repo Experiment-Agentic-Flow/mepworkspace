@@ -3,7 +3,7 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 
 import { ManageProcurementProjectComponent } from './manage-procurement-project.component';
 import { ManageProcurementProjectService } from '../../services/manage-procurement-project.service';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ErpProjectResponse, Paginated } from '@hcworkspace/sxui/procurement-projects/model';
 import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-access';

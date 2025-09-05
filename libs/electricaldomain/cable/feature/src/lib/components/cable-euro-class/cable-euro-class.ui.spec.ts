@@ -1,9 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableEuroClassUi } from './cable-euro-class.ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Acidity, CableEuroClassification, CableEuroClassificationOptions, CableFacade, EuroClass, FlamingDroplets, SmokeProduction } from '@hcworkspace/electricaldomain/cable/data-access';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { of } from 'rxjs';
+import { signal } from '@angular/core';
 
 describe('CableEuroClassUi', () => {
   let component: CableEuroClassUi;
@@ -38,7 +39,8 @@ describe('CableEuroClassUi', () => {
   }
   let cableFacade: Partial<CableFacade> = {
     cableEuroClass$: of(euroClass),
-    fetchedEuroClassificationOptions$: of(euroClassOpts)
+    fetchedEuroClassificationOptions$: of(euroClassOpts),
+    inputEnabledSignal: signal(true),
   }
 
   beforeEach(async () => {

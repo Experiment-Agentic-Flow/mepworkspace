@@ -1,21 +1,17 @@
-import { Component, EventEmitter, Input, OnInit, Output, Signal } from '@angular/core';
-import { DiscriminatorIndustry, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { TakeoffBottomPanelType } from '@hcworkspace/takeoff/estimate/model';
+import { Component, EventEmitter, inject, Input, model, OnInit, Output } from '@angular/core';
+
+import { TakeoffContainerType } from '@hcworkspace/takeoff/estimate/model';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
-import { Observable, combineLatest, filter, map, withLatestFrom } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
-import { FeatureFlags } from '../../../../../takeoff-flags';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TakeoffToolbarItemsService } from '../../services/takeoff-toolbar-items.service';
 
 @Component({
   selector: 'mep-takeoff-container',
   templateUrl: './takeoff-container.component.html',
   styleUrls: ['./takeoff-container.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffContainerComponent implements OnInit {
-  @Input() activePanel: TakeoffBottomPanelType;
+  @Input() activeContainer: TakeoffContainerType;
   @Input() isPanelOpen = true;
   @Input() isQuantityReadOnly: boolean;
   @Input() showNextButton = false;
@@ -23,72 +19,26 @@ export class TakeoffContainerComponent implements OnInit {
   @Input() allowCombinePrimaryDrawing = false;
   @Input() isTakeoffBottomPanelDisabled = false;
   @Input() hasGraphicalTakeoff = false;
+  @Input() showExpandCollapseButton = true;
 
-  @Output() onTakeoffToolbarMenuClicked = new EventEmitter<TakeoffBottomPanelType>();
+  isChevronDownButton = model.required<boolean>();
+
+  @Output() onTakeoffToolbarMenuClicked = new EventEmitter<TakeoffContainerType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
 
-  readonly hvacIndustryEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC); 
-  readonly designationsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations); 
+  private takeoffToolbarItemsService = inject(TakeoffToolbarItemsService);
+
+  readonly showHvacTakeoff = this.takeoffToolbarItemsService.showHvacTakeoff();
+  readonly showAssembliesTakeoff = this.takeoffToolbarItemsService.showAssembliesTakeoff();
+  readonly showEstimateAssembliesTakeoff = this.takeoffToolbarItemsService.showEstimateAssembliesTakeoff();
+  readonly showRecommendedTakeoff = this.takeoffToolbarItemsService.showRecommendedTakeoff();
+  readonly designationsEnabled = this.takeoffToolbarItemsService.designationsEnabled();
+
   summaryRouterLink = '/summary';
   activeToolbarItem: ToolbarOptions;
-  featureAutomaticFittings: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_AutomaticFittings);
-  isAutoFittingsEnabled$: Observable<boolean>;
-  showHvacTakeoff$: Observable<boolean>;
-  showAssembliesTakeoff$: Observable<boolean>;
-  showEstimateAssembliesTakeoff$: Observable<boolean>;
-  showRecommendedTakeoff$: Observable<boolean>;
-  readonly recommendedTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_RecommendedProducts);
-
-  constructor(
-    private stateService: StateService, 
-    coreTakeoffFacade: CoreTakeoffFacade,
-    private featureFlagsApi: FeatureFlagsApi,
-  ) {
-    const isDrawingSelected$ = stateService.selectedDrawing$.pipe(
-      withLatestFrom(stateService.selectedEstimateId$),
-      map(([drawing, estimateId]) => {
-        return drawing.id !== estimateId;
-      })
-    );
-
-    this.isAutoFittingsEnabled$ = combineLatest<[boolean, boolean]>([
-      isDrawingSelected$,
-      coreTakeoffFacade.activeTakeoff$.pipe(map((takeoff) => takeoff?.measureType === ItemMeasureType.Length)),
-    ]).pipe(
-      map(([isDrawingSelected, isLengthMeasure]) => {
-        return this.featureAutomaticFittings() && isDrawingSelected && isLengthMeasure;
-      })
-    );
-  }
 
   ngOnInit() {
     this.setInitialActiveToolbarItem();
-
-    this.showHvacTakeoff$ = this.stateService.selectedEstimate$.pipe(
-      map((selectedEstimate) => this.hvacIndustryEnabled() && selectedEstimate && selectedEstimate?.industry === DiscriminatorIndustry.HVAC)
-    );
-
-    this.showAssembliesTakeoff$ = this.stateService.selectedEstimate$.pipe(
-      map((selectedEstimate) => {
-        return selectedEstimate?.industry !== DiscriminatorIndustry.HVAC;
-      })
-    );
-
-    this.showEstimateAssembliesTakeoff$ = this.stateService.selectedEstimate$.pipe(
-      filter((selectedEstimate) => Boolean(selectedEstimate)),
-      map((selectedEstimate) => {
-        return Boolean(selectedEstimate);
-      })
-    );
-
-    this.showRecommendedTakeoff$ = combineLatest([
-      this.stateService.selectedEstimate$,
-    ]).pipe(
-      filter((selectedEstimate) => Boolean(selectedEstimate)),
-      map(([selectedEstimate]) => {
-        return selectedEstimate.industry === DiscriminatorIndustry.Electrical && this.recommendedTakeoffEnabled();
-      })
-    );
   }
 
   setInitialActiveToolbarItem() {
@@ -96,44 +46,38 @@ export class TakeoffContainerComponent implements OnInit {
   }
 
   onActiveToolbarItemChange(toolbarItem: ToolbarOptions) {
-    
     switch (toolbarItem) {
       case ToolbarOptions.Favorites:
-        this.onTakeoffToolbarMenuClicked.emit(TakeoffBottomPanelType.Favorites);
+        this.onTakeoffToolbarMenuClicked.emit(TakeoffContainerType.Favorites);
         break;
       case ToolbarOptions.AuditTrail:
-        this.onTakeoffToolbarMenuClicked.emit(TakeoffBottomPanelType.AuditTrail);
+        this.onTakeoffToolbarMenuClicked.emit(TakeoffContainerType.AuditTrail);
         break;
       case ToolbarOptions.CustomItem:
-        this.onTakeoffToolbarMenuClicked.emit(TakeoffBottomPanelType.CustomItem);
+        this.onTakeoffToolbarMenuClicked.emit(TakeoffContainerType.CustomItem);
         break;
       case ToolbarOptions.Search:
-        this.onTakeoffToolbarMenuClicked.emit(TakeoffBottomPanelType.Library);
+        this.onTakeoffToolbarMenuClicked.emit(TakeoffContainerType.Library);
         break;
       case ToolbarOptions.Assemblies:
-        this.onTakeoffToolbarMenuClicked.emit(TakeoffBottomPanelType.Assemblies);
+        this.onTakeoffToolbarMenuClicked.emit(TakeoffContainerType.Assemblies);
         break;
       case ToolbarOptions.EstimateAssemblies:
-        this.onTakeoffToolbarMenuClicked.emit(TakeoffBottomPanelType.EstimateAssemblies);
+        this.onTakeoffToolbarMenuClicked.emit(TakeoffContainerType.EstimateAssemblies);
         break;
       case ToolbarOptions.HVAC:
-        this.onTakeoffToolbarMenuClicked.emit(TakeoffBottomPanelType.HVAC);
+        this.onTakeoffToolbarMenuClicked.emit(TakeoffContainerType.HVAC);
         break;
       case ToolbarOptions.Recommended:
-        this.onTakeoffToolbarMenuClicked.emit(TakeoffBottomPanelType.Recommended);
+        this.onTakeoffToolbarMenuClicked.emit(TakeoffContainerType.Recommended);
         break;
       case ToolbarOptions.Designations:
-        this.onTakeoffToolbarMenuClicked.emit(TakeoffBottomPanelType.Designations);
+        this.onTakeoffToolbarMenuClicked.emit(TakeoffContainerType.Designations);
         break;
     }
   }
 
   onSelectItemId(id: string) {
     this.selectItemIdFromAuditTrail.emit(id);
-  }
-
-
-  get takeoffBottomPanelType() {
-    return TakeoffBottomPanelType;
   }
 }

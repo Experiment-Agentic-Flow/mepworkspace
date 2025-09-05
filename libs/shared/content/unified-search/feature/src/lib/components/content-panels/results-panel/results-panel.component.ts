@@ -20,7 +20,7 @@ import { ContentSearchEventKeys } from '../../../models/events/content-search-ev
   templateUrl: './results-panel.component.html',
   styleUrls: ['./results-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelComponent> implements OnInit, OnDestroy {
   @Input() options: SearchResultOptions = new SearchResultOptions();
@@ -74,10 +74,11 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
           this.searchFacade.pageNumber$,
           this.searchFacade.totalResultsCount$,
           this.searchProviderFacade.selectedSearchProvider$,
-          this.searchFacade.searchResultsCleared$
+          this.searchFacade.searchResultsCleared$,
+          this.searchFacade.pageSize$
         )
       )
-      .subscribe(([searchResults, pageNumber, totalCount, provider, searchResultsCleared]) => {
+      .subscribe(([searchResults, pageNumber, totalCount, provider, searchResultsCleared, pageSize]) => {
         if (searchResultsCleared) {
           component.clearSearchResults();
         } else {
@@ -94,6 +95,13 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
               component.showBeginYourSearchImage = false;
               component.showNothingToSearchForImage = false;
             }
+          }
+
+          // Set sorting mode based on total results count
+          if (totalCount > 1 && totalCount <= pageSize) {
+            component.sortingMode = 'multiple';
+          } else {
+            component.sortingMode = provider.searchAdapter.paginationMode === 'client' ? 'single' : 'none';
           }
         }
       });
@@ -115,8 +123,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         }
       });
 
-    
-      combineLatest([this.resultFilterFacade.filterCategories$, this.resultFilterFacade.selectedFilterCategories$])
+    combineLatest([this.resultFilterFacade.filterCategories$, this.resultFilterFacade.selectedFilterCategories$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([filterCategories, selectFilterCategories]) => {
         component.filterCategories = filterCategories.map((filterCategory) => ({
@@ -129,16 +136,16 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       });
 
     this.resultFilterFacade.selectedFilterCategories$
-    .pipe(takeUntil(this.unsubscribe))
-    .subscribe((selectedFilterCategories) => {
-      component.selectedFilterCategories = selectedFilterCategories;
-    });
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((selectedFilterCategories) => {
+        component.selectedFilterCategories = selectedFilterCategories;
+      });
 
     this.resultFilterFacade.isResultFiltersLoading$
-    .pipe(takeUntil(this.unsubscribe))
-    .subscribe((isResultFiltersLoading) => {
-      component.resultFilterCategoriesLoading = isResultFiltersLoading;
-    });
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((isResultFiltersLoading) => {
+        component.resultFilterCategoriesLoading = isResultFiltersLoading;
+      });
 
     this.searchProviderFacade.selectedSearchProvider$
       .pipe(takeUntil(this.componentSubscriptionActive), withLatestFrom(this.searchFacade.pageSize$))
@@ -190,8 +197,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   };
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {
-    component.resultFiltersApplied.pipe(takeUntil(this.unsubscribe))
-    .subscribe((filterCategories) => {
+    component.resultFiltersApplied.pipe(takeUntil(this.unsubscribe)).subscribe((filterCategories) => {
       this.resultFilterFacade.resultFiltersApplied(filterCategories);
     });
 

@@ -4,7 +4,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, signal } from '@angular/core';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { MockComponent, MockService } from 'ng-mocks';

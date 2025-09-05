@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { CorrespondenceTypeTemplateComponent } from './correspondence-type-template.component';
 import { Component, Directive, Input } from '@angular/core';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule, TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { of } from 'rxjs';
 
 @Component({

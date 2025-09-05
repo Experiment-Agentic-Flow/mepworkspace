@@ -74,9 +74,9 @@ describe('WbsItemsEffects', () => {
   });
 
   it('should emit actions for cost library created, with the payload of the created cost library', () => {
-    const serviceStub = TestBed.get(WbsService);
+    const serviceStub = TestBed.inject(WbsService);
     const createdWbsItemResponse = cold('a', { a: <any>{ id: 'wbsItem-id' } });
-    spyOn(serviceStub, 'add').and.callFake((wbsItem) => {
+    spyOn(serviceStub, 'add').and.callFake((wbsItem: any) => {
       if (wbsItem.id === 'wbsItem-id') return createdWbsItemResponse as any;
     });
     actions = hot('-a', { a: new CreateWbsItem(<any>{ id: 'wbsItem-id' }) });
@@ -97,13 +97,13 @@ describe('WbsItemsEffects', () => {
   });
 
   it('should emit actions for cost library delete, with the payload of the deleted cost library', () => {
-    const serviceStub = TestBed.get(WbsService);
+    const serviceStub = TestBed.inject(WbsService);
     const deletedWbsItemResponse = cold('a', { a: <any>{ id: 'wbsItem-id' } });
-    spyOn(serviceStub, 'delete').and.callFake((wbsItem) => {
-      if (wbsItem.id === 'wbsItem-id') return deletedWbsItemResponse as any;
+    spyOn(serviceStub, 'delete').and.callFake((wbsItemId) => {
+      if (wbsItemId === 'wbsItem-id') return deletedWbsItemResponse;
     });
-    actions = hot('-a', { a: new WbsItemDelete(<any>{ id: 'wbsItem-id' }) });
-    expect(effects.deleteWbsItems$).toBeObservable(hot('-a', { a: new WbsItemDeleted(<any>{ id: 'wbsItem-id' }) }));
+    actions = hot('-a', { a: new WbsItemDelete('wbsItem-id') });
+    expect(effects.deleteWbsItems$).toBeObservable(hot('-a', { a: new WbsItemDeleted('wbsItem-id') }));
   });
 
   it('should emit an error action when there has been error loading wbs items', () => {

@@ -16,10 +16,10 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { provideTranslocoLocale } from '@jsverse/transloco-locale';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
@@ -41,17 +41,21 @@ import {
   GridRowDrawing,
 } from './drawing-grid.component';
 
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 @Component({
-  selector: 'dx-file-uploader', template: '',
-  standalone: false
+  selector: 'dx-file-uploader',
+  template: '',
+  standalone: false,
 })
 class DevExtremeFileUploaderStubComponent {
   @Input() maxFileSize: string;
@@ -77,7 +81,7 @@ describe('DrawingGridComponent', () => {
   let estimatesApi: EstimatesApi;
   let featureFlagsApi: FeatureFlagsApi;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
-  let drawingsConfig: any;  
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let toastService: ToastService;
 
   const router: Router = <any>{
@@ -156,6 +160,8 @@ describe('DrawingGridComponent', () => {
       currentActiveAndInactiveDrawings$: EMPTY,
       drawingsConverted$: EMPTY,
       totalDrawingsToConvert$: EMPTY,
+      isScaleChangeInProgress$: new BehaviorSubject<boolean>(false),
+      showSpinnerDuringScaleChange: true,
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -189,11 +195,15 @@ describe('DrawingGridComponent', () => {
     spyOnAllFunctions(sharedGraphicalTakeoffApi);
     (sharedGraphicalTakeoffApi.exportDrawings as jest.Mock).mockReturnValue(Promise.resolve());
 
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      aiTakeoffReceptacles: signal(false),
+    });
+
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
 
-    TestBed.overrideProvider(DrawingGridConfig, { useFactory: () => drawingGridConfigMock }); // Required when overiding providers at component level.
-    TestBed.overrideProvider(DrawingGridColumnDefinition, { useFactory: () => {} }); // Required when overiding providers at component level.
+    TestBed.overrideProvider(DrawingGridConfig, { useFactory: () => drawingGridConfigMock }); // Required when overriding providers at component level.
+    TestBed.overrideProvider(DrawingGridColumnDefinition, { useFactory: () => {} }); // Required when overriding providers at component level.
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -232,6 +242,7 @@ describe('DrawingGridComponent', () => {
         { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: SharedGraphicalTakeoffApi, useFactory: () => sharedGraphicalTakeoffApi },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: DrawingGridConfig, useFactory: () => drawingGridConfigMock },
         { provide: TranslocoService },
         { provide: ToastService, useValue: toastService },
@@ -239,8 +250,8 @@ describe('DrawingGridComponent', () => {
         { provide: Router, useFactory: () => router },
         { provide: MepDialogService, useValue: dialogServiceStub },
         { provide: VersionDrawingsFacade, useFactory: () => versionDrawingsFacade },
-        { 
-          provide: SHARED_ESTIMATING_DRAWINGS_CONFIG, 
+        {
+          provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
           useFactory: () => configFactory(),
         },
         provideTranslocoLocale(),
@@ -377,13 +388,27 @@ describe('DrawingGridComponent', () => {
       expect(component.addDrawingsMode).toEqual(AddDrawingsMode.AddDrawings);
     });
 
-    it('should set enableAutomateTakeoff to true if the feature flag is enabled', () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
-
+    it('should add run AI button if sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() is true', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
       createComponent();
+      fixture.detectChanges();
 
-      expect(component.enableAutomateTakeoff()).toBeTrue();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.toolbarOptions.items).toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: 'runAIForDrawingsMenuButton' })]) &&
+          expect.arrayContaining([expect.objectContaining({ text: 'drawingsFeature.runAIOnDrawings.runAI' })])
+      );
+    });
+
+    it('should not add run AI button if sharedGraphicalTakeoffFeatures.aiTakeoffReceptacles() is false', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(false));
+      createComponent();
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      expect(mepGrid.gridOptions.toolbarOptions.items).not.toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: 'runAIForDrawingsMenuButton' })])
+      );
     });
 
     it('gridOptions.selection.menuItemClick() method should call its handler', () => {
@@ -798,8 +823,7 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      const editDrawingSpy = jest.spyOn(drawingsFacade, 'editDrawingName');
+      const editDrawingSpy = jest.spyOn(drawingsFacade, 'editDrawingNameAndNumber').mockImplementation();
 
       const rowUpdateArgs = <any>{
         newData: { name: 'drawing name', id: 1 },
@@ -817,8 +841,7 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      const editDrawingSpy = jest.spyOn(drawingsFacade, 'editDrawingVersionText');
+      const editDrawingSpy = jest.spyOn(drawingsFacade, 'editDrawingVersionText').mockImplementation();
 
       const rowUpdateArgs = <any>{
         newData: { versionText: 'drawing versionText', id: 1 },
@@ -836,8 +859,7 @@ describe('DrawingGridComponent', () => {
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
-      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
-      const editDrawingSpy = jest.spyOn(drawingsFacade, 'editDrawingNumberText');
+      const editDrawingSpy = jest.spyOn(drawingsFacade, 'editDrawingNameAndNumber').mockImplementation();
 
       const rowUpdateArgs = <any>{
         newData: { numberText: 'drawing numberText', id: 1 },
@@ -932,7 +954,7 @@ describe('DrawingGridComponent', () => {
 
   it('should call columnOption when active sort is not equal to name  ', fakeAsync(() => {
     const drawingFacade = TestBed.inject(DrawingsFacade);
-    drawingFacade.activeSort$ = of({ sortBy: 'status', sortOrder: 'asc' });
+    drawingFacade.activeSort$ = of([{ sortBy: 'status', sortOrder: 'asc' }]);
     const fixture = TestBed.createComponent(DrawingGridComponent);
     const component = fixture.componentInstance;
 
@@ -948,10 +970,12 @@ describe('DrawingGridComponent', () => {
     fixture.detectChanges();
     mepGrid.dxGrid.instance.columnOption('status', 'sortIndex', 0);
     mepGrid.dxGrid.instance.columnOption('status', 'sortOrder', 'asc');
-    component.currentOrDefaultSortOrder = {
-      sortBy: 'status',
-      sortOrder: 'asc',
-    };
+    component.currentOrDefaultSortOrder = [
+      {
+        sortBy: 'status',
+        sortOrder: 'asc',
+      },
+    ];
     fixture.detectChanges();
     flush();
     expect(component.mepGrid.dxGrid.instance.columnOption as any).toHaveBeenCalledWith('status', 'sortIndex', 0);
@@ -1090,10 +1114,12 @@ describe('DrawingGridComponent', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
       createComponent();
       jest.spyOn(drawingsFacade, 'sortDrawings');
-      component.currentOrDefaultSortOrder = {
-        sortBy: 'scale',
-        sortOrder: 'desc',
-      };
+      component.currentOrDefaultSortOrder = [
+        {
+          sortBy: 'scale',
+          sortOrder: 'desc',
+        },
+      ];
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const mockEvent = <any>{
@@ -1108,14 +1134,18 @@ describe('DrawingGridComponent', () => {
       expect(drawingsFacade.sortDrawings).toHaveBeenCalled();
     });
 
-    it('should not  call sortDrawings when sortIndex is 1 ', () => {
+    it('should not call sortDrawings  when currentOrDefaultSortOrder is same as column sort order ', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      createComponent();
       jest.spyOn(drawingsFacade, 'sortDrawings');
-      component.currentOrDefaultSortOrder = {
-        sortBy: 'scale',
-        sortOrder: 'desc',
-      };
+      drawingsFacade.activeSort$ = of([{ sortBy: 'status', sortOrder: 'asc' }]);
+      createComponent();
+      component.currentOrDefaultSortOrder = [
+        {
+          sortBy: 'status',
+          sortOrder: 'asc',
+        },
+      ];
+
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const mockEvent = <any>{
@@ -1123,23 +1153,36 @@ describe('DrawingGridComponent', () => {
           state: jest
             .fn()
             .mockName('state')
-            .mockReturnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 1 }] }),
+            .mockReturnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 1 }, { name: 'thumbnail' }] }),
+        },
+      };
+
+      mepGrid.gridOptions.onContentReady(mockEvent);
+      expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
+    });
+
+    it('should not call sortDrawings when no columns have sort order', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const mockEvent = <any>{
+        component: {
+          state: jest
+            .fn()
+            .mockName('state')
+            .mockReturnValue({ columns: [{ name: 'status' }, { name: 'thumbnail' }] }),
         },
       };
       mepGrid.gridOptions.onContentReady(mockEvent);
       expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
     });
 
-    it('should not call sortDrawings  when currentOrDefaultSortOrder is same as column sort order ', () => {
+    it('should properly sort columns by sortIndex', () => {
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      jest.spyOn(drawingsFacade, 'sortDrawings');
-      drawingsFacade.activeSort$ = of({ sortBy: 'status', sortOrder: 'asc' });
       createComponent();
-      component.currentOrDefaultSortOrder = {
-        sortBy: 'status',
-        sortOrder: 'asc',
-      };
-
+      jest.spyOn(drawingsFacade, 'sortDrawings');
       fixture.detectChanges();
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       const mockEvent = <any>{
@@ -1147,12 +1190,175 @@ describe('DrawingGridComponent', () => {
           state: jest
             .fn()
             .mockName('state')
-            .mockReturnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 1 }, { name: 'thumnail' }] }),
+            .mockReturnValue({
+              columns: [
+                { name: 'status', sortOrder: 'asc', sortIndex: 1 },
+                { name: 'name', sortOrder: 'desc', sortIndex: 0 },
+              ],
+            }),
         },
       };
-
       mepGrid.gridOptions.onContentReady(mockEvent);
+      expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith([
+        { sortBy: 'name', sortOrder: 'desc' },
+        { sortBy: 'status', sortOrder: 'asc' },
+      ]);
+    });
+
+    it('should call sortDrawings when array lengths differ', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+      component.currentOrDefaultSortOrder = [
+        { sortBy: 'status', sortOrder: 'asc' },
+        { sortBy: 'name', sortOrder: 'desc' },
+      ];
+      fixture.detectChanges();
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const mockEvent = <any>{
+        component: {
+          state: jest
+            .fn()
+            .mockName('state')
+            .mockReturnValue({ columns: [{ name: 'status', sortOrder: 'asc', sortIndex: 0 }] }),
+        },
+      };
+      mepGrid.gridOptions.onContentReady(mockEvent);
+      expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith([{ sortBy: 'status', sortOrder: 'asc' }]);
+    });
+  });
+
+  describe('setSortingOrderInState', () => {
+    it('should update sort order and call sortDrawings when sort options changed', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+
+      component.currentOrDefaultSortOrder = [];
+
+      const mockComponent = {
+        state: () => ({
+          columns: [{ name: 'name', sortOrder: 'asc', sortIndex: 0 }, { name: 'status' }],
+        }),
+      };
+
+      component.setSortingOrderInState(mockComponent);
+
+      expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith([{ sortBy: 'name', sortOrder: 'asc' }]);
+    });
+
+    it('should handle multiple sorted columns correctly', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+
+      component.currentOrDefaultSortOrder = [{ sortBy: 'name', sortOrder: 'desc' }];
+
+      const mockComponent = {
+        state: () => ({
+          columns: [
+            { name: 'name', sortOrder: 'asc', sortIndex: 1 },
+            { name: 'status', sortOrder: 'desc', sortIndex: 0 },
+            { name: 'scale' },
+          ],
+        }),
+      };
+
+      component.setSortingOrderInState(mockComponent);
+
+      expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith([
+        { sortBy: 'status', sortOrder: 'desc' },
+        { sortBy: 'name', sortOrder: 'asc' },
+      ]);
+      expect(component.currentOrDefaultSortOrder).toEqual([
+        { sortBy: 'status', sortOrder: 'desc' },
+        { sortBy: 'name', sortOrder: 'asc' },
+      ]);
+    });
+
+    it('should not call sortDrawings if there are no sorted columns', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+
+      const mockComponent = {
+        state: () => ({
+          columns: [{ name: 'name' }, { name: 'status' }],
+        }),
+      };
+
+      component.setSortingOrderInState(mockComponent);
+
       expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
+    });
+
+    it('should handle columns without sortIndex properly', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+
+      component.currentOrDefaultSortOrder = [];
+
+      const mockComponent = {
+        state: () => ({
+          columns: [
+            { name: 'status', sortOrder: 'desc' },
+            { name: 'name', sortOrder: 'asc', sortIndex: 1 },
+          ],
+        }),
+      };
+
+      component.setSortingOrderInState(mockComponent);
+
+      expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith([
+        { sortBy: 'status', sortOrder: 'desc' },
+        { sortBy: 'name', sortOrder: 'asc' },
+      ]);
+    });
+
+    it('should not call sortDrawings when sort options are the same', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+
+      component.currentOrDefaultSortOrder = [
+        { sortBy: 'name', sortOrder: 'asc' },
+        { sortBy: 'status', sortOrder: 'desc' },
+      ];
+
+      const mockComponent = {
+        state: () => ({
+          columns: [
+            { name: 'name', sortOrder: 'asc', sortIndex: 0 },
+            { name: 'status', sortOrder: 'desc', sortIndex: 1 },
+          ],
+        }),
+      };
+
+      component.setSortingOrderInState(mockComponent);
+
+      expect(drawingsFacade.sortDrawings).not.toHaveBeenCalled();
+    });
+
+    it('should skip columns that have sortOrder but no name', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      createComponent();
+      jest.spyOn(drawingsFacade, 'sortDrawings');
+
+      component.currentOrDefaultSortOrder = [];
+
+      const mockComponent = {
+        state: () => ({
+          columns: [
+            { sortOrder: 'asc', sortIndex: 0 }, // No name
+            { name: 'status', sortOrder: 'desc', sortIndex: 1 },
+          ],
+        }),
+      };
+
+      component.setSortingOrderInState(mockComponent);
+
+      expect(drawingsFacade.sortDrawings).toHaveBeenCalledWith([{ sortBy: 'status', sortOrder: 'desc' }]);
     });
   });
 
@@ -1721,7 +1927,9 @@ describe('DrawingGridComponent', () => {
     });
 
     describe('Run AI button', () => {
-      it('should not display the button when the feature flag is not present', () => {
+      it('should not display the button when the feature is disabled', () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(false));
+
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1731,11 +1939,8 @@ describe('DrawingGridComponent', () => {
         expect(runAIButton).toBeFalsy();
       });
 
-      it('should display the button when the feature flag is true', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
+      it('should display the button when the feature is enabled', () => {
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
 
         createComponent();
 
@@ -1747,10 +1952,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should trigger the Run AI modal when click button', () => {
-       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
 
         createComponent();
 
@@ -1764,11 +1966,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should disable the button when no drawings are selected', () => {
-       const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
-
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1783,11 +1981,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should enable the button when drawings are selected', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
-
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1802,11 +1996,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should display the tooltip when the button is disabled', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
-
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1821,10 +2011,7 @@ describe('DrawingGridComponent', () => {
       });
 
       it('should not display the tooltip when the button is enabled', () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-          return flag === 'TruEst_LC_2DCanvas_AutomateTakeoff' ? signal(true) : signal(false);
-        });
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'aiTakeoffReceptacles').mockImplementation(signal(true));
         createComponent();
 
         const runAIButton = component.gridOptions.toolbarOptions.items.find(
@@ -1981,7 +2168,7 @@ describe('DrawingGridComponent', () => {
       expect(hasTheSameReference).toEqual(false);
     });
 
-    it('should set the drawingsConvertedCount but not hide the convertyed progress if not finished', () => {
+    it('should set the drawingsConvertedCount but not hide the converted progress if not finished', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
       drawingFacade.drawingsConverted$ = of([
         {
@@ -2190,7 +2377,6 @@ describe('DrawingGridComponent', () => {
       expect(result[0].hasPendingAIDetection).toBe(false);
       expect(result[0].hasDoneAIDetection).toBe(true);
     });
-
     describe('reloadAIDetectionsStatus()', () => {
       it('should not start polling to reload the AI detections status if are no drawings in grid', fakeAsync(() => {
         createComponent();
@@ -2286,6 +2472,21 @@ describe('DrawingGridComponent', () => {
     });
   });
 
+  describe('ngOnInit', () => {
+    it('should call drawingsFacade.drawingsPageInitialized with the selected estimate ID', () => {
+      const mockEstimateId = 'mock-estimate-id';
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(drawingFacade, 'drawingsPageInitialized');
+      estimatesApi.selectedEstimate$ = of({ id: mockEstimateId } as Estimate);
+      createComponent();
+      fixture.detectChanges();
+
+      expect(drawingsFacade.drawingsPageInitialized).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.drawingsPageInitialized).toHaveBeenCalledWith(mockEstimateId);
+    });
+  });
+
   describe('ngOnDestroy', () => {
     it('should call resetTotalDrawingsToConvert', () => {
       const drawingFacade = TestBed.inject(DrawingsFacade);
@@ -2295,6 +2496,21 @@ describe('DrawingGridComponent', () => {
       component.ngOnDestroy();
 
       expect(drawingFacade.resetTotalDrawingsToConvert).toHaveBeenCalled();
+    });
+
+    it('should call drawingsFacade.drawingsPageDestroyed with the selected estimate ID', () => {
+      const mockEstimateId = 'mock-estimate-id';
+      const drawingFacade = TestBed.inject(DrawingsFacade);
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(drawingFacade, 'drawingsPageDestroyed');
+      estimatesApi.selectedEstimate$ = of({ id: mockEstimateId } as Estimate);
+      createComponent();
+      fixture.detectChanges();
+
+      component.ngOnDestroy();
+
+      expect(drawingsFacade.drawingsPageDestroyed).toHaveBeenCalledTimes(1);
+      expect(drawingsFacade.drawingsPageDestroyed).toHaveBeenCalledWith(mockEstimateId);
     });
   });
 
@@ -2743,6 +2959,106 @@ describe('DrawingGridComponent', () => {
 
       expect(dismissFailedConversionSummarySpy).toHaveBeenCalled();
       expect(component.isConversionPopoverVisible).toEqual(false);
+    });
+  });
+
+  describe('isBusy$ state', () => {
+    beforeEach(() => {
+      drawingsFacade.busy$ = of(false);
+      (drawingsFacade.isScaleChangeInProgress$ as BehaviorSubject<boolean>).next(false);
+    });
+
+    it('should be true when isScaleChangeInProgress$ is true', (done) => {
+      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(true);
+
+      createComponent();
+
+      component.isBusy$.pipe(take(1)).subscribe({
+        next: (isBusy) => {
+          expect(isBusy).toBe(true);
+          done();
+        },
+        error: (err) => {
+          fail('Should not error: ' + err);
+          done();
+        },
+      });
+    });
+
+    it('should be false when all observables are false', (done) => {
+      drawingsFacade.busy$ = of(false);
+      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(false);
+
+      createComponent();
+      component['isExportInProgress$'].next(false);
+
+      component.isBusy$.pipe(take(1)).subscribe({
+        next: (isBusy) => {
+          expect(isBusy).toBe(false);
+          done();
+        },
+        error: (err) => {
+          fail('Should not error: ' + err);
+          done();
+        },
+      });
+    });
+
+    it('should be true when busy$ is true regardless of isScaleChangeInProgress', (done) => {
+      drawingsFacade.busy$ = of(true);
+      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(false);
+
+      createComponent();
+
+      component.isBusy$.pipe(take(1)).subscribe({
+        next: (isBusy) => {
+          expect(isBusy).toBe(true);
+          done();
+        },
+        error: (err) => {
+          fail('Should not error: ' + err);
+          done();
+        },
+      });
+    });
+
+    it('should be true when isExportInProgress$ is true regardless of isScaleChangeInProgress', (done) => {
+      drawingsFacade.busy$ = of(false);
+      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(false);
+
+      createComponent();
+      component['isExportInProgress$'].next(true);
+
+      component.isBusy$.pipe(take(1)).subscribe({
+        next: (isBusy) => {
+          expect(isBusy).toBe(true);
+          done();
+        },
+        error: (err) => {
+          fail('Should not error: ' + err);
+          done();
+        },
+      });
+    });
+
+    it('should combine multiple busy states correctly', (done) => {
+      drawingsFacade.busy$ = of(true);
+      drawingsFacade.isScaleChangeInProgress$ = new BehaviorSubject(true);
+
+      createComponent();
+
+      component['isExportInProgress$'].next(true);
+
+      component.isBusy$.pipe(take(1)).subscribe({
+        next: (isBusy) => {
+          expect(isBusy).toBe(true);
+          done();
+        },
+        error: (err) => {
+          fail('Should not error: ' + err);
+          done();
+        },
+      });
     });
   });
 });

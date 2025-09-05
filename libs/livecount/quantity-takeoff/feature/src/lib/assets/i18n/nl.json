@@ -7,6 +7,8 @@
     "count": "Aantal"
   },
   "itemTypes": {
+    "importItemTypesHeader": "Itemtypen importeren",
+    "selectAllCheckbox": "Alles selecteren",
     "other": "Overig",
     "beam": "Balk",
     "column": "Kolom",
@@ -31,6 +33,8 @@
   },
   "addTakeoff": {
     "addTakeoffButtonText": "Hoeveelheid toevoegen",
+    "cancel": "Annuleren",
+    "commit": "Toepassen",
     "addTakeoffPanel": {
       "panelHeader": "Nieuw item met hoeveelheid",
       "itemDescription": "Itembeschrijving",
@@ -49,7 +53,8 @@
     "defineTakeoffItemsHeader": "Items definiëren",
     "description": "Groepeer elementen uit het model op basis van hun gedeelde eigenschapswaarden. <b>Eigenschappen moeten worden geactiveerd</b> in 'Eigenschappen en kolommen beheren' voordat ze kunnen worden gebruikt om clusters van items te definiëren.",
     "cancel": "Annuleren",
-    "applyChanges": "Wijzigingen toepassen"
+    "applyChanges": "Wijzigingen toepassen",
+    "warningMessage": "At least one property must be selected"
   },
   "deleteTakeoff": {
     "deleteItem": "Item verwijderen",
@@ -59,7 +64,7 @@
     "deleteTakeoffMessage":"Met deze actie wordt het item samen met de bijbehorende element(en) en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?",
     "delete":"Ja, verwijderen",
     "deleteTakeoffElementMessage":"Met deze actie wordt het element en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?",
-    "deleteOnlyRemainingElementMessage ":"Als u het enige element binnen een item verwijdert, worden ook het item en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?"
+    "deleteOnlyRemainingElementMessage":"Als u het enige element binnen een item verwijdert, worden ook het item en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?"
   },
   "takeoffManager": {
     "noDataClearFiltersText": "Er zijn geen items om weer te geven. Wis de filters."
@@ -84,6 +89,11 @@
   "downloadTakeoffData": {
     "tooltip": "Gegevens downloaden",
     "label": "Takeoff Items"
+  },
+  "publishTakeoffData": {
+    "tooltip": "Gegevens synchroniseren voor WinEst",
+    "successMessage": "Gegevens succesvol gesynchroniseerd",
+    "failureMessage": "Gegevens konden niet worden gesynchroniseerd"
   },
   "varies": "Varieert",
   "cancel": "Annuleren"

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { BomListGridConfig } from './bom-list-grid-config';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { BomListGridColumnDefinition } from './bom-list-grid-column-definition';
 import {createGridOptions} from "@hcworkspace/shared/user-interface/mep-grid";
 

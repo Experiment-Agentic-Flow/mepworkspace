@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserCultureLang } from '@jsverse/transloco';
 import { dxToolbarItem } from 'devextreme/ui/toolbar';
 
 @Component({

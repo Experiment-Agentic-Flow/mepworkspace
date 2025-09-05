@@ -19,7 +19,7 @@ namespace hcui_e2e.Helpers.Typicals
     private AuditTrailHelper _auditTrailHelper;
     private int index = 1;
     private int[] xyCoords = { 0, 0, 500, 0 };
-   
+
     public TypicalsHelper(TypicalsPage typicalsPage, AuditTrailPage auditTrailPage, Spinners spinners, WaitHelper waitHelper, Toast toastPage,AuditTrailHelper auditTrailHelper)
     {
       _typicalsPage = typicalsPage;
@@ -173,7 +173,7 @@ namespace hcui_e2e.Helpers.Typicals
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
     }
- 
+
     public void CreateTypical(List<int> listOfItemIndex, EstimateLineItemData typicalsData, string wbsTag)
     {
       SelectItemsAndOpenCreateTypicalDialog(listOfItemIndex);
@@ -221,6 +221,34 @@ namespace hcui_e2e.Helpers.Typicals
     {
       _typicalsPage.ClickOnMultipleLineItemByIndex(listOfItemIndex);
       _typicalsPage.ClickOnDeleteIcon();
+    }
+
+    public void DeleteLengthItemsWithBendsFromCreateTypicalDialogAndCreateATypical(EstimateLineItemData typicalsData, int noOfItemsToDelete)
+    {
+      _typicalsPage.EnterTypicalName(typicalsData.TypicalName);
+      _typicalsPage.SelectWBSCategory("Area");
+      _typicalsPage.WaitForWbsGridToBeVisible();
+      _typicalsPage.EnterQuantityForWbsTag("Area 1", typicalsData.Quantity);
+       DeleteItemFromTypicalItemsGrid(0, noOfItemsToDelete);
+      _typicalsPage.ClickCreateButton();
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+      _toastPage.WaitForToastSuccessToBeVisible();
+      _toastPage.WaitForToastSuccessToBeInvisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+    }
+
+    public void VerifyEditTypicalDialogBasedOnIndex(EstimateLineItemData typicalsData, string wbsCategory, string wbsTag, EstimateLineItemData estimateLineItemData,int rowindex)
+    {
+      _typicalsPage.ClickEditTypicalIcon();
+      _typicalsPage.WaitForItemsGridToBeVisible();
+      Assert.Equal(typicalsData.TypicalName, _typicalsPage.ReturnTypicalName());
+      Assert.Equal(wbsCategory, _typicalsPage.ReturnSelectedWbsCategory());
+      Assert.Equal(typicalsData.Quantity, _typicalsPage.ReturnQuantityForWbsTag(wbsTag));
+      Assert.Equal(estimateLineItemData.ItemDescription, _typicalsPage.ReturnTextForItemDescription(rowindex));
+      Assert.Equal(estimateLineItemData.NetPrice, _typicalsPage.ReturnTextForNetPrice(rowindex));
+      Assert.Equal(estimateLineItemData.TotalPrice, _typicalsPage.ReturnTextForTotalPrice(rowindex));
     }
   }
 }

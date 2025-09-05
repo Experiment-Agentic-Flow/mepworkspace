@@ -1,6 +1,7 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import {
+  AISchedule,
   CalculationBaseType,
   CreateAssemblyRequest,
   ItemSourceType,
@@ -10,6 +11,7 @@ import {
 import { AssembliesService } from './assemblies.service';
 import { AssembliesHelper } from './assemblies-helper.spec';
 import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { UpdateAssemblyRequest } from '../models/update-assembly-request';
 
 describe('AssembliesService', () => {
   beforeEach(() => {
@@ -173,6 +175,49 @@ describe('AssembliesService', () => {
     });
   });
 
+   describe('orchestrateUpdateAssembly', () => {
+    it('should call updateAssembly', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const updateRequest = <any>{
+        assemblyId: '1345679',
+        listId: 'dummyListId',
+        description: 'dummyDescription',
+      };
+
+      const result = [];
+      assembliesService.orchestrateUpdateAssembly(updateRequest).subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://assemblies.service/assemblyorchestrator/UpdateAssembly');
+      request.flush('');
+      expect(request.request.method).toEqual('POST');
+      expect(result.length).toEqual(1);
+    });
+  });
+
+  describe('orchestrateCreateAssembly', () => {
+    it('should call CreateAssembly', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const updateRequest = <any>{
+        assemblyId: '1345679',
+        listId: 'dummyListId',
+        description: 'dummyDescription',
+      };
+
+      const result = [];
+      assembliesService.orchestrateCreateAssembly(updateRequest).subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://assemblies.service/assemblyorchestrator/CreateAssembly');
+      request.flush('');
+      expect(request.request.method).toEqual('POST');
+      expect(result.length).toEqual(1);
+    });
+  });
+
+
   describe('editAssembly', () => {
     it('should call put method on files', () => {
       const replaceAssemblyRequest: ReplaceAssemblyRequest = {
@@ -246,5 +291,20 @@ describe('AssembliesService', () => {
     expect(testRequest.request.body).toEqual({ lowerBoundId: 'lowerBoundId', upperBoundId: 'upperBoundId', destinationListId: 'destinationListId' });
     expect(testRequest.request.method).toEqual('POST');
     expect(emits[0]).toBeTruthy();
+  });
+
+   describe('getDesignationUsageCount', () => {
+    it('should get designation usage count', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const assembliesService: AssembliesService = TestBed.inject(AssembliesService);
+
+      const result = [];
+      assembliesService.getDesignationUsageCount('designationId').subscribe((res) => result.push(res));
+
+      const request = httpTestingController.expectOne('http://assemblies.service/designations/usage-count/designationId');
+      request.flush('');
+      expect(request.request.method).toEqual('GET');
+      expect(result.length).toEqual(1);
+    });
   });
 });

@@ -1,3 +1,4 @@
+import { take } from 'rxjs';
 import {
     SnackbarService,
     ViewState,
@@ -36,17 +37,19 @@ import {
   EstimateItemParentHeader,
 } from '../../../data/EstimateItem';
 import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
-import { Estimate } from '../../../data/Estimate';
+import { Estimate, LabEqRateTable } from '../../../data/Estimate';
 import { EstimateDataSource } from '../../../data/EstimateDataSource';
-import { TranslocoService } from '@ngneat/transloco';
-import { RowCellCommandExecuter } from './rowcell-command-executer';
+import { TranslocoService } from '@jsverse/transloco';
+import { RowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
-import { LabEqRateTable } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/containers/labeqratetable/labeqratetable-viewrec-manager";
 import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { ModifyCellsCommand } from './modify-cells-command';
+import { ModalAdapterIds } from '../../estimate/modal-adapter-ids';
 
 export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
   private readonly _modalAdapters: ModalAdapter[];
   parentItemId: string;
+  private modifyCellsCommand: ModifyCellsCommand;
 
   constructor(
     viewState: ViewState,
@@ -233,9 +236,7 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
       // isSingleCell means cells.length === 1
       const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
       const col = this.viewState.getColumnAtIndex(cells[0].colIndex);
-      if (ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimatingEntity) {
-        canDelete = row.dataItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellDelete);
-      }
+      canDelete = this.cellCanBeDeleted(row, col);
     }
 
     if (state) 
@@ -243,6 +244,16 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
     return canDelete;
   }
+
+  cellCanBeDeleted(row: ViewRow, column: ColumnInfo): boolean {
+    let canDelete = false;
+    if (column && ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimatingEntity) {
+      canDelete = row.dataItem.fieldChangeAllowed(column.fieldName, ChangeMethod.CellDelete);
+    }
+
+    return canDelete;
+  }
+
 
   public queryClipboardCut(state: CommandState, arg?: any): boolean {
     // initially disabled
@@ -281,13 +292,20 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
       const row = this.viewState.viewTable.getRowByIndex(cells[0].rowIndex);
       const col = this.viewState.getColumnAtIndex(cells[0].colIndex);
-      if (ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimatingEntity) {
-        canCut = row.dataItem.fieldChangeAllowed(col.fieldName, ChangeMethod.CellCut);
-      }
+      canCut = this.cellCanBeCut(row, col);
     }
 
     if (state) 
       state.isDisabled = !canCut;
+
+    return canCut;
+  }
+
+  cellCanBeCut(row: ViewRow, column: ColumnInfo): boolean {
+    let canCut = false;
+    if (column && ViewRow.isDataItemRow(row) && row.dataItem instanceof EstimatingEntity) {
+      canCut = row.dataItem.fieldChangeAllowed(column.fieldName, ChangeMethod.CellDelete);
+    }
 
     return canCut;
   }
@@ -784,6 +802,29 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     }
 
     return pasteCompleted;
+  }
+
+
+  doBatchEndClipboardDelete(changeMethod: ChangeMethod ) {
+      const deleteWasCut: boolean = (changeMethod === ChangeMethod.RowCut);
+      this.viewState.viewRecManager.batchChangeEnd(ChangeType.Delete, changeMethod, (count: number) => this.batchDeleteCompleted(count, deleteWasCut));
+  }
+
+  batchDeleteCompleted(count: number, deleteWasCut: boolean) {
+      if (!deleteWasCut) {
+          console.log("DEV TODO: removeApplyToMark. 2 ways of delete: Trashcan or More.Delete, each w/ different impl., hence the former not calling removeApplyToMark")
+      }
+      if (this.snackbarService && !deleteWasCut) {
+          const message = this.translation.translate<string>("estimates.snackbar.estimateItemDeletedSuccess", { value: count });
+          this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Success, message, SnackbarEntryActionType.None);
+      }
+  }
+
+  batchAddCompleted(count: number) {
+      if (this.snackbarService) {
+          const message = this.translation.translate<string>("estimates.snackbar.estimateItemAddedSuccess", { value: count });        
+          this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Success, message, SnackbarEntryActionType.None);
+      }
   }
 
   public checkAndPasteValueToCell(estimate: Estimate, entryOrString: SpreadsheetClipboardCell | string): boolean {
@@ -1387,36 +1428,25 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
     const viewState = this.viewState;
     const vrm = viewState.viewRecManager as EstimateViewRecManager;
-    let addNewCompleted = false;
-    let estimate = vrm.viewRecParent as Estimate;
-
+    const estimate = vrm.viewRecParent as Estimate;
     const estimateItem = new EstimateItem(estimate, estimate.getNewRecordId())
+    
     estimateItem.order = estimate.getNextEstimateItemOrder();
     estimateItem.description = this.translation.translate("estimates.estimate.newItemDefaultDescription");
-    EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem]);
+    
     if (vrm.estimateDataAccess) {
-      vrm.estimateDataAccess.addItem(estimateItem.typeId, estimateItem, ChangeMethod.RowPaste);
-      const trackableChangeAdd = new TrackableChangeAddRecord(estimateItem, ChangeMethod.RowPaste);
-      vrm.trackableChangeHappened(trackableChangeAdd);
+      vrm.estimateDataAccess.ecNotifier.itemsAddFailed$.pipe(take(1)).subscribe((error) => {
+        this.addNewFailed(estimateItem.id, error)
+      });
 
-      this.undoRedoStack.addChange(trackableChangeAdd, vrm.uiContext);
-      addNewCompleted = true;
+      vrm.estimateDataAccess.ecNotifier.itemsAdded$.pipe(take(1)).subscribe((result) => {
+        this.addNewSuccess(estimateItem.id, result);
+      });
+
+    vrm.estimateDataAccess.addItem(estimateItem.typeId, estimateItem, ChangeMethod.RowPaste);
     }
 
-    viewState.gridDataHasChanged();
-
-    // This will cause the new view to be built according to whatever the viewInfo says
-    viewState.refreshGrid(ViewTableRowsChangedReason.rows, (rows: ViewRow[]) => {
-      if (rows.firstOrDefault(row => row.dataItem.id === estimateItem.id)) {
-        viewState.setSelectionByRowIdAndFieldName(estimateItem.id, EstimateItem.nameof("description"));
-        viewState.gridSelectedItemChangedHandler();
-      } else {
-        const message = this.translation.translate("estimates.snackbar.noAddedItemIsInView");
-        this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Warning, message, SnackbarEntryActionType.None);
-      }          
-    });
-
-    return addNewCompleted;
+    return true;
   }
 
   public queryAddNew(state: CommandState, arg?: any): boolean {
@@ -1427,10 +1457,76 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     return allow;
   }
 
+  addNewSuccess(estimateItemAddedId: string, result: { estimateId: string, trackableChanges: TrackableChangeAddRecord[]}) {
+    const viewState = this.viewState;
+    const vrm = viewState.viewRecManager as EstimateViewRecManager;    
+    const estimate = vrm.viewRecParent as Estimate;
+    const trackableChangeAdd = result.trackableChanges[0];
+
+    if (result.estimateId === estimate.id && trackableChangeAdd.idOfRecord === estimateItemAddedId) {
+      const estimateItem = trackableChangeAdd.addedRecord as EstimateItem;
+      
+      EstimateDataSource.addEstimateItemsToEstimate(estimate, [estimateItem]);
+  
+      vrm.trackableChangeHappened(trackableChangeAdd);
+
+      this.undoRedoStack.addChange(trackableChangeAdd, vrm.uiContext);
+  
+      viewState.gridDataHasChanged();
+
+      // This will cause the new view to be built according to whatever the viewInfo says
+      viewState.refreshGrid(ViewTableRowsChangedReason.rows, (rows: ViewRow[]) => {
+        if (rows.firstOrDefault(row => row.dataItem.id === estimateItem.id)) {
+          viewState.setSelectionByRowIdAndFieldName(estimateItem.id, EstimateItem.nameof("description"));
+          viewState.gridSelectedItemChangedHandler();
+          viewState.setFocusOnGrid();
+        } else {
+          const message = this.translation.translate("estimates.snackbar.noAddedItemIsInView");
+          this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Warning, message, SnackbarEntryActionType.None);
+        }          
+      });
+    }
+  }
+
+  addNewFailed(estimateItemId: string, error: {estimateId: string, trackableChanges: TrackableChangeAddRecord[]}) {
+    const viewState = this.viewState;
+    const vrm = viewState.viewRecManager as EstimateViewRecManager;    
+    const estimate = vrm.viewRecParent as Estimate;
+    const trackableChangeAdd = error.trackableChanges[0];
+
+    if (error.estimateId === estimate.id && trackableChangeAdd.idOfRecord === estimateItemId) {
+      const message = this.translation.translate("errorMessageForServiceFailures.creatingItem");
+      this.snackbarService.show("twineworkspace-estimates", SnackbarEntryMessageType.Error, message, SnackbarEntryActionType.None);
+    }
+  }
+
+
   isReadOnlyEstimate(): boolean {
     const viewState = this.viewState;
     const vrm = viewState.viewRecManager as EstimateViewRecManager;
     const estimate = vrm.viewRecParent as Estimate;
     return estimate && estimate.readOnly;
   }
+  
+  //=============================================================================
+  // queryModifyCells: Query handler for ModifyCells
+  //=============================================================================
+  public queryModifyCells(state: CommandState, arg?: any): boolean {
+    if ( ! this.modifyCellsCommand) {
+      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.translation, this._modalAdapters);
+    }
+    
+    return this.modifyCellsCommand.queryCommand(state, arg);
+  }
+
+  //=============================================================================
+  // executeModifyCells : Execute handler for ModifyCells
+  //=============================================================================
+  public executeModifyCells(arg?: any): boolean {
+    if ( ! this.modifyCellsCommand) {
+      this.modifyCellsCommand = new ModifyCellsCommand(this.viewState, this.undoRedoStack, this.translation, this._modalAdapters);
+    }
+    
+    return this.modifyCellsCommand.executeCommand(arg);
+  }  
 }

@@ -26,7 +26,6 @@ export const environment = {
   formulaEngineURI: 'https://dev-services.mepdevelopment.net/formulas', // 'https://localhost:56517/formulas',
   estimateTotalsURI: 'https://dev-services.trimbleplatform.ninja/estimatetotals', // 'https://localhost:55043/estimatetotals'
   estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem', // 'https://localhost:49791/constructestimateitem',
-  drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   get drawingCompareSettings() {
     return {
       drawingCompareAutoURI: 'https://cloud.dev.api.trimblecloud.com/manta/drawing-compare-auto/v1.0',

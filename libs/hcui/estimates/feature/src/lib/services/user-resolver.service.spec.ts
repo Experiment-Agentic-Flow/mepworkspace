@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { UserResolverService } from './user-resolver.service';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('UserResolverService', () => {
-  const stateServiceStub = <any>{
+  const authenticateApiStub = <any>{
     userName$: of('smokey'),
   };
 
@@ -12,7 +12,7 @@ describe('UserResolverService', () => {
     await TestBed.configureTestingModule({
       imports: [],
       declarations: [],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
+      providers: [{ provide: AuthenticateApi, useFactory: () => authenticateApiStub }],
     }).compileComponents();
   });
 

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { PropertiesConfigurationService } from './properties-configuration.service';
 import { MeasurementType, UnitConversionService } from './unit-conversion.service';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('PropertiesConfigurationService', () => {
   let service: PropertiesConfigurationService;

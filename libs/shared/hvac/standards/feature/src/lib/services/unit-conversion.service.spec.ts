@@ -1,6 +1,6 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
 import { MeasurementType, UnitConversionService } from './unit-conversion.service';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { of } from 'rxjs';
 import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 

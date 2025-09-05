@@ -152,11 +152,20 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     ) {
       return;
     }
+
     const circuitsLabels = (this.dockedState.checkBoxConfigs || [])
       .filter((config) => config && config.order !== undefined && config.label !== undefined)
       .sort((a, b) => a.order - b.order)
       .map((config) => config.label)
       .join('_');
+
+    // Set value 0 for the options that are undefined, null or empty string
+    const cableTrayNumberText = (this.dockedState.cableTrayNumberText || []).map(option => ({
+      ...option,
+      value:
+        option.value === undefined || option.value === null ||
+        (typeof option.value === 'string' && option.value === '') ? 0 : option.value
+    }));
 
     const dockableDrawingObjectProperties: DockableDrawingObject = {
       systemSelected: this.dockedState.selectedSystem,
@@ -166,7 +175,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       isProcessOnlyFitting: this.dockedState.onlyFittingProcess,
       isSysQueConnectOn: this.categoryFacade.getSysqueConnectState(),
       isHangerNeeded: this.dockedState.isHangerNeeded,
-      cableTrayNumberText: this.dockedState.cableTrayNumberText,
+      cableTrayNumberText: cableTrayNumberText,
       projectName: this.dockedState.projectName,
       panelName: this.dockedState.panelName,
       wireFillSpec: this.dockedState.wirefillSpec,
@@ -256,8 +265,16 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     }
     
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
-    this.isLicenseValid = this.dockedState.isLicenseValid;
-    this.releaseVersion = this.dockedState.releaseVersion;
+
+    if (!this.dockedState.releaseVersion) {
+        const releaseVersionLicenseStatus = this.categoryFacade.getLocalStorage(GlobalConstants.DOCK_RELEASE_VERSION_LICENSE_STATUS);
+            this.releaseVersion = releaseVersionLicenseStatus.releaseVersion;
+            this.isLicenseValid = releaseVersionLicenseStatus.isLicenseValid;
+    } else {
+        this.releaseVersion = this.dockedState.releaseVersion;
+        this.isLicenseValid = this.dockedState.isLicenseValid;
+    }
+    
     if (this.dockedState.categoryList && this.dockedState.categoryList.length > 0) {
       this.defaultCategory = this.dockedState.categoryList[0].tabName;
     } 
@@ -374,6 +391,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
       case GlobalConstants.ReportIssue: {
+        if(!this.isReportIssueDisabled(GlobalConstants.ReportIssue))
         this.categoryFacade.showReportIssue(item.id).subscribe();
         break;
       }
@@ -567,6 +585,8 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
     }
+
+    this.cdr.markForCheck();
   }
 
   public casesEnableOrDisable(): void {

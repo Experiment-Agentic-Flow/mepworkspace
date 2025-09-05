@@ -2,10 +2,10 @@ import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
-import { ChoiceSelected, ChooseBoxComponent, ChooseBoxData } from './choosebox.component';
+import { ChoiceSelected, ChooseBoxAccept, ChooseBoxComponent, ChooseBoxData, ChooseBoxSelection } from './choosebox.component';
 import { BsComboBoxComponent } from '../bs-combobox/bs-combobox.component';
 import { UiCommonModule } from '../../ui-common.module';
 
@@ -158,9 +158,19 @@ describe('ChooseBoxComponent', () => {
     sub.unsubscribe();
   });
 
-  // it('Coverage', () => {
-  //   expect(component.initializeSelections()).toBeUndefined();
-  //   const data = new ChooseBoxData();
-  //   component.initialize(data, true);
-  // })
+  it('should init', () => {
+    let chooseBoxData = new ChooseBoxData();
+    chooseBoxData.listNames = [];
+    chooseBoxData.placeholders = [];
+    chooseBoxData.lists = [];
+    chooseBoxData.data = [];
+    chooseBoxData.selections = [];
+    let chooseBoxSelection = {} as ChooseBoxSelection;
+    let chooseBoxAccept = {} as ChooseBoxAccept;
+
+    component.init({chooseBoxData: chooseBoxData, chooseBoxSelection: chooseBoxSelection, chooseBoxAccept: chooseBoxAccept})
+
+    expect(component.chooseBoxAccept).toBe(chooseBoxAccept);
+    expect(component.chooseBoxSelection).toBe(chooseBoxSelection);
+  });
 });

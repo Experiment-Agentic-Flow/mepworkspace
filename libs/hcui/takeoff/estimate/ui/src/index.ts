@@ -8,3 +8,4 @@ export * from './lib/components/templates/size-edit-cell-template/size-edit-cell
 export * from './lib/components/takeoff-item-basic-detail/takeoff-item-basic-detail.component';
 export * from './lib/components/takeoff-item-basic-detail/takeoff-item-basic-detail.model';
 export * from './lib/components/templates/replace-size-header-cell-template/replace-size-header-cell-template.component';
+export * from './lib/components/models/takeoff-containers-storage-model';

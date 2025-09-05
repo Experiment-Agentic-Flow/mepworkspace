@@ -6,21 +6,20 @@ import { CostType } from "@hcworkspace/ecui/shared/cost-types/data-access";
 import { CostLibraryItemService, ItemDto, Item as CLItem, Cost as CLCostItem, CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { RecalcOnChanges } from "./recalc-on-changes";
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ConversionUnitKey, CostItem as EstimateCostItem, CostItemValueToTextMaps, AdjustmentMethod } from "libs/ecui/shared/estimates/feature/src/lib/data/CostItem";
 import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem";
 import { DataEntryLogic, DataEntryInfo } from '../data-entry/data-entry-logic';
-import { TextInputLogicMode } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
+import { TextInputLogicMode } from  "@hcworkspace/ecui/ui-common";
 import { TextInputRules } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataEntryMode } from '@hcworkspace/ecui/utils-common-model';
 import { TranslationLanguageChanged, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService } from "@hcworkspace/ecui/ui-common";
-import { Item, ItemRow, ItemUpdate, RecalcedChanges } from "libs/ecui/shared/cost-library/feature/src/lib/item-row";
+import { Item, ItemRow, ItemUpdate, RecalcedChanges } from "@hcworkspace/ecui/shared/cost-library/feature";
 import { LabEqCrewDto, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { ChooseCrewResult } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
-import { LabEqService } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/utils/labeq-service";
+import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Component({
     selector: "item-form-cost-row",
@@ -58,8 +57,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     
     constructor(public itemService: CostLibraryItemService,
         private readonly translation: TranslocoService,
-        private readonly _snackbarService: SnackbarService,
-        private labeqService: LabEqService) {
+        private readonly _snackbarService: SnackbarService) {
         this.prodUnits = [{ id: ConversionUnitKey.TimePerQty, name: "Time/Qty" },
         { id: ConversionUnitKey.QtyPerTime, name: "Qty/Time" }];
         this.label = "";
@@ -225,7 +223,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                 if (addThisColumn) {
                     let value = FieldUtils.getFieldValue(this.costItem, entry.fieldName);
 
-                    if (value === undefined) {
+                    if (value == undefined) {
                         value = DataTypeUtils.defaultValueFromDataType(entry.dataType);
                     }
                     if (entry.fieldName === FieldPath.nameof<CLCostItem>("unit")) {
@@ -254,7 +252,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
                     if (isJcc) {
                         this.setupJobCostCategory(logic);
                     } else if (entry.fieldName === FieldPath.nameof<CLCostItem>("unit")) {
-                        logic.setUpUnits(this.itemRow.collections.units);
+                        logic.setUpUnitAutoComplete(this.itemRow.collections.units);
                     } else if (entry.fieldName === FieldPath.nameof<CLCostItem>("conversionUnit")) {
                       this.setUpProdUnits(logic);
                     } else if (entry.fieldName === FieldPath.nameof<EstimateCostItem>("costAdjustmentMethod")) {
@@ -372,7 +370,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
         }
 
         let oldValue = FieldUtils.getFieldValue(this.costItem, fieldName);
-        if (oldValue === undefined)
+        if (oldValue == undefined)
             oldValue = DataTypeUtils.defaultValueFromDataType(dataType);
 
         if (oldValue !== newValue) {
@@ -547,7 +545,7 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
     setUpAdjustmentMethods(logic: DataEntryLogic) {
       const costItem: EstimateCostItem = this.costItem as unknown as EstimateCostItem;
       if (logic && logic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox) {
-        logic.comboBoxSource = logic.dataEntryInfo.valueToTextMap.map(vtt => { return { id: vtt.value.toString(), name: vtt.text}});
+        logic.comboBoxSource = logic.dataEntryInfo.valueToTextMap ? logic.dataEntryInfo.valueToTextMap.map(vtt => { return { id: vtt.value.toString(), name: vtt.text}}) : [];
         logic.comboBoxSelectedId = costItem?.costAdjustmentMethod ? costItem.costAdjustmentMethod.toString() : AdjustmentMethod.Multiply.toString();
       }
   }
@@ -659,6 +657,18 @@ export class ItemFormCostRowColumns {
         { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("unitCost"), "dataType": DataType.Number, format: "Nc", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
     ];
 
+    // order appropriate for the CL equipment
+    static genericColInfosCostLibEquipment = [
+        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("conversionByUnit"), "dataType": DataType.Number, "format": "V8", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("conversionUnit"), "dataType": DataType.String, format: "", align: "center", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
+        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("code"), "dataType": DataType.String, format: "", align: "left", "width": 150, "dataEntryMode": DataEntryMode.TextInput, "isReadOnly" : true },
+        // When we implement Equipment pieces, fleets and rate tables, we will need this button, so commenting it out for now. See MEPTW-5792
+        //{ "fieldDisplayName": "", "fieldName": ItemFormCostRowComponent.selectCrewButtonFieldName, align: "right", "width": 150, "height": 37, "dataEntryMode": DataEntryMode.Button },
+        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("rate"), "dataType": DataType.Number, format: "Nc", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+        { "fieldDisplayName": "Job Cost Category", "fieldName": "jobCostCategory", "dataType": DataType.Object, align: "left", "width": 150, "dataEntryMode": DataEntryMode.ComboBox },
+        { "fieldDisplayName": "", "fieldName": FieldPath.nameof<CLCostItem>("unitCost"), "dataType": DataType.Number, format: "Nc", align: "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
+    ];
+
     // order appropriate for estimate material
     static genericColInfosEstMat = [
         { "fieldDisplayName": "", "fieldName": EstimateCostItem.nameof("rate"), "dataType": DataType.Number, "format": "Nc", "align": "right", "width": 150, "dataEntryMode": DataEntryMode.TextInput },
@@ -742,6 +752,8 @@ export class ItemFormCostRowColumns {
                 genericColInfos = ItemFormCostRowColumns.genericColInfosCostLibMat;
             else if (ItemFormCostRowColumns.isLaborCostType(costType))
                 genericColInfos = ItemFormCostRowColumns.genericColInfosCostLibLabor;
+            else if (ItemFormCostRowColumns.isEquipmentCostType(costType))
+                genericColInfos = ItemFormCostRowColumns.genericColInfosCostLibEquipment;
           } else {
               genericColInfos = ItemFormCostRowColumns.genericColInfosEst;
               if (ItemFormCostRowColumns.isMaterialCostType(costType))
@@ -799,6 +811,10 @@ export class ItemFormCostRowColumns {
 
     static isLaborCostType(costType: CostType): boolean {
         return costType.costCategory === CostCategory.Labor;
+    }
+
+    static isEquipmentCostType(costType: CostType): boolean {
+        return costType.costCategory === CostCategory.Equipment;
     }
 }
 

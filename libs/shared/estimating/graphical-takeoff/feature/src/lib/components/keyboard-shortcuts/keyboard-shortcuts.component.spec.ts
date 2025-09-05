@@ -66,9 +66,23 @@ describe('KeyboardShortcutsComponent', () => {
 
     expect(toolHotkeyService.addOrReplaceHotkey).toHaveBeenCalled();
 
-    const hotKey: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[(toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1][0];
+    const hotKey: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[
+      (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1
+    ][0];
     hotKey.callback(new KeyboardEvent('keydown'), 'ctrl+c');
     expect(callback).toHaveBeenCalled();
+  });
+
+  it('should not add initial hotkeys from dataSource if combo is undefined', () => {
+    const callback = jest.fn();
+    const data: KeyboardShortcutData = {
+      callback,
+      combo$: of(undefined),
+      description: 'copy',
+    };
+    createComponent([data]);
+
+    expect(toolHotkeyService.addOrReplaceHotkey).not.toHaveBeenCalled();
   });
 
   it('should replace hotkeys when combo changes', () => {
@@ -81,13 +95,17 @@ describe('KeyboardShortcutsComponent', () => {
     };
     createComponent([data]);
 
-    const hotkey1: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[(toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1][0];
+    const hotkey1: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[
+      (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1
+    ][0];
 
     combo$.next('ctrl+c');
 
     expect(hotkeysService.remove).toHaveBeenCalledWith(hotkey1);
 
-    const hotKey2: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[(toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1][0];
+    const hotKey2: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[
+      (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1
+    ][0];
     hotKey2.callback(new KeyboardEvent('keydown'), 'ctrl+c');
     expect(callback).toHaveBeenCalled();
   });
@@ -102,7 +120,9 @@ describe('KeyboardShortcutsComponent', () => {
     };
     createComponent([data]);
 
-    const hotkey1: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[(toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1][0];
+    const hotkey1: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[
+      (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1
+    ][0];
 
     const newCombo$ = new BehaviorSubject<string>('ctrl+c');
     fixture.componentRef.setInput('dataSource', [{ ...data, combo$: newCombo$ }]);
@@ -110,7 +130,9 @@ describe('KeyboardShortcutsComponent', () => {
 
     expect(hotkeysService.remove).toHaveBeenCalledWith(hotkey1);
 
-    const hotKey2: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[(toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1][0];
+    const hotKey2: Hotkey = (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls[
+      (toolHotkeyService.addOrReplaceHotkey as jest.Mock).mock.calls.length - 1
+    ][0];
     hotKey2.callback(new KeyboardEvent('keydown'), 'ctrl+c');
     expect(callback).toHaveBeenCalled();
   });

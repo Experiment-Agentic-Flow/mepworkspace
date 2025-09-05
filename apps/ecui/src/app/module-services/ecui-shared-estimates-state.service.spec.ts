@@ -1,6 +1,8 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -17,9 +19,25 @@ describe('EcuiSharedEstimatesStateService', () => {
     saveUserSettings(settings) {},
   };
 
+  const sharedGraphicalTakeoffSettingsStateServiceStub = <any>{
+    userSettings$: of(),
+  };
+
+  let sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi;
+
+  sharedGraphicalTakeoffSettingsApi = MockService(SharedGraphicalTakeoffSettingsApi, {
+    get graphicalTakeoffSettings$() {
+      return of();
+    },
+    get graphicalTakeoffSettings() {
+      return signal({});
+    },
+  });
+  spyOnAllFunctions(sharedGraphicalTakeoffSettingsApi);
+
   beforeEach(() => {
     sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade, {
-      graphicalTakeoffSettings$: of({}),
+      graphicalTakeoffSettings$: of({} as any),
     });
 
     annotationsFacade = MockService(AnnotationsFacade);
@@ -31,8 +49,8 @@ describe('EcuiSharedEstimatesStateService', () => {
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SharedUserSettingsFacade, userFactory: () => sharedUserSettingsFacadeStub },
         {
-          provide: SharedGraphicalTakeoffSettingsFacade,
-          useValue: sharedGraphicalTakeoffSettingsFacade,
+          provide: SharedGraphicalTakeoffSettingsApi,
+          useValue: sharedGraphicalTakeoffSettingsApi,
         },
       ],
     });

@@ -1,5 +1,5 @@
-@import 'trimbleThemes/core/colors.scss';
-@import 'trimbleThemes/core/font.scss';
+@use 'trimbleThemes/core/colors.scss' as *;
+@use 'trimbleThemes/core/font.scss' as *;
 
 #setJobErrorContainer {
   display: flex;

@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule } from "@ngneat/transloco";
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { TranslocoTestingModule } from "@jsverse/transloco";
+import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
 import { KeyboardEventKey } from '../../common/keyboard';
 import { ChipLiteDeleteComponent } from './chip-lite-delete.component';
 

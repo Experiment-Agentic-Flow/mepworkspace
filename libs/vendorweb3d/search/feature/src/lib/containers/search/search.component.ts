@@ -1,4 +1,13 @@
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+} from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Observable, skip, Subject, takeUntil, take, combineLatest, filter } from 'rxjs';
 import { ProductSelectionService } from '../../services/product-selection.service';
@@ -7,7 +16,6 @@ import { ProductsViewTypes, Filters, Schedule } from '@hcworkspace/vendorweb3d/s
 import {
   DEFAULT_SEARCH_PLACEHOLDER,
   PopupType,
-  Product,
   ProductDetails,
   SearchViewModes,
   DEFAULT_RECORD_COUNT,
@@ -35,6 +43,8 @@ import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { DownloadNotificationsService } from '../../services/download-notifications.service';
+import { ProductListItemComponent } from '../../components/products-list/product-list-item.component';
+import { ProductTileComponent } from '@hcworkspace/vendorweb3d/shared/feature';
 
 @Component({
   selector: 'mep-search',
@@ -44,8 +54,11 @@ import { DownloadNotificationsService } from '../../services/download-notificati
 })
 export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('treeContainer') treeContainer!: ElementRef;
+  @ViewChild('productContainer') productContainer!: ElementRef;
+  @ViewChildren('productComponent') productComponents!: QueryList<ProductListItemComponent | ProductTileComponent>;
 
   toggleTreeView: boolean;
+  isBasicTreeStructure: boolean = false;
   productsViewTypes = ProductsViewTypes;
   productsViewType: string = ProductsViewTypes.GridView;
   pageNumber = 1;
@@ -57,10 +70,11 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
   filtersState: FiltersState;
   transformedFilters: FilterParam[] = [];
-  items: Product[] = [];
+  items: ProductDetails[] = [];
   filtersData: Filters;
-  selectedProducts: Product[] = [];
+  selectedProducts: ProductDetails[] = [];
   productsPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
+  productsGlobalSelectionState: boolean | null; 
   hasExtendedAccess: boolean;
   productDetails$: Observable<ProductDetails>;
   areProductDetailsLoading$: Observable<boolean>;
@@ -72,6 +86,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   isConfirmDownloadPopupVisible$: Observable<boolean>;
   isReportFittingIssuesPopupVisible$: Observable<boolean>;
   isRequestStatusPopupVisible$: Observable<boolean>;
+  isDownloadInProgressPopupVisible$: Observable<boolean>;
   routePopupData: PopupState;
   treeContainerWidth: number = 0;
   resizeObserver: ResizeObserver;
@@ -79,6 +94,9 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   toastConfig: ToastConfig;
   Math = Math;
   isMaxSelectionReached: boolean;
+  recordCount = DEFAULT_RECORD_COUNT;
+  hasAlreadySelectedAll: boolean;
+  maxPageSizeCount = 10000;
 
   previousSelectedIndex: Record<number, number> = {};
 
@@ -104,7 +122,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToElementsResize();
     this.subscribeToFiltersData();
     this.searchControlService.setIgnoreToggle(false);
-    this.searchService.loadTreeData();
+    this.subscribeToToggleTreeViewBasicStructure();
+    this.searchService.loadTreeData(this.isBasicTreeStructure);
     this.setDefaultFilters();
     this.searchFacade.resetToggleTreeView();
     this.subscribeToToggleTreeView();
@@ -116,6 +135,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.subscribeToRouteFolderPopup();
     this.checkUserAccess();
     this.initDownloadNotifications();
+    this.initProductView();
 
     this.productDetails$ = this.productFacade.productDetails$;
     this.areProductDetailsLoading$ = this.productFacade.areProductDetailsLoading$;
@@ -127,6 +147,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isConfirmDownloadPopupVisible$ = this.popupControlService.showConfirmDownloadPopup;
     this.isReportFittingIssuesPopupVisible$ = this.popupControlService.showReportFittingIssuesPopup;
     this.isRequestStatusPopupVisible$ = this.popupControlService.showRequestStatusPopup;
+    this.isDownloadInProgressPopupVisible$ = this.popupControlService.showDownloadInProgressPopup;
   }
 
   /* istanbul ignore next */
@@ -141,21 +162,38 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   subscribeToProducts(): void {
-    this.searchFacade.allProducts$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
-      this.items = products.items;
-      this.totalResultCount = products.totalItems;
-      this.areProductsLoading = products.loading;
-      this.totalPages = products.totalPages;
-      this.productsPageSelectionState = this.selectionService.getProductsPageSelectionState(
-        this.items,
-        this.pageNumber
-      );
-    });
+    this.searchFacade.allProducts$
+      .pipe(
+        takeUntil(this.unsubscribe),
+        filter((products) => !products.loading)
+      )
+      .subscribe((products) => {
+        if (this.hasAlreadySelectedAll === false) {
+          this.searchFacade.selectProductsWithFiles(products.items);
+          const itemIds = this.items.map((item) => item.id);
+          this.areProductsLoading = products.loading;
+          this.selectionService.selectAllProductsOnPage(itemIds, this.pageNumber);
+          return;
+        }
+        this.items = products.items;
+        this.totalResultCount = products.totalItems;
+        this.areProductsLoading = products.loading;
+        this.totalPages = products.totalPages;
+        const itemIds = this.items.map((item) => item.id);
+        const selectedIdsOnPage = itemIds.filter((id) =>
+          this.selectedProducts.some((selectedProduct) => selectedProduct.id === id)
+        );
+
+        if (selectedIdsOnPage.length > 0) {
+          this.selectionService.selectAllProductsOnPage(selectedIdsOnPage, this.pageNumber);
+        }
+      });
   }
 
   subscribeToFilters(): void {
     this.searchFacade.filtersState$.pipe(takeUntil(this.unsubscribe)).subscribe((filtersState) => {
       this.transformedFilters = this.transformToFilters(filtersState);
+      this.hasAlreadySelectedAll = null;
       this.searchFacade.clearSelectedProductsWithFiles();
       this.selectionService.clearSelectedProductsPerPage();
       this.filtersState = filtersState;
@@ -171,11 +209,12 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       const mode = params['mode'];
       const showCategories = params['showCategories'];
       const path = params['path'];
+      const manufProductLine = params['manufProductLine'];
 
       this.searchFacade.toggleTreeView(showCategories);
       this.searchControlService.ignoreToggle.pipe(takeUntil(this.unsubscribe), take(1)).subscribe((ignoreToggle) => {
         if (mode === SearchViewModes.TreeView && path && !ignoreToggle) {
-          this.runScheduleFilter(path);
+          this.searchFacade.selectSchedule(undefined, path as string, manufProductLine as number);
         }
         if (mode !== SearchViewModes.TreeView && !ignoreToggle) {
           this.searchFacade.clearSelectedSchedule();
@@ -196,20 +235,18 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       )
       .subscribe((selectedSchedule: Schedule) => {
         const valuesToRemove = [...FILTERS_TYPES, 'searchKey'];
-        this.queryParamsService.setTreeViewMode(valuesToRemove, selectedSchedule.schedulePath);
-        this.runScheduleFilter(selectedSchedule.schedulePath);
+        this.queryParamsService.setTreeViewMode(
+          valuesToRemove,
+          selectedSchedule.schedulePath,
+          selectedSchedule.manufProductLine
+        );
+        this.runScheduleFilter(selectedSchedule.manufProductLine);
       });
   }
 
   subscribeToProductSelection(): void {
     this.searchFacade.selectProductsWithFiles$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
       this.selectedProducts = products;
-      this.isMaxSelectionReached = this.selectedProducts.length === MAX_SELECTION_LIMIT;
-
-      if (this.isMaxSelectionReached) {
-        this.showWarningSelectionToast();
-      }
-
       if (!products.length && Object.entries(this.selectionService.selectedProductsPerPage).length) {
         this.selectionService.clearSelectedProductsPerPage();
       }
@@ -218,6 +255,20 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
         this.items,
         this.pageNumber
       );
+
+      // This detemines the checkbox state of the mep-multi-select-checkbox
+      if (this.productsPageSelectionState) {
+        // checked (when all items on the page are selected)
+        this.productsGlobalSelectionState = this.productsPageSelectionState
+      }
+      else if (this.areTherePagesWithItems()) {
+        // indeterminate/null (there are items still selected on other pages)
+        this.productsGlobalSelectionState = null;
+      }
+      else {
+        // unchecked (no items selected on page) 
+        this.productsGlobalSelectionState = false;
+      }
     });
   }
 
@@ -227,39 +278,42 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       .subscribe((data) => (this.routePopupData = data));
   }
 
-  toggleProductsSelectionPerPage(event: boolean): void {
+  selectAllItems(event: boolean): void {
+    this.hasAlreadySelectedAll = false;
+
     const selectedOnPage = [...(this.selectionService.selectedProductsPerPage[this.pageNumber] || [])];
-    const itemIds = this.items.map((item) => item.id);
-
-    if (
-      this.selectedProducts.length === MAX_SELECTION_LIMIT &&
-      selectedOnPage.length !== this.selectedProducts.length
-    ) {
-      return this.deselectAll(itemIds);
-    }
-
     if ((event && !this.productsPageSelectionState) || (event === null && !selectedOnPage.length)) {
-      const remainingSlots =
-        selectedOnPage.length === this.selectedProducts.length
-          ? MAX_SELECTION_LIMIT
-          : MAX_SELECTION_LIMIT - this.selectedProducts.length;
-
-      const { slicedItemsIds, slicedItemsData } = this.getUnselectedItems(remainingSlots, selectedOnPage);
-      this.selectionService.selectAllProductsOnPage([...slicedItemsIds, ...selectedOnPage], this.pageNumber);
-      this.searchFacade.selectProductsWithFiles([
-        ...slicedItemsData,
-        ...this.items.filter((item) => selectedOnPage.includes(item.id)),
-      ]);
-      this.previousSelectedIndex[this.pageNumber] = undefined;
-    } else if (event === false && this.productsPageSelectionState) {
-      this.deselectAll(itemIds);
+      this.pageNumber = 1;
+      const pageSizeCount =
+        this.totalResultCount < this.maxPageSizeCount ? this.totalResultCount : this.maxPageSizeCount;
+      this.loadProducts(this.searchKey, this.pageNumber, pageSizeCount);
+    } else if (event === false) {
+      this.areProductsLoading = true;
+      this.deselectAll();
+      setTimeout(() => {
+        this.areProductsLoading = false;
+      }, 500);
     }
   }
 
-  deselectAll(itemIds: number[]): void {
+  areTherePagesWithItems() {
+    const selectedItemsStateOnAllPages = [];
+    Object.keys(this.previousSelectedIndex).forEach((page) => {
+      selectedItemsStateOnAllPages.push(this.selectionService.getProductsPageSelectionState(this.items, +page)); 
+    })
+
+    for(let pageState = 0; pageState < selectedItemsStateOnAllPages.length; pageState++) {
+      if (selectedItemsStateOnAllPages[pageState] === null || selectedItemsStateOnAllPages[pageState] === true) {
+        return true; // there are still items selected on pages
+      }
+    } 
+    return false;
+  }
+
+  deselectAll(): void {
     this.selectionService.deselectAllProductsOnPage(this.pageNumber);
-    this.searchFacade.removeSelectedProductsWithFiles(itemIds);
-    this.previousSelectedIndex[this.pageNumber] = undefined;
+    this.searchFacade.clearSelectedProductsWithFiles();
+    this.resetPreviousSelectedIndex();
   }
 
   getUnselectedItems(remainingSlots: number, selectedOnPage: number[]) {
@@ -271,12 +325,12 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     };
   }
 
-  runScheduleFilter(path: string): void {
+  runScheduleFilter(manufProductLine: number): void {
     this.searchKey = '';
     this.isActiveSchedule = true;
     this.searchFacade.setFiltersState({
       ...FILTER_INITIAL_STATE,
-      path: path,
+      manufProductLine: manufProductLine,
       touched: true,
     });
   }
@@ -287,13 +341,22 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  loadProducts(searchKey = '', pageNumber = 1): void {
+  subscribeToToggleTreeViewBasicStructure(): void {
+    this.searchFacade.toggleTreeViewBasicStructure$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((isBasicTreeStructure) => {
+        this.isBasicTreeStructure = isBasicTreeStructure;
+      });
+  }
+
+  loadProducts(searchKey = '', pageNumber = 1, recordCount = DEFAULT_RECORD_COUNT): void {
     this.pageNumber = pageNumber;
+    this.recordCount = recordCount;
     this.areProductsLoading = true;
     this.searchFacade.loadProducts(
       SearchLoadTypes.New,
       searchKey,
-      DEFAULT_RECORD_COUNT,
+      this.recordCount,
       this.pageNumber,
       this.transformedFilters
     );
@@ -320,10 +383,13 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
   transformToFilters(filters: FiltersState): FilterParam[] {
     return Object.keys(filters)
-      .filter((key) => filters[key] !== DEFAULT_FILTER_VALUE && filters[key] !== '' && key !== 'touched')
+      .filter(
+        (key) =>
+          filters[key] !== DEFAULT_FILTER_VALUE && filters[key] !== '' && filters[key] !== null && key !== 'touched'
+      )
       .map((key) => ({
         property: FILTERS_API_MAPPER_OBJ[key],
-        values: [filters[key]],
+        values: [String(filters[key])],
       }));
   }
 
@@ -333,6 +399,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     const materials = params['materials'] || DEFAULT_FILTER_VALUE;
     const installTypes = params['installTypes'] || DEFAULT_FILTER_VALUE;
     const productTypes = params['productTypes'] || DEFAULT_FILTER_VALUE;
+    const materialSchedule = params['materialSchedule'] || DEFAULT_FILTER_VALUE;
+    const pressureClass = params['pressureClass'] || DEFAULT_FILTER_VALUE;
     const fergusonFeatured = params['fergusonFeatured'] || false;
 
     this.filtersState = {
@@ -342,6 +410,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       materials,
       installTypes,
       productTypes,
+      materialSchedule,
+      pressureClass,
       touched: true,
     };
 
@@ -362,7 +432,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.downloadNotificationsService.destroy();
   }
 
-  fetchAndShowProductDetails(product: Product): void {
+  fetchAndShowProductDetails(product: ProductDetails): void {
     const productId = product.id;
     this.productFacade.loadProductDetails(productId);
 
@@ -377,11 +447,31 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   toggleProductsView(viewType: string): void {
-    this.productsViewType = viewType;
+    if (this.productsViewType === viewType) {
+      return;
+    }
+    
+    this.searchFacade.setProductViewType(viewType);
+
+    const scrollProductId =
+      this.selectedProducts.length > 0 ? this.getFirstSelectedProductId() : this.getLastViewedProductId();
+
+    this.scrollToProduct(scrollProductId);
+  }
+
+  initProductView(): void {
+    this.searchFacade.productViewType$.pipe(takeUntil(this.unsubscribe)).subscribe((storedViewType) => {
+      if (storedViewType && storedViewType !== this.productsViewType) {
+        this.productsViewType = storedViewType;
+      }
+    });
   }
 
   onPageChange(event: CustomEvent): void {
-    if (!this.areProductsLoading) this.loadProducts(this.searchKey, event.detail);
+    if (!this.areProductsLoading) {
+      this.hasAlreadySelectedAll = true;
+      this.loadProducts(this.searchKey, event.detail);
+    }
   }
 
   subscribeToElementsResize(): void {
@@ -395,7 +485,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  productSelected(event: { product: Product; isShiftPressed: boolean }, index: number): void {
+  productSelected(event: { product: ProductDetails; isShiftPressed: boolean }, index: number): void {
     if (this.previousSelectedIndex[this.pageNumber] !== undefined && event.isShiftPressed) {
       let productsAffectedByExtendedSelection;
       if (index > this.previousSelectedIndex[this.pageNumber]) {
@@ -420,14 +510,13 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
         }, 0);
       });
     } else {
+      this.previousSelectedIndex[this.pageNumber] = index;
       this.selectionService.addToSelectedProductsPerPage(event.product.id, this.pageNumber);
       this.searchFacade.selectProductsWithFiles([event.product]);
     }
-
-    this.previousSelectedIndex[this.pageNumber] = index;
   }
 
-  productSelectRemoved(event: { product: Product; isShiftPressed: boolean }, index: number): void {
+  productSelectRemoved(event: { product: ProductDetails; isShiftPressed: boolean }, index: number): void {
     if (this.previousSelectedIndex[this.pageNumber] !== undefined && event.isShiftPressed) {
       let productsAffectedByExtendedSelection;
 
@@ -464,7 +553,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.showToastNotification = showToastNotification;
   }
 
-  trackProducts(product: Product): number {
+  trackProducts(product: ProductDetails): number {
     return product.id;
   }
 
@@ -494,11 +583,65 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.showToastNotification = true;
   }
 
+  onTreeViewChanged() {
+    this.searchFacade.loadTreeData(this.isBasicTreeStructure);
+  }
+
+  getFirstSelectedProductId() {
+    const firstSelectedProductId = this.items.find((item) =>
+      this.selectedProducts.some((selected) => selected.id === item.id)
+    )?.id;
+
+    return firstSelectedProductId;
+  }
+
+  getLastViewedProductId() {
+    const productContainerRect = this.productContainer?.nativeElement.getBoundingClientRect();
+
+    if (!productContainerRect) return;
+
+    const lastViewedProductId = this.productComponents.find((product) => {
+      const productRect = product.getNativeElement().getBoundingClientRect();
+
+      // checks if the midpoint of a product component is within the visible section of the product container
+      const productMidpoint = productRect.height / 2;
+      const isVisible = productRect.top + productMidpoint >= productContainerRect.top;
+
+      return isVisible;
+    }).item.id;
+
+    return lastViewedProductId;
+  }
+
+  scrollToProduct(productId: number) {
+    setTimeout(() => {
+      const product = this.productComponents.find((product) => {
+        return product.item.id === productId;
+      });
+
+      product?.getNativeElement().scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  get itemsCountText(): string {
+    if (!this.selectedProducts.length) {
+      return `${this.totalResultCount} results`;
+    }
+
+    return `${this.selectedProducts.length} of ${this.totalResultCount} selected`;
+  }
+
   private checkUserAccess(): void {
     combineLatest([this.authenticateFacade.validAuthentication$, this.licenseFacade.licenseCheckedOut$])
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(([isAuthenticated, hasLicense]: [boolean, boolean]) => {
         this.hasExtendedAccess = isAuthenticated && hasLicense;
       });
+  }
+
+  private resetPreviousSelectedIndex(): void {
+    setTimeout(() => {
+      this.previousSelectedIndex[this.pageNumber] = undefined;
+    });
   }
 }

@@ -38,9 +38,7 @@ export class ContentListContainerComponent implements OnInit, OnDestroy {
     if (!this.options.listItemOptions.columnOptions?.length)
       throw new Error("Specified content list item options is missing property 'columnOptions'");
 
-    if (this.options.listItemOptions.isReorderingEnabled()) {
-      this.contextFacade.showOrderedContent();
-    }
+    this.contextFacade.showOrderedContent();
 
     this.scopeService.setScope(this.options.scope);
 

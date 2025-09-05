@@ -31,6 +31,7 @@ export class CableFacade {
   fetchedCalculatedCa$ = this.store.pipe(select(CableSelectors.fetchedCalculatedCa));
   fetchedSizeOptions$ = this.store.pipe(select(CableSelectors.fetchedSizeOptions));
   fetchedCableThermalSettingsOptions$ = this.store.pipe(select(CableSelectors.fetchedCableThermalSettingsOptions));
+  fetchedDefaultTemperature$ = this.store.pipe(select(CableSelectors.fetchedDefaultTemperature));
   fetchedCableNeutralSettingOptions$ = this.store.pipe(select(CableSelectors.fetchedCableNeutralSettingOptions));
   fetchedComplianceRulesOptions$ = this.store.pipe(select(CableSelectors.fetchedComplianceRulesOptions));
   fetchedEarthFaultDisconnectionTimeOptions$ = this.store.pipe(select(CableSelectors.fetchedEarthFaultDisconnectionTimeOptions));
@@ -47,6 +48,7 @@ export class CableFacade {
   hasGroupingValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasGroupingValidationErrors);
   hasCpcValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasCpcValidationErrors);
 
+  inputEnabledSignal = this.store.selectSignal(CableSelectors.isInputEnabled);
   applyEnabled$ = this.store.pipe(select(CableSelectors.isApplyEnabled));
   applying$ = this.store.pipe(select(CableSelectors.isApplying));
 

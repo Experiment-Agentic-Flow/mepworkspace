@@ -1,18 +1,17 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing, DrawingOverlay, StatusType, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Actions } from '@ngrx/effects';
 import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
 import { DrawingsApiService } from './drawings-api.service';
-import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { Actions } from '@ngrx/effects';
-import * as DrawingActions from '../+state/drawings.actions';
 
 describe('DrawingsApiService', () => {
   let drawingsService: DrawingsService;
@@ -27,6 +26,8 @@ describe('DrawingsApiService', () => {
 
     drawingsFacade = MockService(DrawingsFacade, {
       selectedDrawing: signal(undefined),
+      scaleChange: jest.fn(() => of({})),
+      isScaleChangeInProgress$: of(false),
     });
     spyOnAllFunctions(drawingsFacade);
 
@@ -150,20 +151,27 @@ describe('DrawingsApiService', () => {
     });
   });
 
-  describe('checkDrawingNameExists$', () => {
+  describe('checkDrawingNameAndNumberExists$', () => {
     it('should return whether the specified drawing name exists in the selected estimate', () => {
       const estimatesApi = TestBed.inject(EstimatesApi);
       estimatesApi.selectedEstimateId$ = of('estimate-id');
 
       const drawingService = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingService, 'drawingNameExists').mockReturnValue(of(true));
+      jest.spyOn(drawingService, 'drawingNameAndNumberExists').mockReturnValue(of(true));
 
       const subject = TestBed.inject(DrawingsApiService);
       let drawingExists;
-      subject.checkDrawingNameExists('drawing-name').subscribe((result) => (drawingExists = result));
+      subject
+        .checkDrawingNameAndNumberExists('exclude-Id', 'drawing-name', 'drawing-number-text')
+        .subscribe((result) => (drawingExists = result));
 
       expect(drawingExists).toBeTruthy();
-      expect(drawingService.drawingNameExists).toHaveBeenCalledWith('estimate-id', 'drawing-name');
+      expect(drawingService.drawingNameAndNumberExists).toHaveBeenCalledWith(
+        'estimate-id',
+        'exclude-Id',
+        'drawing-name',
+        'drawing-number-text'
+      );
     });
   });
 
@@ -204,11 +212,11 @@ describe('DrawingsApiService', () => {
     it('should call editDrawingScale on the drawings facade and updateAnnotationsScale from annotationsApi if scale and the active drawing are truthy', () => {
       const subject = TestBed.inject(DrawingsApiService);
       const scale = (<any>{ id: 'scale1234', scaleType: ScaleType.Custom }) as Scale;
-        const drawing = (<any>{
-          id: 'drawing5678',
-          scaleId: '91011',
-          scale: { scaleType: ScaleType.Custom },
-        }) as Drawing;
+      const drawing = (<any>{
+        id: 'drawing5678',
+        scaleId: '91011',
+        scale: { scaleType: ScaleType.Custom },
+      }) as Drawing;
 
       subject.setScaleOnDrawing(scale, drawing, 2);
 
@@ -218,8 +226,8 @@ describe('DrawingsApiService', () => {
 
     it('should not call updateAnnotationsScale from annotationsApi if scaleType is "NoScale" ', () => {
       const subject = TestBed.inject(DrawingsApiService);
-      const scale = <any>{ id: 'scale1234', scaleType: ScaleType.NoScale } as Scale;
-      const drawing = <any>{ id: 'drawing5678', scaleId: '91011', scale: { scaleType: ScaleType.Custom } } as Drawing; 
+      const scale = (<any>{ id: 'scale1234', scaleType: ScaleType.NoScale }) as Scale;
+      const drawing = (<any>{ id: 'drawing5678', scaleId: '91011', scale: { scaleType: ScaleType.Custom } }) as Drawing;
 
       subject.setScaleOnDrawing(scale, drawing, 2);
 
@@ -416,21 +424,37 @@ describe('DrawingsApiService', () => {
       expect(drawingsFacade.selectPreviouslySelectedDrawing).toHaveBeenCalled();
     });
   });
-
-  describe('requestScaleChange', () => {
-    it('should emit a scale change request', () => {
+  describe('scaleChange', () => {
+    it('should call the facade and emit the request when provided with valid data', () => {
       const subject = TestBed.inject(DrawingsApiService);
-      const scale = <any>{ scale: 1, drawingId: 'testDrawingId' } as Scale;
-      const drawing = <any>{ id: 'testDrawingId', scale } as Drawing;
-      const scaleMultiplier = 1;
+      const newScale = { id: 'new-scale-id', scaleType: ScaleType.Imperial } as Scale;
+      const drawing = { id: 'testDrawingId', estimateId: 'testEstimateId' } as Drawing;
+      const scaleMultiplier = 2;
 
-      const scaleChangeRequestedSpy = jest.spyOn((subject as any).scaleChangeRequestedSubject, 'next');
+      subject.scaleChange(newScale, drawing, scaleMultiplier);
 
-      subject.requestScaleChange(scale, drawing, scaleMultiplier);
+      expect(drawingsFacade.scaleChange).toHaveBeenCalledWith(newScale, drawing, scaleMultiplier);
+    });
+  });
+  describe('isChangeScaleInProgress$', () => {
+    it('should expose isChangeScaleInProgress$ from the drawings facade ', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      (drawingsFacade as any).isScaleChangeInProgress$ = of(true);
+      const subject = TestBed.inject(DrawingsApiService);
+      let emits = [];
 
-      expect(scaleChangeRequestedSpy).toHaveBeenCalledWith({
-        changeScaleRequest: { scale, drawing, scaleMultiplier },
-      });
+      subject.isChangeScaleInProgress$.subscribe((value) => emits.push(value));
+
+      expect(emits[0]).toEqual(true);
+    });
+  });
+
+  describe('showSpinnerDuringScaleChange', () => {
+    it('should expose showSpinnerDuringScaleChange from the drawings facade', () => {
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      (drawingsFacade as any).showSpinnerDuringScaleChange = true;
+      const subject = TestBed.inject(DrawingsApiService);
+      expect(subject.showSpinnerDuringScaleChange).toBe(true);
     });
   });
 });

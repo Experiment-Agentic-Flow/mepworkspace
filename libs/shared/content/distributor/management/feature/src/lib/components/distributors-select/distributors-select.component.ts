@@ -1,5 +1,5 @@
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { DistributorsSelectGridColumnDefinition } from './configuration/distributors-select-grid-column-defenition';
@@ -56,7 +56,7 @@ export class DistributorsSelectComponent implements OnInit, OnDestroy {
 
       this.distributorManagementFacade.isLoadedRelationshipFailure$.pipe(take(1)).subscribe((_) => {
         this.isBusy = false;
-        this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'));
+        this.toastService.error(this.translocoService.translateObject('distributorManagement.distributorsGrid.loadDistributorsFailure'), 'toastError', 4000);
         reject({data: [], totalCount: 0});
       });
 

@@ -1,7 +1,7 @@
 import { SearchState, EmptyStateData } from '@hcworkspace/ecui/ui-common';
 import { WbsHierarchy, WbsItem, WbsType, BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 // Note: Variables/properties named xxxWbsItems are actually mainly of type BrowserListWbsItem, not WbsItem
 

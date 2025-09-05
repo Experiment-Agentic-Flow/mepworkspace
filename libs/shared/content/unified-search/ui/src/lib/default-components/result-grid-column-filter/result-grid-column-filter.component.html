@@ -12,10 +12,11 @@
   (onHiding)="onPanelClosing($event)"
   [title]="filterTitle"
   [showTitle]="true"
+  [wrapperAttr]="{ class: 'result-grid-filter-popup' }"
   >
   <div *transloco="let t; read: 'contentSearch.defaultComponents.resultFilterPanel'">
     <div [mepSpinner]="resultFilterCategoriesLoading" mepSpinnerSize="medium" mepSpinnerPosition="centre" class="large-checkbox">
-        <dx-list 
+        <dx-list
             [dataSource]="filterItems"
             [height]="176"
             selectionMode="multiple"
@@ -24,7 +25,7 @@
             pageLoadMode="scrollBottom"
             [searchEnabled]="true"
             [(searchValue)]="searchValue"
-            valueExpr="id"            
+            valueExpr="id"
             displayExpr="description"
             searchExpr="description"
             searchMode="contains"
@@ -32,11 +33,11 @@
             (onSelectionChanged)="onFilterItemSelectionChanged($event)"
             [elementAttr]="{ id: filterKey }"
             >
-            <dxo-search-editor-options 
+            <dxo-search-editor-options
                 placeholder=""
             ></dxo-search-editor-options>
         </dx-list>
-       
+
         <div class="result-filter-footer">
             <button type="button" id="close-button" class="theme-button-outline theme-button-small action-item filter-button" (click)="onCancel()">
                 {{ t('cancel') }}
@@ -52,7 +53,7 @@
             </button>
         </div>
     </div>
-  
+
    </div>
     <!-- Listen for keydown events on the document -->
     <div (document:keydown)="onKeydown($event)"></div>

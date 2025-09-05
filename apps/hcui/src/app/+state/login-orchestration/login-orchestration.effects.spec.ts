@@ -30,7 +30,7 @@ import { Customer, LicenseType, TrimbleLicense } from '@hcworkspace/shared/platf
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserCultureLang } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';

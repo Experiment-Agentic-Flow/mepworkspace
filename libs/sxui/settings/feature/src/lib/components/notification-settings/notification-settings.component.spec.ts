@@ -1,12 +1,12 @@
 import { ComponentFixture, TestBed, discardPeriodicTasks, fakeAsync, tick } from '@angular/core/testing';
 import { NotificationSettingsComponent } from './notification-settings.component';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MockService } from 'ng-mocks';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 
 describe('NotificationSettingsComponent', () => {
   let component: NotificationSettingsComponent;

@@ -5,6 +5,7 @@ import { Annotation, DrawingCompareMode } from '@hcworkspace/shared/estimating/a
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingsApi, VersionDrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
+  Drawing,
   DrawingOverlay,
   TransformMatrix,
   VersionDrawingRequestStatus,
@@ -15,7 +16,7 @@ import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/
 import { GraphicalTakeoffKeyboardShortcutConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepDialogService, defaultDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { Subject } from 'rxjs';
@@ -302,13 +303,19 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
       primaryCallback: this.modalCallback.bind(this),
       secondaryCallback: this.modalHide.bind(this),
       input:
-        this.drawingCompareConfig().originalDrawing.name +
-        ' ' +
-        this.versus +
-        ' ' +
-        this.drawingCompareConfig().revisedDrawing.name,
+        this.getOverlayName(),
       existingOverlays$: this.drawingsApi.drawingOverlays$,
     };
+  }
+
+  private getOverlayName() {
+    const getFullname = (drawing: Drawing) => {
+      if (!drawing) return '';
+      return drawing.numberText ? `${drawing.numberText} - ${drawing.name}` : drawing.name;
+    };
+
+    const { originalDrawing, revisedDrawing } = this.drawingCompareConfig();
+    return `${getFullname(originalDrawing)} ${this.versus} ${getFullname(revisedDrawing)}`;
   }
 
   onRealignDrawingOverlay() {

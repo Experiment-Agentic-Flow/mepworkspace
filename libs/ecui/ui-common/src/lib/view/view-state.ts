@@ -104,8 +104,6 @@ export class ViewState {
 
     initialize(grid: FlexGridUpdatableWrapper) {
         this._grid = grid;
-
-  
     }
 
     get grid(): FlexGridUpdatableWrapper {
@@ -208,6 +206,11 @@ export class ViewState {
     public setSelectionToRows(rowIndex: number, rowIndex2: number) {
       if (this._grid)
         this._grid.setSelectionToRows(rowIndex, rowIndex2);
+    }
+
+    public setSelectionToRowsByIndexes(rowIndexes: number[]) {
+      if (this._grid)
+        this._grid.setSelectionToRowsByIndexes(rowIndexes);
     }
 
     public getSelection(): ViewSelection {
@@ -318,7 +321,7 @@ export class ViewState {
             return false;
 
         // was there a change actually made (if we treat undefined original value as default type value)?
-        if (oldValue === undefined) {
+        if (oldValue == undefined) {
             if (newValue === 0 || newValue === "" || newValue === false)
                 return false;
         }
@@ -925,7 +928,6 @@ export class ViewState {
 
             if (rows !== undefined) {
                 try {
-                    this.viewRecManager.batchChangeBegin(ChangeType.Delete, ChangeMethod.RowDelete);
                     for (let index = 0; index < rows.length; ++index) {
                         const row = rows[index];
                         if (ViewRow.isDataItemRow(row)) {
@@ -999,7 +1001,7 @@ export class ViewState {
                         }
                     });
                 } finally {
-                        this.viewRecManager.batchChangeEnd(ChangeType.Update);
+                    this.viewRecManager.batchChangeEnd(ChangeType.Update, ChangeMethod.CellDelete);
                 }
             }
         } else {
@@ -1024,7 +1026,7 @@ export class ViewState {
                     });
 
                 } finally {
-                    this.viewRecManager.batchChangeEnd(ChangeType.Delete);
+                    this.viewRecManager.batchChangeEnd(ChangeType.Delete, ChangeMethod.RowDelete);
                 }
 
                 this.removeGridRowsByIds(ids);
@@ -1085,7 +1087,7 @@ export class ViewState {
                   }
               }
           } finally {
-              this.viewRecManager.batchChangeEnd(ChangeType.Update);
+              this.viewRecManager.batchChangeEnd(ChangeType.Update, ChangeMethod.CellFillDown);
           }
       }
   
@@ -1140,25 +1142,11 @@ export class ViewState {
 
 
     private fieldChangeTimerExpired() {
-        //const updateStatusBarWithCurrent = this._fieldChangeOnCurrent;
         const updateTotals = this._fieldChangeInvalidatedTotals;
 
         this._fieldChangeTimer = 0;
         this._fieldChangeOnCurrent = false;
         this._fieldChangeInvalidatedTotals = false;
-        /*
-        if (updateStatusBarWithCurrent) {
-            const viewRecCurrent: ViewRec = this._grid ? this._grid.currentItem : undefined;
-            //const viewRecForStatus = this.getStatusBarEntriesItem(viewRecCurrent);
-            
-            this._messageService.sendMessage({
-                id: "",
-                type: StatusBarMessages.updateStatusEntryValues,
-                content: {
-                    viewRec: viewRecForStatus
-                }
-            });
-        }*/
 
         if (updateTotals) {
             setTimeout(() => {

@@ -7,7 +7,7 @@ import { LoadFacade } from './load.facade';
 import { LoadEffects } from './load.effects';
 import { HttpClientModule } from '@angular/common/http';
 import { LoadDataAccessConfig } from '../config/load.config';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('LoadEffects', () => {
   let actions: Observable<Action> = of();

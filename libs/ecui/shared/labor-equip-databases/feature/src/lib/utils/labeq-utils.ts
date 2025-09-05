@@ -1,12 +1,9 @@
 import { Injectable } from "@angular/core";
 import { forkJoin, Observable, of } from "rxjs";
-import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqTradeService } from "../../../../data-access/src";
-import { CrewService } from "../../../../data-access/src/lib/services/crew.service";
-import { DatabaseService } from "../../../../data-access/src/lib/services/databases.service";
-import { RateTableService } from "../../../../data-access/src/lib/services/ratetable.service";
-
-
-// import { private labEqDatabaseService:  DatabaseService
+import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqTradeService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { CrewService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { DatabaseService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { RateTableService } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Injectable({
   providedIn: 'root',

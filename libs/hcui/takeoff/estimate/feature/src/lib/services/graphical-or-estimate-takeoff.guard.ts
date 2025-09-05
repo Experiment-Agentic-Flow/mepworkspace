@@ -1,14 +1,14 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 
 export const canActivateGraphicalOrEstimateTakeoff: CanActivateFn = (next) => {
-  const stateService = inject(StateService);
+  const drawingsApi = inject(DrawingsApi);
   const router = inject(Router);
 
-  return stateService.allActiveDrawings$.pipe(
+  return drawingsApi.allActiveDrawings$.pipe(
     switchMap((allActiveDrawings) => {
       const hasDigitalDrawing = allActiveDrawings?.some((d) => d.isDigitalDrawing);
 

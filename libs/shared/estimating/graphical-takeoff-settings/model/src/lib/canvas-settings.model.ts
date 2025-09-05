@@ -10,6 +10,8 @@ export interface CanvasSettings {
   outlineColor: string;
   strokeWidth: number;
   maxZoomLevel: number;
+  crossHairEnabled: boolean;
+  polarModeEnabled: boolean;
 }
 
 export interface PolarSettings {

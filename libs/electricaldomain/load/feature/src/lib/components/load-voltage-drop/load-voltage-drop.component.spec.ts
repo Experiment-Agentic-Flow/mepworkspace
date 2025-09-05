@@ -4,7 +4,7 @@ import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facad
 import { MockService } from 'ng-mocks';
 import { provideMockStore } from '@ngrx/store/testing';
 import { RouterModule } from '@angular/router';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('LoadVoltageDropComponent', () => {
   let component: LoadVoltageDropComponent;

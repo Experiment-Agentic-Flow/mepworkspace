@@ -2,6 +2,8 @@ using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.CustomItem;
 using hcui_e2e.TestData;
+using MEP.automation.core;
+using MEP.automation.core.Configuration;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
 using System;
@@ -21,14 +23,17 @@ namespace hcui_e2e.Steps.WBSSteps
     private ProjectHelper _projectHelper;
     private WBSHelper _wbsHelper;
     private string _wbsTag = wbsData[0].Area + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    private WebDriverManager _webDriverManager;
 
-    public ManageWBSFeatureSteps(AuditTrailPage auditTrailPage, CustomItemPage customItemPage, ProjectHelper projectHelper, WBSHelper wbsHelper)
+    public ManageWBSFeatureSteps(AuditTrailPage auditTrailPage, CustomItemPage customItemPage, ProjectHelper projectHelper,
+      WBSHelper wbsHelper, WebDriverManager webDriverManager)
     {
       _auditTrailPage = auditTrailPage;
       _customItemPage = customItemPage;
       _customItemPage = customItemPage;
       _projectHelper = projectHelper;
       _wbsHelper = wbsHelper;
+      _webDriverManager = webDriverManager;
     }
 
     [Given(@"the estimator creates a new tag, (.*), if it does not exists, in manage wbs slider")]

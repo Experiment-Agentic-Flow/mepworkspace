@@ -14,9 +14,18 @@
   td[role="columnheader"]{
     padding-right: 7px;
   }
+
+  .read-only-cell {
+    text-align: left !important;
+  }
+
   .dx-header-filter-indicator {
     display: inline-block;
     padding-top: 13px;
+  }
+
+  .dx-datagrid-text-content{
+    float: left;
   }
 
   .dx-column-indicators {
@@ -26,9 +35,9 @@
     width: 12px;
     height: 12px;
     background-color: $col_trimble_brand_blue;
-    border-radius: 50%;   
+    border-radius: 50%;
     float: right;
-    
+
     color: white;
     position: relative;
     top: -6px;

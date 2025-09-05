@@ -11,7 +11,7 @@ import {
   createGridOptions,
   createRequiredRule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { RowUpdatedEvent } from 'devextreme/ui/data_grid';

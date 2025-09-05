@@ -20,8 +20,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/spdui/projects/feature/jest.config.ts",
-        "tsConfig": "libs/spdui/projects/feature/tsconfig.spec.json"
+        "jestConfig": "libs/spdui/projects/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/spdui-projects-feature"]
     }

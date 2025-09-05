@@ -1,12 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { CircuitProtectionDeviceType } from '../../../../../../common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { ProtectivedeviceCombinationComponent } from './protectivedevice-combination.component';
 import { UiConfigReaderService } from '../../../../../../common/directives/src/lib/services/uiconfigreader.services';
+import { of } from 'rxjs';
+import { Store } from '@ngrx/store';
+import { applyCombinationChanges } from '../../../../../data-access/src/lib/+state/protectivedevice.actions';
 
 describe('ProtectivedeviceCombinationComponent', () => {
   let component: ProtectivedeviceCombinationComponent;
@@ -14,6 +17,7 @@ describe('ProtectivedeviceCombinationComponent', () => {
   let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade>;
   let navigationService: ProtectivedeviceSelectorNavigationService;
   let uiconfigService: UiConfigReaderService;
+  let store: Store;
 
   beforeEach(async () => {
     protectivedeviceFacadeStub = {
@@ -23,20 +27,40 @@ describe('ProtectivedeviceCombinationComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [ProtectivedeviceCombinationComponent,
+      imports: [
+        ProtectivedeviceCombinationComponent,
         RouterModule.forRoot([]),
         TranslocoTestingModule.forRoot({
-          langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' }
-        })
+          langs: { en: {} },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en' },
+        }),
       ],
-      providers: [{ provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub },
-      provideMockStore()]
+      providers: [
+        { provide: ProtectivedeviceFacade, useValue: protectivedeviceFacadeStub },
+        provideMockStore(),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            params: of({ projectId: 'testProject', ownerId: 'testOwner', locationId: 'testLocation' }),
+            snapshot: {
+              paramMap: new Map([
+                ['projectId', 'testProject'],
+                ['ownerId', 'testOwner'],
+                ['locationId', 'testLocation'],
+                ['lang', 'en'],
+              ]),
+              queryParamMap: { get: () => 'en' },
+            },
+          },
+        },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProtectivedeviceCombinationComponent);
     component = fixture.componentInstance;
     navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
     uiconfigService = TestBed.inject(UiConfigReaderService);
+    store = TestBed.inject(Store);
 
     fixture.detectChanges();
   });
@@ -45,17 +69,15 @@ describe('ProtectivedeviceCombinationComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should ngOnInit -> handleNavigationAction', () => {
+  it('should initialize -> handleNavigationAction', () => {
     const handleNavigationAction = jest.spyOn(protectivedeviceFacadeStub, 'handleNavigationAction');
-    const projectId = 'projectId';
-    const ownerId = 'ownerId';
-    const locationId = 'locationId';
+    const projectId = 'testProject';
+    const ownerId = 'testOwner';
+    const locationId = 'testLocation';
 
     component.projectId = projectId;
     component.ownerId = ownerId;
     component.locationId = locationId;
-
-    component.ngOnInit()
     expect(handleNavigationAction).toHaveBeenCalledWith(projectId, ownerId, locationId);
   });
 
@@ -86,5 +108,16 @@ describe('ProtectivedeviceCombinationComponent', () => {
 
     component.onRemoveDevice(deviceType);
     expect(removeDevice).toHaveBeenCalledWith(deviceType);
+  });
+
+  it('should dispatch applyCombinationChanges with correct parameters', () => {
+  const dispatchSpy = jest.spyOn(store, 'dispatch');
+  const projectId = 'proj1';
+  const ownerId = 'owner1';
+  const locationId = 'loc1';
+
+  component.saveProtectionDevice(projectId, ownerId, locationId);
+
+  expect(dispatchSpy).toHaveBeenCalledWith(applyCombinationChanges({ projectId, ownerId, locationId }));
   });
 });

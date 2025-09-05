@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Wordprocessing;
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Jobs;
 using MEP.automation.core.Helpers;
@@ -32,11 +33,14 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffWorkspaceHelper _graphicalTakeoffWorkspaceHelper;
     private bool _isMetric;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private LengthHelper _lengthHelper;
     private ManualCountHelper _manualCountHelper;
     private MeasurementSummaryHelper _measurementSummaryHelper;
+    private PolygonWorkspaceHelper _polygonWorkspaceHelper;
+    private RectangularWorkspaceHelper _rectangularWorkspaceHelper;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -72,7 +76,10 @@ namespace liveCount_e2e.Steps.MeasurementSummary
      WaitHelper waitHelper,
      MeasurementSummaryHelper measurementSummaryHelper,
      ScenarioContext scenarioContext,
-     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
+     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
+     RectangularWorkspaceHelper rectangularWorkspaceHelper,
+     PolygonWorkspaceHelper polygonWorkspaceHelper,
+     GraphicalTakeoffWorkspaceHelper graphicalTakeoffWorkspaceHelper
      )
     {
       _areaHelper = areaHelper;
@@ -94,6 +101,9 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _waitHelper = waitHelper;
       _measurementSummaryHelper = measurementSummaryHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
+      _rectangularWorkspaceHelper = rectangularWorkspaceHelper;
+      _polygonWorkspaceHelper = polygonWorkspaceHelper;
+      _graphicalTakeoffWorkspaceHelper = graphicalTakeoffWorkspaceHelper;
       _isMetric = scenarioContext.IsMetric();
     }
 
@@ -314,12 +324,12 @@ namespace liveCount_e2e.Steps.MeasurementSummary
 
       if (_isMetric)
       {
-        expectedLength = "107.26";
+        expectedLength = "109.38";
         expectedUOM = "Meter";
       }
       else
       {
-        expectedLength = "93.46";
+        expectedLength = "94.79";
         expectedUOM = "Feet";
       }
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
@@ -336,11 +346,18 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     [When(@"the estimator draws an unlinked with adders")]
     public void WhenTheEstimatorDrawsAnUnlinkedWithAdders()
     {
-      PointCoords[] addersDrawCoords1 = { new(85, 150), new(150, 150) };
-      PointCoords[] addersDrawCoords2 = { new(250, 150), new(325, 150) };
-      PointCoords[] addersDrawCoords3 = { new(425, 150), new(525, 150) };
+      //PointCoords[] addersDrawCoords1 = { new(85, 150), new(150, 150) };
+      //PointCoords[] addersDrawCoords2 = { new(250, 150), new(325, 150) };
+      //PointCoords[] addersDrawCoords3 = { new(425, 150), new(525, 150) };
+
+      PointCoords[] DrawCoords1 = { new(85, 150), new(150, 150) };
+      PointCoords[] DrawCoords2 = { new(250, 150) };
+      PointCoords[] DrawCoords3 = { new(350, 150) };
+      PointCoords[] DrawCoords4 = { new(450, 150) };
+      PointCoords[] DrawCoords5 = { new(550, 150) };
+
       _lengthHelper.SetVerticalTakeoffMode("adders");
-      _lengthHelper.DrawUnlinkedLengthWithVerticalTakeoff("adders", addersDrawCoords1, addersDrawCoords2, addersDrawCoords3);
+      _lengthHelper.DrawUnlinkedLengthWithMultipleAdders(DrawCoords1, DrawCoords2, DrawCoords3, DrawCoords4, DrawCoords5);
     }
 
     #endregion Length : Adders - InApp Measurement Summary
@@ -383,7 +400,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       PointCoords[] addersDrawCoords2 = { new(250, 200), new(325, 200) };
       PointCoords[] addersDrawCoords3 = { new(425, 200), new(525, 200) };
       _lengthHelper.SetVerticalTakeoffMode("elevation");
-      _lengthHelper.DrawUnlinkedLengthWithVerticalTakeoff("elevation", addersDrawCoords1, addersDrawCoords2, addersDrawCoords3);
+      _lengthHelper.DrawUnlinkedLengthWithElevationChange("elevation", addersDrawCoords1, addersDrawCoords2, addersDrawCoords3);
     }
 
     #endregion Length : Elevation - InApp Measurement Summary
@@ -401,12 +418,12 @@ namespace liveCount_e2e.Steps.MeasurementSummary
 
       if (_isMetric)
       {
-        expectedLength = "107.26";
+        expectedLength = "109.38";
         expectedUOM = "Meter";
       }
       else
       {
-        expectedLength = "93.46";
+        expectedLength = "94.79";
         expectedUOM = "Feet";
       }
 
@@ -686,7 +703,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
 
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
-          rowIndex: 2,
+          rowIndex: 3,
           options: options,
           expectedLength: expectedLength,
           expectedCount: "8",
@@ -699,9 +716,11 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public void WhenTheEstimatorMergesALinkedAndLinkedRun()
     {
       PointCoords[] selectCoords = { new(85, 85) };
+      PointCoords[] selectCoordsSource = { new(425, 250) };
       PointCoords[] deSelectAnnotation = { new(425, 300) };
-
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoordsSource);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(425, 250, "merge");
+      _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAnnotation);
@@ -722,18 +741,18 @@ namespace liveCount_e2e.Steps.MeasurementSummary
 
       if (_isMetric)
       {
-        expectedLength = "107.26";
+        expectedLength = "109.38";
         expectedUOM = "Meter";
       }
       else
       {
-        expectedLength = "93.46";
+        expectedLength = "94.79";
         expectedUOM = "Feet";
       }
 
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
-          rowIndex: 1,
+          rowIndex: 0,
           options: options,
           expectedLength: expectedLength,
           expectedCount: "6",
@@ -768,14 +787,14 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       {
         expectedLength1 = "30.59";
         expectedLength2 = "1.84";
-        expectedLength3 = "75.59";
+        expectedLength3 = "75.91";
         expectedLength4 = "4.32";
       }
       else
       {
         expectedLength1 = "40.64";
         expectedLength2 = "5.16";
-        expectedLength3 = "85.64";
+        expectedLength3 = "86.53";
         expectedLength4 = "12.09";
       }
 
@@ -798,6 +817,32 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     }
 
     #endregion Length : Update Drawing Scale on Canvas for Length
+
+    #region Length : Draw unlinked length in rectangular workspace
+
+    [Then(@"the estimator validates the workspace name in the mesaurement summary for the unlinked length")]
+    public void ThenTheEstimatorValidatesTheWorkspaceNameInTheMesaurementSummaryForTheUnlinkedLength()
+    {
+      var options = new MeasurementSummaryOptions { IncludeWorkspace = true };
+      _waitHelper.PowerNap("xlarge");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
+        (
+          rowIndex: 4,
+          options: options,
+          expectedWorkspace: "Workspace 1"
+        );
+    }
+
+    [When(@"the estimator draws an unlinked length annotation in a rectangular workspace")]
+    public void WhenTheEstimatorDrawsAnUnlinkedLengthAnnotationInARectangularWorkspace()
+    {
+      RectangleCoords drawWSCoords = new(650, 85, 1250, 305);
+      PointCoords[] lengthCoords = { new(700, 200), new(1100, 200) };
+      _rectangularWorkspaceHelper.DrawRectangleWorkspaceOnLayerStyle(drawWSCoords, "default");
+      _lengthHelper.DrawUnlinkedLengthOnLayerStyle("default", lengthCoords);
+    }
+
+    #endregion Length : Draw unlinked length in rectangular workspace
 
     #region Area : Draw an unlinked area with annotation description
 
@@ -1100,6 +1145,35 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     }
 
     #endregion Area : Update Drawing Scale - InApp Measurement Summary
+
+    #region Area : Draw an unlinked area in a polygon workspace
+
+    [Then(@"the estimator validates the workspace name in the mesaurement summary for the unlinked area")]
+    public void ThenTheEstimatorValidatesTheWorkspaceNameInTheMesaurementSummaryForTheUnlinkedArea()
+    {
+      var options = new MeasurementSummaryOptions { IncludeWorkspace = true };
+      _waitHelper.PowerNap("xlarge");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
+        (
+          rowIndex: 2,
+          options: options,
+          expectedWorkspace: "Polygon Workspace 1"
+        );
+    }
+
+    [When(@"the estimator draws an unlinked area annotation in a polygon workspace")]
+    public void WhenTheEstimatorDrawsAnUnlinkedAreaAnnotationInAPolygonWorkspace()
+    {
+      PointCoords[] polyWSDraw = { new(550, 85), new(1000, 85), new(1000, 350), new(550, 350) };
+      PointCoords[] areaDraw = { new(650, 150), new(850, 150), new(750, 250) };
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("PolygonWorkspace", polyWSDraw);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(775, 200, "commit");
+      _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters();
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedArea", areaDraw);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    #endregion Area : Draw an unlinked area in a polygon workspace
 
     #region Count : Draw an unlinked count with annotation description
 
@@ -1414,5 +1488,31 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     }
 
     #endregion Count : Link an unlinked point group
+
+    #region Count : Draw unlinked count in rectangular workspace
+
+    [Then(@"the estimator validates the workspace name in the mesaurement summary for the unlinked count")]
+    public void ThenTheEstimatorValidatesTheWorkspaceNameInTheMesaurementSummaryForTheUnlinkedCount()
+    {
+      var options = new MeasurementSummaryOptions { IncludeWorkspace = true };
+      _waitHelper.PowerNap("xlarge");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
+        (
+          rowIndex: 2,
+          options: options,
+          expectedWorkspace: "Workspace 1"
+        );
+    }
+
+    [When(@"the estimator draws an unlinked count annotation in a rectangular workspace")]
+    public void WhenTheEstimatorDrawsAnUnlinkedCountAnnotationInARectangularWorkspace()
+    {
+      RectangleCoords drawWSCoords = new(650, 85, 1250, 305);
+      PointCoords[] countCoords = { new(700, 200), new(1100, 200) };
+      _rectangularWorkspaceHelper.DrawRectangleWorkspaceOnLayerStyle(drawWSCoords, "default");
+      _manualCountHelper.DrawUnlinkedManualCountAnnotation(countCoords);
+    }
+
+    #endregion Count : Draw unlinked count in rectangular workspace
   }
 }

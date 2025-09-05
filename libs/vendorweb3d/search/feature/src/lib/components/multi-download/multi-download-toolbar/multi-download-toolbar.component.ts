@@ -1,6 +1,5 @@
 import {
   Component,
-  ElementRef,
   EventEmitter,
   Input,
   OnChanges,
@@ -8,25 +7,26 @@ import {
   OnInit,
   Output,
   SimpleChanges,
-  ViewChild,
 } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { MultiDownloadOptions } from '@hcworkspace/vendorweb3d/search/model';
-import { Vendorweb3dDownloadFilesFacade, ChallengeService } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { DownloadFilesService, PopupControlService, AltchaVerificationService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import {
-  AltchaState,
-  AltchaStatusConfig,
+  DownloadFilesService,
+  PopupControlService,
+} from '@hcworkspace/vendorweb3d/shared/feature';
+import {
+  DownloadOptions,
   DownloadScreenType,
   DownloadState,
   MAX_SELECTION_LIMIT_MESSAGE,
+  MultiDownloadOptions,
   PopupResponse,
   PopupType,
-  Product,
+  ProductDetails,
   ProductDetailsFile,
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { filter, map, Observable, Subject, takeUntil } from 'rxjs';
+import { filter, Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-multi-download-toolbar',
@@ -35,10 +35,10 @@ import { filter, map, Observable, Subject, takeUntil } from 'rxjs';
   standalone: false,
 })
 export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChanges {
-  @ViewChild('altchaWidget') altchaWidget: ElementRef;
-  @Input() selectedProducts: Product[];
+  @Input() selectedProducts: ProductDetails[];
   @Input() totalResultCount: number;
   @Input() isMaxSelectionReached: boolean;
+  @Input() isBasicTreeStructure: boolean;
   @Output() addedToDownloads = new EventEmitter<void>();
 
   private unsubscribe$ = new Subject<void>();
@@ -49,113 +49,124 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   showToastNotification: boolean = false;
   hideRoutePopup: boolean;
   downloadOption: string;
+  applicationVersion?: number;
   isDownloading: boolean;
+  downloadProgressPercent: number;
+  isDownloadingSingleFile: boolean;
+  isCancelingDownload: boolean;
   onlyITMOptionAvailable: boolean;
   onlyRFAOptionAvailable: boolean;
   isAllOptionAvailable: boolean;
   itmSelectedCount: number;
   rfaSelectedCount: number;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
-  challengeUrl: string;
-  isAltchaStatusVisible$: Observable<boolean>;
-  altchaStatusConfig: AltchaStatusConfig = {
-    top: '35px',
-    left: '0',
-    arrowPosition: 'top',
-  };
 
   constructor(
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private searchFacade: Vendorweb3dSearchFacade,
     private popupControlService: PopupControlService,
     private fileDownloadService: DownloadFilesService,
-    private challengeService: ChallengeService,
-    private altchaVerificationService: AltchaVerificationService
-  ) {}
+  ) { }
 
   ngOnChanges({ selectedProducts }: SimpleChanges): void {
     this.updateFileTypeAvailability(selectedProducts.currentValue);
   }
 
   ngOnInit(): void {
-    this.challengeUrl = this.challengeService.getChallengeUrl();
-    this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
-      filter(
-        (altchaStatusVisibility) =>
-          altchaStatusVisibility.screenType === DownloadScreenType.ProductView || !altchaStatusVisibility.screenType
-      ),
-      map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
-    );
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
+    this.subscribeToRoutePopupDoNotShow();
     this.subscribeToDownloading();
+    this.fileDownloadService.checkDownloadingProgress(DownloadScreenType.ProductView);
   }
 
-  async download(downloadOption: string): Promise<void> {
-    const filesCount = downloadOption === ProductFileTypeEnum.ITM ? this.itmSelectedCount : this.rfaSelectedCount;
+  async download(event: DownloadOptions): Promise<void> {
+    if (this.fileDownloadService.isDownloadInProgress()) {
+      this.popupControlService.switchPopup(true, PopupType.DownloadInProgress);
+      return;
+    }
+
+    const filesCount =
+      event.downloadOption === MultiDownloadOptions.ITM ? this.itmSelectedCount : this.rfaSelectedCount;
     this.isDownloadExpanded = false;
-    if (downloadOption !== MultiDownloadOptions.ALL && filesCount !== this.selectedProducts.length) {
-      const userResponse = await this.showConfirmDownloadPopup(downloadOption, filesCount);
+    if (event.downloadOption !== MultiDownloadOptions.ALL && filesCount !== this.selectedProducts.length) {
+      const userResponse = await this.showConfirmDownloadPopup(event.downloadOption, filesCount);
       if (userResponse === PopupResponse.Download) {
-        this.handleDownloadOption(downloadOption);
+        this.handleDownloadOption(event.downloadOption, event.applicationVersion);
       }
     } else {
-      this.handleDownloadOption(downloadOption);
+      this.handleDownloadOption(event.downloadOption, event.applicationVersion);
     }
   }
 
-  addToDownloads(downloadOption: string): void {
-    this.downloadOption = downloadOption;
+  addToDownloads(event: DownloadOptions): void {
+    this.downloadOption = event.downloadOption;
+    this.applicationVersion = event.applicationVersion;
+    let previousDownloadsListLength:number = 0;
+    this.downloadFilesFacade.downloadsList$.pipe(takeUntil(this.unsubscribe$)).subscribe((downloadsList) => {
+      previousDownloadsListLength = downloadsList.items.length;
+    });
     this.downloadFilesFacade.addDownloads(
-      this.populateSelectedFilesList(this.selectedProducts, downloadOption),
-      DownloadScreenType.ProductView
+      this.populateSelectedFilesList(this.selectedProducts, event.downloadOption, event.applicationVersion),
+      DownloadScreenType.ProductView,
+      previousDownloadsListLength,
     );
     this.isAddDownloadsExpanded = false;
     this.searchFacade.clearSelectedProductsWithFiles();
     this.addedToDownloads.emit();
   }
 
-  cancelDownloading(): void {
-    this.fileDownloadService.stopDownloading();
+  cancelDownload(): void {
+    this.isCancelingDownload = true;
+    this.fileDownloadService.cancelDownload(DownloadScreenType.ProductView);
   }
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
 
-  onAltchaComplete(event: CustomEvent): void {
-    this.altchaVerificationService.setStatus(event?.detail?.state);
-    const eventState = event?.detail?.state;
-    if (eventState === AltchaState.VERIFIED) {
-      this.fileDownloadService.challenge.next(event.detail.payload);
+  get downloadStatusMessage(): string {
+    if (this.isCancelingDownload) {
+      return 'Cancelling Download...';
     }
 
-    if (eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
-      const element = this.altchaWidget.nativeElement;
-      element.reset();
+    if (this.isDownloadingSingleFile) {
+      return 'Downloading File...';
     }
+
+    if (this.downloadProgressPercent > 0) {
+      return `Downloading Files... (${this.downloadProgressPercent.toFixed(2)}%)`;
+    }
+
+    return 'Downloading Files...';
   }
 
-  private populateSelectedFilesList(product: Product[], downloadOption: string): ProductDetailsFile[] {
+  private populateSelectedFilesList(
+    products: ProductDetails[],
+    downloadOption: string,
+    applicationVersion?: number
+  ): ProductDetailsFile[] {
     const selectedFileTypes = this.getSelectedFileTypes(downloadOption);
 
     const result: ProductDetailsFile[] = [];
 
-    product.forEach((file) => {
-      if (downloadOption === MultiDownloadOptions.ALL) {
-        if (file.fileTypes.includes(ProductFileTypeEnum.RFA)) {
-          result.push(this.createFileDetail(file, ProductFileTypeEnum.RFA));
-        }
-        if (file.fileTypes.includes(ProductFileTypeEnum.ITM)) {
-          result.push(this.createFileDetail(file, ProductFileTypeEnum.ITM));
-        }
-      } else {
-        file.fileTypes.forEach((fileType) => {
-          if (selectedFileTypes.has(fileType)) {
-            result.push(this.createFileDetail(file, fileType));
+    products.forEach((product) => {
+      product.files.forEach((file) => {
+        if (downloadOption === MultiDownloadOptions.ALL) {
+          if (file.fileType === ProductFileTypeEnum.RFA) {
+            result.push(this.createFileDetail(product, ProductFileTypeEnum.RFA, applicationVersion));
           }
-        });
-      }
+          if (file.fileType === ProductFileTypeEnum.ITM) {
+            result.push(this.createFileDetail(product, ProductFileTypeEnum.ITM));
+          }
+        } else {
+          if (selectedFileTypes.has(file.fileType)) {
+            result.push(
+              this.createFileDetail(product, file.fileType, file.fileType === ProductFileTypeEnum.RFA ? applicationVersion : null)
+            );
+          }
+        }
+      });
     });
 
     return result;
@@ -178,19 +189,30 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     return selectedFileTypes;
   }
 
-  private createFileDetail(file: Product, fileType: string): ProductDetailsFile {
+  private createFileDetail(
+    product: ProductDetails,
+    fileType: string,
+    applicationVersion: number | null = null
+  ): ProductDetailsFile {
     return {
-      id: `${file.id}${fileType}`,
-      fileName: file.description,
-      image: file.image,
+      id: `${product.id}${fileType}${applicationVersion ?? ''}`,
+      fileName: product.description,
+      image: product.files.find(f => f.fileType === fileType).image,
       fileType,
-      productId: file.id,
+      applicationVersion,
+      productId: product.id,
     };
   }
 
   private subscribeToHideRoutePopup(): void {
     this.popupControlService.hideRoutePopup.pipe(takeUntil(this.unsubscribe$)).subscribe((hideRoutePopup) => {
       this.hideRoutePopup = hideRoutePopup;
+    });
+  }
+
+  private subscribeToRoutePopupDoNotShow(): void {
+    this.downloadFilesFacade.routePopupDoNotShow$.pipe(takeUntil(this.unsubscribe$)).subscribe((routePopupDoNotShow) => {
+      this.hideRoutePopup = routePopupDoNotShow;
     });
   }
 
@@ -211,9 +233,9 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
       .subscribe((downloadInitState) => {
         if (downloadInitState.initDownload) {
           this.fileDownloadService.initDownloadFiles(
-            this.populateSelectedFilesList(this.selectedProducts, this.downloadOption),
+            this.populateSelectedFilesList(this.selectedProducts, this.downloadOption, this.applicationVersion),
             DownloadScreenType.ProductView,
-            this.altchaWidget
+            this.isBasicTreeStructure
           );
         }
       });
@@ -227,18 +249,23 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
       )
       .subscribe((downloadState: DownloadState) => {
         this.isDownloading = downloadState.isDownloading;
+        this.isDownloadingSingleFile = downloadState.isDownloadingSingleFile;
+        this.isCancelingDownload = downloadState.isCancelingDownload;
+        this.downloadProgressPercent = downloadState.progressPercent;
       });
   }
 
-  private updateFileTypeAvailability(selectedProducts: Product[]): void {
+  private updateFileTypeAvailability(selectedProducts: ProductDetails[]): void {
     const result = selectedProducts.reduce(
       (acc, product) => {
-        if (product.fileTypes.includes(ProductFileTypeEnum.ITM)) {
-          acc.itmCount++;
-        }
-        if (product.fileTypes.includes(ProductFileTypeEnum.RFA)) {
-          acc.rfaCount++;
-        }
+        product.files.forEach((file) => {
+          if (file.fileType.includes(ProductFileTypeEnum.ITM)) {
+            acc.itmCount++;
+          }
+          if (file.fileType.includes(ProductFileTypeEnum.RFA)) {
+            acc.rfaCount++;
+          }
+        });
         return acc;
       },
       { itmCount: 0, rfaCount: 0 }
@@ -270,8 +297,9 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     });
   }
 
-  private handleDownloadOption(downloadOption: string): void {
+  private handleDownloadOption(downloadOption: string, applicationVersion?: number): void {
     this.downloadOption = downloadOption;
+    this.applicationVersion = applicationVersion;
     if (!this.hideRoutePopup) {
       this.showRouteFolderPopup();
     } else {

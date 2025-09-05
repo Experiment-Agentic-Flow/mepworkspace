@@ -19,6 +19,7 @@ import { RectangleAnnotationToolHandler } from './rectangle-annotation.tool-hand
 import { RectangularWorkspaceAnnotationToolHandler } from './rectangular-workspace-annotation.tool-handler';
 import { ScaleCalibrationToolHandler } from './scale-calibration.tool-handler';
 import { CanvasToolHandler } from './tool.handler';
+import { SelectionRectangleToolHandler } from './selection-rectangle.tool-handler';
 
 @Injectable({
   providedIn: 'root',
@@ -53,6 +54,7 @@ export class CanvasToolHandlersProvider {
       PatternSearchToolHandler,
       AutocountMissedSymbolsToolHandler,
       ManualDrawingAlignToolHandler,
+      SelectionRectangleToolHandler
     ].map((tool: ProviderToken<CanvasToolHandler>) => {
       return this.injector.get(tool);
     });

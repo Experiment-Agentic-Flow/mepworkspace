@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableDistanceUi } from './cable-distance.ui';
 import { CableFacade, CableThermalInsulation, CableThermalInsulationOptions } from '@hcworkspace/electricaldomain/cable/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Observable, of } from 'rxjs';
 import { signal } from '@angular/core';
 import { ElectableNumberWithOptions, NumberOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -50,6 +50,7 @@ describe('CableDistanceUi', () => {
   let cableFacade : Partial<CableFacade> = {
     thermalInsulation$ : of(thIns),
     fetchedthermalInsulationOptions$ : of(thInsOpts),
+    inputEnabledSignal: signal(true),
     updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
     overrideCiWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
     distanceWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),

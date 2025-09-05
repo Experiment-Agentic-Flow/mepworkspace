@@ -4,7 +4,7 @@ import { defaultMEPGridOptions, MEPGridComponent, MEPGridOptions } from '@hcwork
 import { Contractor, DistributorResponse, Relationship } from '@hcworkspace/sxui/manage-contractors/model';
 import { combineLatest, Observable, Subject, withLatestFrom } from 'rxjs';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ContractorsListGridConfig } from './configuration/contractors-list-grid-config';
 import { ContractorsListGridColumnDefinition } from './configuration/contractors-list-grid-column-definition';
 import { takeUntil } from 'rxjs/operators';

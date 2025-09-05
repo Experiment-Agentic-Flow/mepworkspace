@@ -8,17 +8,18 @@ import {
   MEPFormTemplateDirective,
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockRender, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 import { LibraryTakeoffDetailComponent } from '../library-takeoff-detail/library-takeoff-detail.component';
 import { LibraryTakeoffPanelComponent } from './library-takeoff-panel.component';
-import { WbsExtendedSelectionComponent, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
 import { DevExtremeModule } from 'devextreme-angular';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('LibraryTakeoffPanelComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
@@ -54,7 +55,6 @@ describe('LibraryTakeoffPanelComponent', () => {
         MockComponent(LibraryTakeoffDetailComponent),
         MockDirective(MEPFormTemplateDirective),
         MockComponent(AutoFittingsComponent),
-        MockComponent(WbsExtendedSelectionComponent),
         MockComponent(TakeoffPricingAndLaborComponent),
         MockComponent(WbsSelectComponent),
       ],
@@ -153,28 +153,36 @@ describe('LibraryTakeoffPanelComponent', () => {
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
+      const annotationGroups: AnnotationGroup[] = <any>[
+        {
+          id: 'ann_12345',
+          estimateLineItemId: '123',
+          annotations: [{ id: '5678' }],
+        },
+      ];
+
       const panelFacade = TestBed.inject(LibraryTakeoffPanelFacade);
       const takeoffCommittedSpy = jest.spyOn(panelFacade, 'takeoffCommitted');
-      component.onTakeoffCommitted();
+      component.onTakeoffCommitted(annotationGroups);
 
       expect(takeoffCommittedSpy).toHaveBeenCalled();
     });
   });
 
   describe('WbsComponent', () => {
-    it('should have the takeoffForm set', () => {
+    it('should use WbsSelectComponent and have title and suggested tags', () => {
       const fixture = TestBed.createComponent(LibraryTakeoffPanelComponent);
       fixture.detectChanges();
-      const expectedForm = new FormGroup({});
 
-      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
-      ngMocks.render(mockDirective, mockDirective, expectedForm);
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName === 'details');
+      ngMocks.render(mockDirective, mockDirective, {});
+      fixture.detectChanges();
 
-      const wbsComponent = fixture.debugElement
-        .query(By.directive(WbsExtendedSelectionComponent))
-        .injector.get(WbsExtendedSelectionComponent);
+      const wbsSelect = fixture.debugElement.query(By.directive(WbsSelectComponent)).componentInstance;
 
-      expect(wbsComponent.form).toBe(expectedForm);
+      expect(wbsSelect).toBeTruthy();
+      expect(wbsSelect.isTitleVisible).toBe(true);
+      expect(wbsSelect.useSuggestedTags).toBe(true);
     });
   });
 

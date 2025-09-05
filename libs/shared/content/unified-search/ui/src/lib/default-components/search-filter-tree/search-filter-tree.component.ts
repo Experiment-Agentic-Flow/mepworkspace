@@ -6,7 +6,7 @@ import { ISearchFilterPanelComponent } from '../../models/filter-panel-component
 import { FilterCategory } from '../../models/filter-category';
 import { Node } from 'devextreme/ui/tree_list';
 import { FilterComponentConfig } from '../../models/filter-component-config';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-content-search-filter-tree',
@@ -122,6 +122,8 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
         this.selectedRowKeys = [lastSelectedNodeKey];
         this.expandedNodeKeys.pop();
       }
+    } else{
+      this.selectedRowKeys = [];
     }
   }
 

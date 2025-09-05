@@ -3,9 +3,10 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { WorkflowToolbarButtonsConfig } from './workflow-toolbar-buttons.config';
 
 @Component({
-  selector: 'mep-canvas-workflow-toolbar',
-  templateUrl: './canvas-workflow-toolbar.component.html',
-  styleUrls: ['./canvas-workflow-toolbar.component.scss'],
+    selector: 'mep-canvas-workflow-toolbar',
+    templateUrl: './canvas-workflow-toolbar.component.html',
+    styleUrls: ['./canvas-workflow-toolbar.component.scss'],
+    standalone: false
 })
 export class CanvasWorkflowToolbarComponent {
   readonly enableAutoCountTool = this.featureFlagsApi.getFlagStatus('TruEst_LC_AutoCount');

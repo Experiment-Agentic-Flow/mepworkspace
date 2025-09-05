@@ -1,5 +1,6 @@
 using liveCount_e2e.Helper;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Helper;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
@@ -21,6 +22,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
     private static DrawingData _renamedDrawings;
     private static List<DrawingData> data = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"));
     private string[] _expectedDrawingsNames;
+    private string[] _expectedDrawingsNumberAndNames;
 
     #endregion Data
 
@@ -35,6 +37,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
     private DrawingsHelper _drawingsHelper;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private Spinners _spinner;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -52,6 +55,7 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
      LeftHandNavigationPanelPage leftHandNavigationPanelPage,
      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      LC_AssertHelper assertHelper,
+     Spinners spinner,
      WaitHelper waitHelper
      )
     {
@@ -64,10 +68,12 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _waitHelper = waitHelper;
+      _spinner = spinner;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _renamedDrawings = data[0];
-      _expectedDrawingsNames = new string[] { _renamedDrawings.autoRenamedDrawing1, _renamedDrawings.autoRenamedDrawing2, _renamedDrawings.autoRenamedDrawing3, _renamedDrawings.autoRenamedDrawing4 };
-    }
+      _expectedDrawingsNames = new string[] { _renamedDrawings.autoRenamedNamesDrawing1, _renamedDrawings.autoRenamedNamesDrawing2, _renamedDrawings.autoRenamedNamesDrawing3, _renamedDrawings.autoRenamedNamesDrawing4 };
+      _expectedDrawingsNumberAndNames = new string[] { _renamedDrawings.autoRenamedNumberAndNamesDrawing1, _renamedDrawings.autoRenamedNumberAndNamesDrawing2, _renamedDrawings.autoRenamedNumberAndNamesDrawing3, _renamedDrawings.autoRenamedNumberAndNamesDrawing4 };
+       }
 
     #endregion Constructor
 
@@ -135,16 +141,16 @@ namespace liveCount_e2e.Steps.DrawingRename.Canvas
     public void ThenTheEstimatorValidatesLeftHandDrawingPanelAutoRenamedDrawingsName()
     {
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
-      _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
-      _assertHelper.AutoRenamedDrawingsCanvasDrawingListAssertHelper(_expectedDrawingsNames);
+      _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList(); 
+      _assertHelper.AutoRenamedDrawingsCanvasDrawingListAssertHelper(_expectedDrawingsNumberAndNames);
     }
 
     [Then(@"the estimator validates the auto renamed drawings name in dropdown")]
     public void ThenTheEstimatorValidatesTheAutoRenamedDrawingsNameInDropdown()
     {
       _canvasDrawingDropdownPage.ClickDrawingDropdown();
-      _waitHelper.PowerNap("large");
-      _assertHelper.AutoRenamedDrawingsDropdownDrawingListAssertHelper(_expectedDrawingsNames);
+      _spinner.WaitForBackgroundSpinnerToBeInvisible(); 
+      _assertHelper.AutoRenamedDrawingsDropdownDrawingListAssertHelper(_expectedDrawingsNumberAndNames);
     }
 
     [When(@"the estimator auto renames multiple drawings")]

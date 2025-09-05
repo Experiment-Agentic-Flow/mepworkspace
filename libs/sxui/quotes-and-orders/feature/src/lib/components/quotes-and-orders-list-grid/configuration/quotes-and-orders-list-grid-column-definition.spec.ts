@@ -1,6 +1,6 @@
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { QuotesAndOrdersListGridColumnDefinition } from './quotes-and-orders-list-grid-column-definition';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TestBed } from '@angular/core/testing';
 import { QuotesAndOrdersCustomCellTemplateComponent } from '../templates/quotes-and-orders-custom-cell-template.component';
 import { QuotesAndOrdersHeaderCustomCellTemplateComponent } from '../templates/quotes-and-orders-header-custom-cell-template';

@@ -1,4 +1,5 @@
 @use '../../../../../../common/styles/common.modus.scss' as *;
+@use '../../../../../../common/styles/common.dropdown.scss' as *;
 
 .euro-class-container {
     display: flex;
@@ -144,3 +145,6 @@
 .fit-content.mat-mdc-select-panel {
     min-width: fit-content;
 }
+
+
+

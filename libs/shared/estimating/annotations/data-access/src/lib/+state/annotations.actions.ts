@@ -37,24 +37,39 @@ export const saveNonPendingAnnotationGroups = createAction(
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
-export const commitPendingAnnotationGroup = createAction(
-  '[Annotations] Commit Pending Annotation Group',
-  (group: AnnotationGroup) => ({ group })
+export const commitPendingAnnotationGroupById = createAction(
+  '[Annotations] Commit Pending Annotation Group By Id',
+  (groupId: string, patch: (group: AnnotationGroup) => void) => ({ groupId, patch })
 );
 
-export const commitPendingAnnotationGroupSuccess = createAction(
-  '[Annotations] Commit Pending Annotation Group Success',
-  (group: AnnotationGroup) => ({ group })
+export const commitPendingAnnotationGroupsByMultiPageId = createAction(
+  '[Annotations] Commit Pending Annotation Groups By Multi Page Id',
+  (multiPageId: string) => ({ multiPageId })
 );
 
-export const commitPendingAnnotationGroupError = createAction(
-  '[Annotations] Commit Pending Annotation Group Error',
+export const commitPendingAnnotationGroups = createAction(
+  '[Annotations] Commit Pending Annotation Groups',
+  (groups: AnnotationGroup[]) => ({ groups })
+);
+
+export const commitPendingAnnotationGroupsSuccess = createAction(
+  '[Annotations] Commit Pending Annotation Groups Success',
+  (groups: AnnotationGroup[]) => ({ groups })
+);
+
+export const commitPendingAnnotationGroupsError = createAction(
+  '[Annotations] Commit Pending Annotation Groups Error',
   (error: any) => ({ error })
 );
 
 export const discardPendingAnnotationGroup = createAction(
   '[Annotations] Discard Pending Annotation Group',
   (groupId: string) => ({ groupId })
+);
+
+export const discardPendingAnnotationGroupsByMultiPageId = createAction(
+  '[Annotations] Discard Pending Annotation Groups By Multi Page Id',
+  (multiPageId: string) => ({ multiPageId })
 );
 
 export const annotationsError = createAction('[Annotations] Annotations Error');
@@ -99,14 +114,14 @@ export const deleteAnnotationGroupByIdError = createAction(
   (groupId: string) => ({ groupId })
 );
 
-export const updateAnnotationGroup = createAction(
-  '[Annotations] Update AnnotationGroup',
-  (payload: AnnotationGroup) => ({ payload })
+export const updateAnnotationGroups = createAction(
+  '[Annotations] Update AnnotationGroups',
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
-export const updateAnnotationGroupSuccess = createAction(
-  '[Annotations] Update Annotation Group Success',
-  (payload: AnnotationGroup) => ({ payload })
+export const updateAnnotationGroupsSuccess = createAction(
+  '[Annotations] Update Annotation Groups Success',
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
 export const updateAnnotationScale = createAction(
@@ -459,8 +474,8 @@ const allAnnotationActions = union({
   deleteAnnotationGroupById,
   deleteAnnotationGroupByIdSuccess,
   deleteAnnotationGroupByIdError,
-  updateAnnotationGroup,
-  updateAnnotationGroupSuccess,
+  updateAnnotationGroups,
+  updateAnnotationGroupsSuccess,
   updateAnnotationScale,
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
@@ -475,10 +490,14 @@ const allAnnotationActions = union({
   saveAnnotationGroups,
   saveAnnotationGroupsSuccess,
   saveAnnotationGroupsError,
-  setPendingAnnotationGroup: setPendingAnnotationGroups,
-  commitPendingAnnotationGroup,
-  commitPendingAnnotationGroupSuccess,
+  setPendingAnnotationGroups,
+  commitPendingAnnotationGroups,
+  commitPendingAnnotationGroupById,
+  commitPendingAnnotationGroupsByMultiPageId,
+  commitPendingAnnotationGroupsSuccess,
+  commitPendingAnnotationGroupsError,
   discardPendingAnnotationGroup,
+  discardPendingAnnotationGroupsByMultiPageId,
   splitSaveAnnotationGroups,
   splitSaveAnnotationGroupsSuccess,
   mergeSaveAnnotationGroups,

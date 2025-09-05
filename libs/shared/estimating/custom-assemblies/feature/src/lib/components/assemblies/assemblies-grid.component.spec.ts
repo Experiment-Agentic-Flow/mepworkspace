@@ -1,6 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Assembly, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   defaultDialogOptions,
@@ -8,7 +7,7 @@ import {
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridOptions, RowMove } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 
@@ -20,6 +19,7 @@ import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/mo
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -52,7 +52,7 @@ describe('AssembliesGridComponent', () => {
       toolbarOptions: {
         visible: false,
         items: [],
-        reorderItems: { isVisible: signal(false) },
+        reorderItems: { isVisible: signal(true) },
       } as any,
       stateStoring: { enabled: true },
     } as MEPGridOptions;
@@ -72,6 +72,7 @@ describe('AssembliesGridComponent', () => {
     assembliesFacade.assembliesLoaded$ = of(false);
     assembliesFacade.isSpinnerVisible$ = of(false);
     assembliesFacade.assemblyMovedSuccess$ = EMPTY;
+    assembliesFacade.selectedDesignationUsageCount$ = of(0);
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
@@ -281,7 +282,7 @@ describe('AssembliesGridComponent', () => {
 
         contentListManagementApiMock.selectedList$ = subject.asObservable();
         initializeComponent();
-        component.assemblyCategory = 'designation';
+        component.assemblyCategory = AssemblyCategory.Designation;
         const translateSpy = jest.spyOn(translateService, 'translate');
         subject.next(item);
 
@@ -539,92 +540,6 @@ describe('AssembliesGridComponent', () => {
     });
 
     describe('defaultDeleteToolbarItem', () => {
-      it('should provide translated tooltip of deleteItem when assembly is selected', () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
-        assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
-
-        initializeComponent();
-
-        let deleteTooltipText = '';
-        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
-          (tooltipText) => (deleteTooltipText = tooltipText)
-        );
-
-        expect(deleteTooltipText).toEqual('assemblies.assembliesGrid.deleteButtonTooltip');
-        expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.deleteButtonTooltip');
-      });
-
-      it('should provide translated tooltip of deleteItem when NO assembly is selected', () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
-        assembliesFacade.selectedAssembly$ = of(undefined);
-
-        initializeComponent();
-
-        let deleteTooltipText = '';
-        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
-          (tooltipText) => (deleteTooltipText = tooltipText)
-        );
-
-        expect(deleteTooltipText).toEqual('assemblies.assembliesGrid.deleteButtonDisabledTooltip');
-        expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.deleteButtonDisabledTooltip');
-      });
-
-      it('should provide translated tooltip of deleteItem when designation is selected', () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
-        assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
-
-        initializeComponent();
-        component.assemblyCategory = AssemblyCategory.Designation;
-
-        let deleteTooltipText = '';
-        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
-          (tooltipText) => (deleteTooltipText = tooltipText)
-        );
-
-        expect(deleteTooltipText).toEqual('assemblies.assembliesGrid.deleteDesignationButtonTooltip');
-        expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.deleteDesignationButtonTooltip');
-      });
-
-      it('should provide translated tooltip of deleteItem when NO designation is selected', () => {
-        const translateService = TestBed.inject(TranslocoService);
-        const translateSpy = jest.spyOn(translateService, 'translate');
-        assembliesFacade.selectedAssembly$ = of(undefined);
-
-        initializeComponent();
-        component.assemblyCategory = AssemblyCategory.Designation;
-
-        let deleteTooltipText = '';
-        component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
-          (tooltipText) => (deleteTooltipText = tooltipText)
-        );
-
-        expect(deleteTooltipText).toEqual('assemblies.assembliesGrid.deleteDesignationButtonDisabledTooltip');
-        expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.deleteDesignationButtonDisabledTooltip');
-      });
-
-      it('should be disabled if no rows are selected', (done) => {
-        assembliesFacade.selectedAssembly$ = of(null);
-        initializeComponent();
-
-        component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((result) => {
-          expect(result).toBe(true);
-          done();
-        });
-      });
-
-      it('should be enabled if have a selected assembly', (done) => {
-        assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
-        initializeComponent();
-
-        component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((result) => {
-          expect(result).toBe(false);
-          done();
-        });
-      });
-
       it('should call deleteSelectedAssembly() on the delete assembly button click', () => {
         assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
         initializeComponent();
@@ -634,6 +549,110 @@ describe('AssembliesGridComponent', () => {
         component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
 
         expect(component.deleteSelectedAssembly).toHaveBeenCalledWith('1');
+      });
+
+      [
+        {
+          tooltip: 'assemblies.assembliesGrid.deleteButtonTooltip',
+          assemblyCategory: AssemblyCategory.Assembly,
+          usageCount: -1,
+        },
+        {
+          tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonTooltip',
+          assemblyCategory: AssemblyCategory.Designation,
+          usageCount: -1,
+        },
+        {
+          tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonInUseTooltip',
+          assemblyCategory: AssemblyCategory.Designation,
+          usageCount: 1,
+        },
+      ].forEach((testCase) => {
+        it(`should provide translated tooltip(${testCase.tooltip}) for deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and usageCount is ${testCase.usageCount}`, () => {
+          const translateService = TestBed.inject(TranslocoService);
+          const translateSpy = jest.spyOn(translateService, 'translate');
+
+          const assembly = { id: '1' } as Assembly;
+          assembliesFacade.selectedAssembly$ = of(assembly);
+          assembliesFacade.selectedDesignationUsageCount$ = of(testCase.usageCount);
+
+          initializeComponent();
+          component.assemblyCategory = testCase.assemblyCategory;
+
+          component.gridOptions.dataSource = [{}, {}] as any;
+
+          let deleteTooltipText = '';
+          component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
+            (tooltipText) => (deleteTooltipText = tooltipText)
+          );
+
+          expect(deleteTooltipText).toEqual(testCase.tooltip);
+          expect(translateSpy).toHaveBeenCalledWith(testCase.tooltip);
+        });
+      });
+
+      [
+        {
+          assemblyCategory: AssemblyCategory.Assembly,
+          tooltip: 'assemblies.assembliesGrid.deleteButtonDisabledTooltip',
+        },
+        {
+          assemblyCategory: AssemblyCategory.Designation,
+          tooltip: 'assemblies.assembliesGrid.deleteDesignationButtonDisabledTooltip',
+        },
+      ].forEach((testCase) => {
+        it(`should set deleteAssemblyButtonTooltip to ${testCase.tooltip} when no assembly/designation is selected and assemblyCategory is ${testCase.assemblyCategory}`, () => {
+          const translateService = TestBed.inject(TranslocoService);
+          const translateSpy = jest.spyOn(translateService, 'translate');
+
+          assembliesFacade.selectedAssembly$ = of(null);
+          assembliesFacade.selectedDesignationUsageCount$ = of(-1);
+
+          initializeComponent();
+          component.assemblyCategory = testCase.assemblyCategory;
+
+          let deleteTooltipText = '';
+          component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
+            (tooltipText) => (deleteTooltipText = tooltipText)
+          );
+
+          expect(deleteTooltipText).toEqual(testCase.tooltip);
+          expect(translateSpy).toHaveBeenCalledWith(testCase.tooltip);
+        });
+      });
+
+      [
+        {
+          assemblyCategory: AssemblyCategory.Assembly,
+          usageCount: -1,
+          disabled: false,
+        },
+        {
+          assemblyCategory: AssemblyCategory.Designation,
+          usageCount: -1,
+          disabled: false,
+        },
+        {
+          assemblyCategory: AssemblyCategory.Designation,
+          usageCount: 1,
+          disabled: true,
+        },
+      ].forEach((testCase) => {
+        it(`should ${testCase.disabled ? 'disable' : 'enable'} deleteAssemblyButton when assemblyCategory is ${testCase.assemblyCategory} and usageCount is ${testCase.usageCount}`, (done) => {
+          const assembly = { id: '1' } as Assembly;
+          assembliesFacade.selectedAssembly$ = of(assembly);
+          assembliesFacade.selectedDesignationUsageCount$ = of(testCase.usageCount);
+
+          initializeComponent();
+          component.assemblyCategory = testCase.assemblyCategory;
+
+          component.gridOptions.dataSource = [{}, {}] as any;
+
+          component.gridOptions.toolbarOptions.items[1].disableItem$.subscribe((result) => {
+            expect(result).toBe(testCase.disabled);
+            done();
+          });
+        });
       });
     });
 
@@ -687,11 +706,14 @@ describe('AssembliesGridComponent', () => {
         jest.spyOn(assembliesFacade, 'loadAssemblyItems');
 
         initializeComponent();
-        component.assemblyCategory = 'designation';
+        component.assemblyCategory = AssemblyCategory.Designation;
 
         component.gridOptions.toolbarOptions.items[2].itemClicked(undefined);
 
-        expect(assembliesFacade.loadAssemblyItems).toHaveBeenCalledWith('selectedAssemblyId', 'designation');
+        expect(assembliesFacade.loadAssemblyItems).toHaveBeenCalledWith(
+          'selectedAssemblyId',
+          AssemblyCategory.Designation
+        );
       });
 
       it('should provide translated tooltip of editItem when row is selected', () => {
@@ -808,10 +830,13 @@ describe('AssembliesGridComponent', () => {
       jest.spyOn(assembliesFacade, 'loadAssemblyItems');
 
       initializeComponent();
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = AssemblyCategory.Designation;
 
       component.onRowDblClick({ selectedRowsData: [{ id: 'selectedAssemblyId' }] } as any);
-      expect(assembliesFacade.loadAssemblyItems).toHaveBeenCalledWith('selectedAssemblyId', 'designation');
+      expect(assembliesFacade.loadAssemblyItems).toHaveBeenCalledWith(
+        'selectedAssemblyId',
+        AssemblyCategory.Designation
+      );
     });
   });
 
@@ -894,6 +919,17 @@ describe('AssembliesGridComponent', () => {
   });
 
   describe('onSelectionChanged', () => {
+    it('should do nothing when no rows are selected', () => {
+      jest.spyOn(assembliesFacade, 'selectAssembly');
+
+      initializeComponent();
+      component.gridOptions.dataSource = [{}, {}] as any;
+
+      component.gridOptions.onSelectionChanged({ selectedRowsData: [] } as any);
+
+      expect(assembliesFacade.selectAssembly).not.toHaveBeenCalled();
+    });
+
     it('should set selectedAssemblyId to provided value from event', () => {
       jest.spyOn(assembliesFacade, 'selectAssembly');
 
@@ -923,11 +959,11 @@ describe('AssembliesGridComponent', () => {
       jest.spyOn(assembliesFacade, 'createAssembly');
 
       initializeComponent();
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = AssemblyCategory.Designation;
 
       component.createAssembly();
 
-      expect(assembliesFacade.createAssembly).toHaveBeenCalledWith('designation');
+      expect(assembliesFacade.createAssembly).toHaveBeenCalledWith(AssemblyCategory.Designation);
     });
   });
 
@@ -966,7 +1002,7 @@ describe('AssembliesGridComponent', () => {
       const translateSpy = jest.spyOn(translateService, 'translate');
 
       initializeComponent();
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = AssemblyCategory.Designation;
 
       component.setToolbarItems();
 
@@ -975,7 +1011,7 @@ describe('AssembliesGridComponent', () => {
 
     it('should call createAssembly when create designation button is clicked', () => {
       initializeComponent();
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = AssemblyCategory.Designation;
       const spyCreateAssembly = jest.spyOn(component, 'createAssembly');
 
       component.setToolbarItems();
@@ -1060,7 +1096,7 @@ describe('AssembliesGridComponent', () => {
       jest.spyOn(assembliesFacade, 'duplicateAssembly');
 
       initializeComponent();
-      component.assemblyCategory = 'designation';
+      component.assemblyCategory = AssemblyCategory.Designation;
       component.gridOptions.dataSource = [{}, {}, selectedAssembly] as any;
       component.selectedListId = 'listId';
 
@@ -1069,7 +1105,7 @@ describe('AssembliesGridComponent', () => {
         assemblyId: '1',
         description: 'Dummy Description',
         listId: 'listId',
-        assemblyCategory: 'designation',
+        assemblyCategory: AssemblyCategory.Designation,
       };
       expect(assembliesFacade.duplicateAssembly).toHaveBeenCalledWith(expected);
     });
@@ -1156,17 +1192,10 @@ describe('AssembliesGridComponent', () => {
   });
 
   describe('Assemblies Reordering', () => {
-    [true, false].forEach((isReorderingEnabled) => {
-      it(`should ${
-        isReorderingEnabled ? '' : 'not'
-      } enable reordering when the mep grid options has reordering enabled`, () => {
-        featureFlagsApi.getFlagStatus = (flag) => {
-          return signal(flag === 'TruEst_DEV_UserDefinedOrder' ? isReorderingEnabled : false);
-        };
-        initializeComponent();
+    it('should reordering items be enabled', () => {
+      initializeComponent();
 
-        expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toEqual(isReorderingEnabled);
-      });
+      expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toBeTruthy();
     });
   });
 
@@ -1176,7 +1205,6 @@ describe('AssembliesGridComponent', () => {
       jest.spyOn(assembliesFacade, 'moveAssembly');
 
       initializeComponent();
-      component.gridOptions.toolbarOptions.reorderItems.isVisible = signal(true);
 
       // Act
       const rowMoved = {

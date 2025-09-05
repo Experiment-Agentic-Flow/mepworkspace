@@ -5,14 +5,14 @@ import { By } from '@angular/platform-browser';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { RenameDrawingComponent } from './rename-drawing.component';
 
 @Directive({
   selector: '[formGroup]',
-  standalone: false
+  standalone: false,
 })
 class FormGroupStubDirective {
   @Input() formGroup;
@@ -26,11 +26,10 @@ describe('RenameDrawingComponent', () => {
   let drawingsService: DrawingsService;
 
   beforeEach(async () => {
-    const formBuilder: FormBuilder = new FormBuilder();
-
     drawingsFacade = MockService(DrawingsFacade, {
       selectedDrawing$: of({
         id: 'mockDrawingId1',
+        numberText: '15',
         name: 'MockSVGDrawing',
         scale: {
           id: 'scale1',
@@ -56,8 +55,9 @@ describe('RenameDrawingComponent', () => {
     });
     spyOnAllFunctions(drawingsFacade);
 
-    drawingsService = MockService(DrawingsService);
-    spyOnAllFunctions(drawingsService);
+    drawingsService = MockService(DrawingsService, {
+      drawingNameAndNumberExists: jest.fn().mockReturnValue(of(false)),
+    });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -74,42 +74,33 @@ describe('RenameDrawingComponent', () => {
       declarations: [RenameDrawingComponent, FormGroupStubDirective],
       providers: [
         FormBuilder,
-        { provide: FormBuilder, useValue: formBuilder },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: DrawingsService, useValue: drawingsService },
       ],
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  function createComponent() {
     fixture = TestBed.createComponent(RenameDrawingComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  describe('constructor', () => {
+    it('should initialize the form with default values', () => {
+      createComponent();
 
-  describe('ngOnInit', () => {
-    it('Get selected drawing and set value on input', () => {
-      component.ngOnInit();
-
-      expect(component.selectedDrawing.id).toBe('mockDrawingId1');
-      expect(component.renameDrawingForm.value.drawingName).toBe('MockSVGDrawing');
-    });
-
-    it('Get selected drawing and it is undefined', () => {
-      drawingsFacade.selectedDrawing$ = of(undefined);
-
-      component.ngOnInit();
-
-      expect(component.selectedDrawing).toBe(undefined);
+      expect(component.renameDrawingForm).toBeDefined();
+      expect(component.renameDrawingForm.value).toEqual({
+        numberText: '15',
+        drawingName: 'MockSVGDrawing',
+      });
     });
   });
 
   describe('ngAfterViewInit', () => {
     it('should call selectInputText', () => {
+      createComponent();
       jest.spyOn(component, 'selectInputText');
 
       component.ngAfterViewInit();
@@ -119,69 +110,171 @@ describe('RenameDrawingComponent', () => {
   });
 
   describe('selectInputText', () => {
-    it('should select the entire name of the drawing', (done) => {
-      const drawingName = fixture.debugElement.query(By.css('#drawingName')).nativeElement;
-      jest.spyOn(drawingName, 'select');
+    it('should select the entire number of the drawing', (done) => {
+      createComponent();
+
+      const drawingNumberText = fixture.debugElement.query(By.css('#numberText')).nativeElement;
+      jest.spyOn(drawingNumberText, 'select');
 
       component.selectInputText();
 
       requestAnimationFrame(() => {
-        expect(drawingName.select).toHaveBeenCalled();
+        expect(drawingNumberText.select).toHaveBeenCalled();
         done();
       });
     });
   });
 
-  describe('formControls', () => {
-    it('Get form controls', () => {
-      let formControls = component.formControls;
-
-      expect(formControls.drawingName.value).toBe('MockSVGDrawing');
-    });
-  });
-
   describe('onClose', () => {
     it('Get selected drawing and set value on input', () => {
+      createComponent();
       const cancelButton = fixture.debugElement.query(By.css('.theme-button-secondary'))
         .nativeElement as HTMLButtonElement;
       cancelButton.click();
 
-      expect(component.submitted).toBeFalsy();
       expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(1);
       expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('none');
     });
   });
 
   describe('onCommit', () => {
-    it('Toggle rename current drawing form and proceed with renaming', () => {
-      drawingsService.drawingNameExists = () => of(false);
-      component.renameDrawingForm.patchValue({ drawingName: 'Value' });
+    it('Toggle rename current drawing form and proceed when both name and number are updated', () => {
+      createComponent();
+      component.renameDrawingForm.patchValue({ numberText: 'new number text', drawingName: 'new drawing name' });
 
-      const commitButton = fixture.debugElement.query(By.css('.btn-primary')).nativeElement as HTMLButtonElement;
+      component.unchangedValue = false;
+
+      fixture.detectChanges();
+
+      const commitButton = fixture.debugElement.query(By.css('#save-button')).nativeElement as HTMLButtonElement;
       commitButton.click();
 
-      expect(component.duplicateName).toBeFalsy();
-      expect(component.submitted).toBeTruthy();
-      expect(drawingsFacade.editDrawingName).toHaveBeenCalledTimes(1);
-      expect(drawingsFacade.editDrawingName).toHaveBeenCalledWith(
+      fixture.detectChanges();
+
+      expect(commitButton.disabled).toBe(false);
+      expect(component.duplicateNameAndNumber).toBeFalse();
+
+      expect(drawingsService.drawingNameAndNumberExists).toHaveBeenCalledWith(
+        component.selectedDrawing.estimateId,
         component.selectedDrawing.id,
-        'Value',
-        component.selectedDrawing.name
+        'new drawing name',
+        'new number text'
       );
-      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(1);
-      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledWith('none');
+      expect(drawingsFacade.editDrawingNameAndNumber).toHaveBeenCalledExactlyOnceWith(
+        component.selectedDrawing.id,
+        'new drawing name',
+        component.selectedDrawing.name,
+        'new number text',
+        component.selectedDrawing.numberText
+      );
+
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledExactlyOnceWith('none');
     });
 
-    it('Set duplicate name flag up', () => {
-      drawingsService.drawingNameExists = () => of(true);
-      component.renameDrawingForm.patchValue({ drawingName: 'Value' });
+    it('save button should be disabled when the drawing name and number text are not changed', () => {
+      jest.spyOn(drawingsService, 'drawingNameAndNumberExists').mockReturnValue(of(true));
 
-      const commitButton = fixture.debugElement.query(By.css('.btn-primary')).nativeElement as HTMLButtonElement;
+      createComponent();
+
+      component.renameDrawingForm.patchValue({ numberText: '15', drawingName: 'MockSVGDrawing' });
+
+      fixture.detectChanges();
+
+      const commitButton = fixture.debugElement.query(By.css('#save-button')).nativeElement as HTMLButtonElement;
+      expect(commitButton.disabled).toBeTrue();
+
+      // the commit button is disabled because are not changes on form
+      // then force call the onCommit method
+      component.onCommit(new MouseEvent('click'));
+
+      expect(commitButton.disabled).toBeTrue();
+
+      expect(drawingsService.drawingNameAndNumberExists).toHaveBeenCalledWith(
+        component.selectedDrawing.estimateId,
+        component.selectedDrawing.id,
+        'MockSVGDrawing',
+        '15'
+      );
+      expect(component.duplicateNameAndNumber).toBeTrue();
+      expect(drawingsFacade.editDrawingNameAndNumber).not.toHaveBeenCalled();
+      expect(drawingsFacade.setRenameDrawingContext).not.toHaveBeenCalled();
+    });
+
+    it('Toggle rename current drawing form and proceed with renaming when only name was changed', () => {
+      createComponent();
+
+      component.renameDrawingForm.patchValue({ numberText: '15', drawingName: 'new drawing name' });
+
+      component.unchangedValue = false;
+      fixture.detectChanges();
+
+      const commitButton = fixture.debugElement.query(By.css('#save-button')).nativeElement as HTMLButtonElement;
       commitButton.click();
 
-      expect(component.duplicateName).toBeTruthy();
-      expect(component.submitted).toBeTruthy();
-      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledTimes(0);
+      fixture.detectChanges();
+
+      expect(commitButton.disabled).toBe(false);
+      expect(drawingsService.drawingNameAndNumberExists).toHaveBeenCalledWith(
+        component.selectedDrawing.estimateId,
+        component.selectedDrawing.id,
+        'new drawing name',
+        '15'
+      );
+      expect(drawingsFacade.editDrawingNameAndNumber).toHaveBeenCalledExactlyOnceWith(
+        component.selectedDrawing.id,
+        'new drawing name',
+        component.selectedDrawing.name,
+        '15',
+        component.selectedDrawing.numberText
+      );
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledExactlyOnceWith('none');
+    });
+
+    it('Toggle rename current drawing form and proceed with renaming when only number was changed', () => {
+      createComponent();
+      component.renameDrawingForm.patchValue({ numberText: 'new number text', drawingName: 'MockSVGDrawing' });
+
+      component.unchangedValue = false;
+      fixture.detectChanges();
+
+      const commitButton = fixture.debugElement.query(By.css('#save-button')).nativeElement as HTMLButtonElement;
+      commitButton.click();
+
+      expect(commitButton.disabled).toBe(false);
+      expect(drawingsService.drawingNameAndNumberExists).toHaveBeenCalledWith(
+        component.selectedDrawing.estimateId,
+        component.selectedDrawing.id,
+        'MockSVGDrawing',
+        'new number text'
+      );
+      expect(drawingsFacade.editDrawingNameAndNumber).toHaveBeenCalledExactlyOnceWith(
+        component.selectedDrawing.id,
+        'MockSVGDrawing',
+        component.selectedDrawing.name,
+        'new number text',
+        component.selectedDrawing.numberText
+      );
+      expect(drawingsFacade.setRenameDrawingContext).toHaveBeenCalledExactlyOnceWith('none');
+    });
+
+    it('should set duplicateNameAndNumber when combination of drawing name and number exists', () => {
+      jest.spyOn(drawingsService, 'drawingNameAndNumberExists').mockReturnValue(of(true));
+
+      createComponent();
+
+      component.renameDrawingForm.patchValue({ numberText: 'Value', drawingName: 'DuplicateName' });
+
+      fixture.detectChanges();
+
+      const commitButton = fixture.debugElement.query(By.css('#save-button')).nativeElement as HTMLButtonElement;
+      commitButton.click();
+
+      fixture.detectChanges();
+
+      expect(commitButton.disabled).toBe(true);
+      expect(drawingsFacade.editDrawingNameAndNumber).not.toHaveBeenCalled();
+      expect(drawingsFacade.setRenameDrawingContext).not.toHaveBeenCalled();
+      expect(component.duplicateNameAndNumber).toBe(true);
     });
   });
 });

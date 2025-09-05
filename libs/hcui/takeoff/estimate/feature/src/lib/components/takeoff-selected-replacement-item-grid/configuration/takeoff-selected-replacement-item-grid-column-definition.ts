@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { TakeoffItemToReplaceGridColumnDefinition } from '../../takeoff-item-to-replace-grid/configuration/takeoff-item-to-replace-grid-column-definition';
 import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { ReplaceSizeEditCellTemplateComponent } from '../../templates/replace-size-edit-cell-template/replace-size-edit-cell-template.component';

@@ -2,7 +2,7 @@ import { signal, WritableSignal } from '@angular/core';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CreateWbsTagComponent } from './create-wbs-tag.component';
 import { MockDirective, MockModule, MockService } from 'ng-mocks';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';

@@ -80,7 +80,7 @@ export class TrackableChangeUpdate extends TrackableChange {
 }
 
 export class TrackableChangeAddRecord extends TrackableChange {
-  addedRecord: { id: string };
+  addedRecord: { id: string, typeId: string };
   constructor(addedRecord: { id: string; typeId: string }, changeMethod = ChangeMethod.Unknown) {
     super("", addedRecord.id, addedRecord.typeId, ChangeType.Add, changeMethod);
     this.addedRecord = addedRecord;
@@ -88,7 +88,7 @@ export class TrackableChangeAddRecord extends TrackableChange {
 }
 
 export class TrackableChangeDeleteRecord extends TrackableChange {
-  deletedRecord: { id: string };
+  deletedRecord: { id: string, typeId: string };
   constructor(deletedRecord: {id: string; typeId: string }, changeMethod = ChangeMethod.Unknown) {
     super("", deletedRecord.id, deletedRecord.typeId, ChangeType.Delete, changeMethod);
     this.deletedRecord = deletedRecord;

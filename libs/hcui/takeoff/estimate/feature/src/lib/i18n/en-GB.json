@@ -11,15 +11,20 @@
   "enabledReplaceButtonTooltip": "Replace item",
   "disabledReplaceButtonTooltip": "To replace an item, select one row",
   "disabledReplaceAssemblyTooltip": "Assemblies cannot be replaced",
+  "disabledReplaceTypicalTooltip": "Typicals cannot be replaced",
+  "disabeldReplaceDesignationTooltip": "Designations cannot be replaced",
   "unlinkButtonTooltip": "Unlink item from annotation",
   "disabledUnlinkButtonTooltip": "To unlink one item from its annotation, select one linked item",
   "automaticBendUnlinkButtonToolTip": "To unlink this item, select the related length item",
   "linkButtonTooltip": "Link item to annotation",
   "disabledLinkButtonTooltip": "To link one item to an annotation, select one unlinked item",
+  "disabledEditAssemblyDesignationOrTypicalButtonTooltip": "To edit an assembly, typical or designation, select one",
+  "disabledEditAssemblyOrDesignationButtonTooltip": "To edit an assembly or designation, select one",
+  "disabledEditAssemblyOrTypicalButtonTooltip": "To edit an assembly or typical, select one",
+  "disabledEditAssemblyButtonTooltip": "To edit an assembly, select one",
+  "editTypicalButtonTooltip": "Edit typical",
   "editAssemblyButtonTooltip": "Edit assembly",
-  "disabledEditAssemblyButtonTooltip": "To edit an assembly, select one row",
-  "editAssemblyOrTypicalButtonTooltip": "Edit assembly or typical",
-  "disabledEditAssemblyOrTypicalButtonTooltip": "To edit an assembly or typical, select one assembly or typical",
+  "editDesignationButtonTooltip": "Edit designation",
   "typicalsButtonTooltip": "Create or add to a typical",
   "disabledTypicalsButtonTooltip": "To create or add to a typical, select only items and assemblies on the Audit Trail",
   "deleteButtonTooltip": "Delete item",
@@ -28,6 +33,10 @@
   "disabledMultipleDeleteButtonTooltip": "To delete item(s), select one or more rows",
   "createNewTypicals": "Create New Typical",
   "takeoff": "Takeoff",
+  "search": "Search",
+  "auditTrail": "Audit Trail",
+  "maximizeAuditTrail": "Maximise Audit Trail",
+  "restoreAdaptiveView": "Restore Adaptive View",
   "grid": {
     "source": "Source",
     "catalogueNumber": "Catalogue Number",
@@ -58,14 +67,15 @@
     "noData": "No data",
     "noDataText": "There are no items to display.",
     "auditTrailEmpty": "Your Audit Trail is Currently Empty",
-    "noItemsDescription": "Go to <b>Favourites</b>, <b>Library</b>, <b>Assemblies</b> or <b>Estimate Items</b> tab to add items.",
+    "noItemsDescription": "Go to <b>Favourites</b>, <b>Assemblies</b>, <b>Items</b> or <b>Estimate Items</b> tab to add items.",
     "count": "Count",
     "length": "Length",
     "workBreakdown": "Work Breakdown",
     "drawing": "Drawing",
     "noDrawing": "No drawing",
     "origin": "Origin",
-    "blank" : "(Blank)"
+    "blank": "(Blank)",
+    "quotedItem": "Quoted?"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
@@ -107,6 +117,10 @@
     "successUnlink": "Successfully unlinked item from annotation",
     "failedUnlink": "Failed to unlink item from annotation"
   },
+  "update": {
+    "successUpdate": "Takeoff successfully updated",
+    "failedUpdate": "Failed to commit annotations and estimate item to takeoff"
+  },
   "linkAnnotation": {
     "successLink": "Successfully linked item to annotation",
     "failedLink": "Failed to link item to annotation"
@@ -126,18 +140,26 @@
     "title": "Duplicate",
     "duplicateItems": "Duplicate",
     "cancel": "Cancel",
-    "successDuplicate":"Successfully duplicated items",
+    "successDuplicate": "Successfully duplicated items",
     "drawing": "Drawing",
-    "explanationText" : "Specify the new values or make no changes to retain the original values.",
+    "explanationText": "Specify the new values or make no changes to retain the original values.",
     "duplicationFailure": "Failed to duplicate items"
   },
   "changeWorkBreakdowns": {
     "disabledTooltip": "To change work breakdowns, select a row",
     "enabledTooltip": "Change work breakdowns",
-    "invalidSelectionTooltip": "Your selection contains typicals. It is not possible to use this function on typicals."
+    "invalidSelectionTooltip": "Your selection contains typicals. It is not possible to use this function on typicals.",
+    "title": "Change Work Breakdowns",
+    "changeWbs": "Save",
+    "cancel": "Cancel",
+    "explanationText": "Specify the new values or make no changes to retain the original values"
   },
   "typicalItemsGrid": {
     "noDataTitle": "No Typical Items",
     "noDataDescription": "To add items and assemblies to this Typical, select them on the Audit Trail and select <b>Add to Existing Typical</b>"
+  },
+  "updateEstimateLineItemsWbs": {
+    "updateSuccess": "Successfully updated the Audit Trail",
+    "updateFailure": "Failed to update the Audit Trail"
   }
 }

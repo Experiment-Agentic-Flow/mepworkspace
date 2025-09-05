@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, UrlSegment } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
 import { EstimateGridComponent } from '@hcworkspace/shared/estimating/estimates/feature';
@@ -12,14 +12,15 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { HcuiEstimateGridComponent } from './estimate-grid.component';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { CopyEstimateComponent } from '../copy-estimate/copy-estimate.component';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 describe('HcuiEstimateGridComponent', () => {
   let component: HcuiEstimateGridComponent;
@@ -27,6 +28,7 @@ describe('HcuiEstimateGridComponent', () => {
   let estimates: EstimateInfo[];
   let estimatesFacade: HcuiEstimatesFacade;
   let router: Router;
+  let isValidMCAATokenForSelectedEstimateSubject = new Subject<boolean>();
 
   beforeEach(() => {
     estimates = [
@@ -76,18 +78,19 @@ describe('HcuiEstimateGridComponent', () => {
       },
     };
 
-    const stateServiceStub = MockService(StateService);
-    stateServiceStub.selectedProjectId$ = of('');
+    const projectsApiStub = MockService(ProjectsApi);
+    projectsApiStub.selectedProjectId$ = of('');
 
     estimatesFacade = MockService(HcuiEstimatesFacade);
     spyOnAllFunctions(estimatesFacade);
     estimatesFacade.allEstimatesInfo$ = of(estimates);
     estimatesFacade.selectedEstimate$ = of(<Estimate>{});
     estimatesFacade.isInvalidMcaaToken = signal(false);
-    estimatesFacade.isOnCopyEstimateTakeoff = signal(false);
+    estimatesFacade.isOnCopyEstimateWithTakeoff = signal(false);
     estimatesFacade.isOnManageEstimate$ = of(false);
-    estimatesFacade.loaded$ = of(false);    
-
+    estimatesFacade.loaded$ = of(false);
+    estimatesFacade.isValidMCAATokenSuccess$ = isValidMCAATokenForSelectedEstimateSubject;
+    estimatesFacade.isSpinnerVisible = signal(false);
     router = MockService(Router);
     router.navigate = jest.fn();
 
@@ -109,11 +112,12 @@ describe('HcuiEstimateGridComponent', () => {
         MockComponent(ManageEstimateComponent),
         MockComponent(MepToolbarComponent),
         MockComponent(SnackbarComponent),
+        MockComponent(CopyEstimateComponent),
       ],
       providers: [
         { provide: EstimateGridConfig, useFactory: () => gridConfigFactoryStub },
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacade },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: ProjectsApi, useFactory: () => projectsApiStub},
         {
           provide: MepDialogService,
           useFactory: () => MockService(MepDialogService),
@@ -150,12 +154,12 @@ describe('HcuiEstimateGridComponent', () => {
       jest.useFakeTimers();
       jest.spyOn(estimatesFacade, 'isInvalidMcaaToken').mockImplementation(signal(true));
       initComponent();
-
+      component.duplicateEstimate = { name: 'test-estimate', id: 'id' } as EstimateInfo;
       jest.advanceTimersByTime(1000);
       const result = component.isInvalidMcaaSnackbarVisible();
       expect(result).toEqual(true);
 
-      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(false);
+      expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(false, 'test-estimate');
       jest.clearAllTimers();
     });
 
@@ -168,11 +172,11 @@ describe('HcuiEstimateGridComponent', () => {
       const result = component.isInvalidMcaaSnackbarVisible();
       expect(result).toEqual(false);
 
-      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).not.toHaveBeenCalled();
+      expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).not.toHaveBeenCalled();
       jest.clearAllTimers();
     });
   });
-  
+
   describe('ngOnInit', () => {
     it('should  call clearSelectedEstimate from EstimatesFacade', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
@@ -225,7 +229,7 @@ describe('HcuiEstimateGridComponent', () => {
       estimatesFacade.loaded$ = of(true);
       estimatesFacade.allEstimatesInfo$ = of(estimates);
 
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: ProjectsApi = TestBed.inject(ProjectsApi);
       stateService.selectedProjectId$ = of('2');
 
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
@@ -261,7 +265,7 @@ describe('HcuiEstimateGridComponent', () => {
       estimatesFacade.loaded$ = of(false);
       estimatesFacade.allEstimatesInfo$ = of(estimates);
 
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: ProjectsApi = TestBed.inject(ProjectsApi);
       stateService.selectedProjectId$ = of('2');
 
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
@@ -291,7 +295,7 @@ describe('HcuiEstimateGridComponent', () => {
       activatedRouteSub.queryParams = of(params);
       activatedRouteSub.url = of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]);
 
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: ProjectsApi = TestBed.inject(ProjectsApi);
       stateService.selectedProjectId$ = of('test1');
 
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
@@ -355,7 +359,7 @@ describe('HcuiEstimateGridComponent', () => {
   });
 
   describe('Edit estimate', () => {
-    it('editEstimate should call selectEstimate and setIsOnManageEstimate with true from estimatesFacade', () => {
+    it('editEstimate should call loadAndSelectEstimate and setIsOnManageEstimate with true from estimatesFacade', () => {
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.allEstimatesInfo$ = of(estimates as EstimateInfo[]);
       estimatesFacade.loaded$ = of(true);
@@ -382,15 +386,15 @@ describe('HcuiEstimateGridComponent', () => {
         currency: Currency.USD,
         mcaaLaborChosen: false,
         region: 'US',
-        industry: DiscriminatorIndustry.Mechanical,
+        industry: Industry.Mechanical,
         status: 'Draft',
       };
 
       testFixture.detectChanges();
 
       component.onEditEstimate(expectedViewModel);
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(expectedViewModel.id);
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledTimes(1);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledWith(expectedViewModel.id);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledTimes(1);
       expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledWith(true);
       expect(estimatesFacade.setIsOnManageEstimate).toHaveBeenCalledTimes(1);
     });
@@ -398,7 +402,7 @@ describe('HcuiEstimateGridComponent', () => {
 
   describe('Projects', () => {
     it('should get the projectId from stateService', () => {
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: ProjectsApi = TestBed.inject(ProjectsApi);
       const estimatesFacade: HcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
       estimatesFacade.loaded$ = of(true);
       estimatesFacade.allEstimatesInfo$ = of([<EstimateInfo>{ id: 'test', name: 'test' }]);
@@ -416,7 +420,7 @@ describe('HcuiEstimateGridComponent', () => {
       estimatesFacade.allEstimatesInfo$ = of([<EstimateInfo>{ id: 'test', name: 'test', projectId: 'noproject' }]);
       estimatesFacade.loaded$ = of(true);
 
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: ProjectsApi = TestBed.inject(ProjectsApi);
       stateService.selectedProjectId$ = of('noproject');
 
       const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
@@ -433,7 +437,7 @@ describe('HcuiEstimateGridComponent', () => {
       estimatesFacade.allEstimatesInfo$ = of([<EstimateInfo>{ id: 'test', name: 'test', projectId: 'testId' }]);
       estimatesFacade.loaded$ = of(true);
 
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: ProjectsApi = TestBed.inject(ProjectsApi);
       stateService.selectedProjectId$ = of('testId');
 
       const testFixture = TestBed.createComponent(HcuiEstimateGridComponent);
@@ -458,7 +462,7 @@ describe('HcuiEstimateGridComponent', () => {
       activatedRouteSub.queryParams = of(params);
       activatedRouteSub.url = of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]);
 
-      const stateService: StateService = TestBed.inject(StateService);
+      const stateService: ProjectsApi = TestBed.inject(ProjectsApi);
       stateService.selectedProjectId$ = of('test1');
 
       const fixture = TestBed.createComponent(HcuiEstimateGridComponent);
@@ -526,7 +530,7 @@ describe('HcuiEstimateGridComponent', () => {
   });
 
   describe('onRowDblClick', () => {
-    it('it should trigger a selectEstimate action', () => {
+    it('it should trigger a loadAndSelectEstimate action', () => {
       const expectedEstimate = {
         id: '123587',
       } as HcuiEstimateViewModel;
@@ -536,13 +540,13 @@ describe('HcuiEstimateGridComponent', () => {
 
       component.onRowDblClick(expectedEstimate);
 
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(expectedEstimate.id);
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledTimes(1);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledWith(expectedEstimate.id);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('onCopyEstimateWithTakeoff', () => {
-    it('should set the estimate to create in the estimates state for the copy of an estimate action', () => {
+    it('should set the estimate to duplicateEstimate and call loadAndSelectEstimate and validateMCAAToken for the copy estimate component', () => {
       initComponent();
       const estimate = {
         id: 'estimateId',
@@ -554,24 +558,22 @@ describe('HcuiEstimateGridComponent', () => {
       } as Estimate;
 
       component.onCopyEstimateWithTakeoff(estimate);
-      
-      expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(estimate.id);
-      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(true);
+      expect(component.duplicateEstimate).toEqual(estimate);
+      expect(component.isCopyEstimatePopUpVisible).toEqual(false);
+      expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledWith(estimate.id);
+      expect(estimatesFacade.validateMCAAToken).toHaveBeenCalled();
+
     });
   });
 
   describe('isBusy', () => {
     [
-      { isOnCopyEstimateWithTakeoff: false, isInvalidMcaaToken: false, expected: false },
-      { isOnCopyEstimateWithTakeoff: true, isInvalidMcaaToken: false, expected: true },
-      { isOnCopyEstimateWithTakeoff: false, isInvalidMcaaToken: true, expected: false },
-      { isOnCopyEstimateWithTakeoff: true, isInvalidMcaaToken: true, expected: false },
+      { isSpinnerVisible: false, expected: false },
+      { isSpinnerVisible: true, expected: true },
     ].forEach((testCase) => {
-      it(`should set isBusy to ${testCase.expected} when 
-        isOnCopyEstimateWithTakeoff is on ${testCase.isOnCopyEstimateWithTakeoff} and isInvalidMcaaToken ${testCase.isInvalidMcaaToken}`, () => {
-        estimatesFacade.isOnCopyEstimateTakeoff = signal(testCase.isOnCopyEstimateWithTakeoff);
-        estimatesFacade.isInvalidMcaaToken = signal(testCase.isInvalidMcaaToken);
-
+      it(`should set isBusy to ${testCase.expected} when
+        isSpinnerVisible is on ${testCase.isSpinnerVisible}`, () => {
+        estimatesFacade.isSpinnerVisible = signal(testCase.isSpinnerVisible);
         initComponent();
 
         expect(component.isBusy()).toBe(testCase.expected);
@@ -580,25 +582,27 @@ describe('HcuiEstimateGridComponent', () => {
   });
 
   describe('onSnackbarAddMcaaTokenClicked', () => {
-    it('should call setIsInvalidMcaaToken and setIsOnCopyEstimateTakeoff from estimatesFacade with false value and call router.navigate', () => {
+    it('should call setIsInvalidMcaaToken, setIsOnCopyEstimateWithTakeoff and clearSelectedEstimate from estimatesFacade with false value and call router.navigate', () => {
       initComponent();
-
+      component.duplicateEstimate = { name: 'test-estimate', id: 'id' } as EstimateInfo;
       component.onSnackbarAddMcaaTokenClicked();
 
       expect(estimatesFacade.setIsInvalidMcaaToken).toHaveBeenCalledWith(false);
-      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(false);
+      expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(false, 'test-estimate');
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalled();
       expect(router.navigate).toHaveBeenCalledWith(['/mcaaauthentication']);
     });
   });
 
   describe('onInvalidMcaaSnackbarCloseClicked', () => {
-    it('should call setIsInvalidMcaaToken and setIsOnCopyEstimateTakeoff from estimatesFacade with false value', () => {
+    it('should call setIsInvalidMcaaToken, setIsOnCopyEstimateWithTakeoff and clearSelectedEstimate from estimatesFacade with false value', () => {
       initComponent();
-
+      component.duplicateEstimate = { name: 'test-estimate', id: 'id' } as EstimateInfo;
       component.onInvalidMcaaSnackbarCloseClicked();
 
       expect(estimatesFacade.setIsInvalidMcaaToken).toHaveBeenCalledWith(false);
-      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(false);
+      expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalledWith(false, 'test-estimate');
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalled();
     });
   });
 
@@ -610,5 +614,35 @@ describe('HcuiEstimateGridComponent', () => {
 
       expect(estimatesFacade.setIsInvalidMcaaToken).toHaveBeenCalledWith(false);
     });
+  });
+  describe('onCloseCopyEstimatePopup', () => {
+    it('should set isCopyEstimatePopUpVisible to false', () => {
+      initComponent();
+      component.isCopyEstimatePopUpVisible = true;
+
+      component.onCloseCopyEstimatePopup();
+      expect(component.isCopyEstimatePopUpVisible).toBeFalsy();
+    });
+
+    it('should call clearSelectedEstimate, setIsOnCopyEstimateWithTakeoff and setIsInvalidMcaaToken  from estimatesFacade', () => {
+      initComponent();
+      component.isCopyEstimatePopUpVisible = true;
+
+      component.onCloseCopyEstimatePopup();
+
+      expect(estimatesFacade.clearSelectedEstimate).toHaveBeenCalled();
+      expect(estimatesFacade.setIsOnCopyEstimateWithTakeoff).toHaveBeenCalled();
+      expect(estimatesFacade.setIsInvalidMcaaToken).toHaveBeenCalled();
+    });
+  });
+
+
+  it('should set isCopyEstimatePopUpVisible on true when estimatesFacade.isValidMCAATokenForSelectedEstimate is triggered', () => {
+    initComponent();
+
+    component.duplicateEstimate = { name: 'test-estimate', id: 'id' } as EstimateInfo;
+    isValidMCAATokenForSelectedEstimateSubject.next(true);
+
+    expect(component.isCopyEstimatePopUpVisible).toEqual(true);
   });
 });

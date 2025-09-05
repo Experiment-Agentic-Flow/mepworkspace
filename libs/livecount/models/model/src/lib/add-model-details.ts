@@ -12,11 +12,9 @@ export interface AddModelDetails {
   createdDate: string;
   status: string;
   versionId?: string;
-  groupProperties: string[];
-  itemTypes: string[];
-  modelProperties: string[];
-  quantityMappings: QuantityMappingDetail[];
-  isMetricJob: boolean;
+  groupingDefinition: string[];
+  selectedItemTypes: string[];
+  activeProperties: PsetDefinition[];
 }
 export interface PropertyInfo {
   id: string;
@@ -25,6 +23,7 @@ export interface PropertyInfo {
   type?: PropertyType;
   isHidden?: boolean;
   modelName?: string;
+  modelId?: string;
 }
 
 export interface ActivePropertiesInfo {

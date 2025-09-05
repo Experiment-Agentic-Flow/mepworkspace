@@ -11,7 +11,7 @@ export class FittingIssueStatusIconPipe implements PipeTransform {
         return '/assets/images/icons/send-colored-icon.svg';
       case 'UnderReview':
         return '/assets/images/icons/eye-colored-icon.svg';
-      case 'Completed':
+      case 'Complete':
         return '/assets/images/icons/check-circle-colored-icon.svg';
       case 'Denied':
         return '/assets/images/icons/off-circle-colored-icon.svg';

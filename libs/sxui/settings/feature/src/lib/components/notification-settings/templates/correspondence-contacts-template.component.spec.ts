@@ -1,7 +1,7 @@
 import { TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { CorrespondenceContactsTemplateComponent } from './correspondence-contacts-template.component';
-import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoLocaleModule, TranslocoLocaleService } from '@jsverse/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxDataGridModule, DxTagBoxModule, DxTemplateModule, DevExtremeModule } from 'devextreme-angular';
 import { of } from 'rxjs';
 import { Component, Directive, Input } from '@angular/core';

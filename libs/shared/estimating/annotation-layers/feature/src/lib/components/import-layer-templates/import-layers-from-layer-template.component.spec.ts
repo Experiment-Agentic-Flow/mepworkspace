@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode, LayerTemplate } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { ValueChangedEvent } from 'devextreme/ui/select_box';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
@@ -32,13 +32,14 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, 
+      imports: [
+        DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [ImportLayersFromLayerTemplateComponent],
@@ -86,7 +87,7 @@ describe('ImportLayersFromLayerTemplateComponent', () => {
       } as LayerTemplate;
       layersFacade.layerTemplates$ = of([layerTemplate1, layerTemplate2]);
 
-      stateService.selectedEstimate$ = of({ industry: DiscriminatorIndustry.Electrical } as Estimate);
+      stateService.selectedEstimate$ = of({ industry: Industry.Electrical } as Estimate);
 
       createComponent();
 

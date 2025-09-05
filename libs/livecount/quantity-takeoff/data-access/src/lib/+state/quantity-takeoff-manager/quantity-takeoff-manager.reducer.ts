@@ -1,6 +1,7 @@
 import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ConnectFileItem } from '../../models/connect-file-data.interface';
 
 export interface QuantityTakeoffManagerState {
   selectedRowTakeoffItem: QuantityTakeoffItem;
@@ -13,6 +14,9 @@ export interface QuantityTakeoffManagerState {
   isTakeoffItemDeleted: boolean;
   isDrawingSelected: boolean;
   show3DView: boolean;
+  connectModelsDataDownloaded: boolean;
+  connectModelsDataProcessed: boolean;
+  fieldsToProject?: (keyof ConnectFileItem)[];
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
@@ -26,6 +30,9 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isTakeoffItemDeleted: undefined,
   isDrawingSelected: false,
   show3DView: true,
+  connectModelsDataDownloaded: false,
+  connectModelsDataProcessed: false,
+  fieldsToProject: undefined,
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(
@@ -97,5 +104,34 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.set3DView, (state, action) => ({
     ...state,
     show3DView: action.value,
-  }))
+  })),
+  on(quantityTakeoffManagerAction.downloadConnectModels, (state) => ({
+    ...state,
+    connectModelsDataDownloaded: false,
+    connectModelsDataProcessed: false,
+  })),
+  on(quantityTakeoffManagerAction.downloadConnectModelsSuccess, (state, action) => ({
+    ...state,
+    connectModelsDataDownloaded: action.result,
+  })),
+  on(quantityTakeoffManagerAction.downloadConnectModelsFailure, (state) => ({
+    ...state,
+    connectModelsDataDownloaded: false,
+  })),
+  on(quantityTakeoffManagerAction.processConnectModelsDataSuccess, (state, action) => ({
+    ...state,
+    connectModelsDataProcessed: action.result,
+  })),
+  on(quantityTakeoffManagerAction.processConnectModelsDataFailure, (state) => ({
+    ...state,
+    connectModelsDataProcessed: false,
+  })),
+  on(quantityTakeoffManagerAction.processModelUpdates, (state) => ({
+    ...state,
+    connectModelsDataProcessed: false,
+  })),
+  on(quantityTakeoffManagerAction.setFieldsToProject, (state, action) => ({
+    ...state,
+    fieldsToProject: action.value,
+  })),
 );

@@ -1,4 +1,4 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Tier, WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
@@ -29,7 +29,7 @@ describe('Wbs Reducer', () => {
       {
         forestId: 'testForestId',
         id: 'testId',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         region: 'US',
         treeId: 'testTreeId',
         treeName: 'testTreeName',
@@ -733,7 +733,7 @@ describe('Wbs Reducer', () => {
       name: 'Area',
       treeName: 'wbs3',
       forestId: 'forestId',
-      industry: DiscriminatorIndustry.Electrical,
+      industry: Industry.Electrical,
     };
 
     const action = WbsActions.categorySelected({ category: expectedSelectedCategory });

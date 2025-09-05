@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { AdditionalProjectFieldsComponent } from './additional-project-fields.component';
 import { AdditionalProjectFieldsService } from '../../../services/additional-project-fields.service';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { of } from 'rxjs';
 

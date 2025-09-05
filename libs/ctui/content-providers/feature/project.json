@@ -23,8 +23,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/ctui/content-providers/feature/jest.config.ts",
-        "tsConfig": "libs/ctui/content-providers/feature/tsconfig.spec.json"
+        "jestConfig": "libs/ctui/content-providers/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/ctui-content-providers-feature"]
     }

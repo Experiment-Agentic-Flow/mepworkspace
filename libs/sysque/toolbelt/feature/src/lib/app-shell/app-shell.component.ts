@@ -785,6 +785,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
         } else {
           this.setPopupDialogTitleAndBody(false, 'CodeCheckingExceedingMaximumAngle');
         }
+        this.cd.markForCheck();
       });
 
     this.dockableMessagesService.selectionMismatchCodeChecking$

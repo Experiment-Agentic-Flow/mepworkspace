@@ -5,6 +5,7 @@ export const MOCK_HISTORY_ITEMS: DownloadHistory[] = Array.from({ length: 10 }, 
   id: '1',
   productId: 1,
   fileType: 'pdf',
+  applicationVersion: null,
   image: '',
   fileName: 'test',
   downloadedAt: '',
@@ -42,9 +43,14 @@ export const MOCK_DOWNLOAD_FILES: DownloadFile[] = [
   {
     productId: 1,
     path: '',
+    downloadPath: {
+      basic: '',
+      advanced: '',
+    },
     fileDownloads: [
       {
         fileType: 'itm',
+        applicationVersion: null,
         downloadUrl: '',
         fileName: 'test',
         image: '',

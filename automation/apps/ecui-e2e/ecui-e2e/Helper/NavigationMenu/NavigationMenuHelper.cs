@@ -16,6 +16,7 @@ namespace ecui_e2e.Helper.NavigationMenu
 
     public void ClickCostLibrariesLink()
     {
+      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
       _navigationPanelPage.ClickCostLibrariesLink();
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
     }

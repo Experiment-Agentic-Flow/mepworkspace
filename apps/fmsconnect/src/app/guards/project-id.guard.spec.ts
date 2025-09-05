@@ -9,7 +9,7 @@ describe('ProjectIdGuard', () => {
   let fmsconnectFacade: Partial<FmsconnectFacade> = null;
   beforeEach(() => {
     fmsconnectFacade = {
-      setExplorerConfig: jasmine.createSpy('FmsconnectFacade.setExplorerConfig'),
+      setExplorerConfig: jest.fn().mockReturnValue('setExplorerConfig'),
     };
 
     TestBed.configureTestingModule({

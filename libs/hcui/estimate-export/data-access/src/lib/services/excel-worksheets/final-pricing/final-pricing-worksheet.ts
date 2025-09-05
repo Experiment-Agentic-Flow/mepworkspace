@@ -2,8 +2,8 @@ import { CloseoutState, FinalPricingPayloadModel } from '@hcworkspace/hcui/close
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { Row, Workbook, Worksheet } from 'exceljs';
 import { RowTemplate } from '../../../models/row-template.model';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
+import { TranslocoService } from '@jsverse/transloco';
 import { FinalPricingSheetTemplate } from '../../../models/estimate-export-sheet.model';
 import { MaterialSection} from './sections/material-section';
 import { LabourSection} from './sections/labour-section';

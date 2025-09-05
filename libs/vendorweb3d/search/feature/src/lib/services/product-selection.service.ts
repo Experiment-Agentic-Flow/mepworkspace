@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable({
   providedIn: 'root',
@@ -31,7 +31,7 @@ export class ProductSelectionService {
     this.selectedProductsPerPage = {};
   }
 
-  getProductsPageSelectionState(products: Product[], pageNumber: number) {
+  getProductsPageSelectionState(products: ProductDetails[], pageNumber: number) {
     const size = this.selectedProductsPerPage[pageNumber]?.size;
 
     return !size ? false : size < products.length ? null : true;

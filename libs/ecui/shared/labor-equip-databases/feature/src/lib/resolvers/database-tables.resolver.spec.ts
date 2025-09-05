@@ -1,9 +1,8 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, Router } from '@angular/router';
-import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbsFacade, TradesLoadError } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
-import * as LabEqActions from 'libs/ecui/shared/labor-equip-databases/data-access/src/lib/+state/labeqdb.actions';
 import { DatabaseTablesResolver } from './database-tables.resolver';
 import { hot } from 'jasmine-marbles';
 
@@ -76,7 +75,7 @@ describe('DatabaseTablesResolverService', () => {
     expect(loadAllTradesSpy).not.toHaveBeenCalled();
   }));
   it('should NOT perform any redirects when there is an error loading databaes ', () => {
-    const loadError = LabEqActions.TradesLoadError({ error: Error('error') });
+    const loadError = TradesLoadError({ error: Error('error') });
     actions$ = hot('a', { a: loadError });
 
     const facadeStub = TestBed.inject(LabEqDbsFacade);

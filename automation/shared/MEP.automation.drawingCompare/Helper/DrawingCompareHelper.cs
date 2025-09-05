@@ -4,6 +4,7 @@ using MEP.automation.core;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.core.Pages;
 using MEP.automation.core.Helpers;
+using Xunit;
 
 namespace MEP.automation.drawingCompare.Helper
 {
@@ -36,6 +37,23 @@ namespace MEP.automation.drawingCompare.Helper
       WaitForDrawingCompareSpinner();
       _drawingComparePage.ClickCreateSavedOverlaySaveButton();
       _drawingComparePage.ClickSavedOverlaySaveButton();
+      _drawingComparePage.ClickExitButton();
+    }
+
+    public void OverwriteSavedOverlay()
+    {
+      _waitHelper.PowerNap("large");
+      //_drawingComparePage.ClickCanvasDrawingCompareButton();
+      _drawingComparePage.ClickCompareDrawingsButtonExisting();
+      _waitHelper.PowerNap("large");
+      _drawingComparePage.ClickCompareToDrawingByIndex(0);
+      _drawingComparePage.ClickModalCompareDrawingButton();
+      WaitForDrawingCompareSpinner();
+      _drawingComparePage.ClickCreateSavedOverlaySaveButton();
+      Assert.Equal("Please enter a unique name", _drawingComparePage.ReturnTextSavedOverlayNameValidation());
+      _drawingComparePage.SendKeysSavedOverlay("NewOverlay");
+      _drawingComparePage.ClickSavedOverlaySaveButton();
+      _drawingComparePage.ClickSavedOverlayNameOverwriteOKButton();
       _drawingComparePage.ClickExitButton();
     }
 

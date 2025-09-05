@@ -1,17 +1,14 @@
 import { Injectable } from '@angular/core';
-import {
-  createColumnOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoService } from '@jsverse/transloco';
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 @Injectable()
-export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
+export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition {
+  constructor(private translocoService: TranslocoService) {}
 
-  constructor(private translocoService: TranslocoService) {
-  }
-  
   catalogNumber = createColumnOptions({
     dataField: 'catalogNumber',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.catalogueNumber'),
@@ -84,7 +81,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     width: 95,
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,
-    allowFiltering: false,     
+    allowFiltering: false,
     calculateDisplayValue: this.lengthCalculateDisplayValue.bind(this),
   });
 
@@ -96,7 +93,7 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     width: 95,
     cellTemplate: 'precisionTwoCell',
     allowSorting: false,
-    allowFiltering: false,     
+    allowFiltering: false,
     calculateDisplayValue: this.countCalculateDisplayValue.bind(this),
   });
 
@@ -112,23 +109,35 @@ export class TakeoffAuditTrailAssemblyDetailGridColumnDefinition  {
     width: 150,
   });
 
+  quotedItem = createColumnOptions({
+    dataType: 'boolean',
+    dataField: 'priceOrigin',
+    caption: this.translocoService.translate('estimateTakeoffFeature.grid.quotedItem'),
+    allowSorting: false,
+    allowFiltering: false,
+    width: 60,
+    showEditorAlways: true,
+    alignment: 'center',
+    calculateCellValue: (lineItem) => {
+      return lineItem.priceOrigin === PriceOrigin.Quoted;
+    },
+  });
+
   countCalculateDisplayValue(lineItem) {
     const calculationBase = lineItem.assemblyProperties.calculationBase;
     if (calculationBase === CalculationBaseType.Count) {
       return lineItem.quantity;
-    }
-    else {
+    } else {
       return null;
     }
   }
 
   lengthCalculateDisplayValue(lineItem) {
     const calculationBase = lineItem.assemblyProperties.calculationBase;
-    if (calculationBase === CalculationBaseType.Length){
+    if (calculationBase === CalculationBaseType.Length) {
       return lineItem.quantity;
-    } 
-    else {
-      return null
+    } else {
+      return null;
     }
   }
 }

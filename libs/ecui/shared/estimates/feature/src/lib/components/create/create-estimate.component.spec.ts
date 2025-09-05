@@ -2,8 +2,8 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { of } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -272,7 +272,7 @@ describe('CreateEstimateComponent', () => {
   });
 
   it('should create estimate with onOk()', () => {
-    const estimateFacade = TestBed.get(EstimatesFacade);
+    const estimateFacade = TestBed.inject(EstimatesFacade);
     const createDto = new CreateMEPEstimateDto('userName', 'name');
     createDto.initPayload(1000, 'sqft');
     const spy = spyOn(estimateFacade, 'createEstimate').and.returnValue(createDto as any);

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  EventEmitter,
+  Input,
+  model,
+  Output,
+} from '@angular/core';
 import { ToolbarOptions } from '../models/toolbar-options';
 
 @Component({
@@ -6,7 +14,7 @@ import { ToolbarOptions } from '../models/toolbar-options';
   templateUrl: './takeoff-toolbar.component.html',
   styleUrls: ['./takeoff-toolbar.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class TakeoffToolbarComponent {
   @Output() activeToolbarItemChange = new EventEmitter<ToolbarOptions>();
@@ -23,9 +31,14 @@ export class TakeoffToolbarComponent {
   @Input() showAuditTrail = true;
   @Input() isAddTakeoffDisabled = false;
   @Input() allowCombinePrimaryDrawing = false;
+  @Input() showExpandCollapseButton = false;
+
+  isChevronDown = model.required<boolean>();
+  chevronImageName = computed(() => {
+    return this.isChevronDown() ? 'chevron_double_down' : 'chevron_double_up';
+  });
 
   private _activeToolbarItem: ToolbarOptions;
-
   get activeToolbarItem() {
     return this._activeToolbarItem;
   }
@@ -42,5 +55,9 @@ export class TakeoffToolbarComponent {
 
   get toolbarOptions() {
     return ToolbarOptions;
+  }
+
+  toggleChevronButton(): void {
+    this.isChevronDown.set(!this.isChevronDown());
   }
 }

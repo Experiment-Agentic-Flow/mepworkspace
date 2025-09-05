@@ -2,7 +2,7 @@ import { Component } from "@angular/core";
 import { TestBed, fakeAsync, tick, waitForAsync } from "@angular/core/testing";
 import { DxDataGridModule, DxTemplateModule } from "devextreme-angular";
 import { ItemDescriptionCellTemplateComponent } from "./item-description-cell-template.component";
-import { TranslocoTestingModule } from "@ngneat/transloco";
+import { TranslocoTestingModule } from "@jsverse/transloco";
 import { MockComponent } from "ng-mocks";
 import { AlternateDialogComponent, SharedUserInterfaceMepAlternateDialogModule } from "@hcworkspace/shared/user-interface/mep-alternate-dialog";
 import { validateDevExtremeLicense } from 'devextreme-validator';

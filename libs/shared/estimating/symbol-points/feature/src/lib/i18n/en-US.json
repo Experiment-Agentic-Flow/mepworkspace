@@ -34,5 +34,6 @@
   "deleteSymbols": "Delete Symbols",
   "delete": "Delete",
   "symbolNameRequired": "Symbol name is required",
-  "multipleValues": "Multiple values"
+  "multipleValues": "Multiple values",
+  "spinner": "Loading symbol preview..."
 }

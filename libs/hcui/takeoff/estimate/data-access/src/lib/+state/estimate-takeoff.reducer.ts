@@ -1,7 +1,7 @@
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
-import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { AuditTrailExpandedRowDetails } from '../models/audit-trail-expanded-row-details';
+import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
@@ -9,15 +9,15 @@ export interface EstimateTakeoffState {
   isAuditTrailLoaded: boolean;
   selectedEstimateLineItem: EstimateLineItem; // it's used when an item is selected after search
   isEstimateItemCreated: boolean;
-  isEstimateItemQuantityUpdated: boolean;
   isEstimateItemDeleted: boolean;
   isDuplicatedSuccessfully: boolean;
   isEstimateItemError: boolean;
   availableLineItemSizes: ContentItemSize[];
   isLineItemDescriptionUniqueError: boolean;
-  isLineItemQuantitiesUpdated: boolean;
+  isLineItemsQuantitiesUpdated: boolean;
   isEstimateItemReplaced: boolean;
   auditTrailExpandedRowDetails: AuditTrailExpandedRowDetails[];
+  isUpdatedWbsSuccessfully: boolean; // used to track if WBS is updated successfully
 }
 
 export interface EstimateTakeoffPartialState {
@@ -28,16 +28,16 @@ export const initialState: EstimateTakeoffState = {
   // set initial required properties
   selectedEstimateLineItem: undefined,
   isEstimateItemCreated: false,
-  isEstimateItemQuantityUpdated: false,
   isEstimateItemDeleted: false,
   isDuplicatedSuccessfully: false,
   isEstimateItemError: false,
   availableLineItemSizes: [],
   isLineItemDescriptionUniqueError: false,
   isAuditTrailLoaded: false,
-  isLineItemQuantitiesUpdated: false,
+  isLineItemsQuantitiesUpdated: false,
   isEstimateItemReplaced: false,
   auditTrailExpandedRowDetails: [],
+  isUpdatedWbsSuccessfully: false,
 };
 
 export function estimatesTakeoffReducer(
@@ -82,12 +82,12 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.editAssemblySuccess.type:{
+    case EstimateTakeoffActions.editAssemblySuccess.type: {
       const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
       const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.assembly.id);
       if (index > -1) {
         const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
-        auditTrailExpandedDetails.splice(index,1,updatedAssemblyDetails);
+        auditTrailExpandedDetails.splice(index, 1, updatedAssemblyDetails);
       }
       state = {
         ...state,
@@ -120,21 +120,6 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isDuplicatedSuccessfully: false,
-      };
-      break;
-    }
-    case EstimateTakeoffActions.updateLineItemQuantity.type: {
-      state = {
-        ...state,
-        isEstimateItemQuantityUpdated: false,
-        isEstimateItemError: false,
-      };
-      break;
-    }
-    case EstimateTakeoffActions.updateLineItemQuantitySuccess.type: {
-      state = {
-        ...state,
-        isEstimateItemQuantityUpdated: true,
       };
       break;
     }
@@ -176,7 +161,7 @@ export function estimatesTakeoffReducer(
       const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.lineItemId);
       if (index > -1) {
         const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
-        auditTrailExpandedDetails.splice(index,1,updatedAssemblyDetails);
+        auditTrailExpandedDetails.splice(index, 1, updatedAssemblyDetails);
       }
 
       state = {
@@ -194,7 +179,7 @@ export function estimatesTakeoffReducer(
     }
     case EstimateTakeoffActions.expandedRowItemDetailsLoaded.type: {
       const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
-      const lineItemDetails =  {} as AuditTrailExpandedRowDetails;
+      const lineItemDetails = {} as AuditTrailExpandedRowDetails;
       lineItemDetails.lineItemId = action.rowId;
       lineItemDetails.lineItems = action.items;
       lineItemDetails.rowUpdated = false;
@@ -202,9 +187,8 @@ export function estimatesTakeoffReducer(
       const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.rowId);
       if (index === -1) {
         auditTrailExpandedDetails.push(lineItemDetails);
-      }
-      else{
-        auditTrailExpandedDetails.splice(index,1,lineItemDetails);
+      } else {
+        auditTrailExpandedDetails.splice(index, 1, lineItemDetails);
       }
       state = {
         ...state,
@@ -253,38 +237,40 @@ export function estimatesTakeoffReducer(
         ...state,
         isAuditTrailLoaded: true,
         //Temporarily fix for HON-31174 issue
-        isLineItemQuantitiesUpdated: false,
+        isLineItemsQuantitiesUpdated: false,
       };
       break;
     }
-    case EstimateTakeoffActions.updateLineItemQuantities.type: {
+    case EstimateTakeoffActions.updateLineItemsQuantities.type: {
       state = {
         ...state,
-        isLineItemQuantitiesUpdated: false,
+        isLineItemsQuantitiesUpdated: false,
         isEstimateItemError: false,
       };
       break;
     }
-    case EstimateTakeoffActions.updateLineItemQuantitiesSuccess.type: {
+    case EstimateTakeoffActions.updateLineItemsQuantitiesSuccess.type: {
       const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
-      const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.lineItemId);
-      if (index > -1) {
-        const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
-        auditTrailExpandedDetails.splice(index,1,updatedAssemblyDetails);
-      }
-      else{
-        //Check if part of a typical
-        auditTrailExpandedDetails.forEach((item) => {
-          if (item.lineItems.some((lineItem) => lineItem.id === action.lineItemId)) {
-            const index = auditTrailExpandedDetails.findIndex((row) => row.lineItemId === item.lineItemId);
-            const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
-            auditTrailExpandedDetails.splice(index,1,updatedAssemblyDetails);
-          }
-        });
-      }
+
+      action.lineItemId.forEach((lineItemId) => {
+        const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === lineItemId);
+        if (index > -1) {
+          const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
+          auditTrailExpandedDetails.splice(index, 1, updatedAssemblyDetails);
+        } else {
+          // Check if part of a typical
+          auditTrailExpandedDetails.forEach((item, itemIndex) => {
+            if (item.lineItems.some((lineItem) => lineItem.id === lineItemId)) {
+              const updatedAssemblyDetails = { ...auditTrailExpandedDetails[itemIndex], rowUpdated: true };
+              auditTrailExpandedDetails.splice(itemIndex, 1, updatedAssemblyDetails);
+            }
+          });
+        }
+      });
+
       state = {
         ...state,
-        isLineItemQuantitiesUpdated: true,
+        isLineItemsQuantitiesUpdated: true,
         auditTrailExpandedRowDetails: auditTrailExpandedDetails,
       };
       break;
@@ -303,6 +289,30 @@ export function estimatesTakeoffReducer(
         selectedEstimateLineItem: undefined,
         isEstimateItemReplaced: true,
         isEstimateItemError: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.updateEstimateLineItemsWbs.type: {
+      state = {
+        ...state,
+        isUpdatedWbsSuccessfully: false,
+        isEstimateItemError: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.updateEstimateLineItemsWbsSuccess.type: {
+      state = {
+        ...state,
+        selectedEstimateLineItem: undefined,
+        isUpdatedWbsSuccessfully: true,
+        isEstimateItemError: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.resetIsUpdatedWbsSuccessfully.type: {
+      state = {
+        ...state,
+        isUpdatedWbsSuccessfully: false,
       };
       break;
     }

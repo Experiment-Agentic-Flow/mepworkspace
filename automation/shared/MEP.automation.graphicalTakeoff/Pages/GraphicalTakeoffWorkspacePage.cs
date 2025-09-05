@@ -15,16 +15,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     #region By Locators
 
-    private By _byCalibratedOptionSidePanel = By.CssSelector("div:nth-of-type(16) > span");
+    private By _byCalibratedOptionSidePanel = By.Id("annotationDetailsCalibrateDrawing");
     private By _byCalibrateWorkspaceDistanceInputField = By.CssSelector("#paneInput");
     private By _byCalibrateWorkspaceScaleDialog = By.CssSelector("mep-calibrate-scale .docked-pane");
     private By _byCreateWorkspaceCombobox = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byCreateWorkspaceModalDialog = By.Id("createWorkspaceForm");
     private By _byCreateWorkspaceNameInputField = By.Id("createWorkspaceNameInput");
     private By _byCreateWorkspaceSaveButton = By.Id("createWorkspaceSaveButton");
-    private By _byCreateWorkspaceScaleDropdown = By.CssSelector("#createWorkspaceScaleInput > .dx-selectbox-container");
-    private By _byCustomWorkspaceImperialScale = By.XPath("//div[@class='dx-list-items']//div[.=concat('1/32\"',\" = 1'\")]");
-    private By _byCustomWorkspaceMetricScale = By.XPath("//div[@class='dx-list-items']//div[.='1 : 2500']");
+    private By _byCreateWorkspaceScaleDropdown = By.Id("createWorkspaceScaleInput");
+    private By _byCustomWorkspaceImperialScale = By.XPath("//span[contains(.,concat('1/32\"',\" = 1'\"))]");
+    private By _byCustomWorkspaceMetricScale = By.XPath("//span[contains(.,'1 : 2500')]");
     private By _bySetCalibratedScaleButton = By.Id("pane-button-primary");
     private By _byUpdateWorkspaceImperialScale = By.CssSelector("div:nth-of-type(19) > span");
     private By _byUpdateWorkspaceMetricScale = By.CssSelector(".scroll-host div:nth-of-type(13) > span");

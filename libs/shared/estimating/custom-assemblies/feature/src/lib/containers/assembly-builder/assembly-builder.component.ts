@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, Signal, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { AngularSplitModule } from 'angular-split';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { cloneDeep } from 'lodash';
@@ -10,7 +10,6 @@ import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 
 import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   AssemblyItemUi,
   CalculationBaseType,
@@ -29,6 +28,10 @@ import { AssemblyContentSearchComponent } from '../../components/assembly-conten
 import { AssemblyDetailsComponent } from '../../components/assembly-details/assembly-details.component';
 import { featureScopeFactory } from '../../transloco.scope';
 import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../custom-assemblies-flags';
+import { Guid } from 'guid-typescript';
 
 const ASSEMBLY_DETAIL_AREA_INDEX = 0;
 const CONTENT_SEARCH_AREA_INDEX = 1;
@@ -39,7 +42,6 @@ const MIN_AREA_SIZE = 0;
   selector: 'mep-assembly-builder',
   templateUrl: './assembly-builder.component.html',
   styleUrls: ['./assembly-builder.component.scss'],
-  standalone: true,
   imports: [
     CommonModule,
     TranslocoDirective,
@@ -69,7 +71,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   breadCrumbs: Breadcrumb[];
   currentCustomerId: string;
   trackingAssemblyName: string;
-  assemblyName: string;
+  assemblyName: string = null;
   assemblyItems: AssemblyItemUi[];
   saveButtonTooltipEntries: { key: string; value: any }[] = [];
   isSpinnerVisible$: Observable<boolean>;
@@ -77,6 +79,14 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     afterClosed$: Observable<boolean>;
   };
   config: SplitterConfig;
+  hasItems = false;
+  takeoffType: AssemblyType;
+  assemblyType: AssemblyType;
+  selectedAssemblyId: string;
+
+  private readonly isTruEst_Designations: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_Designations
+  );
 
   @Input() assemblyCategory: string;
 
@@ -90,7 +100,8 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     private toastService: ToastService,
     private mepDialogService: MepDialogService,
     private translocoService: TranslocoService,
-    private contentListManagementApi: ContentListManagementApi
+    private contentListManagementApi: ContentListManagementApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.currentCustomerId = this.customerApi.selectedCustomerId();
   }
@@ -101,10 +112,20 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     combineLatest([this.assembliesFacade.assemblyItems$, this.assembliesFacade.selectedAssembly$])
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([items, assembly]) => {
+        this.selectedAssemblyId = assembly?.id;
         if (assembly) {
           this.isNewAssembly = false;
         }
-        this.assemblyItems = items;
+        this.assemblyItems = items || [];
+        this.hasItems = items?.length > 0;
+
+        if (this.hasItems) {
+          this.takeoffType = this.getTakeoffTypeFromAssemblyItems(items);
+          this.assemblyType = this.takeoffType;
+        } else {
+          this.takeoffType = assembly?.assemblyType;
+        }
+
         this.trackingAssemblyName = assembly?.description;
         //if assemblyName is not undefined or null, it must be kept, when the assembly is open should be take from store
         this.assemblyName =
@@ -123,6 +144,16 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.assembliesFacade.trackingAssemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((trackingItems) => {
       this.trackingItems = trackingItems;
     });
+  }
+
+  getTakeoffTypeFromAssemblyItems(items: AssemblyItemUi[]): AssemblyType {
+    if (!items || items?.length === 0) {
+      return undefined;
+    }
+    const takeoffTypes = items.map((item) => item.calculationBase);
+    const hasCount = takeoffTypes.includes(CalculationBaseType.Count);
+    const hasLength = takeoffTypes.includes(CalculationBaseType.Length);
+    return this.getTakeoffType(hasCount, hasLength);
   }
 
   canDeactivate(): boolean | Observable<boolean> | Promise<boolean> {
@@ -157,21 +188,40 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.isAssemblyValid = e && this.isValidAssembly();
   }
 
-  onChangeAssemblyName(e) {
-    this.assemblyName = e;
-    this.isAssemblyValid = this.isValidAssembly();
+  onChangeAssemblyDetails(e) {
+    //To stop expression changed errors changing from null to undefined
+    if (!this.assemblyName && !e.assemblyName) {
+      this.assemblyType = this.getTakeoffType(e.takeoffTypeCount, e.takeoffTypeLength);
+      this.isAssemblyValid = this.isValidAssembly();
+    } else {
+      this.assemblyName = e.assemblyName;
+      this.assemblyType = this.getTakeoffType(e.takeoffTypeCount, e.takeoffTypeLength);
+      this.isAssemblyValid = this.isValidAssembly();
+    }
+  }
+
+  getTakeoffType(takeoffTypeCount: boolean, takeoffTypeLength: boolean): AssemblyType {
+    if (takeoffTypeCount && takeoffTypeLength) {
+      return AssemblyType.LengthAndCount;
+    } else if (takeoffTypeCount) {
+      return AssemblyType.Count;
+    } else if (takeoffTypeLength) {
+      return AssemblyType.Length;
+    } else {
+      return undefined;
+    }
   }
 
   private isValidAssembly(): boolean {
     this.saveButtonTooltipEntries = [];
     // Prevent saving and display proper tooltip when no items
-    if (this.assemblyItems.length === 0) {
-      this.saveButtonTooltipEntries.push({ 
-        key: (this.assemblyCategory === AssemblyCategory.Designation)
-          ? 'disabledDesignationSaveButtonTooltip' 
-          : 'disabledSaveButtonTooltip',
-        value: undefined 
-      });
+    if (!this.hasItems && this.assemblyCategory !== AssemblyCategory.Designation) {
+      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonTooltip', value: undefined });
+      return false;
+    }
+
+    if (!this.assemblyType && this.assemblyCategory === AssemblyCategory.Designation) {
+      this.saveButtonTooltipEntries.push({ key: 'disabledDesignationSaveButtonTooltip', value: undefined });
       return false;
     }
 
@@ -197,11 +247,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     }
 
     if (nameMissing) {
-      this.saveButtonTooltipEntries.push({ 
-        key: (this.assemblyCategory === AssemblyCategory.Designation) 
-          ? 'disabledDesignationSaveButtonTooltip' 
-          : 'disabledSaveButtonTooltip',
-        value: undefined 
+      this.saveButtonTooltipEntries.push({
+        key:
+          this.assemblyCategory === AssemblyCategory.Designation
+            ? 'disabledDesignationSaveButtonTooltip'
+            : 'disabledSaveButtonTooltip',
+        value: undefined,
       });
     }
 
@@ -284,10 +335,33 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
   }
 
   private saveAssembly() {
-    if (this.isNewAssembly) {
-      this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyCategory, this.assemblyItems);
-    } else {
-      this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory);
+    if (this.isTruEst_Designations()) {
+      if (this.isNewAssembly) {
+        this.assembliesFacade.createAssemblyUsingOrchestration({
+          transactionId: Guid.create().toString(),
+          name: this.assemblyName,
+          assemblyItems: this.assemblyItems,
+          assemblyCategory: this.assemblyCategory,
+          assemblyType: this.assemblyType,      
+        });
+      }
+      else{
+        this.assembliesFacade.updateAssembly({
+          transactionId: Guid.create().toString(),
+          assemblyId: this.selectedAssemblyId,
+          name: this.assemblyName,
+          assemblyItems: this.assemblyItems,
+          assemblyCategory: this.assemblyCategory,
+          assemblyType: this.assemblyType,          
+        });
+      }
+    }
+    else{
+      if (this.isNewAssembly) {
+        this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyCategory, this.assemblyItems, this.assemblyType);
+      } else {    
+        this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory, this.assemblyType);
+      }
     }
   }
 

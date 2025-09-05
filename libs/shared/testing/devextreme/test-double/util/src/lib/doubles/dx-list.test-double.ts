@@ -5,8 +5,9 @@
 import { Component, Input } from '@angular/core';
 
 @Component({
-  selector: 'dx-list', template: '',
-  standalone: false
+  selector: 'dx-list',
+  template: '',
+  standalone: false,
 })
 export class DxListTestDoubleComponent {
   @Input() formData;
@@ -29,4 +30,5 @@ export class DxListTestDoubleComponent {
   @Input() pageLoadMode: string;
   @Input() searchMode;
   @Input() searchValue;
+  @Input() height;
 }

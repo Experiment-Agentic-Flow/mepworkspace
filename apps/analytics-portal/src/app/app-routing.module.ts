@@ -44,9 +44,6 @@ const routes: Routes = [
   },
   { path: 'contractor/:name', component: ContractorReportsComponent
   },
-  // { path: 'forecast', component: ForecastComponent,
-  //   canActivate: [AuthenticationGuard]
-  // },
   { path: 'help', component: HelpComponent, canActivate: [AuthenticationGuard] },
   { path: 'tos', component: TermsComponent, canActivate: [AuthenticationGuard] },
   { path: 'alerts', component: AlertsComponent, canActivate: [AuthenticationGuard]},

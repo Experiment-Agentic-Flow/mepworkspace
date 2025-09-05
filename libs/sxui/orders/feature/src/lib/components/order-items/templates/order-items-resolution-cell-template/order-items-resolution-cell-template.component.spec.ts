@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { OrderService, OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { ResolutionEnum, OrderLineResponse, OrderStatusEnum, OrderResponse, Paginated } from '@hcworkspace/sxui/orders/model';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxTemplateModule } from 'devextreme-angular';
 import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

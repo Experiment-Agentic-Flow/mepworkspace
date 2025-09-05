@@ -30,13 +30,15 @@ import {
   DxoTextsTestDoubleComponent,
 } from './doubles/dx-data-grid.test-double';
 
-import { DxDropDownBoxComponent } from 'devextreme-angular/ui/drop-down-box';
 import { DxAccordionTestDoubleComponent } from './doubles/dx-accordion.test-double';
 import { DxAutocompleteTestDoubleComponent } from './doubles/dx-autocomplete.test-double';
 import { DxButtonTestDoubleComponent } from './doubles/dx-button.test-double';
 import { DxCheckBoxTestDoubleComponent } from './doubles/dx-check-box.test-double';
 import { DxContextMenuDoubleComponent } from './doubles/dx-context-menu.test-double';
-import { DxDropDownButtonTestDoubleComponent } from './doubles/dx-dropdown-box.test-double';
+import {
+  DxDropDownBoxTestDoubleComponent,
+  DxDropDownButtonTestDoubleComponent,
+} from './doubles/dx-dropdown-box.test-double';
 import { DxDxoRowDraggingTestDoubleComponent } from './doubles/dx-dxo-row-dragging.test-double';
 import {
   DxFormTestDoubleComponent,
@@ -116,7 +118,7 @@ const exported = [
   DxLookupTestDoubleComponent,
   DxPopoverTestDoubleComponent,
   DxoSortingTestDoubleComponent,
-  DxDropDownBoxComponent,
+  DxDropDownBoxTestDoubleComponent,
   DxoSearchEditorOptionTestDoubleComponent,
   DxoStateStoringTestDoubleComponent,
   DxiSortByGroupSummaryInfoTestDoubleComponent,

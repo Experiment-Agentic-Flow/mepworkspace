@@ -1,13 +1,12 @@
 @use 'trimbleThemes/theme.scss' as *;
 
-
 .disabled {
   position: relative;
   pointer-events: none;
 }
 
 :host .disabled:after {
-  content: " ";
+  content: ' ';
   pointer-events: none;
   z-index: 1000;
   display: block;
@@ -19,12 +18,11 @@
   background: rgba(128, 128, 128, 0.8);
 }
 
-.disabled ::ng-deep #assemblyTakeoffPanel{
+.disabled ::ng-deep #assemblyTakeoffPanel {
   pointer-events: all;
 }
 
 .disabled-pointers {
-
   pointer-events: none;
   z-index: 1000;
   display: block;

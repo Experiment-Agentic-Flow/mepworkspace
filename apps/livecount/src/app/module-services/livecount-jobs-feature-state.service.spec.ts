@@ -5,7 +5,7 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
@@ -97,12 +97,12 @@ describe('LivecountJobsFeatureStateService', () => {
   it('should select Estimate', () => {
     const selectedEstimateId: string = '123456';
     const estimatesFacade = TestBed.inject(EstimatesFacade);
-    jest.spyOn(estimatesFacade, 'selectEstimate');
+    jest.spyOn(estimatesFacade, 'loadAndSelectEstimate');
 
     const service: LivecountJobsFeatureStateService = TestBed.inject(LivecountJobsFeatureStateService);
 
     service.selectEstimate(selectedEstimateId);
 
-    expect(estimatesFacade.selectEstimate).toHaveBeenCalledExactlyOnceWith(selectedEstimateId);
+    expect(estimatesFacade.loadAndSelectEstimate).toHaveBeenCalledExactlyOnceWith(selectedEstimateId);
   });
 });

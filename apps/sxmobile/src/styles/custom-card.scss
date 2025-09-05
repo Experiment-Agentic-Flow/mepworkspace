@@ -1,0 +1,54 @@
+@import 'trimbleThemes/theme.scss';
+
+// custom card styles, to be applied through the app
+.mep-card {
+  width: 100% !important;
+  border-radius: 8px !important;
+  height: initial !important;
+  background: $col_white;
+  box-shadow: none !important;
+}
+
+.non-body {
+  height: initial !important;
+}
+
+.custom-card-body {
+  padding: 16px 8px 16px 16px;
+
+  .item-name {
+    word-break: break-word;
+    font-size: $font-size-12;
+    font-weight: $font-weight-bold;
+    line-height: 18px;
+    letter-spacing: 0.15px;
+    margin-bottom: 0;
+  }
+
+  .item-description-container {
+    font-size: $font-size-10;
+    font-weight: $font-weight-bold;
+    line-height: 15px;
+    letter-spacing: 0.05px;
+  }
+}
+
+.custom-card-footer {
+  border-top: 1px solid $col_gray_neutral_light;
+  padding: 12px 16px;
+}
+
+.item-description {
+  line-height: 24px;
+  color: $col_gray_6;
+
+  &-value {
+    padding-left: 5px;
+  }
+
+  &-divider {
+    font-weight: 500;
+    font-size: 18px;
+    padding: 0 10px;
+  }
+}

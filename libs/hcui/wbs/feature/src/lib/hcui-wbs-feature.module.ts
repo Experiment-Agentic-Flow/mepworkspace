@@ -1,10 +1,10 @@
-import { WbsNodesResolverService } from './../../../../takeoff/estimate/feature/src/lib/services/wbs-nodes-resolver.service';
+import { WbsNodesResolver } from './services/wbs-nodes-resolver.service';
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { DxButtonModule, DxDropDownBoxModule, DxTooltipModule } from 'devextreme-angular';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { WbsExtendedSelectionComponent } from './components/wbs-extended-selection/wbs-extended-selection.component';
@@ -14,7 +14,6 @@ import { WbsExtendedCellTemplateComponent } from './components/templates/wbs-ext
 import { ManageExtendedGroupingCellTemplateComponent } from './components/templates/manage-extended-grouping-cell-template/manage-extended-grouping-cell-template.component';
 import { HcuiWbsUiModule } from '@hcworkspace/hcui/wbs/ui';
 import { WbsAuditTrailExtendedCellTemplateComponent } from './components/templates/wbs-audit-trail-extended-cell-template/wbs-audit-trail-extended-cell-template.component';
-import { WbsExtendedEditCellTemplateComponent } from './components/templates/wbs-extended-edit-cell-template/wbs-extended-edit-cell-template.component';
 import { ManageExtendedWbsCellTemplateComponent } from './components/templates/manage-extended-wbs-cell-template/manage-extended-wbs-cell-template.component';
 import { FormsModule } from '@angular/forms';
 import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -125,7 +124,7 @@ export const estimateWbsRoutes: Route[] = [
       },
     },
     resolve: {
-      WbsNodesResolverService,
+      WbsNodesResolver,
       breadcrumbData: EstimateWbsBreadcrumbResolver,
     },
   },
@@ -159,7 +158,6 @@ export const estimateWbsRoutes: Route[] = [
     WbsExtendedCellTemplateComponent,
     ManageExtendedGroupingCellTemplateComponent,
     WbsAuditTrailExtendedCellTemplateComponent,
-    WbsExtendedEditCellTemplateComponent,
     ManageExtendedWbsCellTemplateComponent,
   ],
   exports: [
@@ -167,7 +165,6 @@ export const estimateWbsRoutes: Route[] = [
     ManageExtendedWbsComponent,
     WbsExtendedCellTemplateComponent,
     WbsAuditTrailExtendedCellTemplateComponent,
-    WbsExtendedEditCellTemplateComponent,
   ],
   providers: [
     {

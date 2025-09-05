@@ -8,7 +8,7 @@ import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/m
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
@@ -74,7 +74,7 @@ export class WorkflowToolbarButtonsConfig {
       this.canDrawAnnotations$,
       this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled$,
     ]).pipe(map(([canDraw, takeoffEditingDisabled]) => !canDraw || takeoffEditingDisabled)),
-    tooltipText$: of(this.translocoService.translate('canvas.drawingCompare')),
+    tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.drawingCompare')),
     icon$: of({ svgSrc: this.assetPath('drawing_compare.svg') }),
     dataTestId: 'canvasDrawingCompare',
     dataProductId: 'drawingCompareToolbarButton',
@@ -90,7 +90,7 @@ export class WorkflowToolbarButtonsConfig {
       })
     ),
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: of(this.translocoService.translate('canvas.renameDrawing')),
+    tooltipText$: of(this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.renameDrawing')),
     icon$: of({ svgSrc: this.assetPath('rename-drawing.svg') }),
     dataTestId: 'canvasRenameCurrentDrawing',
     dataProductId: 'renameCurrentDrawingToolbarButton',

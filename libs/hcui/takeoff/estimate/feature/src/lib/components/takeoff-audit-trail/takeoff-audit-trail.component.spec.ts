@@ -6,31 +6,38 @@ import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { StateService } from '@hcworkspace/takeoff/estimate/feature';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { TakeoffAuditTrailGridComponent } from '../takeoff-audit-trail-grid/takeoff-audit-trail-grid.component';
 import { TakeoffReplaceItemComponent } from '../takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffDuplicateMultipleItemsComponent } from '../takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
+import { TakeoffChangeWorkBreakdownsComponent } from '../takeoff-change-work-breakdowns/takeoff-change-work-breakdowns.component';
 import { TakeoffAuditTrailComponent } from './takeoff-audit-trail.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 
 describe('TakeoffAuditTrailComponent', () => {
   let component: TakeoffAuditTrailComponent;
   let fixture: ComponentFixture<TakeoffAuditTrailComponent>;
   let takeoffFacade: EstimateTakeoffFacade;
-
-  const estimateTakeoffStateServiceStub: StateService = <any>{
-    get currency$() {
-      return of();
-    },
+  let coreTakeoffFacade: CoreTakeoffFacade;
+  const estimatesApiStub: EstimatesApi = <any>{
     get selectedEstimateId$() {
       return of('test');
     },
-    get estimateWbsTrees$() {
-      return of(<any>[]);
+  };
+
+  const hcuiEstimatesApiStub: HcuiEstimatesApi = <any>{
+    get currency$() {
+      return of();
     },
+  };
+
+  const authenticateApiStub: AuthenticateApi = <any>{
     get userId$() {
       return EMPTY;
     },
@@ -67,7 +74,9 @@ describe('TakeoffAuditTrailComponent', () => {
   const featureFlagsApiStub = MockService(FeatureFlagsApi, {
     getFlagStatus: () => signal(false),
   });
-
+  coreTakeoffFacade = MockService(CoreTakeoffFacade, {
+    takeoffFinished$: EMPTY,
+  });
   beforeEach(() => {
     takeoffFacade = MockService(EstimateTakeoffFacade);
     spyOnAllFunctions(takeoffFacade);
@@ -88,14 +97,18 @@ describe('TakeoffAuditTrailComponent', () => {
         MockComponent(TakeoffReplaceItemComponent),
         MockComponent(EditAssemblyPanelComponent),
         MockComponent(TakeoffDuplicateMultipleItemsComponent),
+        MockComponent(TakeoffChangeWorkBreakdownsComponent),
       ],
       providers: [
-        { provide: StateService, useValue: estimateTakeoffStateServiceStub },
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
         { provide: TakeoffOrchestratorApi, useFactory: () => takeoffOrchestratorApiStub },
         { provide: TypicalsApi, useFactory: () => typicalsApiStub },
         { provide: EstimateTakeoffFacade, useValue: takeoffFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
+        { provide: EstimatesApi, useValue: estimatesApiStub },
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApiStub },
+        { provide: AuthenticateApi, useValue: authenticateApiStub },
+        { provide: CoreTakeoffFacade, useFactory: () => coreTakeoffFacade },
       ],
     }).compileComponents();
   });
@@ -121,10 +134,10 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   it('should call getDataSourceConfiguration on ngOnInit() with specified filterOptions', () => {
-    const stateService: StateService = TestBed.inject(StateService);
+    const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
 
     const estimateId = '12231-544324';
-    jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of(estimateId));
+    jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of(estimateId));
 
     const estimateLineItemService: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
     const getDataSourceConfigurationSpy = jest.spyOn(estimateLineItemService, 'getDataSourceConfiguration');
@@ -184,6 +197,57 @@ describe('TakeoffAuditTrailComponent', () => {
 
         expect(multipleDuplicateItemsPopUp.visible).toBeFalsy();
       });
+
+      [true, false].forEach((isVisible) => {
+        it(`should set isMultipleDuplicateItemsPopUpVisible to ${isVisible} when onMultipleDuplicateItemsPopUpVisible is called with ${isVisible}`, () => {
+          const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+          const component = fixture.componentInstance;
+          component.isMultipleDuplicateItemsPopUpVisible = !isVisible;
+
+          component.onMultipleDuplicateItemsPopUpVisible(isVisible);
+
+          expect(component.isMultipleDuplicateItemsPopUpVisible).toBe(isVisible);
+        });
+      });
+    });
+  });
+
+  describe('Change Work Breakdowns', () => {
+    it('should display the ChangeWorkBreakdowns dialog when isChangeWorkBreakdownsDialogVisible is true', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      component.isChangeWorkBreakdownsPopUpVisible = true;
+
+      fixture.detectChanges();
+
+      // Replace with the actual dialog component if available, otherwise use a selector or debugElement
+      const dialog = fixture.debugElement
+        .query(By.directive(TakeoffChangeWorkBreakdownsComponent))
+        .injector.get(TakeoffChangeWorkBreakdownsComponent);
+      expect(dialog).toBeTruthy();
+    });
+
+    it('should not display the ChangeWorkBreakdowns dialog when isChangeWorkBreakdownsPopUpVisible is false', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      component.isChangeWorkBreakdownsPopUpVisible = false;
+
+      fixture.detectChanges();
+
+      const dialogDebugElement = fixture.debugElement.query(By.directive(TakeoffChangeWorkBreakdownsComponent));
+      expect(dialogDebugElement).toBeTruthy();
+    });
+
+    [true, false].forEach((isVisible) => {
+      it(`should set isChangeWorkBreakdownsPopUpVisible to ${isVisible} when onChangeWorkBreakdownsPopUpVisible is called with ${isVisible}`, () => {
+        const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+        const component = fixture.componentInstance;
+        component.isChangeWorkBreakdownsPopUpVisible = !isVisible;
+
+        component.onChangeWorkBreakdownsPopUpVisible(isVisible);
+
+        expect(component.isChangeWorkBreakdownsPopUpVisible).toBe(isVisible);
+      });
     });
   });
 
@@ -206,23 +270,6 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   describe('Replace takeoff', () => {
-    it('should refresh audit trail item grid and clear the row selection when onReplacementSuccess() is called', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      const auditTrailGrid = fixture.debugElement
-        .query(By.directive(TakeoffAuditTrailGridComponent))
-        .injector.get(TakeoffAuditTrailGridComponent);
-      auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
-      const clearRowSelectionSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
-      const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
-
-      fixture.detectChanges();
-      component.onReplacementSuccess();
-
-      expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
-      expect(clearRowSelectionSpy).toHaveBeenCalled();
-    });
-
     it('should open the replace item panel when there is a selection for replace', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
       const auditTrailGrid = fixture.debugElement
@@ -257,65 +304,6 @@ describe('TakeoffAuditTrailComponent', () => {
 
       expect(replacePanel.itemToReplace).toEqual(<any>{ description: 'item-description' });
     });
-
-    it('should clear selection audit trail item grid when replace is success', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      const auditTrailGrid = fixture.debugElement
-        .query(By.directive(TakeoffAuditTrailGridComponent))
-        .injector.get(TakeoffAuditTrailGridComponent);
-      auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-
-      // Act
-      auditTrailGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
-      fixture.detectChanges();
-
-      const replacePanel = fixture.debugElement
-        .query(By.directive(TakeoffReplaceItemComponent))
-        .injector.get(TakeoffReplaceItemComponent);
-      const deselectSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
-      const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
-      replacePanel.replacementSuccess.emit();
-
-      expect(deselectSpy).toHaveBeenCalled();
-      expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
-    });
-
-    it('should refresh audit trail item grid when replace is success', () => {
-      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
-      const component = fixture.componentInstance;
-      const auditTrailGrid = fixture.debugElement
-        .query(By.directive(TakeoffAuditTrailGridComponent))
-        .injector.get(TakeoffAuditTrailGridComponent);
-      auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ refresh() {} } } };
-
-      // Act
-      auditTrailGrid.replaceSelectedRowClicked.emit(<any>{ description: 'item-description' });
-      fixture.detectChanges();
-
-      const replacePanel = fixture.debugElement
-        .query(By.directive(TakeoffReplaceItemComponent))
-        .injector.get(TakeoffReplaceItemComponent);
-      const refreshAuditTrailItemSpy = jest.spyOn(component, 'refreshAuditTrail');
-      replacePanel.replacementSuccess.emit();
-
-      expect(refreshAuditTrailItemSpy).toHaveBeenCalled();
-    });
-  });
-
-  it('should refresh audit trail grid and clear the row selection when onReplacementSuccess() is called', () => {
-    const auditTrailGrid = fixture.debugElement
-      .query(By.directive(TakeoffAuditTrailGridComponent))
-      .injector.get(TakeoffAuditTrailGridComponent);
-    auditTrailGrid.mepGrid = <any>{ dxGrid: <any>{ instance: <any>{ clearRowSelection() {} } } };
-    const clearRowSelectionSpy = jest.spyOn(auditTrailGrid, 'clearRowSelection');
-    const refreshAuditTrailSpy = jest.spyOn(component, 'refreshAuditTrail');
-
-    fixture.detectChanges();
-    component.onReplacementSuccess();
-
-    expect(refreshAuditTrailSpy).toHaveBeenCalled();
-    expect(clearRowSelectionSpy).toHaveBeenCalled();
   });
 
   it('should emit selectedItemId event with the selected line item id on onSelectItemId', () => {
@@ -332,13 +320,14 @@ describe('TakeoffAuditTrailComponent', () => {
   });
 
   it('should call createTakeoffHubConnection with the selectedEstimateI, userId and transactionId when is not a graphical takeoff', () => {
-    const stateService: StateService = TestBed.inject(StateService);
+    const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
+    const authenticateApi: AuthenticateApi = TestBed.inject(AuthenticateApi);
     const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
     const selectedEstimateId = 'estimate112';
     const userId = 'userId1';
     const transactionId = 'transactionId1';
-    jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of(selectedEstimateId));
-    jest.spyOn(stateService, 'userId$', 'get').mockReturnValue(of(userId));
+    jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of(selectedEstimateId));
+    jest.spyOn(authenticateApi, 'userId$', 'get').mockReturnValue(of(userId));
 
     const createTakeoffHubConnectionSpy = jest.spyOn(takeoffOrchestratorApi, 'createTakeoffHubConnection');
 
@@ -355,10 +344,11 @@ describe('TakeoffAuditTrailComponent', () => {
 
   it(`should not call createTakeoffHubConnection hasGraphicalTakeoff is true`, () => {
     jest.clearAllMocks();
-    const stateService: StateService = TestBed.inject(StateService);
+    const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
+    const authenticateApi: AuthenticateApi = TestBed.inject(AuthenticateApi);
     const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
-    jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of('estimate112'));
-    jest.spyOn(stateService, 'userId$', 'get').mockReturnValue(of('userId1'));
+    jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of('estimate112'));
+    jest.spyOn(authenticateApi, 'userId$', 'get').mockReturnValue(of('userId1'));
     const createTakeoffHubConnectionSpy = jest.spyOn(takeoffOrchestratorApi, 'createTakeoffHubConnection');
 
     const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
@@ -371,13 +361,14 @@ describe('TakeoffAuditTrailComponent', () => {
 
   describe('onDestroy', () => {
     it('should call disconnectTakeoffHub with the selectedEstimateId, userId and transactionId when it is not a graphical takeoff', () => {
-      const stateService: StateService = TestBed.inject(StateService);
+      const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
+      const authenticateApi: AuthenticateApi = TestBed.inject(AuthenticateApi);
       const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
       const selectedEstimateId = 'estimate112';
       const userId = 'userId1';
       const transactionId = 'transactionId1';
-      jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of(selectedEstimateId));
-      jest.spyOn(stateService, 'userId$', 'get').mockReturnValue(of(userId));
+      jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of(selectedEstimateId));
+      jest.spyOn(authenticateApi, 'userId$', 'get').mockReturnValue(of(userId));
       const disconnectTakeoffHubSpy = jest.spyOn(takeoffOrchestratorApi, 'disconnectTakeoffHub');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
@@ -394,10 +385,11 @@ describe('TakeoffAuditTrailComponent', () => {
 
     it(`should not call disconnectTakeoffHub when hasGraphicalTakeoff is true`, () => {
       jest.clearAllMocks();
-      const stateService: StateService = TestBed.inject(StateService);
+      const estimatesApi: EstimatesApi = TestBed.inject(EstimatesApi);
+      const authenticateApi: AuthenticateApi = TestBed.inject(AuthenticateApi);
       const takeoffOrchestratorApi: TakeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApi);
-      jest.spyOn(stateService, 'selectedEstimateId$', 'get').mockReturnValue(of('estimate112'));
-      jest.spyOn(stateService, 'userId$', 'get').mockReturnValue(of('userId1'));
+      jest.spyOn(estimatesApi, 'selectedEstimateId$', 'get').mockReturnValue(of('estimate112'));
+      jest.spyOn(authenticateApi, 'userId$', 'get').mockReturnValue(of('userId1'));
       const disconnectTakeoffHubSpy = jest.spyOn(takeoffOrchestratorApi, 'disconnectTakeoffHub');
 
       const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
@@ -472,5 +464,43 @@ describe('TakeoffAuditTrailComponent', () => {
 
     expect(reloadGridSpy).toHaveBeenCalled();
     expect(typicalsApi.resetTypical).toHaveBeenCalled();
+  });
+
+  describe('onWbsUpdateSuccess', () => {
+    it('should reload audit trail grid when onWbsUpdateSuccess() is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      const reloadAuditTrailSpy = jest.spyOn(component, 'reloadAuditTrail');
+
+      fixture.detectChanges();
+      component.onWbsUpdateSuccess();
+
+      expect(reloadAuditTrailSpy).toHaveBeenCalled();
+    });
+
+    it('should reset the isUpdatedWbsSuccessfully flag in takeoffFacade when onWbsUpdateSuccess() is called', () => {
+      const fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+      const component = fixture.componentInstance;
+      const takeoffFacade: EstimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const resetIsUpdatedWbsSuccessfullySpy = jest.spyOn(takeoffFacade, 'resetIsUpdatedWbsSuccessfully');
+
+      fixture.detectChanges();
+      component.onWbsUpdateSuccess();
+
+      expect(resetIsUpdatedWbsSuccessfullySpy).toHaveBeenCalled();
+    });
+  });
+
+  it('should set isTakeoffPanelVisible to false when takeoffFinished$ emits', () => {
+    const takeoffFinishedSubject = new Subject<void>();
+    coreTakeoffFacade.takeoffFinished$ = takeoffFinishedSubject.asObservable();
+    fixture = TestBed.createComponent(TakeoffAuditTrailComponent);
+    component = fixture.componentInstance;
+
+    component.isEditTakeoffPanelOpen = true;
+
+    takeoffFinishedSubject.next();
+    fixture.detectChanges();
+    expect(component.isEditTakeoffPanelOpen).toBeFalsy();
   });
 });

@@ -34,10 +34,10 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.IsSettingsOverlayDisabledInvisible();
     }
 
-    public void CreateNewStyleWithParameters()
+    public void CreateNewStyleWithParameters(bool companyStyle = true)
     {
       _settingsStylePage.ClickSettingsStyleTab();
-
+      if (companyStyle) //if used in hcui for duplicate style
       // if feature file contains tag > create a new company style
       if (_scenarioContext.ScenarioInfo.Tags.Contains("companyStyles"))
       {

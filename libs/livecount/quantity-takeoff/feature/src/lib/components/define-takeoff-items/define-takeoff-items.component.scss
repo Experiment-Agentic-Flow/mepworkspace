@@ -1,4 +1,4 @@
-@import 'trimbleThemes/theme.scss';
+@use 'trimbleThemes/theme.scss' as *;
 
 ::ng-deep .define-takeoff-items-dialog {
   .dx-popup-title.dx-toolbar .dx-toolbar-before {
@@ -13,21 +13,68 @@
   }
 
   .dx-popup-content {
+    display: flex;
+    flex-direction: column;
     padding: 0px 20px 20px 20px;
+    height: 100%;
+    overflow: hidden;
   }
 }
 
+::ng-deep .selected-property-chip .chip-container {
+  padding: 5px 0px 0px 5px;
+
+  .colored-chip {
+    background-color: transparent !important;
+    border-color: #90939f !important;
+
+    .clear-chip-btn {
+      margin-left: -4px;
+      margin-right: -3px !important;
+      margin-top: 1px !important;
+    }
+  }
+}
+
+.define-takeoff-items-popup {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.define-takeoff-items-header {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 2;
+  padding: 0 40px 0 10px;
+}
+
 .define-takeoff-items-content {
-  flex-grow: 1;
+  max-height: calc(95vh - 300px);
   overflow-y: auto;
+  margin-top: -10px;
   padding: 10px;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgb(219, 219, 213);
+    border-radius: 2px;
+  }
+
+  &::-webkit-scrollbar-button {
+    display: none;
+  }
 }
 
 .define-takeoff-items-footer {
   position: sticky;
   bottom: 0;
-  background: white;
-  z-index: 1;
+  background: rgb(255, 255, 255);
+  z-index: 2;
   display: flex;
   justify-content: flex-end;
   padding-top: 20px;
@@ -43,6 +90,9 @@
   font-size: 14px;
   line-height: 21px;
   letter-spacing: 0.15%;
+  max-width: 100%;
+  word-wrap: break-word;
+  text-align: justify;
 }
 
 .description strong {
@@ -55,4 +105,43 @@
 
 .image-button {
   @include trimble-toolbar-icon-wrapper;
+}
+
+.property-name {
+  position: relative;
+
+  .hover-only {
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s ease;
+  }
+
+  &:hover .hover-only {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+.setname-style {
+  font-size: 10px;
+  color: black;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background: #cbcdd6;
+  padding: 0px 2px;
+  margin-left: 6px;
+}
+
+.tag-box-error {
+  border: 2px solid #e53935 !important;
+  border-radius: 4px;
+  padding: 4px;
+}
+
+.tag-box-warning {
+  color: #e53935;
+  font-size: 13px;
+  margin-top: 4px;
+  margin-left: 2px;
 }

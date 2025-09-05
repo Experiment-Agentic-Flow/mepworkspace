@@ -1,9 +1,9 @@
 <!-- dev hover link works-->
-<div id="hoverPanelDiv" [ngStyle]="position" *ngIf="display" class="card shadow">
-  @for (link of links(); track $index) {
+<div id="hoverPanelDiv" [ngStyle]="hoverPanelPosition" *ngIf="displayHoverPanel" class="card shadow">
+  @for (hoverInfo of hoverInfoList; track $index) {
     <div class="card-body">
       <i class="hover-panel-link fa fa-link"></i>
-      <a class="btn-follow-takeoff-link" (click)="followLink(link.linkData)">{{ link.title }}</a>
+      <a class="btn-follow-takeoff-link" (click)="followLink(hoverInfo.linkData)">{{ hoverInfo.title }}</a>
     </div>
   }
 </div>

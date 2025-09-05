@@ -1,6 +1,7 @@
-import { Injectable, Signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DocumentToConvert,
   Drawing,
@@ -15,11 +16,12 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { firstValueFrom } from 'rxjs';
-import { map, take, withLatestFrom } from 'rxjs/operators';
-import { FeatureFlags } from '../../../../drawings-flags';
+import { firstValueFrom, merge, Observable } from 'rxjs';
+import { delay, map, take, withLatestFrom } from 'rxjs/operators';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
@@ -30,8 +32,7 @@ import {
   deleteDrawings,
   dismissFailedConversionSummary,
   editDrawingMatrix,
-  editDrawingName,
-  editDrawingNumberText,
+  editDrawingNameAndNumber,
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
@@ -46,14 +47,17 @@ import {
   realignDrawingOverlay,
   refreshDrawings,
   replaceDrawingOverlay,
-  resetTotalDrawingsToConvert,
   resetDrawingsConverted,
+  resetTotalDrawingsToConvert,
   restoreDrawing,
   saveAndSwapDrawingOverlay,
   saveCalibratedDrawingScale,
   saveDocumentToConvert,
   saveDrawingOverlay,
   saveLegend,
+  scaleChange,
+  scaleChangeFailed,
+  scaleChangeSuccess,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -71,16 +75,36 @@ import { drawingsQuery } from './drawings.selectors';
   providedIn: 'root',
 })
 export class DrawingsFacade {
-  private readonly runScaleDetectionFlag: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoffScales
-  );
+  isScaleChangeInProgress$: Observable<boolean>;
 
   constructor(
-    private featureFlagsApi: FeatureFlagsApi,
-    private store: Store<any>,
-    private trimbleConversionService: TrimbleConversionService,
-    private estimatesApi: EstimatesApi
-  ) {}
+    private readonly store: Store<any>,
+    private readonly estimatesApi: EstimatesApi,
+    private readonly featureFlagsApi: FeatureFlagsApi,
+    private readonly trimbleConversionService: TrimbleConversionService,
+    private readonly sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
+    private readonly actions$: Actions,
+    private readonly drawingsConfigService: DrawingsConfigService
+  ) {
+    this.isScaleChangeInProgress$ = merge(
+      this.actions$.pipe(
+        ofType(scaleChange),
+        map(() => true),
+        delay(200)
+      ),
+      this.actions$.pipe(
+        ofType(scaleChangeSuccess),
+        map(() => false)
+      ),
+      this.actions$.pipe(
+        ofType(scaleChangeFailed),
+        map(() => false)
+      )
+    );
+  }
+  private readonly runTitleBlockExtraction = this.featureFlagsApi.getFlagStatus(
+    'TruEst_LC_2DCanvas_ExtractDrawingTitleBlockInfo'
+  );
 
   drawingsRealigned$ = this.store.select(drawingsQuery.getDrawingsRealigned);
 
@@ -154,6 +178,10 @@ export class DrawingsFacade {
 
   unmanagedActiveAndInactiveDrawings$ = this.store.select(drawingsQuery.getUnmanagedActiveAndInactiveDrawings);
 
+  get showSpinnerDuringScaleChange(): boolean {
+    return this.drawingsConfigService.showSpinnerDuringScaleChange;
+  }
+
   /** Upload drawing files for conversion via Trimble.Conversion */
   uploadDrawings(
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
@@ -168,7 +196,7 @@ export class DrawingsFacade {
       const runScaleDetection = await firstValueFrom(
         this.estimatesApi.selectedEstimate$.pipe(
           map((estimate) => {
-            if (!this.runScaleDetectionFlag()) {
+            if (!this.sharedGraphicalTakeoffFeatures.aiScales()) {
               return RunScaleDetectionOption.No;
             }
 
@@ -185,6 +213,7 @@ export class DrawingsFacade {
         documentId,
         scaleId: NOT_SET_SCALE_ID,
         runScaleDetectionOption: runScaleDetection,
+        runTitleBlockExtraction: this.runTitleBlockExtraction(),
       });
     });
   }
@@ -251,12 +280,14 @@ export class DrawingsFacade {
     this.store.dispatch(editDrawingMatrix({ drawingId, matrix }));
   }
 
-  editDrawingName(drawingId: string, newName: string, oldName: string) {
-    this.store.dispatch(editDrawingName({ drawingId, newName, oldName }));
-  }
-
-  editDrawingNumberText(drawingId: string, newNumberText: string, oldNumberText: string) {
-    this.store.dispatch(editDrawingNumberText({ drawingId, newNumberText, oldNumberText }));
+  editDrawingNameAndNumber(
+    drawingId: string,
+    newName: string,
+    oldName: string,
+    newNumberText: string,
+    oldNumberText: string
+  ) {
+    this.store.dispatch(editDrawingNameAndNumber({ drawingId, newName, oldName, newNumberText, oldNumberText }));
   }
 
   editDrawingVersionText(drawingId: string, newVersionText: string, oldVersionText: string) {
@@ -311,8 +342,8 @@ export class DrawingsFacade {
     this.store.dispatch(restoreDrawing({ drawingId }));
   }
 
-  sortDrawings(sortName: keyof Drawing, sortOrder: 'asc' | 'desc') {
-    this.store.dispatch(sortDrawings({ sortName, sortOrder }));
+  sortDrawings(sortOptions: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' }[]) {
+    this.store.dispatch(sortDrawings({ sortOptions }));
   }
 
   setDrawingsListFilterText(text: string) {
@@ -365,5 +396,17 @@ export class DrawingsFacade {
 
   dismissFailedConversionSummary() {
     this.store.dispatch(dismissFailedConversionSummary());
+  }
+
+  scaleChange(newScale: Scale, drawing: Drawing, scaleMultiplier: number) {
+    this.store.dispatch(scaleChange({ newScale, drawing, scaleMultiplier }));
+  }
+
+  drawingsPageInitialized(estimateId: string) {
+    this.store.dispatch(DrawingsEvents.drawingsPageInitialized({ estimateId }));
+  }
+
+  drawingsPageDestroyed(estimateId: string) {
+    this.store.dispatch(DrawingsEvents.drawingsPageDestroyed({ estimateId }));
   }
 }

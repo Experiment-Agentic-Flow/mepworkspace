@@ -11,7 +11,6 @@ namespace liveCount_e2e.Steps.Models
   {
     private ModelsSetupHelper _modelsSetupHelper;
     private ModelsPage _modelsPage;
-
     public DeleteModelStepDefinitions(ModelsSetupHelper modelsSetupHelper,
       ModelsPage modelsPage)
     {
@@ -31,7 +30,7 @@ namespace liveCount_e2e.Steps.Models
       _modelsPage.DeleteModel();
     }
 
-    [Then(@"the selected model is removed from the table and takeoff items are removed from the takeoff manager")]
+    [Then(@"the model is deleted from the job and not displayed in model overview grid")]
     public void ThenTheSelectedModelIsRemovedFromTheTableAndTakeoffItemsAreRemovedFromTheTakeoffManager()
     {
       Assert.True(_modelsPage.IsNoModelMessageDisplayed());
@@ -43,7 +42,7 @@ namespace liveCount_e2e.Steps.Models
       _modelsPage.ClickCancelDelete();
     }
 
-    [Then(@"the selected model is not removed from the table and takeoff items are not removed from the takeoff manager")]
+    [Then(@"the model is not deleted and model details are displayed in model overview grid")]
     public void ThenTheSelectedModelIsNotRemovedFromTheTableAndTakeoffItemsAreNotRemovedFromTheTakeoffManager()
     {
       Assert.False(_modelsPage.IsNoModelMessageDisplayed());

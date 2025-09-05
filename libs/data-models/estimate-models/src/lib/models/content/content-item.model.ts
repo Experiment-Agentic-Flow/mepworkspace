@@ -4,9 +4,11 @@ import { AssemblyType } from './assembly-type.enum';
 import { CalculationBaseType } from './calculation-base-type.enum';
 import { ContentItemSize } from './content-item-size.model';
 import { ItemMeasureType } from './item-measure-type.enum';
+import { AssemblyCategory } from './assembly-category.enum';
 
 export interface ContentItem<T = any> {
   assemblyType?: AssemblyType;
+  assemblyCategory?: AssemblyCategory; 
   catalogNumber: string;
   children?: ContentItem[];
   assemblyItemFrequency?: number;

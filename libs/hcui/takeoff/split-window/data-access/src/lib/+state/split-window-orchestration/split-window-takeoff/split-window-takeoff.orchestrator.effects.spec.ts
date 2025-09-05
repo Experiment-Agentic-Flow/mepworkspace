@@ -390,34 +390,38 @@ describe('SplitWindowTakeOffOrchestratorEffects', () => {
   describe('takeoffCreated$', () => {
     it('should publish broadcastTakeoffCreated via broadcastService when isWindowDrawingDetached is true', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
-      const annotationGroup = {
-        id: 'test group',
-        estimateLineItemId: 'test',
-        annotations: [],
-      } as AnnotationGroup;
+      const annotationGroups = [
+        {
+          id: 'test group',
+          estimateLineItemId: 'test',
+          annotations: [],
+        } as AnnotationGroup,
+      ];
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.takeoffCreated({
-          takeoffInformation: { estimateLineItems: [], annotationGroup: annotationGroup },
+          takeoffInformation: { estimateLineItems: [], annotationGroups: annotationGroups },
         }),
       });
 
       effects.takeoffCreated$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
-          SplitWindowBroadcastActions.broadcastTakeoffCreated({ annotationGroup })
+          SplitWindowBroadcastActions.broadcastTakeoffCreated({ annotationGroups })
         );
       });
     });
 
-    it('should not publish syncSavedAnnotationGroup via broadcastService when isWindowDrawingDetached is false', () => {
+    it('should not publish syncSavedAnnotationGroups via broadcastService when isWindowDrawingDetached is false', () => {
       (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
-      const annotationGroup = {
-        id: 'test group',
-        estimateLineItemId: 'test',
-        annotations: [],
-      } as AnnotationGroup;
+      const annotationGroups = [
+        {
+          id: 'test group',
+          estimateLineItemId: 'test',
+          annotations: [],
+        } as AnnotationGroup,
+      ];
       actions$ = hot('a', {
-        a: AnnotationCommands.syncSavedAnnotationGroup(annotationGroup),
+        a: AnnotationCommands.syncSavedAnnotationGroups(annotationGroups),
       });
 
       effects.takeoffCreated$.subscribe();

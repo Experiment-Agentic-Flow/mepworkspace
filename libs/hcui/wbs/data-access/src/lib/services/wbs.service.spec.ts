@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { WbsService } from './wbs.service';
 import { WbsReferenceData } from '../models/wbsReferenceData';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { CONNECT_ECOM_URI, ORGANIZER_URI, WBS_REFERENCE_DATA_BASE_URI } from '@hcworkspace/hcui/wbs/tokens';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsFilter } from '../models/wbsFilter';
@@ -23,17 +23,18 @@ describe('WbsService', () => {
           token: '12345',
         },
       } as TC.Configuration,
-    }
+    };
 
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [WbsService,
+      providers: [
+        WbsService,
         { provide: WBS_REFERENCE_DATA_BASE_URI, useFactory: () => 'http://wbsConfig.service' },
         { provide: ORGANIZER_URI, useFactory: () => 'https://org-test.uri.com/v1' },
         { provide: CONNECT_ECOM_URI, useFactory: () => 'https://ecom.connect.test.com' },
-        { provide: OrganizerClient, useValue: organizerClient }
-      ]
-    })
+        { provide: OrganizerClient, useValue: organizerClient },
+      ],
+    });
   });
 
   it('should be created', () => {
@@ -50,15 +51,15 @@ describe('WbsService', () => {
       <any>{
         forestId: 'testForestId',
         id: 'testId',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         region: 'US',
         treeId: 'testTreeId',
-        treeName: 'testTreeName'
-      }
+        treeName: 'testTreeName',
+      },
     ];
 
     let wbsResponse = [];
-    subject.loadReferenceData().subscribe(response => wbsResponse.push(response));
+    subject.loadReferenceData().subscribe((response) => wbsResponse.push(response));
 
     const req = httpTestingController.expectOne(wbsDataReferenceURI + '/referencedata');
     req.flush(wbsReferenceDataResponse);
@@ -74,20 +75,21 @@ describe('WbsService', () => {
     const subject: WbsService = TestBed.inject(WbsService);
 
     const wbsFilter = <WbsFilter>{
-      industry: DiscriminatorIndustry.Electrical,
+      industry: Industry.Electrical,
       region: 'US',
       customerForestId: 'customertest',
-      estimateId: 'estimate1' };
+      estimateId: 'estimate1',
+    };
 
     const wbsEstimateDataResponse: WorkBreakdownTree[] = [
       <any>{
         id: 'testId',
-        name: 'testTreeName'
-      }
+        name: 'testTreeName',
+      },
     ];
 
     let treeResponse = [];
-    subject.createEstimateWbs(wbsFilter).subscribe(response => treeResponse.push(response));
+    subject.createEstimateWbs(wbsFilter).subscribe((response) => treeResponse.push(response));
 
     const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/estimatewbs`);
     req.flush(wbsEstimateDataResponse);
@@ -104,30 +106,30 @@ describe('WbsService', () => {
     const subject: WbsService = TestBed.inject(WbsService);
 
     const tagsToUpdate: WbsNode[] = [
-        <any> {
-          id: 'nodeId',
-          nodeName: 'wbs1',
-          treeId: 'treeId',
-          forestId: 'forestId',
-          deleted: true,
-          isDefaultNodeCopy: false
-        }
-      ];
+      <any>{
+        id: 'nodeId',
+        nodeName: 'wbs1',
+        treeId: 'treeId',
+        forestId: 'forestId',
+        deleted: true,
+        isDefaultNodeCopy: false,
+      },
+    ];
     const forestId = 'forestId';
     const treeId = 'treeId';
     const wbsTagsResponse: WbsNode[] = [
       <WbsNode>{
         id: 'nodeId',
-          treeId: 'treeId',
-          forestId: 'forestId',
-          nodeName: 'wbs1',
-          deleted: true,
-          isDefaultNodeCopy: false
-      }
+        treeId: 'treeId',
+        forestId: 'forestId',
+        nodeName: 'wbs1',
+        deleted: true,
+        isDefaultNodeCopy: false,
+      },
     ];
 
     let tagsResponse = [];
-    subject.updateWbsTags(tagsToUpdate, forestId, treeId).subscribe(response => tagsResponse.push(response));
+    subject.updateWbsTags(tagsToUpdate, forestId, treeId).subscribe((response) => tagsResponse.push(response));
 
     const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/tags`);
     req.flush(wbsTagsResponse);
@@ -146,20 +148,20 @@ describe('WbsService', () => {
     const wbsCategoriesResponse: WbsTreeResponse[] = [
       <WbsTreeResponse>{
         forestId: forestId,
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         id: 'categoryId1',
-        name: 'category1'
+        name: 'category1',
       },
       <WbsTreeResponse>{
         forestId: forestId,
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         id: 'categoryId2',
-        name: 'category2'
-      }
+        name: 'category2',
+      },
     ];
 
     let categoryResponse = [];
-    subject.listCategories(forestId).subscribe(response => categoryResponse.push(response));
+    subject.listCategories(forestId).subscribe((response) => categoryResponse.push(response));
 
     const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/categories/${forestId}`);
     req.flush(wbsCategoriesResponse);
@@ -176,16 +178,15 @@ describe('WbsService', () => {
 
     const treeId = 'treeId';
     const forestId = 'testForestId';
-    const wbsCategoryResponse: WbsTreeResponse =
-      <WbsTreeResponse>{
-        forestId: forestId,
-        industry: DiscriminatorIndustry.Electrical,
-        id: 'categoryId1',
-        name: 'category1'
-      };
+    const wbsCategoryResponse: WbsTreeResponse = <WbsTreeResponse>{
+      forestId: forestId,
+      industry: Industry.Electrical,
+      id: 'categoryId1',
+      name: 'category1',
+    };
 
     let categoryResponse = [];
-    subject.getCategory(treeId, forestId).subscribe(response => categoryResponse.push(response));
+    subject.getCategory(treeId, forestId).subscribe((response) => categoryResponse.push(response));
 
     const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/category/${treeId}/${forestId}`);
     req.flush(wbsCategoryResponse);
@@ -212,10 +213,12 @@ describe('WbsService', () => {
       subject.loadTags(forestId, categoryId, deletedTags).subscribe({
         error: (result) => {
           errors.push(result);
-        }
+        },
       });
 
-      const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/tags/${forestId}/${categoryId}/${deletedTags}`);
+      const req = httpTestingController.expectOne(
+        `${wbsDataReferenceURI}/wbs/tags/${forestId}/${categoryId}/${deletedTags}`
+      );
       const message = 'Server Error';
       const code = 403;
       req.flush(null, { status: code, statusText: `${message}` });
@@ -242,10 +245,12 @@ describe('WbsService', () => {
       subject.loadTags(forestId, categoryId, deletedTags).subscribe({
         error: (result) => {
           errors.push(result);
-        }
+        },
       });
 
-      const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/tags/${forestId}/${categoryId}/${deletedTags}`);
+      const req = httpTestingController.expectOne(
+        `${wbsDataReferenceURI}/wbs/tags/${forestId}/${categoryId}/${deletedTags}`
+      );
       const message = 'Internal Server Error';
       const code = 500;
       req.flush(null, { status: code, statusText: `${message}` });
@@ -269,21 +274,23 @@ describe('WbsService', () => {
           forestId: forestId,
           treeId: categoryId,
           nodeName: 'testTagName',
-          deleted: true
+          deleted: true,
         },
         <WbsNode>{
           id: 'testId',
           forestId: forestId,
           treeId: categoryId,
           nodeName: 'testTagName1',
-          deleted: false
-        }
+          deleted: false,
+        },
       ];
 
       let tagsResponse = [];
-      subject.loadTags(forestId, categoryId, deletedTags).subscribe(response => tagsResponse.push(response));
+      subject.loadTags(forestId, categoryId, deletedTags).subscribe((response) => tagsResponse.push(response));
 
-      const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/tags/${forestId}/${categoryId}/${deletedTags}`);
+      const req = httpTestingController.expectOne(
+        `${wbsDataReferenceURI}/wbs/tags/${forestId}/${categoryId}/${deletedTags}`
+      );
       req.flush(wbsTagsResponse);
 
       expect(tagsResponse[0]).toBeDefined();
@@ -305,19 +312,19 @@ describe('WbsService', () => {
           forestId: forestId,
           id: categoryId,
           name: 'categoryName',
-          accountPolicyClaim: 'customerId'
-        }
+          accountPolicyClaim: 'customerId',
+        },
       ];
       const expectedCategories: WbsTreeResponse[] = [
         <any>{
           forestId: forestId,
           id: categoryId,
-          treeName: 'treeName'
-        }
+          treeName: 'treeName',
+        },
       ];
 
       let categoriesResponse = [];
-      subject.createCategories(categoriesToCreate).subscribe(response => categoriesResponse.push(response));
+      subject.createCategories(categoriesToCreate).subscribe((response) => categoriesResponse.push(response));
 
       const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/categories`);
       req.flush(expectedCategories);
@@ -340,8 +347,8 @@ describe('WbsService', () => {
           forestId: forestId,
           id: categoryId,
           name: 'categoryName',
-          accountPolicyClaim: 'customerId'
-        }
+          accountPolicyClaim: 'customerId',
+        },
       ];
 
       const refreshActivationsSpy = jest.spyOn(subject, 'refreshConnectActivations').mockReturnValue(of(<any>{}));
@@ -351,7 +358,7 @@ describe('WbsService', () => {
       subject.createCategories(categoriesToCreate).subscribe({
         error: (result) => {
           errors.push(result);
-        }
+        },
       });
 
       const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/categories`);
@@ -380,15 +387,15 @@ describe('WbsService', () => {
           forestId: forestId,
           id: categoryId,
           name: 'categoryName',
-          accountPolicyClaim: 'customerId'
-        }
+          accountPolicyClaim: 'customerId',
+        },
       ];
 
       let errors = [];
       subject.createCategories(categoriesToCreate).subscribe({
         error: (result) => {
           errors.push(result);
-        }
+        },
       });
 
       const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/categories`);
@@ -415,17 +422,17 @@ describe('WbsService', () => {
         forestId: forestId,
         id: categoryId,
         name: 'categoryName',
-        accountPolicyClaim: 'customerId'
+        accountPolicyClaim: 'customerId',
       };
 
       const expectedCategory: WbsTreeResponse = <any>{
         forestId: forestId,
         id: categoryId,
-        treeName: 'categoryName'
+        treeName: 'categoryName',
       };
 
       let categoryResponse = [];
-      subject.createForest(categoryToCreate).subscribe(response => categoryResponse.push(response));
+      subject.createForest(categoryToCreate).subscribe((response) => categoryResponse.push(response));
 
       const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/forest`);
       req.flush(expectedCategory);
@@ -447,7 +454,7 @@ describe('WbsService', () => {
         forestId: forestId,
         id: categoryId,
         name: 'categoryName',
-        accountPolicyClaim: 'customerId'
+        accountPolicyClaim: 'customerId',
       };
 
       const refreshActivationsSpy = jest.spyOn(subject, 'refreshConnectActivations').mockReturnValue(of(<any>{}));
@@ -457,7 +464,7 @@ describe('WbsService', () => {
       subject.createForest(categoryToCreate).subscribe({
         error: (result) => {
           errors.push(result);
-        }
+        },
       });
 
       const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/forest`);
@@ -485,14 +492,14 @@ describe('WbsService', () => {
         forestId: forestId,
         id: categoryId,
         name: 'categoryName',
-        accountPolicyClaim: 'customerId'
+        accountPolicyClaim: 'customerId',
       };
 
       let errors = [];
       subject.createForest(categoryToCreate).subscribe({
         error: (result) => {
           errors.push(result);
-        }
+        },
       });
 
       const req = httpTestingController.expectOne(`${wbsDataReferenceURI}/wbs/forest`);

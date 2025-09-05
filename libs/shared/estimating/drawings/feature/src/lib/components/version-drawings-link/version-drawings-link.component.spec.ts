@@ -3,8 +3,8 @@ import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estim
 import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';

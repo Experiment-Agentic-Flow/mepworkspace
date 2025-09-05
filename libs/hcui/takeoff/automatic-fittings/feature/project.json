@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/hcui/takeoff/automatic-fittings/feature/src",
   "prefix": "mep",
+  "tags": ["scope:hcui", "type:feature"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@nx/jest:jest",
@@ -17,16 +23,9 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "tsConfig": "libs/hcui/takeoff/automatic-fittings/feature/tsconfig.spec.json",
         "jestConfig": "libs/hcui/takeoff/automatic-fittings/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-automatic-fittings-feature"]
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:hcui", "type:feature"]
+  }
 }

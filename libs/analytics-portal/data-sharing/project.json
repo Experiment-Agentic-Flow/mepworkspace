@@ -4,6 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/analytics-portal/data-sharing/src",
   "prefix": "hcworkspace",
+  "tags": ["scope:analytics-portal", "type:util"],
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -15,15 +16,13 @@
       }
     },
     "test": {
-     "executor": "@nx/jest:jest",
+      "executor": "@nx/jest:jest",
       "options": {
         "codeCoverage": true,
         "codeCoverageExclude": ["libs/analytics-portal/data-sharing/src/lib/mocks/mock-profiles-service.ts"],
-        "tsConfig": "libs/analytics-portal/data-sharing/tsconfig.spec.json",
         "jestConfig": "libs/analytics-portal/data-sharing/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/analytics-portal-data-sharing"]
     }
-  },
-  "tags": ["scope:analytics-portal", "type:util"]
+  }
 }

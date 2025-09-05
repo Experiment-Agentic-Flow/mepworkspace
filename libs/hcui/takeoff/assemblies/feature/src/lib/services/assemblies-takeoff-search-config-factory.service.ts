@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
-import { DiscriminatorIndustry, Discriminator } from '@hcworkspace/data-models/estimate-models';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Discriminator } from '@hcworkspace/shared/application-settings/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { combineLatest, forkJoin, Observable, Subject } from 'rxjs';
-import { filter, map, switchMap, takeUntil } from 'rxjs/operators';
 import { TopazAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/api';
 import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
 import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { combineLatest, forkJoin, Observable, Subject } from 'rxjs';
+import { filter, map, switchMap, takeUntil } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root',
@@ -17,12 +18,12 @@ export class AssembliesTakeoffSearchConfigFactoryService {
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
   assembliesContentSearchProvidersConfigs$: Observable<ContentSearchProviderConfig[]>;
-  
+
   constructor(
     private topazAssembliesApi: TopazAssembliesApi,
     private estimatesApi: EstimatesApi,
     private appSettingsApi: ApplicationSettingsApi,
-    private workbenchAssembliesApi: WorkbenchAssembliesApi,
+    private workbenchAssembliesApi: WorkbenchAssembliesApi
   ) {
     this.searchProviderConfigs$ = this.getSearchConfigs();
   }
@@ -33,57 +34,41 @@ export class AssembliesTakeoffSearchConfigFactoryService {
       this.estimatesApi.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
     ]).pipe(
       takeUntil(this.unsubscribe$),
-      switchMap(
-        ([
-          customerRegion,
-          selectedEstimate,
-        ]) => {
-          return forkJoin(
-            this.getAssembliesContentSearchProviderConfigs(
-              customerRegion,
-              selectedEstimate.industry,
-            )
-          );
-        }
-      )
+      switchMap(([customerRegion, selectedEstimate]) => {
+        return forkJoin(this.getAssembliesContentSearchProviderConfigs(customerRegion, selectedEstimate.industry));
+      })
     );
     return this.assembliesContentSearchProvidersConfigs$;
   }
 
   private getAssembliesContentSearchProviderConfigs(
     customerRegion: string,
-    estimateIndustry: DiscriminatorIndustry,
+    estimateIndustry: Industry
   ): Observable<ContentSearchProviderConfig>[] {
     const contentSearchProviderConfigs: Observable<ContentSearchProviderConfig>[] = [];
     if (
       (customerRegion === Discriminator.US || customerRegion === Discriminator.CA) &&
-      estimateIndustry === DiscriminatorIndustry.Electrical
+      estimateIndustry === Industry.Electrical
     ) {
       contentSearchProviderConfigs.push(
-        this.topazAssembliesApi
-          .getSearchConfig(TopazAssembliesProvider.ElectricalNA)
-          .pipe(map((config) => config))
+        this.topazAssembliesApi.getSearchConfig(TopazAssembliesProvider.ElectricalNA).pipe(map((config) => config))
       );
     }
 
     if (customerRegion === Discriminator.UK) {
-      if (estimateIndustry === DiscriminatorIndustry.Mechanical) {
+      if (estimateIndustry === Industry.Mechanical) {
         contentSearchProviderConfigs.push(
-          this.topazAssembliesApi
-            .getSearchConfig(TopazAssembliesProvider.MechanicalUK)
-            .pipe(map((config) => config))
+          this.topazAssembliesApi.getSearchConfig(TopazAssembliesProvider.MechanicalUK).pipe(map((config) => config))
         );
-      } else if (estimateIndustry === DiscriminatorIndustry.Electrical) {
+      } else if (estimateIndustry === Industry.Electrical) {
         contentSearchProviderConfigs.push(
-          this.topazAssembliesApi
-            .getSearchConfig(TopazAssembliesProvider.ElectricalUK)
-            .pipe(map((config) => config))
+          this.topazAssembliesApi.getSearchConfig(TopazAssembliesProvider.ElectricalUK).pipe(map((config) => config))
         );
       }
     }
 
     contentSearchProviderConfigs.push(this.workbenchAssembliesApi.getSearchConfig());
-    
+
     return contentSearchProviderConfigs;
   }
 

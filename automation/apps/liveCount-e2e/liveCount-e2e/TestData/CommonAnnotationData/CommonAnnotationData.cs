@@ -9,6 +9,7 @@ namespace liveCount_e2e.TestData.CommonAnnotationData
     public string lineStyle { get; set; }
     public string lineColor { get; set; }
     public string linkedState { get; set; }
+    public string messageAnnotationNotSelected { get; set; }
     public string outlineColor { get; set; }
     public string pointSize { get; set; }
     public string pointStyle { get; set; }

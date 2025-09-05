@@ -4,7 +4,7 @@ import {
   TranslocoLoader,
   translocoConfig,
   getBrowserCultureLang,
-} from '@ngneat/transloco';
+} from '@jsverse/transloco';
 import { Injectable } from '@angular/core';
 
 import { environment } from '../environments/environment';

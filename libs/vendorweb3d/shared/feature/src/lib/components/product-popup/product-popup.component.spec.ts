@@ -3,18 +3,19 @@ import { ProductPopupComponent } from './product-popup.component';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { BehaviorSubject, of, Subject, take } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import {
   ActionType,
   DownloadFilesData,
   DownloadScreenType,
   DownloadState,
+  MultiDownloadOptions,
   PopupType,
   PRODUCT_DETAILS_MOCK,
   ProductDetails,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
-import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import {
   DownloadService,
   Vendorweb3dDownloadFilesFacade,
@@ -38,14 +39,8 @@ describe('ProductPopupComponent', () => {
   let guestTermsFacade: Vendorweb3dGuestTermsFacade;
   let guestTermsService: GuestTermsService;
   let licenseFacade: LicenseFacade;
-  let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
 
   beforeEach(() => {
-    altchaVisibilitySubject = new BehaviorSubject<{ isVisible: boolean; screenType: string }>({
-      isVisible: false,
-      screenType: '',
-    });
-
     const mockPopupService = {
       data: new Subject<ProductDetails>(),
       switchPopup: jest.fn(),
@@ -56,6 +51,8 @@ describe('ProductPopupComponent', () => {
       downloading: new Subject<DownloadState>(),
       downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
+      isDownloadInProgress: jest.fn(),
+      checkDownloadingProgress: jest.fn(),
       resetObservables: jest.fn(),
       downloadFilesSuccess: new Subject<DownloadFilesData>(),
       downloadFilesFailed: new Subject<DownloadFilesData>(),
@@ -67,6 +64,8 @@ describe('ProductPopupComponent', () => {
     };
     const mockDownloadFilesFacade = {
       addDownloads: jest.fn(),
+      routePopupDoNotShow$: of(true),
+      downloadsList$: new BehaviorSubject({ items: [] }),
     };
     const mockAuthFacade = {
       validAuthentication$: of(true),
@@ -105,7 +104,7 @@ describe('ProductPopupComponent', () => {
         { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
         { provide: GuestTermsService, useValue: guestTermsServiceStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
-        { provide: ENVIRONMENT_TYPE, useValue: 'dev' }, 
+        { provide: ENVIRONMENT_TYPE, useValue: 'dev' },
         DownloadService,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -181,10 +180,50 @@ describe('ProductPopupComponent', () => {
 
   describe('File Download', () => {
     it('should add files to download list when user is authenticated', () => {
+      const mockDownloadsList: Partial<{
+        items: Partial<{
+          fileType: string;
+          fileName: string;
+          id: string;
+          productId: number;
+          image: string;
+          applicationVersion: any;
+        }>[];
+      }> = {
+        items: [
+          {
+            fileType: 'itm',
+            fileName: 'file1',
+            id: '1itm',
+            productId: 1,
+            image: '',
+            applicationVersion: null,
+          },
+        ],
+      };
+      (downloadFilesFacade.downloadsList$ as BehaviorSubject<any>).next(mockDownloadsList);
+
       component.hasExtendedAccess = true;
-      component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
-      component.addFilesToDownloadList('1itm');
-      expect(component.selectedFileId).toBe('1itm');
+      component.productFilesList = [
+        {
+          fileType: 'itm',
+          fileName: 'file1',
+          id: '1itm',
+          productId: 1,
+          image: '',
+          applicationVersion: null,
+        },
+      ];
+
+      jest.spyOn(downloadFilesFacade, 'addDownloads').mockImplementation((filesToAdd, screenType) => {
+        mockDownloadsList.items.push(...filesToAdd);
+
+        (downloadFilesFacade.downloadsList$ as BehaviorSubject<any>).next(mockDownloadsList);
+      });
+
+      component.addFilesToDownloadList({ downloadOption: MultiDownloadOptions.ITM });
+
+      expect(component.selectedDownloadOptions).toStrictEqual({ downloadOption: MultiDownloadOptions.ITM });
       expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
         [component.productFilesList[0]],
         DownloadScreenType.ProductPopup
@@ -193,44 +232,42 @@ describe('ProductPopupComponent', () => {
         ActionType.AddToDownload,
         1,
         '560px',
-        true
+        true,
+        1,
+        2
       );
       expect(component.showToastNotification).toBe(true);
     });
 
-    it('should add files to download list when no selected', () => {
-      component.hasExtendedAccess = true;
-      component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
-      component.addFilesToDownloadList();
-      expect(downloadFilesFacade.addDownloads).toHaveBeenCalledWith(
-        [component.productFilesList[0]],
-        DownloadScreenType.ProductPopup
-      );
-      expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
-        ActionType.AddToDownload,
-        1,
-        '560px',
-        true
-      );
-      expect(component.showToastNotification).toBe(true);
+    it('should show DownloadInProgress popup if a download is already in progress when initiateFileDownload is called', () => {
+      const isDownloadInProgressSpy = jest.spyOn(downloadFilesService, 'isDownloadInProgress').mockReturnValue(true);
+      const switchPopupSpy = jest.spyOn(popupService, 'switchPopup');
+      const event = { downloadOptions: { downloadOption: MultiDownloadOptions.ITM }, fileId: 123 };
+
+      component.initiateFileDownload(event);
+
+      expect(isDownloadInProgressSpy).toHaveBeenCalled();
+      expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.DownloadInProgress);
     });
 
     it('should prompt user to authenticate when not authenticated', () => {
       component.hasExtendedAccess = false;
-      component.addFilesToDownloadList('1itm');
+      component.addFilesToDownloadList(null);
       expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.SignIn);
     });
 
     it('should call initDownloadFiles with files when downloadFilesInit emits true', () => {
-      component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
-      const mockElement = {
-        verify: jest.fn(),
-        reset: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
+      component.isBasicTreeStructure = false;
+      component.productFilesList = [
+        {
+          fileType: 'itm',
+          fileName: 'file1',
+          id: '1itm',
+          productId: 1,
+          image: '',
+          applicationVersion: null,
+        },
+      ];
 
       component.ngOnInit();
       downloadFilesService.downloadFilesInit.next({
@@ -241,7 +278,7 @@ describe('ProductPopupComponent', () => {
       expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
         [component.productFilesList[0]],
         DownloadScreenType.ProductPopup,
-        component.altchaWidget
+        false
       );
     });
 
@@ -249,7 +286,7 @@ describe('ProductPopupComponent', () => {
       const acceptedGuestTerms$ = new Subject<boolean>();
       guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
       component.hasExtendedAccess = false;
-      component.initiateFileDownload();
+      component.initiateFileDownload('1itm');
       acceptedGuestTerms$.next(false);
       expect(guestTermsService.setTermsPopupType).toHaveBeenCalledWith(PopupType.Product);
       expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Guest);
@@ -262,7 +299,7 @@ describe('ProductPopupComponent', () => {
       const acceptedGuestTerms$ = new Subject<boolean>();
       guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
 
-      component.initiateFileDownload();
+      component.initiateFileDownload('1itm');
       acceptedGuestTerms$.next(false);
 
       expect(spy).toHaveBeenCalled();
@@ -294,16 +331,33 @@ describe('ProductPopupComponent', () => {
         screenType: DownloadScreenType.ProductPopup,
         filesIds: failedProductIds,
       });
-      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(failedProductIds.length, '560px');
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(
+        failedProductIds.length,
+        undefined,
+        '560px'
+      );
       expect(component.toastConfig).toEqual({});
       expect(component.showToastNotification).toBe(true);
     });
 
-    it('should not display toast notification if no failed product IDs', () => {
+    it('should display toast notification on downloadFilesFailed even if no failed product IDs', () => {
       component.ngOnInit();
       downloadFilesService.downloadFilesFailed.next({ screenType: DownloadScreenType.ProductPopup, filesIds: [] });
-      expect(toastControlService.getFailedToastConfig).not.toHaveBeenCalled();
-      expect(component.toastConfig).toBeUndefined();
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(0, undefined, '560px');
+      expect(component.toastConfig).toEqual({});
+      expect(component.showToastNotification).toBe(true);
+    });
+
+    it('should display toast notification if downloadFilesFailed with message', () => {
+      component.ngOnInit();
+      downloadFilesService.downloadFilesFailed.next({
+        screenType: DownloadScreenType.ProductPopup,
+        message: 'Test message',
+        filesIds: [],
+      });
+      expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(0, 'Test message', '560px');
+      expect(component.toastConfig).toEqual({});
+      expect(component.showToastNotification).toBe(true);
     });
 
     it('should handle browser not supported error', () => {
@@ -394,50 +448,6 @@ describe('ProductPopupComponent', () => {
     expect(spy).toHaveBeenCalledWith(component.hideRoutePopup);
   });
 
-  it('should set altcha status and challenge id when captcha verified', () => {
-    const mockElement = {
-      verify: jest.fn(),
-      reset: jest.fn(),
-    };
-
-    component.altchaWidget = {
-      nativeElement: mockElement,
-    } as unknown as ElementRef;
-
-    const mockEvent = new CustomEvent('altchaComplete', {
-      detail: {
-        state: 'verified',
-      },
-    });
-
-    component.initiateFileDownload();
-    component.onAltchaComplete(mockEvent);
-
-    expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
-  });
-
-  it('should reset capthca when captha unverified', () => {
-    const mockElement = {
-      verify: jest.fn(),
-      reset: jest.fn(),
-    };
-
-    component.altchaWidget = {
-      nativeElement: mockElement,
-    } as unknown as ElementRef;
-
-    const mockEvent = new CustomEvent('altchaComplete', {
-      detail: {
-        state: 'unverified',
-        payload: 'payload',
-      },
-    });
-
-    component.onAltchaComplete(mockEvent);
-
-    expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
-  });
-
   it('should update showToastNotification to false', () => {
     component.showToastNotification = true;
 
@@ -454,36 +464,151 @@ describe('ProductPopupComponent', () => {
       isDownloading: true,
     });
 
-    expect(component.downloading).toBe(true);
+    expect(component.isDownloading).toBe(true);
 
     downloadFilesService.downloading.next({
       screenType: DownloadScreenType.ProductPopup,
       isDownloading: false,
     });
 
-    expect(component.downloading).toBe(false);
+    expect(component.isDownloading).toBe(false);
   });
 
-  describe('isAltchaStatusVisible$', () => {
-    it('should emit true when screenType is ProductView and isVisible is true', () => {
-      altchaVisibilitySubject.next({
-        isVisible: true,
-        screenType: DownloadScreenType.ProductPopup,
-      });
-      component.ngOnInit();
-      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(true);
+  describe('calculateDownloadFilesCount', () => {
+    it('should return the correct count of files to download', () => {
+      component.productFilesList = [
+        {
+          fileType: MultiDownloadOptions.ITM,
+          fileName: 'itm-file',
+          id: 'itm1',
+          productId: 1,
+          image: '',
+          applicationVersion: null,
+        },
+        {
+          fileType: MultiDownloadOptions.RFA,
+          fileName: 'rfa-file',
+          id: 'rfa1',
+          productId: 1,
+          image: '',
+          applicationVersion: null,
+        },
+      ];
+      component.selectedDownloadOptions = {
+        downloadOption: MultiDownloadOptions.ALL,
+        applicationVersion: 2024,
+      };
+
+      // @ts-expect-error testing private method
+      const count = component.calculateDownloadFilesCount();
+
+      expect(count).toBe(2);
+    });
+  });
+
+  describe('getFilesToDownload', () => {
+    beforeEach(() => {
+      component.productFilesList = [
+        {
+          fileType: MultiDownloadOptions.ITM,
+          fileName: 'itm-file',
+          id: 'itm1',
+          productId: 1,
+          image: '',
+          applicationVersion: null,
+        },
+        {
+          fileType: MultiDownloadOptions.RFA,
+          fileName: 'rfa-file',
+          id: 'rfa1',
+          productId: 1,
+          image: '',
+          applicationVersion: null,
+        },
+      ];
+    });
+
+    it('should return all productFilesList if selectedDownloadOptions is not set', () => {
+      component.selectedDownloadOptions = undefined;
+      // @ts-expect-error testing private method
+      const result = component.getFilesToDownload();
+      expect(result).toEqual(component.productFilesList);
+    });
+
+    it('should return all files, updating RFA files with applicationVersion, when downloadOption is ALL', () => {
+      component.selectedDownloadOptions = {
+        downloadOption: MultiDownloadOptions.ALL,
+        applicationVersion: 2024,
+      };
+      // @ts-expect-error testing private method
+      const result = component.getFilesToDownload();
+      expect(result.length).toBe(2);
+      // ITM remains unchanged
+      expect(result[0]).toEqual(component.productFilesList[0]);
+      // RFA file updated
+      expect(result[1]).toEqual({
+        ...component.productFilesList[1],
+        id: 'rfa12024',
+        applicationVersion: 2024,
       });
     });
 
-    it('should emit false when screenType is missing and isVisible is false', () => {
-      altchaVisibilitySubject.next({
-        isVisible: false,
-        screenType: null,
-      });
-      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
-        expect(value).toBe(false);
-      });
+    it('should return only ITM files when downloadOption is ITM', () => {
+      component.selectedDownloadOptions = {
+        downloadOption: MultiDownloadOptions.ITM,
+      };
+      // @ts-expect-error testing private method
+      const result = component.getFilesToDownload();
+      expect(result).toEqual([
+        {
+          fileType: MultiDownloadOptions.ITM,
+          fileName: 'itm-file',
+          id: 'itm1',
+          productId: 1,
+          image: '',
+          applicationVersion: null,
+        },
+      ]);
+    });
+
+    it('should return only RFA files with updated id and applicationVersion when downloadOption is RFA', () => {
+      component.selectedDownloadOptions = {
+        downloadOption: MultiDownloadOptions.RFA,
+        applicationVersion: 2025,
+      };
+      // @ts-expect-error testing private method
+      const result = component.getFilesToDownload();
+      expect(result).toEqual([
+        {
+          ...component.productFilesList[1],
+          id: 'rfa12025',
+          applicationVersion: 2025,
+        },
+      ]);
+    });
+
+    it('should set applicationVersion to null if not provided for RFA', () => {
+      component.selectedDownloadOptions = {
+        downloadOption: MultiDownloadOptions.RFA,
+      };
+      // @ts-expect-error testing private method
+      const result = component.getFilesToDownload();
+      expect(result).toEqual([
+        {
+          ...component.productFilesList[1],
+          id: 'rfa1',
+          applicationVersion: null,
+        },
+      ]);
+    });
+
+    it('should return empty array for unknown downloadOption', () => {
+      component.selectedDownloadOptions = {
+        downloadOption: 'UNKNOWN_OPTION' as MultiDownloadOptions,
+      };
+      // @ts-expect-error testing private method
+      const result = component.getFilesToDownload();
+      expect(result).toEqual([]);
     });
   });
 });

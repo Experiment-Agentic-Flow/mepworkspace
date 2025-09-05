@@ -21,7 +21,6 @@ describe('CustomerFacade', () => {
   };
 
   let store: MockStore<CustomerPartialState>;
-  let facade: CustomerFacade;
   let createCustomer: any;
   let configStub: MepLicenseConfig;
 
@@ -73,7 +72,7 @@ describe('CustomerFacade', () => {
       return EMPTY;
     });
 
-    facade = new CustomerFacade(store);
+    const facade = TestBed.inject(CustomerFacade);
     expect(facade.allCustomer$).toBeDefined();
 
     const emits = [];
@@ -88,7 +87,7 @@ describe('CustomerFacade', () => {
   it('loadCustomers() should dispatch a LoadCustomers', () => {
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade = new CustomerFacade(store);
+    const facade = TestBed.inject(CustomerFacade);
     facade.loadCustomers();
 
     const action = dispatchSpy.mock.calls[0][0];
@@ -98,7 +97,7 @@ describe('CustomerFacade', () => {
   it('loadCustomersToSelect() should dispatch a LoadCustomersToSelect', () => {
     const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    facade = new CustomerFacade(store);
+    const facade = TestBed.inject(CustomerFacade);
     facade.loadCustomersToSelect();
 
     const action = dispatchSpy.mock.calls[0][0];
@@ -110,7 +109,7 @@ describe('CustomerFacade', () => {
     const customerId = 'CUSTOMER_ID_1';
     const licenseType = 1;
 
-    facade = new CustomerFacade(store);
+    const facade = TestBed.inject(CustomerFacade);
     facade.selectCustomer(customerId, licenseType);
 
     const action = dispatchSpy.mock.calls[0][0];

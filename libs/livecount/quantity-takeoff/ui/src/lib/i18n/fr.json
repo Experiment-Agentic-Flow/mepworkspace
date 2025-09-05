@@ -9,6 +9,19 @@
       "applyChanges": "Appliquer les modifications",
       "questionMarkTooltipMessage": "Les propriétés sont affichées sous forme de colonnes dans votre métré. Il est recommandé de n'activer que les propriétés nécessaires pour réduire la charge du serveur et améliorer les performances.",
       "hideColumn": "Masquer la colonne",
-      "summationTooltip": "Basé sur la quantité"
-    }
+      "summationTooltip": "Basé sur la quantité",
+      "filterResultsHeader": "Filtrer les résultats",
+      "searchPlaceholder": "Rechercher",
+      "noItemsToDisplay": "Il n'y a pas d'éléments à afficher. Effacer les filtres.",
+      "models": "Modèles",
+      "all": "Tous",
+      "selectAll": "Sélectionner tout"
+    },
+    "filterDropdown": {
+    "selectAll": "Sélectionner tout",
+    "apply": "Appliquer",
+    "cancel": "Annuler",
+    "models": "Modèles",
+    "all": "Tous"
+  }
 }

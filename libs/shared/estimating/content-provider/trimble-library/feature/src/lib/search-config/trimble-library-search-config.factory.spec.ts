@@ -15,10 +15,13 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TrimbleLibrarySearchConfig } from './trimble-library-search-config';
 import { TrimbleLibrarySearchConfigFactory } from './trimble-library-search-config.factory';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { signal } from '@angular/core';
 
 describe('TrimbleLibrarySearchConfigFactory', () => {
   let searchAdapterFactory: TrimbleLibrarySearchAdapterFactory;
   let componentSearchConfigFactory: ComponentSearchConfigFactory;
+  let authenticateApi: AuthenticateApi;
 
   beforeEach(() => {
     const contentExplorerApi = MockService(TrimbleContentExplorerApi);
@@ -29,6 +32,12 @@ describe('TrimbleLibrarySearchConfigFactory', () => {
     componentSearchConfigFactory.columnFactory = MockService(ColumnFactory, {
       getColumns: () => of([{ dataField: 'column-a', caption: '' }]),
     });
+    
+    authenticateApi = MockService(AuthenticateApi, {
+      get userId() {
+        return signal(null);
+      },
+    });
 
     TestBed.configureTestingModule({
       imports: [],
@@ -37,6 +46,7 @@ describe('TrimbleLibrarySearchConfigFactory', () => {
         { provide: TrimbleLibrarySearchAdapterFactory, useFactory: () => searchAdapterFactory },
         { provide: ComponentSearchConfigFactory, useValue: componentSearchConfigFactory },
         { provide: TrimbleContentExplorerApi, useValue: contentExplorerApi },
+        { provide: AuthenticateApi, useValue: authenticateApi },
       ],
     });
   });

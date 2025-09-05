@@ -1,6 +1,8 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsConfigService, DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   DocumentToConvert,
   Drawing,
@@ -12,9 +14,11 @@ import {
   RunScaleDetectionOption,
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store, StoreModule } from '@ngrx/store';
@@ -43,10 +47,9 @@ import {
   drawingCreated,
   drawingsLoaded,
   editDrawingMatrix,
-  editDrawingName,
-  editDrawingNameError,
-  editDrawingNumberText,
-  editDrawingNumberTextError,
+  editDrawingNameAndNumber,
+  editDrawingNameAndNumberError,
+  editDrawingNameAndNumberSuccess,
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
@@ -85,6 +88,7 @@ import {
   saveLegend,
   saveLegendError,
   saveLegendSuccess,
+  scaleChange,
   selectDrawing,
   setCurrentDrawingsSelection,
   setScaleDetectionVerified,
@@ -93,12 +97,9 @@ import {
   updateCustomerForDrawingsOfEstimateSuccess,
   updateDrawingOverlay,
   updateDrawingOverlayError,
-  editDrawingNumberTextSuccess,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { DrawingsFacade } from './drawings.facade';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 
 describe('DrawingsEffects', () => {
   let actions$: Observable<any>;
@@ -112,6 +113,8 @@ describe('DrawingsEffects', () => {
   let spyResult: any;
   let drawingsFacade: DrawingsFacade;
   let config: any;
+  let drawingsConfigService: DrawingsConfigService;
+  let annotationsApi: AnnotationsApi;
 
   beforeEach(() => {
     drawingsFacade = MockService(DrawingsFacade, {
@@ -127,10 +130,11 @@ describe('DrawingsEffects', () => {
       ] as Drawing[]),
       selectedId$: EMPTY,
       drawingOverlays$: of([]),
+      editDrawingScale: jest.fn(),
     });
 
     estimatesApi = MockService(EstimatesApi, {
-      selectedEstimateId$: of('estimate-id')
+      selectedEstimateId$: of('estimate-id'),
     });
 
     config = {
@@ -158,6 +162,14 @@ describe('DrawingsEffects', () => {
       getIsoScale() {},
       getIsoMetricScale() {},
     };
+
+    drawingsConfigService = MockService(DrawingsConfigService, {
+      handleScaleChange: jest.fn(),
+    });
+
+    annotationsApi = MockService(AnnotationsApi, {
+      updateAnnotationsScale: jest.fn(),
+    });
 
     spyResult = {
       IsometricScaleService: {
@@ -204,6 +216,8 @@ describe('DrawingsEffects', () => {
         provideMockStore(),
         provideMockActions(() => actions$),
         { provide: IsometricScalesService, useValue: isometricScaleService },
+        { provide: DrawingsConfigService, useValue: drawingsConfigService },
+        { provide: AnnotationsApi, useValue: annotationsApi },
       ],
     });
   });
@@ -272,12 +286,22 @@ describe('DrawingsEffects', () => {
 
         expect(mockStore.dispatch).not.toHaveBeenCalled();
 
-        drawingCreatedSubject.next({ documentId: 'docId1', drawingId: 'did1', estimateId: 'eid1', isFileConverted: false });
+        drawingCreatedSubject.next({
+          documentId: 'docId1',
+          drawingId: 'did1',
+          estimateId: 'eid1',
+          isFileConverted: false,
+        });
         expect(mockStore.dispatch).toHaveBeenCalledWith(
           drawingCreated({ documentId: 'docId1', drawingId: 'did1', estimateId: 'eid1', isFileConverted: false })
         );
 
-        drawingCreatedSubject.next({ documentId: 'docId2', drawingId: 'did2', estimateId: 'eid2', isFileConverted: true });
+        drawingCreatedSubject.next({
+          documentId: 'docId2',
+          drawingId: 'did2',
+          estimateId: 'eid2',
+          isFileConverted: true,
+        });
         expect(mockStore.dispatch).toHaveBeenCalledWith(
           drawingCreated({ documentId: 'docId2', drawingId: 'did2', estimateId: 'eid2', isFileConverted: true })
         );
@@ -363,7 +387,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const config = TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG);
-      config.isNoDrawingRequired$ = of(false)
+      config.isNoDrawingRequired$ = of(false);
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       const emissions = [];
@@ -383,7 +407,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const config = TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG);
-      config.isNoDrawingRequired$ = of(true)
+      config.isNoDrawingRequired$ = of(true);
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       const emissions = [];
@@ -405,7 +429,7 @@ describe('DrawingsEffects', () => {
       drawingsService.getDrawingsForEstimate = () => <any>of([{ id: 'A' }, { id: 'B' }]);
 
       const config = TestBed.inject(SHARED_ESTIMATING_DRAWINGS_CONFIG);
-      config.isNoDrawingRequired$ = of(true)
+      config.isNoDrawingRequired$ = of(true);
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
       const emissions = [];
@@ -636,6 +660,7 @@ describe('DrawingsEffects', () => {
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
         runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: false,
       };
 
       actions$ = hot('-a-|', {
@@ -663,6 +688,7 @@ describe('DrawingsEffects', () => {
         connectFileId: 'connect-file-id',
         scaleId: 'scale-id',
         runScaleDetectionOption: RunScaleDetectionOption.No,
+        runTitleBlockExtraction: false,
       };
 
       actions$ = hot('-a-|', {
@@ -720,7 +746,12 @@ describe('DrawingsEffects', () => {
     it('should dispatch nothing if estimate is different and file is not converted', () => {
       (trimbleConversionService.begin as jest.Mock).mockReturnValue(of({}));
       actions$ = hot('-a-|', {
-        a: drawingCreated({ documentId: 'document-id', drawingId: 'drawing-id', estimateId: 'not-estimate-id', isFileConverted: false }),
+        a: drawingCreated({
+          documentId: 'document-id',
+          drawingId: 'drawing-id',
+          estimateId: 'not-estimate-id',
+          isFileConverted: false,
+        }),
       });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -731,7 +762,12 @@ describe('DrawingsEffects', () => {
     it('should only dispatch lowPriorityRefreshDrawings if estimate is the same and file is not converted', () => {
       (trimbleConversionService.begin as jest.Mock).mockReturnValue(of({}));
       actions$ = hot('-a-|', {
-        a: drawingCreated({ documentId: 'document-id', drawingId: 'drawing-id', estimateId: 'estimate-id', isFileConverted: false }),
+        a: drawingCreated({
+          documentId: 'document-id',
+          drawingId: 'drawing-id',
+          estimateId: 'estimate-id',
+          isFileConverted: false,
+        }),
       });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -746,7 +782,12 @@ describe('DrawingsEffects', () => {
     it('should only dispatch convertDrawingSuccess if estimate is different and file is converted', () => {
       (trimbleConversionService.begin as jest.Mock).mockReturnValue(of({}));
       actions$ = hot('-a-|', {
-        a: drawingCreated({ documentId: 'document-id', drawingId: 'drawing-id', estimateId: 'not-estimate-id', isFileConverted: true }),
+        a: drawingCreated({
+          documentId: 'document-id',
+          drawingId: 'drawing-id',
+          estimateId: 'not-estimate-id',
+          isFileConverted: true,
+        }),
       });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -761,7 +802,12 @@ describe('DrawingsEffects', () => {
     it('should dispatch both lowPriorityRefreshDrawings and convertDrawingSuccess if estimate is the same and file is converted', () => {
       (trimbleConversionService.begin as jest.Mock).mockReturnValue(of({}));
       actions$ = hot('-a---|', {
-        a: drawingCreated({ documentId: 'document-id', drawingId: 'drawing-id', estimateId: 'estimate-id', isFileConverted: true }),
+        a: drawingCreated({
+          documentId: 'document-id',
+          drawingId: 'drawing-id',
+          estimateId: 'estimate-id',
+          isFileConverted: true,
+        }),
       });
 
       const drawingsEffects = TestBed.inject(DrawingsEffects);
@@ -888,74 +934,89 @@ describe('DrawingsEffects', () => {
     });
   });
 
-  describe('editDrawingNumberText$', () => {
+  describe('editDrawingNameAndNumber$', () => {
     it('should call updateDrawing with correct params', () => {
       actions$ = hot('a', {
-        a: editDrawingNumberText({
+        a: editDrawingNameAndNumber({
           drawingId: 'drawingId',
+          newName: 'new name',
+          oldName: 'old name',
           newNumberText: 'new numberText',
           oldNumberText: 'old numberText',
         }),
       });
 
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      const updateSpy = jest.spyOn(drawingsServiceStub, 'updateDrawingNumberText').mockReturnValue(cold('a|', {}));
+      const updateSpy = jest.spyOn(drawingsService, 'updateDrawingNameAndNumber').mockReturnValue(cold('a|', {}));
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingNumberText$).toSatisfyOnFlush(() => {
-        expect(updateSpy).toHaveBeenCalledWith('drawingId', 'new numberText');
+      expect(subject.editDrawingNameAndNumber$).toSatisfyOnFlush(() => {
+        expect(updateSpy).toHaveBeenCalledWith('drawingId', 'new name', 'new numberText');
       });
     });
 
-    it('should dispatch editDrawingNumberTextSuccess action on successful update', () => {
+    it('should return editDrawingNameAndNumberSuccess action on success', () => {
       actions$ = hot('a', {
-        a: editDrawingNumberText({
+        a: editDrawingNameAndNumber({
           drawingId: 'drawingId',
+          newName: 'new name',
+          oldName: 'old name',
           newNumberText: 'new numberText',
-          oldNumberText: 'old numberText'
+          oldNumberText: 'old numberText',
+        }),
+      });
+
+      jest.spyOn(drawingsService, 'updateDrawingNameAndNumber').mockReturnValue(cold('a|', {}));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.editDrawingNameAndNumber$).toBeObservable(
+        hot('a', {
+          a: editDrawingNameAndNumberSuccess({
+            drawingId: 'drawingId',
+            newName: 'new name',
+            newNumberText: 'new numberText',
+          }),
         })
-      });
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingsServiceStub, 'updateDrawingNumberText').mockReturnValue(cold('a|', {}));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-
-      expect(subject.editDrawingNumberText$).toBeObservable(
-        hot('a', { a: editDrawingNumberTextSuccess() })
       );
     });
 
-    it('should return a RevertDrawingNumberText action on error', () => {
+    it('should return editDrawingNameAndNumberError action on error', () => {
       actions$ = hot('a', {
-        a: editDrawingNumberText({
+        a: editDrawingNameAndNumber({
           drawingId: 'drawingId',
+          newName: 'new name',
+          oldName: 'old name',
           newNumberText: 'new numberText',
           oldNumberText: 'old numberText',
         }),
       });
 
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingsServiceStub, 'updateDrawingNumberText').mockReturnValue(cold('#|', 'error'));
+      jest.spyOn(drawingsService, 'updateDrawingNameAndNumber').mockReturnValue(cold('#|', 'error'));
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingNumberText$).toBeObservable(
-        hot('a', { a: editDrawingNumberTextError({ drawingId: 'drawingId', oldNumberText: 'old numberText' }) })
+      expect(subject.editDrawingNameAndNumber$).toBeObservable(
+        hot('a', {
+          a: editDrawingNameAndNumberError({
+            drawingId: 'drawingId',
+            oldName: 'old name',
+            oldNumberText: 'old numberText',
+          }),
+        })
       );
     });
 
     it('should call the toast service on failure', () => {
       actions$ = hot('a', {
-        a: editDrawingNumberText({
+        a: editDrawingNameAndNumber({
           drawingId: 'drawing-id',
+          newName: 'new name',
+          oldName: 'old name',
           newNumberText: 'new numberText',
           oldNumberText: 'old numberText',
         }),
       });
 
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingsServiceStub, 'updateDrawingNumberText').mockReturnValue(cold('#|', 'error'));
+      jest.spyOn(drawingsService, 'updateDrawingNameAndNumber').mockReturnValue(cold('#|', 'error'));
 
       const toastServiceStub = TestBed.inject(ToastService);
       const toastServiceSpy = jest.spyOn(toastServiceStub, 'error');
@@ -965,56 +1026,7 @@ describe('DrawingsEffects', () => {
 
       const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
 
-      expect(subject.editDrawingNumberText$).toSatisfyOnFlush(() => {
-        expect(toastServiceSpy).toHaveBeenCalled();
-        expect(translocoSpy).toHaveBeenCalledTimes(1);
-      });
-    });
-  });
-
-  describe('editDrawingName$', () => {
-    it('should call updateDrawing with correct params', () => {
-      actions$ = hot('a', { a: editDrawingName({ drawingId: 'drawingId', newName: 'new name', oldName: 'old name' }) });
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      const updateSpy = jest.spyOn(drawingsServiceStub, 'updateDrawingName').mockReturnValue(cold('a|', {}));
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-
-      expect(subject.editDrawingName$).toSatisfyOnFlush(() => {
-        expect(updateSpy).toHaveBeenCalledWith('drawingId', 'new name');
-      });
-    });
-
-    it('should return a RevertDrawingName action on error', () => {
-      actions$ = hot('a', { a: editDrawingName({ drawingId: 'drawingId', newName: 'new name', oldName: 'old name' }) });
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingsServiceStub, 'updateDrawingName').mockReturnValue(cold('#|', 'error'));
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-
-      expect(subject.editDrawingName$).toBeObservable(
-        hot('a', { a: editDrawingNameError({ drawingId: 'drawingId', oldName: 'old name' }) })
-      );
-    });
-
-    it('should call the toast service on failure', () => {
-      actions$ = hot('a', {
-        a: editDrawingName({ drawingId: 'drawing-id', newName: 'new name', oldName: 'old name' }),
-      });
-
-      const drawingsServiceStub = TestBed.inject(DrawingsService);
-      jest.spyOn(drawingsServiceStub, 'updateDrawingName').mockReturnValue(cold('#|', 'error'));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastServiceSpy = jest.spyOn(toastServiceStub, 'error');
-
-      const translocoService = TestBed.inject(TranslocoService);
-      const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
-
-      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
-
-      expect(subject.editDrawingName$).toSatisfyOnFlush(() => {
+      expect(subject.editDrawingNameAndNumber$).toSatisfyOnFlush(() => {
         expect(toastServiceSpy).toHaveBeenCalled();
         expect(translocoSpy).toHaveBeenCalledTimes(1);
       });
@@ -2024,6 +2036,247 @@ describe('DrawingsEffects', () => {
           a: setCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.unmanaged } }),
         })
       );
+    });
+  });
+
+  describe('scaleChange$', () => {
+    const mockScale: Scale = {
+      id: 'scale-1',
+      name: '1/4"=1\'',
+      drawingLength: 1,
+      screenLength: 4,
+      scaleType: ScaleType.Imperial,
+    };
+    const mockDrawing: Drawing = {
+      id: 'drawing-1',
+      name: 'Test Drawing',
+      estimateId: 'est-1',
+      scaleId: 'old-scale',
+      scale: {
+        id: 'old-scale',
+        name: '1/8"=1\'',
+        drawingLength: 1,
+        screenLength: 8,
+        scaleType: ScaleType.Imperial,
+      },
+    } as Drawing;
+    const mockScaleMultiplier = 2;
+
+    it('when drawingsConfigService.handleScaleChange is defined, it should be called and facade/api methods should not', () => {
+      actions$ = hot('-a', {
+        a: scaleChange({
+          newScale: mockScale,
+          drawing: mockDrawing,
+          scaleMultiplier: mockScaleMultiplier,
+        }),
+      });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(drawingsEffects.scaleChange$).toSatisfyOnFlush(() => {
+        expect(drawingsConfigService.handleScaleChange).toHaveBeenCalledWith(
+          mockScale,
+          mockDrawing.id,
+          mockDrawing.estimateId,
+          mockScaleMultiplier
+        );
+        expect(drawingsFacade.editDrawingScale).not.toHaveBeenCalled();
+        expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
+      });
+    });
+
+    it('when handleScaleChange is undefined and conditions are valid, it should call facade and api methods', () => {
+      const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
+        handleScaleChange: undefined,
+      });
+      TestBed.overrideProvider(DrawingsConfigService, { useValue: mockDrawingsConfigServiceWithoutHandler });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+
+      actions$ = hot('-a', {
+        a: scaleChange({
+          newScale: mockScale,
+          drawing: mockDrawing,
+          scaleMultiplier: mockScaleMultiplier,
+        }),
+      });
+
+      expect(drawingsEffects.scaleChange$).toBeObservable(hot('-'));
+
+      expect(drawingsEffects.scaleChange$).toSatisfyOnFlush(() => {
+        expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, mockScale, mockDrawing.scaleId);
+        expect(annotationsApi.updateAnnotationsScale).toHaveBeenCalledWith(mockDrawing.id, mockScaleMultiplier);
+      });
+    });
+
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale and not updateAnnotationsScale if scaleMultiplier is 1', () => {
+      const invalidScaleMultiplier = 1;
+
+      const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
+        handleScaleChange: undefined,
+      });
+      TestBed.overrideProvider(DrawingsConfigService, { useValue: mockDrawingsConfigServiceWithoutHandler });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+
+      actions$ = hot('-a', {
+        a: scaleChange({
+          newScale: mockScale,
+          drawing: mockDrawing,
+          scaleMultiplier: invalidScaleMultiplier,
+        }),
+      });
+
+      expect(drawingsEffects.scaleChange$).toBeObservable(hot('-'));
+      expect(drawingsEffects.scaleChange$).toSatisfyOnFlush(() => {
+        expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, mockScale, mockDrawing.scaleId);
+        expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
+      });
+    });
+
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale and not updateAnnotationsScale if scaleMultiplier is Infinity', () => {
+      jest.clearAllMocks();
+      const infiniteScaleMultiplier = Infinity;
+
+      const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
+        handleScaleChange: undefined,
+      });
+      TestBed.overrideProvider(DrawingsConfigService, { useValue: mockDrawingsConfigServiceWithoutHandler });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+
+      actions$ = hot('-a', {
+        a: scaleChange({
+          newScale: mockScale,
+          drawing: mockDrawing,
+          scaleMultiplier: infiniteScaleMultiplier,
+        }),
+      });
+
+      expect(drawingsEffects.scaleChange$).toBeObservable(hot('-'));
+      expect(drawingsEffects.scaleChange$).toSatisfyOnFlush(() => {
+        expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, mockScale, mockDrawing.scaleId);
+        expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
+      });
+    });
+
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale and not updateAnnotationsScale if newScale type is NoScale', () => {
+      jest.clearAllMocks();
+      const noScaleType = { ...mockScale, scaleType: ScaleType.NoScale };
+
+      const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
+        handleScaleChange: undefined,
+      });
+      TestBed.overrideProvider(DrawingsConfigService, { useValue: mockDrawingsConfigServiceWithoutHandler });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+
+      actions$ = hot('-a', {
+        a: scaleChange({
+          newScale: noScaleType,
+          drawing: mockDrawing,
+          scaleMultiplier: mockScaleMultiplier,
+        }),
+      });
+
+      expect(drawingsEffects.scaleChange$).toBeObservable(hot('-'));
+      expect(drawingsEffects.scaleChange$).toSatisfyOnFlush(() => {
+        expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(mockDrawing.id, noScaleType, mockDrawing.scaleId);
+        expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
+      });
+    });
+
+    it('when handleScaleChange is undefined, should call only facade.editDrawingScale and not updateAnnotationsScale if drawing.scale.scaleType is NoScale', () => {
+      jest.clearAllMocks();
+      const drawingWithNoScale = {
+        ...mockDrawing,
+        scale: { ...mockDrawing.scale, scaleType: ScaleType.NoScale },
+      } as Drawing;
+
+      const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
+        handleScaleChange: undefined,
+      });
+      TestBed.overrideProvider(DrawingsConfigService, { useValue: mockDrawingsConfigServiceWithoutHandler });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+
+      actions$ = hot('-a', {
+        a: scaleChange({
+          newScale: mockScale,
+          drawing: drawingWithNoScale,
+          scaleMultiplier: mockScaleMultiplier,
+        }),
+      });
+
+      expect(drawingsEffects.scaleChange$).toBeObservable(hot('-'));
+      expect(drawingsEffects.scaleChange$).toSatisfyOnFlush(() => {
+        expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(
+          drawingWithNoScale.id,
+          mockScale,
+          drawingWithNoScale.scaleId
+        );
+        expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
+      });
+    });
+
+    it('when handleScaleChange is undefined, should not call any service methods if newScale is null', () => {
+      const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
+        handleScaleChange: undefined,
+      });
+      TestBed.overrideProvider(DrawingsConfigService, { useValue: mockDrawingsConfigServiceWithoutHandler });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+
+      actions$ = hot('-a', {
+        a: scaleChange({
+          newScale: null as any,
+          drawing: mockDrawing,
+          scaleMultiplier: mockScaleMultiplier,
+        }),
+      });
+
+      expect(drawingsEffects.scaleChange$).toBeObservable(hot('-'));
+      expect(drawingsEffects.scaleChange$).toSatisfyOnFlush(() => {
+        expect(drawingsFacade.editDrawingScale).not.toHaveBeenCalled();
+        expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
+      });
+    });
+
+    it('when handleScaleChange is undefined, should not call any service methods if drawing is null', () => {
+      const mockDrawingsConfigServiceWithoutHandler = MockService(DrawingsConfigService, {
+        handleScaleChange: undefined,
+      });
+      TestBed.overrideProvider(DrawingsConfigService, { useValue: mockDrawingsConfigServiceWithoutHandler });
+
+      const drawingsEffects = TestBed.inject(DrawingsEffects);
+      const drawingsFacade = TestBed.inject(DrawingsFacade);
+      const annotationsApi = TestBed.inject(AnnotationsApi);
+
+      actions$ = hot('-a', {
+        a: scaleChange({
+          newScale: mockScale,
+          drawing: null as any,
+          scaleMultiplier: mockScaleMultiplier,
+        }),
+      });
+
+      expect(drawingsEffects.scaleChange$).toBeObservable(hot('-'));
+      expect(drawingsEffects.scaleChange$).toSatisfyOnFlush(() => {
+        expect(drawingsFacade.editDrawingScale).not.toHaveBeenCalled();
+        expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
+      });
     });
   });
 });

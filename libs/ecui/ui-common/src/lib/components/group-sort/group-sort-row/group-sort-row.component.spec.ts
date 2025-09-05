@@ -1,7 +1,7 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { GroupSortRowComponent } from './group-sort-row.component';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { EditingViewSortInfo, SortData } from '../group-sort-model';
@@ -180,6 +180,12 @@ describe('GroupSortRowComponent', () => {
     component.toggleGroupingInfo();
     fixture.detectChanges();
     expect(component.editingViewSortInfo.grouping).toBeTruthy();
+  });
+
+  it('should onChangeSeparatorCount', () => {
+    const spy = jest.spyOn(component.onEditingViewSortInfoUpdate,'emit');
+    component.onChangeSeparatorCount();
+    expect(spy).toHaveBeenCalled();
   });
 
   it('should Toggle Group on Keyup', () => {

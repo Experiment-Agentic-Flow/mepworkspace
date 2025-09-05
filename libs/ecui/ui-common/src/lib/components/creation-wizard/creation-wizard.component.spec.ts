@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { provideRouter } from '@angular/router';
-import { TranslocoTestingModule } from "@ngneat/transloco";
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { TranslocoTestingModule } from "@jsverse/transloco";
+import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
 import { Router } from '@angular/router';
 import { TestHelper } from '../../test-helper';
 
@@ -46,7 +46,7 @@ describe('CreationWizardComponent', () => {
     const helper = new TestHelper(fixture.debugElement);
 
     // Must have these
-    helper.mustHaveIds(["close-button", "esc-text"]);
+    expect(helper.mustHaveIds(["close-button", "esc-text"])).toEqual([]);
   });
 
   it("can check onKeyUp", () => {

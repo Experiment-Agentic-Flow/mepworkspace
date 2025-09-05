@@ -6,18 +6,9 @@ export interface IFeatureToggle {
   TruEst_ImportFavourites: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LC_AutoCount: boolean;
-  TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
   TruEst_AutomaticFittings: boolean;
   TruEst_HVAC: boolean;
-  Twine_Estimate: boolean;
-  Twine_CostLib: boolean;
-  Twine_Project: boolean;
-  Twine_WIP: boolean;
-  TWINE_Alternates: boolean;
-  Twine_2DTO: boolean;
-  Twine_WBSQuantities: boolean;
-  Twine_KeyQuantities: boolean;
-  Twine_LaborRate: boolean;
+  Twine_LaborRateTables: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
   SX_DEV_CreateBOM: boolean;
@@ -33,8 +24,8 @@ export interface IFeatureToggle {
   TruEst_Designations: boolean;
   TruEst_DEV_FaultToleranceUpdate: boolean;
   TruEst_DEV_FilterTopazResults: boolean;
-  TruEst_DEV_ScaleChange: boolean;
   DEV_TruEst_Quotes: boolean;
+  TruEst_Designations_AutoCreate: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -45,19 +36,10 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_ImportFavourites: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LC_AutoCount: boolean;
-  TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
   TruEst_AutomaticFittings: boolean;
   LC_DebugTools: boolean;
   TruEst_HVAC: boolean;
-  Twine_Estimate: boolean;
-  Twine_CostLib: boolean;
-  Twine_Project: boolean;
-  Twine_WIP: boolean;
-  TWINE_Alternates: boolean;
-  Twine_2DTO: boolean;
-  Twine_WBSQuantities: boolean;
-  Twine_KeyQuantities: boolean;
-  Twine_LaborRate: boolean;
+  Twine_LaborRateTables: boolean;
   SX_DEV_Digital_Orders: boolean;
   SX_DEV_SendERP: boolean;
   SX_DEV_CreateBOM: boolean;
@@ -80,8 +62,8 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_Designations: boolean;
   TruEst_DEV_FaultToleranceUpdate: boolean;
   TruEst_DEV_FilterTopazResults: boolean;
-  TruEst_DEV_ScaleChange: boolean;
-  DEV_TruEst_Quotes: boolean; 
+  DEV_TruEst_Quotes: boolean;
+  TruEst_Designations_AutoCreate: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -92,19 +74,10 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_ImportFavourites: false,
   TruEst_LC_AddersElevation: false,
   TruEst_LC_AutoCount: false,
-  TruEst_LC_2DCanvas_AutomateTakeoff: false,
   TruEst_AutomaticFittings: false,
   LC_DebugTools: false,
   TruEst_HVAC: false,
-  Twine_Estimate: false,
-  Twine_CostLib: false,
-  Twine_Project: false,
-  Twine_WIP: false,
-  TWINE_Alternates: false,
-  Twine_2DTO: false,
-  Twine_WBSQuantities: false,
-  Twine_KeyQuantities: false,
-  Twine_LaborRate: false,
+  Twine_LaborRateTables: false,
   SX_DEV_Digital_Orders: false,
   SX_DEV_SendERP: false,
   SX_DEV_CreateBOM: false,
@@ -127,6 +100,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_Designations: false,
   TruEst_DEV_FaultToleranceUpdate: false,
   TruEst_DEV_FilterTopazResults: false,
-  TruEst_DEV_ScaleChange: false,
   DEV_TruEst_Quotes: false,
+  TruEst_Designations_AutoCreate: false,
 };

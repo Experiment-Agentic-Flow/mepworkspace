@@ -76,7 +76,9 @@ export enum ElectricalConnectionType {
     AcSinglePhaseNeutral,
 }
 
-export const availableLanguages = ['en', 'nl', 'de'];
+import { languageEnglish, languageDutch, languageGerman } from './common.constants';
+
+export const availableLanguages = [languageEnglish, languageDutch, languageGerman];
 
 export interface SelectionOptions<T> {
     availableOptions: Array<SelectionOption<T>>;

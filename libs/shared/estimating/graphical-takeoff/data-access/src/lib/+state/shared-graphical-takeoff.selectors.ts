@@ -35,6 +35,7 @@ export const getPendingCalibration = createSelector(getCanvasTool, (canvasTool) 
 );
 
 export const getLoadedDrawing = createSelector(getSharedGraphicalTakeoffState, (state) => state.loadedDrawing);
+export const getSelectionRectangle = createSelector(getSharedGraphicalTakeoffState, (state) => state.selectionRectangle);
 
 export const getLoadedDrawingName = createSelector(
   getSharedGraphicalTakeoffState,
@@ -71,11 +72,6 @@ export const getTakeoffEditingEnabled = createSelector(
   (state: SharedGraphicalTakeoffState) => state.takeoffEditingEnabled
 );
 
-export const getPolarMode = createSelector(
-  getSharedGraphicalTakeoffState,
-  (state: SharedGraphicalTakeoffState) => state.polarMode
-);
-
 export const getIsInitializedCanvasManager = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.isInitializedCanvasManager
@@ -84,11 +80,6 @@ export const getIsInitializedCanvasManager = createSelector(
 export const getIsCanvasViewportSet = createSelector(
   getSharedGraphicalTakeoffState,
   (state: SharedGraphicalTakeoffState) => state.isCanvasViewportSet
-);
-
-export const getIsCrossHairEnabled = createSelector(
-  getSharedGraphicalTakeoffState,
-  (state: SharedGraphicalTakeoffState) => state.isCrossHairEnabled
 );
 
 export const getPointText = createSelector(

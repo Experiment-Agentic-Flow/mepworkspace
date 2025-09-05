@@ -78,6 +78,7 @@ export type PatternSearchTool = { name: typeof patternSearchToolName } & (
 );
 export type AutocountMissedSymbolsTool = { name: MiscFabricGroupType.autocountMissedSymbol };
 export type ManualDrawingAlignTool = { name: MiscFabricGroupType.manualDrawingAlign };
+export type SelectionRectangleTool = { name: MiscFabricGroupType.selectionRectangle };
 
 export const scaleCalibrationToolName = 'scaleCalibration';
 export type PendingCalibration =
@@ -126,5 +127,6 @@ export type CanvasTool =
   | PatternSearchTool
   | AutocountMissedSymbolsTool
   | ManualDrawingAlignTool
+  | SelectionRectangleTool
   // other
   | ScaleCalibrationTool;

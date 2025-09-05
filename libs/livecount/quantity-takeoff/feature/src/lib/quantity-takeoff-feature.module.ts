@@ -5,9 +5,9 @@ import { TakeoffManagerOverviewComponent } from './containers/takeoff-manager-ov
 import { TakeoffItemGridComponent } from './components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Route, RouterModule } from '@angular/router';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { featureScopeFactory } from './transloco.scope';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { ItemTypeCellTemplateComponent } from './components/takeoff-item-grid/templates/item-type-cell-template/item-type-cell-template.component';
 import {
   DxDataGridModule,
@@ -19,7 +19,8 @@ import {
   DxPopupModule,
   DxTooltipModule,
   DxSpeedDialActionModule,
-  DxTagBoxModule
+  DxTagBoxModule,
+  DxDropDownButtonModule
 } from 'devextreme-angular';
 import { TakeoffPanelComponent } from './components/takeoff-panel/quantity-takeoff-panel.component';
 import { AddTakeoffItemDetailsComponent } from './components/add-takeoff-item-details/add-takeoff-item-details.component';
@@ -48,6 +49,7 @@ import { TakeoffElementGridComponent } from './components/takeoff-item-grid/quan
 import { CustomCellTemplateComponent } from './components/takeoff-item-grid/templates/custom-cell-template/custom-cell-template.component';
 import { SharedEstimatingGraphicalTakeoffMainFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { DefineTakeoffItemsComponent } from './components/define-takeoff-items/define-takeoff-items.component';
+import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 
 export const takeoffRoutes: Route[] = [
   {
@@ -70,6 +72,7 @@ export const takeoffRoutes: Route[] = [
     DxPopupModule,
     DxSelectBoxModule,
     DxTagBoxModule,
+    DxDropDownButtonModule,
     DxTemplateModule,
     DxTooltipModule,
     SharedUserInterfaceMepGridModule,
@@ -97,7 +100,8 @@ export const takeoffRoutes: Route[] = [
     SharedUserInterfaceMepDynamicFormModule,
     QuantityTakeoffUiModule,
     QuantityTakeoffDataAccessModule,
-    SharedEstimatingGraphicalTakeoffMainFeatureModule
+    SharedEstimatingGraphicalTakeoffMainFeatureModule,
+    SharedUserInterfaceMepChipsModule
   ],
   declarations: [
     TakeoffManagerOverviewComponent,

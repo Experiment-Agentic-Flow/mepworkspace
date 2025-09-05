@@ -49,6 +49,16 @@ describe('NavigationStateService', () => {
     expect(subject.companyName$).toBeObservable(cold('a', { a: 'test' }));
   });
 
+  it('should return navSettingsIcons$', () => {
+    const service = TestBed.inject(NavigationStateService);
+    const expectedIcons = [{ path: 'path/to/icon', name: 'Icon Name' }];
+    service.navSettingsIcons$.next(expectedIcons);
+
+    service.getNavSettingsIcons().subscribe((icons) => {
+      expect(icons).toEqual(expectedIcons);
+    });
+  });
+
   it('should set canSignOut as true', (done) => {
     const subject = TestBed.inject(NavigationStateService);
 

@@ -1,5 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { UtilityService } from '../../services/Utility.Service';
 import { AccessForbiddenComponent } from './access-forbidden.component';
 

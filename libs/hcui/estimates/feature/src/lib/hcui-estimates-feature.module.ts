@@ -14,8 +14,9 @@ import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-i
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
+import { SharedEstimatesIndustriesDataAccessModule } from '@hcworkspace/shared/estimating/industries/data-access';
 import {
   DxButtonModule,
   DxDateBoxModule,
@@ -39,6 +40,7 @@ import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateEstimateResolverService } from './services/create-estimate-resolver.service';
 import { UserResolverService } from './services/user-resolver.service';
 import { featureScopeFactory } from './transloco.scope';
+import { CopyEstimateComponent } from './components/copy-estimate/copy-estimate.component';
 
 @NgModule({
   imports: [
@@ -72,6 +74,8 @@ import { featureScopeFactory } from './transloco.scope';
     SharedEstimatingEstimatesFeatureModule,
     SharedUserInterfaceMepSnackbarModule,
     DxTooltipModule,
+    SharedEstimatesIndustriesDataAccessModule,
+    CopyEstimateComponent
   ],
   declarations: [
     EstimatesComponent,

@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
-import { TranslocoService } from '@ngneat/transloco';
+import { AssemblyCategory, Catalog, CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
+import { TranslocoService } from '@jsverse/transloco';
 import { of, ReplaySubject } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-grid-na-mechanical.config';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
   let currencySymbolSubject: ReplaySubject<string>;
@@ -17,10 +17,8 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
     currencySymbolSubject = new ReplaySubject(1);
     userIdSubject = new ReplaySubject(1);
 
-    const stateServiceStub = <any>{
+    const hcuiEstimatesApiStub = <any> {
       currencySymbol$: currencySymbolSubject.asObservable(),
-      userId$: userIdSubject.asObservable(),
-      estimateWbsTrees$: of(<any>[]),
     };
 
     const columnDefinitionsStub = {
@@ -49,6 +47,7 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       totalLabor: { dataField: 'laborTotal', name: 'laborTotal' },
       origin: { dataField: 'origin', name: 'origin' },
       source: { dataField: 'catalog', name: 'catalog' },
+      createdDate: { dataField: 'metadata.createdDate', name: 'metadata.createdDate' },
     };
 
     TestBed.configureTestingModule({
@@ -56,7 +55,8 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
         TakeoffAuditTrailGridNaMechanicalConfig,
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApiStub },
+        
       ],
     });
   });
@@ -92,6 +92,7 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       'laborTotal',
       'origin',
       'catalog',
+      'metadata.createdDate'
     ];
 
     currencySymbolSubject.next('$m');
@@ -109,32 +110,40 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
     jest.spyOn(translocoService, 'translate');
     const expectedSourceFilterValues: CatalogTranslated[] = [
       {
-        key: Catalog.BuildingData,
-        translation: translocoService.translate(`source.${Catalog.BuildingData}`),
-      },
-      {
-        key: Catalog.Custom,
-        translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
+        key: Catalog.AssemblyLibrary,
+        translation: translocoService.translate(`source.${Catalog.AssemblyLibrary}`),
       },
       {
         key: Catalog.ItemLibrary,
-        translation: translocoService.translate(`source.${Catalog.ItemLibrary}`),
+        translation: translocoService.translate(`source.CustomLibrary`),
       },
       {
-        key: Catalog.UpcCode,
-        translation: translocoService.translate(`source.${Catalog.UpcCode}`),
+        key: AssemblyCategory.Designation,
+        translation: translocoService.translate('source.Designation'),
       },
       {
         key: Catalog.EstimateAssembly,
         translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
       },
       {
-        key: Catalog.CustomAssembly,
-        translation: translocoService.translate(`source.${Catalog.EstimateAssembly}`),
+        key: Catalog.Custom,
+        translation: translocoService.translate(`source.EstimateItems`),
+      },
+      {
+        key: Catalog.UpcCode,
+        translation: translocoService.translate(`source.${Catalog.UpcCode}`),
       },
       {
         key: Catalog.TopazComponent,
         translation: translocoService.translate(`source.${Catalog.TopazComponent}`),
+      },
+      {
+        key: Catalog.Assemblies,
+        translation: translocoService.translate(`source.${Catalog.Assemblies}`),
+      },
+      {
+        key: Catalog.Typical,
+        translation: translocoService.translate(`source.${Catalog.Typical}`),
       },
     ];
 

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-file-replacement-popup-title',
@@ -8,6 +8,7 @@ import { Component, EventEmitter, Output } from '@angular/core';
 })
 export class FileReplacementPopupTitleComponent {
   @Output() closePopup = new EventEmitter<void>();
+  @Input() isDownloadingSingleFile: boolean;
 
   constructor() {}
 

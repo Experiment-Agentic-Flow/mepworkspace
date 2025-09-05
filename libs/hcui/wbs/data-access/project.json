@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/hcui/wbs/data-access/src",
   "prefix": "mep",
+  "tags": ["scope:hcui", "type:data-access"],
+  "generators": {
+    "@nx/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@nx/jest:jest",
@@ -15,16 +21,9 @@
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/hcui/wbs/data-access/src/test.ts",
-        "tsConfig": "libs/hcui/wbs/data-access/tsconfig.spec.json",
         "jestConfig": "libs/hcui/wbs/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-wbs-data-access"]
     }
-  },
-  "generators": {
-    "@nx/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:hcui", "type:data-access"]
+  }
 }

@@ -1,10 +1,18 @@
 import { Injectable } from "@angular/core";
-import { LocaleId, LocalizationManager } from "./LocalizationManager";
+import { LocaleId } from "./localeid";
+import { FormatParse } from "./formatparse";
+import { FieldFormatDateOrder } from "../field/fieldformat";
 
 @Injectable({ providedIn: "root" })
 export class DateTimeFormats {
 
-    public localeId : LocaleId;
+    public getLocale(): string {
+        return FormatParse.getLocale();
+    };
+
+    public get localeId(): LocaleId {
+        return new LocaleId(this.getLocale()); 
+    }
 
     // NOTE: The getters in this class are not static because we plan to make
     // these work better in regards to i18n and/or at some point let
@@ -13,22 +21,11 @@ export class DateTimeFormats {
     // date pipe date formatting or has Wijmo date or time controls.
     // See the EstimateDetailsComponent as an example.
 
-    constructor(private readonly _localizationManager: LocalizationManager) {
-        // at some point we would inject the user settings manager
-        // to make these formats user customizable (and do better i18n)
-
-        if (this._localizationManager)
-            this.localeId = this._localizationManager.getLocaleId();
-        else
-            this.localeId = new LocaleId("en-US");
+    constructor() {
     }
 
     public get use24HourTime(): boolean {
-        // TODO: this is not exact, but most english-speaking countries use 12 hour time
-        if (this.localeId.primary === "en")
-            return false;
-
-        return true;
+        return FormatParse.timeFormatIs24HourFromLocale(this.getLocale());
     }
 
     // The following formats are for Wijmo date and time controls.  Note that
@@ -40,17 +37,43 @@ export class DateTimeFormats {
     }
 
     get wijmoDateControlFormat(): string {
-        return "dddd, MMMM dd yyyy";
+        // we don't support a long format for dates for the wijmo control because wijmo has no way to specify the desired 
+        // locale and you have to import a bunch of culture files.  So we always use a short (numbers) date format 
+        return this.wijmoDateControlFormatShort;
     }
 
-    get wijmoDateFormat(): string {
-        return "dddd, MMMM dd, yyyy";
+    get wijmoDateAndTimeControlFormatShort(): string {
+        return this.wijmoDateControlFormatShort + " " + this.wijmoTimeControlFormatShort;
+    }
+
+    get wijmoDateControlFormatShort(): string {
+        const dateSep = FormatParse.dateFormatSeparatorFromLocale(this.getLocale());
+        const dateOrder = FormatParse.dateFormatShortOrderFromLocale(this.getLocale());
+        let format: string;
+
+        if (dateOrder === FieldFormatDateOrder.DayMonthYear)
+            format = `dd${dateSep}MM${dateSep}yyyy`;
+        else if (dateOrder === FieldFormatDateOrder.MonthDayYear)
+            format = `M${dateSep}d${dateSep}yyyy`;
+        else
+            format = `yyyy${dateSep}MM${dateSep}dd`;
+
+        return format;
     }
 
     get wijmoTimeControlFormat(): string {
+        const timeSep = FormatParse.timeFormatSeparatorFromLocale(this.getLocale());
         if (this.use24HourTime)
-            return "HH:mm:ss";
+            return `HH${timeSep}mm${timeSep}ss`;
 
-        return "hh:mm:ss tt";
+        return `h${timeSep}mm${timeSep}ss tt`;
+    }
+
+    get wijmoTimeControlFormatShort(): string {
+        const timeSep = FormatParse.timeFormatSeparatorFromLocale(this.getLocale());
+        if (this.use24HourTime)
+            return `HH${timeSep}mm`;
+
+        return `h${timeSep}mm tt`;
     }
 }

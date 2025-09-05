@@ -93,6 +93,7 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       DrawLineHighlighterOnLayerStyle("custom");
+      _graphicalTakeoffAnnotationPage.ClickAnnotationDrawTool("Polar");
     }
 
     // PowerNap code lines are added temporarily until task HON-30325 is resolved.

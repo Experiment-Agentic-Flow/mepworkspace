@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, ViewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, linkedSignal, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -11,16 +11,23 @@ import {
   MeasurementsDataAccessModule,
   MeasurementsFacade,
 } from '@hcworkspace/shared/estimating/measurements/data-access';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import {
+  ColumnPickerItem,
   createColumnOptions,
   createGridOptions,
-  MEPGridComponent,
+  MEPGridOptions,
   SharedUserInterfaceMepGridModule,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { DxPopupModule, DxToolbarModule, DxTooltipModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
-import { ContextMenuPreparingEvent } from 'devextreme/ui/data_grid';
+import dxDataGrid, { Column, ContextMenuPreparingEvent, FilterRow, InitializedEvent } from 'devextreme/ui/data_grid';
 import { featureScopeFactory, featureScopeName } from '../../transloco.scope';
+
+export const measurementSummary_showOnlyFromCurrentDrawing_settingsKey =
+  'measurementSummary_showOnlyFromCurrentDrawing';
+export const measurementSummary_hiddenColumns_settingsKey = 'measurementSummary_hiddenColumns';
 
 export type MeasurementRowData = {
   id: string;
@@ -36,14 +43,22 @@ export type MeasurementRowData = {
   drawingName: string;
   userName: string;
   drawingId: string;
+  workspaceName: string;
 };
 
 @Component({
   selector: 'mep-measurement-summary',
   templateUrl: './measurement-summary.component.html',
   styleUrl: './measurement-summary.component.scss',
-  standalone: true,
-  imports: [CommonModule, TranslocoDirective, SharedUserInterfaceMepGridModule, MeasurementsDataAccessModule],
+  imports: [
+    CommonModule,
+    TranslocoDirective,
+    SharedUserInterfaceMepGridModule,
+    MeasurementsDataAccessModule,
+    DxToolbarModule,
+    DxTooltipModule,
+    DxPopupModule,
+  ],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -53,21 +68,31 @@ export type MeasurementRowData = {
   ],
 })
 export class MeasurementSummaryComponent {
-  @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  private filterRowOptions: FilterRow = null;
+  columnPickerItems: ColumnPickerItem[] = [];
+  private readonly columnPickerPaddingHeightOffset = 100;
+  columnPickerMaxHeight = signal<string>(null);
+  private readonly dxGridInstance = signal<dxDataGrid>(undefined);
 
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
     private drawingsApi: DrawingsApi,
+    private elementRef: ElementRef<HTMLElement>,
     private estimatesApi: EstimatesApi,
     private measurementsFacade: MeasurementsFacade,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private userSettingsApi: UserSettingsApi
   ) {
     this.measurementsFacade.measurementIdToSelect$.pipe(takeUntilDestroyed()).subscribe((id) => {
       if (id) {
-        this.mepGrid?.dxGrid?.instance?.selectRows([id], false);
-        this.mepGrid?.dxGrid?.instance?.navigateToRow(id);
+        this.dxGridInstance()?.selectRows([id], false);
+        this.dxGridInstance()?.navigateToRow(id);
       }
+    });
+
+    effect(() => {
+      this.setGridVisibleColumns();
     });
   }
 
@@ -75,10 +100,14 @@ export class MeasurementSummaryComponent {
     this.measurementsFacade.selectedEstimateMeasurements().some((m) => m.isLinked)
   );
 
-  private readonly drawings = toSignal(this.drawingsApi.allActiveDrawings$);
+  private readonly drawings = this.drawingsApi.allActiveDrawings;
   private readonly drawingNamesByIds = computed(() =>
     this.drawings().reduce((map, drawing) => {
-      map.set(drawing.id, drawing.name);
+      if (drawing.numberText) {
+        map.set(drawing.id, `${drawing.numberText} - ${drawing.name}`);
+      } else {
+        map.set(drawing.id, drawing.name);
+      }
       return map;
     }, new Map<string, string>())
   );
@@ -102,19 +131,27 @@ export class MeasurementSummaryComponent {
   private readonly dataSource = computed(() => {
     const drawingNamesByIds = this.drawingNamesByIds();
 
-    const translationByGroupType = new Map<AnnotationGroupType, string>([
-      [AnnotationGroupType.manualCountTakeoff, this.translate('count')],
-      [AnnotationGroupType.autoCountTakeoff, this.translate('count')],
-      [AnnotationGroupType.lengthTakeoff, this.translate('length')],
-      [AnnotationGroupType.areaTakeoff, this.translate('area')],
-    ]);
+    const translationByGroupType = this.getTranslationByGroupType();
 
     const yes = this.translate('yes');
     const no = this.translate('no');
 
+    const showOnlyFromCurrentDrawing = this.showOnlyFromCurrentDrawing();
+    const currentDrawingId = this.drawingsApi.selectedDrawing().id;
+
     const measurements = this.measurementsFacade
       .selectedEstimateMeasurements()
-      .filter((measurement) => measurement.drawingIds.every((drawingId) => drawingNamesByIds.has(drawingId)))
+      .filter((measurement) => {
+        if (showOnlyFromCurrentDrawing && measurement.drawingIds[0] !== currentDrawingId) {
+          // filter out measurements from other drawings
+          return false;
+        }
+        if (!measurement.drawingIds.every((drawingId) => drawingNamesByIds.has(drawingId))) {
+          // filter out deleted drawings
+          return false;
+        }
+        return true;
+      })
       .map((measurement) => {
         const rowData: MeasurementRowData = {
           id: measurement.id,
@@ -130,6 +167,7 @@ export class MeasurementSummaryComponent {
           drawingName: drawingNamesByIds.get(measurement.drawingIds[0]),
           userName: measurement.userName,
           drawingId: measurement.drawingIds[0],
+          workspaceName: measurement.workspaceNames[0],
         };
         return rowData;
       });
@@ -158,6 +196,9 @@ export class MeasurementSummaryComponent {
   private readonly columns = computed(() => {
     const anyLinked = this.anyLinked();
     const layers = this.layers();
+    const yes = this.translate('yes');
+    const no = this.translate('no');
+    const translationByGroupType = this.getTranslationByGroupType();
 
     return [
       createColumnOptions({
@@ -175,6 +216,7 @@ export class MeasurementSummaryComponent {
         sortOrder: 'asc',
         sortIndex: 1,
         allowEditing: true,
+        allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'itemDescription',
@@ -184,6 +226,7 @@ export class MeasurementSummaryComponent {
         sortIndex: 2,
         visible: anyLinked,
         width: '20%',
+        allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'annotationDescription',
@@ -193,10 +236,12 @@ export class MeasurementSummaryComponent {
         sortIndex: 3,
         allowEditing: true,
         width: '20%',
+        allowFiltering: true,
       }),
       createColumnOptions({
         alignment: 'center',
         caption: this.translate('quantity'),
+        dataField: 'quantity',
         columns: [
           createColumnOptions({
             alignment: 'right',
@@ -204,6 +249,7 @@ export class MeasurementSummaryComponent {
             caption: this.translate('count'),
             allowSorting: true,
             calculateDisplayValue: (rowData) => rowData.count || '',
+            allowFiltering: true,
           }),
           createColumnOptions({
             alignment: 'right',
@@ -212,6 +258,7 @@ export class MeasurementSummaryComponent {
             allowSorting: true,
             calculateSortValue: (rowData) => rowData.length,
             calculateDisplayValue: (rowData) => this.formatNumber(rowData.length),
+            allowFiltering: true,
           }),
           createColumnOptions({
             alignment: 'right',
@@ -220,6 +267,7 @@ export class MeasurementSummaryComponent {
             allowSorting: true,
             calculateSortValue: (rowData) => rowData.area,
             calculateDisplayValue: (rowData) => this.formatNumber(rowData.area),
+            allowFiltering: true,
           }),
         ],
       }),
@@ -227,17 +275,29 @@ export class MeasurementSummaryComponent {
         dataField: 'type',
         caption: this.translate('type'),
         allowSorting: true,
+        allowFiltering: true,
+        lookup: {
+          dataSource: [...new Set(translationByGroupType.values()).values()],
+        },
       }),
       createColumnOptions({
         dataField: 'uom',
         caption: this.translate('uom'),
         allowSorting: true,
+        allowFiltering: true,
+        lookup: {
+          dataSource: [...new Set(this.uomByGroupType().values()).values()],
+        },
       }),
       createColumnOptions({
         dataField: 'isLinked',
         caption: this.translate('linked'),
         allowSorting: true,
         visible: anyLinked,
+        allowFiltering: true,
+        lookup: {
+          dataSource: [yes, no],
+        },
       }),
       createColumnOptions({
         dataField: 'drawingName',
@@ -246,14 +306,29 @@ export class MeasurementSummaryComponent {
         sortOrder: 'asc',
         sortIndex: 4,
         sortingMethod: this.stringCompareNumeric,
+        allowFiltering: true,
+      }),
+      createColumnOptions({
+        dataField: 'workspaceName',
+        caption: this.translate('workspace'),
+        allowSorting: true,
+        allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'userName',
         caption: this.translate('user'),
         allowSorting: true,
+        allowFiltering: true,
       }),
     ];
   });
+
+  readonly hiddenColumns = linkedSignal<string[]>(() => {
+    const userSettings = this.userSettingsApi.userSettings();
+    return userSettings?.[measurementSummary_hiddenColumns_settingsKey] ?? [];
+  });
+
+  private readonly gridOptionsSorting: MEPGridOptions['sorting'] = { mode: 'multiple' };
 
   readonly gridOptions = computed(() => {
     const gridOptions = createGridOptions({
@@ -261,33 +336,70 @@ export class MeasurementSummaryComponent {
     });
 
     gridOptions.selection.mode = 'single';
-
     gridOptions.editing.mode = 'cell';
-
-    gridOptions.sorting.mode = 'multiple';
-
+    gridOptions.sorting = this.gridOptionsSorting;
     gridOptions.scrolling.mode = 'virtual';
+    gridOptions.filterRow.visible = true;
+    gridOptions.filterRow.showOperationChooser = true;
+    // keep grid translations for filtering
+    gridOptions.filterRow = { ...(this.filterRowOptions || {}), ...gridOptions.filterRow };
+    this.filterRowOptions = gridOptions.filterRow;
 
     gridOptions.rowDragging = {
       allowReordering: false,
       allowDropInsideItem: false,
       showDragIcons: false,
     };
+    gridOptions.noDataText = this.translate('noDataWithFilters');
 
     // gridOptions.stateStoring.enabled = true; // to be able to preview changes to default column options (sorting, order, size, etc.) you can uncomment this to disable stateStoring when developing locally
     gridOptions.stateStoring.storageKey = 'mep-measurement-summary_grid';
 
     gridOptions.dataSource = this.dataSource();
 
-    const anyLinked = this.anyLinked();
-    // to update grid configuration into local storage
-    this.mepGrid?.dxGrid?.instance?.columnOption('itemDescription', 'visible', anyLinked);
-    this.mepGrid?.dxGrid?.instance?.columnOption('isLinked', 'visible', anyLinked);
-
     return gridOptions;
   });
 
+  private readonly columnsDataFields = [
+    'layerId',
+    'annotationDescription',
+    'quantity',
+    'count',
+    'length',
+    'area',
+    'type',
+    'uom',
+    'drawingName',
+    'userName',
+    'workspace',
+  ];
+  private readonly linkedColumnsDataFields = ['itemDescription', 'isLinked'];
+
+  private setGridVisibleColumns() {
+    const dxGridInstance = this.dxGridInstance();
+    if (!dxGridInstance) {
+      return;
+    }
+
+    this.columnsDataFields.forEach((column) => {
+      const isVisible = !this.hiddenColumns().includes(column);
+
+      dxGridInstance.columnOption(column, 'visible', isVisible);
+    });
+
+    this.linkedColumnsDataFields.forEach((column) => {
+      const isVisible = this.anyLinked() ? !this.hiddenColumns().includes(column) : false;
+
+      dxGridInstance.columnOption(column, 'visible', isVisible);
+    });
+  }
+
   readonly isDownloadDisabled = computed(() => !this.measurementsFacade.selectedEstimateMeasurements().length);
+
+  readonly showOnlyFromCurrentDrawing = linkedSignal<boolean>(() => {
+    const userSettings = this.userSettingsApi.userSettings();
+    return userSettings?.[measurementSummary_showOnlyFromCurrentDrawing_settingsKey] ?? false;
+  });
 
   download() {
     this.measurementsFacade.downloadSummary();
@@ -295,6 +407,15 @@ export class MeasurementSummaryComponent {
 
   close() {
     this.measurementsFacade.setIsSummaryOpen(false);
+  }
+
+  setShowOnlyFromCurrentDrawing(showOnlyFromCurrentDrawing: boolean) {
+    this.showOnlyFromCurrentDrawing.set(showOnlyFromCurrentDrawing);
+
+    this.userSettingsApi.updateUserSettings(
+      measurementSummary_showOnlyFromCurrentDrawing_settingsKey,
+      showOnlyFromCurrentDrawing
+    );
   }
 
   onContextMenuPreparing(e: ContextMenuPreparingEvent) {
@@ -319,7 +440,139 @@ export class MeasurementSummaryComponent {
     ];
   }
 
+  private getTranslationByGroupType() {
+    return new Map<AnnotationGroupType, string>([
+      [AnnotationGroupType.manualCountTakeoff, this.translate('count')],
+      [AnnotationGroupType.autoCountTakeoff, this.translate('count')],
+      [AnnotationGroupType.lengthTakeoff, this.translate('length')],
+      [AnnotationGroupType.areaTakeoff, this.translate('area')],
+    ]);
+  }
+
   private translate(key: string) {
     return this.translocoService.translate(`${featureScopeName}.summary.${key}`);
+  }
+
+  readonly isColumnPickerVisible = signal(false);
+
+  onColumnPickerHidden() {
+    this.isColumnPickerVisible.set(false);
+  }
+
+  setupGridColumnPickerItems() {
+    this.isColumnPickerVisible.set(!this.isColumnPickerVisible());
+
+    if (!this.isColumnPickerVisible()) {
+      return;
+    }
+
+    this.columnPickerMaxHeight.set(
+      `${this.elementRef.nativeElement.clientHeight - this.columnPickerPaddingHeightOffset}px`
+    );
+
+    this.setupColumnPickerItems();
+  }
+
+  private setupColumnPickerItems() {
+    const columns = this.columns();
+    const visibleColumns = this.getVisibleColumns(this.dxGridInstance().getVisibleColumns());
+
+    this.columnPickerItems = columns
+      .filter((column) => column.showInColumnChooser && column.visible)
+      .map((column) => this.createColumnPickerItem(column, undefined, visibleColumns))
+      .sort((a, b) => a.text.localeCompare(b.text))
+      .map((item) => {
+        if (item?.children?.length > 0) {
+          item.children = item.children.sort((a, b) => a.text.localeCompare(b.text));
+        }
+        return item;
+      });
+  }
+
+  private getVisibleColumns(visibleColumns: Column[]) {
+    let visibleColumnsWithBands = [...visibleColumns];
+
+    let headerLevel = 0;
+    let isVisibleLevelColumnsBand = false;
+    //add bands columns from all levels to visible columns
+    do {
+      const visibleLevelColumnsBand = this.dxGridInstance()
+        .getVisibleColumns(headerLevel)
+        .filter((column) => column.isBand);
+      if (visibleLevelColumnsBand.length > 0) {
+        isVisibleLevelColumnsBand = true;
+        visibleColumnsWithBands = [...visibleColumnsWithBands, ...visibleLevelColumnsBand];
+      } else {
+        isVisibleLevelColumnsBand = false;
+      }
+      headerLevel++;
+    } while (isVisibleLevelColumnsBand);
+
+    return visibleColumnsWithBands;
+  }
+
+  private createColumnPickerItem(column: Column, parentColumn: Column, visibleColumns: Column[]): ColumnPickerItem {
+    const isParent = column.columns ? true : false;
+    const childColumnPickerItems = isParent
+      ? column.columns.map((childColumn: Column) => this.createColumnPickerItem(childColumn, column, visibleColumns))
+      : [];
+    const notAllChildrenSelected =
+      isParent && column.columns.some((child: Column) => !this.isVisibleColumn(child, visibleColumns));
+
+    return {
+      key: column.dataField,
+      text: column.caption,
+      parentKey: parentColumn?.dataField,
+      expanded: isParent,
+      isSelected: this.isVisibleColumn(column, visibleColumns),
+      children: childColumnPickerItems,
+      isIndeterminate: notAllChildrenSelected && this.isVisibleColumn(column, visibleColumns),
+      disabled: !column.allowHiding,
+    };
+  }
+
+  private isVisibleColumn(column: Column, visibleColumns: Column[]): boolean {
+    const isHidden = this.hiddenColumns().some((hiddenColumn) => hiddenColumn === column.dataField);
+
+    if (isHidden) {
+      return false;
+    }
+
+    return visibleColumns.some((visibleColumn) => visibleColumn.dataField === column.dataField);
+  }
+
+  onColumnPickerSelectionChanged(e: { selection: ColumnPickerItem[] }) {
+    this.dxGridInstance().beginUpdate();
+
+    const hiddenColumns: string[] = [];
+    const visibleColumns: string[] = [];
+    e.selection.forEach((item) => {
+      this.dxGridInstance().columnOption(item.key, 'visible', item.isSelected);
+
+      if (item.isSelected) {
+        visibleColumns.push(item.key);
+      } else {
+        hiddenColumns.push(item.key);
+      }
+    });
+    this.setVisibleColumns(visibleColumns, hiddenColumns);
+
+    this.dxGridInstance().refresh();
+    this.dxGridInstance().endUpdate();
+  }
+
+  private setVisibleColumns(visibleColumns: string[], hiddenColumns: string[]) {
+    this.hiddenColumns.update((columns) => {
+      const updatedColumns = columns.filter((column) => !visibleColumns.includes(column));
+      const updatedHiddenColumns = [...updatedColumns, ...hiddenColumns];
+
+      this.userSettingsApi.updateUserSettings(measurementSummary_hiddenColumns_settingsKey, updatedHiddenColumns);
+
+      return updatedHiddenColumns;
+    });
+  }
+
+  onMepGridInit(initialized: InitializedEvent) {
+    this.dxGridInstance.set(initialized.component);
   }
 }

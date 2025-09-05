@@ -1,7 +1,8 @@
 export class DisconnectUtils {
-  static isDisconnectIsActive = false;
-  
+  static override = false;
+  static toggle = false;
+
   static isDisconnectActive() {
-    return DisconnectUtils.isDisconnectIsActive;
+    return DisconnectUtils.override ? !DisconnectUtils.toggle : DisconnectUtils.toggle;
   }
 }

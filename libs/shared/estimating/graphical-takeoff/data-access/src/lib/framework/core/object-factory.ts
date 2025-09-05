@@ -16,7 +16,7 @@ import {
   FabricRectangularWorkspaceAnnotation,
   FabricReviewCircle,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { fabric } from 'fabric';
 import { Object as FabricObject } from 'fabric/fabric-impl';
 import $ from 'jquery';
@@ -86,6 +86,7 @@ export class ObjectFactory {
       baseStrokeDashArray: linePattern.strokeDashArray,
       hidden: false,
       description: this.sharedGraphicalTakeoffFacade.takeoffInProgress()?.itemDescription,
+      customDescription: style.annotationDescription,
       industry: ActiveCanvas.industry,
       layerId: this.annotationLayersApi.activeLayerId(),
       styleId: style.id,
@@ -196,7 +197,7 @@ export class ObjectFactory {
     properties.left = left;
     properties.stroke = properties.vertexStroke;
     properties.label = this.getWorkspaceIndexedLabel(
-      this.translocoService.translate('canvas.rectangleWorkspaceLabel'),
+      this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.rectangleWorkspaceLabel'),
       AnnotationGroupType.rectangularWorkspace
     );
 
@@ -238,7 +239,7 @@ export class ObjectFactory {
   buildPolygonWorkspace(options, points: [{ x: number; y: number }]) {
     const properties = this.buildPolygonProperties(options);
     properties.label = this.getWorkspaceIndexedLabel(
-      this.translocoService.translate('canvas.polygonWorkspaceLabel'),
+      this.translocoService.translate('sharedGraphicalTakeoffFeature.canvas.polygonWorkspaceLabel'),
       AnnotationGroupType.polygonWorkspace
     );
 
@@ -296,10 +297,9 @@ export class ObjectFactory {
     bundleOptions.left = pathObj.left;
     bundleOptions.top = pathObj.top;
     bundleOptions.fill = null;
-    bundleOptions.strokeWidth = bundleOptions.strokeWidth < 10 ? 10 : bundleOptions.strokeWidth;
-    bundleOptions.baseStroke = bundleOptions.highlighterStroke
-      ? bundleOptions.highlighterStroke
-      : bundleOptions.baseStroke;
+    bundleOptions.strokeWidth = bundleOptions.highlighterWidth;
+    bundleOptions.baseStroke = bundleOptions.highlighterStroke;
+    bundleOptions.stroke = bundleOptions.highlighterStroke;
 
     Object.assign(pathObj, bundleOptions);
 

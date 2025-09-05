@@ -4,7 +4,7 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
 import { Subject, filter, take, takeUntil } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { AddNewBomModel, BomLineInterface, BomModel, CrossReference, SourceEnum } from '@hcworkspace/sxui/procurement-projects/model';
 

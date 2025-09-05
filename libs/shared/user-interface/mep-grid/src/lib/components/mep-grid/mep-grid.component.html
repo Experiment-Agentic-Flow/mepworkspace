@@ -15,6 +15,8 @@
   (onFocusedCellChanging)="onFocusedCellChanging($event)"
   (onRowValidating)="onRowValidating($event)"
   (onContextMenuPreparing)="onGridContextMenuPreparing($event)"
+  (onInitialized)="onDxGridInitialized.emit($event)"
+  [sorting]="gridOptions?.sorting"
 >
   <dxo-load-panel
     indicatorSrc="assets/shared/images/blueSpinner.gif"
@@ -88,8 +90,10 @@
 </ng-template>
 
 <ng-template #itemsCountTemplate>
-  <mep-grid-items-count-template
+  <mep-grid-items-count
     [totalItemsCount]="totalItemsCount()"
-    [selectedItemsCount]="selectedItemsCount()">
-  </mep-grid-items-count-template>
+    [selectedItemsCount]="selectedItemsCount()"
+    (clearSelectionClicked)="onClearGridSelection()"
+  >
+  </mep-grid-items-count>
 </ng-template>

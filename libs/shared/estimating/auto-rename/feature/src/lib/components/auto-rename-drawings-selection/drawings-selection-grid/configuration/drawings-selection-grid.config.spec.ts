@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import { DrawingsSelectionGridColumnDefinition } from './drawings-selection-grid-column-definition';
 import { DrawingsSelectionGridConfig } from './drawings-selection-grid.config';

@@ -1,6 +1,6 @@
 import { Injectable } from "@angular/core";
 import { ViewInfo, ViewInfoType, ViewInfoKeys } from "@hcworkspace/ecui/ui-common";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { ProjectViewService, ProjectViewDto } from "@hcworkspace/ecui/shared/projects/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { DefaultTwineViews, StateService } from "@hcworkspace/ecui/shared/estimates/feature";

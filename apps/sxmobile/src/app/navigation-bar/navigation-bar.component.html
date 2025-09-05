@@ -1,0 +1,37 @@
+<div class="navigation-bar-wrapper">
+  <div class="navigation-bar-item" (click)="projectIconClick()">
+    <div class="navigation-bar-item-inner">
+      <div>
+        <i class="icon d-flex no-data-icon"
+           [ngClass]="{'icon-navbar-folder-active':isProjectDetailsRoute, 'icon-navbar-folder': !isProjectDetailsRoute}"></i>
+      </div>
+      <div class="navigation-bar-item-inner-text">
+        <span [ngClass]="{'active-route-text':isProjectDetailsRoute}">Project</span>
+      </div>
+    </div>
+  </div>
+  <div class="navigation-bar-item" (click)="quickListIconClick()">
+    <div class="navigation-bar-item-inner">
+      <div>
+        <i class="icon d-flex no-data-icon"
+           [ngClass]="{'icon-navbar-quick-list-active':isQuickListRoute, 'icon-navbar-quick-list': !isQuickListRoute}"></i>
+        <span class="quick-list-badge" *ngIf="itemCount">{{ itemCount }}</span>
+      </div>
+      <div class="navigation-bar-item-inner-text">
+        <span [ngClass]="{'active-route-text':isQuickListRoute}">Quick list</span>
+      </div>
+    </div>
+  </div>
+  <div class="navigation-bar-item" (click)="requisitionsIconClick()">
+    <div class="navigation-bar-item-inner">
+      <div>
+        <i class="icon d-flex no-data-icon"
+           [ngClass]="{'icon-navbar-clipboard-active':isRequisitionsRoute, 'icon-navbar-clipboard': !isRequisitionsRoute}">
+        </i>
+      </div>
+      <div class="navigation-bar-item-inner-text">
+        <span [ngClass]="{'active-route-text':isRequisitionsRoute}">Requisitions</span>
+      </div>
+    </div>
+  </div>
+</div>

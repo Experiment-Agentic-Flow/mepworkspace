@@ -1,26 +1,11 @@
 import { Action } from '@ngrx/store';
-
 import * as RequisitionsActions from './requisitions.actions';
 import { initialState, requisitionsReducer } from './requisitions.reducer';
 import { mockRequisitions } from '../assets/constants/mock-requisition-items.const';
 import { Paginated, RequisitionDetails } from '@hcworkspace/sxmobile/requisitions/model';
-import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { requisitionTabsConst } from '@hcworkspace/sxmobile/shared/model';
 
 describe('Requisitions Reducer', () => {
-  const mockBreadcrumbs = [
-    {
-      id: 'test-id-1',
-      name: 'test-name-1',
-      path: 'test-path-1',
-    },
-    {
-      id: 'test-id-2',
-      name: 'test-name-2',
-      path: 'test-path-2',
-    },
-  ] as Breadcrumb[];
-
   it('should return the initial state', () => {
     const action = {} as Action;
     const result = requisitionsReducer(
@@ -33,7 +18,6 @@ describe('Requisitions Reducer', () => {
           pageNumber: null,
           pageSize: null,
         },
-        requisitionBreadcrumbs: null,
         selectedRequisitionId: null,
         selectedRequisitionDetails: null,
         activeTabId: null,
@@ -42,6 +26,52 @@ describe('Requisitions Reducer', () => {
     );
 
     expect(result).toStrictEqual(initialState);
+  });
+
+  describe('updateRequisitionsState', () => {
+    const mockRestoredState = {
+      ...initialState,
+      selectedRequisitionId: 'test',
+    };
+    it('should update the state with the restored state', () => {
+      const action = RequisitionsActions.updateRequisitionsState({
+        restoredState: mockRestoredState,
+      });
+      const newState = requisitionsReducer(initialState, action);
+      expect(newState).toEqual({
+        ...initialState,
+        ...mockRestoredState,
+      });
+    });
+
+    it('should correctly override only the parts of state provided in the restored state', () => {
+      const mockedRequisitions = {
+        items: [...mockRequisitions],
+        itemCount: 3,
+        totalPages: 0,
+        totalItems: 3,
+        pageNumber: 1,
+        pageSize: 25,
+      } as Paginated<RequisitionDetails>;
+      const action = RequisitionsActions.updateRequisitionsState({
+        restoredState: {
+          ...initialState,
+          requisitions: mockedRequisitions,
+        },
+      });
+      const newState = requisitionsReducer(initialState, action);
+      expect(newState.requisitions).toEqual(mockedRequisitions);
+    });
+
+    it('should not modify state if restoredState is empty', () => {
+      const action = RequisitionsActions.updateRequisitionsState({
+        restoredState: {
+          ...initialState,
+        },
+      });
+      const newState = requisitionsReducer(initialState, action);
+      expect(newState).toEqual(initialState);
+    });
   });
 
   describe('loadRequisitionsSuccess', () => {
@@ -59,10 +89,36 @@ describe('Requisitions Reducer', () => {
         requisitions: mockedRequisitions,
       });
 
-      const state = requisitionsReducer({ ...initialState, requisitions: { ...mockedRequisitions } }, action);
-
+      const state = requisitionsReducer(initialState, action);
       expect(state.requisitions).toEqual(mockedRequisitions);
     });
+
+    it('should handle undefined existing items and only use new items', () => {
+    // Simulate a state where requisitions.items is undefined
+    const initialStateWithUndefinedItems = {
+      ...initialState,
+      requisitions: {
+        ...initialState.requisitions,
+        items: undefined, // <-- This triggers the [] branch
+      },
+    };
+
+    const newItems = [mockRequisitions[0], mockRequisitions[1]];
+    const mockedRequisitions = {
+      items: newItems,
+      itemCount: 2,
+      totalPages: 1,
+      totalItems: 2,
+      pageNumber: 1,
+      pageSize: 25,
+    } as Paginated<RequisitionDetails>;
+
+    const action = RequisitionsActions.loadRequisitionsSuccess({requisitions: mockedRequisitions});
+
+    const state = requisitionsReducer(initialStateWithUndefinedItems, action);
+
+    expect(state.requisitions.items).toEqual(newItems);
+  });
 
     it('should set an empty items array if requisitions items are undefined', () => {
       const mockedRequisitions = {
@@ -87,52 +143,39 @@ describe('Requisitions Reducer', () => {
 
       expect(state.requisitions).toEqual(expectedRequisitions);
     });
-  });
 
-  describe('Set Requisition Breadcrumbs', () => {
-    it('should set requisition breadcrumbs', () => {
-      const action = RequisitionsActions.setRequisitionBreadcrumbs({
-        requisitionBreadcrumbs: [{ name: 'requisitions', path: '/requisitions' }],
-      });
+    it('should append new requisition items to existing ones', () =>{
+      const existingItems = [mockRequisitions[0]];
+      const newItems = [mockRequisitions[1], mockRequisitions[2]];
 
-      const result = requisitionsReducer(initialState, action);
+      const initialStateWithItems = 
+      {...initialState,
+      requisitions: {
+      ...initialState.requisitions,
+      items: existingItems,
+      itemCount: 1,
+      totalPages: 2,
+      totalItems: 3,
+      pageNumber: 1,
+      pageSize: 25,
+      }};
 
-      expect(result.requisitionBreadcrumbs).toEqual([{ name: 'requisitions', path: '/requisitions' }]);
-    });
-  });
+      const mockedRequisitions = {
+      items: newItems,
+      itemCount: 3,
+      totalPages: 1,
+      totalItems: 3,
+      pageNumber: 1,
+      pageSize: 25,
+      } as Paginated<RequisitionDetails>;
 
-  describe('Add New Breadcrumb', () => {
-    it('should add new breadcrumb', () => {
-      const action = RequisitionsActions.addNewBreadcrumb({
-        requisitionBreadcrumbs: { name: 'requisitions', path: '/requisitions', id: 'requisitions' },
-      });
+      const action = RequisitionsActions.loadRequisitionsSuccess({requisitions: mockedRequisitions});
 
-      const originalState = { ...initialState, requisitionBreadcrumbs: mockBreadcrumbs };
-      const result = requisitionsReducer(originalState, action);
+      const state = requisitionsReducer(initialStateWithItems, action);
 
-      expect(result.requisitionBreadcrumbs.length).toEqual(3);
-    });
-
-    it("should not add new breadcrumb if it's already last", () => {
-      const action = RequisitionsActions.addNewBreadcrumb({
-        requisitionBreadcrumbs: { id: 'test-id-2', name: 'test-name-2', path: 'test-path-2' },
-      });
-
-      const originalState = { ...initialState, requisitionBreadcrumbs: mockBreadcrumbs };
-      const result = requisitionsReducer(originalState, action);
-
-      expect(result.requisitionBreadcrumbs.length).toEqual(2);
-    });
-  });
-
-  describe('Project Breadcrumbs Changed', () => {
-    it('should change breadcrumbs', () => {
-      const action = RequisitionsActions.requisitionBreadcrumbsChanged({ index: 0 });
-
-      const originalState = { ...initialState, requisitionBreadcrumbs: mockBreadcrumbs };
-      const result = requisitionsReducer(originalState, action);
-
-      expect(result.requisitionBreadcrumbs.length).toEqual(1);
+      expect(state.requisitions.items).toEqual([...existingItems, ...newItems]);
+      expect(state.requisitions.itemCount).toEqual(3);
+      expect(state.requisitions.totalItems).toEqual(3);
     });
   });
 
@@ -169,6 +212,34 @@ describe('Requisitions Reducer', () => {
       expect(result.selectedRequisitionDetails).toBeNull();
     });
   });
+
+  describe('resetRequisitionSummary', () => {
+    it('should reset the requisitions to initial state', () => {
+      const initialStateWithRequisitions = {
+        ...initialState,
+        requisitions: {
+          items: [...mockRequisitions],
+          itemCount: 3,
+          totalPages: 0,
+          totalItems: 3,
+          pageNumber: 1,
+          pageSize: 25,
+        },
+      };
+
+      const action = RequisitionsActions.resetRequisitionSummary();
+      const result = requisitionsReducer(initialStateWithRequisitions, action);
+
+      expect(result.requisitions).toEqual({
+        items: [],
+        itemCount: null,
+        totalPages: null,
+        totalItems: null,
+        pageNumber: null,
+        pageSize: null,
+      });
+    });
+  })
 
   describe('setActiveTabId', () => {
     it('should set active tab id for the requisitions page', () => {

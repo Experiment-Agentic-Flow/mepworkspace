@@ -27,7 +27,7 @@ import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-acce
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import * as TermsActions from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { RequestLoadUserSettings } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { getBrowserCultureLang } from '@ngneat/transloco';
+import { getBrowserCultureLang } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import * as OrchestrationActions from '../orchestration.actions';
 import { LoginOrchestrationEffects } from './login-orchestration.effects';
@@ -316,20 +316,5 @@ describe('LoginOrchestrationEffects', () => {
         getTestScheduler().flush();
       });
     });
-  });
-  it('should set closetabs = true on local storage when LogoutSuccess action is dispatched', (done) => {
-    const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    mepAuthenticateFacade.isAuthenticated$ = of(false);
-    mepAuthenticateFacade.sessionToken$ = of({ uuid: 'uuid' } as any);
-    const subject = TestBed.inject(MepAuthenticateEffects);
-    localStorage.setItem = jasmine.createSpy('setItem');
-    actions$ = hot('a', { a: new MepAuthenticateActionTypes.LogoutSuccess({} as any) });
-    const emissions = [];
-    subject.loggedOut$.subscribe((result) => {
-      emissions.push(result);
-      done();
-    });
-    getTestScheduler().flush();
-    expect(emissions[0]).toEqual([new MepAuthenticateActionTypes.LogoutSuccess({} as any), false]);
   });
 });

@@ -15,7 +15,7 @@ describe('Search Actions', () => {
   });
 
   it('should create loadTreeData action', () => {
-    const action = SearchActions.loadTreeData();
+    const action = SearchActions.loadTreeData({ isBasicTreeStructure: false });
     expect(action.type).toBe('[TreeView] Load Tree Data');
   });
 
@@ -38,6 +38,13 @@ describe('Search Actions', () => {
     const action = SearchActions.toggleTreeView({ toggleTreeView });
     expect(action.type).toBe('[TreeView] Toggle Tree View');
     expect(action.toggleTreeView).toBe(toggleTreeView);
+  });
+
+  it('should create toggleTreeViewBasicStructure action with payload', () => {
+    const isBasicTreeStructure = true;
+    const action = SearchActions.toggleTreeViewBasicStructure({ isBasicTreeStructure });
+    expect(action.type).toBe('[TreeView] Toggle Tree View Basic Structure');
+    expect(action.isBasicTreeStructure).toBe(isBasicTreeStructure);
   });
 
   it('should create resetToggleTreeView action with payload', () => {
@@ -82,6 +89,8 @@ describe('Search Actions', () => {
         materials: [],
         installTypes: [],
         productTypes: [],
+        materialSchedule: [],
+        pressureClass: [],
       },
     });
 
@@ -95,6 +104,13 @@ describe('Search Actions', () => {
     const action = SearchActions.loadProductsFailure({ errorMessage });
     expect(action.type).toBe('[Search] Load Products Failure');
     expect(action.errorMessage).toBe(errorMessage);
+  });
+
+  it('should create setProductViewType action with payload', () => {
+    const viewType = 'Grid View';
+    const action = SearchActions.setProductViewType({ viewType });
+    expect(action.type).toBe('[Search] Set Product View Type');
+    expect(action.viewType).toBe(viewType);
   });
 
   it('should create clearSearchResults action', () => {

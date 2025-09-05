@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableInstallationMethodUi } from './cable-installation-method.ui';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { CableFacade, InstallationMethod, InstallationMethodOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
+import { signal } from '@angular/core';
 
 describe('CableInstallationMethodUi', () => {
   let component: CableInstallationMethodUi;
@@ -17,7 +18,8 @@ describe('CableInstallationMethodUi', () => {
   }
   let cableFacade : Partial<CableFacade> = {
     installMethod$: of(instMethod),
-    fetchedInstallationMethodOptions$: of(instMethodOpts)
+    fetchedInstallationMethodOptions$: of(instMethodOpts),
+    inputEnabledSignal: signal(true),
   }
 
   beforeEach(async () => {

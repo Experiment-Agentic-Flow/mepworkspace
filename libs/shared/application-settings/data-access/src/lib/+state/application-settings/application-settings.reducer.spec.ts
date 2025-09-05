@@ -1,5 +1,5 @@
 import { RegionalSettings, USSettings } from '@hcworkspace/data-models/estimate-models';
-import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import * as ApplicationSettingsActions from './application-settings.actions';
 import { ApplicationSettingsState, reducer } from './application-settings.reducer';
 

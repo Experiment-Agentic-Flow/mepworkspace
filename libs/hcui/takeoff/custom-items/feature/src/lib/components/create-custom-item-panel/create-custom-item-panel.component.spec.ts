@@ -10,13 +10,14 @@ import {
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { WbsExtendedSelectionComponent, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { CreateCustomItemDetailComponent } from '../create-custom-item-detail/create-custom-item-detail.component';
 import { CreateCustomItemPanelComponent } from './create-custom-item-panel.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CreateCustomItemPanelComponent', () => {
   const customItemsPanelFacade = MockService(CreateCustomItemPanelFacade, { takeoffCommitted() {} });
@@ -50,7 +51,6 @@ describe('CreateCustomItemPanelComponent', () => {
         MockComponent(TakeoffLaborComponent),
         MockComponent(CreateCustomItemDetailComponent),
         MockComponent(AutoFittingsComponent),
-        MockComponent(WbsExtendedSelectionComponent),
         MockComponent(TakeoffPricingAndLaborComponent),
         MockComponent(WbsSelectComponent),
       ],
@@ -141,34 +141,18 @@ describe('CreateCustomItemPanelComponent', () => {
   });
 
   describe('WbsComponent', () => {
-    describe('TruEst_DEV_ImproveWBS_TakeoffPanel disabled', () => {
-      it('should use WbsExtendedSelectionComponent and have the takeoffForm set ', () => {
-        initComponent();
-        const expectedForm = new FormGroup({});
-        const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
-        ngMocks.render(mockDirective, mockDirective, expectedForm);
+    it('should use WbsSelectComponent and have title and suggested tags', () => {
+      featureFlagsApi.getFlagStatus = () => signal(true);
+      initComponent();
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
+      ngMocks.render(mockDirective, mockDirective, new FormGroup({}));
 
-        let wbsComponent = fixture.debugElement
-          .query(By.directive(WbsExtendedSelectionComponent))
-          .injector.get(WbsExtendedSelectionComponent);
+      let wbsComponent = fixture.debugElement
+        .query(By.directive(WbsSelectComponent))
+        .injector.get(WbsSelectComponent);
 
-        expect(wbsComponent.form).toBe(expectedForm);
-      });
-    });
-    describe('TruEst_DEV_ImproveWBS_TakeoffPanel enabled', () => {
-      it('should use WbsSelectComponent and have title and suggested tags', () => {
-        featureFlagsApi.getFlagStatus = () => signal(true);
-        initComponent();
-        const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
-        ngMocks.render(mockDirective, mockDirective, new FormGroup({}));
-
-        let wbsComponent = fixture.debugElement
-          .query(By.directive(WbsSelectComponent))
-          .injector.get(WbsSelectComponent);
-
-        expect(wbsComponent.isTitleVisible).toBe(true);
-        expect(wbsComponent.useSuggestedTags).toBe(true);
-      });
+      expect(wbsComponent.isTitleVisible).toBe(true);
+      expect(wbsComponent.useSuggestedTags).toBe(true);
     });
   });
 
@@ -192,9 +176,11 @@ describe('CreateCustomItemPanelComponent', () => {
     it('should call takeoffCommitted()', () => {
       initComponent();
 
+      const mockAnnotationGroups = [{ id: '123', annotations: [] } as AnnotationGroup];
+
       const facade = TestBed.inject(CreateCustomItemPanelFacade);
       const takeoffCommittedSpy = jest.spyOn(facade, 'takeoffCommitted');
-      component.onTakeoffCommitted();
+      component.onTakeoffCommitted(mockAnnotationGroups);
 
       expect(takeoffCommittedSpy).toHaveBeenCalled();
     });

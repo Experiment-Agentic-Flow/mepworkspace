@@ -51,8 +51,7 @@
 
 .dx-column-indicators {
   margin-top: 12px;
-  margin-right: 8px;
-  color: #464b52;
+  margin-right: 20px;
 }
 
 .dx-overlay-wrapper {
@@ -115,7 +114,7 @@
     
     span.dx-header-filter-empty 
     {
-      color: $buildable-content-primary !important;
+      color: $primary-prog-grey6 !important;
     }
 
     div.dx-datagrid-text-content {
@@ -450,7 +449,7 @@
 
 .dx-treeview-node .dx-treeview-item-without-checkbox .dx-treeview-node-is-leaf .dx-treeview-item {
   &.active {
-    background-color: $primary-prog-grey2;
+    background-color: $secondary-prog-grey0_5;
   }
 }
 
@@ -472,7 +471,8 @@
 }
 
 .dx-treeview-item {
-  padding: 4px 16px 4px 16px;
+  padding: 4px 8px 4px 16px;
+  margin-right: 16px;
   min-height: 32px;
 }
 

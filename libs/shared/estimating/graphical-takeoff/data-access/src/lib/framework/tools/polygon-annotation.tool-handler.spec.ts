@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
-import { CanvasTool, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, MiscFabricType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
@@ -19,6 +19,7 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { FabricExtensionsPolyVertex } from '../extensions/fabric.extensions.poly-vertex';
 import { PolygonAnnotationToolHandler } from './polygon-annotation.tool-handler';
 
@@ -34,11 +35,13 @@ describe('PolygonAnnotationToolHandler', () => {
   let event: any;
   let localizationUtilities: LocalizationUtilities;
   let calculate: Calculate;
+  let cursorEventsProcessor: CursorEventsProcessor;
 
   const points = [
     { x: 10, y: 10 },
     { x: 5, y: 10 },
     { x: 5, y: 20 },
+    { x: 15, y: 20 },
   ];
 
   beforeEach(() => {
@@ -110,6 +113,10 @@ describe('PolygonAnnotationToolHandler', () => {
         return signal(1);
       },
     });
+
+    cursorEventsProcessor = MockService(CursorEventsProcessor);
+    spyOnAllFunctions(cursorEventsProcessor);
+
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     utilities = MockService(Utilities);
@@ -132,7 +139,7 @@ describe('PolygonAnnotationToolHandler', () => {
       },
       PolarUtils: {
         isPolarActive: false,
-        getPointerOrPolarCoords: { x: 10, y: 20 },
+        getPolarCoords: { x: 10, y: 20 },
       },
     };
 
@@ -141,6 +148,10 @@ describe('PolygonAnnotationToolHandler', () => {
     FabricExtensionsPolyVertex.initialize();
 
     canvas = FabricCanvasMock.getCanvas();
+
+    jest.spyOn(ActiveCanvas.line1Text, 'set').mockImplementation();
+
+    jest.spyOn(ObjectUtils, 'destroy').mockImplementation();
 
     tool = TestBed.configureTestingModule({
       providers: [
@@ -151,6 +162,7 @@ describe('PolygonAnnotationToolHandler', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: CursorEventsProcessor, useValue: cursorEventsProcessor },
       ],
     }).inject(PolygonAnnotationToolHandler);
     tool.initialize(canvas);
@@ -159,9 +171,7 @@ describe('PolygonAnnotationToolHandler', () => {
     canvas.getPointer = jest.fn().mockImplementation(() => spyResults.canvas.getPointer);
 
     jest.spyOn(PolarUtils, 'isPolarActive').mockImplementation(() => spyResults.PolarUtils.isPolarActive);
-    jest
-      .spyOn(PolarUtils, 'getPointerOrPolarCoords')
-      .mockImplementation(() => spyResults.PolarUtils.getPointerOrPolarCoords);
+    jest.spyOn(PolarUtils, 'getPolarCoords').mockImplementation(() => spyResults.PolarUtils.getPolarCoords);
 
     jest.spyOn(Calculate, 'getLineLength').mockReturnValue(17.32);
     jest.spyOn(Calculate, 'getLineCenterPoint').mockReturnValue({ x: 20, y: 16 });
@@ -169,6 +179,8 @@ describe('PolygonAnnotationToolHandler', () => {
     jest.spyOn(ObjectUtils, 'generateGuid').mockReturnValue('testGuid');
 
     jest.spyOn(workspaceUtil, 'getDetailScale').mockReturnValue({} as any);
+
+    jest.spyOn(cursorEventsProcessor, 'getMostRecentPointer').mockReturnValue({ x: 100, y: 100 });
   });
 
   describe('isActive', () => {
@@ -237,6 +249,9 @@ describe('PolygonAnnotationToolHandler', () => {
       spyResults.canvas.getPointer = points[2];
       tool.onMouseUp(event);
 
+      spyResults.canvas.getPointer = points[3];
+      tool.onMouseUp(event);
+
       const objectsToRemove = jest.spyOn(canvas, 'add').mock.calls.map((call) => call[0]);
 
       tool.endRun();
@@ -260,7 +275,6 @@ describe('PolygonAnnotationToolHandler', () => {
           type: AnnotationType.polygon,
           groupType: AnnotationGroupType.polygon,
           points: points,
-
           detailScaleMultiplier: undefined,
           groupId: 'testGuid',
           strokeDashArray: [0, 0],
@@ -279,7 +293,7 @@ describe('PolygonAnnotationToolHandler', () => {
         notify: false,
         runEnded: true,
         unCount: false,
-        actionType: ActionType.createGroup
+        actionType: ActionType.createGroup,
       });
 
       expect(canvas.remove).toHaveBeenCalledWith(...objectsToRemove);
@@ -348,7 +362,7 @@ describe('PolygonAnnotationToolHandler', () => {
       // move to new point and set polar point
       const polarPoint = { x: 112, y: 245 };
       const movedPoint = { x: 212, y: 345 };
-      spyResults.PolarUtils.getPointerOrPolarCoords = polarPoint;
+      spyResults.PolarUtils.getPolarCoords = polarPoint;
       spyResults.canvas.getPointer = movedPoint;
       localizationUtilities.localizeNumber = jest.fn().mockReturnValue('224.10ft');
 
@@ -371,8 +385,8 @@ describe('PolygonAnnotationToolHandler', () => {
       expect(latestVertex.type).toEqual('polyVertex');
       expect(latestLine.type).toEqual('line');
 
-      expect(latestLine.x2).toEqual(polarPoint.x);
-      expect(latestLine.y2).toEqual(polarPoint.y);
+      expect(latestLine.x1).toEqual(polarPoint.x);
+      expect(latestLine.y1).toEqual(polarPoint.y);
 
       expect(latestVertex.left).toEqual(polarPoint.x);
       expect(latestVertex.top).toEqual(polarPoint.y);
@@ -415,11 +429,10 @@ describe('PolygonAnnotationToolHandler', () => {
       localizationUtilities.localizeNumber = jest.fn().mockReturnValue('123.56ft');
       // move mouse to second point
       const secondPoint = points[1];
-      spyResults.PolarUtils.getPointerOrPolarCoords = secondPoint;
+      spyResults.canvas.getPolarCoords = secondPoint;
       tool.onMouseMove(event);
-
-      expect(line.x2).toBe(secondPoint.x);
-      expect(line.y2).toBe(secondPoint.y);
+      expect(line.x2).toBe(spyResults.PolarUtils.getPolarCoords.x);
+      expect(line.y2).toBe(spyResults.PolarUtils.getPolarCoords.y);
 
       expect(canvas.requestRenderAll).toHaveBeenCalled();
     });
@@ -440,13 +453,76 @@ describe('PolygonAnnotationToolHandler', () => {
 
       // move mouse to second point
       const secondPoint = points[1];
-      spyResults.PolarUtils.getPointerOrPolarCoords = secondPoint;
+
+      spyResults.PolarUtils.getPolarCoords = secondPoint;
       tool.onMouseMove(event);
 
       expect(line.x2).toBe(secondPoint.x);
       expect(line.y2).toBe(secondPoint.y);
 
       expect(canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
+
+  describe('undoInRun', () => {
+    const event = { e: new MouseEvent('test', { button: 0 }) };
+
+    beforeEach(() => {
+      jest.spyOn(ObjectUtils, 'destroy').mockClear();
+    });
+
+    it('should remove the last line and vertex and update current run annotation group', () => {
+      spyResults.canvas.getPointer = points[0];
+      tool.onMouseUp(event);
+
+      spyResults.canvas.getPointer = points[1];
+      tool.onMouseUp(event);
+      const addedCalls = (canvas.add as jest.Mock).mock.calls;
+      const lastVertexBeforeUndo = addedCalls[addedCalls.length - 2][0];
+      const lastLineBeforeUndo = addedCalls[addedCalls.length - 1][0];
+
+      tool.undoInRun();
+
+      expect(ObjectUtils.destroy).toHaveBeenCalledTimes(2);
+      expect(ObjectUtils.destroy).toHaveBeenCalledWith(lastLineBeforeUndo);
+      expect(ObjectUtils.destroy).toHaveBeenCalledWith(lastVertexBeforeUndo);
+
+      expect(cursorEventsProcessor.getMostRecentPointer).toHaveBeenCalled();
+      expect(canvas.requestRenderAll).toHaveBeenCalled();
+      const expectedRemainingObjects = [addedCalls[0][0], addedCalls[1][0]];
+      expect(dataSerializer.serializeAllObjects).toHaveBeenCalledWith(expectedRemainingObjects);
+      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith(expectedRemainingObjects);
+    });
+
+    it('should reset the run if only one point and line remain after undo', () => {
+      (canvas.getPointer as jest.Mock).mockReturnValueOnce(points[0]);
+      tool.onMouseUp(event);
+
+      const addedCalls = (canvas.add as jest.Mock).mock.calls;
+      const vertexToRemove = addedCalls[0][0];
+      const lineToRemove = addedCalls[1][0];
+
+      tool.undoInRun();
+
+      expect(ObjectUtils.destroy).toHaveBeenCalledTimes(2);
+      expect(ObjectUtils.destroy).toHaveBeenCalledWith(lineToRemove);
+      expect(ObjectUtils.destroy).toHaveBeenCalledWith(vertexToRemove);
+
+      expect(canvas.remove).toHaveBeenCalledWith(...[]);
+      expect(canvas.remove).toHaveBeenCalledWith(ActiveCanvas.line1Text);
+      expect(canvas.remove).toHaveBeenCalledTimes(3);
+
+      expect(canvas.requestRenderAll).toHaveBeenCalledTimes(1);
+
+      expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith([]);
+    });
+
+    it('should cancel the run if undo is performed when no objects have been added', () => {
+      const cancelRunSpy = jest.spyOn(tool, 'cancelRun');
+      tool.undoInRun();
+
+      expect(cancelRunSpy).toHaveBeenCalledWith({ isExternal: false });
+      expect(ObjectUtils.destroy).not.toHaveBeenCalled();
     });
   });
 });

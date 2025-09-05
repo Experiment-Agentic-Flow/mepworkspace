@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TermsOfServiceComponent } from './containers/terms-of-service/terms-of-service.component';
 import { DxButtonModule } from 'devextreme-angular';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { TermsOfServiceRoutingModule } from './terms-of-service-routing.module';
 import { SharedTermsOfServiceUiModule } from '@hcworkspace/shared/platform/terms-of-service/ui';
 import { TermsRendererComponent } from './components/terms-renderer/terms-renderer.component';

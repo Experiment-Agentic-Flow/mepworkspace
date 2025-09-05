@@ -15,7 +15,7 @@ import { SharedUserInterfaceMepSpinnerModule, SpinnerDirective } from '@hcworksp
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
-import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
 import { TakeoffDuplicateMultipleItemsComponent } from './takeoff-duplicate-multiple-items.component';
 

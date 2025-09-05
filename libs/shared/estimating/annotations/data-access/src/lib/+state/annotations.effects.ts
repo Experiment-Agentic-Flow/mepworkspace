@@ -1,8 +1,9 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationEvents, AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
+  AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
@@ -13,14 +14,24 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { LinePatternProvider } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action, Store } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import { EMPTY, Subject, of } from 'rxjs';
-import { catchError, concatMap, map, mergeMap, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
+import {
+  catchError,
+  concatMap,
+  distinctUntilChanged,
+  map,
+  mergeMap,
+  switchMap,
+  takeUntil,
+  withLatestFrom,
+} from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
@@ -34,13 +45,14 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
 
   constructor(
     private actions$: Actions<AnnotationActions.AnnotationActionsUnion>,
-    private annotationsService: AnnotationsService,
     private annotationsFacade: AnnotationsFacade,
-    private translocoService: TranslocoService,
-    private stateService: StateService,
-    private stylesFacade: StylesFacade,
+    private annotationsService: AnnotationsService,
     private drawingCompareService: DrawingCompareService,
     private drawingsFacade: DrawingsFacade,
+    private estimatesApi: EstimatesApi,
+    private stateService: StateService,
+    private stylesFacade: StylesFacade,
+    private translocoService: TranslocoService,
     private store: Store<AnnotationsPartialState>,
     private toastService: MepToastService
   ) {}
@@ -105,22 +117,14 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  updateAnnotationGroup$ = createEffect(() =>
+  updateAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationActions.updateAnnotationGroup),
-      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
-      concatMap(([action, userId, userName]) => {
-        if (!action.payload.user) {
-          action.payload.user = {
-            id: userId,
-            name: userName,
-          };
-        }
-
-        return this.annotationsService.saveAnnotationGroup(action.payload).pipe(
-          map(() => {
+      ofType(AnnotationActions.updateAnnotationGroups),
+      concatMap((action) => {
+        return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
+          map((_) => {
             this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.updateAnnotationGroupSuccess(action.payload);
+            return AnnotationActions.updateAnnotationGroupsSuccess(action.payload);
           }),
           catchError((_) => {
             return of(AnnotationActions.annotationsError());
@@ -199,41 +203,91 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  commitPendingAnnotationGroup$ = createEffect(() =>
+  commitPendingAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AnnotationActions.commitPendingAnnotationGroup),
+      ofType(AnnotationActions.commitPendingAnnotationGroups),
       withLatestFrom(this.stateService.userId$, this.stateService.userName$),
       // for HTTP requests, we use concatMap to dispatch them in sequence so that the latest annotation state reflects the latest saveAnnotations request
       concatMap(([action, userId, userName]) => {
-        const group = { ...action.group };
-        if (!group.user) {
-          group.user = {
-            id: userId,
-            name: userName,
-          };
-        }
+        const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [];
+        action.groups.forEach((annotationGroup) => {
+          const group = { ...annotationGroup };
+          if (!group.user) {
+            group.user = {
+              id: userId,
+              name: userName,
+            };
+          }
 
-        const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
-          {
+          annotationGroupSaveObjects.push({
             annotationGroup: group,
             actionType: undefined,
             crudOperation: CrudOperation.save,
-          },
-        ];
+          });
+        });
 
-        return this.annotationsService.saveAnnotationGroups(annotationGroupSaveObjects).pipe(
-          retryRequestWithIncrementalDelay(5, 500),
-          map((_) => {
-            this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.commitPendingAnnotationGroupSuccess(group);
-          }),
-          catchError((error) => {
-            this.toastService.error(
-              this.translocoService.translate('sharedAnnotationsDataAccess.failedToSaveAnnotations')
-            );
-            return of(AnnotationActions.commitPendingAnnotationGroupError(error));
-          })
-        );
+        if (annotationGroupSaveObjects.some((group) => group.annotationGroup.estimateLineItemId)) {
+          const payload: AnnotationGroupPersistenceData = {
+            groupsToCreate: annotationGroupSaveObjects.map((obj) => obj.annotationGroup),
+            actionType: ActionType.createGroup,
+            groupsToUpdate: [],
+            groupIdsToDelete: [],
+            takeoffIdsToDelete: [],
+          };
+          return of(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling(payload));
+        } else {
+          return this.annotationsService.saveAnnotationGroups(annotationGroupSaveObjects).pipe(
+            retryRequestWithIncrementalDelay(5, 500),
+            map((_) => {
+              this.stateService.notifyActiveAnnotationsUpdated();
+              return AnnotationActions.commitPendingAnnotationGroupsSuccess(
+                annotationGroupSaveObjects.map((obj) => obj.annotationGroup)
+              );
+            }),
+            catchError((error) => {
+              this.toastService.error(
+                this.translocoService.translate('sharedAnnotationsDataAccess.failedToSaveAnnotations')
+              );
+              return of(AnnotationActions.commitPendingAnnotationGroupsError(error));
+            })
+          );
+        }
+      })
+    )
+  );
+
+  commitPendingAnnotationGroupById$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.commitPendingAnnotationGroupById),
+      withLatestFrom(this.annotationsFacade.pendingAnnotationGroupsById$),
+      concatMap(([action, pendingGroupsById]) => {
+        const pendingGroup = pendingGroupsById[action.groupId];
+        if (!pendingGroup) {
+          console.error(`Failed to find pending annotation group by id: ${action.groupId}`);
+          return EMPTY;
+        }
+
+        const group: AnnotationGroup = cloneDeep(pendingGroup);
+        action.patch(group);
+
+        return of(AnnotationActions.commitPendingAnnotationGroups([group]));
+      })
+    )
+  );
+
+  commitPendingAnnotationGroupsByMultiPageId$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.commitPendingAnnotationGroupsByMultiPageId),
+      withLatestFrom(this.annotationsFacade.pendingAnnotationGroupsById$),
+      concatMap(([action, pendingGroupsById]) => {
+        const pendingGroups = Object.values(pendingGroupsById);
+        const pendingMultiPageRunGroups = pendingGroups?.filter((group) => group.multiPageId === action.multiPageId);
+        if (pendingMultiPageRunGroups?.length === 0) {
+          console.error(`Failed to find pending annotation group by multi page id: ${action.multiPageId}`);
+          return EMPTY;
+        }
+
+        return of(AnnotationActions.commitPendingAnnotationGroups(pendingMultiPageRunGroups));
       })
     )
   );
@@ -283,9 +337,12 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       concatMap((action) => {
         return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
           retryRequestWithIncrementalDelay(5, 500),
-          map((_) => {
+          mergeMap((_) => {
             this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
+            return [
+              AnnotationActions.saveAnnotationGroupsSuccess(action.payload),
+              AnnotationEvents.saveAnnotationGroupsSuccess(action.payload),
+            ];
           }),
           catchError((_) => {
             return of(AnnotationActions.saveAnnotationGroupsError());
@@ -413,6 +470,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           pointColor: baseVertexStroke,
           pointSize: radius,
           pointText,
+          annotationDescription,
           opacity,
         } = selectedStyle;
 
@@ -429,6 +487,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           styleId: action.selectedStyleId,
           circleStyle,
           radius,
+          customDescription: annotationDescription,
           opacity,
           pointText,
           symbolPointId: selectedStyle.symbolPointId,
@@ -553,7 +612,30 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           annotation.takeoffId = action.takeoffId;
         });
 
-        return of(AnnotationActions.updateAnnotationGroup(group));
+        const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+          {
+            annotationGroup: group,
+            crudOperation: CrudOperation.save,
+            actionType: null,
+          },
+        ];
+        return this.annotationsService.saveAnnotationGroups(annotationGroupSaveObjects).pipe(
+          map((_) => {
+            this.stateService.notifyActiveAnnotationsUpdated();
+            this.toastService.success(
+              this.translocoService.translate('sharedAnnotationsDataAccess.successfullyLinkedAnnotation'),
+              'success'
+            );
+            return AnnotationActions.updateAnnotationGroupsSuccess(annotationGroupSaveObjects);
+          }),
+          catchError((_) => {
+            this.toastService.error(
+              this.translocoService.translate('sharedAnnotationsDataAccess.failedToLinkAnnotation'),
+              'error'
+            );
+            return of(AnnotationActions.annotationsError());
+          })
+        );
       })
     )
   );
@@ -646,8 +728,8 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       concatMap((action) => {
         return this.annotationsService.deleteAnnotationGroupsByItemIds(action.payload).pipe(
           mergeMap(() => [
-              AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
-              AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
+            AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
+            AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
           ]),
           catchError((_) => {
             return of(
@@ -738,6 +820,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
 
   ngrxOnInitEffects() {
     this.updateAnnotationFilterCategories();
+    this.resetBaseFiltersOnEstimateChange();
 
     return AnnotationActions.initAnnotations();
   }
@@ -751,6 +834,12 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       .subscribe((annotationGroups) => {
         this.store.dispatch(AnnotationActions.updateAnnotationFilterCategories(annotationGroups));
       });
+  }
+
+  private resetBaseFiltersOnEstimateChange() {
+    this.estimatesApi.selectedEstimateId$.pipe(takeUntil(this.unsubscribe$), distinctUntilChanged()).subscribe(() => {
+      this.store.dispatch(AnnotationActions.updateAnnotationBaseFilters(new AnnotationFilterState()));
+    });
   }
 
   ngOnDestroy(): void {

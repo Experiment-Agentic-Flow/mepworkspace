@@ -1,6 +1,6 @@
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
-import { TranslocoEvents, TranslocoService } from '@ngneat/transloco';
+import { TranslocoEvents, TranslocoService } from '@jsverse/transloco';
 
 // this is a class to simplify subscribing to language changes.
 // simply create a new TranslationLanguageChanged in your constructor, passing in the
@@ -31,10 +31,22 @@ export class TranslationLanguageChanged {
         .pipe(filter((e) => e.type === 'translationLoadSuccess'))
         .pipe(takeUntil(this.unsubscribe))
         .subscribe((e) => {
-          if (this.languageChanged)
-            this.languageChanged(e);
+          this.translationEvent(e);
         });
       }
+  }
+
+  public translationEvent(e: TranslocoEvents) {
+    const scope = e.payload?.scope ?? "";
+    if ( ! this.isNonEstConScope(scope)) {
+      if (this.languageChanged)
+        this.languageChanged(e);
+    }    
+  }
+
+  public isNonEstConScope(scope: string) {
+    const scopes = ["sharedAnnotations", "mepDialog", "mepToolbar", "mepGrid", "projectFilesFeature", "drawingsFeature", "stylesFeature", "layersFeature"];
+    return scopes.includes(scope);
   }
 
   public destroy() {

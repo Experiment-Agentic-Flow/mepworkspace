@@ -14,7 +14,7 @@ import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-a
 import { ProjectFilesFacade } from '@hcworkspace/shared/platform/project-files/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { ImageService } from '@hcworkspace/shared/utilities/image';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Guid } from 'guid-typescript';
 import { firstValueFrom } from 'rxjs';
 import { FabricExtensionsConnectImageCache } from '../framework/extensions/fabric.extensions.connect-image.cache';
@@ -123,7 +123,7 @@ export class ImageAnnotationProcessor {
   private commitPendingAnnotationGroup(groupId: string, connectFileId: string, cachedImg: HTMLImageElement) {
     this.fabricExtensionsConnectImageCache.storeImageInCache(connectFileId, cachedImg);
 
-    this.annotationsFacade.commitPendingAnnotationGroup(groupId, (pendingGroup) => {
+    this.annotationsFacade.commitPendingAnnotationGroupById(groupId, (pendingGroup) => {
       const group = pendingGroup as AnnotationGroup<ImageAnnotation>;
       group.annotations[0].connectFileId = connectFileId;
     });

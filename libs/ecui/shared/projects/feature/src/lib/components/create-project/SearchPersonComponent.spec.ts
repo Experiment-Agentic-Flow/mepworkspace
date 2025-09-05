@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 import { InputLabelComponent, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { SearchPersonComponent } from './SearchPersonComponent';
 import { SearchPersonLogic } from './SearchPersonLogic';
@@ -44,7 +44,7 @@ describe(SearchPersonComponent.name, () => {
   it('should have required UI items', () => {
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
-    helper.mustHaveIds(['searchBar']);
+    expect(helper.mustHaveIds(['searchBar'])).toEqual([]);
   });
 
   it('can search', () => {

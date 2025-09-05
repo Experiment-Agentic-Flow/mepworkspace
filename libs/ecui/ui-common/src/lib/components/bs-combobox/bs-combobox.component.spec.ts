@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
 import { TestHelper } from '../../test-helper';
-import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 
 import { EventEmitter } from "@angular/core";
 import { BsBaseItem, HierarchicalItem } from "../bs-dropdown/base-dropdown/base-dropdown";
@@ -16,7 +15,7 @@ describe(BsComboBoxComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       imports: [RouterTestingModule],
-      declarations: [BsComboBoxComponent, TextInputErrorComponent, ErrorMessagesComponent]
+      declarations: [BsComboBoxComponent, TextInputErrorComponent]
     })
       .compileComponents();
   });
@@ -34,7 +33,7 @@ describe(BsComboBoxComponent.name, () => {
 
     const helper = new TestHelper(fixture.debugElement);
     // Must have these
-    helper.mustHaveIds([`${component.id}Button`, `${component.id}Sel`, `${component.id}List`]);
+    expect(helper.mustHaveIds([`${component.id}Button`, `${component.id}Sel`, `${component.id}List`])).toEqual([]);
   });
 
   it('should work with items', () => {
@@ -301,6 +300,14 @@ describe(BsComboBoxComponent.name, () => {
     document.getElementById(component.id + "TextInput");
     const spy = jest.spyOn(component,'expand');
     component.onClickEditableText({} as MouseEvent);
+    expect(spy).toHaveBeenCalled();
+    expect(component.focused).toBeTruthy();
+  });
+
+  it('should expand and focus when onClickRightIcon',()=>{
+    document.getElementById(component.id + "TextInput");
+    const spy = jest.spyOn(component,'expand');
+    component.onClickRightIcon({} as MouseEvent);
     expect(spy).toHaveBeenCalled();
     expect(component.focused).toBeTruthy();
   });

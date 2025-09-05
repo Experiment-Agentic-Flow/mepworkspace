@@ -3,23 +3,20 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
-import {
-  IndustryType,
-  LinePatternType,
-  Style,
-  StyleLevel,
-} from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { LinePatternType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockDirective, MockService } from 'ng-mocks';
 import { ColorPickerDirective } from 'ngx-color-picker';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { NewStyleComponent } from './new-style.component';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
+import { IndustriesApi } from '@hcworkspace/shared/estimating/industries/api';
 
 @Directive({
   selector: '[formGroup]',
@@ -66,6 +63,7 @@ describe('NewStyleComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
 
   let stylesFacade: StylesFacade;
+  let industriesApi: IndustriesApi;
 
   const SYMBOL_POINTS_MOCK = [
     {
@@ -98,9 +96,10 @@ describe('NewStyleComponent', () => {
     pointSize: 3,
     pointText: 'test',
     pointColor: '#002D5B',
+    annotationDescription: 'test-description',
     transparency: 0,
     lineColor: '#002D5B',
-    industries: [IndustryType.Electrical],
+    industries: [Industry.Electrical],
   };
 
   const NEW_COMPANY_STYLE_FORM_DATA_MOCK = {
@@ -119,6 +118,7 @@ describe('NewStyleComponent', () => {
     pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
+    annotationDescription: 'test-description',
     transparency: 0,
     highlighterColor: '',
     lineColor: '',
@@ -141,9 +141,10 @@ describe('NewStyleComponent', () => {
     pointSize: 3,
     pointText: 'test',
     pointColor: '#002D5B',
+    annotationDescription: 'test-description',
     transparency: 0,
     lineColor: '#002D5B',
-    industries: [IndustryType.Electrical],
+    industries: [Industry.Electrical],
   };
 
   const EXISTING_COMPANY_STYLE_FORM_DATA_MOCK = {
@@ -165,9 +166,10 @@ describe('NewStyleComponent', () => {
     pointSize: 3,
     pointText: 'test',
     pointColor: '#002D5B',
+    annotationDescription: 'test-description',
     transparency: 0,
     lineColor: '#002D5B',
-    industries: [IndustryType.Electrical],
+    industries: [Industry.Electrical],
   };
 
   const EXISTING_JOB_STYLE_FORM_DATA_MOCK = {
@@ -188,10 +190,11 @@ describe('NewStyleComponent', () => {
     pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
+    annotationDescription: 'test-description',
     pointColor: '#002D5B',
     transparency: 0,
     lineColor: '#002D5B',
-    industries: [IndustryType.Electrical],
+    industries: [Industry.Electrical],
   };
 
   const NEW_JOB_STYLE_FORM_DATA_MOCK = {
@@ -210,6 +213,7 @@ describe('NewStyleComponent', () => {
     pointStyle: CircleStyle.circle,
     pointSize: 3,
     pointText: 'test',
+    annotationDescription: 'test-description',
     transparency: 0,
     highlighterColor: '',
     lineColor: '',
@@ -225,6 +229,13 @@ describe('NewStyleComponent', () => {
   const stateService = MockService(StateService, {
     selectedEstimate$: EMPTY,
   });
+
+  industriesApi = {
+    getIndustries: () => [
+      { type: Industry.Mechanical, name: 'sharedIndustries.industry.mechanical' },
+      { type: Industry.Electrical, name: 'sharedIndustries.industry.electrical' },
+    ],
+  };
 
   beforeEach(async () => {
     stylesFacade = MockService(StylesFacade, {
@@ -269,6 +280,7 @@ describe('NewStyleComponent', () => {
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsFacade, useFactory: () => symbolPointsFacadeStub },
         { provide: StateService, useValue: stateService },
+        { provide: IndustriesApi, useValue: industriesApi },
       ],
     }).compileComponents();
   });
@@ -638,10 +650,8 @@ describe('NewStyleComponent', () => {
 
       expect(component.industriesDataSource.store().key()).toEqual('key');
       expect(industries).toEqual([
-        { key: 'Mechanical', value: 'stylesFeature.style.mechanical' },
-        { key: 'Electrical', value: 'stylesFeature.style.electrical' },
-        { key: 'HVAC', value: 'stylesFeature.style.hvac' },
-        { key: 'ICT', value: 'stylesFeature.style.ict' },
+        { key: 'Mechanical', value: 'sharedIndustries.industry.mechanical' },
+        { key: 'Electrical', value: 'sharedIndustries.industry.electrical' },
       ]);
     });
 

@@ -25,7 +25,7 @@ export class OrchestrationEffects {
   navigateFromEstimateSelectedToDrawings$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(EstimateActions.selectEstimateSuccess),
+        ofType(EstimateActions.loadAndSelectEstimateSuccess),
         tap(() => {
           this.router.navigate(['drawings'], { state: { waitForResolver: true } });
         })
@@ -77,7 +77,7 @@ export class OrchestrationEffects {
 
   selectOrCreateEstimate$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(EstimateActions.selectEstimateSuccess, EstimateActions.createEstimateSuccess),
+      ofType(EstimateActions.loadAndSelectEstimateSuccess, EstimateActions.createEstimateSuccess),
       mergeMap(() => [
         LayersActions.initializeEstimateTree(),
         AnnotationsActions.updateCurrentAdderOrElevationValue(null),

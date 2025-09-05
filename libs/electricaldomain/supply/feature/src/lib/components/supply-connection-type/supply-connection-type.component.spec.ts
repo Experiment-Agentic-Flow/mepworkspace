@@ -3,7 +3,8 @@ import { SupplyConnectionTypeComponent } from './supply-connection-type.componen
 import { ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyFacade } from '@hcworkspace/electricaldomain/supply/data-access';
 import { of } from 'rxjs';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { signal } from '@angular/core';
 
 describe('SupplyConnectionTypeComponent', () => {
   let component: SupplyConnectionTypeComponent;
@@ -16,6 +17,7 @@ describe('SupplyConnectionTypeComponent', () => {
   let supplyFacade: Partial<SupplyFacade> = {
     connectionType$: of(ElectricalConnectionType.AcThreePhaseNeutral),
     connectionTypeOptions$: of(connectionTypeOpts),
+    inputEnabledSignal: signal(true),
   }
 
   beforeEach(async () => {

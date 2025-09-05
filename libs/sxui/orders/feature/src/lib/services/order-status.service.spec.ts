@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { OrderStatusEnum } from '@hcworkspace/sxui/orders/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { OrderStatusService } from './order-status.service';
 

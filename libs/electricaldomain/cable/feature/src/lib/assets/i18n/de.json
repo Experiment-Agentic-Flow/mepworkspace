@@ -53,6 +53,7 @@
         "trunking": "Kabelkanal",
         "30mARCD": "30 mA Fehlerstromschutzschalter ist erforderlich",
         "configuration": "Konfiguration",
+        "search": "Suchen...",
         "errors": {
             "cableLength": "Die Kabellänge sollte zwischen {{min}} m und {{max}} m liegen.",
             "overriddenDesignAllowance": "Die überschriebene Toleranz sollte zwischen {{min}} m und {{max}} m liegen.",

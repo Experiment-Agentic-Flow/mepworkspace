@@ -25,7 +25,6 @@
       "options": {
         "jestConfig": "libs/shared/estimating/drawing-compare/feature/jest.config.ts",
         "passWithNoTests": true,
-        "tsConfig": "libs/shared/estimating/drawing-compare/feature/tsconfig.spec.json",
         "codeCoverageExclude": ["**/debug-tools-panel/**"],
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]

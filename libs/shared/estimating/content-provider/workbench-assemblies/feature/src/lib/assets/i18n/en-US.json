@@ -1,11 +1,17 @@
 {
   "columns": {
-    "name": "Assembly Description",
-    "path": "Folder Path"
+    "name": "Assembly Description"
   },
-  "designationColumns": {
-    "name": "Name",
-    "path": "Folder Path"
+  "designation": {
+    "columns": {
+      "name": "Name",
+      "assemblyType": "Takeoff Type"
+    },
+    "assemblyType": {
+      "count": "Count",
+      "countAndLength": "Count & Length",
+      "length": "Length"
+    }
   },
   "providerName": "Assembly Library",
   "designationProviderName": "Designation",

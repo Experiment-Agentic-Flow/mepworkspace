@@ -1,5 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { SummaryNotificationModel } from '../../models/summary-notification.model';

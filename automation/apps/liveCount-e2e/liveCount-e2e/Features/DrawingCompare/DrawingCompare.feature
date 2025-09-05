@@ -28,5 +28,13 @@ Scenario: Perform a drawing compare when both drawings contain annotations
   Given the estimator for LcSelenium has logged in
   When the estimator compares two drawings that contain annotations
   Then the estimator validates the compare was not completed
-  Then the estimator validates the saved overlay is created
+  And the estimator validates the saved overlay is created
+
+@DrawingCompare @SavedOverlay
+Scenario: Create and overwite a saved overlay, then export and delete saved overlay
+  Given the estimator for LcSelenium has logged in
+  When the estimator creates then overwrites an existing saved overlay
+  And the estimator modifies transparency settings for red and blue channels
+  Then the estimator exports the saved overlay
+  And the estimator deletes the saved overlay
 

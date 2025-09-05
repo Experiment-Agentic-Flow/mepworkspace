@@ -72,17 +72,17 @@ describe('TakeoffReducer', () => {
     populatedState.quantityTakeoffPanel = { isQuantityTakeoffPanelOpen: true };
     populatedState.quantityTakeoffManager = {
       selectedRowTakeoffItem: undefined,
-      updatedItemType: undefined,
       isTakeoffManagerLoaded: false,
       currentGridState: undefined,
       isGridEdited: false,
       objects3DToBeHighlighted: undefined,
       isQuantityRestored: undefined,
-      columnOptions: undefined,
       isDrawingSelected: false,
       quantityTakeoffIdsForDeletion: undefined,
       isTakeoffItemDeleted: undefined,
       show3DView: true,
+      connectModelsDataDownloaded: false,
+      connectModelsDataProcessed: false,
     };
 
     return populatedState;

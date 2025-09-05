@@ -8,7 +8,7 @@ import {
   defaultDeleteToolbarItem,
   defaultEditToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { map, skip, take, takeUntil, tap } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';

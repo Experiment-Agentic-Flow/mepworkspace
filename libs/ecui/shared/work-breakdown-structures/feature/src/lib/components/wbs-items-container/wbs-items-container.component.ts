@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
-import { EditingWbsRow } from '../../../../../data-access/src/lib/models/wbs-model';
+import { EditingWbsRow } from '../../wbs-model';
 import { WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Observable } from 'rxjs';
 

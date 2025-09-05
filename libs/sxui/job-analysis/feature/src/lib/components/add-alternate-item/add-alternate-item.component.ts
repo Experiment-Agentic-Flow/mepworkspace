@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { AltItem, PriceRequestDetails } from '@hcworkspace/sxui/job-analysis/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { AltItemsSearchConfigFactory } from '../../search-config/alt-items-search-config.factory';
 @Component({

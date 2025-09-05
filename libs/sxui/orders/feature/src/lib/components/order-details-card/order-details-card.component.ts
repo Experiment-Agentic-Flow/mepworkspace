@@ -4,7 +4,7 @@ import { filter, take, takeUntil } from 'rxjs/operators';
 import { RelationshipResponse } from '@hcworkspace/shared/content/distributor/management/model';
 import { Subject } from 'rxjs';
 import { DatePipe, SlicePipe } from '@angular/common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { OrderStatusService } from '../../services/order-status.service';
 import { AbstractControl, FormBuilder, FormGroup } from '@angular/forms';
 import { cloneDeep } from 'lodash';

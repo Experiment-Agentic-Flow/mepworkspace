@@ -20,8 +20,8 @@ import {
 import { AppRoutingModule } from './app-routing.module';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 import { FmsconnectFacade } from '@hcworkspace/fmsconnect/data-access';
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
-import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@jsverse/transloco-locale';
+import { TranslocoModule, provideTransloco } from '@jsverse/transloco';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco-root.module';
 import { FmsShellStateService } from './module-services/fms-shell-state.service';
 import { AppEndpointModule } from './app-endpoint.module';

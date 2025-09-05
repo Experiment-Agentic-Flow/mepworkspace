@@ -27,9 +27,9 @@
     "conversionsFailed": "conversions échouées",
     "drawingsFailedConversion": "dessins n'ont pas pu être convertis.",
     "drawingsFailedConversionPopover": "Ces dessins n'ont pas pu être convertis",
-    "editDrawingNumberTextUpdateError": "Erreur lors de la mise à jour du numéro du dessin en {{numberText}}",
     "editDrawingVersionTextUpdateError": "Erreur lors de la mise à jour du numéro de version du dessin en {{versionText}}",
-    "dismiss": "Rejeter"
+    "dismiss": "Rejeter",
+    "editDrawingNameAndNumberFailed": "Échec de la mise à jour du numéro et/ou du nom du dessin"
   },
   "takeoff": {
     "uploadNewDrawing": "Télécharger un nouveau dessin",
@@ -151,7 +151,7 @@
     "search": "Rechercher",
     "drawingNameRequired": "Le nom du dessin est requis",
     "noScaleSelected": "Aucune échelle sélectionnée",
-    "uniqueNameValidation": "Veuillez entrer un nom de dessin unique",
+    "uniqueNameValidation": "La combinaison numéro de dessin et nom doit être unique",
     "drawingStatus": {
       "none": "Aucun",
       "inProgress": "En cours",
@@ -215,11 +215,19 @@
     "selectFirstDrawing": "Sélectionnez d'abord les dessins sur lesquels vous souhaitez exécuter les processus d'IA",
     "runAIProcesses": "Exécuter des processus d'IA",
     "chooseWhichAIProcesses": "Choisissez les processus d'IA à exécuter sur le(s) dessin(s) sélectionné(s).",
-    "receptacleRecognition": "Prises et réceptacles",
-    "switchRecognition": "Interrupteurs et capteurs",
     "automateTakeoffInProgress": "Décollage automatisé en cours",
     "automateTakeoffProcessCompleted": "Processus de décollage automatisé terminé",
-    "beta": "Bêta"
+    "beta": "Bêta",
+    "categories": {
+      "outletsAndReceptacles": "Prises et réceptacles",
+      "switchesAndSensors": "Interrupteurs et capteurs",
+      "communications": "Communications",
+      "fireAlarm": "Alarme incendie",
+      "lightingFixtures": "Luminaires",
+      "motorizedAndHVACEquipment": "Équipements motorisés et CVC",
+      "motorsAndControls": "Moteurs et commandes",
+      "powerDistributionEquipment": "Équipement de distribution d'énergie"
+    }
   },
   "drawingAiScale": {
     "scaleHeader": "Échelle détectée",

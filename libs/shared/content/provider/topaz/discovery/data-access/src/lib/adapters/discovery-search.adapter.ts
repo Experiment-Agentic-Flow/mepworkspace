@@ -121,7 +121,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     const drilldownFilters = [
       {
         filterKey: ProductClassification.componentGroup,
-        filterHeading: 'Component Group',
+        filterHeading: 'Item Categories',
         filterValue: undefined,
         id: Guid.create().toString(),
         hasChildren: true,
@@ -201,12 +201,7 @@ export class DiscoverySearchAdapter implements ContentSearchAdapter {
     return resultFilters.map((filter) => ({
       property: filter.filterKey,
       values: filter.filterItems.map((filterItem) => {
-        let escapedDescription = JSON.stringify(
-          filter.filterKey === 'componentName' ? discoveryItemMapper.revertComponentSize(filterItem) : filterItem
-        );
-        escapedDescription = escapedDescription.substring(1, escapedDescription.length - 1);
-
-        return escapedDescription;
+        return filter.filterKey === 'componentName' ? discoveryItemMapper.revertComponentSize(filterItem) : filterItem;
       }),
     }));
   }

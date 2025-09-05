@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { HcuiEstimatesFeatureModule } from './hcui-estimates-feature.module';
 
 describe('HcuiEstimatesFeatureModule', () => {

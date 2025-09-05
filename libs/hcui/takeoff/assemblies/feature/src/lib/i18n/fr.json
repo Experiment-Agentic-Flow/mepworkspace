@@ -7,7 +7,8 @@
     "assemblyDescriptionNotUnique": "La description de l'assemblage doit être unique"
   },
   "editAssemblyPanel": {
-    "editAssembly": "Modifier un assemblage de métré"
+    "editAssembly": "Modifier un assemblage de métré",
+    "editDesignation": "Modifier la désignation du décollage"
   },
   "assemblyItems": {
     "header": "Détails",

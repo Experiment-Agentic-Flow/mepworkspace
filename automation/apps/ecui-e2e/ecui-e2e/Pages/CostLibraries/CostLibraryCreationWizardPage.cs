@@ -11,29 +11,26 @@ namespace ecui_e2e.Pages.CostLibraries
 
     #region // By Locators
     private By _byCostLibraryName = By.CssSelector("input[id='name']");
+    private By _byCostLibraryNameSaved = By.Id("bcrumb1");
     private By _byCreateButton => By.Id("createButton");
+    private By _byWbsName = By.CssSelector("div.chip-text.useEllipses");
     #endregion // By Locators
 
     #region // Methods
 
     public void ClickCreateButton() => ActionsHelper.Click(_byCreateButton);
-
     public string GetCostLibraryName()
     {
-      return ActionsHelper.ReturnAttributeValue(_byCostLibraryName, "title");
+      return ActionsHelper.ReturnAttributeValue(_byCostLibraryNameSaved, "title");
     }
-
-    public void EditCostLibraryName(string name)
+    public void ClickWbsName()
     {
-      WaitUntilCostLibraryNameIsNotBlank();
-      ActionsHelper.Click(_byCostLibraryName);
-      ActionsHelper.Clear(_byCostLibraryName);
+      ActionsHelper.IsElementVisible(_byWbsName);
+      ActionsHelper.Click(_byWbsName);
+    }
+    public void AddCostLibraryName(string name)
+    {
       ActionsHelper.SendKeys(_byCostLibraryName, name);
-    }
-
-    public void WaitUntilCostLibraryNameIsNotBlank()
-    {
-      WaitHelper.WaitUntilElementAttributeValueIsNotEqual(_byCostLibraryName, "title", "");
     }
     #endregion // Methods
   }

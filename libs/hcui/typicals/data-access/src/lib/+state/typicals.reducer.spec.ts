@@ -1,7 +1,8 @@
-import { initialState, typicalsReducer } from './typicals.reducer';
-import * as TypicalsActions from './typicals.actions';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TypicalDefinition, WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import * as TypicalsActions from './typicals.actions';
+import { initialState, typicalsReducer } from './typicals.reducer';
 
 describe('Typicals Reducer', () => {
   it('should return the initial state', () => {
@@ -47,7 +48,7 @@ describe('Typicals Reducer', () => {
     });
   });
 
-  describe('editTypicalSuccess', () => {
+  describe('TypicalsActions.editTypicalSuccess', () => {
     it('should set isTypicalSuccessfullyUpdated to true', () => {
       const action = TypicalsActions.editTypicalSuccess({ typicalHeaderId: '123456' });
       const state = typicalsReducer(initialState, action);
@@ -57,6 +58,22 @@ describe('Typicals Reducer', () => {
 
     it('should set isExistingTypical to undefined', () => {
       const action = TypicalsActions.editTypicalSuccess({ typicalHeaderId: '123456' });
+      const state = typicalsReducer(initialState, action);
+
+      expect(state.isExistingTypical).toBe(undefined);
+    });
+  });
+
+  describe('TakeoffOrchestratorEvents.editTypicalSuccess', () => {
+    it('should set isTypicalSuccessfullyUpdated to true', () => {
+      const action = TakeoffOrchestratorEvents.editTypicalSuccess({ typicalHeaderId: '123456' });
+      const state = typicalsReducer(initialState, action);
+
+      expect(state.isTypicalSuccessfullyUpdated).toBe(true);
+    });
+
+    it('should set isExistingTypical to undefined', () => {
+      const action = TakeoffOrchestratorEvents.editTypicalSuccess({ typicalHeaderId: '123456' });
       const state = typicalsReducer(initialState, action);
 
       expect(state.isExistingTypical).toBe(undefined);

@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { MockComponent, MockService } from 'ng-mocks';
 import { MyQuotesAndOrdersComponent } from './my-quotes-and-orders.component';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { OrderListGridComponent } from '../../components/order-list-grid/order-list-grid.component';
 import { EMPTY } from 'rxjs';
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';

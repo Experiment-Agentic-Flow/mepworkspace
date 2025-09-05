@@ -4,7 +4,7 @@ import { AllBomsGridColumnDefinition } from "./configuration/all-boms-grid-colum
 import { MEPGridComponent, MEPGridOptions, createScrollOptions, createSelectionOptions } from "@hcworkspace/shared/user-interface/mep-grid";
 import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-access";
 import { Subject, filter, take, takeUntil } from "rxjs";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { BomsService } from "../../services/boms.services";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
 

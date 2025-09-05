@@ -5,8 +5,8 @@ import { HcuiTakeoffCustomItemsDataAccessModule } from '@hcworkspace/hcui/takeof
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { DxDataGridModule } from 'devextreme-angular/ui/data-grid';
 import { CustomItemGridConfigFactory } from './components/custom-item-grid/configuration/custom-item-grid-config-factory';
 import { CustomItemGridComponent } from './components/custom-item-grid/custom-item-grid.component';
@@ -18,6 +18,7 @@ import { CreateCustomItemPanelComponent } from './components/create-custom-item-
 import { CreateCustomItemDetailComponent } from './components/create-custom-item-detail/create-custom-item-detail.component';
 import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
 import { HcuiWbsFeatureModule, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
+import { MepNoDataPlaceholderComponent} from '@hcworkspace/shared/user-interface/mep-no-data-placeholder';
 
 @NgModule({
   imports: [
@@ -34,7 +35,8 @@ import { HcuiWbsFeatureModule, WbsSelectComponent } from '@hcworkspace/hcui/wbs/
     TranslocoLocaleModule,
     HcuiTakeoffAutomaticFittingsFeatureModule,
     HcuiWbsFeatureModule,
-    WbsSelectComponent
+    WbsSelectComponent,
+    MepNoDataPlaceholderComponent
   ],
   declarations: [
     CustomItemsTakeoffSearchComponent,

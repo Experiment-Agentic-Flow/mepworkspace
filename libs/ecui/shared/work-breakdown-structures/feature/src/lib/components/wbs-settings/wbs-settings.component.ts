@@ -3,16 +3,18 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import {
   WbsTypeClients,
-  HierarchyLevel,
-  WbsCreationComponentConsts,
-  WbsSettingsVM,
   WbsHierarchy, 
   WbsType,
   WbsLoadSaveService,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { 
+  HierarchyLevel,
+  WbsCreationComponentConsts,
+  WbsHierarchySettings,
+} from '../../wbs-model';
 import {
   BaseModalData,
   BsSimpleModalComponent,
@@ -58,13 +60,13 @@ export class WbsSettingsComponent implements OnInit, OnDestroy {
   private ngUnsubscrbe = new Subject<void>();
   private translationLanguageChanged: TranslationLanguageChanged;
 
-  @Input('wbsSettingsData') set setWbsSettingsData(value: WbsSettingsVM) {
+  @Input('wbsSettingsData') set setWbsSettingsData(value: WbsHierarchySettings) {
     if (value != undefined) {
       this.loadWbsSettingsData(value, false);
     }
   }
 
-  loadWbsSettingsData(value: WbsSettingsVM, isValidateBlur: boolean) {
+  loadWbsSettingsData(value: WbsHierarchySettings, isValidateBlur: boolean) {
     this.wbsHierarchy = value.wbsHierarchy;
     this.wbsTypes = value.wbsTypes;
     this.duplicatedName = undefined;

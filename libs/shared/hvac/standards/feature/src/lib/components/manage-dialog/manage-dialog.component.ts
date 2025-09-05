@@ -2,7 +2,7 @@ import { Component, Input } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { NgClass, NgIf, NgFor } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { featureScopeFactory } from '../../transloco.scope';
 

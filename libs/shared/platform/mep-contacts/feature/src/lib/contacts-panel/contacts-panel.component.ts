@@ -1,8 +1,8 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-contacts-panel',
@@ -12,6 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 })
 export class ContactsPanelComponent{
   private currentSelectedContact: Contact;
+  @ViewChild('companyInput') companyInput: ElementRef<HTMLInputElement>;
 
   @Input() isSpinnerVisible: boolean;
   @Input() isPanelOpen: boolean;
@@ -120,6 +121,7 @@ export class ContactsPanelComponent{
     } else {
       this.dialogResult(this.reset.bind(this), false);
     }
+    this.focusCompanyInput();
   }
 
   private resetAndPatch() {
@@ -151,6 +153,12 @@ export class ContactsPanelComponent{
     this.saveContact.emit(contact);
   }
 
+  private focusCompanyInput(): void {
+    if (this.companyInput?.nativeElement) {
+      this.companyInput.nativeElement.focus();
+    }
+  }
+
   private getContactFromForm(): Contact {
     return {
       id: this.getFormValue('id'),
@@ -176,10 +184,10 @@ export class ContactsPanelComponent{
     this.contactForm = this.formBuilder.group({
       id: [],
       firstName: [],
-      lastName: ['', [this.whitespaceValidator]],
+      lastName: [],
       email: ['', [Validators.email]],
       phoneNumber: [],
-      company: [],
+      company: ['', [this.whitespaceValidator]],
       addressLine1: [],
       addressLine2: [],
       city: [],
@@ -203,11 +211,15 @@ export class ContactsPanelComponent{
     return this.contactForm.get('email');
   }
 
-  public get showWarningForInvalidLastName() {
-    return this.lastName.invalid && this.isOnSubmit;
+  public get company() {
+    return this.contactForm.get('company');
   }
 
   public get showWarningForInvalidEmail() {
     return this.email.invalid && this.isOnSubmit;
+  }
+
+  public get showWarningForInvalidCompany() {
+    return this.company.invalid && this.isOnSubmit;
   }
 }

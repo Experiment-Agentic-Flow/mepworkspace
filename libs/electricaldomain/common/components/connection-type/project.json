@@ -1,5 +1,5 @@
 {
-  "name": "connection-type",
+  "name": "electricaldomain-common-components-connection-type",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/electricaldomain/common/components/connection-type/src",
   "prefix": "lib",

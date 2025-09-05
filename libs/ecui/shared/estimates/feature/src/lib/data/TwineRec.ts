@@ -168,15 +168,19 @@ export abstract class TwineRec implements ViewRec {
     const newType = typeof newValue;
 
     // was there a change actually made?
-    if (oldValue === newValue) return false;
+    if (oldValue === newValue) 
+      return false;
 
     // user should not be able to do this
-    if (newValue === undefined) return false;
+    if (newValue == undefined) 
+      return false;
 
     // was there a change actually made (if we treat undefined original value as default type value)?
-    if (oldValue === undefined) {
-      if (newValue === 0 || newValue === '' || newValue === false) return false;
+    if (oldValue == undefined) {
+      if (newValue === 0 || newValue === '' || newValue === false) 
+        return false;
     }
+    
     this.setFieldValue(fieldName, newValue);
 
     if (this.fieldChangeRequiresRecalc(fieldName)) {

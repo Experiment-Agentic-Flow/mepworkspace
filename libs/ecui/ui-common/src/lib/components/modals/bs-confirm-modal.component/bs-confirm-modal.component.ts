@@ -32,7 +32,6 @@ export class BsConfirmModalComponent extends BsBaseModal {
 
   @Input() showInput = true;
   @Input() placeHolder: string;
-  @Input() title: string;
   @Input() isInputLabel = false;
 
   inputLabel: string;

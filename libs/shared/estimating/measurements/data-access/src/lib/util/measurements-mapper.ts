@@ -15,7 +15,7 @@ export class MeasurementsMapper {
    * - annotation groups that are not of type takeoff are ignored;
    * - if there are multiple annotation groups from the same multi-page run, a single measurement is returned the run.
    */
-  fromAnnotationGroups(annotationGroups: AnnotationGroup[]): Measurement[] {
+  fromAnnotationGroups(annotationGroups: AnnotationGroup[], workspaceNamesById: Record<string, string>): Measurement[] {
     const measurements: Measurement[] = [];
 
     annotationGroups.forEach((group) => {
@@ -48,6 +48,7 @@ export class MeasurementsMapper {
         layerId: group.annotations[0].layerId,
         length: qty.totalLength,
         userName: group.user?.name,
+        workspaceNames: group.workspaceId ? [workspaceNamesById[group.workspaceId]] : [],
       });
     });
 

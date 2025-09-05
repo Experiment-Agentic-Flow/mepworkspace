@@ -5,8 +5,8 @@ import { UnitDto, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access
 import { CommandState, ModalAdapter, SnackbarService, ViewColumnInfo, ViewGroupRow, ViewRow, ViewState } from '@hcworkspace/ecui/ui-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SpreadsheetClipboard, } from '@hcworkspace/ecui/ui-common';
 import { throwError } from 'rxjs';
 import { Estimate } from '../../../data/Estimate';

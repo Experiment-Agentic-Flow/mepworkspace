@@ -1,54 +1,59 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
-import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, Validators } from '@angular/forms';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { Subject } from 'rxjs';
-import { DrawingsRenameReviewGridExtensionMethods } from '../../configuration/drawing-rename-review-grid-extension-methods';
 import { take, takeUntil } from 'rxjs/operators';
+import { DrawingsRenameReviewGridExtensionMethods } from '../../configuration/drawing-rename-review-grid-extension-methods';
 
 @Component({
   selector: 'mep-auto-rename-edit-cell-template',
   templateUrl: 'auto-rename-result-edit-cell-template.component.html',
   styleUrls: ['./auto-rename-result-edit-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class AutoRenameResultEditCellTemplateComponent extends BaseCellTemplateComponent implements OnInit, OnDestroy {
   extensionMethods: DrawingsRenameReviewGridExtensionMethods;
   isGroupingApplied: boolean;
-  renameDrawingForm: FormGroup;
+  renameDrawingForm: FormGroup<{
+    numberText: FormControl<string>;
+    drawingName: FormControl<string>;
+  }>;
 
   private readonly unsubscribe$ = new Subject<void>();
 
-  constructor(private formBuilder: FormBuilder, private cd: ChangeDetectorRef) {
+  constructor(private cd: ChangeDetectorRef) {
     super();
   }
 
   ngOnInit(): void {
-    this.renameDrawingForm = this.formBuilder.group({
-      drawingName: [
-        '',
-        {
-          validators: [Validators.required, this.emptyNameValidator],
-        },
-      ],
+    this.renameDrawingForm = new FormGroup({
+      numberText: new FormControl(''),
+      drawingName: new FormControl('', {
+        validators: [Validators.required, this.emptyNameValidator],
+      }),
     });
     this.renameDrawingForm.statusChanges.pipe(takeUntil(this.unsubscribe$)).subscribe(() => this.cd.markForCheck());
   }
 
   onSaveButtonClicked(cell: any) {
-    const drawingNameControl = this.renameDrawingForm.get('drawingName');
-    const currentEditedCell = cell;
-    if (drawingNameControl.valid) {
+    const drawingNameControl = this.renameDrawingForm.controls.drawingName;
+    const numberTextControl = this.renameDrawingForm.controls.numberText;
+    const currentEditedRow = cell;
+    const drawingName = drawingNameControl.value?.trim();
+    const numberText = numberTextControl.value?.trim();
+
+    if (this.renameDrawingForm.valid) {
       this.extensionMethods
-        .checkIfNameIsUnique(drawingNameControl)
+        .checkIfNameAndNumberIsUnique(drawingNameControl, numberTextControl)
         .pipe(take(1), takeUntil(this.unsubscribe$))
         .subscribe((result) => {
           if (result) {
             drawingNameControl.setErrors(result);
           } else {
             drawingNameControl.setErrors(null);
-            this.extensionMethods.saveNewDrawingName(currentEditedCell, drawingNameControl.value);
-            currentEditedCell.component.closeEditCell();
+            this.extensionMethods.saveNewDrawingNameAndNumber(currentEditedRow, drawingName, numberText);
+            currentEditedRow.component.closeEditCell();
           }
         });
     }

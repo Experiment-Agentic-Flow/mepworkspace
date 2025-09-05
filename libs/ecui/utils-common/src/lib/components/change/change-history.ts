@@ -1,5 +1,5 @@
 import { EventEmitter } from "@angular/core";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { FormatParse } from '../localization/formatparse';
 import { Undefined } from '../field/undefined';
 import { ChangeHistoryRow, ChangeHistoryRowEntry, ChangeHistoryRowSection } from '@hcworkspace/ecui/utils-common-model';

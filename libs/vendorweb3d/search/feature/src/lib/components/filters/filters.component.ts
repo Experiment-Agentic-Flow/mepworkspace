@@ -31,6 +31,8 @@ export class FiltersComponent implements OnInit, OnDestroy {
     materials: [],
     installTypes: [],
     productTypes: [],
+    materialSchedule: [],
+    pressureClass: [],
   };
   readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
   private unsubscribe = new Subject<void>();
@@ -108,8 +110,8 @@ export class FiltersComponent implements OnInit, OnDestroy {
   private createFilterItems(capitalizedKey: string, items: SubFiltersItem[]): FilterItem[] {
     const data: FilterItem[] = items.map((item: SubFiltersItem) => ({
       key: item.value,
-      field: item.value,
-      value: `${capitalizedKey}: ${item.value}`,
+      field: item.name,
+      value: `${capitalizedKey}: ${item.name}`,
     }));
 
     data.sort((a, b) => a.field.localeCompare(b.field));

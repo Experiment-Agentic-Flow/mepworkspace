@@ -5,7 +5,7 @@
     "deleteDistributorSuccess": "Successfully removed supplier",
     "deleteDistributorFailure": "Failed to remove supplier",
     "loadContactsFailure": "Failed to load contacts",
-    "loadDistributorsFailure": "Failed to load suppliers",
+    "loadDistributorsFailure": "An error occurred, please try again later. If the error continues please contact Trimble to check your account is configured correctly for Supplier Pricing",
     "deleteTooltip": "Remove Supplier",
     "disableDeleteTooltip": "Select a supplier to remove",
     "disableDeleteTooltipOnSubmittedStatus": "Submitted suppliers cannot be removed",

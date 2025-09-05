@@ -54,7 +54,7 @@ export class NotificationsDotnetCoreService {
   constructor(
     private authenticateApi: AuthenticateApi,
     private logger: Logger,
-    @Inject(NOTIFICATIONS_DOTNET_CORE_BASE_URI) private notificationsDotnetCoreBaseURI,
+    @Inject(NOTIFICATIONS_DOTNET_CORE_BASE_URI) private notificationsDotnetCoreBaseURI
   ) {}
 
   startConnection() {
@@ -115,7 +115,7 @@ export class NotificationsDotnetCoreService {
     });
 
     this.connection.onclose((err) => {
-      this.logger.error('Notifications .NET Core connection closed', err);
+      this.logger.warn('Notifications .NET Core connection closed', err);
       this.cleanup();
 
       this.retryConnection();

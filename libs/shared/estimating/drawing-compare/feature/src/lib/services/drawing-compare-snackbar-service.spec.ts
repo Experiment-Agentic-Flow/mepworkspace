@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DrawingCompareSnackbarService } from './drawing-compare-snackbar-service';
 
 describe('DrawingCompareSnackbarService', () => {

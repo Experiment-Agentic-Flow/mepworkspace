@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnDestroy, OnInit, Output, Signal } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatTableModule } from '@angular/material/table';
 import { SupplyEntity, SupplyFacade, ViewSupply, fetchVoltageDropSettingsOptions, setVoltageDropSettings } from '@hcworkspace/electricaldomain/supply/data-access';
-import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { calcVoltageDropLimitPercent, calcVoltageDropMinVoltageLimit, calcVoltageDropVoltageLimit, decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
@@ -30,12 +30,11 @@ interface LimitsPercentTable {
 }
 
 @Component({
-  selector: 'mep-supply-voltagedrop-setting',
-  templateUrl: './supply-voltagedrop-setting.component.html',
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatChipsModule, MatTableModule, TranslocoDirective],
-  styleUrls: ['./supply-voltagedrop-setting.component.scss', '../../../../../../common/styles/common.styles.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+    selector: 'mep-supply-voltagedrop-setting',
+    templateUrl: './supply-voltagedrop-setting.component.html',
+    imports: [CommonModule, FormsModule, MatChipsModule, MatTableModule, TranslocoDirective],
+    styleUrls: ['./supply-voltagedrop-setting.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 
 export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
@@ -50,6 +49,8 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
   nominalSinglePhaseVoltage: number | undefined;
   nom1pVoltage$: Observable<number| undefined>;
   subscriptions: Array<Subscription> = [] ;
+
+  isInputEnabledSignal: Signal<boolean>;
 
   @Output() changeIsValidVoltageLimitPercent = new EventEmitter();
   suppressUDErrorMessage : boolean = false;
@@ -87,6 +88,7 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     this.otherVoltage = 0;
     this.voltageDropChips = null;
     this.nom1pVoltage$ = supplyFacade.nominalSinglePhaseVoltage$;
+    this.isInputEnabledSignal = supplyFacade.inputEnabledSignal;
 
     this.initializeFormating();
 

@@ -1,10 +1,9 @@
 import { Injectable } from '@angular/core';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';
-import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { BlendedRateTableLoadError, BlendedRateTablesLoaded, CrewLoadError, CrewsLoaded, LabEqDbsFacade, RateTablesLoaded, RateTablesLoadError, TradesLoaded, TradesLoadError } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { combineLatest, merge, Observable, throwError, zip } from 'rxjs';
 import { filter, mapTo, switchMap, switchMapTo, take, tap } from 'rxjs/operators';
-import * as LabEqActions from 'libs/ecui/shared/labor-equip-databases/data-access/src/lib/+state/labeqdb.actions';
 
 @Injectable({
   providedIn: 'root',
@@ -41,10 +40,10 @@ export class DatabaseTablesResolver  {
     });
    
    const success$ = zip(
-    this.actions$.pipe(ofType(LabEqActions.TradesLoaded)),
-    this.actions$.pipe(ofType(LabEqActions.CrewsLoaded)),
-    this.actions$.pipe(ofType(LabEqActions.BlendedRateTablesLoaded)),
-    this.actions$.pipe(ofType(LabEqActions.RateTablesLoaded))
+    this.actions$.pipe(ofType(TradesLoaded)),
+    this.actions$.pipe(ofType(CrewsLoaded)),
+    this.actions$.pipe(ofType(BlendedRateTablesLoaded)),
+    this.actions$.pipe(ofType(RateTablesLoaded))
   ).pipe(switchMapTo(combineLatest([this.labEqDbFacade.tradesLoaded$, this.labEqDbFacade.crewsLoaded$, this.labEqDbFacade.blendedRateTablesLoaded$, this.labEqDbFacade.rateTablesLoaded$])),
     filter(([tradesLoaded, crewsLoaded, blendedRateTableLoded, ratetablesLoaded]) => tradesLoaded && crewsLoaded && blendedRateTableLoded && ratetablesLoaded),
 
@@ -52,10 +51,10 @@ export class DatabaseTablesResolver  {
   );
 
   const error$ = merge(
-    this.actions$.pipe(ofType(LabEqActions.TradesLoadError)),
-    this.actions$.pipe(ofType(LabEqActions.CrewLoadError)),
-    this.actions$.pipe(ofType(LabEqActions.BlendedRateTableLoadError)),
-    this.actions$.pipe(ofType(LabEqActions.RateTablesLoadError))
+    this.actions$.pipe(ofType(TradesLoadError)),
+    this.actions$.pipe(ofType(CrewLoadError)),
+    this.actions$.pipe(ofType(BlendedRateTableLoadError)),
+    this.actions$.pipe(ofType(RateTablesLoadError))
   ).pipe(switchMapTo(combineLatest([this.labEqDbFacade.tradesError$, this.labEqDbFacade.crewsError$, this.labEqDbFacade.blendedRateTableError$, this.labEqDbFacade.rateTableError$])),
     filter(([tradesError, crewsError, blendedRateTableError, ratetablesError]) => tradesError || crewsError || blendedRateTableError || ratetablesError),
     mapTo(true)

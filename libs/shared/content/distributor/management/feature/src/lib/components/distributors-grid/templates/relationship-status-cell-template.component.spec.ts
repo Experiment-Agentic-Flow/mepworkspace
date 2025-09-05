@@ -1,5 +1,5 @@
 import { waitForAsync, TestBed } from '@angular/core/testing';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { RelationshipStatusCellTemplateComponent } from './relationship-status-cell-template.component';
 import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
 

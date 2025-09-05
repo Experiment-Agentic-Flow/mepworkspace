@@ -63,9 +63,7 @@
           "apps/quick-adds-assistant/src/styles.scss"
         ],
         "stylePreprocessorOptions": {
-          "includePaths": [
-            "apps/quick-adds-assistant/src/styles"
-          ]
+          "includePaths": ["apps/quick-adds-assistant/src/styles"]
         },
         "scripts": [],
         "vendorChunk": true,
@@ -156,9 +154,7 @@
           "buildOptimizer": true
         }
       },
-      "outputs": [
-        "{options.outputPath}"
-      ],
+      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": ""
     },
     "serve": {
@@ -179,7 +175,8 @@
         "prod": {
           "buildTarget": "quick-adds-assistant:build:prod"
         }
-      }
+      },
+      "continuous": true
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
@@ -191,23 +188,14 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "apps/quick-adds-assistant/jest.config.ts",
-        "tsConfig": "apps/quick-adds-assistant/tsconfig.app.json",
-        "assets": [
-          "apps/quick-adds-assistant/src/favicon.ico",
-          "apps/quick-adds-assistant/src/assets"
-        ]
+        "assets": ["apps/quick-adds-assistant/src/favicon.ico", "apps/quick-adds-assistant/src/assets"]
       },
-      "outputs": [
-        "{workspaceRoot}/testreports/quick-adds-assistant"
-      ]
+      "outputs": ["{workspaceRoot}/testreports/quick-adds-assistant"]
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "apps/quick-adds-assistant/**/*.ts",
-          "apps/quick-adds-assistant/**/*.html"
-        ]
+        "lintFilePatterns": ["apps/quick-adds-assistant/**/*.ts", "apps/quick-adds-assistant/**/*.html"]
       }
     }
   }

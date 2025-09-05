@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { WbsGridColumnDefinition } from './wbs-grid-column-definition';
-import { TranslocoService } from '@ngneat/transloco';
-import { TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
+import { TRANSLOCO_SCOPE } from '@jsverse/transloco';
 import { BehaviorSubject } from 'rxjs';
 
 describe('WbsGridColumnDefinition', () => {

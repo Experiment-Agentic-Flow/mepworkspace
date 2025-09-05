@@ -1,27 +1,17 @@
-import { createAction, props } from '@ngrx/store';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { createActionGroup, props } from '@ngrx/store';
 import { CopyJobRequest } from '../models/copy-job-request';
 import { CopyJobResult } from '../models/copy-job-result';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 
-export enum JobsActionTypes {
-  CopyJob = '[Jobs] Copy Job',
-  CopyJobSuccess = '[Jobs] Copy Job Success',
-  CopyJobFailure = '[Jobs] Copy Job Failure',
-  setIsOnEditJob = '[Jobs] Set Is On Edit Job',
-  manageJobWithNewProject = '[Job] Manage Job With New Project',
-}
+export const LIVECOUNT_JOBS_ACTIONS_SOURCE = 'Jobs';
 
-export const copyJob = createAction(JobsActionTypes.CopyJob, props<{ payload: CopyJobRequest }>());
-
-export const copyJobSuccess = createAction(JobsActionTypes.CopyJobSuccess, props<{ payload: CopyJobResult }>());
-
-export const copyJobFailure = createAction(JobsActionTypes.CopyJobFailure, props<{ error: any }>());
-
-export const setIsOnEditJob = createAction(JobsActionTypes.setIsOnEditJob, props<{ isOnEditJob: boolean }>());
-
-export const manageJobWithNewProject = createAction(
-  JobsActionTypes.manageJobWithNewProject,
-  props<{ pendingJob: Estimate }>()
-);
-
-export const failedProjectCreationFromManageJob = createAction('[Estimates] Failed Project Creation From Manage Job');
+export const LivecountJobsActions = createActionGroup({
+  source: LIVECOUNT_JOBS_ACTIONS_SOURCE,
+  events: {
+    'Copy Job': props<{ payload: CopyJobRequest }>(),
+    'Copy Job Success': props<{ payload: CopyJobResult }>(),
+    'Copy Job Failure': props<{ error: any }>(),
+    'Set Is On Edit Job': props<{ isOnEditJob: boolean }>(),
+    'Manage Job With New Project': props<{ pendingJob: Estimate }>(),
+  },
+});

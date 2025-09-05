@@ -15,7 +15,7 @@ import * as DrawingsActions from '@hcworkspace/shared/estimating/drawings/data-a
 import { EstimateActions, EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
@@ -114,11 +114,11 @@ describe('Orchestration effects', () => {
     });
   });
 
-  it('should redirect to drawings when the selectEstimateSuccess action is dispatched', () => {
+  it('should redirect to drawings when the loadAndSelectEstimateSuccess action is dispatched', () => {
     const router = TestBed.inject(Router);
     jest.spyOn(router, 'navigate');
 
-    actions$ = hot('--a', { a: EstimateActions.selectEstimateSuccess({ estimate: <Estimate>{ id: 'id' } }) });
+    actions$ = hot('--a', { a: EstimateActions.loadAndSelectEstimateSuccess({ estimate: <Estimate>{ id: 'id' } }) });
     const subject = TestBed.inject(OrchestrationEffects);
 
     subject.navigateFromEstimateSelectedToDrawings$.subscribe(() => {
@@ -196,9 +196,9 @@ describe('Orchestration effects', () => {
   describe('selectOrCreateEstimate$', () => {
     it(`should dispatch ${LayersActions.initializeEstimateTree}
           and ${AnnotationsActions.updateCurrentAdderOrElevationValue}
-          actions on ${EstimateActions.selectEstimateSuccess}`, () => {
+          actions on ${EstimateActions.loadAndSelectEstimateSuccess}`, () => {
       actions$ = hot('a', {
-        a: EstimateActions.selectEstimateSuccess({
+        a: EstimateActions.loadAndSelectEstimateSuccess({
           estimate: <Estimate>{ id: 'some-id' },
         }),
       });

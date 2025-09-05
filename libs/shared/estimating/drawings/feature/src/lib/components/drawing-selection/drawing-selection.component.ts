@@ -1,7 +1,7 @@
 import { Component, Input, EventEmitter, Output, input, computed, inject, WritableSignal, signal, ViewChild, ElementRef } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-drawing-selection',
@@ -31,14 +31,33 @@ export class DrawingSelectionComponent {
     }
     return this.drawingsFacade.allActiveDrawings().find((x) => x.id === selectedId);
   });
-
   readonly filteredSortedDrawings = computed<Drawing[]>(() => {
     const allDrawings = this.drawingsFacade.allActiveDrawings();
-    const searchText = this.drawingSearchText()?.toLowerCase();
+    const searchText = this.drawingSearchText()?.toLowerCase() || '';
+    const filteredDrawings = allDrawings.filter((drawing) => {
+      // Search in individual properties
+      if (drawing.name.toLowerCase().includes(searchText) ||
+          (drawing.numberText && drawing.numberText.toLowerCase().includes(searchText))) {
+        return true;
+      }
 
-    const filteredDrawings = allDrawings.filter((drawing) =>
-      drawing.name.toLowerCase().includes(searchText.toLowerCase())
-    );
+      // Searching with the pattern "{numberText} - {name}"
+      if (searchText.includes("-")) {
+        const parts = searchText.split("-").map(part => part.trim());
+
+        if (parts.length >= 2 && drawing.numberText) {
+          const numberPart = parts[0];
+          const namePart = parts.slice(1).join("-");
+
+          if (drawing.numberText.toLowerCase().includes(numberPart) &&
+              drawing.name.toLowerCase().includes(namePart)) {
+            return true;
+          }
+        }
+      }
+
+      return false;
+    });
 
     return filteredDrawings;
   });

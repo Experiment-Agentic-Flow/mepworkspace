@@ -1,20 +1,26 @@
 import { Injectable } from '@angular/core';
 import { AssemblyType, Catalog, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, Origin } from '@hcworkspace/takeoff/estimate/model';
 import { Guid } from 'guid-typescript';
 import { combineLatest } from 'rxjs';
 import { map, switchMap, take } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
-
+import { ContentProviderFactory } from './content-provider.factory';
 @Injectable({
   providedIn: 'root',
 })
 export class TakeoffContentService {
-  constructor(private estimateTakeoffFacade: EstimateTakeoffFacade, private stateService: StateService) {}
+  constructor(
+    private estimateTakeoffFacade: EstimateTakeoffFacade, 
+    private estimatesApi: EstimatesApi,
+    private drawingsApi: DrawingsApi,
+    private contentProviderFactory: ContentProviderFactory,
+  ) {}
 
   prepareContentForTakeoff(contentItemId: string, catalog: Catalog) {
-    const contentProvider$ = this.stateService.contentProviders$.pipe(
+    const contentProvider$ = this.contentProviderFactory.contentProviders$.pipe(
       take(1),
       map((providers) =>
         providers.find(
@@ -24,7 +30,7 @@ export class TakeoffContentService {
       )
     );
 
-    combineLatest([this.stateService.selectedEstimateId$, this.stateService.selectedDrawing$, contentProvider$])
+    combineLatest([this.estimatesApi.selectedEstimateId$, this.drawingsApi.selectedDrawing$, contentProvider$])
       .pipe(
         take(1),
         switchMap(([selectedEstimateId, selectedDrawing, contentProvider]) => {

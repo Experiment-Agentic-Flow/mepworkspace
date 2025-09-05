@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DevExtremeModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';

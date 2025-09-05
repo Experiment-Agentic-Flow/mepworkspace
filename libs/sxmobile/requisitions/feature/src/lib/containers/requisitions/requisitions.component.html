@@ -1,28 +1,45 @@
 <div [mepSpinner]="showSpinner" mepSpinnerSize="large"></div>
-<div class="requisitions-page-container">
-  <div class="d-flex justify-content-between quick-list-header">
-    <h1 class="page-title">Requisitions</h1>
+<div class="header-container">
+  <div class="requisitions-summary-header">
+    <h4 [ngClass]="displayHeaderContent ? 'left-align-title' : 'middle-align-title'">Requisitions</h4>
   </div>
-  <div class="requisition-tabs-container position-relative">
-    <div class="nav nav-tabs">
-      <div class="nav-item cursor-pointer" *ngFor="let tab of tabs">
-        <div class="nav-link" [class.active]="tab.id === activeTabId" (click)="onTabChange(tab.id)">
-          {{ tab.label }}
-        </div>
-      </div>
+  <div class="project-dropdown" *ngIf="displayHeaderContent">
+    <mep-button 
+      class="button-container" 
+      [buttonText]="'Project: ' + selectedProject?.projectName" 
+      [iconClass]="{'icon-folder-outline-white' : !!isDropDownOpen, 'icon-folder-outline-black' : !isDropDownOpen}"
+      (click)="toggleDropdown($event)" 
+      [isToggleBtn]="true"
+      [active]="isDropDownOpen">
+      <span [ngClass]="isDropDownOpen ? 'icon icon-chevron-up-white icon-smallest d-inline-flex' : 'icon icon-chevron-down-black icon-smallest d-inline-flex'"></span>
+    </mep-button>
+    <div class="dropdown-body-container" *ngIf="isDropDownOpen">
+      <span class="dropdown-list-text" *ngFor="let project of projects" (click)="selectItem(project)" [ngClass]="{'selected': project === selectedProject}">
+          {{ project.projectName }}
+      </span>
     </div>
-    <div class="tab-content">
-      <ng-container *ngIf="!showSpinner && (requisitionItems$ | async)?.items?.length; else noData">
+  </div>
+  <div class="modus-tab-container">
+    <modus-tabs [tabs]="tabs" size="medium" (tabChange)="onTabChange($event)" [ngClass]="{'disabled': showSmallSpinner}"></modus-tabs>
+  </div>
+</div>
+<div class="page-container">
+  <div class="requisition-tabs-container position-relative">
+    <div class="tab-content" (scroll)="onScroll($event)">
+      <!-- Data State -->
+      <div *ngIf="!hasFailed && requisitionItems?.items?.length">
+        <div class="items-header">
+          {{ requisitionItems.totalItems || 0 }} items
+        </div>
         <mep-card
           [showBorders]="false"
           [navOnClick]="true"
           class="custom-card"
           [isHeaderHidden]="true"
-          *ngFor="let requisition of (requisitionItems$ | async)?.items"
+          *ngFor="let requisition of requisitionItems?.items"
         >
-
           <ng-template #bodyTemplate>
-            <div class="custom-card-body box-shadow-none" (mousedown)="onItemClick(requisition?.id)">
+            <div class="custom-card-body" (mousedown)="onItemClick(requisition?.id)">
               <div class="d-flex flex-row justify-content-between">
                 <div class="flex-column w-100">
                   <div class="item-top-info d-flex justify-content-between ">
@@ -37,23 +54,23 @@
                   <h5 class="item-name d-flex justify-center align-items-center">
                     {{ requisition.requisitionName }}
                     <span class="badge badge-text-tertiary"
-                          [ngClass]="{'badge-dark': activeTabName === RequisitionStatuses.Submitted,
-                        'badge-success': activeTabName === RequisitionStatuses.Approved,
-                        'badge-danger': activeTabName === RequisitionStatuses.Rejected}">
+                          [ngClass]="{'badge-dark': requisition.status === RequisitionStatuses.Submitted,
+                        'badge-success': requisition.status === RequisitionStatuses.Approved,
+                        'badge-danger': requisition.status === RequisitionStatuses.Rejected}">
                     {{ requisition.status }}
                   </span>
                   </h5>
                   <div class="item-description-container flex-column d-flex">
+                    <div class="item-description align-items-center d-flex font-weight-bold"
+                         *ngIf="requisition?.formattedAddress?.length">
+                      <span class="icon icon-marker icon-smallest d-inline-flex"></span>
+                      <span class="item-description-label">Deliver to:</span>
+                      <span class="item-description-value">{{ requisition.formattedAddress }}</span>
+                    </div>
                     <div class="item-description align-items-center d-flex font-weight-bold">
                       <span class="icon icon-calendar-outline icon-smallest d-inline-flex"></span>
                       <span class="item-description-label">Need by date: </span>
                       <span class="item-description-value">{{ requisition.needByDate | date: 'MM/dd/yyyy' }}</span>
-                    </div>
-                    <div class="item-description align-items-center d-flex font-weight-bold"
-                         *ngIf="requisition?.formattedAddress?.length">
-                      <span class="icon icon-marker icon-smallest d-inline-flex"></span>
-                      <span class="item-description-label">Address:</span>
-                      <span class="item-description-value">{{ requisition.formattedAddress }}</span>
                     </div>
                     <div class="item-description d-flex font-weight-bold"
                          *ngIf="requisition?.comment?.length">
@@ -69,10 +86,15 @@
                 <h3 class="list-description-text">Items ({{ requisition?.items.length ?? '' }})</h3>
                 <div class="requisition-items d-flex flex-nowrap">
                   <ng-container *ngFor="let requisitionItem of requisition?.items">
+                    <div class="skeleton-loader-wrapper" *ngIf="!productImageLoadStateMap[requisitionItem.id]">
+                      <mep-skeleton-image-loader width="56px" height="56px"></mep-skeleton-image-loader>
+                    </div>
                     <img
                       [src]="requisitionItem?.thumbnail || '/assets/images/placeholder-image.svg'"
                       alt="Product Image"
                       class="img-fluid"
+                      [ngClass]="{ 'hide-product-img': !productImageLoadStateMap[requisitionItem.id] }"
+                      (load)="setImageLoadedState(requisitionItem.id)"
                     />
                   </ng-container>
                 </div>
@@ -80,21 +102,23 @@
             </div>
           </ng-template>
         </mep-card>
-      </ng-container>
-
-      <ng-template #noData>
-        <div class="no-data-text d-flex align-items-center flex-column mt-5">
-          There is no Requisitions yet.
-        </div>
-      </ng-template>
+        <div class="spinner-container" [mepSpinner]="showSmallSpinner" mepSpinnerSize="medium"></div>
+      </div>
+      <!-- No Data State -->
+      <div class="no-data-text d-flex align-items-center flex-column" *ngIf="!hasFailed && !requisitionItems?.items?.length && !showSpinner && !showSmallSpinner">
+        <i class="d-inline-block icon icon-clipboard-outline"></i>
+        <span class="bold-empty-list-text">This list is empty.</span> 
+        <br>
+        <span class="empty-list-text">Requisitions will appear once they match the selected status. Check back later to see updates.</span>
+      </div>
+      <!-- Error State -->
+      <div *ngIf="hasFailed" class="error-container">
+        <span [ngClass]="icon-cancel-circle-outline"></span>
+        <div class="error-message">Oops, something went wrong</div>
+        <button class="reload-button theme-button-primary-outline align-items-center d-flex" (click)="reloadPage()">
+          Reload the page
+        </button>
+      </div>
     </div>
   </div>
-  <ng-container
-    *ngIf="(requisitionItems$ | async)?.items?.length && (requisitionItems$ | async)?.totalItems > (requisitionItems$ | async)?.items?.length">
-    <modus-pagination [activePage]="paginationDetails?.pageNumber"
-                      [maxPage]="(requisitionItems$ | async)?.totalPages"
-                      min-page="1"
-                      (pageChange)="onPageChange($event)"></modus-pagination>
-
-  </ng-container>
 </div>

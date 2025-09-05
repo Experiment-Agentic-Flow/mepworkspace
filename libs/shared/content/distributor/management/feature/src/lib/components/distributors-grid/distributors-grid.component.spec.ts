@@ -8,7 +8,7 @@ import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
 import { ComponentFixture, TestBed, fakeAsync, tick, waitForAsync } from '@angular/core/testing';
 import { EMPTY, Subject, concat, of } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 
 import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -352,7 +352,7 @@ describe('DistributorsGridComponent', () => {
       tick(100);
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
 
-      expect(toastService.error).toHaveBeenCalledWith('Failed to load distributors');
+      expect(toastService.error).toHaveBeenCalledWith('Failed to load distributors', 'toastError', 4000);
       expect(mepGrid.gridOptions.noDataInfoGraphic).toEqual({
         imageSrc: 'assets/estimation/images/sad-faces.svg',
         title: 'Title',

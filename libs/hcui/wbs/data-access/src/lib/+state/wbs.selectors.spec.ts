@@ -1,4 +1,4 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
@@ -14,7 +14,7 @@ describe('Wbs Selectors', () => {
     {
       forestId: 'testForest',
       id: '1234',
-      industry: DiscriminatorIndustry.Electrical,
+      industry: Industry.Electrical,
       region: 'US',
       treeId: '1',
       treeName: 'FirstTestTree',
@@ -24,7 +24,7 @@ describe('Wbs Selectors', () => {
     {
       forestId: 'testForest2',
       id: '4567',
-      industry: DiscriminatorIndustry.Mechanical,
+      industry: Industry.Mechanical,
       region: 'US',
       treeId: '3',
       treeName: 'Work Breakdown',
@@ -127,7 +127,7 @@ describe('Wbs Selectors', () => {
       <any>{
         forestId: 'testForest',
         id: '1234',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         region: region,
         treeId: '1',
         treeName: 'treeName',
@@ -312,7 +312,7 @@ describe('Wbs Selectors', () => {
       name: 'Area',
       treeName: 'wbs3',
       forestId: 'forestId',
-      industry: DiscriminatorIndustry.Electrical,
+      industry: Industry.Electrical,
     };
     const storeState = {
       workBreakdownStructures: { selectedCategory: expectedSelectedCategory },
@@ -340,7 +340,7 @@ describe('Wbs Selectors', () => {
       <any>{
         forestId: 'testForest',
         id: '1234',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         region: region,
         treeId: '1',
         treeName: 'treeName1',
@@ -349,7 +349,7 @@ describe('Wbs Selectors', () => {
       <any>{
         forestId: 'testForest',
         id: '67889',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         region: region,
         treeId: '1',
         treeName: 'treeName2',
@@ -404,7 +404,7 @@ describe('Wbs Selectors', () => {
           activeNodes: activeNodes,
           deletedNodes: deletedNodes,
         },
-      }
+      };
 
       const expectedWbsNodes = [
         { id: '7', nodeName: 'a  b    c    d  e' },

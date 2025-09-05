@@ -3,7 +3,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
-import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -12,12 +12,11 @@ import { BoardDiversityOptions, Diversity, DiversityBreakdownByPhaseOptions, Div
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'mep-db-diversity',
-  standalone: true,
-  imports: [CommonModule, FormsModule, MatChipsModule, TranslocoDirective],
-  templateUrl: './distributionboard-diversity.component.html',
-  styleUrls: ['./distributionboard-diversity.component.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    selector: 'mep-db-diversity',
+    imports: [CommonModule, FormsModule, MatChipsModule, TranslocoDirective],
+    templateUrl: './distributionboard-diversity.component.html',
+    styleUrls: ['./distributionboard-diversity.component.scss'],
+    schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class DistributionboardDiversityComponent {
   static validationGroup: string = CommonConstants.Diversity;
@@ -35,7 +34,7 @@ export class DistributionboardDiversityComponent {
   readonly thirdHarmonicL2InputName: string = CommonConstants.thirdHarmonicL2;
   readonly thirdHarmonicL3InputName: string = CommonConstants.thirdHarmonicL3;
 
-  isInputEnabledSignal: Signal<Boolean>;
+  isInputEnabledSignal: Signal<boolean>;
   
   diversityOptions$: Observable<DiversityOptions | undefined>;
   

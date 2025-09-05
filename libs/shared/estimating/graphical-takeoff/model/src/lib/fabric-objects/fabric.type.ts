@@ -13,4 +13,5 @@ export enum MiscFabricType {
   polyVertex = 'polyVertex',
   text = 'text',
   outline = 'outline',
+  selectionRectangle = 'selectionRectangle',
 }

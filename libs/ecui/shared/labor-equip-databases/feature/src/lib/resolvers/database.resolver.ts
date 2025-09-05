@@ -3,10 +3,9 @@ import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/ro
 import { of, throwError, merge } from 'rxjs';
 import { Actions, ofType } from '@ngrx/effects';
 import { mapTo, filter, switchMap, take, withLatestFrom, map, tap, switchMapTo } from 'rxjs/operators';
-import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqDbsFacade, LabEqDbsLoaded, LabEqDbsLoadError } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import * as LabEqActions from 'libs/ecui/shared/labor-equip-databases/data-access/src/lib/+state/labeqdb.actions';
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 
 @Injectable({
   providedIn: 'root',
@@ -26,7 +25,7 @@ export class DatabaseResolver  {
     //need to wait for resolver in this instance if needed we can add additional logic to skip wait
     const success$ =
       this.actions$.pipe(
-        ofType(LabEqActions.LabEqDbsLoaded),
+        ofType(LabEqDbsLoaded),
         switchMapTo(this.labEqDbFacade.databasesLoaded$),
         filter((loaded) => loaded === true),
         mapTo(true)
@@ -34,7 +33,7 @@ export class DatabaseResolver  {
 
     const error$ =
       this.actions$.pipe(
-        ofType(LabEqActions.LabEqDbsLoadError),
+        ofType(LabEqDbsLoadError),
         tap((action) => this.toastService.error(this.translation.translate("labeq.databases.loadFailed"))),
         switchMap((action) => throwError(action))
       );

@@ -6,8 +6,8 @@ import { StoreModule } from "@ngrx/store";
 import { Store } from "@ngrx/store";
 import { of } from "rxjs";
 import { LabEqTradeDto, LabEqCrewDto, LabEqDbsFacade } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { TranslocoTestingModule } from "@ngneat/transloco";
-import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
+import { TranslocoTestingModule } from "@jsverse/transloco";
+import { TranslocoLocaleModule } from "@jsverse/transloco-locale";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { SnackbarService, UiCommonModule } from "@hcworkspace/ecui/ui-common";
 import { UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
@@ -36,7 +36,7 @@ describe(LabEqFleetContainerComponent.name, () => {
     };
 
     const featureFlagsApiStub = {
-        get featureFlagData$() { return of({ Twine_LaborRate: true }) },
+        get featureFlagData$() { return of({ Twine_LaborRateTables: true }) },
         get flagsLoaded$() { return of(true) }
     };
 

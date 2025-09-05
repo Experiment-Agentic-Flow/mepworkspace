@@ -96,16 +96,5 @@ screenshots
 angular.json
 
 .angular
-
-.cursor\rules\nx-rules.mdc
-.github\instructions\nx.instructions.md
-serve-error.log
-serve-output.log
-.vscode/launch.json
-.vscode/settings.json
-.vscode/tasks.json
-
-
-.cursor\rules\nx-rules.mdc
-.github\instructions\nx.instructions.md
-.vscode/settings.json
+.cursor/rules/nx-rules.mdc
+.github/instructions/nx.instructions.md

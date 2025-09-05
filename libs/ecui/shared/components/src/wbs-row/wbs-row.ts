@@ -5,7 +5,7 @@ import { CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/da
 import { FieldPath, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { SnackbarService } from '@hcworkspace/ecui/ui-common';
 import { SnackbarEntryActionType, SnackbarEntryMessageType } from '@hcworkspace/ecui/ui-common';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Item, WbsHierarchy, WbsType, WbsItem } from './wbs-row-interfaces';
 import { take, takeUntil } from 'rxjs/operators';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
@@ -328,8 +328,8 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     input.value =
       this._wbsItems[level].id === '' ? this.unassignText : this._wbsItems[level].code + ' ' + this._wbsItems[level].name;
 
-    if (this.collapseLists) 
-      this.collapseLists.emit(1);
+    if (this.collapseLists)
+        this.collapseLists.emit(1);
   }
 
   // create a placeholder wbs that has the given wbsType

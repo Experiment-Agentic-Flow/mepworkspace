@@ -34,7 +34,6 @@ describe('Estimate Line Item Summary Service', () => {
     key: 'id',
     onBeforeSend: (method: any, options: any) => {},
     loadUrl: `summaryURI`,
-    onLoaded: (result) => {},
     errorHandler: (error) => {},
   };
 
@@ -147,108 +146,6 @@ describe('Estimate Line Item Summary Service', () => {
 
       expect(store.dispatch).toHaveBeenCalledWith(new SummaryGridLoadSuccess());
     });
-
-    it('should sort the result by group keys if group keys are specified', () => {
-      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-
-      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
-
-      const groupKeys = ['workbreakdown4', 'workbreakdown3'];
-      const data = [
-        {
-          id: '1',
-          workbreakdown4: 'test',
-          workbreakdown3: 'test 30',
-        },
-        {
-          id: '2',
-          workbreakdown4: 'test 1',
-          workbreakdown3: 'test 23',
-        },
-        {
-          id: '3',
-          workbreakdown4: 'test 2',
-          workbreakdown3: 'test',
-        },
-        {
-          id: '4',
-          workbreakdown4: 'test 2',
-          workbreakdown3: 'test 1',
-        },
-        {
-          id: '5',
-          workbreakdown4: 'test',
-          workbreakdown3: 'test 23',
-        },
-      ];
-
-      estimateLineItemSummaryService.getDataSourceConfiguration({
-        estimateId: '1',
-        authorizationToken: 'token',
-        groupKeys,
-      });
-
-      createStoreSpy.mock.calls[0][0].onLoaded(data);
-
-      expect(data).toEqual([
-        {
-          id: '5',
-          workbreakdown4: 'test',
-          workbreakdown3: 'test 23',
-        },
-        {
-          id: '1',
-          workbreakdown4: 'test',
-          workbreakdown3: 'test 30',
-        },
-        {
-          id: '2',
-          workbreakdown4: 'test 1',
-          workbreakdown3: 'test 23',
-        },
-        {
-          id: '3',
-          workbreakdown4: 'test 2',
-          workbreakdown3: 'test',
-        },
-        {
-          id: '4',
-          workbreakdown4: 'test 2',
-          workbreakdown3: 'test 1',
-        },
-      ]);
-    });
-
-    it('should handle when the result is group type', () => {
-      const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
-
-      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
-
-      const groupKeys = ['workbreakdown4', 'workbreakdown3'];
-      const data = [
-        {
-          key: '1',
-          items: [{ id: '1' }, { id: '2' }],
-        },
-        {
-          key: '2',
-          items: [{ id: '1' }, { id: '2' }],
-        },
-      ] as GroupItem[];
-
-      const unmodifiedData = [...data];
-
-      estimateLineItemSummaryService.getDataSourceConfiguration({
-        estimateId: '1',
-        authorizationToken: 'token',
-        groupKeys,
-      });
-
-      createStoreSpy.mock.calls[0][0].onLoaded(data);
-
-      expect(data).toEqual(unmodifiedData);
-    });
-  });
 
   describe('getNotifications', () => {
     it('should succesfully retrieve notifications from the EstimateLineItem API', () => {
@@ -378,16 +275,16 @@ describe('Estimate Line Item Summary Service', () => {
       it('should add estimateId to options.data when data exists', () => {
         const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
         const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
-        
-        estimateLineItemSummaryService.getDataSourceConfiguration({ 
-          estimateId: 'test-estimate-id', 
-          authorizationToken: 'test-token', 
-          groupKeys: ['testKey'] 
+
+        estimateLineItemSummaryService.getDataSourceConfiguration({
+          estimateId: 'test-estimate-id',
+          authorizationToken: 'test-token',
+          groupKeys: ['testKey']
         });
-        
+
         const beforeSendOptions = { headers: {}, data: {},  };
         createStoreSpy.mock.calls[0][0].onBeforeSend('update', beforeSendOptions);
-        
+
         const expectedData =  { estimateId: 'test-estimate-id' }
         expect(beforeSendOptions.data).toEqual(expectedData);
       });

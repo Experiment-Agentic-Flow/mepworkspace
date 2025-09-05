@@ -4,7 +4,7 @@ import { distinctUntilChanged, firstValueFrom, map, Subject, takeUntil } from 'r
 import { AddModelDialogService } from '../../../services/add-model-dialog.service';
 import { Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
 import { featureScopeName } from '../../../transloco.scope';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
@@ -118,7 +118,7 @@ export class TemplateComponent implements OnInit, OnDestroy {
         id: null,
         name: this.saveAsTemplateName,
         itemTypes: selectedData.selectedItemTypes,
-        modelProperties: selectedData.selectedProperties,
+        // modelProperties: selectedData.selectedProperties,
         quantityMappings: selectedData.mappedQuantities,
         groupProperties: selectedData.selectedToiBuilderProperties,
       };
@@ -149,7 +149,7 @@ export class TemplateComponent implements OnInit, OnDestroy {
       id: this.selectedTemplate?.id,
       name: this.selectedTemplate?.name,
       itemTypes: selectedData.selectedItemTypes,
-      modelProperties: selectedData.selectedProperties,
+      // modelProperties: selectedData.selectedProperties,
       quantityMappings: selectedData.mappedQuantities,
       groupProperties: selectedData.selectedToiBuilderProperties,
     };

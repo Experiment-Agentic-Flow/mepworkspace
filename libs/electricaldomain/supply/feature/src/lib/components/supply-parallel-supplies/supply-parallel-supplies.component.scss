@@ -125,3 +125,8 @@
 .webkit-fill-available {
     width: -webkit-fill-available;
 }
+
+.parallel-supplies-input-section-container.disabled {
+  background: #f5f5f5; // Modus disabled input background
+  pointer-events: none; // Prevent interaction with disabled inputs (like selecting the text)
+}

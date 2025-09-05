@@ -2,10 +2,11 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } fr
 import { Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { combineLatest, debounceTime, distinctUntilChanged, map, Subject, takeUntil, tap } from 'rxjs';
+import { combineLatest, debounceTime, distinctUntilChanged, map, Observable, Subject, takeUntil, tap } from 'rxjs';
 import {
   CreateRequisitionRequest,
   CUSTOM_ITEM,
+  CustomToastTypesEnum,
   DeliveryAddresses,
   mainRoutes,
   ProcurementProject,
@@ -13,15 +14,15 @@ import {
 } from '@hcworkspace/sxmobile/shared/model';
 import { filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { CustomToastControlService, PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 
 @Component({
   selector: 'mep-quick-list',
   templateUrl: './quick-list.component.html',
   styleUrl: './quick-list.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('editNameInput') editNameInput!: ElementRef;
@@ -29,7 +30,6 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   private unsubscribe$ = new Subject<void>();
   form: FormGroup;
   quickList: ProductItem[] = [];
-
   selectedProject: ProcurementProject;
   showSpinner: boolean = true;
   today = new Date().setHours(0, 0, 0, 0);
@@ -37,8 +37,13 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   isTablet: boolean = false;
   deliveryAddresses: DeliveryAddresses[] = [];
   isNameEditing: boolean = false;
+  isSecondFormPart: boolean = false;
   quickListName: string = '';
   maxRequisitionNameLength = 100;
+  searchString: string;
+  resetSearchField: boolean;
+  protected readonly PopupTypes = PopupTypes;
+  quickSearchPopupVisible$: Observable<boolean>;
 
   get isSubmitDisabled(): boolean {
     return this.quickList.some((item) => item?.quantity <= 0);
@@ -50,17 +55,52 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     private router: Router,
     private projectFacade: SxmobileProjectsFacade,
     private quickListFacade: SxmobileQuickListFacade,
-    private toastService: MepToastService,
-    private breakpointObserver: BreakpointObserver
+    private breakpointObserver: BreakpointObserver,
+    private customToastControlService: CustomToastControlService,
+    private popupControlService: PopupControlService
   ) {}
+
+  onCancelClick(): void {
+    this.searchString = null;
+    this.resetSearchField = true;
+    this.showSpinner = false;
+  }
+
+  onSearchClick(searchString: string): void {
+    this.searchString = searchString;
+
+    if (this.searchString) {
+      setTimeout(() => {
+        this.projectFacade.refreshFacets();
+        this.projectFacade.refreshProducts();
+        this.projectFacade.clearAllFilters();
+        this.popupControlService.switchPopup(true, PopupTypes.QuickSearch);
+      }, 500);
+    }
+  }
+
+  onQuickSearchClose(): void {
+    this.searchString = '';
+    this.resetSearchField = true;
+
+    // timeout needed, to update value after popup close, to be able to trigger changes later again
+    setTimeout(() => {
+      this.resetSearchField = false;
+    }, 200);
+  }
 
   navigateBack(): void {
     this.quickListFacade.resetActiveQuickList();
     this.location.back();
   }
 
-  goToProject(): void {
-    this.router.navigate([`/projects/${this.selectedProject.id}`]);
+  navigateFormBack(): void {
+    this.isSecondFormPart = false;
+    this.isNameEditing = false;
+  }
+
+  goToProjects(): void {
+    this.router.navigate(['/projects']);
   }
 
   ngOnInit() {
@@ -79,22 +119,38 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
       });
 
     this.quickListFacade.isSubmitRequisitionSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.success('Request was submitted successfully.', null, 1000);
+      this.customToastControlService.showToast({
+        message: 'Request was submitted successfully.',
+        duration: 7000,
+        customType: CustomToastTypesEnum.CustomSuccess,
+        showCloseButton: true,
+        width: 268,
+        height: 42,
+      });
 
       this.showSpinner = false;
 
       this.projectFacade.setActiveMainRoute(mainRoutes[1].id);
-      this.projectFacade.setSelectedProject(null);
+      this.projectFacade.setSelectedProject(this.selectedProject);
       this.router.navigate([mainRoutes[1].route]);
     });
 
     this.quickListFacade.isSubmitRequisitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.toastService.error('Failed to submit request. Please try again', null, 1000);
+      this.customToastControlService.showToast({
+        message: 'Failed to submit request. Please try again',
+        duration: 7000,
+        customType: CustomToastTypesEnum.CustomError,
+        showCloseButton: true,
+        height: 42,
+        width: 292,
+      });
 
       this.showSpinner = false;
     });
 
     this.addressChangeHandler();
+
+    this.quickSearchPopupVisible$ = this.popupControlService.showQuickSearchPopup;
   }
 
   ngAfterViewInit() {
@@ -130,8 +186,9 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     this.projectFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
       this.showSpinner = true;
 
-      if (project?.deliveryAddresses?.length > 0) {
-        this.selectedProject = project;
+      this.selectedProject = project;
+
+      if (project?.deliveryAddresses?.length > 0) { 
         this.form.get('deliverTo')?.setValue(project?.deliveryAddresses[0].id);
         this.deliveryAddresses = project?.deliveryAddresses;
 
@@ -154,7 +211,6 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
         tap(([quickLists, selectedProject]) => {
           const comment = this.form.get('comment').value;
           const selectedDate = this.form.get('needByDate').value;
-          const quickListName = this.form.get('name').value;
 
           if (comment !== quickLists[selectedProject?.id]?.comment) {
             this.form.get('comment')?.setValue(quickLists[selectedProject?.id]?.comment);
@@ -205,7 +261,6 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   onFormSubmit(): void {
     this.showSpinner = true;
     const needByDateValue = this.form.get('needByDate')?.value;
-
     const selectedDate = new Date(needByDateValue);
     const utcMidnight = new Date(
       Date.UTC(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate())
@@ -226,6 +281,11 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     payload = { ...payload, comment: `${payload.comment?.trim() || ''}` };
 
     this.quickListFacade.submitQuickList(payload);
+  }
+
+  onNextClick(): void {
+    this.isSecondFormPart = true;
+    this.isNameEditing = false;
   }
 
   prepareRequisitionItems(): ProductItem[] {
@@ -286,6 +346,11 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
 
   startEditName(): void {
     this.isNameEditing = true;
+    
+    if (!this.form.get('name')?.value?.length) {
+      this.form.get('name').setValue(this.quickListName);
+    }
+
     this.setFocus();
   }
 
@@ -308,6 +373,11 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     }
 
     this.isNameEditing = false;
+  }
+
+  // TrackBy function to optimize rendering of quick-list items
+  trackByProductId(index: number, item: ProductItem): string {
+    return item.id;
   }
 
   ngOnDestroy() {

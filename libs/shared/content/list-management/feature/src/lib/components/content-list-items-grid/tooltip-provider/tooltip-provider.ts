@@ -1,5 +1,5 @@
 import { Injectable, Signal } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { featureScopeName } from '../../../transloco.scope';
 
 @Injectable({ providedIn: 'root' })

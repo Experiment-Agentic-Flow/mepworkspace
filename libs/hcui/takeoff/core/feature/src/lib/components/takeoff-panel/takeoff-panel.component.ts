@@ -8,7 +8,7 @@ import {
   Output,
   QueryList,
   ViewChild,
-  signal
+  signal,
 } from '@angular/core';
 import { FormBuilder, FormGroup, FormGroupDirective } from '@angular/forms';
 import { Observable, Subject } from 'rxjs';
@@ -17,13 +17,14 @@ import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { MEPFormTemplateDirective } from '../../directives/mep-form-template.directive';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Component({
   selector: 'mep-takeoff-panel',
   templateUrl: './takeoff-panel.component.html',
   styleUrls: ['./takeoff-panel.component.scss'],
   providers: [TakeoffPanelFacade],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @ContentChildren(MEPFormTemplateDirective) mepTemplateDirectives: QueryList<MEPFormTemplateDirective>;
@@ -31,7 +32,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   @Input() panelWidth: string = '382';
   @Input() title: string = '';
 
-  @Output() committed = new EventEmitter<void>();
+  @Output() committed = new EventEmitter<AnnotationGroup[]>();
 
   private unsubscribe$ = new Subject<void>();
 
@@ -52,7 +53,7 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     this.isPanelBusy$ = this.takeoffPanelFacade.isTakeoffPanelBusy$;
     this.setupTakeoffForm();
   }
-  
+
   ngOnInit(): void {
     // Purposely subscribing to status updates immediately instead of a binding within the template.
     // When we subscribe from within the template we become a late subscriber and miss status changes from projected content.
@@ -69,8 +70,14 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
 
     this.toggleVisibilityOnOpenChange();
 
-    this.takeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.commitTakeoff();
+    this.takeoffPanelFacade.commitTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe((annotationGroups) => {
+      if (this.takeoffPanelForm.valid) {
+        this.takeoffPanelFacade.takeoffPanelBusy();
+
+        this.committed.emit(annotationGroups);
+      } else {
+        this.validateAllFormFields(this.takeoffPanelForm);
+      }
     });
 
     this.takeoffPanelFacade.cancelTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -78,7 +85,10 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     });
 
     this.takeoffPanelFacade.activeTakeoff$
-      .pipe(distinctUntilChanged((prev, curr) => prev?.id === curr?.id), takeUntil(this.unsubscribe$))
+      .pipe(
+        distinctUntilChanged((prev, curr) => prev?.id === curr?.id),
+        takeUntil(this.unsubscribe$)
+      )
       .subscribe((takeoff) => {
         this.isEditMode = takeoff.mode === TakeoffMode.Edit;
         this.takeoffPanelForm.markAsPristine();
@@ -111,7 +121,10 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   private commitTakeoff() {
     if (this.takeoffPanelForm.valid) {
       this.takeoffPanelFacade.takeoffPanelCommitted();
-      this.committed.emit();
+
+      if (!this.coreTakeoffFacade.graphicalTakeoff()) {
+        this.committed.emit();
+      }
     } else {
       this.validateAllFormFields(this.takeoffPanelForm);
     }

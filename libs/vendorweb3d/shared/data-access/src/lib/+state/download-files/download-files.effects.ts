@@ -6,6 +6,7 @@ import { catchError, map, switchMap, tap, mergeMap, withLatestFrom } from 'rxjs/
 import { Observable, of } from 'rxjs';
 import { DownloadHistory, Paginated } from '@hcworkspace/vendorweb3d/shared/model';
 import { DownloadService } from '../../services/download/download.service';
+import { ProductDetailsService } from '../../services/product/product-details.service';
 import { Action, Store } from '@ngrx/store';
 import { StateRestoreService } from '../../services/state-restore/state-restore.service';
 import {
@@ -20,8 +21,9 @@ export class Vendorweb3dDownloadFilesEffects {
     protected actions$: Actions,
     protected downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     protected downloadFilesService: DownloadService,
+    protected productDetailsService: ProductDetailsService,
     protected stateRestoreService: StateRestoreService,
-    protected store: Store<{ downloadFiles: Vendorweb3dDownloadFilesState }>,
+    protected store: Store<{ downloadFiles: Vendorweb3dDownloadFilesState }>
   ) {}
 
   ngrxOnInitEffects(): Action {
@@ -79,7 +81,10 @@ export class Vendorweb3dDownloadFilesEffects {
       switchMap((action) =>
         this.downloadFilesService
           .downloadFiles(action.params, action.challenge)
-          .pipe(map((downloadFiles) => DownloadFilesActions.downloadFilesSuccess({ downloadFiles })))
+          .pipe(
+            map((downloadFiles) => DownloadFilesActions.downloadFilesSuccess({ downloadFiles })),
+            catchError((error) => of(DownloadFilesActions.downloadFilesFailure({ errorMessage: error })))
+          )
       )
     )
   );
@@ -93,6 +98,22 @@ export class Vendorweb3dDownloadFilesEffects {
             return DownloadFilesActions.downloadCSVSuccess({ text });
           }),
           catchError((error) => of(DownloadFilesActions.downloadCSVFailure({ errorMessage: error })))
+        )
+      )
+    )
+  );
+
+  fetchLatestProductImage$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(DownloadFilesActions.fetchLatestProductImage),
+      mergeMap((action) =>
+        this.productDetailsService.getProductDetails(action.productId).pipe(
+          map((productDetails) =>
+            DownloadFilesActions.fetchLatestProductImageSuccess({ productDetails })
+          ),
+          catchError((error) =>
+            of(DownloadFilesActions.fetchLatestProductImageFailure({ errorMessage: error.message }))
+          )
         )
       )
     )

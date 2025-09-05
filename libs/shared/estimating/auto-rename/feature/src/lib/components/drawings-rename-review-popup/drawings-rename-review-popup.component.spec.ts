@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -128,7 +128,7 @@ describe('DrawingsRenameReviewPopupComponent', () => {
     });
 
     it('should set the width', () => {
-      expect(popupComponent.width).toEqual('800px');
+      expect(popupComponent.width).toEqual('1100px');
     });
 
     it('should show popup title', () => {

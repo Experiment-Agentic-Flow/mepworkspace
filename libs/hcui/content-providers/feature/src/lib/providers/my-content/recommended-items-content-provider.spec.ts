@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { RecommendedItemsSearchAdapter } from './adapters/recommended-items-search.adapter';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { RecommendedItemsContentProvider } from './recommended-items-content-provider';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { featureScopeName } from '../../transloco.scope';
 

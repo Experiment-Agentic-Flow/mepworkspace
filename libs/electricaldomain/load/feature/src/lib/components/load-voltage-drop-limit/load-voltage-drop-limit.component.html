@@ -12,9 +12,11 @@
                         <mat-chip-list class="chips-section">
                             <mat-chip id="applyGlobalLimit" class="common-chip" disableRipple
                                 [highlighted]="isApplyGlobalLimit(voltageDropEntity.settings.useGlobalLimit)"
+                                [disabled]="!isInputEnabledSignal()"
                                 (click)="onClickApplyGlobalLimit()">{{t('applyGlobalLimit')}}</mat-chip>
                             <mat-chip id="defineSpecificLimit" class="common-chip" disableRipple
                                 [highlighted]="isDefineSpecificLimit(voltageDropEntity.settings.useGlobalLimit)"
+                                [disabled]="!isInputEnabledSignal()"
                                 (click)="onClickDefineSpecificLimit()">{{t('defineSpecificLimit')}}</mat-chip>
                         </mat-chip-list>
                     </div>
@@ -102,7 +104,7 @@
                     <div class="common-nav-list-item" style="padding-top:8px; padding-left:25px;">
                         <!-- Limit Percentage -->
                         <div *ngIf="showLimitPercentage(voltageDropEntity.opts.limitPercentage)">
-                            <div class="modus-text-input" style="width:210px;">
+                            <div class="modus-text-input" style="width:210px;" [class.disabled]="!isInputEnabledSignal()">
                                 <div>
                                     <label class="label-text-normal">{{t('voltageDropLimit')}} (%)</label>
                                 </div>
@@ -127,7 +129,8 @@
     
                         <!-- Local Min Voltage -->
                         <div *ngIf="showLocalMinVoltage(voltageDropEntity.opts.localMinVoltage)">
-                            <div class="modus-text-input" style="width:320px;" [ngClass]="{'disabled' : !voltageDropEntity.opts.isFedBySupply}">
+                            <div class="modus-text-input" style="width:320px;" 
+                            [ngClass]="{'disabled' : !voltageDropEntity.opts.isFedBySupply|| !isInputEnabledSignal() }">
                                 <div>
                                     <label class="label-text-normal">{{t('localMinVoltage')}} (V)</label>
                                 </div>

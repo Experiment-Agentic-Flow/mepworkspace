@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { takeWhile } from 'rxjs/operators';
 
 @Component({

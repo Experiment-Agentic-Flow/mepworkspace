@@ -4,8 +4,8 @@ import { RouterTestingModule } from "@angular/router/testing";
 import { TestHelper } from '../../../test-helper';
 
 import { SimpleChange } from '@angular/core';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { PrimaryButtonComponent } from '../../buttons/primary-button/primary-button.component';
 import { SecondaryButtonComponent } from '../../buttons/secondary-button/secondary-button.component';
 import { ComboBoxComponent } from '../../combobox/combobox.component';
@@ -66,7 +66,7 @@ describe(FilterComponent.name, () => {
       fixture.detectChanges();
 
       const helper = new TestHelper(fixture.debugElement);
-      helper.mustHaveIds(["fcb0"]);
+      expect(helper.mustHaveIds(["fcb0"])).toEqual([]);
 
       const elem = helper.getById("fcb0-text");
       expect(elem).toBeDefined();

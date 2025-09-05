@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsTagSelectCellTemplateComponent } from './wbs-tag-select-cell-template.component';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { MockModule, MockService } from 'ng-mocks';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { signal } from '@angular/core';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { DxTemplateModule } from 'devextreme-angular';

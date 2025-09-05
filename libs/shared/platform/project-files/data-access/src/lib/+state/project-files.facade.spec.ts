@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { FolderResponse, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ProjectFilesService } from '../services/project-files.service';

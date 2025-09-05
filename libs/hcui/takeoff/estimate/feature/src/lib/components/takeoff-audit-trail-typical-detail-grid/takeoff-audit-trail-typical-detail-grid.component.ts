@@ -10,14 +10,15 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { TakeoffAuditTrailTypicalDetailGridExtensionMethods } from './configuration/takeoff-audit-trail-typical-detail-grid-extension-methods';
 
 @Component({
-  selector: 'mep-takeoff-audit-trail-typical-detail-grid', 
-  templateUrl: './takeoff-audit-trail-typical-detail-grid.component.html',
-  styleUrl: './takeoff-audit-trail-typical-detail-grid.component.scss', 
-   providers: [
-      TakeoffAuditTrailTypicalDetailGridColumnDefinition,  
-      TakeoffAuditTrailTypicalDetailGridConfig,
-      EstimateTakeoffFacade,
+    selector: 'mep-takeoff-audit-trail-typical-detail-grid',
+    templateUrl: './takeoff-audit-trail-typical-detail-grid.component.html',
+    styleUrl: './takeoff-audit-trail-typical-detail-grid.component.scss',
+    providers: [
+        TakeoffAuditTrailTypicalDetailGridColumnDefinition,
+        TakeoffAuditTrailTypicalDetailGridConfig,
+        EstimateTakeoffFacade,
     ],
+    standalone: false
 })
 export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) typicalDetailGrid: MEPGridComponent;

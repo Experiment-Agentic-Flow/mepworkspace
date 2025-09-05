@@ -5,6 +5,7 @@ import { switchMap } from 'rxjs/operators';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { ElectricalDomainAuthService, accessModeAuthentication, accessModeExternal } from 'libs/electricaldomain/common/data-access/src/lib/auth.services';
 import { accessTokenConstant, externalAuthenticationConstant } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ExternalRoutingService } from 'libs/electricaldomain/common/data-access/src/lib/services/external-routing-service';
 
 @Injectable({
   providedIn: 'root',
@@ -14,7 +15,8 @@ export class DesktopAccessTokenGuard  {
   public window = window;
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade,
      private router: Router, 
-     private authService: ElectricalDomainAuthService) {}
+     private authService: ElectricalDomainAuthService,
+     private externalRoutingService: ExternalRoutingService) {}
 
   buildTree(): Observable<UrlTree> {
     const url = 'login';
@@ -31,6 +33,7 @@ export class DesktopAccessTokenGuard  {
       this.authService.setQueryParameterMode(accessToken);
     } else if (externalMode === "true") {
       this.authService.setExternalMode();
+      this.externalRoutingService.subscribeToExternalRouting();
     }
   }
 

@@ -124,19 +124,5 @@ namespace liveCount_e2e.Steps.DrawingsPageSteps
       int index = UnitOfMeasureUtils.IsMetric(unitOfMeasure) ? 13 : 26;
       _drawingsHelper.SetSingleScaleMultipleDrawings(index);
     }
-
-    [When(@"the estimator uploads multiple page drawing")]
-    public void WhenTheEstimatorUploadsMultiplePageDrawing()
-    {
-      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
-    }
-
-    [When(@"the estimator uploads single page drawing")]
-    public void WhenTheEstimatorUploadsSinglePageDrawing()
-    {
-      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-      _leftHandNavigationPanelPage.ClickDrawingsLink();
-      _waitHelper.WaitUntilUrlContains("drawings", Times.MINUTE);
-    }
   }
 }

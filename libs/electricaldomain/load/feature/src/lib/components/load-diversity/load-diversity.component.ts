@@ -1,10 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatInputModule } from '@angular/material/input';
-import { TranslocoDirective } from '@ngneat/transloco';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -13,18 +13,17 @@ import { Diversity, DiversityOptions, LoadEntity } from 'libs/electricaldomain/l
 import { setIsDuty } from '../../../../../../load/data-access/src/lib/+state/load.actions';
 
 @Component({
-  selector: 'mep-load-diversity',
-  schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    MatChipsModule,
-    MatInputModule,
-    TranslocoDirective
-  ],
-  templateUrl: './load-diversity.component.html',
-  styleUrls: ['./load-diversity.component.scss', '../../../../../../common/styles/common.styles.scss'],
+    selector: 'mep-load-diversity',
+    schemas: [CUSTOM_ELEMENTS_SCHEMA],
+    imports: [
+        CommonModule,
+        FormsModule,
+        MatChipsModule,
+        MatInputModule,
+        TranslocoDirective
+    ],
+    templateUrl: './load-diversity.component.html',
+    styleUrls: ['./load-diversity.component.scss', '../../../../../../common/styles/common.styles.scss']
 })
 export class LoadDiversityComponent implements OnInit {
   static validationGroup = 'Diversity';
@@ -33,12 +32,15 @@ export class LoadDiversityComponent implements OnInit {
 
   private _diversityFactor: number | null = null;
 
+  isInputEnabledSignal: Signal<boolean>;
+
   diversity: Diversity | undefined;
   diversityOptions: DiversityOptions | undefined;
 
   isValidDiversityFactor: boolean = true;
 
   constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
+    this.isInputEnabledSignal = loadFacade.inputEnabledSignal;
     this.initialize();
   }
 

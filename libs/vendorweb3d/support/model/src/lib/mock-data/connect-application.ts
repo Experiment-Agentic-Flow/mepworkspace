@@ -3,7 +3,7 @@ import { ConnectApplication } from '../models/connect-applications.model';
 export const CONNECT_APPLICATION_MOCK: ConnectApplication = {
   appConnectors: [
     {
-      id: 'id-mock',
+      id: 'revit',
       files: [
         {
           fileId: 'file-id-mock',

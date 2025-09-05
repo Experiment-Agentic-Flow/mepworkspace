@@ -10,21 +10,21 @@ import {
   ListCategories,
   ListStatusMode,
   MeasureType,
-  ReplaceAssemblyRequest,
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of, ReplaySubject } from 'rxjs';
 import * as AssembliesActions from './assemblies.actions';
+import * as AssembliesOrchestratorActions from './assemblies-orchestrator.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { provideMockActions } from '@ngrx/effects/testing';
+import { AssemblyCategory, AssemblyType } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssembliesFacade', () => {
-  const initialState: AssembliesState = {
+  const initialState: AssembliesState = <any>{
     assemblyItems: [],
     searchForItemsFailed: false,
     selectedCategories: {} as ListCategories,
@@ -226,22 +226,24 @@ describe('AssembliesFacade', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const description = 'Test Assembly';
     const assemblyCategory = AssemblyCategory.Designation;
+    const assemblyType = AssemblyType.LengthAndCount;
 
-    subject.saveAssembly(description, assemblyItems, assemblyCategory);
+    subject.saveAssembly(description, assemblyItems, assemblyCategory, assemblyType);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.saveAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems, assemblyCategory: AssemblyCategory.Designation })
+      AssembliesActions.saveAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems, assemblyType: assemblyType, assemblyCategory: AssemblyCategory.Designation })
     );
   });
 
   it('saveNewAssembly should dispatch saveNewAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const description = 'Test Assembly';
+    const assemblyType = AssemblyType.LengthAndCount;
 
-    subject.saveNewAssembly(description, AssemblyCategory.Assembly, assemblyItems);
+    subject.saveNewAssembly(description, AssemblyCategory.Assembly, assemblyItems, assemblyType);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.saveNewAssembly({ name: 'Test Assembly', assemblyCategory: AssemblyCategory.Assembly, assemblyItems: assemblyItems })
+      AssembliesActions.saveNewAssembly({ name: 'Test Assembly', assemblyCategory: AssemblyCategory.Assembly, assemblyItems: assemblyItems, assemblyType: assemblyType })
     );
   });
 
@@ -361,7 +363,71 @@ describe('AssembliesFacade', () => {
     });
   });
 
-  describe('updateAssemblyItem', () => {
+  describe('updateAssembly', () => {
+    it(`should dispatch an action to start the orchestration of updating the assembly`, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const name = 'Test Assembly';
+      const assemblyItems: AssemblyItemUi[] = [
+        <any>{ id: '12345'}
+      ];
+      const assemblyCategory = AssemblyCategory.Designation;
+      const assemblyType = AssemblyType.LengthAndCount;
+
+      const assemblyRequest = {
+        transactionId: 'test-transaction-id',
+        assemblyId: 'test-assembly-id',
+        name,
+        assemblyItems,
+        assemblyCategory,
+        assemblyType,
+      }
+
+      subject.updateAssembly(assemblyRequest);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesOrchestratorActions.startUpdateAssembly({assemblyRequest})
+      );
+    });
+  });
+
+   describe('createAssembly', () => {
+    it(`should dispatch an action to start the orchestration of createing the assembly and set to create to true`, () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const name = 'Test Assembly';
+      const assemblyItems: AssemblyItemUi[] = [
+        <any>{ id: '12345'}
+      ];
+      const assemblyCategory = AssemblyCategory.Designation;
+      const assemblyType = AssemblyType.LengthAndCount;
+
+      const assemblyRequest = {
+        transactionId: 'test-transaction-id',
+        assemblyId: 'test-assembly-id',
+        name,
+        assemblyItems,
+        assemblyCategory,
+        assemblyType,
+      }
+
+      const expected = {
+        transactionId: 'test-transaction-id',
+        assemblyId: 'test-assembly-id',
+        name,
+        assemblyItems,
+        assemblyCategory,
+        assemblyType,
+        toCreate: true,
+      }
+
+      subject.createAssemblyUsingOrchestration(assemblyRequest);
+
+      expect(store.dispatch).toHaveBeenCalledWith(
+        AssembliesOrchestratorActions.startCreateAssembly({assemblyRequest: expected})
+      );
+    });
+  });
+
+   describe('updateAssemblyItem', () => {
     it(`should dispatch an action to update item quantity `, () => {
       const subject = TestBed.inject(AssembliesFacade);
       const assemblyUpdate: AssemblyItemUpdate = {
@@ -390,6 +456,20 @@ describe('AssembliesFacade', () => {
 
     const emits = [];
     subject.isSpinnerVisible$.subscribe((isSpinnerVisible) => emits.push(isSpinnerVisible));
+    expect(emits[0]).toEqual(expected);
+  });
+
+   it('assemblyOrchestrationRequest$ should return the assemblyOrchestrationRequest', () => {
+    const expected = {assemblyId: '12345'};
+    jest.spyOn(store, 'select').mockImplementation((selector) => {
+      if (selector === assembliesQuery.getAssemblyOrchestrationRequest) {
+        return of(expected);
+      }
+    });
+    const subject = TestBed.inject(AssembliesFacade);
+
+    const emits = [];
+    subject.assemblyOrchestrationRequest$.subscribe((category) => emits.push(category));
     expect(emits[0]).toEqual(expected);
   });
 
@@ -550,4 +630,13 @@ describe('AssembliesFacade', () => {
       expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.showOrderedContent());
     });
   });
+
+  it('isOrderedContentShown signal should return value from getIsOrderedContentShown', () => {
+    const storeMock = TestBed.inject(Store) as MockStore;
+    storeMock.overrideSelector(assembliesQuery.getIsOrderedContentShown, true);
+    
+    const subject = TestBed.inject(AssembliesFacade);
+    expect(subject.isOrderedContentShown()).toEqual(true);
+  });
+  
 });

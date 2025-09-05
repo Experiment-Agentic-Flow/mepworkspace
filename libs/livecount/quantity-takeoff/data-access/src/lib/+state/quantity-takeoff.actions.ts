@@ -1,4 +1,4 @@
-import { QuantityTakeoffItem, QuantityValue } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, PropertyDetail } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { createAction, props } from '@ngrx/store';
 
 export const commitQuantityTakeoff = createAction('[Quantity Takeoff] Commit');
@@ -16,7 +16,7 @@ export const activateQuantityTakeoffPanel = createAction('[Quantity Takeoff] Act
 
 export const updateTakeoffQuantity = createAction(
   '[Quantity Takeoff] Update Takeoff Quantity Details',
-  props<{ quantityName: string, quantity: QuantityValue }>()
+  props<{ quantityName: string, quantity: PropertyDetail }>()
 );
 
 export const quantityResolved = createAction('[Quantity Takeoff] Quantity Resolved', props<{ quantityName: string }>());

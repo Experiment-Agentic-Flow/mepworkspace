@@ -1,37 +1,42 @@
-import { Observable } from 'rxjs';
-import { filter, startWith, take, takeWhile } from 'rxjs/operators';
-import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { Component, OnInit, OnDestroy, Signal } from '@angular/core';
-import { combineLatest } from 'rxjs';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { cloneDeep } from 'lodash';
-import { diff } from 'deep-object-diff';
-import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
-import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { BreakdownType, CloseoutFacade, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
+import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
 import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
+import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { diff } from 'deep-object-diff';
+import { cloneDeep } from 'lodash';
+import { Observable } from 'rxjs';
+import { filter, startWith } from 'rxjs/operators';
+import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-estimate-closeout',
   templateUrl: './estimate-closeout.component.html',
   styleUrls: ['./estimate-closeout.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class EstimateCloseoutComponent implements OnInit, OnDestroy {
+  private readonly aptrinsic = inject(AptrinsicService);
+  private readonly router = inject(Router);
+  private readonly reportsApi = inject(ReportsApi);
+  private readonly estimatesApi = inject(EstimatesApi);
+  private readonly hcuiEstimateExportApi = inject(HcuiEstimateExportApi);
+  public readonly closeoutFacade = inject(CloseoutFacade);
+
   isBusy$: Observable<boolean>;
   labor$ = this.closeoutFacade.labor$;
   breakdown$ = this.closeoutFacade.breakdown$;
   currency$ = this.estimatesApi.currency$;
-  isFinalPricingLoaded$ = this.closeoutFacade.loadedFinalPricing$;
 
-  alive = true;
   finalPricingState: FinalPricingPayloadModel;
   isOnFinalPricing = false;
-  selectedEstimate: Estimate;
+  isOnQuotes = false;
   selectedEstimateId: string;
+  selectedEstimate = this.estimatesApi.selectedEstimate();  
+  supportedQuotationCategories: { wbsCategory: BreakdownType; productId: string }[];
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
@@ -49,64 +54,24 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     return this._finalPricingPayloadModel;
   }
 
-  constructor(
-    private aptrinsic: AptrinsicService,
-    private closeoutFacade: CloseoutFacade,
-    private router: Router,    
-    private featureFlagsApi: FeatureFlagsApi,
-    private reportsApi: ReportsApi,
-    private estimatesApi: EstimatesApi,
-    private hcuiEstimateExportApi: HcuiEstimateExportApi,  
-  ) {
+  constructor() {
+    this.initializeSupportedQuotationCategories();
+
     this.router.events
       .pipe(
-        takeWhile(() => this.alive),
+        takeUntilDestroyed(),
         filter((event) => event instanceof NavigationEnd),
         startWith(this.router)
       )
       .subscribe((navEvent: NavigationEnd) => {
+        this.isOnQuotes = navEvent.url.includes('quotes');
         this.isOnFinalPricing = navEvent.url.includes('final-pricing');
       });
-  }
-
-  ngOnInit(): void {
-    this.estimatesApi.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimateId) => {
-      this.selectedEstimateId = selectedEstimateId;
-      this.closeoutFacade.loadTotalLaborAndTotalPriceFromLineItem(selectedEstimateId);
-      this.closeoutFacade.loadLaborDetailFromLineItem(selectedEstimateId);
-    });
-
-    combineLatest([this.closeoutFacade.lineItemTotalLaborAndTotalPrice$, this.closeoutFacade.lineItemBreakdowns$])
-      .pipe(takeWhile(() => this.alive))
-      .subscribe(([lineItemTotalLaborAndTotalPrice, lineItemBreakdowns]) => {
-        let totalLabor = lineItemTotalLaborAndTotalPrice.totalLabor ?? 0;
-        let totalPrice = lineItemTotalLaborAndTotalPrice.totalPrice ?? 0;
-        let drawingBreakdowns = lineItemBreakdowns.drawingBreakdowns ?? [];
-        let wbsBreakdowns = lineItemBreakdowns.wbsBreakdowns ?? [];
-
-        const lineItemPayload: BreakdownsPayload = {
-          drawingBreakdowns: drawingBreakdowns,
-          systemBreakdowns: [],
-          totalLabor: totalLabor,
-          totalPrice: totalPrice,
-          wbsBreakdowns: wbsBreakdowns,
-        };
-
-        this.closeoutFacade.loadTotalLaborUsingLineItemData(lineItemPayload);
-        this.closeoutFacade.loadFinalPricingUsingLineItemData(this.selectedEstimateId, lineItemPayload);
-        this.closeoutFacade.loadBreakdownUsingLineItemData(lineItemPayload, this.selectedEstimateId);
-      });
-
-    this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((estimate) => {
-      this.selectedEstimate = estimate;
-    });
-
-    this.isBusy$ = this.closeoutFacade.isBusy$;
 
     this.closeoutFacade.finalPricing$
       .pipe(
         filter((data) => !!data),
-        takeWhile(() => this.alive)
+        takeUntilDestroyed()
       )
       .subscribe((data) => {
         this.finalPricingPayloadModel = cloneDeep(data);
@@ -114,14 +79,19 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
       });
   }
 
+  ngOnInit(): void {
+    this.isBusy$ = this.closeoutFacade.isBusy$;
+  }
+
   exportEstimate() {
     this.hcuiEstimateExportApi.exportEstimate(this.selectedEstimate);
   }
 
-  generateQuotation() {
+  generateQuotation(wbsCategory: string) {
     // this is done because the final pricing payload model gets reset in state when the user navigates to the reports page
     this.reportsApi.setCloseoutFinalPrice(this.finalPricingPayloadModel.footerProjectTotal);
-    this.router.navigateByUrl('/quotation');
+
+    this.router.navigate(['/quotation'], { queryParams: { type: wbsCategory } });
   }
 
   onDataChange(e) {
@@ -137,7 +107,6 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.closeoutFacade.resetFinalPricing();
-    this.alive = false;
   }
 
   aptriniscHandleDataChange(e) {
@@ -175,5 +144,12 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         [aptrinsicEvents.Value]: e.value,
       });
     }
+  }
+
+  private initializeSupportedQuotationCategories() {
+    this.supportedQuotationCategories = [
+      { wbsCategory: BreakdownType.WorkBreakdown4, productId: 'finalPricingGenerateQuotationByAreaButton' },
+      { wbsCategory: BreakdownType.WorkBreakdown2, productId: 'finalPricingGenerateQuotationBySystemButton' },
+    ];
   }
 }

@@ -23,8 +23,7 @@
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
-        "jestConfig": "libs/shared/estimating/content-provider/item-library/feature/jest.config.ts",
-        "tsConfig": "libs/shared/estimating/content-provider/item-library/feature/tsconfig.spec.json"
+        "jestConfig": "libs/shared/estimating/content-provider/item-library/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-content-provider-item-library-feature"]
     }

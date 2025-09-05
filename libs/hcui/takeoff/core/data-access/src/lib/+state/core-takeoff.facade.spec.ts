@@ -9,6 +9,7 @@ import * as TakeoffSelectors from './core-takeoff.selectors';
 import * as TakeoffMeasureAction from './takeoff-measure/takeoff-measure.actions';
 import * as TakeoffPanelAction from './takeoff-panel/takeoff-panel.actions';
 import * as TakeoffPanelQuery from './takeoff-panel/takeoff-panel.selectors';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('CoreTakeoffFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -23,6 +24,7 @@ describe('CoreTakeoffFacade', () => {
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
+    jest.restoreAllMocks();
   });
 
   describe('activeTakeoff$', () => {
@@ -89,7 +91,7 @@ describe('CoreTakeoffFacade', () => {
         subject.contentLoadFailed$.subscribe((value) => {
           expect(value).toEqual(testCase);
           done();
-        })
+        });
       });
     });
   });
@@ -199,6 +201,30 @@ describe('CoreTakeoffFacade', () => {
     });
   });
 
+  describe('takeoffSaveSuccess$', () => {
+    it('should emit when the takeoff commit was successful', () => {
+      const subject = TestBed.inject(CoreTakeoffFacade);
+      const emits = [];
+
+      subject.takeoffSaveSuccess$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(CoreTakeoffAction.takeoffCommitSuccess());
+
+      expect(emits.length).toEqual(1);
+    });
+
+    it('should emit when the takeoff edit was successful', () => {
+      const subject = TestBed.inject(CoreTakeoffFacade);
+      const emits = [];
+
+      subject.takeoffSaveSuccess$.subscribe((emit) => emits.push(emit));
+
+      actions$.next(CoreTakeoffAction.takeoffEditSuccess());
+
+      expect(emits.length).toEqual(1);
+    });
+  });
+
   describe('updateTakeoffCount', () => {
     it('should dispatch an action to update the takeoff count', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -232,7 +258,7 @@ describe('CoreTakeoffFacade', () => {
       subject.measureTypeChanged(ItemMeasureType.Count);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Count, isLengthAndCount: false})
+        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Count, isLengthAndCount: false })
       );
     });
 
@@ -244,7 +270,7 @@ describe('CoreTakeoffFacade', () => {
       subject.measureTypeChanged(ItemMeasureType.Length, true);
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(
-        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length, isLengthAndCount: true})
+        CoreTakeoffAction.measureTypeChanged({ measureType: ItemMeasureType.Length, isLengthAndCount: true })
       );
     });
   });
@@ -265,11 +291,14 @@ describe('CoreTakeoffFacade', () => {
     it('should dispatch an action to commit takeoff', () => {
       const storeMock = TestBed.inject(MockStore);
       storeMock.dispatch = jest.fn();
+      const mockAnnotationGroups = [{ id: 'group1' } as AnnotationGroup, { id: 'group2' } as AnnotationGroup];
 
       const subject = TestBed.inject(CoreTakeoffFacade);
-      subject.commitTakeoff();
+      subject.commitTakeoff(mockAnnotationGroups);
 
-      expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.commitTakeoff());
+      expect(storeMock.dispatch).toHaveBeenCalledWith(
+        CoreTakeoffAction.commitTakeoff({ annotationGroups: mockAnnotationGroups })
+      );
     });
   });
 
@@ -334,6 +363,25 @@ describe('CoreTakeoffFacade', () => {
       subject.generateNewItemId();
 
       expect(storeMock.dispatch).toHaveBeenCalledWith(CoreTakeoffAction.generateNewItemId());
+    });
+  });
+
+  describe('setGraphicalTakeoff', () => {
+    it('should set the graphicalTakeoff signal to true when true is passed', () => {
+      const subject = TestBed.inject(CoreTakeoffFacade);
+
+      subject.setGraphicalTakeoff(true);
+
+      expect(subject.graphicalTakeoff()).toBe(true);
+    });
+
+    it('should set the graphicalTakeoff signal to false when false is passed', () => {
+      const subject = TestBed.inject(CoreTakeoffFacade);
+      subject.graphicalTakeoff.set(true);
+
+      subject.setGraphicalTakeoff(false);
+
+      expect(subject.graphicalTakeoff()).toBe(false);
     });
   });
 });

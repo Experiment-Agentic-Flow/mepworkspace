@@ -1,13 +1,14 @@
 import { Component, Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextreme-angular';
 import { CountLengthEditCellTemplateComponent } from './count-length-edit-cell-template.component';
 import { MockComponent } from 'ng-mocks';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TakeoffAuditTrailGridExtensionMethods } from '../../takeoff-audit-trail-grid/configuration/takeoff-audit-trail-grid-extension-methods';
 import { validateDevExtremeLicense } from 'devextreme-validator';
+import { provideNgReflectAttributes } from '@angular/core';
 
 validateDevExtremeLicense();
 
@@ -35,7 +36,10 @@ class TranslocoDecimalStub implements PipeTransform {
   }
 }
 
-@Component({ selector: 'svg-icon', template: '' })
+@Component({
+    selector: 'svg-icon', template: '',
+    standalone: false
+})
 class SvgIconComponentStub {}
 
 
@@ -62,6 +66,9 @@ describe('CountLengthEditCellTemplateComponent', () => {
         TranslocoDecimalStub,
         SvgIconComponentStub,
         MockComponent(DxNumberBoxComponent),
+      ],
+      providers: [
+        provideNgReflectAttributes()
       ],
     }).compileComponents();
   });

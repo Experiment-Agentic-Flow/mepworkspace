@@ -1,3 +1,4 @@
+using ecui_e2e.Helper.CostLibraries;
 using ecui_e2e.Helper.Estimates;
 using ecui_e2e.Pages.Estimates;
 using MEP.automation.authentication.Helper;
@@ -19,6 +20,7 @@ namespace ecui_e2e.Hooks
   public class Hooks
   {
     private readonly CreateEstimateHelper _createEstimateHelper;
+    private readonly CostLibrariesHelper _costLibrariesHelper;
     private readonly FeatureContext _featureContext;
     private readonly ScenarioContext _scenarioContext;
     private ISpecFlowOutputHelper _specFlowOutputHelper;
@@ -26,10 +28,11 @@ namespace ecui_e2e.Hooks
     private readonly LoginHelper _loginHelper;
     private readonly WebDriverManager _webDriverManager;
 
-    public Hooks(CreateEstimateHelper createEstimateHelper, FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager, ITestOutputHelper outputHelper,
+    public Hooks(CostLibrariesHelper costLibrariesHelper,CreateEstimateHelper createEstimateHelper, FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager, ITestOutputHelper outputHelper,
        LoginHelper loginHelper)
     {
       _createEstimateHelper = createEstimateHelper;
+      _costLibrariesHelper = costLibrariesHelper;
       _featureContext = featureContext;
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
@@ -58,7 +61,7 @@ namespace ecui_e2e.Hooks
         webDriverManager.StartWebDriver(scenarioRegionIndustry);
       }
 
-      var _estimatePage = new EstimatesPage(webDriverManager);
+      var _estimatesPage = new EstimatesPage(webDriverManager);
       var waitHelper = new WaitHelper(webDriverManager);
 
       if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
@@ -68,23 +71,30 @@ namespace ecui_e2e.Hooks
         loginHelper.LoginToSite(
                    login.UserName,
                    login.Password);
-        _estimatePage.WaitUntilAddEstimateButtonIsVisible();
+        waitHelper.WaitUntilUrlContains("estimates");
         webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
       }
       else
       {
         webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates");
-        _estimatePage.WaitUntilAddEstimateButtonIsVisible();
+        _estimatesPage.WaitUntilAddEstimateButtonIsVisible();
       }
 
       if (webDriverManager.WebDriver.Url != ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates")
       {
         webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/estimates");
         waitHelper.WaitUntilUrlContains("estimates");
-        _estimatePage.WaitUntilAddEstimateButtonIsVisible();
+        _estimatesPage.WaitUntilAddEstimateButtonIsVisible();
       }
 
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
+    }
+
+    [AfterScenario]
+    public void Cleanup()
+    {
+      _createEstimateHelper.DeleteAllEstimates();
+      _costLibrariesHelper.DeleteCostLibrary();
     }
 
     [AfterScenario]
@@ -101,7 +111,6 @@ namespace ecui_e2e.Hooks
         _specFlowOutputHelper.WriteLine("An error was encountered: " + _scenarioContext.TestError.Message);
         _specFlowOutputHelper.WriteLine("Error was of type: " + _scenarioContext.TestError.GetType().Name);
       }
-      _createEstimateHelper.DeleteAllEstimates();
     }
 
     [AfterFeature]

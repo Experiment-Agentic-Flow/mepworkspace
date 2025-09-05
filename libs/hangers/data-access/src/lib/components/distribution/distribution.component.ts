@@ -10,7 +10,7 @@ import { getDistributionPreferences, getTablePreferences, getTables } from '../.
 import { UpdateTableId } from '../../+state/hangers-initialize.actions';
 import { select, Store } from '@ngrx/store';
 import { BehaviorSubject } from 'rxjs';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   selector: 'mep-hangers-distribution',

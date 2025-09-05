@@ -4,7 +4,7 @@ import { HvacStandardsFacade } from '@hcworkspace/shared/hvac/standards/data-acc
 import { skip, takeUntil } from 'rxjs/operators';
 import { UiStandard } from '@hcworkspace/shared/hvac/standards/model';
 import { AsyncPipe } from '@angular/common';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@jsverse/transloco';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { featureScopeFactory } from '../../../transloco.scope';
 

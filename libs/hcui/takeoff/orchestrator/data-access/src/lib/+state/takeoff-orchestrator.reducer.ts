@@ -6,15 +6,14 @@ import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 export const TAKEOFFORCHESTRATOR_KEY = 'takeoffOrchestrator';
 
 export interface TakeoffOrchestratorState {
-  takeoffResultInformation: { estimateLineItems: EstimateLineItem[]; annotationGroup: AnnotationGroup };
+  takeoffResultInformation: { estimateLineItems: EstimateLineItem[]; annotationGroups: AnnotationGroup[] };
   takeoffErrorInformation: { descriptionNotUniqueError?: boolean; errorMessage?: string };
   unlinkInformation: { success: boolean };
   unlinkErrorInformation: { errorMessage?: string };
   linkInformation: { success: boolean; estimateLineItemId: string; annotationGroupId: string; itemDescription: string };
   linkErrorInformation: { errorMessage?: string };
-  deleteTakeoffInformation: { success: boolean; annotationGroupId?: string, annotationGroupIdList?: string[] };
+  deleteTakeoffInformation: { success: boolean; annotationGroupId?: string; annotationGroupIdList?: string[] };
   deleteErrorInformation: { errorMessage?: string };
-  updateScaleInformation: { success: boolean, drawingId?: string };
 }
 
 export interface TakeoffOrchestratorPartialState {
@@ -30,7 +29,6 @@ export const initialState: TakeoffOrchestratorState = {
   linkErrorInformation: undefined,
   deleteTakeoffInformation: undefined,
   deleteErrorInformation: undefined,
-  updateScaleInformation: undefined,
 };
 
 export const takeoffOrchestratorReducer = createReducer(
@@ -83,13 +81,5 @@ export const takeoffOrchestratorReducer = createReducer(
     ...state,
     deleteTakeoffInformation: undefined,
     deleteErrorInformation: undefined,
-  })),
-  on(TakeoffOrchestratorActions.updateScaleSuccess, (state, action) => ({
-    ...state,
-    updateScaleInformation: { success: true, drawingId: action.drawingId },
-  })),
-  on(TakeoffOrchestratorActions.updateScaleCompleted, (state) => ({
-    ...state,
-    updateScaleInformation: undefined,
   }))
 );

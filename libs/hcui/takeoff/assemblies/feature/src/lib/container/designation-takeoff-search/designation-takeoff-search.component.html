@@ -5,8 +5,7 @@
     [providerConfigs]="providerConfigs$ | async"
     (takeoffClicked)="onTakeoffClicked($event)"
   ></mep-takeoff-search>
-
-  <mep-assembly-takeoff-panel 
-    [assemblyCategory]="assemblyCategory"
-  > </mep-assembly-takeoff-panel>
+  <ng-container *ngIf="isTakeoffPanelVisible">
+    <mep-assembly-takeoff-panel [assemblyCategory]="assemblyCategory"> </mep-assembly-takeoff-panel>
+  </ng-container>
 </div>

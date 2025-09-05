@@ -6,7 +6,7 @@ import {
   ProjectResponse,
   UserDetailsResponse,
 } from '@hcworkspace/shared/platform/projects/model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
 import { Action } from '@ngrx/store';
 import { Observable, forkJoin, of } from 'rxjs';

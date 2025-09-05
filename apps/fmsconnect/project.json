@@ -146,7 +146,8 @@
           "buildTarget": "fmsconnect:build:dev"
         }
       },
-      "defaultConfiguration": "dev"
+      "defaultConfiguration": "dev",
+      "continuous": true
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
@@ -156,15 +157,9 @@
     },
     "test": {
       "outputs": ["{workspaceRoot}/testreports/fmsconnect"],
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "apps/fmsconnect/src/test.ts",
-        "tsConfig": "apps/fmsconnect/tsconfig.spec.json",
-        "karmaConfig": "apps/fmsconnect/karma.conf.js",
-        "polyfills": "apps/fmsconnect/src/polyfills.ts",
-        "styles": [],
-        "scripts": [],
-        "assets": []
+        "jestConfig": "apps/fmsconnect/jest.config.ts"
       }
     },
     "lint": {

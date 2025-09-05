@@ -32,31 +32,6 @@ describe('AnnotationsService', () => {
     expect(service).toBeTruthy();
   });
 
-  describe('saveAnnotationGroup', () => {
-    it('should save an annotationGroup', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-
-      subject.saveAnnotationGroup(null).subscribe();
-
-      const request = httpTestingController.expectOne(`${annotationsBaseUri}/annotations`);
-      expect(request.request.method).toEqual('POST');
-    });
-
-    it('should call the save annotation service endpoint', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-
-      const results = [];
-      subject.saveAnnotationGroup(<AnnotationGroup>{}).subscribe((result) => results.push(result));
-      const testRequest = httpTestingController.expectOne(`${annotationsBaseUri}/annotations`);
-      testRequest.flush({});
-
-      expect(testRequest.request.method).toEqual('POST');
-      expect(testRequest.request.url).toEqual(`${annotationsBaseUri}/annotations`);
-    });
-  });
-
   describe('loadAnnotationsForDrawing', () => {
     it('should return the annotations for a drawing when successfully fetched from API endpoint', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

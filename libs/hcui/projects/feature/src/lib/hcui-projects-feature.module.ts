@@ -6,8 +6,8 @@ import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platfor
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 
 import { ProjectsComponent } from './containers/projects/projects.component';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 

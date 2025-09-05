@@ -3,6 +3,7 @@ import { DateTimeInputComponent } from '../datetime-input/datetime-input.compone
 import { DateTimeFormats } from '@hcworkspace/ecui/utils-common';
 import { WjInputDate, WjInputDateTime, WjInputTime } from '@mescius/wijmo.angular2.input';
 import { MockComponent } from 'ng-mocks';
+import { SimpleChange, SimpleChanges } from '@angular/core';
 
 describe(DateTimeInputComponent.name, () => {
     let component: DateTimeInputComponent;
@@ -26,42 +27,57 @@ describe(DateTimeInputComponent.name, () => {
       expect(component).toBeTruthy();
     });
 
-    it('should ngOnInit', () => {
-      component.showDate = true;
-      component.showTime = false;
-      component.ngOnInit();
-      expect(component.wijmoFormat).toBe(dateTimeFormats.wijmoDateControlFormat);
-
-      component.showDate = false;
-      component.showTime = true;
-      component.ngOnInit();
-      expect(component.wijmoFormat).toBe(dateTimeFormats.wijmoTimeControlFormat);
-
-      component.showDate = true;
-      component.showTime = true;
-      component.ngOnInit();
-      expect(component.wijmoFormat).toBe(dateTimeFormats.wijmoDateAndTimeControlFormat);
-
-      component.showDate = false;
-      component.showTime = false;
-      component.ngOnInit();
-      expect(component.showDate).toBe(true);
-
+    describe("ngOnChanges", () => {
+      it('should load dateTimeValue', () => {
+        let dateValue = new Date();
+        let simpleChange = new SimpleChange(undefined, dateValue, false);
+        let simpleChanges1: SimpleChanges = { something: simpleChange };
+        let simpleChanges2: SimpleChanges = { dateTimeValue: simpleChange };
+        component.dateTimeValue = undefined;
+        component.ngOnChanges(simpleChanges1);
+        expect(component.dateTimeValue).toBeUndefined();
+        component.ngOnChanges(simpleChanges2);
+        expect(component.dateTimeValue).toBe(dateValue);
+      });
     });
 
-    it('should lostFocus', () => {
-      component.isDroppedDownChanging = true;
-      component.lostFocus();
-      expect(component.isDroppedDownChanging).toBe(false);
+    describe("ngOnInit", () => {
+      it('should should load correctly from boolean @Inputs', () => {
+        component.showDate = true;
+        component.showTime = false;
+        component.showShort = false;
+        component.ngOnInit();
+        expect(component.wijmoFormat).toBe(dateTimeFormats.wijmoDateControlFormat);
+        component.showShort = true;
+        component.ngOnInit();
+        expect(component.wijmoFormat).toBe(dateTimeFormats.wijmoDateControlFormatShort);
+
+        component.showDate = false;
+        component.showTime = true;
+        component.showShort = false;
+        component.ngOnInit();
+        expect(component.wijmoFormat).toBe(dateTimeFormats.wijmoTimeControlFormat);
+        component.showShort = true;
+        component.ngOnInit();
+        expect(component.wijmoFormat).toBe(dateTimeFormats.wijmoTimeControlFormatShort);
+
+        component.showDate = true;
+        component.showTime = true;
+        component.showShort = false;
+        component.ngOnInit();
+        expect(component.wijmoFormat).toBe(dateTimeFormats.wijmoDateAndTimeControlFormat);
+        component.showShort = true;
+        component.ngOnInit();
+        expect(component.wijmoFormat).toBe(dateTimeFormats.wijmoDateAndTimeControlFormatShort);
+
+        component.showDate = false;
+        component.showTime = false;
+        component.ngOnInit();
+        expect(component.showDate).toBe(true);
+      });
     });
 
-    it('should isDroppedDown', () => {
-      component.isDroppedDownChanging = true;
-      component.isDroppedDown();
-      expect(component.isDroppedDownChanging).toBe(false);
-    });    
-
-    it('should valueChanged', () => {
+    it('should respond to valueChanged', () => {
       component.dateTimeValueInOut = new Date();
       component.dateTimeValueInitialISO = "nothing";
       component.valueChanged();

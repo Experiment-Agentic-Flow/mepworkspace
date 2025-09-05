@@ -3,7 +3,7 @@ import { Catalog, ContentProvider } from '@hcworkspace/data-models/estimate-mode
 import { RecommendedItemsSearchAdapter } from './adapters/recommended-items-search.adapter';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { filter, take } from 'rxjs/operators';
 import { HcuiContentProvidersFeatureModule } from '../../hcui-content-providers-feature.module';
 import { featureScopeName } from '../../transloco.scope';

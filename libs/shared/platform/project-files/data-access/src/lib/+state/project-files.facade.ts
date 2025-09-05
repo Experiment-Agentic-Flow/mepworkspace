@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { ProjectFilesService } from '../services/project-files.service';
 

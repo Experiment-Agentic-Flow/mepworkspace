@@ -5,7 +5,7 @@ import { NavigationFacade } from '@hcworkspace/shared/application/navigation/dat
 import { UserSettingsMenuComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { Store } from '@ngrx/store';
 import { HotkeysCheatsheetComponent } from 'angular2-hotkeys';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';

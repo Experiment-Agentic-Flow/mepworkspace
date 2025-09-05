@@ -4,12 +4,13 @@
   "sourceRoot": "libs/shared/legacy/utils-common/src",
   "projectType": "library",
   "prefix": "mep",
+  "tags": ["scope:shared", "type:util"],
+  "generators": {},
   "targets": {
     "test": {
       "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/legacy/utils-common/src/test.ts",
-        "tsConfig": "libs/shared/legacy/utils-common/tsconfig.spec.json",
         "jestConfig": "libs/shared/legacy/utils-common/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-legacy-utils-common"]
@@ -20,7 +21,5 @@
         "lintFilePatterns": ["libs/shared/legacy/utils-common/**/*.ts", "libs/shared/legacy/utils-common/**/*.html"]
       }
     }
-  },
-  "generators": {},
-  "tags": ["scope:shared", "type:util"]
+  }
 }

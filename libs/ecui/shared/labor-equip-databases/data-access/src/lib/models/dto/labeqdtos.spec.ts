@@ -1,11 +1,8 @@
-import { TestBed } from '@angular/core/testing';
-import {
-  MockLabEqCrewDto,
-  MockLabEqDbDto,
-  MockLabEqRateTableDto,
-  MockLabEqRateTableMemberDto,
-  MockLabEqTradeDto
-  } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { MockLabEqCrewDto } from './labeqcrewdto';
+import { MockLabEqDbDto } from './labeqdbdto';
+import { MockLabEqRateTableDto } from './labeqratetabledto';
+import { MockLabEqRateTableMemberDto } from './labeqratetablememberdto';
+import { MockLabEqTradeDto } from './labeqtradedto';
 
   describe("LabEqDtos", () => {
 

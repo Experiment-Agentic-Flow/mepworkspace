@@ -74,7 +74,6 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
     {
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings");
-      _drawingsPage.ClickNonActivatedStatusComboBox();
       _drawingsPage.ClickActivatedStatusComboBox();
       _waitHelper.PowerNap("large");
       _drawingsPage.ClickSpecificStatusInDropdown("Complete");
@@ -93,7 +92,7 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
       _canvasLeftHandNavigationToolbarPage.ClickDrawingStatusDropdownOptions(1);
       _leftHandNavigationPanelPage.ClickDrawingsLink();
       _waitHelper.WaitUntilUrlContains("drawings");
-      Assert.Equal(drawingStatus.inProgress, _drawingsPage.ReturnTextStatusComboBox());
+      Assert.Equal(drawingStatus.inProgress, _drawingsPage.ReturnDrawingStatus(0));
     }
 
     #endregion Scenario: Set Drawing Status and verify on canvas side panel drawing list

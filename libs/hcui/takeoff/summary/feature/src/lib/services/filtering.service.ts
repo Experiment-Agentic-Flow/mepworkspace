@@ -22,25 +22,36 @@ interface FilterInfo {
 export class FilteringService {
   filter$: Observable<string | any[]>;
 
-  constructor(private stateService: StateService, private summaryFacade: SummaryFacade) {
+  constructor(
+    private stateService: StateService,
+    private summaryFacade: SummaryFacade
+  ) {
     const estimateFilter$ = this.stateService.selectedEstimateId$.pipe(
       map(
         (estimateId) =>
-          ({ key: FilterKey.Estimate, isActive: true, filter: ['estimateId', '=', estimateId] } as FilterInfo)
+          ({ key: FilterKey.Estimate, isActive: true, filter: ['estimateId', '=', estimateId] }) as FilterInfo
       )
     );
 
     const missingLaborfilter$ = this.summaryFacade.areMissingLaborItemsFiltered$.pipe(
       map(
         (filterActive) =>
-          ({ key: FilterKey.MissingLabor, isActive: filterActive, filter: ['labor', '=', 0] } as FilterInfo)
+          ({
+            key: FilterKey.MissingLabor,
+            isActive: filterActive,
+            filter: [['labor', '=', 0], 'and', ['isDesignation', '=', false]],
+          }) as FilterInfo
       )
     );
 
     const missingPriceFilter$ = this.summaryFacade.areMissingPriceItemsFiltered$.pipe(
       map(
         (filterActive) =>
-          ({ key: FilterKey.MissingPrice, isActive: filterActive, filter: ['netPrice', '=', 0] } as FilterInfo)
+          ({
+            key: FilterKey.MissingPrice,
+            isActive: filterActive,
+            filter: [['netPrice', '=', 0], 'and', ['isDesignation', '=', false]],
+          }) as FilterInfo
       )
     );
 

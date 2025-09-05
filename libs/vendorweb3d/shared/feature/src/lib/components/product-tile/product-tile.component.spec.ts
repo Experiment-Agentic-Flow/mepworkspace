@@ -42,6 +42,10 @@ describe('ProductTileComponent', () => {
     expect(component.item).toEqual(MOCK_ITEM);
   });
 
+  it('should have native element', () => {
+    expect(component.getNativeElement()).toBeTruthy();
+  });
+
   describe('handleProductClick', () => {
     test.each([
       { isDisabled: true, hasExtendedAccess: true, shiftKey: true, ctrKey: true },
@@ -160,35 +164,53 @@ describe('ProductTileComponent', () => {
   });
 
   describe('handleCheckboxClick', () => {
-    test.each([true, false])(
-      'should emit selectProducts when the checkbox is checked with shiftKey: %s',
-      (shiftKeyPressed) => {
+    test.each([
+      { shiftKey: true, expected: true },
+      { shiftKey: false, expected: false },
+      { shiftKey: undefined, expected: false },
+      { shiftKey: null, expected: false },
+    ])(
+      'should emit selectProducts when the checkbox is checked with shiftKey: $shiftKey',
+      ({ shiftKey, expected }) => {
         const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');
+        const mouseEvent = new MouseEvent('click');
+        if (shiftKey !== undefined && shiftKey !== null) {
+          Object.defineProperty(mouseEvent, 'shiftKey', { value: shiftKey });
+        }
         const mockEvent = {
           value: true,
-          event: new MouseEvent('click', { shiftKey: shiftKeyPressed }),
+          event: mouseEvent,
         } as unknown as ValueChangedEvent;
         const mockData = MOCK_ITEM;
 
         component.handleCheckboxClick(mockEvent, mockData);
 
-        expect(selectProductsSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed: shiftKeyPressed });
+        expect(selectProductsSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed: expected });
       }
     );
 
-    test.each([true, false])(
-      'should emit removeSelectedProduct when the checkbox is unchecked with shiftKey: %s',
-      (shiftKeyPressed) => {
+    test.each([
+      { shiftKey: true, expected: true },
+      { shiftKey: false, expected: false },
+      { shiftKey: undefined, expected: false },
+      { shiftKey: null, expected: false },
+    ])(
+      'should emit removeSelectedProduct when the checkbox is unchecked with shiftKey: $shiftKey',
+      ({ shiftKey, expected }) => {
         const removeSelectedProductSpy = jest.spyOn(component.removeSelectedProduct, 'emit');
+        const mouseEvent = new MouseEvent('click');
+        if (shiftKey !== undefined && shiftKey !== null) {
+          Object.defineProperty(mouseEvent, 'shiftKey', { value: shiftKey });
+        }
         const mockEvent = {
           value: false,
-          event: new MouseEvent('click', { shiftKey: shiftKeyPressed }),
+          event: mouseEvent,
         } as unknown as ValueChangedEvent;
         const mockData = MOCK_ITEM;
 
         component.handleCheckboxClick(mockEvent, mockData);
 
-        expect(removeSelectedProductSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed: shiftKeyPressed });
+        expect(removeSelectedProductSpy).toHaveBeenCalledWith({ product: mockData, isShiftPressed: expected });
       }
     );
   });

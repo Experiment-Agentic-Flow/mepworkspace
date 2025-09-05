@@ -59,7 +59,7 @@ namespace liveCount_e2e.Steps.Models
       _spinners = spinner;
     }
 
-    [Given(@"Created a job within an existing project using (.*)")]
+    [Given(@"the estimator created a job within an existing project using (.*)")]
     [Given(@"Created a job within an existing project")]
     public void GivenCreatedAJobWithinAnExistingProject(string unitOfMeasure)
     {
@@ -67,28 +67,26 @@ namespace liveCount_e2e.Steps.Models
       _waitHelper.PowerNap("xlarge");
     }
 
-    [Then(@"the model is added to the Job")]
+    [Then(@"the model is added to the job and displayed in model overview grid")]
     public void ThenTheModelIsAddedToTheJob()
     {
       Assert.Equal(_modelFiles.RevitBasicSampleProject + "." + ModelFileExtension.ifc, _modelsPage.ReturnModelName(0));
     }
 
-    [Then(@"the toast message is displayed")]
-    public void ThenTheToastMessageIsDisplayed()
-    {
-      Assert.Equal(_toastMessages.TakeoffCompleted, _toastsPage.ReturnToastMessage());
-    }
-
-    [When(@"selects a model file, chooses the Item Types, Properties, Map Quantities, TOI Builder and clicks the Continue button in the Add Model dialog")]
+    [Given(@"the estimator adds 3D model file from document manager to current job")]
+    [When(@"the estimator adds 3D model to the current job")]
     public void WhenSelectsAModelFileSelectsTheItemTypesPropertiesMapQuantitiesToiBuilderAndClicksTheContinueButtonInTheAddModelDialog()
     {
+      _modelsSetupHelper.ClickModelsLink();
+      _modelsPage.ClickAddModelButton();
+      _waitHelper.PowerNap("xlarge");
       _modelsSetupHelper.AddAModelToJob();
     }
 
     [When(@"add Element test model file to a job and navigated to the added model")]
     public void AddElementtestModelFiletoaJobAndNavigatedToTheAddedModel()
     {
-      _modelsSetupHelper.AddElementTestModelToJob();
+      _modelsSetupHelper.AddAModelToJob();
       _modelsPage.ClickOnFirstModelThumbnail();
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
@@ -118,12 +116,7 @@ namespace liveCount_e2e.Steps.Models
     {
       _takeoffManagerTablePage.ClickCustomView();
     }
-    [When(@"selects a model file, chooses the Item Types, Properties, and clicks the back button")]
-    public void WhenSelectsAModelFileChoosesTheItemTypesPropertiesAndClicksTheBackButton()
-    {
-      _modelsSetupHelper.SelectItemTypeSelectPropertiesInAddModel();
-      _modelsPage.ClickBackButton();
-    }
+  
     [When(@"the estimator clicks the Next button")]
     public void WhenTheEstimatorClicksTheNextButton()
     {
@@ -211,6 +204,5 @@ namespace liveCount_e2e.Steps.Models
     { 
       Assert.Equal(_modelsPage.GetSelectedValuesofSelectPropertiesCheckboxes(), _modelProperties.ModelProperties3);
     }
-
   }
 }

@@ -6,8 +6,6 @@ using MEP.automation.core;
 using MEP.automation.core.Configuration;
 using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
-using System;
-using System.Collections.Generic;
 using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Assist;
 using Xunit;
@@ -25,13 +23,15 @@ namespace ecui_e2e.Steps.SystemLevelTables
     private RandomGeneratorHelper _randomGeneratorHelper;
     private VariablesCardPage _variablesCardPage;
     private FormulaCardPage _formulaCardPage;
-    private BreadcrumbsPage _breadcrumbsPage;
     private Formula _formula;
     private Formula _formulaExpected;
     private FormulasTableHelper _formulasTableHelper;
     private ScenarioContext _scenarioContext;
 
-    public FormulaTableStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, FormulasTablePage formulasTablePage, SpinnerContainerPage spinnerContainerPage, RandomGeneratorHelper randomGeneratorHelper, EditSystemFormulaPage editSystemFormulaPage, VariablesCardPage variablesCardPage, FormulaCardPage formulaCardPage, BreadcrumbsPage breadcrumbsPage, Formula formula, Formula formulaExpected, FormulasTableHelper formulasTableHelper, ScenarioContext scenarioContext)
+    public FormulaTableStepDefinitions(ActionsHelper actionsHelper, WebDriverManager webDriverManager, FormulasTablePage formulasTablePage,
+      SpinnerContainerPage spinnerContainerPage, RandomGeneratorHelper randomGeneratorHelper, EditSystemFormulaPage editSystemFormulaPage,
+      VariablesCardPage variablesCardPage, FormulaCardPage formulaCardPage,
+      Formula formula, Formula formulaExpected, FormulasTableHelper formulasTableHelper, ScenarioContext scenarioContext)
     {
       _actionsHelper = actionsHelper;
       _webDriverManager = webDriverManager;
@@ -41,7 +41,6 @@ namespace ecui_e2e.Steps.SystemLevelTables
       _editSystemFormulaPage = editSystemFormulaPage;
       _variablesCardPage = variablesCardPage;
       _formulaCardPage = formulaCardPage;
-      _breadcrumbsPage = breadcrumbsPage;
       _formula = formula;
       _formulaExpected = formulaExpected;
       _formulasTableHelper = formulasTableHelper;

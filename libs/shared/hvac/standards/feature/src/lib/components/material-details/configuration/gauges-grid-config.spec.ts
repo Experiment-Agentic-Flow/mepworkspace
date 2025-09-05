@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { GaugesGridColumnDefinition } from './gauges-grid-column-definition';
 import { GaugesGridConfig } from './gauges-grid-config';
 import { of } from 'rxjs';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import { StateService } from '@hcworkspace/shared/hvac/hvac-settings/feature';
 
 describe('GaugesGridConfig', () => {

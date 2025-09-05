@@ -6,7 +6,7 @@ import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { TakeoffHvacFeatureStateServiceInterface } from '../../application-services/state.service';
 import { By } from '@angular/platform-browser';
 import { MepDynamicFormComponent } from '@hcworkspace/shared/user-interface/mep-dynamic-form';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { FormBuilder, FormControlStatus, FormGroup } from '@angular/forms';
 import { FieldsService } from '../../services/fields.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';

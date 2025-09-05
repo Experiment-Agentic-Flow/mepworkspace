@@ -1,35 +1,32 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { catchError, concatMap, map, raceWith, switchMap } from 'rxjs/operators';
+import { catchError, concatMap, exhaustMap, filter, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
-import { TranslocoService } from '@ngneat/transloco';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { OriginType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
+import { QuantityTakeoffOPFSService } from '../../services/quantity-takeoff-opfs.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable()
 export class QuantityTakeoffManagerEffects {
   constructor(
     private actions$: Actions,
     private quantityTakeoffService: QuantityTakeoffService,
-    private toastService: MepToastService,
-    private translocoService: TranslocoService
+    private quantityTakeoffOPFSService: QuantityTakeoffOPFSService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
 
   deleteTakeoffItem$ = createEffect(() =>
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.itemDelete),
       concatMap((action) =>
-        this.quantityTakeoffService.deleteTakeoffItem(action.id).pipe(
-          map((quantityTakeoffIds) => {
-            return QuantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds: quantityTakeoffIds });
+        this.quantityTakeoffService.updateTakeoffItem(action.deleteRequest).pipe(
+          map(() => {
+            return QuantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds : [action.deleteRequest.id] });
           }),
           catchError(() => {
-            this.toastService.error(
-              this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteFailed')
-            );
             return of(QuantityTakeoffManagerAction.itemDeleteFailed());
           })
         )
@@ -54,7 +51,7 @@ export class QuantityTakeoffManagerEffects {
           );
         }
 
-        return of(QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value: [row.model3DItemIdIndex.idx] }));
+        return of(QuantityTakeoffManagerAction.set3DObjectsToHighlight({ value: [row.model3DItemIdIndex?.idx] }));
       })
     )
   );
@@ -75,30 +72,70 @@ export class QuantityTakeoffManagerEffects {
   drawingSelected$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DrawingsEvents.drawingSelected),
+      filter(() => this.featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff')()),
       map(() => {
         return QuantityTakeoffManagerAction.setDrawingSelected({ drawingSelected: true });
       })
     )
   );
 
-  applyActivatedProperties$ = createEffect(() =>
+  downloadConnectModelsData$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.applyActivatedProperties),
-      switchMap((action) => this.quantityTakeoffService.applyActivatedProperties(action.applyActivatedProperties))
-    ),
-    { dispatch: false } // This effect doesn't dispatch any actions
+      ofType(QuantityTakeoffManagerAction.downloadConnectModels),
+      switchMap(({ jobModelsList }) =>
+        this.quantityTakeoffOPFSService.downloadConnectModels(jobModelsList).pipe(
+          map((result) => {
+            return QuantityTakeoffManagerAction.downloadConnectModelsSuccess({
+              result,
+              jobModelsList,
+            });
+          }),
+          catchError((error) => of(QuantityTakeoffManagerAction.downloadConnectModelsFailure({ error })))
+        )
+      )
+    )
   );
 
-  loadActiveProperties$ = createEffect(() =>
+  processConnectModelsData$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.loadActiveProperties),
-      switchMap(({ estimateId }) =>
-        this.quantityTakeoffService.getActiveProperties(estimateId).pipe(
-          map((activeProperties) =>
-            QuantityTakeoffManagerAction.loadActivePropertiesSuccess({ activeProperties })
+      ofType(
+        QuantityTakeoffManagerAction.downloadConnectModelsSuccess,
+        QuantityTakeoffManagerAction.processModelUpdates
+      ),
+      switchMap((action) => {
+        return this.quantityTakeoffOPFSService.processConnectFilesData(action.jobModelsList).pipe(
+          map((result) => {
+            if (!result) {
+              return QuantityTakeoffManagerAction.processConnectModelsDataFailure({ 
+                error: new Error('Connect files processing failed') 
+              });
+            }
+            return QuantityTakeoffManagerAction.processConnectModelsDataSuccess({ result });
+          }),
+          catchError((error) => of(QuantityTakeoffManagerAction.processConnectModelsDataFailure({ error })))
+        );
+      })
+    )
+  );
+
+  publishTakeoffData$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(QuantityTakeoffManagerAction.publishTakeoffData),
+      exhaustMap(({ takeoffDataPublishRequest }) =>
+        this.quantityTakeoffOPFSService.loadEstimateItems(
+          takeoffDataPublishRequest.activeColumns
+        ).pipe(
+          switchMap((connectFileItems) =>
+            this.quantityTakeoffService.publishTakeoffData(connectFileItems).pipe(
+              map((result) => 
+                result 
+                  ? QuantityTakeoffManagerAction.publishTakeoffDataSuccess({ result }) 
+                  : QuantityTakeoffManagerAction.publishTakeoffDataFailure({ error: new Error('Failed to publish takeoff data') })
+              )
+            )
           ),
           catchError((error) =>
-            of(QuantityTakeoffManagerAction.loadActivePropertiesFailure({ error }))
+            of(QuantityTakeoffManagerAction.publishTakeoffDataFailure({ error }))
           )
         )
       )

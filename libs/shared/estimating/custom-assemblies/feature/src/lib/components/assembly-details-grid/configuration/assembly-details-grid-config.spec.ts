@@ -5,8 +5,7 @@ import { AssemblyDetailsGridConfig } from './assembly-details-grid-config';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { signal } from '@angular/core';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { Region } from '@hcworkspace/data-models/estimate-models';
-import { AssemblyCategory } from "@hcworkspace/shared/estimating/custom-assemblies/model";
+import { AssemblyCategory, Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('AssemblyDetailsGridConfig', () => {
 let regionService: RegionService;

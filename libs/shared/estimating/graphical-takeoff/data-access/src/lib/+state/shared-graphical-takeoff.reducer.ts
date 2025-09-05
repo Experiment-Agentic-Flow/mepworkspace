@@ -7,6 +7,7 @@ import {
   MODES,
   MultiPageRunInfo,
   scaleCalibrationToolName,
+  SelectionRectangle,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
@@ -22,10 +23,8 @@ export interface SharedGraphicalTakeoffState {
   loadedDrawing: Drawing;
   dpi: number;
   takeoffEditingEnabled: boolean;
-  polarMode: boolean;
   isInitializedCanvasManager: boolean;
   isCanvasViewportSet: boolean;
-  isCrossHairEnabled: boolean;
   pointText: boolean;
   loadedAnnotations: UngroupedAnnotation[];
   areAnnotationsHidden: boolean;
@@ -33,6 +32,7 @@ export interface SharedGraphicalTakeoffState {
   multiPageRunInfo: MultiPageRunInfo;
   mergeMode: boolean;
   splitMode: boolean;
+  selectionRectangle: SelectionRectangle;
 }
 
 export interface SharedGraphicalTakeoffPartialState {
@@ -48,10 +48,8 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   loadedDrawing: null,
   dpi: 96,
   takeoffEditingEnabled: true,
-  polarMode: false,
   isInitializedCanvasManager: false,
   isCanvasViewportSet: false,
-  isCrossHairEnabled: false,
   pointText: false,
   loadedAnnotations: [],
   areAnnotationsHidden: false,
@@ -59,6 +57,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   multiPageRunInfo: null,
   mergeMode: false,
   splitMode: false,
+  selectionRectangle: null,
 };
 
 const reducer = createReducer(
@@ -104,9 +103,6 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.disableTakeoffEditing, (state) => {
     return { ...state, takeoffEditingEnabled: false };
   }),
-  on(SharedGraphicalTakeoffActions.setPolarMode, (state, action) => {
-    return { ...state, polarMode: action.isActive };
-  }),
   on(SharedGraphicalTakeoffActions.toggleIsInitializedCanvasManager, (state, action) => {
     return action.initialize
       ? { ...state, isInitializedCanvasManager: true }
@@ -119,8 +115,11 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.toggleIsCanvasViewportSet, (state, action) => {
     return { ...state, isCanvasViewportSet: action.isSet };
   }),
-  on(SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled, (state, action) => {
-    return { ...state, isCrossHairEnabled: action.isEnabled };
+  on(SharedGraphicalTakeoffActions.saveSelectionRectangle, (state, action) => { 
+    return {...state, selectionRectangle: {...action.rectangleToSave}};
+  }),
+  on(SharedGraphicalTakeoffActions.cancelSelectionRectangle, (state) => {
+    return { ...state, selectionRectangle: null};
   }),
   on(SharedGraphicalTakeoffActions.setPendingCalibrationScale, (state, action) => {
     if (!state.canvasTool || state.canvasTool.name !== scaleCalibrationToolName) {

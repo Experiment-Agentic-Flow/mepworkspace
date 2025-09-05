@@ -3,7 +3,7 @@ import { createGridOptions, MEPGridOptions } from '@hcworkspace/shared/user-inte
 import { AssemblyDetailsGridColumnDefinition } from './assembly-details-grid-column-definition';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyCategory } from '@hcworkspace/data-models/estimate-models';
 
 /**
  * Wrapper class to inject the underlying grid view configuration

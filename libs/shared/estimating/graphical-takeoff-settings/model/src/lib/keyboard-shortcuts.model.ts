@@ -1,6 +1,8 @@
 export enum KEY_BINDING_ACTION {
   pan = 'pan',
   select = 'select',
+  rectangularWorkspace = 'rectangularWorkspace',
+  polygonWorkspace = 'polygonWorkspace',
   count = 'count',
   length = 'length',
   polygon = 'polygon',
@@ -22,9 +24,21 @@ export enum KEY_BINDING_ACTION {
   setActiveStyle = 'setActiveStyle',
   setActiveLayer = 'setActiveLayer',
   toggleAddersAndElevations = 'toggleAddersAndElevations',
-  renameDrawing = 'renameDrawing'
+  renameDrawing = 'renameDrawing',
+  lineHighlighter = 'lineHighlighter',
+  freehandHighlighter = 'freehandHighlighter',
+  note = 'note',
+  rectangle = 'rectangle',
+  circle = 'circle',
+  arrow = 'arrow',
+  actualSize = 'actualSize',
 }
 
 export type KeyboardShortcuts = {
-  [key in KEY_BINDING_ACTION]?: string;
+  [key in KEY_BINDING_ACTION]?: { key?: string; triggerOption?: KeyboardShortcutTriggerOption };
 };
+
+export enum KeyboardShortcutTriggerOption {
+  press = 'pressKeys',
+  hold = 'holdKeys',
+}

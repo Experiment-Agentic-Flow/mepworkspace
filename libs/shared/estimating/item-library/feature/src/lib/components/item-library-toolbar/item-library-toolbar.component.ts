@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Output } from '@angular/core';
-import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoDirective } from '@jsverse/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
 import { take } from 'rxjs';
@@ -9,18 +9,17 @@ import { ItemLibraryToolbarOptions } from '../../models/item-library-toolbar-opt
 import { featureScopeFactory } from '../../transloco.scope';
 
 @Component({
-  selector: 'mep-item-library-toolbar',
-  templateUrl: './item-library-toolbar.component.html',
-  styleUrl: './item-library-toolbar.component.scss',
-  standalone: true,
-  imports: [CommonModule, DxToolbarModule, AngularSvgIconModule, TranslocoDirective],
-  providers: [
-    {
-      provide: TRANSLOCO_SCOPE,
-      useFactory: featureScopeFactory,
-      multi: true,
-    },
-  ],
+    selector: 'mep-item-library-toolbar',
+    templateUrl: './item-library-toolbar.component.html',
+    styleUrl: './item-library-toolbar.component.scss',
+    imports: [CommonModule, DxToolbarModule, AngularSvgIconModule, TranslocoDirective],
+    providers: [
+        {
+            provide: TRANSLOCO_SCOPE,
+            useFactory: featureScopeFactory,
+            multi: true,
+        },
+    ]
 })
 export class ItemLibraryToolbarComponent {
   @Output() activeToolbarItemChange = new EventEmitter<ItemLibraryToolbarOptions>();

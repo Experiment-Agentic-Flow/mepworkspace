@@ -10,7 +10,6 @@
                   <div class="content-wrapper-inner">
                     <div class="title-wrapper">
                       <label class="title-label">{{ data.productName }}</label>
-                      
                     </div>
                   </div>
                 </div>
@@ -44,25 +43,35 @@
               </div>
             </div>
             <div class="title-parent">
-               <label class="title1">Get Help</label>
+              <label class="title1">Get Help</label>
               <div class="frame-parent1">
                 <div class="text-container">
                   <div class="label-text">YouTube Tutorials</div>
                   <modus-tooltip text="https://www.youtube.com/watch?v=XD7NuKFn7C8" position="top">
-                    <div class="text7 label-text label-text-link" (click)="openUrl('https://www.youtube.com/watch?v=XD7NuKFn7C8')">
-                      SysQue Electrical 101 Training</div>
+                    <div
+                      class="text7 label-text label-text-link"
+                      (click)="openUrl('https://www.youtube.com/watch?v=XD7NuKFn7C8')"
+                    >
+                      SysQue Electrical 101 Training
+                    </div>
                   </modus-tooltip>
-                  </div>
-                  <div class="text-container">
-                    <div class="label-text">Community</div>
-                    <div class="label-text label-text-link" (click)="openUrl('https://www.trimbleenterprisecommunity.com')">
-                      http://www.trimbleenterprisecommunity.com</div>
-                  </div>
-                <div class="text-container ">
-                  <div class="label-text">Support</div>
-                  <div class="label-text">mepsupport&#64;trimble.com</div>
                 </div>
-                <div class="text-container ">
+                <div class="text-container">
+                  <div class="label-text">Community</div>
+                  <div
+                    class="label-text label-text-link"
+                    (click)="openUrl('https://www.trimbleenterprisecommunity.com')"
+                  >
+                    http://www.trimbleenterprisecommunity.com
+                  </div>
+                </div>
+                <div class="text-container">
+                  <div class="label-text">Support</div>
+                  <div class="label-text label-text-link" (click)="openUrl('https://my.trimble.com/s/contactsupport')">
+                    {{ supportContact }}
+                  </div>
+                </div>
+                <div class="text-container">
                   <div class="label-text">Phone</div>
                   <div class="label-text">1-800-234-3758</div>
                 </div>

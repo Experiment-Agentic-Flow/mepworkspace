@@ -24,8 +24,6 @@
     <div
       id="estimatePopupContent"
       *dxTemplate="let data of 'content'"
-      [mepSpinner]="isSpinnerVisible$ | async"
-      mepSpinnerSize="medium"
     >
       <ng-container>
         <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()">
@@ -223,7 +221,7 @@
       <button
         class="theme-button-primary"
         id="btnCreateNewEstimate"
-        data-product-button="createNewEstimate"
+        data-product-id="createNewEstimate"
         form="formEstimate"
         type="submit"
       >

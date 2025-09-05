@@ -36,7 +36,7 @@
           {{ t('selectList') }}
         </div>
         <div id="noSelectedListDescription">
-          {{ assemblyCategory === 'designation' ? t('selectDesignationListDescription') : t('selectListDescription') }}
+          {{ assemblyCategory === 'Designation' ? t('selectDesignationListDescription') : t('selectListDescription') }}
         </div>
       </div>
     </div>
@@ -48,10 +48,10 @@
       <div id="noAssembliesCard" *transloco="let t; read: 'assemblies.assembliesGrid'">
         <div class="no-assemblies-content">
           <div id="noAssembliesMessage">
-            {{ assemblyCategory === 'designation' ? t('noDesignations') : t('noAssemblies') }}
+            {{ assemblyCategory === 'Designation' ? t('noDesignations') : t('noAssemblies') }}
           </div>
           <div id="noAssembliesDescription">
-            {{ assemblyCategory === 'designation' ? t('noDesignationsDescription') : t('noAssembliesDescription') }}
+            {{ assemblyCategory === 'Designation' ? t('noDesignationsDescription') : t('noAssembliesDescription') }}
           </div>
         </div>
       </div>

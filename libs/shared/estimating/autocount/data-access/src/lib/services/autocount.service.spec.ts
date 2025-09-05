@@ -7,10 +7,9 @@ import {
   RepeatSearchOptions,
   RepeatSearchSource,
   RepeatSearchTarget,
-  SearchPatchOption,
   SearchResult,
   SearchTemplate,
-  UpdateSubSearchModel,
+  SubSearchPatch,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { PATTERN_BASE_URI } from '@hcworkspace/shared/estimating/autocount/tokens';
 import { cold } from 'jest-marbles';
@@ -240,56 +239,51 @@ describe('AutocountService', () => {
   });
 
   describe('patchSearch()', () => {
-    it('should update main search by patching', (done) => {
+    it('should patch primary search', (done) => {
       const searchId = 'searchId';
-      const searchPatchOptions: SearchPatchOption[] = [
-        {
-          op: 'replace',
-          path: '/prop-name',
-          value: 'something',
-        },
-      ];
-      autocountService.patchSearch(searchId, searchPatchOptions).subscribe((result: any) => {
-        expect(result).toBeTruthy();
-        expect(result.data).toBe(true);
+      const patch: SubSearchPatch = {
+        layerId: 'layerId',
+        styleId: 'styleId',
+      };
+
+      const updatedSubSearch = { searchId } as SearchResult;
+
+      autocountService.patchSearch(searchId, patch).subscribe((result: any) => {
+        expect(result).toBe(updatedSubSearch);
         done();
       });
 
       const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/${searchId}`);
 
       expect(req.request.method).toBe('PATCH');
-      expect(req.request.body.searchPatch).toEqual(searchPatchOptions);
+      expect(req.request.body).toEqual(patch);
       expect(req.request.url).toEqual(`${patternBaseUri}/pattern/${searchId}`);
-      req.flush({ data: true });
+      req.flush(updatedSubSearch);
     });
   });
 
   describe('updateSubSearch()', () => {
-    it('should update a sub-search', (done) => {
+    it('should patch secondary search', (done) => {
       const searchId = 'searchId';
       const subSearchId = 'sub-searchId';
-      const subSearchModel: UpdateSubSearchModel = {
+      const patch: SubSearchPatch = {
         layerId: 'layerId',
-        searchId,
         styleId: 'styleId',
-        subSearchId,
       };
 
-      autocountService.updateSubSearch(subSearchModel).subscribe((result: any) => {
-        expect(result).toBeTruthy();
-        expect(result.data).toBe(true);
+      const updatedSubSearch = { searchId: subSearchId } as SearchResult;
+
+      autocountService.patchSubSearch(searchId, subSearchId, patch).subscribe((result: any) => {
+        expect(result).toBe(updatedSubSearch);
         done();
       });
 
       const req = httpTestingController.expectOne(`${patternBaseUri}/pattern/${searchId}/sub/${subSearchId}`);
 
-      expect(req.request.method).toBe('POST');
-      expect(req.request.body).toEqual({
-        layerId: subSearchModel.layerId,
-        styleId: subSearchModel.styleId,
-      });
+      expect(req.request.method).toBe('PATCH');
+      expect(req.request.body).toEqual(patch);
       expect(req.request.url).toEqual(`${patternBaseUri}/pattern/${searchId}/sub/${subSearchId}`);
-      req.flush({ data: true });
+      req.flush(updatedSubSearch);
     });
   });
 

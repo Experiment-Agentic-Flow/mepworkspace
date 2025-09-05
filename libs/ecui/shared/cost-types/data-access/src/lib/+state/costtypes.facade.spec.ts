@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { readFirst } from '@nx/angular/testing';
+import { firstValueFrom } from 'rxjs';
 
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule, Store } from '@ngrx/store';
@@ -144,8 +144,8 @@ describe('CosttypesFacade', () => {
      * The initially generated facade::loadAll() returns empty array
      */
     it('loadAll() should return empty list with loaded == true', async () => {
-      let list = await readFirst(facade.allCosttypes$);
-      let isLoaded = await readFirst(facade.loaded$);
+      let list = await firstValueFrom(facade.allCosttypes$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(0);
       expect(isLoaded).toBe(false);
@@ -154,8 +154,8 @@ describe('CosttypesFacade', () => {
 
       store.dispatch(new CosttypesLoaded([createCosttypes('AAA'), createCosttypes('BBB')]));
 
-      list = await readFirst(facade.allCosttypes$);
-      isLoaded = await readFirst(facade.loaded$);
+      list = await firstValueFrom(facade.allCosttypes$);
+      isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(2);
       expect(isLoaded).toBe(true);
@@ -165,16 +165,16 @@ describe('CosttypesFacade', () => {
      * Use `CosttypesLoaded` to manually submit list for state management
      */
     it('allCosttypes$ should return the loaded list; and loaded flag == true', async () => {
-      let list = await readFirst(facade.allCosttypes$);
-      let isLoaded = await readFirst(facade.loaded$);
+      let list = await firstValueFrom(facade.allCosttypes$);
+      let isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(0);
       expect(isLoaded).toBe(false);
 
       store.dispatch(new CosttypesLoaded([createCosttypes('AAA'), createCosttypes('BBB')]));
 
-      list = await readFirst(facade.allCosttypes$);
-      isLoaded = await readFirst(facade.loaded$);
+      list = await firstValueFrom(facade.allCosttypes$);
+      isLoaded = await firstValueFrom(facade.loaded$);
 
       expect(list.length).toBe(2);
       expect(isLoaded).toBe(true);

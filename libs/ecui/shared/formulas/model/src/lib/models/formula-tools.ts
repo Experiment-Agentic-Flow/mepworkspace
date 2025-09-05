@@ -1,7 +1,3 @@
-//import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
-//import { StringUtils } from "@hcworkspace/ecui/utils-common";
-import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
-import { RepositoryByKey } from "@hcworkspace/ecui/utils-common";
 import { Guid } from "guid-typescript";
 import { Formula, FormulaMetaData } from "./formula";
 import { Variable } from "./variable";
@@ -496,37 +492,4 @@ export class FormulaTools {
         
         return input;
     }
-
-    public static formulaEngineUnitsNotInSync(formulaRep: RepositoryByKey<UnitWithCode>, unitWithCodes: RepositoryByKey<UnitWithCode>): boolean {
-        const all = formulaRep.getAll();
-        
-        let outOfSync = all.length != unitWithCodes.length;
-        for (let indexF = 0; indexF < all.length && ! outOfSync; ++indexF) {
-            const formulaElem = all[indexF];
-            const unitWithCode = unitWithCodes.getByKey(formulaElem.code);
-            if ( ! unitWithCode || ! FormulaTools.sameUnitsForConversion (unitWithCode, formulaElem)) {
-                outOfSync = true;
-            }
-        }
-
-        return outOfSync;
-    }    
-
-    public static sameUnitsForConversion(
-          unit1: {name: string; dimensionLength: number; dimensionTime: number; dimensionWeight: number; dimensionMoney: number; convertMultiply: number; convertDivide: number},
-          unit2: {name: string; dimensionLength: number; dimensionTime: number; dimensionWeight: number; dimensionMoney: number; convertMultiply: number; convertDivide: number}): boolean {
-        let same = true;
-        if (unit1.name != unit2.name || 
-            unit1.dimensionLength != unit2.dimensionLength ||
-            unit1.dimensionWeight != unit2.dimensionWeight ||
-            unit1.dimensionTime != unit2.dimensionTime ||
-            unit1.dimensionMoney != unit2.dimensionMoney ||
-            unit1.convertDivide != unit2.convertDivide ||
-            unit1.convertMultiply != unit2.convertMultiply) {
-                same = false;
-        }
-      
-        return same;
-    }    
-
   }

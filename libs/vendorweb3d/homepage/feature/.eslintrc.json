@@ -16,9 +16,25 @@
       ],
       "rules": {
         "curly": ["error", "multi-line"],
-        "max-len": ["error", { "code": 140 }],
-        "quotes": ["error", "single", { "allowTemplateLiterals": true }],
-        "@typescript-eslint/no-unused-vars": ["error", { "argsIgnorePattern": "^_" }],
+        "max-len": [
+          "error",
+          {
+            "code": 140
+          }
+        ],
+        "quotes": [
+          "error",
+          "single",
+          {
+            "allowTemplateLiterals": true
+          }
+        ],
+        "@typescript-eslint/no-unused-vars": [
+          "error",
+          {
+            "argsIgnorePattern": "^_"
+          }
+        ],
         "no-unused-vars": "off",
         "@angular-eslint/component-selector": [
           "error",
@@ -51,12 +67,12 @@
         ],
         "id-blacklist": "off",
         "id-match": "off",
-        "no-underscore-dangle": "off"
+        "no-underscore-dangle": "off",
+        "@angular-eslint/prefer-standalone": "off"
       }
     },
     {
       "files": ["*.html"],
-
       "rules": {}
     },
     {

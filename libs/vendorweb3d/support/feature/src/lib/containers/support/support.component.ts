@@ -19,6 +19,7 @@ export class SupportComponent implements OnInit {
   isFileReplacePopupVisible$: Observable<boolean>;
   isReportFittingIssuesPopupVisible$: Observable<boolean>;
   isRequestStatusPopupVisible$: Observable<boolean>;
+  isDownloadInProgressPopupVisible$: Observable<boolean>;
   routePopupData: PopupState;
 
   constructor(
@@ -35,6 +36,7 @@ export class SupportComponent implements OnInit {
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
     this.isReportFittingIssuesPopupVisible$ = this.popupControlService.showReportFittingIssuesPopup;
     this.isRequestStatusPopupVisible$ = this.popupControlService.showRequestStatusPopup;
+    this.isDownloadInProgressPopupVisible$ = this.popupControlService.showDownloadInProgressPopup;
   }
 
   protected readonly defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;

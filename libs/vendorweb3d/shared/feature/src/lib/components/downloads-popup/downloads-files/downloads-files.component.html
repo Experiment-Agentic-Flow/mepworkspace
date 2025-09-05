@@ -32,6 +32,7 @@
       (onSelectionChanged)="onSelectionChanged($event)"
       (onOptionChanged)="clearProductFilesImageLoadStateMap($event)"
       (onCellPrepared)="onCellPrepared($event)"
+      [disabled]="isDownloading"
     >
       <dxo-selection [selectAllMode]="'allPages'" [showCheckBoxesMode]="'always'" mode="multiple"></dxo-selection>
       <dxi-column
@@ -40,7 +41,7 @@
         dataField="fileName"
         cellTemplate="fileName"
         caption="Name"
-        [width]="400"
+        [width]="445"
       >
         <div *dxTemplate="let mkc of 'fileName'">
           <div class="product-data-row">
@@ -57,6 +58,7 @@
                   class="product-image"
                   [ngClass]="{ 'hide-product-file-image': !productFilesImageLoadStateMap[mkc.data.id] }"
                   (load)="setFileImageLoadedState(mkc.data.id)"
+                  (error)="refetchProductImage(mkc.data)"
                 />
               </ng-container>
             </ng-container>
@@ -75,15 +77,16 @@
         dataField="fileType"
         caption="File type"
         cellTemplate="fileType"
-        alignment="center"
-        [width]="65"
+        [width]="90"
       >
         <div *dxTemplate="let mkc of 'fileType'">
-          <img
-            *ngIf="fileTypeIconsMap[mkc.data.fileType]"
-            [src]="fileTypeIconsMap[mkc.data.fileType]"
-            alt=" {{ mkc.data.fileType }} File Type"
-          />
+          <div class="file-type">
+            <span>{{
+              mkc.data.applicationVersion
+                ? (mkc.data.fileType | uppercase) + ', ' + mkc.data.applicationVersion
+                : (mkc.data.fileType | uppercase)
+            }}</span>
+          </div>
         </div>
       </dxi-column>
       <dxi-column
@@ -92,8 +95,7 @@
         dataField="remove"
         cellTemplate="remove"
         caption=""
-        alignment="center"
-        [width]="65"
+        [width]="35"
       >
         <div *dxTemplate="let mkc of 'remove'">
           <img
@@ -124,8 +126,7 @@
         dataField="download"
         cellTemplate="download"
         caption=""
-        alignment="center"
-        [width]="65"
+        [width]="35"
       >
         <div *dxTemplate="let mkc of 'download'" class="download">
           <img
@@ -136,6 +137,7 @@
             (click)="onLoad(mkc)"
           />
           <dx-tooltip
+            *ngIf="!isDownloading"
             target="#download-file-icon-{{ mkc.data.id }}"
             showEvent="mouseenter"
             hideEvent="mouseleave"
@@ -148,12 +150,9 @@
           >
             <div *dxTemplate="let data = data of 'content'">Download</div>
           </dx-tooltip>
-          <mep-altcha-status
-            *ngIf="isAltchaStatusVisible && mkc.data.id === selectedFileId"
-            [altchaStatusConfig]="altchaStatusConfig"
-          ></mep-altcha-status>
         </div>
       </dxi-column>
+      <dxo-pager [showNavigationButtons]="true"></dxo-pager>
     </dx-data-grid>
   </div>
   <div class="toast-container">

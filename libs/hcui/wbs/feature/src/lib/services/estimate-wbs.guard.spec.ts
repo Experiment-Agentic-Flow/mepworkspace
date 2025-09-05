@@ -1,11 +1,12 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, GuardResult, Router, UrlTree } from '@angular/router';
-import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { CompanySettings } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { WbsFacade, WbsStateService, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { Industry } from '@hcworkspace/shared/estimating/industries/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MockService } from 'ng-mocks';
 import { firstValueFrom, Observable, of } from 'rxjs';
@@ -31,7 +32,7 @@ describe('canActivateEstimateWbs', () => {
         forestId: 'forestId',
         id: 'treeId1',
         name: 'WorkBreakdown1',
-        industry: DiscriminatorIndustry.Electrical,
+        industry: Industry.Electrical,
         region: region,
       },
     ];
@@ -106,21 +107,21 @@ describe('canActivateEstimateWbs', () => {
           forestId: 'forestId',
           id: 'treeId1',
           name: 'WorkBreakdown1',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           region: region,
         },
         <WbsTreeResponse>{
           forestId: 'forestId',
           id: 'treeId2',
           name: 'WorkBreakdown2',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           region: region,
         },
         <WbsTreeResponse>{
           forestId: 'forestId',
           id: 'treeId3',
           name: 'WorkBreakdown3',
-          industry: DiscriminatorIndustry.HVAC,
+          industry: Industry.HVAC,
           region: region,
         },
       ];
@@ -173,21 +174,21 @@ describe('canActivateEstimateWbs', () => {
           forestId: 'forestId',
           id: 'treeId1',
           name: 'WorkBreakdown1',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           region: region,
         },
         <WbsTreeResponse>{
           forestId: 'forestId',
           id: 'treeId2',
           name: 'WorkBreakdown2',
-          industry: DiscriminatorIndustry.Electrical,
+          industry: Industry.Electrical,
           region: region,
         },
         <WbsTreeResponse>{
           forestId: 'forestId',
           id: 'treeId3',
           name: 'WorkBreakdown3',
-          industry: DiscriminatorIndustry.HVAC,
+          industry: Industry.HVAC,
           region: region,
         },
       ];

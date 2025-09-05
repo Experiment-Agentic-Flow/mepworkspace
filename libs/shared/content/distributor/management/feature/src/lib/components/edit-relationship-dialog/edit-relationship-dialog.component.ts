@@ -3,7 +3,7 @@ import { FormBuilder, FormGroup } from "@angular/forms";
 import { DistributorManagementFacade } from "@hcworkspace/shared/content/distributor/management/data-access";
 import { ErpVendorResponse, UpdateRelationshipRequest } from "@hcworkspace/shared/content/distributor/management/model";
 import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
-import { TranslocoService } from "@ngneat/transloco";
+import { TranslocoService } from "@jsverse/transloco";
 import { Observable, Subject, merge, of } from "rxjs";
 import { take, takeUntil } from "rxjs/operators";
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';

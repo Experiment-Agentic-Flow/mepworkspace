@@ -3,8 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DxDataGridModule, DxListModule, DxPopupModule, DxScrollViewModule, DxTooltipModule, DxTreeListModule } from 'devextreme-angular';
-import { TranslocoModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { TranslocoModule } from '@jsverse/transloco';
+import { TranslocoLocaleModule } from '@jsverse/transloco-locale';
 import { SearchBarComponent } from './default-components/search-bar/search-bar.component';
 import { SearchBreadcrumbComponent } from './default-components/search-breadcrumb/search-breadcrumb.component';
 import { ResultsGridComponent } from './default-components/search-results/results-grid.component';
@@ -22,6 +22,7 @@ import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-inter
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 import { ResultsGridColumnFilterComponent } from './default-components/result-grid-column-filter/result-grid-column-filter.component';
+import { SearchResultsTotalCountComponent } from './default-components/search-results-total-count/search-results-total-count.component';
 
 @NgModule({
   imports: [
@@ -54,7 +55,8 @@ import { ResultsGridColumnFilterComponent } from './default-components/result-gr
     ResultFilterItemComponent,
     AppliedResultFilterComponent,
     SearchFilterTreeComponent,
-    ResultsGridColumnFilterComponent
+    ResultsGridColumnFilterComponent,
+    SearchResultsTotalCountComponent
   ],
   declarations: [
     SearchBarComponent,
@@ -66,7 +68,8 @@ import { ResultsGridColumnFilterComponent } from './default-components/result-gr
     ResultFilterItemComponent,
     AppliedResultFilterComponent,
     SearchFilterTreeComponent,
-    ResultsGridColumnFilterComponent
+    ResultsGridColumnFilterComponent,
+    SearchResultsTotalCountComponent
   ],
 })
 export class SharedContentUnifiedSearchUiModule {}

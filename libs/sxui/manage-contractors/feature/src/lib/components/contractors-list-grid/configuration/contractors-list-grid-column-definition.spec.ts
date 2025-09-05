@@ -1,6 +1,6 @@
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { ContractorsListGridColumnDefinition } from './contractors-list-grid-column-definition';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { TestBed } from '@angular/core/testing';
 import { ContractorActionsCellTemplateComponent } from '../templates/contractor-actions-cell-template.component';
 import { ContractorHeaderCustomCellTemplateComponent } from '../templates/contractor-header-custom-cell-template';

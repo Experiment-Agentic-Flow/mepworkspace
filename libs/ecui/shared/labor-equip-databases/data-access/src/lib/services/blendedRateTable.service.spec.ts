@@ -3,7 +3,8 @@ import { TestBed } from '@angular/core/testing';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';
 import { LabEqBlendedRateTableDto, RateTableBlend } from '../models/dto/labeqblendedratetabledto';
 
-import { BlendedRateTableService, BlendedRateTableServiceStub } from './blendedRateTable.service';
+import { BlendedRateTableService } from './blendedRateTable.service';
+import { BlendedRateTableServiceStub } from './blendedRateTable.service.stub';
 
 describe('BlendsService', () => {
 

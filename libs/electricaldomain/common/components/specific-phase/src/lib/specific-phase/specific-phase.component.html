@@ -4,7 +4,7 @@
         <mat-chip-list class="common-chips-section">
             <mat-chip id="spPhase_{{spOpt.value}}" class="common-chip"
                     *ngFor="let spOpt of specificPhaseOptions" 
-                    [disabled]="!spOpt.available"
+                    [disabled]="!spOpt.available || !isInputEnabled"
                     disableRipple="true" 
                     [highlighted]="spOpt.value === specificPhase" 
                     (click)="onClickSpecificPhase(spOpt?.value)">

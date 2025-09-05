@@ -13,7 +13,7 @@ import {
 } from '@hcworkspace/shared/estimating/item-library/data-access';
 import { MEPGridComponent, MEPGridHelperService, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
-import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import DataSource from 'devextreme/data/data_source';
 import {
   ExtendedDiscoveryItem,
@@ -312,36 +312,46 @@ describe('TrimbleContentExplorerGridComponent', () => {
     });
 
     describe('Sorting', () => {
-      it('should not enable sorting if pagination mode is server', () => {
+      it('should set sorting mode', () => {
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
         const component = fixture.componentInstance;
         component.config = {
           gridOptions: createGridOptions({
             columns: [{}],
+            sorting: {mode: 'single'},
           }),
         };
-        component.showBeginYourSearchImage = false;
-        component.paginationMode = 'server';
         fixture.detectChanges();
 
+        component.sortingMode = 'multiple';
+
         const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        expect(grid.gridOptions.sorting.mode).toEqual('none');
+        expect(grid.gridOptions.sorting.mode).toEqual('multiple');
       });
 
-      it('should enable sorting if pagination mode is client', () => {
+      it('should clear sorting when sorting mode is updated', () => {
         const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
         const component = fixture.componentInstance;
         component.config = {
           gridOptions: createGridOptions({
             columns: [{}],
+            sorting: {mode: 'single'},
           }),
         };
-        component.showBeginYourSearchImage = false;
-        component.paginationMode = 'client';
         fixture.detectChanges();
 
-        const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-        expect(grid.gridOptions.sorting.mode).toEqual('single');
+        component.resultsGrid = {
+          dxGrid: {
+            instance: {
+              clearSorting: () => {},
+            },
+          },
+        } as any;
+
+        jest.spyOn(component.resultsGrid.dxGrid.instance, 'clearSorting');
+        component.sortingMode = 'multiple';
+
+        expect(component.resultsGrid.dxGrid.instance.clearSorting).toHaveBeenCalled();
       });
     });
   });
@@ -545,6 +555,43 @@ describe('TrimbleContentExplorerGridComponent', () => {
         expect(column.dataField).toEqual(expectedColumns[index].dataField);
       });
       expect(spy).not.toHaveBeenCalledWith('itemLibrary.trimbleContentExplorer.gridColumns.laborHours');
+    });
+  });
+
+  describe('Grid Options stateStoring', () => {
+    it('should be disabled when customSave is not defined', () => {
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{}],
+            stateStoring: {
+              customSave: undefined
+            }
+        })
+      };
+
+      component.ngOnInit();
+
+      expect(component.gridOptions.stateStoring.enabled).toEqual(false);
+    });
+
+    it('should be enabled when customSave is defined', () => {
+      const fixture = TestBed.createComponent(TrimbleContentExplorerGridComponent);
+      const component = fixture.componentInstance;
+      component.config = {
+        gridOptions: createGridOptions({
+          columns: [{}],
+          stateStoring: {
+            enabled: true,
+            customSave: jest.fn()
+          }
+        })
+      };
+
+      component.ngOnInit();
+
+      expect(component.gridOptions.stateStoring.enabled).toEqual(true);
     });
   });
 
@@ -1564,7 +1611,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       ];
 
       component.onResultFiltersApplied(filterCategories);
-      
+
       expect(component.resultFiltersApplied.emit).toHaveBeenCalledWith(filterCategories);
     });
 
@@ -1592,7 +1639,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       const mockParent = document.createElement('div');
       mockParent.appendChild(mockHeaderFilter);
       const renderer = TestBed.inject(Renderer2);
-      
+
       const event = {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
@@ -1600,15 +1647,15 @@ describe('TrimbleContentExplorerGridComponent', () => {
           querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
         }
       };
-      
+
       const filterCategories = [
-        { 
-          filterKey: 'testKey', 
-          filterTitle: 'Category 1', 
+        {
+          filterKey: 'testKey',
+          filterTitle: 'Category 1',
           filterItems: [
             { id: '1', name: 'Item 1', isSelected: true },
             { id: '2', name: 'Item 2', isSelected: false }
-          ] 
+          ]
         },
         { filterKey: '2', filterTitle: 'Category 2', filterItems: [] },
       ];
@@ -1616,7 +1663,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       // Spy on renderer methods
       const createElementSpy = jest.spyOn(renderer, 'createElement').mockReturnValue(document.createElement('div'));
       const appendChildSpy = jest.spyOn(renderer, 'appendChild');
-      
+
       // Setup to capture querySelector results for filter-indicator
       jest.spyOn(mockParent, 'querySelector').mockImplementation((selector) => {
         if (selector === '.filter-indicator') {
@@ -1624,29 +1671,29 @@ describe('TrimbleContentExplorerGridComponent', () => {
         }
         return null;
       });
-      
+
       component.filterCategories = filterCategories;
 
       jest.spyOn(component, 'addFilterIndicatorElement');
       component.onCellPrepared(<any>event);
 
       tick(1);
-      
+
       // Trigger the filterCategoriesSubject subscription
       component.filterCategories = [...filterCategories];
       fixture.detectChanges();
-      
+
       tick(1);
-      
+
       expect(component.addFilterIndicatorElement).toHaveBeenCalled();
     }));
-    
+
     it('should not add filter indicator element when no filter items are selected', fakeAsync(() => {
       const mockHeaderFilter = document.createElement('div');
       const mockParent = document.createElement('div');
       mockParent.appendChild(mockHeaderFilter);
       const renderer = TestBed.inject(Renderer2);
-      
+
       const event = {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
@@ -1654,52 +1701,52 @@ describe('TrimbleContentExplorerGridComponent', () => {
           querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
         }
       };
-      
+
       const filterCategories = [
-        { 
-          filterKey: 'testKey', 
-          filterTitle: 'Category 1', 
+        {
+          filterKey: 'testKey',
+          filterTitle: 'Category 1',
           filterItems: [
             { id: '1', name: 'Item 1', isSelected: false },
             { id: '2', name: 'Item 2', isSelected: false }
-          ] 
+          ]
         }
       ];
 
       // Spy on renderer methods
       const createElementSpy = jest.spyOn(renderer, 'createElement');
       const appendChildSpy = jest.spyOn(renderer, 'appendChild');
-      
+
       // Setup to capture querySelector results for filter-indicator
       jest.spyOn(mockParent, 'querySelector').mockImplementation((selector) => {
         return null;
       });
-      
+
       component.filterCategories = filterCategories;
-      
+
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       grid.gridOptions.onCellPrepared(<any>event);
 
       tick(1);
-      
+
       // Trigger the filterCategoriesSubject subscription
       component.filterCategories = [...filterCategories];
-      
+
       tick(1);
-      
+
       expect(createElementSpy).not.toHaveBeenCalled();
       expect(appendChildSpy).not.toHaveBeenCalled();
     }));
-    
+
     it('should remove existing filter indicator when no longer required', fakeAsync(() => {
       const mockHeaderFilter = document.createElement('div');
       const mockIndicator = document.createElement('div');
       mockIndicator.classList.add('filter-indicator');
       const mockParent = document.createElement('div');
-      
+
       mockParent.appendChild(mockHeaderFilter);
       mockParent.appendChild(mockIndicator);
-      
+
       const event = {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
@@ -1707,18 +1754,18 @@ describe('TrimbleContentExplorerGridComponent', () => {
           querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
         }
       };
-      
+
       const filterCategories = [
-        { 
-          filterKey: 'testKey', 
-          filterTitle: 'Category 1', 
+        {
+          filterKey: 'testKey',
+          filterTitle: 'Category 1',
           filterItems: [
             { id: '1', name: 'Item 1', isSelected: false },
             { id: '2', name: 'Item 2', isSelected: false }
-          ] 
+          ]
         }
       ];
-      
+
       // Setup the mock for querySelector
       jest.spyOn(mockParent, 'querySelector').mockImplementation((selector) => {
         if (selector === '.filter-indicator') {
@@ -1726,22 +1773,22 @@ describe('TrimbleContentExplorerGridComponent', () => {
         }
         return null;
       });
-      
+
       // Spy on the remove method
       const removeSpy = jest.spyOn(mockIndicator, 'remove');
-      
+
       component.filterCategories = filterCategories;
-      
+
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       grid.gridOptions.onCellPrepared(<any>event);
 
       tick(1);
-      
+
       // Trigger the filterCategoriesSubject subscription
       component.filterCategories = [...filterCategories];
-      
+
       tick(1);
-      
+
       expect(removeSpy).toHaveBeenCalled();
     }));
 
@@ -1781,7 +1828,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       const mockHeaderFilter = document.createElement('div');
       const mockParent = document.createElement('div');
       mockParent.appendChild(mockHeaderFilter);
-      
+
       const event = {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
@@ -1789,7 +1836,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
           querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
         }
       };
-      
+
       const replaceChildSpy = jest.spyOn(mockParent, 'replaceChild');
       const cloneNodeSpy = jest.spyOn(mockHeaderFilter, 'cloneNode');
       const addEventListenerSpy = jest.spyOn(HTMLElement.prototype, 'addEventListener');
@@ -1810,7 +1857,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       const mockParent = document.createElement('div');
       mockParent.appendChild(mockHeaderFilter);
       const renderer = TestBed.inject(Renderer2);
-      
+
       const event = {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
@@ -1818,18 +1865,18 @@ describe('TrimbleContentExplorerGridComponent', () => {
           querySelector: jest.fn().mockReturnValue(mockHeaderFilter)
         }
       };
-      
+
       const filterCategories = [
-        { 
-          filterKey: 'testKey', 
-          filterTitle: 'Category 1', 
+        {
+          filterKey: 'testKey',
+          filterTitle: 'Category 1',
           filterItems: [
             { id: '1', name: 'Item 1', isSelected: true },
             { id: '2', name: 'Item 2', isSelected: false }
-          ] 
+          ]
         }
       ];
-      
+
       // Mock the createElement to return a div we can spy on
       const mockIndicator = document.createElement('div');
       // Setup to capture the click handler
@@ -1837,39 +1884,39 @@ describe('TrimbleContentExplorerGridComponent', () => {
       jest.spyOn(HTMLElement.prototype, 'addEventListener').mockImplementation((_type, handler) => {
         clickHandler = handler;
       });
-      
+
       jest.spyOn(renderer, 'createElement').mockReturnValue(mockIndicator);
-      
+
       component.filterCategories = filterCategories;
-      
+
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       grid.gridOptions.onCellPrepared(<any>event);
 
       tick(1);
-      
+
       // Trigger the filterCategoriesSubject subscription
       component.filterCategories = [...filterCategories];
       jest.spyOn(component, 'onFilterIconClicked');
-      tick(1);     
+      tick(1);
 
       // Simulate click event
       const mockClickEvent = {
         target: mockHeaderFilter,
         stopPropagation: jest.fn()
       };
-      
+
       clickHandler(mockClickEvent);
       tick(1);
       expect(component.onFilterIconClicked).toHaveBeenCalled();
       expect(mockClickEvent.stopPropagation).toHaveBeenCalled();
     }));
-    
+
 
     it('should toggle filter panel and set position and set the current filter category when the filter element is clicked', fakeAsync(() => {
       const mockHeaderFilter = document.createElement('div');
       const mockParent = document.createElement('div');
       mockParent.appendChild(mockHeaderFilter);
-      
+
       const event = {
         rowType: 'header',
         column: { customFilterKey: 'testKey' },
@@ -1882,7 +1929,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
         { filterKey: 'testKey', filterTitle: 'Category 1', filterItems: [] },
         { filterKey: '2', filterTitle: 'Category 2', filterItems: [] },
       ];
-      
+
       // Setup to capture the click handler
       let clickHandler;
       jest.spyOn(HTMLElement.prototype, 'addEventListener').mockImplementation((_type, handler) => {
@@ -1892,20 +1939,20 @@ describe('TrimbleContentExplorerGridComponent', () => {
       component.showFilterPanel = false;
       component.filterKey = '';
       component.filterCategories = filterCategories;
-      
+
       const grid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
       grid.gridOptions.onCellPrepared(<any>event);
       tick(1);
-      
+
       // Simulate click event
       const mockClickEvent = {
         target: mockHeaderFilter,
         stopPropagation: jest.fn()
       };
-      
+
       clickHandler(mockClickEvent);
       tick(1);
-      
+
       expect(component.showFilterPanel).toBe(true);
       expect(component.filterKey).toBe('testKey');
       expect(component.currentFilterCategory).toEqual(filterCategories[0]);
@@ -1917,7 +1964,7 @@ describe('TrimbleContentExplorerGridComponent', () => {
       expect(mockClickEvent.stopPropagation).toHaveBeenCalled();
     }));
 
-    
+
   });
 
   [

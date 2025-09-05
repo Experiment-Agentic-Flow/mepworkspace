@@ -3,7 +3,7 @@ import { of } from 'rxjs';
 import { StoreModule, Store } from '@ngrx/store';
 import { UnitEditorComponent, UnitCustomEditor } from './unit-editor.component';
 import { UiCommonModule, UnitSearchProvider, SuggestionSelection, UnitSearchType, StateService } from '@hcworkspace/ecui/ui-common';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 
 describe(UnitEditorComponent.name, () => {
     let component: UnitEditorComponent;

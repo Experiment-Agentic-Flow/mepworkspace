@@ -4,6 +4,12 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/application/navigation/data-access/src",
   "prefix": "mep",
+  "tags": ["scope:shared", "type:data-access"],
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "targets": {
     "lint": {
       "executor": "@nx/jest:jest",
@@ -18,7 +24,6 @@
       "executor": "@nx/jest:jest",
       "options": {
         "jestConfig": "libs/shared/application/navigation/data-access/jest.config.ts",
-        "tsConfig": "libs/shared/application/navigation/data-access/tsconfig.spec.json",
         "passWithNoTests": true
       },
       "outputs": ["{workspaceRoot}/testreports/shared-application-navigation-data-access"],
@@ -29,11 +34,5 @@
         }
       }
     }
-  },
-  "generators": {
-    "@schematics/angular:component": {
-      "style": "scss"
-    }
-  },
-  "tags": ["scope:shared", "type:data-access"]
+  }
 }

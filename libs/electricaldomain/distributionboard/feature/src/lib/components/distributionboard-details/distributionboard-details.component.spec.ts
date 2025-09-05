@@ -1,12 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { ElectricalConnectionType, SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { of } from 'rxjs';
 import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
 import { DistributionBoardDetailsComponent } from './distributionboard-details.component';
+import { signal } from '@angular/core';
 
 describe('DistributionboardDetailsComponent', () => {
   let component: DistributionBoardDetailsComponent;
@@ -24,7 +25,8 @@ describe('DistributionboardDetailsComponent', () => {
 
   let dbFacade: Partial<DistributionBoardFacade> = {
     connectionTypeOptions$: of(connectionTypeOptions),
-    updateDetailsValidationErrors: jasmine.createSpy('updateDetailsValidationErrors')
+    updateDetailsValidationErrors: jasmine.createSpy('updateDetailsValidationErrors'),
+    isInputEnabledSignal: signal(true),
   }
 
   let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade> = {

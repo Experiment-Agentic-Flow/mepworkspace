@@ -75,7 +75,7 @@ describe('LinkedViewService', () => {
         expect(service.temporaryLinks.length).toEqual(2);
 
         toolSignal.set(<any>{ name: AnnotationGroupType.polygon });
-        TestBed.flushEffects();
+        TestBed.tick();
 
         expect(service.temporaryLinks.length).toEqual(0);
       });

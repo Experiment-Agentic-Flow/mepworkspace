@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/ecui/shared/estimates/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
-import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import { SharedGraphicalTakeoffSettingsApi } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-api';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { UserSettingsData } from '@hcworkspace/shared/platform/user-settings-model';
 import { Observable } from 'rxjs';
@@ -15,11 +15,11 @@ export class EcuiSharedEstimatesStateService extends StateService {
 
   constructor(
     private sharedUserSettingsFacade: SharedUserSettingsFacade,
-    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
+    private sharedGraphicalTakeoffSettingsApi: SharedGraphicalTakeoffSettingsApi,
     private annotationsFacade: AnnotationsFacade
   ) {
     super();
-    this.userSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$;
+    this.userSettings$ = this.sharedGraphicalTakeoffSettingsApi.graphicalTakeoffSettings$;
   }
 
   public saveUserSettings(settings) {

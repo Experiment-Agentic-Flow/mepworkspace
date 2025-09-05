@@ -1,0 +1,10 @@
+ <div class="industry-popup">
+    <ng-container *ngFor="let industryType of industryTypes">
+      <mep-checkmark-list-item
+        [item]="industryType"
+        [selectedItem]="selectedIndustry"
+        [displayText]="industryType"
+        (click)="selectIndustry(industryType)">
+      </mep-checkmark-list-item>
+    </ng-container>
+  </div>

@@ -10,7 +10,7 @@ import {
 import { delay, distinct, filter, map, mapTo, switchMapTo, takeUntil } from 'rxjs/operators';
 import { combineLatest, merge, Observable, of, race, Subject } from 'rxjs';
 
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { loadMessages } from 'devextreme/localization';
 
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -113,7 +113,7 @@ export class LayoutComponent implements OnInit, OnDestroy {
     const routeFinished$ = this.router.events.pipe(
       filter(
         (event) =>
-          event instanceof NavigationEnd || event instanceof NavigationCancel || event instanceof NavigationError
+          event instanceof NavigationEnd || event instanceof NavigationError
       ),
       mapTo(false)
     );

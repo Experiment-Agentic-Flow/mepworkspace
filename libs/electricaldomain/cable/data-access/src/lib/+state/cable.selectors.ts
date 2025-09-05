@@ -22,6 +22,7 @@ export const fetchedCalculatedCi = createSelector(getCableState, (state: CableSt
 export const fetchedCalculatedCa = createSelector(getCableState, (state: CableState) => state.calculatedValues?.calculatedCa);
 export const fetchedSizeOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.size);
 export const fetchedCableThermalSettingsOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cableThermalSettings);
+export const fetchedDefaultTemperature = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cableThermalSettings?.defaultTemperature);
 export const fetchedCableNeutralSettingOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.cableNeutralSetting);
 export const fetchedComplianceRulesOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.complianceRules);
 export const fetchedEarthFaultDisconnectionTimeOptions = createSelector(getCableState, (state: CableState) => state.cableEntity?.options?.earthFaultDisconnectionTime);
@@ -99,14 +100,18 @@ export const selectIsCpcChecked = createSelector(
     (state: CableState) => state.isCpcChecked
 );
 
-export const isApplyEnabled = createSelector(
+export const isInputEnabled = createSelector(
     isLoaded,
-    isApplying,
     selectError,
+    (isLoaded, error) => isLoaded && (error === null)
+);
+
+export const isApplyEnabled = createSelector(
+    isInputEnabled,
     selectValidationErrors,
     selectIsCpcChecked,
-    (isLoaded, isApplying, error, validationErrors, isCpcChecked) =>
-        !isApplying && (error === null) && isLoaded && 
+    (isInputEnabledValue, validationErrors, isCpcChecked) => 
+        isInputEnabledValue && 
         Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0) && 
         isCpcChecked
 );

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { QuotesAndOrdersListGridColumnDefinition } from './quotes-and-orders-list-grid-column-definition';
 import { MockService } from 'ng-mocks';
 import { QuotesAndOrdersListGridConfig } from './quotes-and-orders-list-grid-config';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 describe('QuotesAndOrdersListGridConfig', () => {
   beforeEach(() => {
     const quotesAndOrdersListGridColumnDefinition = MockService(QuotesAndOrdersListGridColumnDefinition, {

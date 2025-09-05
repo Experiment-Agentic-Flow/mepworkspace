@@ -1,6 +1,6 @@
 import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
 import { Component, OnInit } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 
 @Component({
   templateUrl: './my-quotes-and-orders.component.html',

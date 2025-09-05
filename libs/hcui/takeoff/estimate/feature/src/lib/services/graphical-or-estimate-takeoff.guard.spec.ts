@@ -4,13 +4,13 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MockService } from 'ng-mocks';
 import { firstValueFrom, Observable, of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { canActivateGraphicalOrEstimateTakeoff } from './graphical-or-estimate-takeoff.guard';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('canActivateGraphicalOrEstimateTakeoff', () => {
   let hcuiEstimateFacade: HcuiEstimatesFacade;
-  let stateService: StateService;
-
+  let drawingsApi: DrawingsApi;
+  
   beforeEach(() => {
     const routerStub = MockService(Router, {
       parseUrl: (url) => {
@@ -20,7 +20,7 @@ describe('canActivateGraphicalOrEstimateTakeoff', () => {
       },
     });
 
-    stateService = MockService(StateService, {
+    drawingsApi = MockService(DrawingsApi, {
       allActiveDrawings$: of([]),
     });
 
@@ -31,15 +31,15 @@ describe('canActivateGraphicalOrEstimateTakeoff', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: Router, useValue: routerStub },
-        { provide: StateService, useValue: stateService },
         { provide: HcuiEstimatesFacade, useValue: hcuiEstimateFacade },
+        { provide: DrawingsApi, useValue: drawingsApi }
       ],
     });
   });
 
   describe('routing decisions when estimate is version 2 and navigating to /estimate-takeoff', () => {
     it('should redirect to /graphical-takeoff if estimate is version 2 but there are digital drawings', async () => {
-      stateService.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: true }]);
+      drawingsApi.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: true }]);
       const next: ActivatedRouteSnapshot = <any>{
         routeConfig: { path: 'estimate-takeoff' },
         data: {
@@ -69,7 +69,7 @@ describe('canActivateGraphicalOrEstimateTakeoff', () => {
     });
 
     it('should activate route if estimate is version 2 and there are no digital drawings', async () => {
-      stateService.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: false }]);
+      drawingsApi.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: false }]);
       const next: ActivatedRouteSnapshot = <any>{
         routeConfig: { path: 'estimate-takeoff' },
         data: {
@@ -101,7 +101,7 @@ describe('canActivateGraphicalOrEstimateTakeoff', () => {
 
   describe('routing decisions when estimate is version 2 and navigating to /graphical-takeoff', () => {
     it('should redirect to /estimate-takeoff if estimate is version 2 but there are no digital drawings', async () => {
-      stateService.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: false }]);
+      drawingsApi.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: false }]);
       const next: ActivatedRouteSnapshot = <any>{
         routeConfig: { path: 'graphical-takeoff' },
         data: {
@@ -131,7 +131,7 @@ describe('canActivateGraphicalOrEstimateTakeoff', () => {
     });
 
     it('should activate route if estimate is version 2 and there are digital drawings', async () => {
-      stateService.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: true }]);
+      drawingsApi.allActiveDrawings$ = <any>of([{ isDigitalDrawing: false }, { isDigitalDrawing: true }]);
       const next: ActivatedRouteSnapshot = <any>{
         routeConfig: { path: 'graphical-takeoff' },
         data: {

@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnDestroy } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { GridOptions, RowHeight } from '@hcworkspace/ecui/ui-common-model';
@@ -89,7 +89,7 @@ export class GridOptionsPopupComponent implements OnDestroy {
     }
   }
 
-  static deepCopy<T>(source: T): T {
+  static deepCopy(source: any): any {
     return Array.isArray(source)
     ? source.map(item => this.deepCopy(item))
     : source instanceof Date
@@ -100,7 +100,7 @@ export class GridOptionsPopupComponent implements OnDestroy {
        o[prop] = this.deepCopy(source[prop]);
        return o;
        }, Object.create(Object.getPrototypeOf(source)))
-    : source as T;
+    : source;
   }
 
 }

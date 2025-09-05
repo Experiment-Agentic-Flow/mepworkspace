@@ -1,0 +1,38 @@
+<mep-mobile-base-popup
+  [visible]="popupVisible$ | async"
+  [fullScreen]="fullScreen"
+  [popupConfig]="popupConfig"
+  [showTitleContainer]="showTitleContainer"
+  [noContentPadding]="noPadding"
+  (closePopup)="closePopup()"
+>
+  <div popup-title *ngIf="showTitleContainer">
+    <mep-default-popup-title
+      [type]="type"
+      [title]="title"
+      [image]="titleImage"
+      [showTitleImage]="showTitleImage"
+      [fullScreen]="fullScreen"
+      [hideResizeIcon]="hideResizeIcon"
+      (expandChange)="onExpandChange($event)"
+    >
+    </mep-default-popup-title>
+  </div>
+
+  <div popup-body>
+    <div class="default-popup-content"
+         [id]="id"
+         [style.--titleHeight.px]="titleHeight"
+         [ngClass]="{'full-screen': fullScreen, 'show-footer': showFooter, 'extend-footer': extendFooter}"
+    >
+      <ng-content select="[popup-body]"></ng-content>
+    </div>
+    <ng-container *ngIf="showFooter">
+      <div class="default-popup-footer-container" [ngClass]="{'extend-footer': extendFooter}">
+        <div class="default-popup-footer">
+          <ng-content select="[popup-footer]"></ng-content>
+        </div>
+      </div>
+    </ng-container>
+  </div>
+</mep-mobile-base-popup>

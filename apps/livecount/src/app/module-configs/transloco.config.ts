@@ -1,4 +1,4 @@
-import { TRANSLOCO_LOADER, getBrowserCultureLang, translocoConfig } from '@ngneat/transloco';
+import { TRANSLOCO_LOADER, getBrowserCultureLang, translocoConfig } from '@jsverse/transloco';
 import { environment } from '../../environments/environment';
 import { TranslocoHttpLoader } from '../transloco.loader'
 

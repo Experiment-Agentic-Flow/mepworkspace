@@ -1,8 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Helper.Common
 {
@@ -12,12 +8,6 @@ namespace ecui_e2e.Helper.Common
     // It is better to keep a single Random instance 
     // and keep using Next on the same instance.  
     private readonly Random _random = new Random();
-
-    // Generates a random number within a range.      
-    public int RandomNumber(int min, int max)
-    {
-      return _random.Next(min, max);
-    }
 
     // Generates a random string with a given size.    
     public string RandomString(int size, bool lowerCase = false)

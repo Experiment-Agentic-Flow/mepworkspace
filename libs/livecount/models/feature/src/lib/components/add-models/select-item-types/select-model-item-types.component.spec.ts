@@ -1,180 +1,161 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelectModelItemTypesComponent } from './select-model-item-types.component';
-import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
-import { StateService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
-import { BehaviorSubject, of } from 'rxjs';
-import { provideMockStore } from '@ngrx/store/testing';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { AddModelDialogService } from '../../../services/add-model-dialog.service';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { featureScopeName } from '../../../transloco.scope';
+import { QuantityTakeoffService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 
 describe('SelectModelItemTypesComponent', () => {
   let component: SelectModelItemTypesComponent;
   let fixture: ComponentFixture<SelectModelItemTypesComponent>;
-  let addModelDialogService: jest.Mocked<AddModelDialogService>;
+  let quantityTakeoffService: jest.Mocked<QuantityTakeoffService>;
+
+  const mockItemTypes = [
+    { id: 'objectType', name: 'Object' },
+    { id: 'slab', name: 'Slab' },
+    { id: 'stair', name: 'Stair' },
+    { id: 'surface', name: 'Surface' },
+  ];
 
   beforeEach(async () => {
-    const addModelDialogServiceMock = {
-      itemTypes: [
-        { id: 'objectType', name: 'Object' },
-        { id: 'slab', name: 'Slab' },
-        { id: 'stair', name: 'Stair' },
-        { id: 'surface', name: 'Surface' },
-      ],
-      selectedItemTypes$: new BehaviorSubject<ItemType[]>([]),
-      setSelectedItemTypes: jest.fn()
+    const quantityTakeoffServiceMock = {
+      getItemTypes: jest.fn().mockReturnValue(mockItemTypes),
     };
-
     await TestBed.configureTestingModule({
-      declarations: [
-        SelectModelItemTypesComponent,
-        MockComponent(DxPopupComponent),
-        MockComponent(DxScrollViewComponent),
-      ],
-      imports: [
-        HttpClientTestingModule,
-        TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: {
-            availableLangs: ['en'],
-            defaultLang: 'en',
-          },
-        }),
-      ],
-      providers: [
-        { provide: QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'http://quantityTakeoff.service' },
-        { provide: AddModelDialogService, useValue: addModelDialogServiceMock },
-
-        provideMockStore(),
-      ],
+      declarations: [SelectModelItemTypesComponent],
+      providers: [{ provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock }],
     }).compileComponents();
-    addModelDialogService = TestBed.inject(AddModelDialogService) as jest.Mocked<AddModelDialogService>;
-  });
 
-  function createComponent() {
+    quantityTakeoffService = TestBed.inject(QuantityTakeoffService) as jest.Mocked<QuantityTakeoffService>;
     fixture = TestBed.createComponent(SelectModelItemTypesComponent);
     component = fixture.componentInstance;
+    jest.spyOn(component.itemTypeSelectionChanged, 'emit');
     fixture.detectChanges();
-
-    jest.spyOn(component.close, 'emit').mockImplementation(() => {});
-    jest.spyOn(component.continue, 'emit').mockImplementation(() => {});
-  }
+  });
 
   it('should create', () => {
-    createComponent();
     expect(component).toBeTruthy();
   });
 
-  it('should initialize description', () => {
-    expect(component.description).toBe(`${featureScopeName}.newModelList.selectItemTypes.description`);
+  it('should initialize with item types from service', () => {
+    expect(component.itemTypes).toEqual(mockItemTypes);
   });
-
-  it('should initialize itemTypes from addModelDialogService', () => {
-    expect(component.itemTypes).toEqual(addModelDialogService.itemTypes);
-  });
-
   describe('ngOnInit', () => {
-    it('should subscribe to selectedItemTypes$ on ngOnInit', () => {
-      createComponent();
-      const selectedItemTypes = [
-        { id: 'objectType', name: 'Object' }
-      ];
-      (addModelDialogService.selectedItemTypes$ as BehaviorSubject<ItemType[]>).next(selectedItemTypes);
-  
-      component.ngOnInit();
-  
-      expect(component.selectedItemTypes).toEqual(selectedItemTypes);
+    it('should initialize with all item types selected', () => {
+      expect(component.selectedItemTypes).toEqual(mockItemTypes);
+      expect(component.allItemTypesSelected).toBe(true);
+      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith(mockItemTypes);
     });
   });
 
-  it('should emit close event', () => {
-    createComponent();
-    component.cancelSelectModelModal();
-    expect(component.close.emit).toHaveBeenCalled();
+  describe('isItemTypeSelected', () => {
+    it('should return true if item type is selected', () => {
+      const itemType = mockItemTypes[0];
+      component.selectedItemTypes = [itemType];
+      expect(component.isItemTypeSelected(itemType)).toBe(true);
+    });
+
+    it('should return false if item type is not selected', () => {
+      const itemType = mockItemTypes[0];
+      component.selectedItemTypes = [];
+      expect(component.isItemTypeSelected(itemType)).toBe(false);
+    });
   });
 
-  it('should emit continue event', () => {
-    createComponent();
-    component.onContinueToSelectProperties();
-    expect(component.continue.emit).toHaveBeenCalled();
+  describe('toggleItemTypeSelection', () => {
+    it('should add item type when checked', () => {
+      const itemType = mockItemTypes[0];
+      component.selectedItemTypes = [];
+      const event = new Event('change');
+      Object.defineProperty(event, 'target', { value: { checked: true } });
+
+      component.toggleItemTypeSelection(itemType, event);
+
+      expect(component.selectedItemTypes).toContain(itemType);
+      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith([itemType]);
+    });
+
+    it('should remove item type when unchecked', () => {
+      const itemType = mockItemTypes[0];
+      component.selectedItemTypes = [itemType];
+      const event = new Event('change');
+      Object.defineProperty(event, 'target', { value: { checked: false } });
+
+      component.toggleItemTypeSelection(itemType, event);
+
+      expect(component.selectedItemTypes).not.toContain(itemType);
+      expect(component.allItemTypesSelected).toBe(false);
+      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith([]);
+    });
+
+    it('should not add duplicate item type', () => {
+      const itemType = mockItemTypes[0];
+      component.selectedItemTypes = [itemType];
+      const event = new Event('change');
+      Object.defineProperty(event, 'target', { value: { checked: true } });
+
+      component.toggleItemTypeSelection(itemType, event);
+
+      expect(component.selectedItemTypes).toEqual([itemType]);
+      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith([itemType]);
+    });
+
+    it('should set allItemTypesSelected to true when all items are selected', () => {
+      // Start with all but one item selected
+      const lastItem = mockItemTypes[mockItemTypes.length - 1];
+      component.selectedItemTypes = mockItemTypes.slice(0, -1); // All items except the last one
+      component.allItemTypesSelected = false;
+      
+      const event = new Event('change');
+      Object.defineProperty(event, 'target', { value: { checked: true } });
+
+      // Select the last item
+      component.toggleItemTypeSelection(lastItem, event);
+
+      // Verify allItemTypesSelected is true and all items are in selectedItemTypes
+      expect(component.allItemTypesSelected).toBe(true);
+      expect(component.selectedItemTypes).toEqual(expect.arrayContaining(mockItemTypes));
+      expect(component.selectedItemTypes.length).toBe(mockItemTypes.length);
+    });
+
+    it('should keep allItemTypesSelected as false when not all items are selected', () => {
+      // Start with no items selected
+      component.selectedItemTypes = [];
+      component.allItemTypesSelected = false;
+      
+      const event = new Event('change');
+      Object.defineProperty(event, 'target', { value: { checked: true } });
+
+      // Select just one item
+      component.toggleItemTypeSelection(mockItemTypes[0], event);
+
+      // Verify allItemTypesSelected remains false
+      expect(component.allItemTypesSelected).toBe(false);
+      expect(component.selectedItemTypes).toEqual([mockItemTypes[0]]);
+    });
   });
 
-  it('should add Item Type to selected item types when checked', () => {
-    createComponent();
-    const itemType = { id: 'objectType', name: 'Object' };
-    const event = { target: { checked: true } };
+  describe('toggleSelectAll', () => {
+    it('should select all item types when checked', () => {
+      component.selectedItemTypes = [];
+      const event = new Event('change');
+      Object.defineProperty(event, 'target', { value: { checked: true } });
 
-    component.itemTypeSelectionChanged(itemType, event);
+      component.toggleSelectAll(event);
 
-    expect(component.selectedItemTypes).toEqual([itemType]);
-    expect(addModelDialogService.setSelectedItemTypes).toHaveBeenCalledWith([itemType]);
-  });
+      expect(component.allItemTypesSelected).toBe(true);
+      expect(component.selectedItemTypes).toEqual(mockItemTypes);
+      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith(mockItemTypes);
+    });
 
-  it('should remove Item Type from selected item types when unchecked', () => {
-    createComponent();
-    const itemType = { id: 'objectType', name: 'Object' };
-    const event = { target: { checked: false } };
+    it('should deselect all item types when unchecked', () => {
+      component.selectedItemTypes = [...mockItemTypes];
+      const event = new Event('change');
+      Object.defineProperty(event, 'target', { value: { checked: false } });
 
-    component.selectedItemTypes = [itemType];
-    component.itemTypeSelectionChanged(itemType, event);
+      component.toggleSelectAll(event);
 
-    expect(component.selectedItemTypes).toEqual([]);
-    expect(addModelDialogService.setSelectedItemTypes).toHaveBeenCalledWith([]);
-  });
-
-  it('should add item type to selected item types', () => {
-    createComponent();
-    component.selectedItemTypes = [];
-    component.itemTypeSelectionChanged({ id: '1', name: 'column' }, { target: { checked: true } });
-    expect(component.selectedItemTypes).toEqual([{ id: '1', name: 'column' }]);
-  });
-
-  it('should remove item type from selected item types', () => {
-    createComponent();
-    component.selectedItemTypes = [{ id: '1', name: 'column' }];
-    component.itemTypeSelectionChanged({ id: '1', name: 'column' }, { target: { checked: false } });
-    expect(component.selectedItemTypes).toEqual([]);
-  });
-
-  it('should not add item type to selected item types if already exists', () => {
-    createComponent();
-    component.selectedItemTypes = [
-      { id: '1', name: 'column' },
-      { id: '2', name: 'slab' },
-    ];
-    component.itemTypeSelectionChanged({ id: '1', name: 'column' }, { target: { checked: true } });
-    expect(component.selectedItemTypes).toEqual([
-      { id: '1', name: 'column' },
-      { id: '2', name: 'slab' },
-    ]);
-  });
-
-  it('should not remove item type from selected item types if not exists', () => {
-    createComponent();
-    component.selectedItemTypes = [
-      { id: '1', name: 'column' },
-      { id: '2', name: 'slab' },
-    ];
-    
-    component.itemTypeSelectionChanged({ id: '1', name: 'column' }, { target: { checked: false } });
-
-    expect(component.selectedItemTypes).toEqual([{ id: '2', name: 'slab' }]);
-  });
-
-  describe('ngOnDestroy', () => {
-    it('should complete unsubscribe$ on ngOnDestroy', () => {
-      jest.spyOn(component['unsubscribe$'], 'next');
-      jest.spyOn(component['unsubscribe$'], 'complete');
-  
-      component.ngOnDestroy();
-  
-      expect(component['unsubscribe$'].next).toHaveBeenCalled();
-      expect(component['unsubscribe$'].complete).toHaveBeenCalled();
+      expect(component.allItemTypesSelected).toBe(false);
+      expect(component.selectedItemTypes).toEqual([]);
+      expect(component.itemTypeSelectionChanged.emit).toHaveBeenCalledWith([]);
     });
   });
 });

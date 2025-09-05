@@ -7,7 +7,7 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FieldPath, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import {

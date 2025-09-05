@@ -22,13 +22,25 @@
       font-size: $font-size-12;
     }
 
+    .cell-content-right {
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    .cell-content-center {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
     .product-image {
       max-width: 40px;
       max-height: 40px;
     }
 
     .file-name {
-      width: 280px;
+      width: 275px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -43,12 +55,27 @@
         font-size: $font-size-10;
       }
       width: 107px;
-      height: 20px;
+      height: 24px;
       display: flex;
       align-items: center;
       padding: 3px 6px;
       border-radius: 4px;
-      background-color: $blue-prog-dark;
+      background-color: $indigo;
+    }
+
+    .file-type {
+      span {
+        color: $buildable-content-primary;
+        margin: 0 3px;
+        font-size: $font-size-10;
+        font-weight: 600;;
+      }
+      height: 24px;
+      display: flex;
+      align-items: center;
+      padding: 3px 12px;
+      border-radius: 12px;
+      background-color: $secondary-prog-grey0_5;
     }
 
     .add-img,

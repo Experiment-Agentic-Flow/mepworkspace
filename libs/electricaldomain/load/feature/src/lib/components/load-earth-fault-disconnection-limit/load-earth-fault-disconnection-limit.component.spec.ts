@@ -1,11 +1,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
 import { LoadEarthFaultDisconnectionLimitComponent } from './load-earth-fault-disconnection-limit.component';
+import { signal } from '@angular/core';
 
 describe('LoadEarthFaultDisconnectionLimitComponent', () => {
   let component: LoadEarthFaultDisconnectionLimitComponent;
@@ -16,6 +17,7 @@ describe('LoadEarthFaultDisconnectionLimitComponent', () => {
     loadFacadeStub = MockService(LoadFacade);
     loadFacadeStub.fetchedLoad$ = EMPTY;
     loadFacadeStub.earthFaultDisconnectionTimeOptions$ = EMPTY;
+    loadFacadeStub.inputEnabledSignal = signal(true);
     spyOnAllFunctions(loadFacadeStub);
     await TestBed.configureTestingModule({
       imports: [

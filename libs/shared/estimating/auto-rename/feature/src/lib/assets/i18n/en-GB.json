@@ -32,7 +32,7 @@
       "saveEditTooltip": "Save Edit",
       "cancelEditTooltip": "Cancel Edit",
       "noValueValidationMessage": "A name must be entered",
-      "duplicateValueValidationMessage": "Duplicate name, please update",
+      "duplicateValueValidationMessage": "Drawing number and name combination must be unique",
       "originalName": "Original Name",
       "nameBasedOnSearch": "Name Based on Search",
       "nameNotDetected": "Name not detected"
@@ -46,7 +46,7 @@
     "progressIndicator": "Detecting drawing names - {{ count }}%"
   },
   "selectSnapshot": {
-    "toast":{
+    "toast": {
       "cancelButton": "Cancel",
       "drawingNameContent": "Highlight the drawing name you wish to use for Auto Rename",
       "sheetNumberContent": "Highlight the sheet number you wish to use for Auto Rename "

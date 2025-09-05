@@ -57,24 +57,26 @@ describe('DownloadNotificationsService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('initDownloadFilesFailedNotification should trigger failed download notification', () => {
-    const configMock = {
-      width: '500px',
-      mode: ToastMode.Success,
-      filesCount: 1,
-      message: 'Download failed',
-    };
+  describe('initDownloadFilesFailedNotification', () => {
+    it('should trigger failed download notification', () => {
+      const configMock = {
+        width: '500px',
+        mode: ToastMode.Success,
+        filesCount: 1,
+        message: 'Download failed',
+      };
 
-    toastControlService.getFailedToastConfig.mockReturnValue(configMock);
+      toastControlService.getFailedToastConfig.mockReturnValue(configMock);
 
-    service.initDownloadFilesFailedNotification();
-    downloadFilesService.downloadFilesFailed.next({
-      screenType: DownloadScreenType.ProductView,
-      ids: ['1', '2', '3'],
-    });
+      service.initDownloadFilesFailedNotification();
+      downloadFilesService.downloadFilesFailed.next({
+        screenType: DownloadScreenType.ProductView,
+        ids: ['1', '2', '3'],
+      });
 
-    service.toastConfig$.subscribe((config) => {
-      expect(config).toEqual(configMock);
+      service.toastConfig$.subscribe((config) => {
+        expect(config).toEqual(configMock);
+      });
     });
   });
 

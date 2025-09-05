@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule, } from '@jsverse/transloco';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldInfo, ValueToText } from "@hcworkspace/ecui/utils-common-model";
 import { TemplateFieldInfo } from  '@hcworkspace/ecui/utils-common-model';

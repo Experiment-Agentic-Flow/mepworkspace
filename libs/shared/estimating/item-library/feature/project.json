@@ -10,8 +10,7 @@
       "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-item-library-feature"],
       "options": {
-        "jestConfig": "libs/shared/estimating/item-library/feature/jest.config.ts",
-        "tsConfig": "libs/shared/estimating/item-library/feature/tsconfig.spec.json"
+        "jestConfig": "libs/shared/estimating/item-library/feature/jest.config.ts"
       }
     },
     "lint": {

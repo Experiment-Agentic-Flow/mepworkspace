@@ -8,14 +8,15 @@ import { FormBuilder } from '@angular/forms';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { Subject } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { ChallengeService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { DownloadScreenType } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('RouteFolderPopupFooterComponent', () => {
   let component: RouteFolderPopupFooterComponent;
   let fixture: ComponentFixture<RouteFolderPopupFooterComponent>;
   let downloadFilesService: DownloadFilesService;
-  let downloadFilesFacadeMock: Partial<Vendorweb3dDownloadFilesFacade>;
+
+  let downloadFilesFacadeMock: Vendorweb3dDownloadFilesFacade;
 
   beforeEach(async () => {
     const popupControlServiceStub = MockService(PopupControlService, {
@@ -26,6 +27,10 @@ describe('RouteFolderPopupFooterComponent', () => {
       downloadFilesInit: new Subject<boolean>(),
     };
 
+    downloadFilesFacadeMock = MockService(Vendorweb3dDownloadFilesFacade, {
+      routePopupDoNotShow: jest.fn(),
+    });
+
     await TestBed.configureTestingModule({
       declarations: [RouteFolderPopupFooterComponent],
       imports: [DxCheckBoxModule, DxButtonModule],
@@ -34,6 +39,7 @@ describe('RouteFolderPopupFooterComponent', () => {
         { provide: PopupControlService, useValue: popupControlServiceStub },
         { provide: downloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
+        { provide: ChallengeService, useFactory: () => {} },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -42,6 +48,7 @@ describe('RouteFolderPopupFooterComponent', () => {
     component = fixture.componentInstance;
     downloadFilesService = TestBed.inject(DownloadFilesService);
     component.screenType = DownloadScreenType.ProductView;
+    downloadFilesFacadeMock = TestBed.inject(Vendorweb3dDownloadFilesFacade);
     fixture.detectChanges();
   });
 
@@ -60,15 +67,17 @@ describe('RouteFolderPopupFooterComponent', () => {
     });
   });
 
-  it('should call setHideRoutePopup with true when event value is true', () => {
-    const event: ValueChangedEvent = { value: true } as ValueChangedEvent;
-    component.onValueChanged(event);
-    expect(component.hideRoutePopup).toBeTruthy();
-  });
+  describe('onValueChanged', () => {
+    it('should call routePopupDoNotShow with the event value when value is truthy', () => {
+      const event: ValueChangedEvent = { value: true } as ValueChangedEvent;
+      component.onValueChanged(event);
+      expect(downloadFilesFacadeMock.routePopupDoNotShow).toHaveBeenCalledWith(true);
+    });
 
-  it('should not call setHideRoutePopup when event value is false', () => {
-    const event: ValueChangedEvent = { value: false } as ValueChangedEvent;
-    component.onValueChanged(event);
-    expect(component.hideRoutePopup).toBeFalsy();
+    it('should call routePopupDoNotShow with the event value when value is falsy', () => {
+      const event: ValueChangedEvent = { value: false } as ValueChangedEvent;
+      component.onValueChanged(event);
+      expect(downloadFilesFacadeMock.routePopupDoNotShow).toHaveBeenCalledWith(false);
+    });
   });
 });

@@ -1,44 +1,57 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, inject, OnDestroy, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { ActivatedRoute } from '@angular/router';
-import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { Observable } from 'rxjs';
+import { ActivatedRoute, Params, Router } from '@angular/router';
+import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@jsverse/transloco';
+import { CircuitProtectionDeviceType, DeviceCombinationEntity, NavigationServiceAction } from '../../../../../../common/data-access/src/lib/common.models';
+import { Observable, Subscription } from 'rxjs';
 import { ProtectionComponent } from '../../../../../../common/components/protection/src/lib/protection/protection.component';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { loader } from '../../transloco.scope';
+import { noExternalNavRequired } from '../../../../../../common/data-access/src/lib/common.constants';
+import { applyCombinationChanges } from '../../../../../data-access/src/lib/+state/protectivedevice.actions';
+import { Store } from '@ngrx/store';
+import { ProtectivedeviceEntity } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 
 @Component({
   selector: 'mep-protectivedevice-combination',
-  standalone: true,
-  imports: [CommonModule,
-    FormsModule,
-    MatToolbarModule,
-    ProtectionComponent,
-    TranslocoDirective
-  ],
+  imports: [CommonModule, FormsModule, MatToolbarModule, ProtectionComponent, TranslocoDirective],
   templateUrl: './protectivedevice-combination.component.html',
   styleUrl: './protectivedevice-combination.component.scss',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   providers: [
     provideTranslocoScope({
       scope: 'pd',
       loader: loader,
-}),
-  ]
+    }),
+  ],
 })
-export class ProtectivedeviceCombinationComponent implements OnInit {
+export class ProtectivedeviceCombinationComponent implements OnInit, OnDestroy {
   projectId: string;
   ownerId: string;
   locationId: string;
 
   deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined>;
 
-  constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute, translocoService: TranslocoService,
-    private navigationService: ProtectivedeviceSelectorNavigationService) {
+  isInputEnabledSignal: Signal<boolean>;
+  isApplyEnabledSignal: Signal<boolean> = this.protectivedeviceFacade.isApplyEnabledSignal;
+  isApplyingSignal: Signal<boolean> = this.protectivedeviceFacade.isApplyingSignal;
+
+  private noExternalNavRequired: boolean = false;
+  private router = inject(Router);
+  private routeChangeSubscription: Subscription | undefined;
+
+  constructor(
+    private protectivedeviceFacade: ProtectivedeviceFacade,
+    private route: ActivatedRoute,
+    translocoService: TranslocoService,
+    private navigationService: ProtectivedeviceSelectorNavigationService,
+    private readonly store: Store<ProtectivedeviceEntity>
+  ) {
+    this.noExternalNavRequired = this.router.getCurrentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.ownerId = route.snapshot.paramMap.get('ownerId') ?? '';
     this.locationId = route.snapshot.paramMap.get('locationId') ?? '';
@@ -49,10 +62,36 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
     setupTransloco(translocoService, lang);
 
     this.deviceCombinationEntity$ = protectivedeviceFacade.deviceCombinationEntity$;
+
+    this.isInputEnabledSignal = protectivedeviceFacade.inputEnabledSignal;
   }
 
   ngOnInit(): void {
     this.protectivedeviceFacade.handleNavigationAction(this.projectId, this.ownerId, this.locationId);
+    this.routeChangeSubscription = this.route.params.subscribe((params: Params) => {
+      this.routeChangesHandler(params);
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.routeChangeSubscription) {
+      this.routeChangeSubscription.unsubscribe();
+    }
+  }
+
+  private routeChangesHandler(params: Params): void {
+    if (this.noExternalNavRequired) {
+      console.log('noExternalNavRequired is true, not handling route changes');
+      this.noExternalNavRequired = false;
+      return;
+    }
+
+    this.projectId = params['projectId'] ?? '';
+    this.ownerId = params['ownerId'] ?? '';
+    this.locationId = params['locationId'] ?? '';
+    this.navigationService.deviceCallerPath = `/pd/combination/${this.projectId}/${this.ownerId}/${this.locationId}`;
+    this.protectivedeviceFacade.handleNavigationAction(this.projectId, this.ownerId, this.locationId);
+    this.navigationService.action = NavigationServiceAction.NoAction;
   }
 
   showPdc(deviceCombinationEntity: DeviceCombinationEntity | undefined): boolean {
@@ -65,5 +104,9 @@ export class ProtectivedeviceCombinationComponent implements OnInit {
 
   onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
     this.protectivedeviceFacade.removeDevice(deviceType);
+  }
+  
+  saveProtectionDevice(projectId: string, protectiveDeviceId: string, locationId: string): void {
+    this.store.dispatch(applyCombinationChanges({ projectId: projectId, ownerId: protectiveDeviceId, locationId: locationId }));
   }
 }

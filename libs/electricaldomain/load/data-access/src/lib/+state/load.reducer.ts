@@ -10,6 +10,7 @@ export const LOAD_FEATURE_KEY = 'load';
 export interface LoadState extends LoadEntity {
   loadId?: string | undefined; // which Load record has been selected
   loaded: boolean; // has the Load list been loaded
+  isApplying: boolean; // is the Load being applied
   error?: string | null; // last known error (if any)
   projectId?: string | undefined;
   loadEntity?: LoadEntity;
@@ -26,6 +27,7 @@ export const loadAdapter: EntityAdapter<LoadEntity> = createEntityAdapter<LoadEn
 export const initialLoadState: LoadState = loadAdapter.getInitialState({
   // set initial required properties
   loaded: false,
+  isApplying: false,
   validationErrors: {}
 });
 
@@ -67,14 +69,27 @@ const reducer = createReducer(
   })),
   on(LoadActions.updateLoadOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(LoadActions.applyLoadChanges, (state) => ({ ...state, loaded: false, error: null })),
+  on(LoadActions.applyLoadChanges, (state) => ({
+    ...state,
+    loaded: false,
+    isApplying: true,
+    error: null
+  })),
+
   on(LoadActions.applyLoadChangesSuccess, (state, { applyResponse }) => ({
     ...state,
     loaded: true,
+    isApplying: false,
     applySuccess: applyResponse.success,
     applyErrors: applyResponse.errors
   })),
-  on(LoadActions.applyLoadChangesFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
+
+  on(LoadActions.applyLoadChangesFailure, (state, { error }) => ({ 
+    ...state, 
+    error: error, 
+    loaded: true, 
+    isApplying: false
+  })),
 
   /* Region Load Type*/
 

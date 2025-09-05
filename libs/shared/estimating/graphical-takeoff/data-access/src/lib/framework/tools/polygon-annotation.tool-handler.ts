@@ -18,6 +18,7 @@ import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
 import { PolarUtils } from '../core/utilities.polar';
 import WorkspaceUtil from '../core/utilities.workspace';
+import { CursorEventsProcessor } from '../events/cursor-events.processor';
 import { CanvasToolHandler } from './tool.handler';
 
 @Injectable({
@@ -32,6 +33,7 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
 
   constructor(
     private calculate: Calculate,
+    private cursorEventsProcessor: CursorEventsProcessor,
     private dataSerializer: DataSerializer,
     private localizationUtilities: LocalizationUtilities,
     private objectFactory: ObjectFactory,
@@ -99,35 +101,63 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
       return;
     }
 
+    const pointer = this.canvas.getPointer(event);
+
+    this.moveToPointer(pointer);
+  }
+
+  private moveToPointer(pointer: { x: number; y: number }) {
+    if (!this.line) {
+      return;
+    }
+
     this.canvas.remove(ActiveCanvas.line1Text);
 
-    const pCoords = PolarUtils.getPointerOrPolarCoords(event.e, this.line.x1, this.line.y1);
-    this.line.set({ x2: pCoords.x, y2: pCoords.y }).set('scaleX', 1).set('scaleY', 1);
+    this.redrawLine(pointer);
 
-    if (this.sharedGraphicalTakeoffFacade.loadedDrawingScale().scaleType !== ScaleType.NoScale) {
-      const rawLength = Calculate.getLineLength(this.line.x1, this.line.y1, pCoords.x, pCoords.y);
-      let calcLength = 0;
-
-      if (this.options.detailScaleMultiplier) {
-        calcLength = rawLength * this.options.detailScaleMultiplier;
-      } else {
-        calcLength = rawLength * this.sharedGraphicalTakeoffFacade.loadedDrawingScaleMultiplier();
-      }
-
-      calcLength = Math.round(calcLength * 1e2) / 1e2;
-      var calcLengthFormatted = this.localizationUtilities.localizeNumber(calcLength);
-      const point = Calculate.getLineCenterPoint(this.line.x1, this.line.y1, pCoords.x, pCoords.y);
-
-      ActiveCanvas.line1Text.set({
-        left: point.x,
-        top: point.y,
-        text: calcLengthFormatted,
-      });
-      this.canvas.add(ActiveCanvas.line1Text);
-    }
+    this.decorateLineWithLengthText();
 
     this.line.setCoords();
     this.canvas.requestRenderAll();
+  }
+
+  private redrawLine(pointer: { x: number; y: number }) {
+    if (!this.line) {
+      return;
+    }
+    const lineStartX = this.line.x1;
+    const lineStartY = this.line.y1;
+
+    const pCoords = PolarUtils.getPolarCoords(pointer, lineStartX, lineStartY);
+
+    this.line.set({ x2: pCoords.x, y2: pCoords.y, scaleX: 1, scaleY: 1 });
+  }
+
+  private decorateLineWithLengthText() {
+    if (this.sharedGraphicalTakeoffFacade.loadedDrawingScale().scaleType === ScaleType.NoScale) {
+      return;
+    }
+
+    const { x1, y1, x2, y2 } = this.line;
+
+    const rawLength = Calculate.getLineLength(x1, y1, x2, y2);
+    let calcLength: number;
+    if (this.options.detailScaleMultiplier) {
+      calcLength = rawLength * this.options.detailScaleMultiplier;
+    } else {
+      calcLength = rawLength * this.sharedGraphicalTakeoffFacade.loadedDrawingScaleMultiplier();
+    }
+
+    calcLength = Math.round(calcLength * 1e2) / 1e2;
+    var calcLengthFormatted = this.localizationUtilities.localizeNumber(calcLength);
+    const point = Calculate.getLineCenterPoint(x1, y1, x2, y2);
+
+    ActiveCanvas.line1Text.set({
+      left: point.x,
+      top: point.y,
+      text: calcLengthFormatted,
+    });
+    this.canvas.add(ActiveCanvas.line1Text);
   }
 
   onKeyDown(e) {
@@ -195,10 +225,6 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
   cancelRun(args: { isExternal?: boolean }): CancelRunData {
     this.runStarted = false;
 
-    this.canvas.remove(...this.objectsToRemove);
-    this.canvas.remove(...this.objectsToSave);
-    this.canvas.requestRenderAll();
-
     const data = {
       isExternal: args.isExternal,
       groupId: this.options.groupId,
@@ -209,13 +235,45 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
     return data;
   }
 
+  undoInRun(): void {
+    if (this.objectsToRemove.length < 2) {
+      this.cancelRun({ isExternal: false });
+      return;
+    }
+
+    const lastLine = this.objectsToRemove.pop();
+    const lastVertex = this.objectsToRemove.pop();
+
+    ObjectUtils.destroy(lastLine);
+    ObjectUtils.destroy(lastVertex);
+    if (this.objectsToRemove.length >= 2) {
+      this.line = this.objectsToRemove[this.objectsToRemove.length - 1] as fabric.Line;
+      this.moveToPointer(this.cursorEventsProcessor.getMostRecentPointer());
+    } else {
+      this.resetRun();
+    }
+
+    const serializedObjects = this.dataSerializer.serializeAllObjects(this.objectsToRemove);
+    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializedObjects);
+  }
+
   protected resetToolState(): void {
     super.resetToolState();
+    this.resetRun();
+  }
+
+  private resetRun(): void {
+    this.canvas.remove(...this.objectsToRemove);
+    this.canvas.remove(...this.objectsToSave);
+    this.canvas.requestRenderAll();
+
     this.objectsToSave.length = 0;
     this.objectsToRemove.length = 0;
+
     this.checkedDetailScale = false;
     this.canvas.remove(ActiveCanvas.line1Text);
     this.line = null;
+    this.runStarted = false;
   }
 
   protected getDefaultOptions() {

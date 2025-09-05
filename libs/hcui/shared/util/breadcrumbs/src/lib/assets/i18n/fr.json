@@ -5,7 +5,8 @@
   "notInvitedToProjectText": "Pas invité au projet",
   "quotation": {
     "finalPricing": "Prix Final",
-    "quotationByArea": "Devis par zone"
+    "quotationByArea": "Devis par zone",
+    "quotationBySystem": "Devis par système"
   },
   "designations": "Désignations"
 }

@@ -11,10 +11,13 @@ import { FittingTreeView } from '../../models/fitting-tree-view-vm';
 import { selectManageMode } from '../tool-belt.selector';
 import { BooleanObject } from '../../models/boolean-object';
 import { ElectricalSettingsReturnCodes } from '../../models/electrical-settings-return-codes';
+import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
+import { GlobalConstants } from '../../constants/global-constants';
 
 describe('SelectCategoryFacade', () => {
   let facade: SelectCategoryFacade;
   let store: MockStore<Store>;
+  const localStorage = <LocalStorageService>{};
   let state: ToolBeltState;
 
   const initialState = {
@@ -46,13 +49,21 @@ describe('SelectCategoryFacade', () => {
   };
 
   beforeEach(() => {
+    localStorage.getStorage = jest.fn().mockReturnValue('test');
     TestBed.configureTestingModule({
       imports: [],
-      providers: [SelectCategoryFacade, provideMockStore({ initialState })],
+      providers: [
+        SelectCategoryFacade,
+        {
+          provide: LocalStorageService,
+          useValue: localStorage,
+        }, 
+        provideMockStore({ initialState })
+      ],
     });
     store = TestBed.inject(MockStore);
 
-    facade = new SelectCategoryFacade(store);
+    facade = new SelectCategoryFacade(store, localStorage);
 
     state = {
       accordionGroups: [],
@@ -91,9 +102,27 @@ describe('SelectCategoryFacade', () => {
   });
 
   it('should select manage mode', () => {
+    //Arrange
     const selectSpy = jest.spyOn(store, 'select');
     selectManageMode.projector(state);
+
+    //Act
     facade.selectManageMode();
+
+    //Assert
     expect(selectSpy).toHaveBeenCalled();
   });
+
+  it('should call getStorage with SYSQUE_ELECTRICAL_STATE_KEY and return the result', () => {
+    // Arrange
+    jest.spyOn(localStorage, 'getStorage').mockReturnValue(GlobalConstants.SYSTEM_STATE);
+   
+    // Act
+    const result = facade.getElectricalState();
+
+    // Assert
+    expect(result).toBe(GlobalConstants.SYSTEM_STATE);
+    expect(localStorage.getStorage).toHaveBeenCalled();
+  });
+
 });

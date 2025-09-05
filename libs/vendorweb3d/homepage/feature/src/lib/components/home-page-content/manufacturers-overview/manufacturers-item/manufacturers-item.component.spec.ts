@@ -4,7 +4,12 @@ import { By } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { ImageFallbackDirective, SkeletonImageLoaderComponent } from '@hcworkspace/vendorweb3d/shared/feature';
 
-const testImage = 'test-image-url';
+const manufacturerMock = {
+  id: 1,
+  name: 'ABB',
+  image: 'test-image-url',
+};
+
 describe('ManufacturersItemComponent', () => {
   let component: ManufacturersItemComponent;
   let fixture: ComponentFixture<ManufacturersItemComponent>;
@@ -17,7 +22,7 @@ describe('ManufacturersItemComponent', () => {
 
     fixture = TestBed.createComponent(ManufacturersItemComponent);
     component = fixture.componentInstance;
-    component.image = testImage;
+    component.manufacturer = manufacturerMock;
     fixture.detectChanges();
   });
 
@@ -26,11 +31,11 @@ describe('ManufacturersItemComponent', () => {
   });
 
   it('should set image input property', () => {
-    expect(component.image).toBe(testImage);
+    expect(component.manufacturer.image).toBe(manufacturerMock.image);
   });
 
   it('should render image with correct src attribute', () => {
     const imgElement = fixture.debugElement.query(By.css('img')).nativeElement;
-    expect(imgElement.src).toContain(testImage);
+    expect(imgElement.src).toContain(manufacturerMock.image);
   });
 });

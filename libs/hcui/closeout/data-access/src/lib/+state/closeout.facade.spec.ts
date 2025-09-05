@@ -4,22 +4,25 @@ import { TestBed } from '@angular/core/testing';
 import { EffectsModule } from '@ngrx/effects';
 import { Store, StoreModule } from '@ngrx/store';
 import { hot } from 'jest-marbles';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, ReplaySubject } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { BreakdownsPayload, ContractPayloadModel, SubContractorGroup } from '../models';
+import { BreakdownsPayload, CloseoutQuote, ContractPayloadModel, SubContractorGroup } from '../models';
 import { CloseoutService } from '../services/closeout.service';
 import * as CloseoutActions from './closeout.actions';
 import { CloseoutFacade } from './closeout.facade';
 import { closeoutReducer, CloseoutState, initialCloseoutState } from './closeout.reducer';
 import { closeoutQuery } from './closeout.selectors';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 interface TestSchema {
   closeouts: CloseoutState;
 }
 
 describe('CloseoutFacade', () => {
+  let actions$: ReplaySubject<any>;
   let facade: CloseoutFacade;
   let store: Store<TestSchema>;
+  const estimateId = '123451';
 
   beforeEach(() => {
     @NgModule({
@@ -27,7 +30,7 @@ describe('CloseoutFacade', () => {
         HttpClientTestingModule,
         StoreModule.forFeature('closeout', closeoutReducer, { initialState: initialCloseoutState }),
       ],
-      providers: [CloseoutFacade, { provide: CloseoutService, useValue: {} }],
+      providers: [CloseoutFacade, { provide: CloseoutService, useValue: {} }, provideMockActions(() => actions$)],
     })
     class CustomFeatureModule {}
 
@@ -37,6 +40,8 @@ describe('CloseoutFacade', () => {
     class RootModule {}
     TestBed.configureTestingModule({ imports: [RootModule] });
 
+    jest.clearAllMocks();
+    actions$ = new ReplaySubject(1);
     store = TestBed.inject(Store);
     facade = TestBed.inject(CloseoutFacade);
   });
@@ -99,8 +104,8 @@ describe('CloseoutFacade', () => {
   // Equipment
   it('loadEquipment() should dispatch LoadEquipment', () => {
     const spy = jest.spyOn(store, 'dispatch');
-    facade.loadEquipment();
-    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadEquipment());
+    facade.loadEquipment(estimateId);
+    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadEquipment(estimateId));
   });
 
   it('unloadEquipment() should dispatch UnloadEquipment', () => {
@@ -125,8 +130,8 @@ describe('CloseoutFacade', () => {
   // General expense
   it('loadGeneralExpense() should dispatch LoadGeneralExpense', () => {
     const spy = jest.spyOn(store, 'dispatch');
-    facade.loadGeneralExpense();
-    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadGeneralExpense());
+    facade.loadGeneralExpense(estimateId);
+    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadGeneralExpense(estimateId));
   });
 
   it('unloadGeneralExpense() should dispatch UnloadGeneralExpense', () => {
@@ -145,8 +150,8 @@ describe('CloseoutFacade', () => {
   // Subcontractors
   it('loadSubcontractors() should dispatch LoadSub', () => {
     const spy = jest.spyOn(store, 'dispatch');
-    facade.loadSubcontractors();
-    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadSub());
+    facade.loadSubcontractors(estimateId);
+    expect(spy).toHaveBeenCalledWith(new CloseoutActions.LoadSub(estimateId));
   });
 
   it('unloadSubcontractors() should dispatch UnloadSubcontractors', () => {

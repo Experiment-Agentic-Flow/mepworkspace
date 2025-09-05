@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, AfterViewChecked } from '@angular/core';
-import { TranslocoService } from '@ngneat/transloco';
+import { TranslocoService } from '@jsverse/transloco';
 import { EditingViewSortInfo } from '../group-sort-model';
 import { Guid } from 'guid-typescript';
 import { DisplayCategory, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';

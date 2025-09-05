@@ -10,14 +10,15 @@ import {
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import * as AnnotationActions from '../annotations.actions';
+import { AnnotationsFacade } from '../annotations.facade';
 import { ConsumeAnnotationCommandsEffects } from './consume-annotation-commands.effects';
 
 describe('ConsumeAnnotationCommandsEffects', () => {
@@ -26,6 +27,7 @@ describe('ConsumeAnnotationCommandsEffects', () => {
   let mepToastServiceStub: MepToastService;
   let broadcastServiceStub: BroadcastService;
   let translocoServiceStub: TranslocoService;
+  let annotationsFacadeStub: AnnotationsFacade;
 
   beforeEach(() => {
     broadcastServiceStub = MockService(BroadcastService);
@@ -35,6 +37,9 @@ describe('ConsumeAnnotationCommandsEffects', () => {
     spyOnAllFunctions(mepToastServiceStub);
 
     translocoServiceStub = MockService(TranslocoService);
+
+    annotationsFacadeStub = MockService(AnnotationsFacade);
+    annotationsFacadeStub.drawingId$ = of('drawing-123');
 
     TestBed.configureTestingModule({
       imports: [
@@ -51,6 +56,7 @@ describe('ConsumeAnnotationCommandsEffects', () => {
         { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: BroadcastService, useValue: broadcastServiceStub },
         { provide: TranslocoService, useValue: translocoServiceStub },
+        { provide: AnnotationsFacade, useValue: annotationsFacadeStub },
         provideMockStore({}),
         provideMockActions(() => actions$),
       ],
@@ -62,28 +68,10 @@ describe('ConsumeAnnotationCommandsEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('syncDeletedAnnotationGroups$', () => {
-    it('should show delete success toast message on syncDeletedAnnotationGroups action', () => {
-      const successMessage = 'delete success message';
-      const args = 'sharedAnnotationsDataAccess.deleteTakeoff.successDelete';
-      const translateSpy = jest.spyOn(translocoServiceStub, 'translate').mockReturnValue(successMessage);
-
-      const deletedAnnotationGroupIds = ['test-id'];
-      actions$ = hot('a', {
-        a: AnnotationCommands.syncDeletedAnnotationGroups(deletedAnnotationGroupIds),
-      });
-
-      expect(effects.syncDeletedAnnotationGroups$).toSatisfyOnFlush(() => {
-        expect(mepToastServiceStub.success).toHaveBeenCalledExactlyOnceWith(successMessage);
-        expect(translateSpy).toHaveBeenCalledExactlyOnceWith(args);
-      });
-    });
-  });
-
   describe('broadcastedLinkAnnotationSuccess$', () => {
     it('should show link success toast message on broadcastedLinkAnnotationSuccess action', () => {
       const successMessage = 'link success message';
-      const args = 'sharedAnnotationsDataAccess.linkAnnotation.successLink';
+      const args = 'sharedAnnotationsDataAccess.linkItemToAnnotation.successLink';
       const translateSpy = jest.spyOn(translocoServiceStub, 'translate').mockReturnValue(successMessage);
 
       actions$ = hot('a', {
@@ -104,7 +92,7 @@ describe('ConsumeAnnotationCommandsEffects', () => {
   describe('broadcastedUnlinkAnnotationSuccess$', () => {
     it('should show unlink annotation success toast message on AnnotationCommands.syncUnlinkedAnnotationGroup action', () => {
       const successMessage = 'unlink annotation success message';
-      const args = 'sharedAnnotationsDataAccess.unlinkAnnotation.successUnlink';
+      const args = 'sharedAnnotationsDataAccess.unlinkItemFromAnnotation.successUnlink';
       const translateSpy = jest.spyOn(translocoServiceStub, 'translate').mockReturnValue(successMessage);
       const unlinkTakeoffIds: UnlinkTakeoffId[] = [
         { takeoffId: 'takeoff_Id1', groupId: 'group_Id1' },
@@ -121,8 +109,8 @@ describe('ConsumeAnnotationCommandsEffects', () => {
     });
   });
 
-  describe('saveAnnotationGroups$', () => {
-    it('should dispatch saveAnnotationGroups action from AnnotationCommands', () => {
+  describe('syncSaveAnnotationGroupsSuccess$', () => {
+    it('should dispatch saveAnnotationGroupsSuccess action from AnnotationCommands', () => {
       const annotationGroupSaveObject = [
         {
           annotationGroup: { user: { id: '', name: '' } },
@@ -135,14 +123,14 @@ describe('ConsumeAnnotationCommandsEffects', () => {
       ] as AnnotationGroupSaveObject[];
 
       actions$ = hot('a', {
-        a: AnnotationCommands.saveAnnotationGroups(annotationGroupSaveObject),
+        a: AnnotationCommands.syncSaveAnnotationGroupsSuccess(annotationGroupSaveObject),
       });
 
       const expected = hot('a', {
-        a: AnnotationActions.saveAnnotationGroups(annotationGroupSaveObject),
+        a: AnnotationActions.saveAnnotationGroupsSuccess(annotationGroupSaveObject),
       });
 
-      expect(effects.saveAnnotationGroups$).toBeObservable(expected);
+      expect(effects.syncSaveAnnotationGroupsSuccess$).toBeObservable(expected);
     });
   });
 
@@ -189,6 +177,37 @@ describe('ConsumeAnnotationCommandsEffects', () => {
             a: AnnotationActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(payload),
           })
         );
+      });
+    });
+  });
+
+  describe('reloadAnnotationGroups$', () => {
+    it('should reload annotation groups with the current drawing ID from the facade', () => {
+      const drawingId = 'drawing-123';
+      annotationsFacadeStub.drawingId$ = of(drawingId);
+      actions$ = hot('a', {
+        a: AnnotationCommands.reloadAnnotationGroups(),
+      });
+      let expected = hot('a', {
+        a: AnnotationActions.loadDrawingAnnotations(drawingId),
+      });
+
+      expect(effects.reloadAnnotationGroups$).toBeObservable(expected);
+    });
+
+    describe('loadAnnotationGroupsForDrawing$', () => {
+      it('should dispatch loadDrawingAnnotations action with the drawing ID from the action', () => {
+        const drawingId = 'drawing-456';
+
+        actions$ = hot('a', {
+          a: AnnotationCommands.loadAnnotationGroupsForDrawing(drawingId),
+        });
+
+        const expected = hot('a', {
+          a: AnnotationActions.loadDrawingAnnotations(drawingId),
+        });
+
+        expect(effects.loadAnnotationGroupsForDrawing$).toBeObservable(expected);
       });
     });
   });

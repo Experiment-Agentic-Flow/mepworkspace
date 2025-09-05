@@ -1,9 +1,0 @@
-<div class="item-count-display" *transloco="let t; read: 'mepGrid.toolbar'">
-  @if (selectedItemsCount() === 0) {
-    <span> {{ totalItemsCount() }} {{ t('totalItemsCount') }} </span>
-  } @else {
-    <span>
-      <b>{{ selectedItemsCount() }}</b> / {{ totalItemsCount() }} {{ t('selectedItemsCount') }}
-    </span>
-  }
-</div>

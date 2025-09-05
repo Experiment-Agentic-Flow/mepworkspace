@@ -1,3 +1,4 @@
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   ConvertedDrawingStatus,
   Drawing,
@@ -22,11 +23,8 @@ import {
   dismissFailedConversionSummary,
   drawingsLoaded,
   editDrawingMatrixSuccess,
-  editDrawingName,
-  editDrawingNameError,
-  editDrawingNumberText,
-  editDrawingNumberTextError,
-  editDrawingNumberTextSuccess,
+  editDrawingNameAndNumberError,
+  editDrawingNameAndNumberSuccess,
   editDrawingOrder,
   editDrawingOrderError,
   editDrawingRotation,
@@ -53,11 +51,16 @@ import {
   realignDrawingOverlaySuccess,
   refreshDrawingsSuccess,
   replaceDrawingOverlaySuccess,
+  resetDrawingsConverted,
+  resetTotalDrawingsToConvert,
   saveAndSwapDrawingOverlaySuccess,
   saveDocumentToConvert,
   saveDocumentToConvertError,
   saveDrawingOverlaySuccess,
   saveLegend,
+  scaleChange,
+  scaleChangeFailed,
+  scaleChangeSuccess,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -70,10 +73,7 @@ import {
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlaySuccess,
-  resetDrawingsConverted,
-  resetTotalDrawingsToConvert,
 } from './drawings.actions';
-
 export const DRAWINGS_FEATURE_KEY = 'drawings';
 
 export const DRAWINGS_LOCAL_STORAGE_SYNC_KEYS: {
@@ -103,7 +103,7 @@ export interface DrawingsState {
   selectedDrawingIds: string[]; // list of drawings selected in the drawing-list
   idsOfDrawingsWithAnnotations: string[];
   isLoadDrawingsWithAnnotationsSuccess: boolean;
-  activeSort: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' };
+  activeSort: { sortBy: keyof Drawing; sortOrder: 'asc' | 'desc' }[];
   drawingsListFilterText: string;
 
   renameContext: RenameDrawingContext;
@@ -111,6 +111,8 @@ export interface DrawingsState {
   //Overlays
   drawingOverlayList: DrawingOverlay[];
   drawingsRealigned: boolean;
+
+  previousScale: Scale;
 }
 
 export const initialState: DrawingsState = {
@@ -129,13 +131,17 @@ export const initialState: DrawingsState = {
 
   idsOfDrawingsWithAnnotations: [],
   isLoadDrawingsWithAnnotationsSuccess: false,
-  activeSort: { sortBy: 'name', sortOrder: 'asc' },
+  activeSort: [
+    { sortBy: 'numberText', sortOrder: 'asc' },
+    { sortBy: 'name', sortOrder: 'asc' },
+  ],
   drawingsListFilterText: '',
 
   renameContext: 'none',
 
   drawingOverlayList: [],
   drawingsRealigned: false,
+  previousScale: null,
 };
 
 const reducer = createReducer(
@@ -241,11 +247,11 @@ const reducer = createReducer(
       return {
         ...state,
         totalDrawingsToConvert: 0,
-      }
+      };
     } else {
       return {
         ...state,
-      }
+      };
     }
   }),
   on(resetDrawingsConverted, (state) => {
@@ -275,13 +281,13 @@ const reducer = createReducer(
         totalDrawingsToConvert: 0,
         convertingList: [],
         drawingsConverted: [],
-      }
+      };
     }
     return {
       ...state,
       drawingsList: [],
       selectedDrawingIds: [],
-    }
+    };
   }),
   on(refreshDrawingsSuccess, (state, action) => {
     const changes = state.idsOfDrawingsWithAnnotations.map((drawingId) => {
@@ -445,22 +451,36 @@ const reducer = createReducer(
       nextSelectedIds,
     };
   }),
-  on(editDrawingName, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.drawingId, 'name', action.newName),
-  })),
-  on(editDrawingNameError, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.drawingId, 'name', action.oldName),
-  })),
-  on(editDrawingNumberText, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.drawingId, 'numberText', action.newNumberText),
-  })),
-  on(editDrawingNumberTextError, (state, action) => ({
-    ...state,
-    drawingsList: setProperty(state.drawingsList, action.drawingId, 'numberText', action.oldNumberText),
-  })),
+  on(editDrawingNameAndNumberSuccess, (state, action) => {
+    const changes = [
+      {
+        drawingId: action.drawingId,
+        changes: [
+          { property: <keyof Drawing>'name', value: action.newName },
+          { property: <keyof Drawing>'numberText', value: action.newNumberText },
+        ],
+      },
+    ];
+    return {
+      ...state,
+      drawingsList: setProperties(state.drawingsList, changes),
+    };
+  }),
+  on(editDrawingNameAndNumberError, (state, action) => {
+    const changes = [
+      {
+        drawingId: action.drawingId,
+        changes: [
+          { property: <keyof Drawing>'name', value: action.oldName },
+          { property: <keyof Drawing>'numberText', value: action.oldNumberText },
+        ],
+      },
+    ];
+    return {
+      ...state,
+      drawingsList: setProperties(state.drawingsList, changes),
+    };
+  }),
   on(editDrawingVersionText, (state, action) => ({
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'versionText', action.newVersionText),
@@ -493,7 +513,7 @@ const reducer = createReducer(
     ...state,
     drawingsList: setProperty(state.drawingsList, action.drawingId, 'rotation', action.oldRotation),
   })),
-  on(editDrawingScale, (state, action) => {
+  on(editDrawingScale, scaleChangeSuccess, (state, action) => {
     const changes = [
       {
         drawingId: action.drawingId,
@@ -650,10 +670,7 @@ const reducer = createReducer(
   })),
   on(sortDrawings, (state, action) => ({
     ...state,
-    activeSort: {
-      sortBy: action.sortName,
-      sortOrder: action.sortOrder,
-    },
+    activeSort: action.sortOptions,
   })),
   on(saveDrawingOverlaySuccess, (state, action) => {
     const overlayList = [...state.drawingOverlayList, action.overlay];
@@ -731,6 +748,38 @@ const reducer = createReducer(
       drawingsRealigned: true,
     };
     return state;
+  }),
+  on(scaleChange, (state, action) => {
+    const changes = [
+      {
+        drawingId: action.drawing.id,
+        changes: [
+          { property: <keyof Drawing>'scale', value: action.newScale },
+          { property: <keyof Drawing>'scaleId', value: action.newScale.id },
+        ],
+      },
+    ];
+    return {
+      ...state,
+      drawingsList: setProperties(state.drawingsList, changes),
+      previousScale: action.drawing.scale,
+    };
+  }),
+  on(scaleChangeFailed, (state, action) => {
+    const changes = [
+      {
+        drawingId: action.drawingId,
+        changes: [
+          { property: <keyof Drawing>'scale', value: state.previousScale },
+          { property: <keyof Drawing>'scaleId', value: state.previousScale.id },
+        ],
+      },
+    ];
+    return {
+      ...state,
+      drawingsList: setProperties(state.drawingsList, changes),
+      previousScale: null,
+    };
   })
 );
 

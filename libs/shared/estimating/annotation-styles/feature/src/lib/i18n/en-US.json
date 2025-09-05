@@ -22,10 +22,6 @@
     "enterName": "Enter Name",
     "nameRequired": "Name is required",
     "industry": "Industry",
-    "electrical": "Electrical",
-    "mechanical": "Mechanical",
-    "hvac": "HVAC",
-    "ict": "ICT",
     "industryRequired": "Industry is required",
     "pointStyle": "Point Style",
     "selectPointStyle": "Select Point Style",
@@ -87,7 +83,9 @@
     "pointAngle": "Point Rotation",
     "pointAngleRequired": "Point Rotation is required",
     "pointAngleValidation": "Point Rotation must be a number between 0 and 359",
-    "multipleValues": "Multiple values"
+    "multipleValues": "Multiple values",
+    "annotationDescription": "Annotation Description",
+    "enterAnnotationDescription": "Enter Annotation Description"
   },
   "styleSelector": {
     "manageStyles": "Manage Styles",
