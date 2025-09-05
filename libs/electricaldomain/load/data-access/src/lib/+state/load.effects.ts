@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
+import { catchError, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 
 import { EMPTY, of } from 'rxjs';
 import * as LoadActions from './load.actions';
@@ -10,6 +10,7 @@ import { LoadService } from '../services/load.services';
 import { LoadFacade } from './load.facade';
 import { CalculateCurrentRequest, CalculateTruePowerRequest, GetIs30mARcdRequiredRequest, GetIsAfddRequiredRequest, LoadEntity } from './load.models';
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 @Injectable()
 export class LoadEffects {
@@ -17,6 +18,7 @@ export class LoadEffects {
   private loadService$ = inject(LoadService);
   private loadFacade$ = inject(LoadFacade);
   private webViewService = inject(WebViewService);
+  private applyService = inject(ApplyStateService);
 
   getLoadOptions$ = createEffect(() =>
     this.actions$.pipe(
@@ -178,8 +180,12 @@ export class LoadEffects {
   calculateTruePower$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(LoadActions.calculateTruePower),
-      withLatestFrom(this.loadFacade$.fetchedLoad$, this.loadFacade$.truePowerOptions$),
-      switchMap(([, load, truePowerOptions]) => {
+      withLatestFrom(
+        this.loadFacade$.fetchedProjectId$,
+        this.loadFacade$.fetchedLoadId$,
+        this.loadFacade$.fetchedLoad$,
+        this.loadFacade$.truePowerOptions$),
+      switchMap(([, projectId, loadId, load, truePowerOptions]) => {
         let calculateTruePowerRequest = {} as CalculateTruePowerRequest;
 
         calculateTruePowerRequest = {
@@ -190,9 +196,28 @@ export class LoadEffects {
         };
 
         return this.loadService$.calculateTruePower(calculateTruePowerRequest).pipe(
-          map((response: number | undefined) => {
-            //console.log('New true power will be ' + response);
-            return LoadActions.calculateTruePowerSuccess({ truePower: response! });
+          mergeMap((response: number | undefined) => {
+              if(this.applyService.applyAfterChangeState())
+              {
+              this.applyService.applyAfterChangeState.set(false);
+              return [
+                LoadActions.calculateTruePowerSuccess({ truePower: response! }),
+                LoadActions.applyLoadChanges({
+                  projectId: projectId!,
+                  loadId: loadId!,
+                  load: {
+                    ...load,
+                    loading: {
+                      ...load?.loading,
+                      current: calculateTruePowerRequest.current,
+                      powerFactor: calculateTruePowerRequest.powerFactor,
+                      thirdHarmonic: load?.loading?.thirdHarmonic ? load?.loading?.thirdHarmonic : 0,
+                    }
+                  }
+                })
+              ];
+              }
+            return [LoadActions.calculateTruePowerSuccess({ truePower: response! })];
           }),
           catchError((error) => {
             console.log(error.error.errors);
