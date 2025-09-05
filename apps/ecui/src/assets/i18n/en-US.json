@@ -2083,6 +2083,7 @@
     "creatingAssembly": "Failed to create/update/delete assembly data",
     "updatingAssembly": "Failed to update assembly data",
     "updatingItem": "Failed to update item",
+    "updatingByMethod": "Updates ({{count}}) made {{method}} were not successfully saved",
     "creatingItem": "Failed to create item",
     "deletingItem": "Failed to delete item",
     "updatingItems": "Failed to update items",
