@@ -485,8 +485,11 @@ export class TakeoffOrchestratorEffects {
           // that implies to update the first annotation group + create new groups that will be link to the first annotation group 
           case ActionType.addToRun:
           case ActionType.createGroup:
-          case ActionType.addPoint:
             return TakeoffOrchestratorActions.addToRun({
+              updateTakeoffInformation: action.updateTakeoffInformation,
+            });
+          case ActionType.addPoint:
+            return TakeoffOrchestratorActions.addPoint({
               updateTakeoffInformation: action.updateTakeoffInformation,
             });
           case ActionType.modifyAnnotations:
@@ -533,6 +536,33 @@ export class TakeoffOrchestratorEffects {
   addToRunFailed$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.addToRunFailed),
+      switchMap((action) => {
+        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+      })
+    )
+  );
+
+  addPoint$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.addPoint),
+      switchMap((action) =>
+        this.takeoffOrchestratorService
+          .addPoint(action.updateTakeoffInformation, this.takeoffOrchestratorApi.transactionIdSignal())
+          .pipe(
+            switchMap(() => {
+              return EMPTY;
+            }),
+            catchError((error) => {
+              return of(TakeoffOrchestratorActions.addPointFailed({ errorMessage: error }));
+            })
+          )
+      )
+    )
+  );
+
+  addPointFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.addPointFailed),
       switchMap((action) => {
         return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
       })
