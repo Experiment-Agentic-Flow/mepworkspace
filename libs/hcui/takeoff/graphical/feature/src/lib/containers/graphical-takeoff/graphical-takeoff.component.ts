@@ -514,21 +514,40 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
     }[]
   ) {
     if (this.isUpdateFaultToleranceEnabled()) {
+      const uniqueItemsMap = updateLineItemsAnnotationGroupsBatch.reduce(
+        (accumulator, item) => {
+          const itemId = item.annotationGroup.estimateLineItemId;
+          const currentCount = item.qty.countedCount;
+          const currentLength = item.qty.countedLength;
+          const existingItem = accumulator[itemId];
+
+          if (
+            !existingItem ||
+            currentCount > existingItem.qty.countedCount ||
+            (currentCount === existingItem.qty.countedCount && currentLength > existingItem.qty.countedLength)
+          ) {
+            accumulator[itemId] = item;
+          }
+
+          return accumulator;
+        },
+        {} as { [itemId: string]: (typeof updateLineItemsAnnotationGroupsBatch)[0] }
+      );
+
+      const distinctLineItemUpdates = Object.values(uniqueItemsMap).map((item) => ({
+        estimateLineItemId: item.annotationGroup.estimateLineItemId,
+        length: item.qty.countedLength,
+        count: item.qty.countedCount,
+      }));
+
+      const allAnnotationGroups = updateLineItemsAnnotationGroupsBatch.map((item) => item.annotationGroup);
+
       const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
         estimateId: updateLineItemsAnnotationGroupsBatch[0].annotationGroup.estimateId,
-        ...updateLineItemsAnnotationGroupsBatch.reduce(
-          (result, item) => {
-            result.estimateLineItemQuantityUpdates.push({
-              estimateLineItemId: item.annotationGroup.estimateLineItemId,
-              length: item.qty.countedLength,
-              count: item.qty.countedCount,
-            });
-            result.annotationGroups.push(item.annotationGroup);
-            return result;
-          },
-          { estimateLineItemQuantityUpdates: [], annotationGroups: [] }
-        ),
+        estimateLineItemQuantityUpdates: distinctLineItemUpdates,
+        annotationGroups: allAnnotationGroups,
       };
+
       this.graphicalTakeoffFacade.updateTakeoff(
         updateTakeoffInformation,
         updateLineItemsAnnotationGroupsBatch[0].actionType

@@ -480,7 +480,11 @@ export class TakeoffOrchestratorEffects {
       ofType(TakeoffOrchestratorActions.updateTakeoff),
       map((action) => {
         switch (action.actionType) {
+          // The case of createGroup will go to the addToRun flow because createGroup
+          // could only came here if we AddToRun + MultiPageRun operation that is an Update Flow Operation 
+          // that implies to update the first annotation group + create new groups that will be link to the first annotation group 
           case ActionType.addToRun:
+          case ActionType.createGroup:
           case ActionType.addPoint:
             return TakeoffOrchestratorActions.addToRun({
               updateTakeoffInformation: action.updateTakeoffInformation,
