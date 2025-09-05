@@ -8,7 +8,7 @@ import { MockService } from 'ng-mocks';
 describe('ListItemResolverProvider', () => {
   let mockHandlers: ListDeletionHandler[];
   beforeEach(() => {
-    mockHandlers = [];
+    mockHandlers = null;
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -26,13 +26,19 @@ describe('ListItemResolverProvider', () => {
 
   describe('getCurrentHandler', () => {
     it('should return the handler that matches the current scope', () => {
-        mockHandlers.push({ scope: 'A', canDelete: jest.fn() }, { scope: 'B', canDelete: jest.fn() });
-        const scopeService = TestBed.inject(ScopeService);
-        jest.spyOn(scopeService, 'scope', 'get').mockReturnValue('A');
+      mockHandlers = [{ scope: 'A', canDelete: jest.fn() }, { scope: 'B', canDelete: jest.fn() }];
+      const scopeService = TestBed.inject(ScopeService);
+      jest.spyOn(scopeService, 'scope', 'get').mockReturnValue('A');
 
-        const subject = TestBed.inject(ListDeletionHandlerProvider);
+      const subject = TestBed.inject(ListDeletionHandlerProvider);
 
-        expect(subject.getCurrentHandler()).toEqual({ scope: 'A', canDelete: expect.any(Function) });
+      expect(subject.getCurrentHandler()).toEqual({ scope: 'A', canDelete: expect.any(Function) });
+    });
+
+    it('should return undefined if no handler matches the current scope', () => {
+      const subject = TestBed.inject(ListDeletionHandlerProvider);
+
+      expect(subject.getCurrentHandler()).toBeUndefined();
     });
   });
 });

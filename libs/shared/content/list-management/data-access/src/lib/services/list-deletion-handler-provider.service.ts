@@ -9,7 +9,9 @@ export class ListDeletionHandlerProvider {
   constructor(
     private scopeService: ScopeService,
     @Inject(LIST_DELETION_HANDLER) private listDeletionHandlers: ListDeletionHandler[]
-  ) {}
+  ) {
+    this.listDeletionHandlers = listDeletionHandlers || [];
+  }
 
   getCurrentHandler(): ListDeletionHandler {
     return this.listDeletionHandlers.find((handler) => handler.scope === this.scopeService.scope);

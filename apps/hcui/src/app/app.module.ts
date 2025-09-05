@@ -255,7 +255,7 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { SharedAssembliesFeatureModule } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { provideAssembliesListDeletionHandler } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 
 const providers: EnvironmentProviders | Provider = [
   {
@@ -464,6 +464,7 @@ const providers: EnvironmentProviders | Provider = [
       },
     };
   }),
+  provideAssembliesListDeletionHandler(),
 ];
 if (env.environment.type === 'dev') {
   providers.push(
@@ -579,7 +580,6 @@ if (env.environment.type === 'dev') {
     AssembliesComponent,
     AssemblyBuilderComponent,
     SharedAssembliesDataAccessModule,
-    SharedAssembliesFeatureModule,
     CtuiContentProvidersFeatureModule,
     SharedEstimatingContentProviderTopazAssembliesFeatureModule,
     HcuiSharedUtilBreadcrumbsModule,
