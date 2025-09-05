@@ -34,6 +34,7 @@
     },
     "noQuotesPlaceholderTitle": "Pas de devis",
     "noQuotesPlaceholderMessage": "Cliquez sur « Ajouter un devis » pour ajouter un nouveau devis.",
-    "addQuote": "Ajouter un devis"
+    "addQuote": "Ajouter un devis",
+    "quoteGridTotal": "Totale"
   }
 }

@@ -256,8 +256,6 @@ namespace hcui_e2e.Steps.TakeoffSteps
     [Then(@"the custom item values are updated in audit trail page grid")]
     public void ThenTheCustomItemValuesAreUpdatedInAuditTrailPageGrid()
     {
-      _contentSearchPage.ClickAuditTrailLink();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _editCustomItem, 0);
       _projectHelper.DeleteAllProjects();
     }

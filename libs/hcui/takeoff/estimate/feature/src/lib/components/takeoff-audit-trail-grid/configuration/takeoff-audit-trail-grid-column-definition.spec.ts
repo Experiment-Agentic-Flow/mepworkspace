@@ -78,6 +78,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             templateName: 'sourceTemplate',
             component: SourceCellTemplateComponent,
           },
+          width: 100,
           allowSorting: false,
           allowFiltering: true,
         },
@@ -89,6 +90,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'left',
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
+          width: 100,
           allowSorting: false,
           allowFiltering: true,
         },
@@ -111,6 +113,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           alignment: 'left',
+          width: 50,
           allowSorting: false,
           allowFiltering: true,
         },
@@ -119,6 +122,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         propertyName: 'manufacturer',
         expected: {
           dataField: 'manufacturer',
+          width: 100,
           allowSorting: false,
           allowFiltering: true,
         },
@@ -130,6 +134,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           alignment: 'left',
+          width: 100,
           allowSorting: false,
           allowFiltering: true,
         },
@@ -141,6 +146,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           alignment: 'left',
+          width: 75,
           allowSorting: false,
           allowFiltering: true,
         },
@@ -152,6 +158,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           alignment: 'left',
+          width: 75,
           allowSorting: false,
           allowFiltering: true,
         },
@@ -163,6 +170,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           cellTemplate: 'defaultCell',
           headerCellTemplate: 'defaultHeaderCell',
           alignment: 'left',
+          width: 75,
           allowSorting: false,
           allowFiltering: true,
         },
@@ -208,6 +216,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
+          width: 50,
           allowSorting: false,
           allowFiltering: true,
         },
@@ -222,6 +231,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             component: DiscountMultiplierCellTemplateComponent,
           },
           headerCellTemplate: 'defaultHeaderCell',
+          width: 75,
           allowSorting: false,
           allowFiltering: true,
         },
@@ -233,6 +243,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
+          width: 50,
           allowSorting: false,
           allowFiltering: true,
         },
@@ -244,6 +255,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           headerCellTemplate: 'defaultHeaderCell',
           cellTemplate: 'precisionThreeCell',
+          width: 50,
           allowSorting: false,
           allowFiltering: true,
         },
@@ -255,6 +267,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionTwoCell',
           headerCellTemplate: 'currencyHeaderCell',
+          width: 50,
           allowSorting: false,
           allowFiltering: true,
         },
@@ -266,6 +279,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           alignment: 'right',
           cellTemplate: 'precisionThreeCell',
           headerCellTemplate: 'defaultHeaderCell',
+          width: 50,
           allowSorting: false,
           allowFiltering: true,
         },
@@ -275,6 +289,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'priceQuantity',
           alignment: 'right',
+          width: 50,
           allowEditing: false,
           allowSorting: false,
         }
@@ -284,6 +299,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         expected: {
           dataField: 'laborQuantity',
           alignment: 'right',
+          width: 50,
           allowEditing: false,
           allowSorting: false,
         }
@@ -292,6 +308,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
        propertyName: 'createdDate',
        expected: {
           dataField: 'metadata.createdDate',
+          width: 50,
           allowSorting: true,
           visible: false,
           sortOrder: 'desc',
@@ -302,6 +319,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         propertyName: 'origin',
         expected: {
           dataField: 'origin',
+          width: 75,
           allowSorting: false,
           allowFiltering: true,
         },
@@ -338,6 +356,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(columnOptions.caption).toBe('drawing');
       expect(columnOptions.allowFiltering).toBe(true);
       expect(columnOptions.allowSorting).toBe(false);
+      expect(columnOptions.width).toBe(75);
       expect(columnOptions.alignment).toBe('left');
       expect(columnOptions.cellTemplate).toBe('defaultCell');
       expect(columnOptions.dataField).toBe('drawingId');
@@ -487,7 +506,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           },
           allowEditing: true,
           allowSorting:false,
-          minWidth: 100,
+          width: 100,
           allowFiltering: true,
           lookup: {
             dataSource: expectedWorkBreakdown2Tags,
@@ -506,7 +525,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
             component: WbsTagSelectCellTemplateComponent,
           },
           allowEditing: true,
-          minWidth: 100,
+          width: 100,
           allowFiltering: true,
           lookup: {
             dataSource: expectedWorkBreakdown3Tags,

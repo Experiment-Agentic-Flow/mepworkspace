@@ -127,6 +127,48 @@ describe('SelectionRectangleService', () => {
     });
   });
 
+  describe('updateSelectionRectangleStyle', () => {
+    it('should update the style properties of the selection rectangle', () => {
+      // Arrange
+      const mockRectangle: FabricSelectionRectangle = { 
+        id: '123', 
+        type: 'rect',
+        set: jest.fn(),
+        setCoords: jest.fn(),
+        oCoords: { tl: { x: 0, y: 0 }, tr: { x: 10, y: 0 }, bl: { x: 0, y: 10 }, br: { x: 10, y: 10 } },
+        aCoords: { tl: { x: 5, y: 5 }, tr: { x: 15, y: 5 }, bl: { x: 5, y: 15 }, br: { x: 15, y: 15 } },
+        canvas: {
+          requestRenderAll: jest.fn()
+        }
+      } as unknown as FabricSelectionRectangle;
+      
+      service['selectionRectangleAnnotation'] = mockRectangle;
+
+      const repositionSelectionSpy = jest.spyOn(service, 'repositionSelectionRectangleButtons');
+
+      const styles = { fill: 'blue', stroke: 'red', opacity: 0.5, strokeDashArray: null, strokeWidth: 1 };
+      
+      // Act
+      service.updateSelectionRectangleStyle(styles);
+      
+      // Assert
+      expect(mockRectangle.set).toHaveBeenCalledWith(styles);
+      expect(mockRectangle.canvas.requestRenderAll).toHaveBeenCalled();
+      expect(repositionSelectionSpy).toHaveBeenCalled();
+    });
+
+    it('should not attempt to update styles if no selection rectangle exists', () => {
+      // Arrange
+      service['selectionRectangleAnnotation'] = null;
+      
+      // Act
+      service.updateSelectionRectangleStyle({ fill: 'blue' });
+      
+      // Assert
+      expect(mockSharedGraphicalTakeoffFacade.saveSelectionRectangle).not.toHaveBeenCalled();
+    });
+  });
+
   describe('getSelectionAsImageUrl', () => {
     beforeEach(() => {
       const backgroundImage = {

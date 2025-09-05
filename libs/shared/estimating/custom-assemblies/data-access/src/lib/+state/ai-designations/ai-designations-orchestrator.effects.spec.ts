@@ -19,6 +19,7 @@ import { AiDesignationsOrchestratorEffects } from './ai-designations-orchestrato
 import { AiDesignationsFacade } from './ai-designations.facade';
 import { AiDesignationsService } from '../../services/ai-designations.service';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { TranslocoService, TranslocoTestingModule } from '@jsverse/transloco';
 
 describe('AiDesignationsOrchestratorEffects', () => {
   let actions$;
@@ -55,6 +56,13 @@ describe('AiDesignationsOrchestratorEffects', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
       ],
       providers: [
         AiDesignationsOrchestratorEffects,
@@ -210,12 +218,19 @@ describe('AiDesignationsOrchestratorEffects', () => {
       expect(result[0]).toBeUndefined();
     });
 
-    it(`should start hub, handle "GetAIDesignationsSuccess" event and dispatch getAiDesignationsSuccess action`, () => {
+    it(`should start hub, handle "GetAIDesignationsSuccess" event, show success toast, and dispatch getAiDesignationsSuccess action`, () => {
       const userId = 'userId';
       const estimateId = '1098765';
       const schedules = [
         { id: '1', name: 'Schedule 1' },
       ]
+
+      const toastService = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastService, 'success');
+      
+      const translocoService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translocoService, 'translate')
+        .mockReturnValue('AI Designations created successfully');
 
       const hub: any = {
         on: jest.fn((eventName) => {
@@ -259,6 +274,8 @@ describe('AiDesignationsOrchestratorEffects', () => {
         }),
         expect.objectContaining({ type: "@ngrx/signalr/startHub" }),
       ]);
+      expect(translateSpy).toHaveBeenCalledWith('assemblies.designationsAutoCreate.getAiDesignationsSuccess');
+      expect(toastSpy).toHaveBeenCalledWith('AI Designations created successfully');
     });
   });
 

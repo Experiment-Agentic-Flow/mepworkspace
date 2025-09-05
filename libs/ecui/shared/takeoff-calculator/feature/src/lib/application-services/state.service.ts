@@ -7,7 +7,8 @@ export abstract class StateService {
   // abstract annotationCount$: Observable<{ counted: number; totalCount: number }>;
   abstract annotationGroups$: Observable<AnnotationGroup[]>;
   abstract annotationsSaved$: Observable<{annotationGroupIds: string[]; correlationId: string;}>;
-
+  abstract currentAnnotation$: Observable<AnnotationGroup>;
+  
   abstract linkAnnotationGroup(groupId: string, takeoffId: string);
   abstract unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]);
   abstract getAnnotationGroupLength(annotationGroup: AnnotationGroup): number;

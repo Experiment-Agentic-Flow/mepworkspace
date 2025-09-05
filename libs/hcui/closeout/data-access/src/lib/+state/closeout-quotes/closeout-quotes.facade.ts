@@ -42,8 +42,6 @@ export class CloseoutQuotesFacade {
       return {
         quoteId: action.quoteId,
         cost: action.cost,
-        costAdjPercent: action.costAdjPercent,
-        costAdjAmount: action.costAdjAmount,
         netCost: action.netCost,
         quoteTotal: action.quoteTotal
       };
