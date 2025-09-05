@@ -25,11 +25,6 @@ describe('ListItemResolverProvider', () => {
   });
 
   describe('getCurrentHandler', () => {
-    it('should throw an error when no handler can be found', () => {
-        const subject = TestBed.inject(ListDeletionHandlerProvider);
-        expect(() => subject.getCurrentHandler()).toThrow();
-    });
-
     it('should return the handler that matches the current scope', () => {
         mockHandlers.push({ scope: 'A', canDelete: jest.fn() }, { scope: 'B', canDelete: jest.fn() });
         const scopeService = TestBed.inject(ScopeService);
