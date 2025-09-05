@@ -794,7 +794,6 @@ export class ItemFormCostRowColumns {
             if (fieldDisplayName) {
                 Object.assign(columnInfo, genericColInfo);
                 columnInfo.fieldDisplayName = fieldDisplayName;
-                genericColInfo.fieldDisplayName = fieldDisplayName;
                 columnInfos.push(columnInfo);
             }
         }
