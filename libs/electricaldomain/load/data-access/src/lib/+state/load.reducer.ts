@@ -16,7 +16,6 @@ export interface LoadState extends LoadEntity {
   loadEntity?: LoadEntity;
   calculatedValues?: CalculatedValues;
   validationErrors: Dictionary<string, Dictionary<string, boolean>>;
-  isCalculationInExecution: boolean;
 }
 
 export interface LoadPartialState {
@@ -30,7 +29,6 @@ export const initialLoadState: LoadState = loadAdapter.getInitialState({
   loaded: false,
   isApplying: false,
   validationErrors: {},
-  isCalculationInExecution: false,
 });
 
 const reducer = createReducer(
@@ -424,13 +422,11 @@ const reducer = createReducer(
     ...state, 
     loaded: false, 
     error: null ,
-    isCalculationInExecution: true
   })),
   on(LoadActions.calculateTruePowerSuccess, LoadActions.setTruePower, (state, { truePower }) => ({
     ...state,
     error: null, 
     loaded: true,
-    isCalculationInExecution: false,
     loadEntity: {
       ...state.loadEntity,
       options: {
@@ -446,7 +442,6 @@ const reducer = createReducer(
     ...state, 
     error: error, 
     loaded: true,
-    isCalculationInExecution: false
   })),
 
   on(LoadActions.calculateCurrent, (state) => ({ 

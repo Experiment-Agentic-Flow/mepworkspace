@@ -33,7 +33,6 @@ export class LoadFacade {
   voltageDropLimitPercentage$ = this.store.pipe(select(LoadSelectors.voltageDropLimitPercentage));
   connectionType$ = this.store.pipe(select(LoadSelectors.connectionType));
   connectionTypeOptions$ = this.store.pipe(select(LoadSelectors.connectionTypeOpts));
-  isCalculationInExecution$ = this.store.pipe(select(LoadSelectors.isCalculationInExecution));
 
   hasDetailsValidationErrorsSignal = this.store.selectSignal(LoadSelectors.selectHasDetailsValidationErrors);
   hasConnectionValidationErrorsSignal = this.store.selectSignal(LoadSelectors.selectHasConnectionValidationErrors);

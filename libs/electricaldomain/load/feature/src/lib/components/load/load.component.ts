@@ -62,7 +62,6 @@ export class LoadComponent {
   load: ViewLoad;
   loadEntity: LoadEntity;
   loaded: boolean;
-  private isCalculationInExecution: boolean;
   
   hasDetailsValidationErrorsSignal: Signal<boolean>;
   hasConnectionValidationErrorsSignal: Signal<boolean>;
@@ -82,7 +81,6 @@ export class LoadComponent {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.isLoaded$ = of(false);
     this.loaded = false;
-    this.isCalculationInExecution = false;
     this.load = {} as ViewLoad;
     this.loadEntity = {} as LoadEntity;
     
@@ -99,7 +97,6 @@ export class LoadComponent {
 
     this.loadFacade.isLoaded$.pipe(takeUntilDestroyed()).subscribe((isloaded) => (this.loaded = isloaded));
     route.params.pipe(takeUntilDestroyed()).subscribe((routeParams) => this.routeChangesHandler(routeParams));
-    this.loadFacade.isCalculationInExecution$.pipe(takeUntilDestroyed()).subscribe((isCalcInExecution) => (this.isCalculationInExecution = isCalcInExecution));
   }
 
   private routeChangesHandler(routeParams: Params): void {
@@ -121,10 +118,6 @@ export class LoadComponent {
   }
 
   saveLoad(projectId: string, loadId: string, load: ViewLoad): void {
-    if (this.isCalculationInExecution) {
-        this.applyService.applyAfterChangeState.set(true);
-        return;
-    }
     this.store.dispatch(applyLoadChanges({ projectId: projectId, loadId: loadId, load: load }));
     console.log(load);
   }
