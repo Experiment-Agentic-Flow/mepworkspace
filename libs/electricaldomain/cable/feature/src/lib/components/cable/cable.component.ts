@@ -23,6 +23,7 @@ import { ElectricalDomainAuthService } from 'libs/electricaldomain/common/data-a
 import { LocaleService } from 'libs/electricaldomain/common/data-access/src/lib/i18n/locale.service';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 defineCustomElements();
 
@@ -76,7 +77,7 @@ export class CableComponent {
 
   constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, route: ActivatedRoute, private translocoService: TranslocoService,
     private saveService: ProtectivedeviceSaveService, private uiConfigReaderService: UiConfigReaderService,
-    private protectivedDeviceFacade: ProtectivedeviceFacade, private router: Router) {
+    private protectivedDeviceFacade: ProtectivedeviceFacade, private router: Router, private applyService: ApplyStateService) {
     this.noExternalNavRequired = this.router.getCurrentNavigation()?.extras?.state?.[noExternalNavRequired] ?? false;
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.cableId = route.snapshot.paramMap.get('cableId') ?? '';
@@ -135,5 +136,13 @@ export class CableComponent {
     this.store.dispatch(applyCableChanges({ projectId: projectId, cableId: cableId, cable: cable }));
 
     this.saveService.emitSaveProtectionEvent();
+  }
+
+  onMouseOverApply() {
+    this.applyService.mouseOverApplyState.set(true);
+  }
+
+  onMouseOutApply() {
+    this.applyService.mouseOverApplyState.set(false);
   }
 }

@@ -283,6 +283,10 @@ export class LoadLoadingComponent implements OnInit {
 
     this.isValidTruePower = isNumberValid(truePower, this.truePowerOptions);
 
+    if(this.applyService.mouseOverApplyState()) {
+      this.applyService.applyAfterChangeState.set(true);
+    }
+
     if (this.isValidTruePower) {
       this.formatDesignCurrent = true;
       this.formatCalculatedTruePower = false;
@@ -308,6 +312,10 @@ export class LoadLoadingComponent implements OnInit {
     if (!this.loadingOptions?.powerFactor) { return; }
 
     this.isValidPowerFactor = isNumberValid(powerFactor, this.loadingOptions.powerFactor);
+    
+    if(this.applyService.mouseOverApplyState()) {
+      this.applyService.applyAfterChangeState.set(true);
+    }
 
     if (this.isValidPowerFactor) {
       this.formatCalculatedTruePower = true;
