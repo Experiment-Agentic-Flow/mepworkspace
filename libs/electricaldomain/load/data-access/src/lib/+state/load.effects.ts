@@ -197,26 +197,27 @@ export class LoadEffects {
 
         return this.loadService$.calculateTruePower(calculateTruePowerRequest).pipe(
           mergeMap((response: number | undefined) => {
-              if(this.applyService.applyAfterChangeState())
-              {
+            //console.log('New true power will be ' + response);
+            if(this.applyService.applyAfterChangeState())
+            {
               this.applyService.applyAfterChangeState.set(false);
-              return [
-                LoadActions.calculateTruePowerSuccess({ truePower: response! }),
-                LoadActions.applyLoadChanges({
-                  projectId: projectId!,
-                  loadId: loadId!,
-                  load: {
-                    ...load,
-                    loading: {
-                      ...load?.loading,
-                      current: calculateTruePowerRequest.current,
-                      powerFactor: calculateTruePowerRequest.powerFactor,
-                      thirdHarmonic: load?.loading?.thirdHarmonic ? load?.loading?.thirdHarmonic : 0,
-                    }
+            return [
+              LoadActions.calculateTruePowerSuccess({ truePower: response! }),
+              LoadActions.applyLoadChanges({
+                projectId: projectId!,
+                loadId: loadId!,
+                load: {
+                  ...load,
+                  loading: {
+                    ...load?.loading,
+                    current: calculateTruePowerRequest.current,
+                    powerFactor: calculateTruePowerRequest.powerFactor,
+                    thirdHarmonic: load?.loading?.thirdHarmonic ? load?.loading?.thirdHarmonic : 0,
                   }
-                })
-              ];
-              }
+                }
+              })
+            ];
+            }
             return [LoadActions.calculateTruePowerSuccess({ truePower: response! })];
           }),
           catchError((error) => {
@@ -259,8 +260,8 @@ export class LoadEffects {
   calculateCurrent$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(LoadActions.calculateCurrent),
-      withLatestFrom(this.loadFacade$.fetchedLoad$, this.loadFacade$.truePowerOptions$),
-      switchMap(([, load, truePowerOpts]) => {
+      withLatestFrom(this.loadFacade$.fetchedLoad$, this.loadFacade$.truePowerOptions$,this.loadFacade$.fetchedProjectId$, this.loadFacade$.fetchedLoadId$, ),
+      switchMap(([, load, truePowerOpts, projectId, loadId, ]) => {
         let calculateCurrentRequest = {} as CalculateCurrentRequest;
 
         calculateCurrentRequest = {
@@ -275,9 +276,28 @@ export class LoadEffects {
         //console.log('calculate current power factor' + calculateCurrentRequest.powerFactor);
         //console.log('calculate current true power' + calculateCurrentRequest.truePower);
         return this.loadService$.calculateCurrent(calculateCurrentRequest).pipe(
-          map((response: number | undefined) => {
+          mergeMap((response: number | undefined) => {
             //console.log('New current will be ' + response);
-            return LoadActions.calculateCurrentSuccess({ current: response! });
+            if (this.applyService.applyAfterChangeState()) {
+              this.applyService.applyAfterChangeState.set(false);
+              return [
+                LoadActions.calculateCurrentSuccess({ current: response! }),
+                LoadActions.applyLoadChanges({
+                  projectId: projectId!,
+                  loadId: loadId!,
+                  load: {
+                    ...load,
+                    loading: {
+                      ...load?.loading,
+                      current: response!,
+                      powerFactor: calculateCurrentRequest.powerFactor,
+                      thirdHarmonic: load?.loading?.thirdHarmonic ? load?.loading?.thirdHarmonic : 0,
+                    }
+                  }
+                })
+              ];
+            }
+            return [LoadActions.calculateCurrentSuccess({ current: response! })];
           }),
           catchError((error) => {
             console.log(error.error.errors);

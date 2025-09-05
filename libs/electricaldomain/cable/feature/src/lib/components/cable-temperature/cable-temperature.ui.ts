@@ -11,6 +11,7 @@ import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { isNumberValid, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { ApplyStateService } from 'libs/electricaldomain/common/data-access/src/lib/services/apply-service';
 
 defineCustomElements();
 
@@ -38,7 +39,7 @@ export class CableTemperatureUi implements OnInit {
   private isTempValid: boolean;
   private isOverrideCaValid: boolean;
 
-  constructor(private cableFacade: CableFacade) {
+  constructor(private cableFacade: CableFacade, private applyService: ApplyStateService) {
     this.cableThermalSettings$ = cableFacade.thermalSettings$;
     this.cableThermalSettingsOptions$ = cableFacade.fetchedCableThermalSettingsOptions$;
     this.calculatedCa$ = cableFacade.fetchedCalculatedCa$;
@@ -115,6 +116,10 @@ export class CableTemperatureUi implements OnInit {
   onTempEditComplete(temperature: number | null, opts: NumberOptions): void {
  
     const isValid = this.checkIfTempValid(temperature, opts);
+    
+    if(this.applyService.mouseOverApplyState()) {
+      this.applyService.applyAfterChangeState.set(true);
+    }
  
     if ((temperature !== null) && isValid) {
       this.cableFacade.tempUpdated(temperature);

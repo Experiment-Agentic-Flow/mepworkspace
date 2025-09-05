@@ -28,7 +28,7 @@ export const initialLoadState: LoadState = loadAdapter.getInitialState({
   // set initial required properties
   loaded: false,
   isApplying: false,
-  validationErrors: {},
+  validationErrors: {}
 });
 
 const reducer = createReducer(
@@ -421,7 +421,7 @@ const reducer = createReducer(
   on(LoadActions.calculateTruePower, (state) => ({ 
     ...state, 
     loaded: false, 
-    error: null ,
+    error: null
   })),
   on(LoadActions.calculateTruePowerSuccess, LoadActions.setTruePower, (state, { truePower }) => ({
     ...state,
@@ -441,7 +441,7 @@ const reducer = createReducer(
   on(LoadActions.calculateTruePowerFailure, (state, { error }) => ({ 
     ...state, 
     error: error, 
-    loaded: true,
+    loaded: true
   })),
 
   on(LoadActions.calculateCurrent, (state) => ({ 
