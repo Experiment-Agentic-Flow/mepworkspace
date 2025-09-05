@@ -10,7 +10,7 @@ import { TranslocoLocaleService } from '@jsverse/transloco-locale';
 import DataSource from 'devextreme/data/data_source';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Contact } from '@hcworkspace/shared/platform/mep-contacts/model';
-import { filter, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ContactsApi } from '@hcworkspace/shared-platform-mep-contacts-api';
 import { ContactsPanelComponent } from 'libs/shared/platform/mep-contacts/feature/src/lib/contacts-panel/contacts-panel.component';
 
@@ -58,7 +58,7 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
         //get the count of items on the grid
         const count = (this.gridOptions?.dataSource as DataSource)?.items().length ?? 0;
         //Only refresh the grid if the its the first quote being added. This is to hide the noDataInfoGraphic
-        if (count === 0 && this.mepGrid?.dxGrid?.instance) {
+        if (count === 0) {
           (this.gridOptions?.dataSource as DataSource)?.reload();
         }
       });
@@ -239,9 +239,5 @@ export class EstimateCloseoutQuotesComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.closeoutQuotesFacade.disconnectQuotesSignalR(this.estimatesApi.selectedEstimateId());
-  }
-
-  private refreshGrid() {
-
   }
 }
