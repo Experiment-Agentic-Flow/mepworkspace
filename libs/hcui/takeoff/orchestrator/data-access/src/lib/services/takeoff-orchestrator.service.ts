@@ -100,6 +100,15 @@ export class TakeoffOrchestratorService {
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/add-to-run`, request);
   }
 
+  addPoint(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
+    const request = {
+      ...updateTakeoffInformation,
+      correlationId: Guid.create().toString(),
+      transactionId: transactionId,
+    };
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/add-point`, request);
+  }
+
   deleteAnnotations(updateTakeoffInformation: UpdateTakeoffSagaRequest, transactionId: string) {
     const request = {
       ...updateTakeoffInformation,
