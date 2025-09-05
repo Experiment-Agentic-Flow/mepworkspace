@@ -2062,6 +2062,7 @@
     "creatingAssembly": "nl - Failed to create/update/delete assembly data",
     "updatingAssembly": "nl - Failed to update assembly data",
     "updatingItem": "nl - Failed to update item",
+    "updatingByMethod": "nl - Updates ({{count}}) made {{method}} were not successfully saved",    
     "creatingItem": "nl - Failed to create item",
     "deletingItem": "nl - Failed to delete item",
     "restoringItem": "nl - Failed to restore item",

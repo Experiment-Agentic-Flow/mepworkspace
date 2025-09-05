@@ -1399,8 +1399,19 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
       message = this.translation.translate(translocoKey, { section: sectionText, fieldDisplayName: fieldDisplayNameText});
     } else {
-      const translocoKey = trackableChanges.length > 1 ? "errorMessageForServiceFailures.updatingItems" : "errorMessageForServiceFailures.updatingItem";
-      message = this.translation.translate(translocoKey);
+      let translocoParams = {};
+      let translocoKey = trackableChanges.length > 1 ? "errorMessageForServiceFailures.updatingItems" : "errorMessageForServiceFailures.updatingItem";
+      if (trackableChanges.length) {
+        const tcSame = trackableChanges.filter(tc => tc.changeType === ChangeType.Update && tc.changeMethod === trackableChanges[0].changeMethod);
+        if (tcSame.length === trackableChanges.length) {
+          const method = trackableChanges[0].changeMethod;
+          const methodKey = "changeHistoryChangeMethod." + method[0].toLowerCase() + method.substring(1);
+          translocoKey = "errorMessageForServiceFailures.updatingByMethod";
+          translocoParams = { count: trackableChanges.length, method: this.translation.translate(methodKey) };
+        }
+      }
+
+      message = this.translation.translate(translocoKey, translocoParams);
     }
 
     this.showSnackbar(message, SnackbarEntryMessageType.Error);
