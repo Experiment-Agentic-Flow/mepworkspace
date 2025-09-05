@@ -5,9 +5,10 @@ import { NavigationStart, Router, UrlTree } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { GridRefreshService } from '@hcworkspace/hcui/takeoff/core/feature';
+import { ActiveTakeoff, TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -54,7 +55,6 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, first, firstValueFrom, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GRAPHICAL_CONTAINERS_STORAGE_KEY, GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -1547,7 +1547,9 @@ describe('GraphicalTakeoffComponent', () => {
 
       createComponent();
 
-      linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData as AnnotationGroupPersistenceData);
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
+        annotationGroupPersistenceData as AnnotationGroupPersistenceData
+      );
 
       expect(coreTakeoffFacade.commitTakeoff).not.toHaveBeenCalled();
     });

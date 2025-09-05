@@ -490,7 +490,7 @@ export class GraphicalTakeoffComponent implements OnInit, AfterViewInit, OnDestr
       });
   }
 
-    private isDrawingEquivalent(prev: Drawing, curr: Drawing): boolean {
+  private isDrawingEquivalent(prev: Drawing, curr: Drawing): boolean {
     if (prev?.id !== curr?.id) {
       return false;
     }
